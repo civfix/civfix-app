@@ -218,7 +218,7 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
     )
     expect(RAIL_ACCOUNT_W).toBe(MAP_ACTION_SIZE + MAP_ACTION_GAP + Math.max(MAP_ACTION_SIZE, MAP_SIGN_IN_W))
     expect(EXPANDED_RIGHT_ACTIONS_W).toBe(NAV_LEFT + RAIL_REPORT_W + NAV_GAP + RAIL_ACCOUNT_W)
-    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(328)
+    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(396)
     expect(GLASS_CONTROL_SIZE).toBe(MAP_ACTION_SIZE)
     expect(mapControls).toContain('import { GLASS_CONTROL_SIZE } from "./mapControlMetrics"')
     expect(rail).toContain("<AccountCluster />")
@@ -246,7 +246,7 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
     expect(EXPANDED_MIN_WIDTH).toBe(
       EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W + EXPANDED_CLUSTER_BREATHING,
     )
-    expect(EXPANDED_MIN_WIDTH).toBe(877)
+    expect(EXPANDED_MIN_WIDTH).toBe(945)
     expect(EXPANDED_MIN_WIDTH).toBeGreaterThanOrEqual(
       EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W,
     )

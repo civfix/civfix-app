@@ -52,8 +52,8 @@ export const MAP_SIGN_IN_FONT = tokens.type.headline.size
 export const MAP_SIGN_IN_LABEL_EM = 6
 export const MAP_SIGN_IN_W = Math.ceil(MAP_SIGN_IN_PAD_H * 2 + MAP_SIGN_IN_FONT * MAP_SIGN_IN_LABEL_EM)
 
-/** The Report button: the regular Button's padding and leading glyph around a one-word label. */
-export const RAIL_REPORT_LABEL_EM = 4
+/** The Report button: the regular Button's padding and leading glyph around "Report a problem". */
+export const RAIL_REPORT_LABEL_EM = 8.5
 export const RAIL_REPORT_W = Math.ceil(
   space["5"] * 2 + 20 + space["2"] + tokens.type.headline.size * RAIL_REPORT_LABEL_EM,
 )

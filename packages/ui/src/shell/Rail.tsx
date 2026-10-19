@@ -187,8 +187,10 @@ export function Rail() {
           isWeb && !reduceMotion ? ({ transition: MOUNT_TRANSITION } as unknown as ViewStyle) : null,
         ]}
       >
+        {/* Worded in full here: the expanded card titles a report page "Report", and the bar has the room
+            the phone's map button does not. */}
         <Button
-          label={t("tab.report")}
+          label={t("action.report_problem")}
           icon={iconMap.Camera}
           onPress={openReportFlow}
           style={shadow}

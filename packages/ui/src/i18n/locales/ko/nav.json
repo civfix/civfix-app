@@ -53,6 +53,9 @@
     "report": "신고",
     "search": "검색"
   },
+  "action": {
+    "report_problem": "문제 신고"
+  },
   "placeholder": {
     "people": "사람 검색",
     "reports": "내 신고 검색",

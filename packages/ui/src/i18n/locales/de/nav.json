@@ -54,6 +54,9 @@
     "report": "Melden",
     "search": "Suchen"
   },
+  "action": {
+    "report_problem": "Problem melden"
+  },
   "placeholder": {
     "people": "Personen suchen",
     "reports": "Meldungen suchen",
