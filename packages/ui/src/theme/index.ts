@@ -89,6 +89,8 @@ export {
   HOVERED_OPACITY,
   DISABLED_OPACITY,
   DISABLED_OPACITY_FAINT,
+  STATE_LAYER_HOVER,
+  STATE_LAYER_PRESSED,
 } from "./opacity"
 export { MIN_TOUCH_TARGET, hitSlopToTarget } from "./touchTarget"
 export type { TimingRecipe, EaseTuple } from "./motion"

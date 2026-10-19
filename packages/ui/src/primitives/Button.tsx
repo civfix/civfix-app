@@ -1,5 +1,5 @@
 import React from "react"
-import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native"
+import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
 import {
   focusRingProps,
   hitSlopToTarget,
@@ -9,8 +9,8 @@ import {
   webHover,
   webNoSelect,
   webTransition,
-  HOVERED_OPACITY,
-  PRESSED_OPACITY_SUBTLE,
+  STATE_LAYER_HOVER,
+  STATE_LAYER_PRESSED,
   type Theme,
 } from "../theme"
 import { Icon, Text, iconMap, type LucideIcon } from "../typography"
@@ -100,30 +100,41 @@ export function Button({
       hitSlop={compact ? COMPACT_HIT_SLOP : undefined}
       testID={testID}
       {...focusRingProps}
-      style={(state) => [
+      style={[
         styles.base,
         compact ? styles.compact : styles.regular,
         ink.fill ? { backgroundColor: ink.fill } : null,
         webTransition,
         webCursor(inert),
-        !inert && webHover(state) ? styles.hovered : null,
-        !inert && state.pressed ? styles.pressed : null,
         style,
       ]}
     >
-      <View style={[styles.row, loading ? styles.hidden : null]}>
-        {icon ? <Icon icon={icon} size={compact ? "sm" : "md"} color={ink.label} /> : null}
-        <Text
-          variant={compact ? "footnoteStrong" : "headline"}
-          color={ink.label}
-          numberOfLines={1}
-          style={webNoSelect}
-        >
-          {label}
-        </Text>
-        {menu ? <Icon icon={iconMap.ChevronDown} size="sm" color={ink.label} /> : null}
-      </View>
-      {loading ? <ActivityIndicator style={styles.spinner} color={ink.label} /> : null}
+      {(state) => (
+        <>
+          {!inert && (state.pressed || webHover(state)) ? (
+            <View
+              pointerEvents="none"
+              style={[
+                styles.stateLayer,
+                { backgroundColor: ink.label, opacity: state.pressed ? STATE_LAYER_PRESSED : STATE_LAYER_HOVER },
+              ]}
+            />
+          ) : null}
+          <View style={[styles.row, loading ? styles.hidden : null]}>
+            {icon ? <Icon icon={icon} size={compact ? "sm" : "md"} color={ink.label} /> : null}
+            <Text
+              variant={compact ? "footnoteStrong" : "headline"}
+              color={ink.label}
+              numberOfLines={1}
+              style={webNoSelect}
+            >
+              {label}
+            </Text>
+            {menu ? <Icon icon={iconMap.ChevronDown} size="sm" color={ink.label} /> : null}
+          </View>
+          {loading ? <ActivityIndicator style={styles.spinner} color={ink.label} /> : null}
+        </>
+      )}
     </Pressable>
   )
 }
@@ -154,10 +165,8 @@ const useStyles = makeThemedStyles((t) => ({
   spinner: {
     position: "absolute",
   },
-  hovered: {
-    opacity: HOVERED_OPACITY,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY_SUBTLE,
+  stateLayer: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: t.radius.pill,
   },
 }))
