@@ -34,6 +34,9 @@ export interface ReportFilterState {
   setAll: () => void
   clearAll: () => void
   toggleAll: () => void
+  /** Every layer the popover lists, events included: the popover's one "Show all" / "Hide all". */
+  showAll: () => void
+  hideAll: () => void
   isEnabled: (category: ReportCategory) => boolean
   setCounts: (counts: Partial<Record<ReportCategory, number>> | null) => void
   setLayersOpen: (open: boolean) => void
@@ -87,6 +90,10 @@ export const useReportFilterStore = create<ReportFilterState>()(
               ? new Set<ReportCategory>()
               : new Set<ReportCategory>(FILTER_CATEGORIES),
         })),
+
+      showAll: () => set({ enabled: new Set<ReportCategory>(FILTER_CATEGORIES), eventsEnabled: true }),
+
+      hideAll: () => set({ enabled: new Set<ReportCategory>(), eventsEnabled: false }),
 
       isEnabled: (category) => get().enabled.has(category),
 

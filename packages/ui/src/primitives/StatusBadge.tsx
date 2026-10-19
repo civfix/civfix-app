@@ -8,7 +8,8 @@ import { citizenStatusLabel } from "./reportTimelineLabels"
 
 type Tone = { fg: string; bg: string }
 
-function toneFor(status: ReportStatus, th: Theme): Tone {
+/** The one status palette, shared by the badge and every plain status word (map preview, cluster rows). */
+export function statusTone(status: ReportStatus, th: Theme): Tone {
   switch (status) {
     case "resolved":
       return { fg: th.colors.success, bg: th.colors.fill }
@@ -29,7 +30,7 @@ export function StatusBadge({ status, large = false }: { status: ReportStatus; l
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("report-detail")
-  const tone = toneFor(status, th)
+  const tone = statusTone(status, th)
   return (
     <View style={[styles.badge, large ? styles.badgeLarge : null, { backgroundColor: tone.bg }]}>
       <View style={[styles.dot, { backgroundColor: tone.fg }]} />

@@ -162,15 +162,22 @@
  * keyed on the `data-cf-layout` the shell publishes from useLayoutMode(), the same answer the JS shell
  * branches on.
  */
+/* Zoom is drawn as the same 44px capsule as the map's layers / locate stack, one control family. */
 .cf-shell .maplibregl-ctrl-group {
-  border: none;
-  border-radius: var(--radius-md);
+  border: 1px solid var(--separator);
+  border-radius: 22px;
   box-shadow: var(--shadow-1);
   overflow: hidden;
 }
 .cf-shell .maplibregl-ctrl-group button {
   background: var(--surface);
-  width: 36px; height: 36px;
+  width: 44px; height: 44px;
+}
+.cf-shell .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--separator);
+}
+.cf-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+  margin: 0 14px 14px 0;
 }
 .dark .cf-shell .maplibregl-ctrl-group button .maplibregl-ctrl-icon,
 .dark .cf-shell .maplibregl-ctrl-attrib-button {
@@ -194,18 +201,24 @@
  * make the badge lag the handle.
  *
  * `right` gives the container a definite width so the badge's 284px single-line credit reflows instead
- * of running into the zoom group at the smallest expanded width. 56px is the group's 32px buttons plus
- * its 10px margin plus the same 14px inset, so badge and group stay 14px apart.
+ * of running into the zoom group at the smallest expanded width. 72px is the group's 44px buttons plus
+ * its 14px margin plus the same 14px inset, so badge and group stay 14px apart.
  */
 .cf-shell[data-cf-layout="expanded"] .maplibregl-ctrl-bottom-left {
   left: calc(var(--cf-occlusion-left, 454px) + 14px);
-  right: 56px;
+  right: 72px;
 }
 /* Wrap inside the bounded strip rather than overflowing it; the credit stays fully readable. */
 .cf-shell[data-cf-layout="expanded"] .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner {
   white-space: normal;
   overflow-wrap: break-word;
 }
-/* Compact tucks the required attribution under the translucent peek sheet, matching the mobile
-   design where no control badge floats over the map. */
-.cf-shell[data-cf-layout="compact"] .maplibregl-ctrl-bottom-left { left: 16px; bottom: 28px; }
+/* Compact rides the credit on the dock: 84px is the dock's measured footprint on web (8 + 64 + 12) plus
+   the 4px rider gap the Report button uses, so the required attribution is never under the dock. */
+.cf-shell[data-cf-layout="compact"] .maplibregl-ctrl-bottom-left { left: 16px; right: 140px; bottom: 88px; }
+/* `right` keeps the credit clear of the Report button (16px gutter + its ~116px width + 8px); the
+   expanded credit wraps inside that strip instead of running under the button. */
+.cf-shell[data-cf-layout="compact"] .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner {
+  white-space: normal;
+  overflow-wrap: break-word;
+}

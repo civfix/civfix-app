@@ -18,6 +18,9 @@ import {
   setDropPinCameraRestorer,
   useMapFocus,
   useMapFlyTo,
+  useMapPreview,
+  previewedPinId,
+  previewedEventId,
   MapPending,
   decideRegionFetch,
   resolveMapCenter,
@@ -84,12 +87,15 @@ export function HomeMap() {
   // a cold deep link's focused marker off-screen; focus publishes only once. Reading the stores at adopt
   // time, not at mount, is what makes that guard hold.
   const [preciseCenter, setPreciseCenter] = React.useState<MapLatLng | null>(null)
+  const [preciseSettled, setPreciseSettled] = React.useState(false)
   const promptGrantRef = React.useRef(false)
   React.useEffect(() => {
     let cancelled = false
     void (async () => {
       const { precise, prompted } = await resolvePreciseCenterAfterPrompt()
-      if (cancelled || !precise) return
+      if (cancelled) return
+      setPreciseSettled(true)
+      if (!precise) return
       promptGrantRef.current = prompted
       setPreciseCenter(precise)
       setUserLocation(precise)
@@ -163,6 +169,15 @@ export function HomeMap() {
     return () => setRecenter(null)
   }, [setRecenter])
 
+  const locateMe = React.useCallback(() => {
+    void (async () => {
+      const precise = await getBrowserPosition()
+      if (!precise) return
+      setPreciseCenter(precise)
+      setUserLocation(precise)
+    })()
+  }, [])
+
   const onRegionChange = React.useCallback((viewport: BBox, zoom: number) => {
     // Before the fetch decision on purpose: a settle that needs no refetch is still where the user last sat.
     writeCameraSnapshot(viewport, zoom)
@@ -206,6 +221,7 @@ export function HomeMap() {
     [eventsEnabled, cleanups.data],
   )
 
+
   // Marker selection is lateral: on the compact sheet it replaces the open detail so Back closes the
   // sheet, while the expanded sidebar keeps the web panel-stack model and appends.
   const selectMapDetail = React.useCallback((entry: DetailEntry) => {
@@ -213,12 +229,26 @@ export function HomeMap() {
     if (nav.mode === "expanded") nav.push(entry)
     else nav.openDetail(entry)
   }, [])
+  // On the compact map a tap previews the marker over the map; the expanded card already leaves the map
+  // in view, so there the tap opens the detail straight away.
   const onPressPin = React.useCallback((id: string) => {
+    const pin = pins.find((p) => p.id === id)
+    if (useNavStore.getState().mode === "compact" && pin) {
+      useMapPreview.getState().show({ kind: "report", pin })
+      return
+    }
     selectMapDetail({ kind: "pin", id })
-  }, [selectMapDetail])
+  }, [selectMapDetail, pins])
   const onPressCleanup = React.useCallback((id: string) => {
+    const event = cleanupItems.find((c) => c.id === id)
+    if (useNavStore.getState().mode === "compact" && event) {
+      useMapPreview.getState().show({ kind: "event", event })
+      return
+    }
     selectMapDetail({ kind: "cleanup", id })
-  }, [selectMapDetail])
+  }, [selectMapDetail, cleanupItems])
+  const preview = useMapPreview((s) => s.preview)
+  React.useEffect(() => () => useMapPreview.getState().clear(), [])
   const onPressCluster = React.useCallback((clusterReports: ReportPinDTO[]) => {
     selectMapDetail({ kind: "cluster", reports: clusterReports })
   }, [selectMapDetail])
@@ -229,6 +259,7 @@ export function HomeMap() {
 
   const onPressMap = React.useCallback(() => {
     useReportFilterStore.getState().setLayersOpen(false)
+    useMapPreview.getState().clear()
   }, [])
 
   React.useEffect(() => {
@@ -241,6 +272,7 @@ export function HomeMap() {
   const onLongPressMap = React.useCallback(
     (lat: number, lng: number) => {
       useReportFilterStore.getState().setLayersOpen(false)
+      useMapPreview.getState().clear()
       const viewportBefore = useMapViewport.getState().viewport
       const navBefore = useNavStore.getState()
       const menuAlreadyOpen = navBefore.stack.some((entry) => entry.kind === "drop-pin")
@@ -282,7 +314,10 @@ export function HomeMap() {
     [layoutMode],
   )
 
-  if (seedCenter === null) return <MapPending />
+  if (seedCenter === null) {
+    const stalled = preciseSettled && approximate.isError && !bootCamera
+    return <MapPending stalled={stalled} onUseLocation={locateMe} />
+  }
 
   return (
     <SharedMap
@@ -295,6 +330,8 @@ export function HomeMap() {
       showUserLocation={userLocation != null}
       onRegionChange={onRegionChange}
       onUserCameraMove={onUserCameraMove}
+      focusedPinId={previewedPinId(preview)}
+      focusedCleanupId={previewedEventId(preview)}
       onPressPin={onPressPin}
       onPressCleanup={onPressCleanup}
       onPressCluster={onPressCluster}

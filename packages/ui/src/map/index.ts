@@ -22,6 +22,8 @@ export { ReportPickMap } from "./ReportPickMap"
 export type { ReportPickMapHandle } from "./ReportPickMap.types"
 
 export { useMapFocus } from "./mapFocusStore"
+export { useMapPreview, previewedPinId, previewedEventId } from "./mapPreviewStore"
+export type { MapPreview } from "./mapPreviewStore"
 
 export { useMapFlyTo } from "./mapFlyToStore"
 export { showOnMap } from "./showOnMapFlow"

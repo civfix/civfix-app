@@ -12,6 +12,9 @@ import {
   MapControls,
   useMapFlyTo,
   useMapFocus,
+  useMapPreview,
+  previewedPinId,
+  previewedEventId,
   useMapViewport,
   useReportFilterStore,
   enabledCategoriesArray,
@@ -244,6 +247,7 @@ export default function MapHomeScreen() {
   const onMapPress = useCallback(() => {
     if (Date.now() - lastControlTapRef.current < MAP_TAP_AFTER_CONTROL_GUARD_MS) return
     useReportFilterStore.getState().setLayersOpen(false)
+    useMapPreview.getState().clear()
     useNavStore.getState().setSnap(0)
   }, [])
 
@@ -384,19 +388,27 @@ export default function MapHomeScreen() {
     (id: string) => {
       lastControlTapRef.current = Date.now()
       const c = cleanupItems.find((x) => x.id === id)
+      if (layoutMode === "compact" && c) {
+        useMapPreview.getState().show({ kind: "event", event: c })
+        return
+      }
       useNavStore.getState().openDetail({ kind: "cleanup", id, title: c?.title, lat: c?.lat, lng: c?.lng })
       if (c?.lat != null && c?.lng != null) flyTo(c.lng, c.lat)
     },
-    [cleanupItems, flyTo],
+    [cleanupItems, flyTo, layoutMode],
   )
   const onPressPin = useCallback(
     (id: string) => {
       lastControlTapRef.current = Date.now()
       const p = (reports.data?.pins ?? []).find((x) => x.id === id)
+      if (layoutMode === "compact" && p) {
+        useMapPreview.getState().show({ kind: "report", pin: p })
+        return
+      }
       useNavStore.getState().openDetail({ kind: "pin", id, lat: p?.lat, lng: p?.lng })
       if (p?.lat != null && p?.lng != null) flyTo(p.lng, p.lat)
     },
-    [reports.data?.pins, flyTo],
+    [reports.data?.pins, flyTo, layoutMode],
   )
   const lastLongPressRef = useRef(0)
   const onLongPressMap = useCallback(
@@ -405,6 +417,7 @@ export default function MapHomeScreen() {
       if (Date.now() - lastLongPressRef.current < LONG_PRESS_REPEAT_GUARD_MS) return
       lastLongPressRef.current = Date.now()
       useReportFilterStore.getState().setLayersOpen(false)
+      useMapPreview.getState().clear()
       const viewportBefore = useMapViewport.getState().viewport
       const navBefore = useNavStore.getState()
       const viewBefore = navBefore.view
@@ -461,8 +474,9 @@ export default function MapHomeScreen() {
     [reportsEnabled, reports.data],
   )
 
-  const focusedPinId = active?.kind === "pin" ? (active.id ?? null) : null
-  const focusedCleanupId = active?.kind === "cleanup" ? (active.id ?? null) : null
+  const preview = useMapPreview((s) => s.preview)
+  const focusedPinId = active?.kind === "pin" ? (active.id ?? null) : previewedPinId(preview)
+  const focusedCleanupId = active?.kind === "cleanup" ? (active.id ?? null) : previewedEventId(preview)
 
   const mapElement = useMemo(() => {
     const mapSeed = mapLifecycleRef.current.lastViewport ?? seedCenter

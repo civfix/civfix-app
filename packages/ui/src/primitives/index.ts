@@ -51,7 +51,7 @@ export { WEB_ORIGIN, setWebOrigin, webOrigin } from "./externalUrls"
 export { CountBadge } from "./CountBadge"
 export type { CountBadgeProps } from "./CountBadge"
 
-export { StatusBadge } from "./StatusBadge"
+export { StatusBadge, statusTone } from "./StatusBadge"
 
 export { SuccessCheck } from "./SuccessCheck"
 export type { SuccessCheckProps } from "./SuccessCheck"

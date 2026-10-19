@@ -4,29 +4,25 @@
   },
   "layers": {
     "toggle": "Capas del mapa",
+    "toggleFiltered": "Capas del mapa, algunas ocultas",
+    "title": "Mostrar en el mapa",
     "events": "Eventos",
     "eventsA11y": "Capa de eventos",
-    "shown": "Visibles",
-    "hidden": "Ocultos",
-    "reports": "Reportes",
-    "reportsA11y": "Categorías de reportes",
-    "summaryNone": "Ninguna visible",
-    "summaryAll": "Todas las categorías",
-    "summarySome": "{{shown}} de {{total}} categorías",
-    "selectAll": "Seleccionar todo",
-    "clearAll": "Desmarcar todo",
-    "selectAllA11y": "Seleccionar todas las categorías",
-    "clearAllA11y": "Desmarcar todas las categorías",
-    "categoryPinsA11y": "Marcadores de {{category}}"
+    "categoryPinsA11y": "Marcadores de {{category}}",
+    "showAll": "Mostrar todo",
+    "hideAll": "Ocultar todo",
+    "showAllA11y": "Mostrar todas las capas",
+    "hideAllA11y": "Ocultar todas las capas",
+    "noneShown": "Todas las capas están ocultas"
+  },
+  "preview": {
+    "close": "Cerrar vista previa",
+    "openHint": "Abre todos los detalles"
   },
   "actions": {
     "locate": "Volver a mi ubicación",
     "notifications": "Notificaciones",
     "reset": "Restablecer"
-  },
-  "appearance": {
-    "toggle": "Apariencia",
-    "dismiss": "Cerrar el menú de apariencia"
   },
   "stack": {
     "events": "Eventos y limpiezas",
@@ -73,8 +69,7 @@
   "dropPin": {
     "locationA11y": "Ubicación seleccionada",
     "report": {
-      "title": "Reportar un problema aquí",
-      "sub": "Inicia un reporte en este lugar"
+      "title": "Reportar un problema aquí"
     },
     "cancel": "Cancelar",
     "cancelA11y": "Cancelar y quitar el pin colocado",
@@ -85,5 +80,10 @@
       "keep": "Seguir editando"
     }
   },
-  "finding_area": "Buscando tu zona…"
+  "finding_area": "Buscando tu zona…",
+  "pending": {
+    "stalled_title": "No se encontró tu zona",
+    "stalled_body": "Comparte tu ubicación para abrir el mapa donde estás.",
+    "use_location": "Usar mi ubicación"
+  }
 }

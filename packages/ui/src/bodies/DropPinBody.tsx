@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
-import { makeThemedStyles, useTheme, focusRingProps, MIN_TOUCH_TARGET } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { View } from "react-native"
+import { makeThemedStyles, useTheme } from "../theme"
+import { Text, iconMap } from "../typography"
+import { Button } from "../primitives/Button"
 import { useReverseLabel, reverseLabelText } from "../data"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
@@ -15,41 +16,6 @@ import { openReportFlow } from "./composerCreateFlow"
 export interface DropPinBodyProps {
   lat: number | null
   lng: number | null
-}
-
-function ActionCard({
-  icon,
-  tone,
-  title,
-  sub,
-  onPress,
-}: {
-  icon: React.ComponentProps<typeof Icon>["icon"]
-  tone: string
-  title: string
-  sub: string
-  onPress: () => void
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.card, pressed ? styles.pressed : null]}
-    >
-      <View style={[styles.cardIcon, { backgroundColor: th.colors.surface }]}>
-        <Icon icon={icon} size="md" color={tone} />
-      </View>
-      <View style={styles.cardMeta}>
-        <Text variant="headline" style={styles.cardTitle}>{title}</Text>
-        <Text variant="caption" style={styles.cardSub}>{sub}</Text>
-      </View>
-      <Icon icon={iconMap.ChevronRight} size="md" color={th.colors.text3} />
-    </Pressable>
-  )
 }
 
 export function DropPinBody({ lat, lng }: DropPinBodyProps) {
@@ -103,57 +69,29 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.locationRow}>
-        <Icon icon={iconMap.MapPin} size="sm" color={th.colors.action} />
-        <Text variant="headline" style={styles.locationText} numberOfLines={2}>
-          {display}
-        </Text>
-      </View>
+      <Text variant="body" color={th.colors.text2} numberOfLines={2}>
+        {display}
+      </Text>
 
       {confirmReset ? (
-        <View style={styles.confirm}>
-          <Text variant="headline" style={styles.confirmTitle}>{t("dropPin.confirm.title")}</Text>
-          <Text variant="footnote" style={styles.confirmBody}>{t("dropPin.confirm.body")}</Text>
-          <View style={styles.confirmActions}>
-            <Pressable
-              onPress={() => setConfirmReset(false)}
-              accessibilityRole="button"
-              accessibilityLabel={t("dropPin.confirm.keep")}
-              {...focusRingProps}
-              style={({ pressed }) => [styles.confirmKeep, pressed ? styles.pressed : null]}
-            >
-              <Text variant="headline" style={styles.confirmKeepText}>{t("dropPin.confirm.keep")}</Text>
-            </Pressable>
-            <Pressable
-              onPress={onConfirmReset}
-              accessibilityRole="button"
-              accessibilityLabel={t("dropPin.confirm.discard")}
-              {...focusRingProps}
-              style={({ pressed }) => [styles.confirmDiscard, pressed ? styles.pressed : null]}
-            >
-              <Text variant="headline" style={styles.confirmDiscardText}>{t("dropPin.confirm.discard")}</Text>
-            </Pressable>
+        <View style={styles.confirm} accessibilityLiveRegion="polite">
+          <View style={styles.confirmText}>
+            <Text variant="title3">{t("dropPin.confirm.title")}</Text>
+            <Text variant="footnote" color={th.colors.text2}>{t("dropPin.confirm.body")}</Text>
           </View>
+          <Button variant="destructive" label={t("dropPin.confirm.discard")} onPress={onConfirmReset} />
+          <Button variant="secondary" label={t("dropPin.confirm.keep")} onPress={openReportFlow} />
         </View>
       ) : (
-        <ActionCard
-          icon={iconMap.Camera}
-          title={t("dropPin.report.title")}
-          sub={t("dropPin.report.sub")}
-          onPress={onReport}
-          tone={th.colors.action}
-        />
+        <Button label={t("dropPin.report.title")} icon={iconMap.Camera} onPress={onReport} />
       )}
 
-      <Pressable
-        onPress={onCancel}
-        accessibilityRole="button"
+      <Button
+        variant="tertiary"
+        label={t("dropPin.cancel")}
         accessibilityLabel={t("dropPin.cancelA11y")}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.cancel, pressed ? styles.pressed : null]}
-      >
-        <Text variant="headline" style={styles.cancelText}>{t("dropPin.cancel")}</Text>
-      </Pressable>
+        onPress={onCancel}
+      />
     </ScrollView>
   )
 }
@@ -164,109 +102,14 @@ const useStyles = makeThemedStyles((t) => ({
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
+    paddingTop: t.space["3"],
     paddingBottom: t.space["10"],
-    gap: t.space["3"],
-  },
-  locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["3"],
-  },
-  locationText: {
-    flex: 1,
-    color: t.colors.text,
-  },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["4"],
-  },
-  cardIcon: {
-    width: 38,
-    height: 38,
-    flexShrink: 0,
-    borderRadius: t.radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-  },
-  cardMeta: {
-    flex: 1,
-    gap: t.space.hair,
-  },
-  cardTitle: {
-    color: t.colors.text,
-  },
-  cardSub: {
-    color: t.colors.text3,
+    gap: t.space["4"],
   },
   confirm: {
-    gap: t.space["2"],
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.outline,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["4"],
+    gap: t.space["3"],
   },
-  confirmTitle: {
-    color: t.colors.text,
-  },
-  confirmBody: {
-    color: t.colors.text2,
-  },
-  confirmActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    marginTop: t.space["1"],
-  },
-  confirmKeep: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    height: MIN_TOUCH_TARGET,
-    borderRadius: t.radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-  },
-  confirmKeepText: {
-    color: t.colors.text2,
-  },
-  confirmDiscard: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    height: MIN_TOUCH_TARGET,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.action,
-  },
-  confirmDiscardText: {
-    color: t.colors.onAction,
-  },
-  cancel: {
-    alignItems: "center",
-    justifyContent: "center",
-    height: MIN_TOUCH_TARGET,
-  },
-  cancelText: {
-    color: t.colors.text2,
-  },
-  pressed: {
-    opacity: 0.9,
+  confirmText: {
+    gap: t.space["1"],
   },
 }))
