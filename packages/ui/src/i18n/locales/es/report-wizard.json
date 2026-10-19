@@ -82,7 +82,7 @@
     "turnstile_failed": "La verificación humana no se completó. Recarga y hazla de nuevo.",
     "media_rejected": "No se pudo aceptar esa foto. Prueba con una diferente.",
     "unauthorized": "Puede que tu sesión haya caducado. Inicia sesión y envíalo.",
-    "generic": "No se pudo enviar tu reporte. Inténtalo de nuevo.",
+    "generic": "Tu reporte sigue aquí. Revisa tu conexión e inténtalo de nuevo.",
     "validation_text": "Algo en el título, la descripción o la dirección no se puede aceptar. Edítalo y vuelve a enviar el reporte.",
     "validation_media": "Una foto o un video de tu reporte ya no está disponible. Intenta de nuevo para subirlo, o edita el reporte para reemplazarlo."
   },

@@ -11,7 +11,6 @@ import {
   EmptyState,
   SkeletonBlock,
   SkeletonGroup,
-  SkeletonList,
   SkeletonText,
   ReportContentSheet,
   PopoverMenu,
@@ -179,8 +178,9 @@ function ReportDetailSkeleton() {
           <SkeletonText width="58%" height={12} />
         </SkeletonGroup>
         <SkeletonGroup style={styles.skeletonBlocks}>
-          <SkeletonBlock width="100%" height={56} radius={radius.lg} />
-          <SkeletonList rows={3} kind="notification" />
+          <SkeletonText width="100%" height={14} />
+          <SkeletonText width="92%" height={14} />
+          <SkeletonText width="64%" height={14} />
         </SkeletonGroup>
       </ScrollView>
     </View>
@@ -229,14 +229,12 @@ const useStyles = makeThemedStyles((t) => ({
   },
   skeletonHead: {
     gap: t.space["3"],
-    paddingTop: t.space["4"],
   },
   skeletonHero: {
     aspectRatio: GALLERY_ASPECT_RATIO,
   },
   skeletonBlocks: {
-    gap: t.space["4"],
-    marginTop: t.space["5"],
+    gap: t.space["2"],
   },
 
   head: {

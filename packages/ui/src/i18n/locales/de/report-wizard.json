@@ -82,7 +82,7 @@
     "turnstile_failed": "Die Prüfung, ob du ein Mensch bist, schlug fehl. Lade neu und schließe sie erneut ab.",
     "media_rejected": "Dieses Foto konnte nicht akzeptiert werden. Versuche ein anderes.",
     "unauthorized": "Deine Sitzung ist evtl. abgelaufen. Melde dich erneut an und sende sie dann.",
-    "generic": "Deine Meldung konnte nicht gesendet werden. Versuche es erneut.",
+    "generic": "Deine Meldung ist noch hier. Prüfe deine Verbindung und versuche es erneut.",
     "validation_text": "Titel, Beschreibung oder Adresse können so nicht angenommen werden. Bearbeite sie und sende den Bericht erneut.",
     "validation_media": "Eines deiner Fotos oder Videos ist nicht mehr verfügbar. Versuche erneut, es hochzuladen, oder bearbeite den Bericht, um es zu ersetzen."
   },

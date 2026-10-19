@@ -82,7 +82,7 @@
     "turnstile_failed": "The human check didn't pass. Refresh and complete it again.",
     "media_rejected": "That photo could not be accepted. Try a different one.",
     "unauthorized": "Your session may have expired. Sign in again, then send it.",
-    "generic": "Couldn't send your report. Try again.",
+    "generic": "Your report is still here. Check your connection, then try again.",
     "validation_text": "Something in the title, description or address can't be accepted. Edit it, then send the report again.",
     "validation_media": "One of your photos or videos is no longer available. Try again to upload it, or edit the report to replace it."
   },
