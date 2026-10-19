@@ -12,7 +12,7 @@ export {
 export type { MapProps, MapHandle, MapLatLng, CameraTarget } from "./types"
 
 export { MapControls } from "./MapControls"
-export { useReportFilterStore, enabledCategoriesArray } from "./filterStore"
+export { useReportFilterStore, enabledCategoriesArray, countInRegion } from "./filterStore"
 
 export { LocationPicker } from "./LocationPicker"
 

@@ -18,6 +18,7 @@ import { citizenStatusLabel } from "../primitives/reportTimelineLabels"
 import { useNavStore } from "../nav"
 import { useEventWhen, useLocale, useT } from "../i18n"
 import { ReportMark } from "./ReportMark"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { useMapPreview, type MapPreview } from "./mapPreviewStore"
 
 const PREVIEW_MEDIA = 64
@@ -84,7 +85,7 @@ function ReportPreview({ pin }: { pin: ReportPinDTO }) {
   const th = useTheme()
   const { t } = useT("map-ui")
   const { t: tDetail } = useT("report-detail")
-  const category = t(`enums:category.${pin.category}`)
+  const category = t(reportKindLabelKey(pin.category, pin.type))
   const title = pin.title?.trim() || t("a11y.reportPinUntitled", { category })
   const address = pin.addr?.trim()
   return (

@@ -7,6 +7,7 @@ import { useT } from "../i18n"
 import { ChromeSurface } from "../surface"
 import { EventPin, TeardropPin } from "./pins"
 import { useReportFilterStore, FILTER_CATEGORIES } from "./filterStore"
+import { reportKindLabelKey } from "../report/categoryLabel"
 
 const LAYERS_POPOVER_ANIM_MS = motion.fadeUp.duration
 /** Unmounts the card anyway if its exit never reports finished, a little after the animation would. */
@@ -125,6 +126,7 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
     { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [motion.fadeUp.scaleFrom, 1] }) },
   ]
   const counts = useReportFilterStore((s) => s.counts)
+  const eventCount = useReportFilterStore((s) => s.eventCount)
   const allOn = eventsEnabled && FILTER_CATEGORIES.every((c) => enabled.has(c))
 
   return (
@@ -155,11 +157,13 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
           a11yLabel={t("layers.eventsA11y")}
           checked={eventsEnabled}
           onPress={toggleEvents}
+          count={eventCount ?? undefined}
           pin={<EventPin size={LEGEND_PIN} />}
         />
         {FILTER_CATEGORIES.map((cat) => {
-          const label = t(`enums:category.${cat}`)
-          const count = counts?.[cat]
+          const label = t(reportKindLabelKey(cat))
+          // Once counts exist, a category with nothing in view says 0 rather than leaving a gap.
+          const count = counts ? (counts[cat] ?? 0) : undefined
           return (
             <LayerRow
               key={cat}
@@ -213,7 +217,7 @@ function LayerRow({
         {label}
       </Text>
       {count !== undefined ? (
-        <Text variant="footnote" color={th.colors.text2} numeric>
+        <Text variant="footnote" color={count === 0 ? th.colors.text3 : th.colors.text2} numeric>
           {count}
         </Text>
       ) : null}

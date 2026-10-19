@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { View } from "react-native"
-import { makeThemedStyles, useTheme } from "../theme"
+import { makeThemedStyles, space, useLayoutMode, useTheme } from "../theme"
 import { Text, iconMap } from "../typography"
 import { Button } from "../primitives/Button"
+import { useSheetContentHeight } from "../shell/sheetContentStore"
 import { useReverseLabel, reverseLabelText } from "../data"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
@@ -23,6 +24,7 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("map-ui")
+  const layout = useLayoutMode()
 
   const point = useMemo(() => (lat != null && lng != null ? { lat, lng } : null), [lat, lng])
   const label = useReverseLabel(point)
@@ -63,12 +65,10 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
     if (nav.mode === "compact" && useNavStore.getState().stack.length === 0) nav.setSnap(0)
   }, [])
 
-  return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
+  const setSheetContent = useSheetContentHeight((s) => s.setHeight)
+  useEffect(() => () => setSheetContent(0), [setSheetContent])
+  const content = (
+    <>
       <Text variant="body" color={th.colors.text2} numberOfLines={2}>
         {display}
       </Text>
@@ -79,22 +79,37 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
             <Text variant="title3">{t("dropPin.confirm.title")}</Text>
             <Text variant="footnote" color={th.colors.text2}>{t("dropPin.confirm.body")}</Text>
           </View>
-          <Button variant="destructive" label={t("dropPin.confirm.discard")} onPress={onConfirmReset} />
+          {/* Two outcomes, the safe one first: a third "Cancel" here only restated "Keep editing". */}
           <Button variant="secondary" label={t("dropPin.confirm.keep")} onPress={openReportFlow} />
+          <Button variant="destructive" label={t("dropPin.confirm.discard")} onPress={onConfirmReset} />
         </View>
       ) : (
         <Button label={t("dropPin.report.title")} icon={iconMap.Camera} onPress={onReport} />
       )}
 
-      <Button
-        variant="tertiary"
-        label={t("dropPin.cancel")}
-        accessibilityLabel={t("dropPin.cancelA11y")}
-        onPress={onCancel}
-      />
+      {/* The expanded popover dismisses from its own close button, so Cancel is the phone sheet's only. */}
+      {confirmReset || layout === "expanded" ? null : (
+        <Button
+          variant="tertiary"
+          label={t("dropPin.cancel")}
+          accessibilityLabel={t("dropPin.cancelA11y")}
+          onPress={onCancel}
+        />
+      )}
+    </>
+  )
+  // The expanded popover sizes to its content; the phone sheet scrolls inside its detent.
+  if (layout === "expanded") return <View style={[styles.content, styles.popoverContent]}>{content}</View>
+  return (
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.stack} onLayout={(e) => setSheetContent(e.nativeEvent.layout.height + contentPadY)}>
+        {content}
+      </View>
     </ScrollView>
   )
 }
+
+const contentPadY = space["3"] + space["10"]
 
 const useStyles = makeThemedStyles((t) => ({
   scroll: {
@@ -105,6 +120,13 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["3"],
     paddingBottom: t.space["10"],
     gap: t.space["4"],
+  },
+  stack: {
+    gap: t.space["4"],
+  },
+  popoverContent: {
+    paddingTop: t.space["1"],
+    paddingBottom: t.space["4"],
   },
   confirm: {
     gap: t.space["3"],

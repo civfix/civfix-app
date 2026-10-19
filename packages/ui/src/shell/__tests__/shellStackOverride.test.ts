@@ -32,10 +32,11 @@ describe("a shell renders the stack it owns, not whatever the store holds", () =
   it("prefers the override over the live store in each shell, and falls back when absent", () => {
     expect(portrait).toContain("const liveStack = useNavStore((state) => state.stack)")
     expect(portrait).toContain("const stack = ownedStack ?? liveStack")
-    expect(expanded).toContain("const stack = ownedStack ?? liveStack")
+    expect(expanded).toContain("const fullStack = ownedStack ?? liveStack")
     expect(expanded).toContain(
-      "const active = ownedStack ? (ownedStack[ownedStack.length - 1] ?? null) : liveActive",
+      "const fullActive = ownedStack ? (ownedStack[ownedStack.length - 1] ?? null) : liveActive",
     )
+    expect(expanded).toContain("const stack = cardStackOf(fullStack)")
   })
 
   it("keeps the search overlay's body out of every unrelated shell re-render", () => {

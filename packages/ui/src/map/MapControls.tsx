@@ -65,19 +65,25 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
   )
 }
 
-/** An empty map is otherwise indistinguishable from an area with no reports, so hidden layers say so. */
+/**
+ * Hidden layers are hidden data, so the map says how many are off instead of leaving the layers dot as the
+ * only hint; with everything off, an empty map would otherwise read as an area with no reports.
+ */
 function NothingShownNotice() {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("map-ui")
-  const nothingShown = useReportFilterStore((s) => !s.eventsEnabled && s.enabled.size === 0)
+  const hidden = useReportFilterStore(
+    (s) => (s.eventsEnabled ? 0 : 1) + FILTER_CATEGORIES.filter((c) => !s.enabled.has(c)).length,
+  )
   const showAll = useReportFilterStore((s) => s.showAll)
-  if (!nothingShown) return null
+  if (hidden === 0) return null
+  const all = hidden === FILTER_CATEGORIES.length + 1
   return (
     <View style={[styles.notice, th.shadows.raised]} accessibilityLiveRegion="polite">
       <ChromeSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
       <Text variant="footnote" color={th.colors.text}>
-        {t("layers.noneShown")}
+        {all ? t("layers.noneShown") : t("layers.someHidden", { count: hidden })}
       </Text>
       <Pressable
         onPress={showAll}

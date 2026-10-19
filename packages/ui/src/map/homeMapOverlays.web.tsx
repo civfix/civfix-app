@@ -47,7 +47,7 @@ export function useModeMapControls({ mapRef, mapReady, mode }: ModeMapControlsOp
         map.removeControl(attribCtrlRef.current)
         attribCtrlRef.current = null
       }
-      attribCtrlRef.current = new maplibregl.AttributionControl({ compact: true })
+      attribCtrlRef.current = new maplibregl.AttributionControl({ compact: false })
       map.addControl(attribCtrlRef.current, "bottom-left")
     } else {
       if (navCtrlRef.current) {
@@ -58,9 +58,7 @@ export function useModeMapControls({ mapRef, mapReady, mode }: ModeMapControlsOp
         map.removeControl(attribCtrlRef.current)
         attribCtrlRef.current = null
       }
-      // Compact: the credit sits on the dock beside the Report button, so it collapses to its info button
-      // once the map moves instead of running a full line under the thumb.
-      attribCtrlRef.current = new maplibregl.AttributionControl({ compact: true })
+      attribCtrlRef.current = new maplibregl.AttributionControl({ compact: false })
       map.addControl(attribCtrlRef.current, "bottom-left")
     }
   }, [mapReady, mode, mapRef])

@@ -183,9 +183,14 @@
 .dark .cf-shell .maplibregl-ctrl-attrib-button {
   filter: invert(1);
 }
-.cf-shell .maplibregl-ctrl-attrib.maplibregl-compact {
+/* The credit is one short line on a surface chip, the same small-radius chip in every layout. */
+.cf-shell .maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib {
   background: var(--surface);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  margin: 0;
+  font-size: var(--type-caption-size, 12px);
+  line-height: 16px;
 }
 .cf-shell .maplibregl-ctrl-attrib,
 .cf-shell .maplibregl-ctrl-attrib a {
@@ -199,26 +204,11 @@
  *
  * Deliberately not transitioned: the rule is driven per frame during a drag, so easing `left` would
  * make the badge lag the handle.
- *
- * `right` gives the container a definite width so the badge's 284px single-line credit reflows instead
- * of running into the zoom group at the smallest expanded width. 72px is the group's 44px buttons plus
- * its 14px margin plus the same 14px inset, so badge and group stay 14px apart.
  */
 .cf-shell[data-cf-layout="expanded"] .maplibregl-ctrl-bottom-left {
   left: calc(var(--cf-occlusion-left, 454px) + 14px);
-  right: 72px;
+  bottom: 14px;
 }
-/* Wrap inside the bounded strip rather than overflowing it; the credit stays fully readable. */
-.cf-shell[data-cf-layout="expanded"] .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner {
-  white-space: normal;
-  overflow-wrap: break-word;
-}
-/* Compact rides the credit on the dock: 84px is the dock's measured footprint on web (8 + 64 + 12) plus
-   the 4px rider gap the Report button uses, so the required attribution is never under the dock. */
-.cf-shell[data-cf-layout="compact"] .maplibregl-ctrl-bottom-left { left: 16px; right: 140px; bottom: 88px; }
-/* `right` keeps the credit clear of the Report button (16px gutter + its ~116px width + 8px); the
-   expanded credit wraps inside that strip instead of running under the button. */
-.cf-shell[data-cf-layout="compact"] .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner {
-  white-space: normal;
-  overflow-wrap: break-word;
-}
+/* Compact rides the credit on the dock at the 16px gutter: 88px is the dock's footprint on web (8 + 64
+   + 12) plus the 4px rider gap the Report button uses, so the required credit is never under the dock. */
+.cf-shell[data-cf-layout="compact"] .maplibregl-ctrl-bottom-left { left: 16px; bottom: 88px; }

@@ -60,7 +60,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     gap: t.space["3"],
     paddingHorizontal: t.space["8"],
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.bg,
   },
   stalled: {
     alignItems: "center",

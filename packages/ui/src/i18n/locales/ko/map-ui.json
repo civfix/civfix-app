@@ -13,7 +13,8 @@
     "hideAll": "모두 숨기기",
     "showAllA11y": "모든 레이어 표시",
     "hideAllA11y": "모든 레이어 숨기기",
-    "noneShown": "모든 레이어가 숨겨져 있습니다"
+    "noneShown": "모든 레이어가 숨겨져 있습니다",
+    "someHidden_other": "레이어 {{count}}개 숨김"
   },
   "preview": {
     "close": "미리보기 닫기",
@@ -81,7 +82,7 @@
   "finding_area": "내 지역을 찾는 중…",
   "pending": {
     "stalled_title": "지역을 찾지 못했습니다",
-    "stalled_body": "현재 위치에서 지도를 열려면 위치를 공유하세요.",
+    "stalled_body": "현재 위치에서 지도를 열려면 위치를 공유하세요. 위치 없이도 주소로 문제를 신고할 수 있습니다.",
     "use_location": "내 위치 사용"
   }
 }

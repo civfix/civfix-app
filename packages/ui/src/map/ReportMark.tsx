@@ -44,9 +44,9 @@ const useStyles = makeThemedStyles((t) => ({
   box: {
     borderRadius: t.radius.sm,
   },
+  // No tile behind the pin (F-W leading): the category marker stands on the row's own ground.
   pinBox: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.fill,
   },
 }))

@@ -23,7 +23,8 @@ import { showBackAffordance } from "./backAffordance"
 import { hasDetailHeader } from "./SheetHeader.shared"
 import { detailTrailingActionFor, type DetailTrailingAction } from "./detailTrailingAction"
 import { DetailTrailingButton } from "./DetailTrailingButton"
-import { expandedFramePlan, NAV_FOOTPRINT, NAV_LEFT, NAV_TOP } from "./expandedFramePlan"
+import { cardStackOf, expandedFramePlan, NAV_FOOTPRINT, NAV_LEFT, NAV_TOP } from "./expandedFramePlan"
+import { DROP_PIN_CLEARANCE, DropPinPopover } from "./DropPinPopover"
 import { cssTransition } from "./motionCss"
 import { surfaceKey } from "./bodyLayout"
 import { clearOcclusionLeft, writeOcclusionLeft } from "./occlusionVar"
@@ -84,11 +85,14 @@ export function ExpandedShell({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("nav")
-  const { width } = useWindowDimensions()
+  const { width, height } = useWindowDimensions()
   const liveStack = useNavStore((s) => s.stack)
   const liveActive = useNavStore((s) => s.active)
-  const stack = ownedStack ?? liveStack
-  const active = ownedStack ? (ownedStack[ownedStack.length - 1] ?? null) : liveActive
+  const fullStack = ownedStack ?? liveStack
+  const fullActive = ownedStack ? (ownedStack[ownedStack.length - 1] ?? null) : liveActive
+  const dropPin = fullActive?.kind === "drop-pin" ? fullActive : null
+  const stack = cardStackOf(fullStack)
+  const active = dropPin ? (stack[stack.length - 1] ?? null) : fullActive
   const view = useNavStore((s) => s.view)
   const storedWidth = useSidebarStore((s) => s.width)
   const setWidth = useSidebarStore((s) => s.setWidth)
@@ -232,6 +236,16 @@ export function ExpandedShell({
 
         {atHome ? <AppPromoCard /> : null}
       </Animated.View>
+
+      {dropPin ? (
+        <DropPinPopover
+          entry={dropPin}
+          renderBody={renderBody}
+          view={view}
+          centerX={occlusionLeft + (width - occlusionLeft) / 2}
+          bottom={height / 2 + DROP_PIN_CLEARANCE}
+        />
+      ) : null}
 
       <Animated.View
         {...resizeResponder.panHandlers}

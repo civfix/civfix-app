@@ -13,7 +13,9 @@
     "hideAll": "Hide all",
     "showAllA11y": "Show every layer",
     "hideAllA11y": "Hide every layer",
-    "noneShown": "All layers are hidden"
+    "noneShown": "All layers are hidden",
+    "someHidden_one": "{{count}} layer hidden",
+    "someHidden_other": "{{count}} layers hidden"
   },
   "preview": {
     "close": "Close preview",
@@ -83,7 +85,7 @@
   "finding_area": "Finding your area…",
   "pending": {
     "stalled_title": "Couldn't find your area",
-    "stalled_body": "Share your location to open the map where you are.",
+    "stalled_body": "Share your location to open the map where you are. You can still report a problem and place it by address.",
     "use_location": "Use my location"
   }
 }

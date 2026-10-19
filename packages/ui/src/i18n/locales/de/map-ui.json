@@ -13,7 +13,9 @@
     "hideAll": "Alle ausblenden",
     "showAllA11y": "Alle Ebenen zeigen",
     "hideAllA11y": "Alle Ebenen ausblenden",
-    "noneShown": "Alle Ebenen sind ausgeblendet"
+    "noneShown": "Alle Ebenen sind ausgeblendet",
+    "someHidden_one": "{{count}} Ebene ausgeblendet",
+    "someHidden_other": "{{count}} Ebenen ausgeblendet"
   },
   "preview": {
     "close": "Vorschau schließen",
@@ -83,7 +85,7 @@
   "finding_area": "Deine Gegend wird gesucht…",
   "pending": {
     "stalled_title": "Dein Gebiet wurde nicht gefunden",
-    "stalled_body": "Teile deinen Standort, um die Karte dort zu öffnen, wo du bist.",
+    "stalled_body": "Teile deinen Standort, um die Karte dort zu öffnen, wo du bist. Du kannst trotzdem ein Problem melden und es per Adresse setzen.",
     "use_location": "Meinen Standort verwenden"
   }
 }

@@ -10,6 +10,7 @@ import {
   useMapViewport,
   useLayoutMode,
   enabledCategoriesArray,
+  countInRegion,
   shellOcclusionLeft,
   useAppPromoStore,
   openDropPinMenu,
@@ -80,6 +81,9 @@ export function HomeMap() {
   React.useEffect(() => {
     setCounts(reports.data?.counts ?? null)
   }, [reports.data, setCounts])
+  React.useEffect(() => {
+    useReportFilterStore.getState().setEventCount(countInRegion(cleanups.data ?? [], bbox))
+  }, [cleanups.data, bbox])
 
   // There is no fallback coordinate: with no precise, approximate or remembered centre the map is not
   // mounted at all (@civfix/contract DECISIONS §45). The initial fly is skipped when a detail focus or

@@ -14,12 +14,19 @@ import { useEventWhen, useLocale, useT } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { ReportMark } from "../map/ReportMark"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { reportThumbUrl } from "./reportsListModel"
 import { useListTimeAgo } from "./useListTimeAgo"
 
+/** The street part of an address: what tells reports a block apart inside one cluster. */
+function streetOf(addr: string | null | undefined): string | null {
+  const street = addr?.split(",")[0]?.trim()
+  return street ? street : null
+}
+
 /**
- * Everything at one spot, so the address that would repeat on every row is left out: the rows differ by
- * photo, title, category, age and status, which is what a person scans for here.
+ * A cluster gathers nearby reports, not one spot, so each row keeps its street; the meta line pairs the
+ * kind with the street, and status with age, so each line holds one middot between peers.
  */
 function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
   const th = useTheme()
@@ -28,11 +35,11 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
   const { t: tDetail } = useT("report-detail")
   const { data: report } = useReport(pin.id)
   const category = report?.category ?? pin.category
-  const categoryLabel = t(`enums:category.${category}`)
-  const title = (report?.title ?? pin.title)?.trim() || categoryLabel
+  const kindLabel = t(reportKindLabelKey(category, report?.type ?? pin.type))
+  const title = (report?.title ?? pin.title)?.trim() || kindLabel
   const status = report?.status ?? pin.status
   const statusLabel = citizenStatusLabel(tDetail, status)
-  const meta = report ? `${categoryLabel} · ${timeAgo(report.createdAt)}` : categoryLabel
+  const street = streetOf(report?.addr ?? pin.addr)
   const open = useCallback(() => {
     useNavStore.getState().push({ kind: "pin", id: pin.id, lat: pin.lat, lng: pin.lng })
   }, [pin.id, pin.lat, pin.lng])
@@ -50,10 +57,13 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
       sub={
         <>
           <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-            {meta}
+            {street ? `${kindLabel} · ${street}` : kindLabel}
           </Text>
-          <Text variant="footnoteStrong" color={statusTone(status, th).fg} numberOfLines={1}>
-            {statusLabel}
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+            <Text variant="footnoteStrong" color={statusTone(status, th).fg}>
+              {statusLabel}
+            </Text>
+            {report ? ` · ${timeAgo(report.createdAt)}` : null}
           </Text>
         </>
       }
@@ -63,7 +73,9 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
   )
 }
 
+/** The event's row face matches its map preview: when and how many are going, then where. */
 function ClusterEventRow({ event }: { event: CleanupDTO }) {
+  const th = useTheme()
   const { t } = useT("event-list")
   const { locale } = useLocale()
   const when = useEventWhen(event)
@@ -77,7 +89,18 @@ function ClusterEventRow({ event }: { event: CleanupDTO }) {
     <ListRow
       leading={<DateTile day={day} month={month} />}
       title={event.title}
-      sub={`${when.dow}, ${when.timeWithZone} · ${t("card.going", { count: event.going })}`}
+      sub={
+        <>
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+            {`${when.dow}, ${when.timeWithZone} · ${t("card.going", { count: event.going })}`}
+          </Text>
+          {event.address?.trim() ? (
+            <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+              {event.address.trim()}
+            </Text>
+          ) : null}
+        </>
+      }
       onPress={onPress}
     />
   )

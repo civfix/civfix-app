@@ -13,7 +13,9 @@
     "hideAll": "Ocultar todo",
     "showAllA11y": "Mostrar todas las capas",
     "hideAllA11y": "Ocultar todas las capas",
-    "noneShown": "Todas las capas están ocultas"
+    "noneShown": "Todas las capas están ocultas",
+    "someHidden_one": "{{count}} capa oculta",
+    "someHidden_other": "{{count}} capas ocultas"
   },
   "preview": {
     "close": "Cerrar vista previa",
@@ -83,7 +85,7 @@
   "finding_area": "Buscando tu zona…",
   "pending": {
     "stalled_title": "No se encontró tu zona",
-    "stalled_body": "Comparte tu ubicación para abrir el mapa donde estás.",
+    "stalled_body": "Comparte tu ubicación para abrir el mapa donde estás. Aún puedes reportar un problema y ubicarlo por dirección.",
     "use_location": "Usar mi ubicación"
   }
 }
