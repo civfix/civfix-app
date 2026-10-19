@@ -32,8 +32,13 @@ describe("the resolved centre is the only centre", () => {
   })
 
   it("mounts NO map until a centre exists, and shows the finding-your-area surface meanwhile", () => {
-    expect(code).toContain("if (seedCenter === null) return <MapPending />")
+    expect(code).toContain("if (seedCenter === null) {")
+    expect(code).toContain("return <MapPending stalled={stalled} onUseLocation={locateMe} />")
     expect(code).toContain("initialCenter={seedCenter}")
+  })
+
+  it("calls the wait stalled only once every automatic source has answered without a centre", () => {
+    expect(code).toContain("const stalled = preciseSettled && approximate.isError && !bootCamera")
   })
 
   it("seeds the camera source at the same moment it seeds the centre, so the seed is never re-flown", () => {

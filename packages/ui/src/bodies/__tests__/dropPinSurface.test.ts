@@ -9,9 +9,15 @@ const catalog = (locale: string): { dropPin: Record<string, unknown> } =>
   ) as { dropPin: Record<string, unknown> }
 
 describe("the drop-pin menu offers one thing to do with the spot", () => {
-  it("keeps 'Report an issue here' as the only action card", () => {
-    expect(SRC).toContain('title={t("dropPin.report.title")}')
-    expect(SRC.match(/<ActionCard/g) ?? []).toHaveLength(1)
+  it("offers 'Report a problem here' as its one primary Button, no action card around it", () => {
+    expect(SRC).toContain('<Button label={t("dropPin.report.title")} icon={iconMap.Camera} onPress={onReport} />')
+    expect(SRC.match(/<Button label=/g) ?? []).toHaveLength(1)
+    expect(SRC).not.toContain("ActionCard")
+  })
+
+  it("names the discard step for its outcome and keeps 'Keep editing' true to its word", () => {
+    expect(SRC).toContain('<Button variant="destructive" label={t("dropPin.confirm.discard")} onPress={onConfirmReset} />')
+    expect(SRC).toContain('<Button variant="secondary" label={t("dropPin.confirm.keep")} onPress={openReportFlow} />')
   })
 
   it("no longer hosts an event from the pin", () => {
