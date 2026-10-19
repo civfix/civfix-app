@@ -2,16 +2,13 @@
 
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ShieldCheck, CheckCircle2, MapPin, Loader2, ArrowRight } from "lucide-react"
 import { ErrorCode, type ReportDTO, toAppError } from "@civfix/contract"
 
 import { useT } from "@civfix/ui/i18n"
 
 import { DetailShell } from "@/components/detail-shell"
-import { EmptyState } from "@/components/ui/empty-state"
-import { StatusBadge } from "@civfix/ui"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { PageState } from "@/components/standalone/page-state"
+import { Button, StatusBadge } from "@civfix/ui"
 import { api } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
 import { replaceUrlInPlace } from "@/lib/replace-url"
@@ -140,7 +137,7 @@ export function ClaimView() {
   }, [isAuthenticated, claimCode, phase, runClaim])
 
   return (
-    <DetailShell backLabel={t("backToMap")}>
+    <DetailShell>
       {phase === "done" && report ? (
         <ClaimedReport report={report} />
       ) : phase === "claiming" ? (
@@ -208,56 +205,26 @@ function Intro({
   const { t } = useT("web-claims")
   if (!hasCode) {
     return (
-      <EmptyState
-        icon={<ShieldCheck className="h-6 w-6" aria-hidden="true" />}
+      <PageState
         title={t("empty.title")}
-        titleAs="h1"
         body={t("empty.body")}
-        action={
-          <Button variant="outline" onClick={onBrowse}>
-            {t("empty.action")}
-          </Button>
-        }
+        actions={<Button label={t("empty.action")} variant="secondary" onPress={onBrowse} />}
       />
     )
   }
-
   return (
-    <div className="text-center">
-      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-primary">
-        <ShieldCheck className="h-7 w-7" aria-hidden="true" />
-      </span>
-      <h1 className="font-display text-title1 font-bold text-text">{t("intro.title")}</h1>
-      <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("intro.body")}</p>
-
-      <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left">
-        <ValueItem>{t("intro.value.status")}</ValueItem>
-        <ValueItem>{t("intro.value.notified")}</ValueItem>
-        <ValueItem>{t("intro.value.onePlace")}</ValueItem>
-      </ul>
-
-      <div className="mt-6 flex justify-center">
-        {isAuthenticated ? (
-          <p className="inline-flex items-center gap-2 text-body text-text-3">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            {t("linking")}
-          </p>
+    <PageState
+      title={t("intro.title")}
+      body={t("intro.body")}
+      live
+      actions={
+        isAuthenticated ? (
+          <p className="text-body text-text-2">{t("linking")}</p>
         ) : (
-          <Button size="lg" onClick={onSignIn}>
-            {t("intro.signIn")}
-          </Button>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function ValueItem({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2 text-body text-text-2">
-      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-      <span>{children}</span>
-    </li>
+          <Button label={t("intro.signIn")} onPress={onSignIn} />
+        )
+      }
+    />
   )
 }
 
@@ -268,50 +235,30 @@ function ClaimedReport({ report }: { report: ReportDTO }) {
   const place = report.addr?.trim()
 
   return (
-    <div>
-      <div className="text-center">
-        <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-success">
-          <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-        </span>
-        <h1 className="font-display text-title1 font-bold text-text">{t("linked.title")}</h1>
-        <p className="mt-1.5 text-body text-text-3">{t("linked.body")}</p>
-      </div>
-
-      <div className="mt-6 rounded-lg border border-separator bg-surface p-4 shadow-s1">
-        <div className="flex items-center justify-between gap-3">
-          <span className="truncate font-display text-title3 font-bold text-text">{title}</span>
+    <PageState
+      title={t("linked.title")}
+      body={t("linked.body")}
+      actions={
+        <>
+          <Button label={t("linked.viewReport")} onPress={() => router.push(`/pin/${report.id}`)} />
+          <Button label={t("linked.yourReports")} variant="secondary" onPress={() => router.push("/reports")} />
+        </>
+      }
+    >
+      <div className="mt-6 rounded-lg border border-separator px-4 py-3">
+        <p className="truncate text-headline font-semibold text-text">{title}</p>
+        {place ? <p className="mt-0.5 truncate text-footnote text-text-2">{place}</p> : null}
+        <div className="mt-2">
           <StatusBadge status={report.status} />
         </div>
-        {place && (
-          <p className="mt-1 flex items-center gap-1.5 text-footnote text-text-3">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {place}
-          </p>
-        )}
       </div>
-
-      <div className="mt-5 flex flex-col gap-2.5">
-        <Button onClick={() => router.push(`/pin/${report.id}`)}>
-          {t("linked.viewReport")}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Button>
-        <Button variant="outline" onClick={() => router.push("/reports")}>
-          {t("linked.yourReports")}
-        </Button>
-      </div>
-    </div>
+    </PageState>
   )
 }
 
 function ClaimingState() {
   const { t } = useT("web-claims")
-  return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-      <p className="mt-3 text-body text-text-2">{t("linking")}</p>
-      <Skeleton className="mt-6 h-20 w-full max-w-sm rounded-lg" />
-    </div>
-  )
+  return <PageState title={t("intro.title")} body={t("linking")} live />
 }
 
 function ErrorState({
@@ -325,15 +272,10 @@ function ErrorState({
 }) {
   const { t } = useT("web-claims")
   return (
-    <EmptyState
+    <PageState
       title={title ?? t("error.title")}
-      titleAs="h1"
       body={message}
-      action={
-        <Button variant="outline" onClick={onRetry}>
-          {t("error.retry")}
-        </Button>
-      }
+      actions={<Button label={t("error.retry")} variant="secondary" onPress={onRetry} />}
     />
   )
 }

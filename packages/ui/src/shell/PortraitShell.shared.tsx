@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { Platform, StyleSheet, View } from "react-native"
 import { useNavStore, type DetailEntry, type View as NavView } from "../nav"
-import { makeThemedStyles, motion } from "../theme"
+import { makeThemedStyles, motion, space } from "../theme"
 import { BodyTransition } from "./BodyTransition"
 import { CompactShell } from "./CompactShell"
 import { makeKeyboardAwareScrollHost } from "./KeyboardAwareScroll"
@@ -12,6 +12,8 @@ import { PLAIN_SCROLL_HOST, ScrollHostProvider } from "./ScrollHost"
 import { SearchBodyReveal } from "./SearchBodyReveal"
 import { TabBar } from "./TabBar"
 import { MapReportButton } from "./MapReportButton"
+import { MapFirstRunHint } from "./MapFirstRunHint"
+import { BUTTON_HEIGHT } from "../primitives/Button"
 import { DOCK_RIDER_GAP, DOCK_SIDE_PAD } from "./tabBarLogic"
 import { portraitDockVisible, portraitFramePlan, reportDraftStartsFresh, type PortraitShellPlan } from "./bodyLayout"
 import { useTabBarStore } from "./tabBarStore"
@@ -295,10 +297,16 @@ export function PortraitShellFrame({
           pointerEvents={sheetActive ? "none" : "box-none"}
         >
           {view === "map" && !sheetMounted ? (
-            <MapReportButton
-              bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP}
-              right={DOCK_SIDE_PAD}
-            />
+            <>
+              <MapFirstRunHint
+                bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP + BUTTON_HEIGHT.regular + space["3"]}
+                side={DOCK_SIDE_PAD}
+              />
+              <MapReportButton
+                bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP}
+                right={DOCK_SIDE_PAD}
+              />
+            </>
           ) : null}
           <TabBar />
         </View>

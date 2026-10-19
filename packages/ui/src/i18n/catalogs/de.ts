@@ -10,6 +10,7 @@ import de_account_blocked from "../locales/de/account-blocked.json"
 import de_account_delete from "../locales/de/account-delete.json"
 import de_address from "../locales/de/address.json"
 import de_appearance_settings from "../locales/de/appearance-settings.json"
+import de_auth from "../locales/de/auth.json"
 import de_channel_create from "../locales/de/channel-create.json"
 import de_common from "../locales/de/common.json"
 import de_common_datetime from "../locales/de/common-datetime.json"
@@ -38,6 +39,7 @@ import de_event_members from "../locales/de/event-members.json"
 import de_event_resources from "../locales/de/event-resources.json"
 import de_event_rsvp from "../locales/de/event-rsvp.json"
 import de_event_slots from "../locales/de/event-slots.json"
+import de_first_run from "../locales/de/first-run.json"
 import de_group_create from "../locales/de/group-create.json"
 import de_group_info from "../locales/de/group-info.json"
 import de_home_feed from "../locales/de/home-feed.json"
@@ -64,13 +66,8 @@ import de_map_address from "../locales/de/map-address.json"
 import de_map_ui from "../locales/de/map-ui.json"
 import de_messages_list from "../locales/de/messages-list.json"
 import de_mobile_a11y from "../locales/de/mobile-a11y.json"
-import de_mobile_auth_otp from "../locales/de/mobile-auth-otp.json"
-import de_mobile_auth_registration from "../locales/de/mobile-auth-registration.json"
-import de_mobile_auth_signin from "../locales/de/mobile-auth-signin.json"
-import de_mobile_auth_welcome from "../locales/de/mobile-auth-welcome.json"
 import de_mobile_branding from "../locales/de/mobile-branding.json"
 import de_mobile_errors from "../locales/de/mobile-errors.json"
-import de_mobile_onboarding from "../locales/de/mobile-onboarding.json"
 import de_mobile_report_camera from "../locales/de/mobile-report-camera.json"
 import de_mobile_system from "../locales/de/mobile-system.json"
 import de_nav from "../locales/de/nav.json"
@@ -103,7 +100,6 @@ import de_web_auth from "../locales/de/web-auth.json"
 import de_web_claims from "../locales/de/web-claims.json"
 import de_web_common from "../locales/de/web-common.json"
 import de_web_guest_cancel from "../locales/de/web-guest-cancel.json"
-import de_web_registration from "../locales/de/web-registration.json"
 import de_web_service_record from "../locales/de/web-service-record.json"
 import de_web_signup from "../locales/de/web-signup.json"
 import de_web_unsubscribe from "../locales/de/web-unsubscribe.json"
@@ -114,6 +110,7 @@ const catalog: ResourceLanguage = {
   "account-delete": de_account_delete,
   "address": de_address,
   "appearance-settings": de_appearance_settings,
+  "auth": de_auth,
   "channel-create": de_channel_create,
   "common": de_common,
   "common-datetime": de_common_datetime,
@@ -142,6 +139,7 @@ const catalog: ResourceLanguage = {
   "event-resources": de_event_resources,
   "event-rsvp": de_event_rsvp,
   "event-slots": de_event_slots,
+  "first-run": de_first_run,
   "group-create": de_group_create,
   "group-info": de_group_info,
   "home-feed": de_home_feed,
@@ -168,13 +166,8 @@ const catalog: ResourceLanguage = {
   "map-ui": de_map_ui,
   "messages-list": de_messages_list,
   "mobile-a11y": de_mobile_a11y,
-  "mobile-auth-otp": de_mobile_auth_otp,
-  "mobile-auth-registration": de_mobile_auth_registration,
-  "mobile-auth-signin": de_mobile_auth_signin,
-  "mobile-auth-welcome": de_mobile_auth_welcome,
   "mobile-branding": de_mobile_branding,
   "mobile-errors": de_mobile_errors,
-  "mobile-onboarding": de_mobile_onboarding,
   "mobile-report-camera": de_mobile_report_camera,
   "mobile-system": de_mobile_system,
   "nav": de_nav,
@@ -207,7 +200,6 @@ const catalog: ResourceLanguage = {
   "web-claims": de_web_claims,
   "web-common": de_web_common,
   "web-guest-cancel": de_web_guest_cancel,
-  "web-registration": de_web_registration,
   "web-service-record": de_web_service_record,
   "web-signup": de_web_signup,
   "web-unsubscribe": de_web_unsubscribe,

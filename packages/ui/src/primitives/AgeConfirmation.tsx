@@ -1,8 +1,9 @@
 import React from "react"
 import { View, Pressable } from "react-native"
-import { makeThemedStyles, webCursor, webHover, focusRingProps, PRESSED_OPACITY } from "../theme"
+import { makeThemedStyles, webCursor, webHover, focusRingProps, HOVERED_OPACITY, MIN_TOUCH_TARGET, PRESSED_OPACITY } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
+import { Button } from "./Button"
 import { CheckboxBox } from "./CheckboxBox"
 
 export interface AgeConfirmationProps {
@@ -48,70 +49,47 @@ export function AgeConfirmation({ confirmed, onConfirmedChange }: AgeConfirmatio
       </Pressable>
 
       {under13 ? (
-        <View style={styles.notice} accessibilityLiveRegion="polite">
-          <Text variant="caption" style={styles.noticeText} accessibilityRole="alert">
-            {t("under13.message")}
-          </Text>
-        </View>
+        <Text variant="footnote" style={styles.notice} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {t("under13.message")}
+        </Text>
       ) : (
-        <Pressable
-          onPress={declareUnder13}
-          accessibilityRole="button"
-          accessibilityLabel={t("under13.declare")}
-          hitSlop={6}
-          {...focusRingProps}
-          style={({ pressed }) => [webCursor(), pressed ? styles.underPressed : null]}
-        >
-          <Text variant="caption" style={styles.under}>
-            {t("under13.declare")}
-          </Text>
-        </Pressable>
+        <View style={styles.underRow}>
+          <Button label={t("under13.declare")} variant="tertiary" size="compact" onPress={declareUnder13} />
+        </View>
       )}
     </View>
   )
 }
 
+// The checkbox box (22) plus the row gap: the under-13 line starts under the label, not under the box.
+const LABEL_INSET = 22 + 12
+
 const useStyles = makeThemedStyles((t) => ({
   wrap: {
-    gap: t.space["2"],
+    gap: t.space.hair,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["3"],
-    minHeight: 52,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: t.radius.sm,
   },
   rowHovered: {
-    borderColor: t.colors.outline,
+    opacity: HOVERED_OPACITY,
   },
   rowPressed: {
-    opacity: 0.92,
+    opacity: PRESSED_OPACITY,
   },
   label: {
     flex: 1,
   },
-  under: {
-    textAlign: "center",
-    textDecorationLine: "underline",
-  },
-  underPressed: {
-    opacity: PRESSED_OPACITY,
+  underRow: {
+    flexDirection: "row",
+    paddingLeft: LABEL_INSET - t.space["3"],
   },
   notice: {
-    backgroundColor: t.colors.fill,
-    borderRadius: t.radius.sm,
-    borderWidth: 1,
-    borderColor: t.colors.separator,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["3"],
-  },
-  noticeText: {
     color: t.colors.text2,
+    paddingLeft: LABEL_INSET,
   },
 }))

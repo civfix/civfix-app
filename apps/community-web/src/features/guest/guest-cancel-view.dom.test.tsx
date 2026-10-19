@@ -14,6 +14,13 @@ vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
   return makeI18nMock()
 })
+vi.mock("@civfix/ui", () => ({
+  Button: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => (
+    <button type="button" disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
+  ),
+}))
 vi.mock("@/components/detail-shell", () => ({
   DetailShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))

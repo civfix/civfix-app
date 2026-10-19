@@ -9,7 +9,6 @@ import {
 } from "react-native"
 import {
   makeThemedStyles,
-  useTheme,
   focusRingProps,
   headingLevel,
   linkKeyProps,
@@ -19,7 +18,8 @@ import {
   HOVERED_OPACITY,
   PRESSED_OPACITY,
 } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { Text, iconMap } from "../typography"
+import { IconButton } from "../primitives/IconButton"
 import { useT } from "../i18n"
 import { useOpenExternal } from "../capabilities"
 import { useToast } from "../primitives/toastContext"
@@ -34,13 +34,9 @@ const BADGE_WIDTH: Record<AppStore, number> = {
   "google-play": 135,
 }
 
-const DISMISS_SIZE = 32
-const DISMISS_HIT_SLOP = 6
-const DISMISS_PRESSED_OPACITY = 0.55
 
 export function AppPromoCard() {
   const styles = useStyles()
-  const th = useTheme()
   const { surface, links, dismiss } = useAppPromo()
   const setCardHeight = useAppPromoStore((s) => s.setCardHeight)
   const { t } = useT("web-common")
@@ -77,25 +73,12 @@ export function AppPromoCard() {
         <Text variant="headline" style={styles.title} accessibilityRole="header" {...headingLevel(2)}>
           {t("app_promo.card_title")}
         </Text>
-        <Pressable
-          onPress={dismiss}
-          accessibilityRole="button"
-          accessibilityLabel={t("app_promo.dismiss")}
-          hitSlop={DISMISS_HIT_SLOP}
-          {...focusRingProps}
-          style={(state) => [
-            styles.dismiss,
-            webCursor(),
-            webTransition,
-            webHover(state) ? styles.hovered : null,
-            state.pressed ? styles.dismissPressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
-        </Pressable>
+        <View style={styles.dismiss}>
+          <IconButton icon={iconMap.Close} glyph="md" accessibilityLabel={t("app_promo.dismiss")} onPress={dismiss} />
+        </View>
       </View>
 
-      <Text variant="caption" style={styles.body}>{t("app_promo.card_body")}</Text>
+      <Text variant="footnote" style={styles.body}>{t("app_promo.card_body")}</Text>
 
       <View style={styles.badges}>
         {links.map((link) => (
@@ -144,26 +127,21 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: t.space["2"],
+    marginBottom: t.space["1"],
   },
   title: {
     color: t.colors.text,
   },
+  // The 44pt box overhangs the gutter so the glyph lines up with the badges' right edge.
   dismiss: {
-    width: DISMISS_SIZE,
-    height: DISMISS_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: t.radius.pill,
-  },
-  dismissPressed: {
-    opacity: DISMISS_PRESSED_OPACITY,
+    marginRight: -t.space["3"],
+    marginVertical: -t.space["2"],
   },
   hovered: {
     opacity: HOVERED_OPACITY,
   },
   body: {
-    color: t.colors.text3,
+    color: t.colors.text2,
     marginBottom: t.space["3"],
   },
   badges: {

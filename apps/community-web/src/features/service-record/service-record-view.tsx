@@ -1,15 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  BadgeCheck,
-  Copy,
-  Loader2,
-  Printer,
-  SearchX,
-  ShieldCheck,
-  ShieldX,
-} from "lucide-react"
+import { BadgeCheck, Copy, ShieldX } from "lucide-react"
 import {
   ErrorCode,
   formatCertificateCode,
@@ -21,9 +13,10 @@ import { formatCertificateHours, formatCount } from "@civfix/ui/helpers"
 import { safeDateFormat } from "@civfix/contract/datetime"
 import { EMPTY_VALUE, useT } from "@civfix/ui/i18n"
 
+import { Button } from "@civfix/ui"
+
 import { DetailShell } from "@/components/detail-shell"
-import { Button } from "@/components/ui/button"
-import { EmptyState } from "@/components/ui/empty-state"
+import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
 import { replaceUrlInPlace } from "@/lib/replace-url"
 import {
@@ -105,8 +98,7 @@ export function ServiceRecordView() {
   }, [verify])
 
   const onSubmit = React.useCallback(
-    (event: React.FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
+    () => {
       // The same normalization as the URL path, so a typed code behaves exactly like one from a link.
       const code = normalizeCertificateCode(input)
       if (code === null) {
@@ -156,26 +148,26 @@ function CodeForm({
 }: {
   value: string
   onChange: (next: string) => void
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
+  onSubmit: () => void
 }) {
   const { t } = useT("web-service-record")
   const inputId = React.useId()
 
   return (
-    <div className="text-center">
-      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-primary">
-        <ShieldCheck className="h-7 w-7" aria-hidden="true" />
-      </span>
-      <h1 className="font-display text-title1 font-bold text-text">{t("title")}</h1>
-      <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("subtitle")}</p>
-
-      <form className="mx-auto mt-6 flex max-w-sm flex-col gap-3 text-left" onSubmit={onSubmit}>
-        <label className="text-footnote font-semibold text-text-2" htmlFor={inputId}>
+    <PageState title={t("title")} body={t("subtitle")}>
+      <form
+        className="mt-6 flex max-w-sm flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSubmit()
+        }}
+      >
+        <label className="text-footnote font-semibold text-text" htmlFor={inputId}>
           {t("enter_code")}
         </label>
         <input
           id={inputId}
-          className="w-full rounded-md border border-separator bg-surface px-3 py-2 font-mono text-title3 text-text placeholder:text-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-12 w-full rounded-md border border-outline bg-surface px-4 font-mono text-headline text-text placeholder:text-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={t("code_placeholder")}
@@ -184,23 +176,16 @@ function CodeForm({
           spellCheck={false}
           maxLength={CODE_INPUT_MAX_LENGTH}
         />
-        <Button type="submit" size="lg" disabled={value.trim().length === 0}>
-          {t("verify")}
-        </Button>
+        <Button label={t("verify")} disabled={value.trim().length === 0} onPress={onSubmit} />
       </form>
-
       <Disclaimer />
-    </div>
+    </PageState>
   )
 }
 
 function CheckingState({ label }: { label: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 text-center" aria-live="polite">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-      <p className="mt-3 text-body text-text-2">{label}</p>
-    </div>
-  )
+  const { t } = useT("web-service-record")
+  return <PageState title={t("title")} body={label} live />
 }
 
 /**
@@ -219,53 +204,26 @@ function RecordVerdict({
   const { t } = useT("web-service-record")
   const revoked = record.status === "revoked"
   const holder = record.holderName?.trim() || (record.holderHandle ? `@${record.holderHandle}` : null)
+  const VerdictGlyph = revoked ? ShieldX : BadgeCheck
 
   return (
-    <div>
-      <section
-        className={`sr-card rounded-lg border p-6 text-center shadow-s1 ${
-          revoked ? "border-separator bg-fill" : "border-separator bg-fill"
-        }`}
-        aria-live="polite"
-      >
-        <span
-          className={`sr-verdict-icon mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill ${
-            revoked ? "bg-surface text-text-3" : "bg-fill text-success"
-          }`}
-        >
-          {revoked ? (
-            <ShieldX className="h-7 w-7" aria-hidden="true" />
-          ) : (
-            <BadgeCheck className="h-7 w-7" aria-hidden="true" />
-          )}
-        </span>
-
-        <h1 className="font-display text-title1 font-bold text-text">
-          {revoked ? t("revoked_title") : t("valid_title")}
-        </h1>
-
-        {revoked ? (
-          <p className="mx-auto mt-2 max-w-md text-body text-text-2">
-            {t("revoked_body", { date: formatDate(record.revokedAt, locale) })}
-          </p>
-        ) : (
-          <>
-            {holder !== null && (
-              <p className="mx-auto mt-2 max-w-md text-body text-text-2">
-                {t("valid_subtitle", { name: holder })}
-              </p>
-            )}
-            {/* The icon above is decorative; this carries the verdict to assistive tech. */}
-            <p className="sr-only">{t("valid_a11y")}</p>
-          </>
-        )}
-
-        <p className="sr-code mt-4 font-mono text-title3 font-semibold text-text">
-          {formatCertificateCode(record.code)}
+    <section aria-live="polite">
+      <h1 className="flex items-center gap-2 text-title1 font-bold text-text">
+        <VerdictGlyph className={`h-7 w-7 shrink-0 ${revoked ? "text-text-3" : "text-success"}`} aria-hidden="true" />
+        {revoked ? t("revoked_title") : t("valid_title")}
+      </h1>
+      {revoked ? (
+        <p className="mt-2 max-w-prose text-body text-text-2">
+          {t("revoked_body", { date: formatDate(record.revokedAt, locale) })}
         </p>
-      </section>
+      ) : holder !== null ? (
+        <p className="mt-2 max-w-prose text-body text-text-2">{t("valid_subtitle", { name: holder })}</p>
+      ) : null}
+      {revoked ? null : <p className="sr-only">{t("valid_a11y")}</p>}
 
-      <dl className="sr-card mt-4 grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-separator bg-surface p-5 sm:grid-cols-2">
+      <p className="sr-code mt-4 font-mono text-title3 font-semibold text-text">{formatCertificateCode(record.code)}</p>
+
+      <dl className="sr-facts mt-6 border-t border-separator">
         <Field label={t("issued")} value={formatDate(record.issuedAt, locale)} />
         <Field label={t("hours")} value={formatCertificateHours(record.totalHours, locale)} />
         <Field label={t("activities")} value={formatCount(record.entryCount, locale)} />
@@ -281,30 +239,24 @@ function RecordVerdict({
         {record.jurisdictionNames && record.jurisdictionNames.length > 0 && (
           <Field label={t("communities")} value={record.jurisdictionNames.join(", ")} />
         )}
+        {record.documentSha256 && <Fingerprint sha256={record.documentSha256} />}
       </dl>
-
-      {record.documentSha256 && <Fingerprint sha256={record.documentSha256} />}
 
       <Disclaimer />
 
-      <div className="sr-no-print mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-        <Button variant="outline" onClick={() => window.print()}>
-          <Printer className="h-4 w-4" aria-hidden="true" />
-          {t("print")}
-        </Button>
-        <Button variant="ghost" onClick={onReset}>
-          {t("try_again")}
-        </Button>
+      <div className="sr-no-print mt-6 flex flex-wrap items-center gap-3">
+        <Button label={t("print")} variant="secondary" onPress={() => window.print()} />
+        <Button label={t("try_again")} variant="tertiary" onPress={onReset} />
       </div>
-    </div>
+    </section>
   )
 }
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <dt className="text-caption font-semibold text-text-3">{label}</dt>
-      <dd className="mt-0.5 text-body text-text">{value}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-separator py-3">
+      <dt className="text-footnote text-text-2">{label}</dt>
+      <dd className="text-right text-body tabular-nums text-text">{value}</dd>
     </div>
   )
 }
@@ -334,26 +286,24 @@ function Fingerprint({ sha256 }: { sha256: string }) {
   }, [sha256])
 
   return (
-    <div className="sr-card mt-4 rounded-lg border border-separator bg-surface p-5">
-      <p className="text-caption font-semibold text-text-3">
-        {t("fingerprint")}
-      </p>
-      <div className="mt-1.5 flex items-start gap-2">
-        <code className="min-w-0 flex-1 break-all font-mono text-footnote text-text-2">{sha256}</code>
+    <div className="border-b border-separator py-3">
+      <dt className="text-footnote text-text-2">{t("fingerprint")}</dt>
+      <dd className="mt-1 flex items-start gap-2">
+        <code className="min-w-0 flex-1 break-all font-mono text-footnote text-text">{sha256}</code>
         <button
           type="button"
           onClick={copy}
           aria-label={t("fingerprint_copy_a11y")}
-          className="sr-no-print inline-flex shrink-0 items-center gap-1.5 rounded-sm px-2 py-1 text-footnote font-semibold text-text-2 transition-colors duration-d2 ease-out hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="sr-no-print inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-text-2 transition-colors duration-d2 ease-out hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+          <Copy className="h-4 w-4" aria-hidden="true" />
         </button>
         {/* Outside the button: its accessible name is fixed by aria-label, so text inside it is never
             announced. The region stays mounted so screen readers pick up the change. */}
-        <span role="status" className="sr-no-print shrink-0 py-1 text-footnote font-semibold text-text-2">
+        <span role="status" className="sr-no-print shrink-0 py-3 text-footnote font-semibold text-text-2">
           {copied ? t("copied") : ""}
         </span>
-      </div>
+      </dd>
     </div>
   )
 }
@@ -370,41 +320,22 @@ function ErrorVerdict({
     reason === "notFound" ? t("not_found") : reason === "badCode" ? t("bad_code") : t("error")
 
   return (
-    <div>
-      {/* The page keeps a real <h1> in every state, so this publicly linkable document is never
-          headingless whatever the failure reason. */}
-      <h1 className="mb-4 text-center font-display text-title1 font-bold text-text">
-        {t("title")}
-      </h1>
-      <EmptyState
-        icon={
-          reason === "network" ? (
-            <ShieldX className="h-6 w-6" aria-hidden="true" />
-          ) : (
-            <SearchX className="h-6 w-6" aria-hidden="true" />
-          )
-        }
-        iconTone="neutral"
-        body={<span aria-live="polite">{body}</span>}
-        action={
-          <Button variant="outline" onClick={onReset}>
-            {t("try_again")}
-          </Button>
-        }
-      />
+    // The page keeps a real <h1> in every state, so this publicly linkable document is never headingless.
+    <PageState
+      title={t("title")}
+      body={body}
+      live
+      actions={<Button label={t("try_again")} variant="secondary" onPress={onReset} />}
+    >
       <Disclaimer />
-    </div>
+    </PageState>
   )
 }
 
 /** Rendered in every state, including the empty form, so a verifier never sees it only after a match. */
 function Disclaimer() {
   const { t } = useT("web-service-record")
-  return (
-    <p className="sr-disclaimer mx-auto mt-6 max-w-md text-center text-footnote text-text-3">
-      {t("disclaimer")}
-    </p>
-  )
+  return <p className="sr-disclaimer mt-6 max-w-prose text-footnote text-text-2">{t("disclaimer")}</p>
 }
 
 const ISSUED_DATE_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: "medium" }

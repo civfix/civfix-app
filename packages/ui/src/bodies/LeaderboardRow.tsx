@@ -40,7 +40,7 @@ export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: Lead
         state.pressed ? styles.pressed : null,
       ]}
     >
-      <Text variant="headline" style={styles.leaderRank} numberOfLines={1}>{entry.rank}</Text>
+      <Text variant="headline" numeric style={styles.leaderRank} numberOfLines={1}>{entry.rank}</Text>
       <Avatar
         name={entry.name}
         seed={entry.userId}
@@ -52,9 +52,10 @@ export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: Lead
         <View style={styles.leaderNameRow}>
           <Text variant="headline" style={styles.leaderName} numberOfLines={1}>{name}</Text>
         </View>
-        {entry.handle ? <Text variant="captionStrong" style={styles.leaderHandle} numberOfLines={1}>@{entry.handle}</Text> : null}
+        {entry.handle ? <Text variant="footnote" style={styles.leaderHandle} numberOfLines={1}>@{entry.handle}</Text> : null}
       </View>
       <Text variant="footnoteStrong"
+        numeric
         style={[styles.leaderHours, emphasis === "ink" ? styles.leaderHoursInk : null]}
         numberOfLines={1}
       >
@@ -81,12 +82,12 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   rowHovered: { backgroundColor: t.colors.fill, borderColor: t.colors.outline },
-  rowCopy: { flex: 1, minWidth: 0, gap: t.space["1"] },
+  rowCopy: { flex: 1, minWidth: 0 },
   leaderRank: {
     width: t.space["6"],
     flexShrink: 0,
     textAlign: "center",
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   leaderNameRow: { flexDirection: "row", alignItems: "center", gap: t.space["1"], minWidth: 0 },
   leaderName: {
@@ -94,7 +95,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text,
   },
   leaderHandle: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   leaderHours: {
     flexShrink: 0,

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { X } from "lucide-react"
 import { useAppPromo, useAppPromoStore } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 
@@ -82,13 +83,10 @@ export function AppDownloadBanner() {
           borderRadius: "var(--radius-pill)",
           background: "transparent",
           color: "var(--text2)",
-          fontSize: "var(--type-title3-size)",
-          lineHeight: "var(--type-title3-line)",
           cursor: "pointer",
         }}
       >
-        {/* Decorative: the button's accessible name comes from aria-label. */}
-        <span aria-hidden="true">&#215;</span>
+        <X width={20} height={20} aria-hidden="true" />
       </button>
 
       <div style={{ flex: "1 1 auto", minWidth: 0 }}>
@@ -106,9 +104,9 @@ export function AppDownloadBanner() {
         <div
           style={{
             fontFamily: "var(--font-body, inherit)",
-            fontSize: "var(--type-caption-size)",
-            lineHeight: "var(--type-caption-line)",
-            color: "var(--text3)",
+            fontSize: "var(--type-footnote-size)",
+            lineHeight: "var(--type-footnote-line)",
+            color: "var(--text2)",
           }}
         >
           {t("app_promo.banner_subtitle")}

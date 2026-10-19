@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage active="terms" title="Terms of Service" intro="The agreement between you and civfix">
+    <LegalPage active="terms" title="Terms of Service" intro="The agreement between you and civfix.">
       <section>
         <h2>1. Who we are and what these terms cover</h2>
         <p>

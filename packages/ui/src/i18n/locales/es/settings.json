@@ -26,10 +26,6 @@
   "appearance": {
     "label": "Apariencia"
   },
-  "tour": {
-    "label": "Ver el recorrido",
-    "sub": "Repite el recorrido de bienvenida"
-  },
   "support_civfix": "Apoya a civfix",
   "terms": "Términos del servicio",
   "privacy_policy": "Política de privacidad",

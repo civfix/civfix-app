@@ -26,10 +26,6 @@
   "appearance": {
     "label": "Erscheinungsbild"
   },
-  "tour": {
-    "label": "Tour ansehen",
-    "sub": "Die Willkommenstour erneut abspielen"
-  },
   "support_civfix": "civfix unterstützen",
   "terms": "Nutzungsbedingungen",
   "privacy_policy": "Datenschutzerklärung",

@@ -1,11 +1,8 @@
 {
-  "eyebrow": "App von Reach Out Los Angeles, gemeinnützig nach 501({{zwnj}}c)(3)",
-  "lede": "civfix verbindet Bürgerinnen und Bürger miteinander und mit ihrer Stadtverwaltung – von Anliegen der Gemeinschaft zu echtem bürgerschaftlichem Handeln.",
+  "lede": "Auf civfix melden Nachbarn Probleme auf der Straße, sehen, was in der Nähe gemeldet wurde, und machen bei Aufräumaktionen mit.",
   "close": "Schließen",
-  "support_civfix": "civfix unterstützen",
-  "support_civfix_a11y": "civfix über Reach Out Los Angeles unterstützen",
-  "api_host": "API: {{host}} (Beta)",
-  "api_host_a11y": "Beta-Build – verbunden mit der API {{host}}",
+  "api_host": "API: {{host}}",
+  "api_host_a11y": "Test-Build, verbunden mit der API {{host}}",
   "legal": {
     "terms": "Nutzungsbedingungen",
     "terms_a11y": "Nutzungsbedingungen",
@@ -14,5 +11,12 @@
     "source": "Quellcode",
     "source_a11y": "Quellcode auf GitHub"
   },
-  "dialog_a11y": "Über civfix"
+  "dialog_a11y": "Über civfix",
+  "facts": {
+    "nonprofit": "Entwickelt von Reach Out Los Angeles, einer eingetragenen gemeinnützigen 501({{zwnj}}c)(3)-Organisation.",
+    "tracking": "Keine Werbung, keine Analysen, keine Tracker.",
+    "photos": "Fotos werden ohne GPS- und Kameradaten gespeichert."
+  },
+  "donate": "An civfix spenden",
+  "donate_a11y": "Über Reach Out Los Angeles an civfix spenden"
 }

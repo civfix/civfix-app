@@ -49,11 +49,8 @@ export function LegalPage({ active, title, intro, children }: LegalPageProps) {
     <div className="legal-page">
       <div className="legal-shell">
         <header className="legal-top">
-          <Link href="/" aria-label="civfix home">
+          <Link href="/map/" aria-label="civfix home, go to the map">
             <Wordmark />
-          </Link>
-          <Link href="/" className="legal-back">
-            ← Back to map
           </Link>
         </header>
 
@@ -71,9 +68,9 @@ export function LegalPage({ active, title, intro, children }: LegalPageProps) {
 
         <h1 className="legal-title">{title}</h1>
         <p className="legal-meta">
-          Version {document.version} · effective {formatEffectiveDate(document.effectiveAt)}
-          {intro ? ` · ${intro}` : ""}
+          Effective {formatEffectiveDate(document.effectiveAt)} (version {document.version})
         </p>
+        {intro ? <p className="legal-intro">{intro}</p> : null}
 
         <article
           className="legal-prose"

@@ -1,6 +1,5 @@
 {
-  "title": "{{name}} Bestenliste",
-  "title_generic": "Bestenliste",
+  "scope": "Bei Veranstaltungen in {{name}} angerechnete Freiwilligenstunden",
   "hours_unit": "{{hours}} Std.",
   "row": {
     "a11y": "Platz {{rank}}: {{name}}, {{hours}} Freiwilligenstunden",

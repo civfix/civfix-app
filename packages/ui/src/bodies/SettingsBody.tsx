@@ -18,7 +18,6 @@ import { useOpenExternal } from "../capabilities"
 import { useNavStore, type DetailKind } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useLocale, useT, supportedLocales } from "../i18n"
-import { useOnboardingTourPresenter } from "./onboardingTour"
 
 const SHORT_COMMIT_LENGTH = 7
 
@@ -34,7 +33,6 @@ export function SettingsBody() {
   const { locale } = useLocale()
   const appearance = useAppearancePreference()
   const { t: tAppearance } = useT("appearance-settings")
-  const presentTour = useOnboardingTourPresenter()
 
   const pushKind = useCallback((kind: DetailKind) => {
     useNavStore.getState().push({ kind })
@@ -111,14 +109,6 @@ export function SettingsBody() {
           value={appearanceName}
           onPress={() => pushKind("appearance-settings")}
         />
-        {presentTour ? (
-          <SettingsRow
-            icon="Compass"
-            label={t("tour.label")}
-            sub={t("tour.sub")}
-            onPress={presentTour}
-          />
-        ) : null}
       </SettingsSection>
 
       <SettingsSection label={t("section.about")} style={styles.sectionGap}>

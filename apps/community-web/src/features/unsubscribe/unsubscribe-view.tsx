@@ -5,6 +5,8 @@ import * as React from "react"
 import { UNSUBSCRIBE_TOKEN_MAX, UNSUBSCRIBE_TOKEN_MIN } from "@civfix/contract"
 import { Trans, useT } from "@civfix/ui/i18n"
 
+import { DetailShell } from "@/components/detail-shell"
+import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
 
 export function unsubscribeTokenFromSearch(search: string | null | undefined): string | null {
@@ -42,38 +44,29 @@ export function UnsubscribeView() {
       .catch(() => setPhase("unusable"))
   }, [])
 
+  const settings = (
+    <p className="mt-6 text-footnote text-text-2">
+      <Trans
+        t={t}
+        i18nKey="settings_prompt"
+        components={[<a key="settings" className="font-semibold text-text underline" href="/notifications/prefs" />]}
+      />
+    </p>
+  )
+
   return (
-    <main className="unsub-page">
-      <div className="unsub-shell" aria-live="polite">
-        {phase === "working" ? (
-          <>
-            <h1>{t("working.title")}</h1>
-            <p>{t("working.body")}</p>
-          </>
-        ) : null}
-
-        {phase === "done" ? (
-          <>
-            <h1>{t("done.title")}</h1>
-            <p>{t("done.body")}</p>
-          </>
-        ) : null}
-
-        {phase === "unusable" ? (
-          <>
-            <h1>{t("unusable.title")}</h1>
-            <p>{t("unusable.body")}</p>
-          </>
-        ) : null}
-
-        <p>
-          <Trans
-            t={t}
-            i18nKey="settings_prompt"
-            components={[<a key="settings" href="/notifications/prefs" />]}
-          />
-        </p>
-      </div>
-    </main>
+    <DetailShell>
+      {phase === "working" ? (
+        <PageState title={t("working.title")} live />
+      ) : phase === "done" ? (
+        <PageState title={t("done.title")} body={t("done.body")} live>
+          {settings}
+        </PageState>
+      ) : (
+        <PageState title={t("unusable.title")} body={t("unusable.body")} live>
+          {settings}
+        </PageState>
+      )}
+    </DetailShell>
   )
 }

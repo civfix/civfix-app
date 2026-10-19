@@ -71,7 +71,7 @@ export default function SubprocessorsPage() {
     <LegalPage
       active="subprocessors"
       title="Sub-processors"
-      intro="Third parties that help us run civfix"
+      intro="Third parties that help us run civfix."
     >
       <section>
         <p>

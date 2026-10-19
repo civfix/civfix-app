@@ -48,15 +48,10 @@ import {
   shellStackBelow,
   useNestedShellStore,
 } from "@/lib/nestedShellSignal"
-import { LocationPrimerSheet } from "@/components/LocationPrimerSheet"
 import { useAndroidBackHandler } from "@/hooks/useAndroidBackHandler"
 import { markRootShellSeen } from "@/lib/rootShellSeen"
 import { useUserLocation } from "@/hooks/useUserLocation"
 import { readLastCenter, writeLastCenter } from "@/lib/lastCenter"
-import { locationPrimerDecision } from "@/lib/locationPrimerPlan"
-import { useLocationPrimerStore } from "@/store/locationPrimerStore"
-import { useOnboardingStore, ONBOARDING_VERSION } from "@/store/onboardingStore"
-import { useAuthStore } from "@/store/authStore"
 import { dropPinMenuAlreadyOpen, dropPinRestoreFlyArgs } from "@/lib/dropPinRestore"
 import {
   acknowledgeMapSettlement,
@@ -305,38 +300,13 @@ export default function MapHomeScreen() {
     })()
   }, [awaitFirstFix, beginCameraRequest, centerOnTarget, resolveLocation])
 
-  const onboardingDone = useOnboardingStore((s) => s.completedVersion >= ONBOARDING_VERSION)
-  const tourPresenting = useOnboardingStore((s) => s.presenting)
-  const gateActive = useOnboardingStore((s) => s.gateActive)
-  const authStatus = useAuthStore((s) => s.status)
-  const profileIncomplete = useAuthStore((s) => s.user?.profileComplete === false)
-  const primerShown = useLocationPrimerStore((s) => s.shown)
-  const markPrimerShown = useLocationPrimerStore((s) => s.markShown)
-  const setLocationChoice = useLocationPrimerStore((s) => s.setChoice)
-  const [primerVisible, setPrimerVisible] = useState(false)
-
-  const [routeFocused, setRouteFocused] = useState(false)
   useFocusEffect(
     useCallback(() => {
-      setRouteFocused(true)
       markRootShellSeen()
-      return () => setRouteFocused(false)
     }, []),
   )
 
   useFocusEffect(useCallback(() => clearNestedShellHosts(), []))
-
-  const primerPlan = locationPrimerDecision({
-    permission: location.permission,
-    permissionResolved: location.permissionResolved,
-    primerShown,
-    gateActive,
-    authStatus,
-    onboardingDone,
-    tourPresenting,
-    profileIncomplete,
-    routeFocused,
-  })
 
   useEffect(() => {
     if (initialCenterOwnedRef.current) return
@@ -349,26 +319,6 @@ export default function MapHomeScreen() {
     if (useMapFocus.getState().focus || useMapFlyTo.getState().highlight) return
     centerOnTarget(center)
   }, [centerPlan, seedCenter, centerOnTarget])
-
-  useEffect(() => {
-    if (primerPlan !== "prompt") return
-    setPrimerVisible(true)
-  }, [primerPlan])
-
-  const answerPrimer = useCallback(() => {
-    setPrimerVisible(false)
-    markPrimerShown()
-  }, [markPrimerShown])
-
-  const onPrimerUseLocation = useCallback(() => {
-    answerPrimer()
-    setLocationChoice("precise")
-    onLocate()
-  }, [answerPrimer, onLocate, setLocationChoice])
-  const onPrimerApproximate = useCallback(() => {
-    answerPrimer()
-    setLocationChoice("approximate")
-  }, [answerPrimer, setLocationChoice])
 
   useEffect(() => {
     setDropPinCameraRestorer((restoreTarget) => {
@@ -534,11 +484,6 @@ export default function MapHomeScreen() {
           ) : null
         }
         authOverlay={null}
-      />
-      <LocationPrimerSheet
-        visible={primerVisible}
-        onUseLocation={onPrimerUseLocation}
-        onApproximate={onPrimerApproximate}
       />
     </>
   )

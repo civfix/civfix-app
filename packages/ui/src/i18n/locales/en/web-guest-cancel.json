@@ -10,19 +10,19 @@
     "cancel": "Cancel my RSVP",
     "keep": "Keep my RSVP"
   },
-  "cancelling": "Cancelling your RSVP...",
+  "cancelling": "Cancelling your RSVP…",
   "done": {
     "title": "Your RSVP is cancelled",
-    "body": "You are off the guest list and the host has been told. You can RSVP again any time from the event page.",
+    "body": "You're off the guest list and the host has been told. You can RSVP again from the event page.",
     "action": "Go to the map"
   },
   "error": {
-    "title": "We couldn't cancel that RSVP",
-    "fallback": "Something went wrong. Please try again.",
+    "title": "Couldn't cancel your RSVP",
+    "fallback": "Couldn't cancel your RSVP. Try again.",
     "retry": "Try again",
-    "notFound": "We couldn't find that RSVP. The link may have expired, or the event may be over.",
+    "notFound": "No RSVP matches this link. It may have expired, or the event may be over.",
     "validation": "This cancellation link looks incorrect or has expired.",
     "rateLimited": "Too many attempts. Wait a moment and try again.",
-    "network": "We couldn't reach civfix to cancel this RSVP. Check your connection and try again."
+    "network": "Couldn't reach civfix to cancel this RSVP. Check your connection and try again."
   }
 }

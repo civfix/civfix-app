@@ -7,16 +7,16 @@
     "loading_label": "Loading civfix"
   },
   "detail": {
-    "back": "Back"
+    "home": "civfix home, go to the map"
   },
   "sign_in_prompt": {
     "cta": "Sign in"
   },
   "app_promo": {
-    "banner_title": "civfix",
-    "banner_subtitle": "Faster reporting in the app",
+    "banner_title": "Get the civfix app",
+    "banner_subtitle": "Report with your phone's camera and location.",
     "card_title": "Get the civfix app",
-    "card_body": "Report issues, track fixes, and join cleanups from your phone.",
+    "card_body": "Report with your phone's camera and location.",
     "dismiss": "Dismiss",
     "badge_app_store": "Download civfix on the App Store",
     "badge_google_play": "Get civfix on Google Play",

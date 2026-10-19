@@ -9,6 +9,10 @@ vi.mock("@civfix/ui/i18n", async () => {
   return makeI18nMock()
 })
 
+vi.mock("@/components/detail-shell", () => ({
+  DetailShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
+
 vi.mock("@/lib/api", () => ({
   api: { unsubscribeBroadcasts: (...args: unknown[]) => unsubscribeBroadcasts(...args) },
 }))

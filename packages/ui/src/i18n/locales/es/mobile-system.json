@@ -1,9 +1,9 @@
 {
   "notification_channel_default": "Predeterminado",
   "crash": {
-    "title": "Algo salió mal",
-    "body": "civfix tuvo un problema inesperado. Al reiniciar se borran los datos guardados y se vuelve a intentar.",
-    "action": "Reiniciar civfix"
+    "title": "civfix tuvo un problema",
+    "body": "Vuelve a intentarlo para recargar. Los reportes y mensajes que enviaste están a salvo.",
+    "action": "Intentar de nuevo"
   },
   "notification_channel_host_broadcasts": "Mensajes del evento",
   "notification_channel_event_reminders": "Recordatorios de eventos",

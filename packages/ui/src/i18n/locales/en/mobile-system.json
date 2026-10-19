@@ -1,9 +1,9 @@
 {
   "notification_channel_default": "Default",
   "crash": {
-    "title": "Something went wrong",
-    "body": "civfix hit an unexpected problem. Restarting clears the data it had saved and tries again.",
-    "action": "Restart civfix"
+    "title": "civfix hit a problem",
+    "body": "Try again to reload. Reports and messages you've sent are safe.",
+    "action": "Try again"
   },
   "notification_channel_host_broadcasts": "Event messages",
   "notification_channel_event_reminders": "Event reminders",

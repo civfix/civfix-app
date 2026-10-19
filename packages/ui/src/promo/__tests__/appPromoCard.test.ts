@@ -17,19 +17,11 @@ describe("the promo footer shares the feed's column", () => {
   })
 })
 
-describe("the dismiss control is a real target, optically centred on the title", () => {
-  it("is 32x32 and centred, not a 19px glyph box baseline-aligned to display text", () => {
+describe("the dismiss control is a real target, centred on the title", () => {
+  it("is the shared 44pt icon button, centred on the title row", () => {
     expect(styleBlock("head")).toContain('alignItems: "center"')
     expect(styleBlock("head")).not.toContain("baseline")
-    const dismiss = styleBlock("dismiss")
-    expect(dismiss).toContain("width: DISMISS_SIZE")
-    expect(dismiss).toContain("height: DISMISS_SIZE")
-    expect(SRC).toContain("const DISMISS_SIZE = 32\n")
-    expect(dismiss).not.toContain("padding: 2")
-  })
-
-  it("keeps the glyph on the readable ink stop", () => {
-    expect(SRC).toMatch(/icon=\{iconMap\.Close\}[\s\S]{0,60}color=\{th\.colors\.text2\}/)
+    expect(SRC).toMatch(/<IconButton icon=\{iconMap\.Close\} glyph="md" accessibilityLabel=\{t\("app_promo\.dismiss"\)\} onPress=\{dismiss\} \/>/)
   })
 })
 

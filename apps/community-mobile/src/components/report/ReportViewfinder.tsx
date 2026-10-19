@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { View, Pressable, StyleSheet, ActivityIndicator } from "react-native"
-import Ionicons from "@expo/vector-icons/Ionicons"
 import {
   Camera,
   useCameraDevice,
@@ -12,7 +11,7 @@ import {
 import * as ImagePicker from "expo-image-picker"
 import * as Location from "expo-location"
 import { CAMERA_CHROME_THEME, makeThemedStyles, radius, space, typeScale, useTheme } from "@/theme"
-import { Text, Button, useToast } from "@civfix/ui"
+import { Text, Button, Icon, iconMap, useToast } from "@civfix/ui"
 import { useHaptics, type CameraViewfinderProps, type CapturedMedia } from "@civfix/ui/capabilities"
 import { useT } from "@civfix/ui/i18n"
 import { withTimeout } from "@civfix/ui/helpers/async"
@@ -381,7 +380,7 @@ export function ReportViewfinder({
             hitSlop={8}
             style={({ pressed }) => [styles.sideBtn, pressed && !(busy || recording) ? styles.pressed : null]}
           >
-            <Ionicons name="images" size={22} color={th.colors.text} />
+            <Icon icon={iconMap.Image} size="lg" color={th.colors.text} />
           </Pressable>
 
           <Pressable

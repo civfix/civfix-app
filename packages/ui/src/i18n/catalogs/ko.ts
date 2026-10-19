@@ -10,6 +10,7 @@ import ko_account_blocked from "../locales/ko/account-blocked.json"
 import ko_account_delete from "../locales/ko/account-delete.json"
 import ko_address from "../locales/ko/address.json"
 import ko_appearance_settings from "../locales/ko/appearance-settings.json"
+import ko_auth from "../locales/ko/auth.json"
 import ko_channel_create from "../locales/ko/channel-create.json"
 import ko_common from "../locales/ko/common.json"
 import ko_common_datetime from "../locales/ko/common-datetime.json"
@@ -38,6 +39,7 @@ import ko_event_members from "../locales/ko/event-members.json"
 import ko_event_resources from "../locales/ko/event-resources.json"
 import ko_event_rsvp from "../locales/ko/event-rsvp.json"
 import ko_event_slots from "../locales/ko/event-slots.json"
+import ko_first_run from "../locales/ko/first-run.json"
 import ko_group_create from "../locales/ko/group-create.json"
 import ko_group_info from "../locales/ko/group-info.json"
 import ko_home_feed from "../locales/ko/home-feed.json"
@@ -64,13 +66,8 @@ import ko_map_address from "../locales/ko/map-address.json"
 import ko_map_ui from "../locales/ko/map-ui.json"
 import ko_messages_list from "../locales/ko/messages-list.json"
 import ko_mobile_a11y from "../locales/ko/mobile-a11y.json"
-import ko_mobile_auth_otp from "../locales/ko/mobile-auth-otp.json"
-import ko_mobile_auth_registration from "../locales/ko/mobile-auth-registration.json"
-import ko_mobile_auth_signin from "../locales/ko/mobile-auth-signin.json"
-import ko_mobile_auth_welcome from "../locales/ko/mobile-auth-welcome.json"
 import ko_mobile_branding from "../locales/ko/mobile-branding.json"
 import ko_mobile_errors from "../locales/ko/mobile-errors.json"
-import ko_mobile_onboarding from "../locales/ko/mobile-onboarding.json"
 import ko_mobile_report_camera from "../locales/ko/mobile-report-camera.json"
 import ko_mobile_system from "../locales/ko/mobile-system.json"
 import ko_nav from "../locales/ko/nav.json"
@@ -103,7 +100,6 @@ import ko_web_auth from "../locales/ko/web-auth.json"
 import ko_web_claims from "../locales/ko/web-claims.json"
 import ko_web_common from "../locales/ko/web-common.json"
 import ko_web_guest_cancel from "../locales/ko/web-guest-cancel.json"
-import ko_web_registration from "../locales/ko/web-registration.json"
 import ko_web_service_record from "../locales/ko/web-service-record.json"
 import ko_web_signup from "../locales/ko/web-signup.json"
 import ko_web_unsubscribe from "../locales/ko/web-unsubscribe.json"
@@ -114,6 +110,7 @@ const catalog: ResourceLanguage = {
   "account-delete": ko_account_delete,
   "address": ko_address,
   "appearance-settings": ko_appearance_settings,
+  "auth": ko_auth,
   "channel-create": ko_channel_create,
   "common": ko_common,
   "common-datetime": ko_common_datetime,
@@ -142,6 +139,7 @@ const catalog: ResourceLanguage = {
   "event-resources": ko_event_resources,
   "event-rsvp": ko_event_rsvp,
   "event-slots": ko_event_slots,
+  "first-run": ko_first_run,
   "group-create": ko_group_create,
   "group-info": ko_group_info,
   "home-feed": ko_home_feed,
@@ -168,13 +166,8 @@ const catalog: ResourceLanguage = {
   "map-ui": ko_map_ui,
   "messages-list": ko_messages_list,
   "mobile-a11y": ko_mobile_a11y,
-  "mobile-auth-otp": ko_mobile_auth_otp,
-  "mobile-auth-registration": ko_mobile_auth_registration,
-  "mobile-auth-signin": ko_mobile_auth_signin,
-  "mobile-auth-welcome": ko_mobile_auth_welcome,
   "mobile-branding": ko_mobile_branding,
   "mobile-errors": ko_mobile_errors,
-  "mobile-onboarding": ko_mobile_onboarding,
   "mobile-report-camera": ko_mobile_report_camera,
   "mobile-system": ko_mobile_system,
   "nav": ko_nav,
@@ -207,7 +200,6 @@ const catalog: ResourceLanguage = {
   "web-claims": ko_web_claims,
   "web-common": ko_web_common,
   "web-guest-cancel": ko_web_guest_cancel,
-  "web-registration": ko_web_registration,
   "web-service-record": ko_web_service_record,
   "web-signup": ko_web_signup,
   "web-unsubscribe": ko_web_unsubscribe,

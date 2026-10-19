@@ -52,7 +52,7 @@ test("the splash is bounded by a watchdog, so a stalled font load cannot hold it
   assert.match(launchGate, /const SPLASH_WATCHDOG_MS = \d+/)
   assert.match(launchGate, /setTimeout\(\(\) => setFontWaitElapsed\(true\), SPLASH_WATCHDOG_MS\)/)
   assert.match(launchGate, /SplashScreen\.hideAsync\(\)\.catch\(/)
-  assert.match(layout, /useLaunchGate\(fonts, status\)/)
+  assert.match(layout, /useLaunchGate\(fonts\)/)
 })
 
 test("the loading gate stops hit-testing the moment it starts fading out", () => {

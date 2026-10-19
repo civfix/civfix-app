@@ -7,7 +7,7 @@
     "loading_label": "Cargando civfix"
   },
   "detail": {
-    "back": "Volver"
+    "home": "Inicio de civfix, ir al mapa"
   },
   "sign_in_prompt": {
     "cta": "Iniciar sesión"

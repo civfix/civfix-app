@@ -1,9 +1,9 @@
 {
   "notification_channel_default": "기본",
   "crash": {
-    "title": "문제가 발생했습니다",
-    "body": "civfix에 예기치 않은 문제가 발생했습니다. 다시 시작하면 저장된 데이터를 지우고 재시도합니다.",
-    "action": "civfix 다시 시작"
+    "title": "civfix에 문제가 생겼습니다",
+    "body": "다시 시도하면 새로 고칩니다. 보낸 신고와 메시지는 안전합니다.",
+    "action": "다시 시도"
   },
   "notification_channel_host_broadcasts": "행사 메시지",
   "notification_channel_event_reminders": "행사 알림",

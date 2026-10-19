@@ -89,7 +89,7 @@ export default function PrivacyPage() {
     <LegalPage
       active="privacy"
       title="Privacy Policy"
-      intro="What we collect, why, and your choices"
+      intro="What we collect, why, and your choices."
     >
       <section>
         <h2>1. Overview</h2>

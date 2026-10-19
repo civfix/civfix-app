@@ -1,0 +1,32 @@
+{
+  "title": "Set up your profile",
+  "preview": {
+    "caption": "This is how other people see you on civfix.",
+    "name_placeholder": "Your name",
+    "handle_placeholder": "@handle",
+    "a11y": "Preview: {{name}}, {{handle}}"
+  },
+  "name": {
+    "label": "Display name",
+    "placeholder": "Your name"
+  },
+  "handle": {
+    "label": "Handle",
+    "placeholder": "handle",
+    "rule": "3–20 letters, numbers or underscores. You can change it once every 30 days.",
+    "invalid": "Use 3–20 letters, numbers or underscores.",
+    "checking": "Checking…",
+    "available": "@{{handle}} is available.",
+    "taken": "@{{handle}} is taken. Try another.",
+    "check_failed": "Couldn't check that handle.",
+    "retry": "Try again"
+  },
+  "finish": "Finish setup",
+  "saving": "Saving…",
+  "sign_out": "Not you? Sign out",
+  "errors": {
+    "validation": "Check your name and handle, then try again.",
+    "conflict": "That handle was just taken. Try another.",
+    "fallback": "Couldn't save your profile. Try again."
+  }
+}

@@ -85,5 +85,11 @@
       "keep": "Weiter bearbeiten"
     }
   },
-  "finding_area": "Deine Gegend wird gesucht…"
+  "finding_area": "Deine Gegend wird gesucht…",
+  "first_run_hint": {
+    "title": "Jede Nadel ist eine Meldung",
+    "body": "Tippe auf eine Nadel, um die Meldung zu sehen. Um ein Problem an einer Stelle zu melden, halte die Karte dort gedrückt.",
+    "emergency": "civfix ist nicht für Notfälle. Ruf 911 an.",
+    "dismiss": "Hinweis schließen"
+  }
 }

@@ -1,0 +1,32 @@
+{
+  "title": "Configura tu perfil",
+  "preview": {
+    "caption": "Así te ven otras personas en civfix.",
+    "name_placeholder": "Tu nombre",
+    "handle_placeholder": "@usuario",
+    "a11y": "Vista previa: {{name}}, {{handle}}"
+  },
+  "name": {
+    "label": "Nombre visible",
+    "placeholder": "Tu nombre"
+  },
+  "handle": {
+    "label": "Usuario",
+    "placeholder": "usuario",
+    "rule": "De 3 a 20 letras, números o guiones bajos. Puedes cambiarlo una vez cada 30 días.",
+    "invalid": "Usa de 3 a 20 letras, números o guiones bajos.",
+    "checking": "Comprobando…",
+    "available": "@{{handle}} está disponible.",
+    "taken": "@{{handle}} ya está en uso. Prueba otro.",
+    "check_failed": "No se pudo comprobar ese usuario.",
+    "retry": "Intentar de nuevo"
+  },
+  "finish": "Terminar",
+  "saving": "Guardando…",
+  "sign_out": "¿No eres tú? Cerrar sesión",
+  "errors": {
+    "validation": "Revisa tu nombre y usuario e inténtalo de nuevo.",
+    "conflict": "Ese usuario se acaba de ocupar. Prueba otro.",
+    "fallback": "No se pudo guardar tu perfil. Inténtalo de nuevo."
+  }
+}
