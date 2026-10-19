@@ -25,6 +25,7 @@ import {
   webPageTransitionPlan,
 } from "./pageStackWebModel"
 import { ScrollHostProvider, type ScrollHostValue } from "./ScrollHost"
+import { isGroupedPage } from "./bodyRoutes"
 import { DetailHeader, hasDetailHeader } from "./SheetHeader.shared"
 import { forceReflow, useFlipPhase, type LayerTransitionEndEvent } from "./useFlipPhase"
 import { isCoarsePointer, prefersReducedMotion } from "./webMedia"
@@ -252,7 +253,7 @@ const WebPageLayer = memo(function WebPageLayer({
   return (
     <View
       ref={layerRef}
-      style={[styles.layer, motionStyle]}
+      style={[styles.layer, isGroupedPage(entry.kind) ? styles.layerGrouped : null, motionStyle]}
       pointerEvents={pointer}
       aria-hidden={!active}
       tabIndex={-1}
@@ -287,6 +288,9 @@ const useStyles = makeThemedStyles((t) => ({
   layer: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: t.colors.bg,
+  },
+  layerGrouped: {
+    backgroundColor: t.colors.bgGrouped,
   },
   layerContent: { flex: 1 },
   header: PAGE_HEADER_STYLE,

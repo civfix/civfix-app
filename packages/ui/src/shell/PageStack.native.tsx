@@ -39,6 +39,7 @@ import {
 import { PAGE_HEADER_STYLE, PAGE_MOTION, PAGE_TIMING } from "./pageStackMotion"
 import { ScrollHostProvider, type ScrollHostValue } from "./ScrollHost"
 import { useKeyboardReserve } from "./useKeyboardReserve"
+import { isGroupedPage } from "./bodyRoutes"
 import { DetailHeader, hasDetailHeader } from "./SheetHeader.shared"
 
 const PUSH_CFG = pagePushConfig()
@@ -349,7 +350,7 @@ const PageLayer = memo(function PageLayer({
 
   return (
     <Animated.View
-      style={[styles.layer, layerStyle]}
+      style={[styles.layer, isGroupedPage(entry.kind) ? styles.layerGrouped : null, layerStyle]}
       pointerEvents={pointer}
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? "auto" : "no-hide-descendants"}
@@ -378,6 +379,9 @@ const useStyles = makeThemedStyles((t) => ({
   layer: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: t.colors.bg,
+  },
+  layerGrouped: {
+    backgroundColor: t.colors.bgGrouped,
   },
   layerContent: { flex: 1 },
   header: PAGE_HEADER_STYLE,

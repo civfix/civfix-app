@@ -451,7 +451,7 @@ describe("PageStack.native: the gesture stays UI-thread safe and correctly scope
   })
 
   it("puts the safe-area padding INSIDE the layer - on its box for a pinned footer, in the scroll content otherwise", () => {
-    expect(src).toMatch(/style=\{\[styles\.layer, layerStyle\]\}/)
+    expect(src).toMatch(/style=\{\[styles\.layer, isGroupedPage\(entry\.kind\) \? styles\.layerGrouped : null, layerStyle\]\}/)
     expect(src).toMatch(/<View style=\{\[styles\.layerContent, \{ paddingBottom: boxReserve, paddingTop \}\]\}>/)
     expect(src).toMatch(/const boxReserve = \(reserve === "box" \? paddingBottom : 0\) \+ keyboardReserve/)
     expect(src).toMatch(/layer: \{\s*\.\.\.StyleSheet\.absoluteFillObject,\s*backgroundColor: t\.colors\.bg,/)

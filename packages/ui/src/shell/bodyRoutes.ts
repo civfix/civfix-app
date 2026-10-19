@@ -112,3 +112,18 @@ export const DETAIL_BODY: Record<DetailKind, BodyId> = {
   announcement: "announcement",
   announcements: "announcements",
 }
+
+// Settings-shaped pages sit on the grouped ground; the page behind the header has to match it, or the
+// header reads as a separate white strip above the first section.
+const GROUPED_BODIES: ReadonlySet<BodyId> = new Set<BodyId>([
+  "settings",
+  "settingsAccount",
+  "settingsPrivacy",
+  "notificationPrefs",
+  "languageSettings",
+  "appearanceSettings",
+])
+
+export function isGroupedPage(kind: DetailKind | "view"): boolean {
+  return kind !== "view" && GROUPED_BODIES.has(DETAIL_BODY[kind])
+}
