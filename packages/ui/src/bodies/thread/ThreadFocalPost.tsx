@@ -2,7 +2,7 @@ import React from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import type { TFunction } from "i18next"
 import type { PostDTO, PostRefDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, categoryColor, focusRingProps, wash } from "../../theme"
+import { makeThemedStyles, useTheme, categoryColor, categoryWash, focusRingProps } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
 import { useLocale, useT } from "../../i18n"
 import { Avatar } from "../../primitives/Avatar"
@@ -232,7 +232,7 @@ export function ThreadFocalPost({
             <View
               style={[
                 styles.categoryPill,
-                { backgroundColor: wash(categoryColor(post.report.category, th.scheme), 0.82, th) },
+                { backgroundColor: categoryWash(categoryColor(post.report.category, th.scheme), th) },
               ]}
             >
               <Text variant="captionStrong" style={[styles.categoryPillText, { color: categoryColor(post.report.category, th.scheme) }]}>

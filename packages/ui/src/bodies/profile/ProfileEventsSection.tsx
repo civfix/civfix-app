@@ -2,8 +2,7 @@ import React from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import type { CleanupDTO } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
-import { makeThemedStyles, useTheme, focusRingProps } from "../../theme"
-import { hexWithAlpha } from "../../theme/color"
+import { categoryWash, makeThemedStyles, useTheme, focusRingProps } from "../../theme"
 import { Text } from "../../typography"
 import { MetaDot } from "../../primitives"
 import { DateTile } from "../../primitives/DateBadge"
@@ -12,7 +11,6 @@ import { ProfileSectionHeader, SubHead } from "./SectionHeadings"
 import { useSectionStyles } from "./sectionStyles"
 import type { ProfileEventSplit, ProfileEventTab } from "./profileEventSplit"
 
-const EVENT_TAG_WASH = 0.1
 
 const EVENT_TABS: readonly ProfileEventTab[] = ["upcoming", "past"]
 
@@ -34,7 +32,7 @@ function EventRow({
   const when = useEventWhen(event)
   const { day, month } = eventChip(event.scheduledAt, locale, when.timeZone)
   const where = event.address?.trim()
-  const tint = hexWithAlpha(badgeColor, EVENT_TAG_WASH)
+  const tint = categoryWash(badgeColor, th)
   const subParts = [when.dow, when.timeWithZone, where].filter((s): s is string => !!s)
   return (
     <Pressable

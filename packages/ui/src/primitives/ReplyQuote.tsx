@@ -1,7 +1,6 @@
 import React from "react"
 import { View, Pressable } from "react-native"
 import { avatarGradient, type ReplyToDTO } from "@civfix/contract"
-import { alpha } from "../theme/alpha"
 import { makeThemedStyles, useTheme, webCursorPointer, focusRingProps, PRESSED_OPACITY, type Theme } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
@@ -81,8 +80,6 @@ export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuo
   )
 }
 
-const ON_BLOOM_QUOTE_BG_ALPHA = 0.18
-const ON_BLOOM_EXCERPT_ALPHA = 0.85
 
 const useStyles = makeThemedStyles((t) => ({
   root: {
@@ -100,7 +97,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   rootMine: {
-    backgroundColor: alpha(t.colors.onAction, ON_BLOOM_QUOTE_BG_ALPHA),
+    backgroundColor: t.colors.onActionFill,
   },
   accentLine: QUOTE_ACCENT_LINE,
   textCol: {
@@ -118,7 +115,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text2,
   },
   excerptMine: {
-    color: alpha(t.colors.onAction, ON_BLOOM_EXCERPT_ALPHA),
+    color: t.colors.onActionMuted,
   },
   excerptDeleted: {
     fontStyle: "italic",

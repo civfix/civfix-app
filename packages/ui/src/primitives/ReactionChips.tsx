@@ -9,7 +9,6 @@ import {
   webNoSelect,
   focusRingProps,
 } from "../theme"
-import { alpha } from "../theme/alpha"
 import { Text } from "../typography"
 import { useT } from "../i18n"
 import { buildReactionChipModel } from "./reactionChipModel"
@@ -66,7 +65,6 @@ export function ReactionChips({ reactions, onToggle, mine, disabled = false }: R
   )
 }
 
-const ON_BLOOM_CHIP_BG_ALPHA = 0.22
 
 const useStyles = makeThemedStyles((t) => ({
   row: {
@@ -94,7 +92,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderColor: t.colors.action,
   },
   chipMine: {
-    backgroundColor: alpha(t.colors.onAction, ON_BLOOM_CHIP_BG_ALPHA),
+    backgroundColor: t.colors.onActionFill,
   },
   chipMineSelected: {
     backgroundColor: t.colors.onAction,

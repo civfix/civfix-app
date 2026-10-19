@@ -3,7 +3,6 @@ import maplibregl, { type Map as MlMap, type Marker } from "maplibre-gl"
 import { createRoot, type Root } from "react-dom/client"
 import type { BBox } from "@civfix/contract"
 import { useTheme, ThemeProvider, type ColorSchemeName } from "../theme"
-import { alpha } from "../theme/alpha"
 import { useCartoApiKey } from "../data"
 import { rasterMapStyle, carryStyleOverlay, DEFAULT_ATTRIBUTION } from "./mapStyle"
 import { TeardropPin, EventPin, ClusterBubble } from "./pins"
@@ -24,8 +23,6 @@ import {
   REPORT_PICK_MEETING_PIN_SIZE,
   REPORT_PICK_MUTED_OPACITY,
   REPORT_PICK_PIN_SIZE,
-  REPORT_PICK_RADIUS_FILL_ALPHA,
-  REPORT_PICK_RADIUS_LINE_ALPHA,
   REPORT_PICK_RADIUS_LINE_DASH,
   REPORT_PICK_RADIUS_LINE_WIDTH,
   type ReportPickMapHandle,
@@ -235,8 +232,8 @@ export const ReportPickMap = React.forwardRef<ReportPickMapHandle, ReportPickMap
     React.useEffect(() => {
       const map = mapRef.current
       if (!map || !mapReady) return
-      const fill = alpha(th.colors.action, REPORT_PICK_RADIUS_FILL_ALPHA)
-      const line = alpha(th.colors.action, REPORT_PICK_RADIUS_LINE_ALPHA)
+      const fill = th.colors.actionWash
+      const line = th.colors.text2
       const apply = () => {
         const existing = map.getSource(RADIUS_SOURCE_ID) as maplibregl.GeoJSONSource | undefined
         if (existing) {
@@ -271,7 +268,7 @@ export const ReportPickMap = React.forwardRef<ReportPickMapHandle, ReportPickMap
       return () => {
         map.off("style.load", apply)
       }
-    }, [mapReady, radiusFeature, th.colors.action, th.scheme])
+    }, [mapReady, radiusFeature, th.colors.actionWash, th.colors.text2, th.scheme])
 
     React.useEffect(() => {
       const map = mapRef.current

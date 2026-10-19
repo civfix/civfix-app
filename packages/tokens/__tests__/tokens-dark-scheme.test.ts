@@ -27,7 +27,16 @@ describe("dark color scheme", () => {
   })
 
   it("keeps every colour a 6-digit hex, except the named translucent roles", () => {
-    const TRANSLUCENT = new Set(["scrim", "scrimLightbox", "overlayOnMedia", "pressed", "onActionFill", "onActionLine"])
+    const TRANSLUCENT = new Set([
+      "scrim",
+      "scrimLightbox",
+      "overlayOnMedia",
+      "pressed",
+      "onActionFill",
+      "onActionLine",
+      "onActionMuted",
+      "actionWash",
+    ])
     for (const path of leafPaths(darkColor)) {
       const value = path.split(".").reduce<unknown>((acc, key) => (acc as Record<string, unknown>)[key], darkColor)
       const leaf = path.split(".").pop() ?? ""

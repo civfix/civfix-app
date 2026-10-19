@@ -70,6 +70,8 @@
   --pressed: rgba(0,0,0,0.06);
   --on-action-fill: rgba(255,255,255,0.14);
   --on-action-line: rgba(255,255,255,0.28);
+  --on-action-muted: rgba(255,255,255,0.72);
+  --action-wash: rgba(26,25,23,0.12);
   --cat-trash: #6B5E50;
   --cat-recycling: #2E9B4A;
   --cat-graffiti: #8A5CD6;
@@ -143,6 +145,8 @@
   --pressed: rgba(255,255,255,0.08);
   --on-action-fill: rgba(0,0,0,0.08);
   --on-action-line: rgba(0,0,0,0.20);
+  --on-action-muted: rgba(18,18,17,0.68);
+  --action-wash: rgba(242,241,238,0.16);
   --cat-trash: #B8A894;
   --cat-recycling: #5CC277;
   --cat-graffiti: #B79FF0;

@@ -162,6 +162,8 @@ const lightRole = {
   pressed: "rgba(0,0,0,0.06)",
   onActionFill: "rgba(255,255,255,0.14)",
   onActionLine: "rgba(255,255,255,0.28)",
+  onActionMuted: "rgba(255,255,255,0.72)",
+  actionWash: "rgba(26,25,23,0.12)",
 } as const
 
 const darkRole = {
@@ -189,6 +191,8 @@ const darkRole = {
   pressed: "rgba(255,255,255,0.08)",
   onActionFill: "rgba(0,0,0,0.08)",
   onActionLine: "rgba(0,0,0,0.20)",
+  onActionMuted: "rgba(18,18,17,0.68)",
+  actionWash: "rgba(242,241,238,0.16)",
 } as const
 
 export const tokens = {

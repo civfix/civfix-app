@@ -11,7 +11,7 @@ import Animated, {
 import { REPORT_TYPE_TO_CATEGORY } from "@civfix/contract"
 import { CategoryChip, Icon, TeardropPin, Text, iconMap } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
-import { categoryColor, makeThemedStyles, motion, useTheme, wash } from "@/theme"
+import { categoryColor, categoryWash, makeThemedStyles, motion, useTheme } from "@/theme"
 import { REPORT_STAGE_SELECTED_INDEX, REPORT_STAGE_TYPES } from "../demoWorld"
 import { REPORT_PIN_SPOT } from "../onboardingMapScenes"
 import { MapStill, spotStyle } from "./MapStill"
@@ -63,7 +63,6 @@ const SHUTTER_SIZE = 38
 
 const SELECTED_TYPE = REPORT_STAGE_TYPES[REPORT_STAGE_SELECTED_INDEX]
 const SELECTED_CATEGORY = REPORT_TYPE_TO_CATEGORY[SELECTED_TYPE]
-const SELECTED_TINT_AMOUNT = 0.86
 
 const POP = motion.pop
 
@@ -322,7 +321,7 @@ const useStyles = makeThemedStyles((t) => {
       overflow: "hidden",
     },
     typeRowTint: {
-      backgroundColor: wash(selectedColor, SELECTED_TINT_AMOUNT, t),
+      backgroundColor: categoryWash(selectedColor, t),
       borderRadius: t.radius.sm,
     },
     typeLabel: {

@@ -10,7 +10,6 @@ import {
   focusRingProps,
   PRESSED_OPACITY,
 } from "../theme"
-import { alpha } from "../theme/alpha"
 import { Text, Icon, iconMap } from "../typography"
 import { Button } from "./Button"
 import { pollInteractivity, reconcilePollSelection } from "./pollBubbleModel"
@@ -79,7 +78,7 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
     return () => run.stop()
   }, [showResults, fractions, barsStill])
 
-  const subtitleColor = mine ? alpha(th.colors.onAction, ON_BLOOM_SUBTLE_ALPHA) : th.colors.text3
+  const subtitleColor = mine ? th.colors.onActionMuted : th.colors.text3
   const questionColor = mine ? th.colors.onAction : th.colors.text
   const subtitle =
     (poll.anonymous ? t("anonymous_poll") : t("poll")) + (poll.closed ? " · " + t("final_results") : "")
@@ -207,8 +206,6 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
   )
 }
 
-const ON_BLOOM_SUBTLE_ALPHA = 0.78
-const ON_BLOOM_BAR_ALPHA = 0.24
 
 const useStyles = makeThemedStyles((t) => ({
   root: {
@@ -279,7 +276,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   barMine: {
-    backgroundColor: alpha(t.colors.onAction, ON_BLOOM_BAR_ALPHA),
+    backgroundColor: t.colors.onActionLine,
   },
   resultContent: {
     flexDirection: "row",

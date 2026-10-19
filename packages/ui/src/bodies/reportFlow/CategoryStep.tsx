@@ -1,6 +1,6 @@
 import React from "react"
 import { View, Pressable, StyleSheet } from "react-native"
-import { makeThemedStyles, useTheme, categoryColor, wash, focusRingProps } from "../../theme"
+import { makeThemedStyles, useTheme, categoryColor, categoryWash, focusRingProps } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
 import { PinSvg, glyphForCategory } from "../../map"
 import { REPORT_TYPES, type ReportTypeOption } from "../../report/reportTypes"
@@ -8,7 +8,6 @@ import { useDraftReportStore } from "../../report/draftStore"
 import { useT } from "../../i18n"
 import { useFlowStyles } from "./flowStyles"
 
-const SELECTED_WASH = 0.92
 
 // The "other" glyph circle stands in for a category pin, so both share one footprint.
 const TYPE_MARK_SIZE = 30
@@ -30,7 +29,7 @@ function ReportTypeRow({ type, selected, onPress }: { type: ReportTypeOption; se
       {...focusRingProps}
       style={({ pressed }) => [
         styles.typeRow,
-        selected ? { borderColor: color, backgroundColor: wash(color, SELECTED_WASH, th) } : null,
+        selected ? { borderColor: color, backgroundColor: categoryWash(color, th) } : null,
         pressed ? flowStyles.pressed : null,
       ]}
     >

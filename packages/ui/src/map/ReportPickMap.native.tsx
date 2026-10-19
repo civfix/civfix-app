@@ -25,7 +25,6 @@ import {
 import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec"
 import type { BBox } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../theme"
-import { alpha } from "../theme/alpha"
 import { useCartoApiKey } from "../data"
 import { useHaptics } from "../capabilities"
 import { rasterMapStyle, DEFAULT_ATTRIBUTION } from "./mapStyle"
@@ -49,8 +48,6 @@ import {
   REPORT_PICK_MEETING_PIN_SIZE,
   REPORT_PICK_MUTED_OPACITY,
   REPORT_PICK_PIN_SIZE,
-  REPORT_PICK_RADIUS_FILL_ALPHA,
-  REPORT_PICK_RADIUS_LINE_ALPHA,
   REPORT_PICK_RADIUS_LINE_DASH,
   REPORT_PICK_RADIUS_LINE_WIDTH,
   type ReportPickMapHandle,
@@ -232,8 +229,8 @@ export const ReportPickMap = memo(
     }, [markerNodes])
 
     const radiusFeature = useMemo(() => radiusCircleFeature(center, radiusM), [center, radiusM])
-    const radiusFill = alpha(th.colors.action, REPORT_PICK_RADIUS_FILL_ALPHA)
-    const radiusLine = alpha(th.colors.action, REPORT_PICK_RADIUS_LINE_ALPHA)
+    const radiusFill = th.colors.actionWash
+    const radiusLine = th.colors.text2
 
     return (
       <View style={styles.container} accessibilityLabel={mapLabel}>
