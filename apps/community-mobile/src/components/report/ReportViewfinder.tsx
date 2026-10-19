@@ -11,7 +11,7 @@ import {
 } from "react-native-vision-camera"
 import * as ImagePicker from "expo-image-picker"
 import * as Location from "expo-location"
-import { CAMERA_CHROME_THEME, fontFamily, makeThemedStyles, radius, space, typeScale, useTheme } from "@/theme"
+import { CAMERA_CHROME_THEME, makeThemedStyles, radius, space, typeScale, useTheme } from "@/theme"
 import { Text, Button, useToast } from "@civfix/ui"
 import { useHaptics, type CameraViewfinderProps, type CapturedMedia } from "@civfix/ui/capabilities"
 import { useT } from "@civfix/ui/i18n"
