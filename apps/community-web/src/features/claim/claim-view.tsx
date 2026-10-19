@@ -8,7 +8,8 @@ import { useT } from "@civfix/ui/i18n"
 
 import { DetailShell } from "@/components/detail-shell"
 import { PageState } from "@/components/standalone/page-state"
-import { Button, StatusBadge } from "@civfix/ui"
+import { StatusBadge } from "@civfix/ui"
+import { PageButton } from "@/components/standalone/page-button"
 import { api } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
 import { replaceUrlInPlace } from "@/lib/replace-url"
@@ -208,7 +209,7 @@ function Intro({
       <PageState
         title={t("empty.title")}
         body={t("empty.body")}
-        actions={<Button label={t("empty.action")} variant="secondary" onPress={onBrowse} />}
+        actions={<PageButton label={t("empty.action")} variant="secondary" onPress={onBrowse} />}
       />
     )
   }
@@ -221,7 +222,7 @@ function Intro({
         isAuthenticated ? (
           <p className="text-body text-text-2">{t("linking")}</p>
         ) : (
-          <Button label={t("intro.signIn")} onPress={onSignIn} />
+          <PageButton label={t("intro.signIn")} onPress={onSignIn} />
         )
       }
     />
@@ -240,8 +241,8 @@ function ClaimedReport({ report }: { report: ReportDTO }) {
       body={t("linked.body")}
       actions={
         <>
-          <Button label={t("linked.viewReport")} onPress={() => router.push(`/pin/${report.id}`)} />
-          <Button label={t("linked.yourReports")} variant="secondary" onPress={() => router.push("/reports")} />
+          <PageButton label={t("linked.viewReport")} onPress={() => router.push(`/pin/${report.id}`)} />
+          <PageButton label={t("linked.yourReports")} variant="secondary" onPress={() => router.push("/reports")} />
         </>
       }
     >
@@ -275,7 +276,7 @@ function ErrorState({
     <PageState
       title={title ?? t("error.title")}
       body={message}
-      actions={<Button label={t("error.retry")} variant="secondary" onPress={onRetry} />}
+      actions={<PageButton label={t("error.retry")} variant="secondary" onPress={onRetry} />}
     />
   )
 }

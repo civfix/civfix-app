@@ -13,9 +13,9 @@ import { formatCertificateHours, formatCount } from "@civfix/ui/helpers"
 import { safeDateFormat } from "@civfix/contract/datetime"
 import { EMPTY_VALUE, useT } from "@civfix/ui/i18n"
 
-import { Button } from "@civfix/ui"
 
 import { DetailShell } from "@/components/detail-shell"
+import { PageButton } from "@/components/standalone/page-button"
 import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
 import { replaceUrlInPlace } from "@/lib/replace-url"
@@ -176,7 +176,7 @@ function CodeForm({
           spellCheck={false}
           maxLength={CODE_INPUT_MAX_LENGTH}
         />
-        <Button label={t("verify")} disabled={value.trim().length === 0} onPress={onSubmit} />
+        <PageButton label={t("verify")} disabled={value.trim().length === 0} onPress={onSubmit} />
       </form>
       <Disclaimer />
     </PageState>
@@ -245,8 +245,8 @@ function RecordVerdict({
       <Disclaimer />
 
       <div className="sr-no-print mt-6 flex flex-wrap items-center gap-3">
-        <Button label={t("print")} variant="secondary" onPress={() => window.print()} />
-        <Button label={t("try_again")} variant="tertiary" onPress={onReset} />
+        <PageButton label={t("print")} variant="secondary" onPress={() => window.print()} />
+        <PageButton label={t("try_again")} variant="tertiary" onPress={onReset} />
       </div>
     </section>
   )
@@ -325,7 +325,7 @@ function ErrorVerdict({
       title={t("title")}
       body={body}
       live
-      actions={<Button label={t("try_again")} variant="secondary" onPress={onReset} />}
+      actions={<PageButton label={t("try_again")} variant="secondary" onPress={onReset} />}
     >
       <Disclaimer />
     </PageState>

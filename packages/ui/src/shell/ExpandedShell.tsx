@@ -44,6 +44,8 @@ const RESIZE_HANDLE_W = 18
 const RESIZE_STEP = 24
 // Room for the map's zoom buttons in the bottom-right corner, so the hint never sits on them.
 const HINT_CLEAR_OF_ZOOM = 72
+// The map credit sits along the bottom-left edge and must stay readable (licence), so the hint rides above it.
+const HINT_CLEAR_OF_CREDIT = 48
 const ADJUST_ACTIONS = [{ name: "increment" }, { name: "decrement" }]
 
 const CARD_SHOW_TRANSITION = cssTransition(["opacity", "transform"], motion.bodyPush)
@@ -272,7 +274,7 @@ export function ExpandedShell({
       {held.active ? null : (
         <MapFirstRunHint
           pointer
-          bottom={th.space["6"]}
+          bottom={HINT_CLEAR_OF_CREDIT}
           left={NAV_LEFT + (cardVisible ? cardWidth : 0) + th.space["4"]}
           right={HINT_CLEAR_OF_ZOOM}
         />

@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation"
 
 import { useT } from "@civfix/ui/i18n"
 
-import { Button } from "@civfix/ui"
 
 import { DetailShell } from "@/components/detail-shell"
+import { PageButton } from "@/components/standalone/page-button"
 import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
@@ -51,7 +51,7 @@ export function GuestCancelView() {
         <PageState
           title={t("invalid.title")}
           body={t("invalid.body")}
-          actions={<Button label={t("invalid.action")} variant="secondary" onPress={goHome} />}
+          actions={<PageButton label={t("invalid.action")} variant="secondary" onPress={goHome} />}
         />
       </DetailShell>
     )
@@ -64,14 +64,14 @@ export function GuestCancelView() {
           title={t("done.title")}
           body={t("done.body")}
           live
-          actions={<Button label={t("done.action")} onPress={goHome} />}
+          actions={<PageButton label={t("done.action")} onPress={goHome} />}
         />
       ) : phase === "error" ? (
         <PageState
           title={t("error.title")}
           body={error ?? t("error.fallback")}
           live
-          actions={<Button label={t("error.retry")} variant="secondary" onPress={() => void cancelRsvp()} />}
+          actions={<PageButton label={t("error.retry")} variant="secondary" onPress={() => void cancelRsvp()} />}
         />
       ) : (
         <PageState
@@ -80,13 +80,13 @@ export function GuestCancelView() {
           live
           actions={
             <>
-              <Button
+              <PageButton
                 label={phase === "cancelling" ? t("cancelling") : t("confirm.cancel")}
                 variant="destructive"
                 loading={phase === "cancelling"}
                 onPress={() => void cancelRsvp()}
               />
-              <Button label={t("confirm.keep")} variant="tertiary" disabled={phase === "cancelling"} onPress={goHome} />
+              <PageButton label={t("confirm.keep")} variant="tertiary" disabled={phase === "cancelling"} onPress={goHome} />
             </>
           }
         />
