@@ -188,13 +188,16 @@ export function Rail() {
         ]}
       >
         {/* Worded in full here: the expanded card titles a report page "Report", and the bar has the room
-            the phone's map button does not. */}
+            the phone's map button does not. Hidden while the flow is open, as the phone hides its dock: the
+            flow's own Continue is then the one primary. */}
+        {view === "report" ? null : (
         <Button
           label={t("action.report_problem")}
           icon={iconMap.Camera}
           onPress={openReportFlow}
           style={shadow}
         />
+        )}
         <AccountCluster />
       </View>
     </View>

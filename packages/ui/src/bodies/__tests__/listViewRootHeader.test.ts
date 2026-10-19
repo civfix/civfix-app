@@ -107,7 +107,7 @@ describe("every view root starts on the same rule", () => {
     ["MessagingListBody", inbox, /contentExpanded: \{ paddingTop: t\.space\["4"\] \}/],
     ["SocialBody", people, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
     ["ReportsBody", reports, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
-    ["EventsBody", events, /minHeight: HEADER_CONTROL_SIZE,\s*marginTop: t\.space\["4"\]/],
+    ["EventsBody", events, /rootTitleRowExpanded: \{\s*marginTop: t\.space\["4"\]/],
   ])("%s opens its first line one 16pt step below the card edge", (_name, src, re) => {
     expect(src).toMatch(re)
     if (re.source.includes("MIN_TOUCH_TARGET")) expect(expectThemeTouchTarget(src)).toBe(44)

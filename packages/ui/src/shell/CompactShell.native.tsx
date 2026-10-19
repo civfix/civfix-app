@@ -25,7 +25,7 @@ import { SearchHeader } from "./SearchHeader.native"
 import { SheetHeader } from "./SheetHeader.shared"
 import { COLLAPSE_SWAP_AT } from "./dragCollapse"
 import { SheetGrabHandle, makeBackground } from "./CompactSheetChrome.native"
-import { SHEET_FLOAT_SIDE, SHEET_HANDLE_HEIGHT, SHEET_HEADER_SIDE_PAD, sheetHeaderPad } from "./sheetChrome"
+import { SHEET_FLOAT_SIDE, SHEET_HANDLE_HEIGHT, SHEET_TITLE_SIDE_PAD, sheetHeaderPad } from "./sheetChrome"
 import { useSheetCollapse } from "./useSheetCollapse.native"
 import { useSheetExitFreeze } from "./useSheetExitFreeze"
 import { defaultRenderBody } from "./BodyRouter"
@@ -338,7 +338,7 @@ const useStyles = makeThemedStyles(() => ({
   },
   contentHost: {},
   headerHost: {
-    paddingHorizontal: SHEET_HEADER_SIDE_PAD,
+    paddingHorizontal: SHEET_TITLE_SIDE_PAD,
   },
   bodyHost: {
     flex: 1,

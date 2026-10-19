@@ -9,6 +9,7 @@ import {
   focusRingProps,
   makeThemedStyles,
   space,
+  useLayoutMode,
   useTheme,
   webTransition,
 } from "../theme"
@@ -316,10 +317,11 @@ function EventsHeader({
   const styles = useStyles()
   const { t } = useT("event-list")
   const { t: tNav } = useT("nav")
+  const expanded = useLayoutMode() === "expanded"
   return (
     <View>
       {showTitle ? (
-        <View style={styles.rootTitleRow}>
+        <View style={[styles.rootTitleRow, expanded ? styles.rootTitleRowExpanded : null]}>
           <Text variant="title1" accessibilityRole="header" style={styles.rootTitle}>
             {tNav("title.cleanups")}
           </Text>
@@ -347,8 +349,13 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     minHeight: HEADER_CONTROL_SIZE,
-    marginTop: t.space["4"],
+    marginTop: t.space["2"],
     marginBottom: t.space["1"],
+  },
+  // Feed and Messages start their title one 8pt step down on the phone and 16 in the expanded card;
+  // Events is now a tab beside them, so its title sits on the same line.
+  rootTitleRowExpanded: {
+    marginTop: t.space["4"],
   },
 
   sectionHeader: {

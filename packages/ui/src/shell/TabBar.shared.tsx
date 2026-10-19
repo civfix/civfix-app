@@ -216,7 +216,9 @@ export const useTabBarStyles = makeThemedStyles((t) => ({
     top: PILL_INSET,
     height: BAR_HEIGHT - PILL_INSET * 2,
     borderRadius: (BAR_HEIGHT - PILL_INSET * 2) / 2,
-    backgroundColor: t.chrome.button.fill,
+    // The dock's selected fill, as on the native dock and the expanded capsule: the bar itself is
+    // `surface`, so a surface-coloured lozenge drew nothing and left ink weight as the only cue.
+    backgroundColor: t.chrome.dock.selected,
   },
   orb: {
     width: DOCK_ORB,
