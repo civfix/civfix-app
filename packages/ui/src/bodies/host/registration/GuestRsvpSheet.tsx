@@ -649,8 +649,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   segBtnOn: {
-    backgroundColor: t.colors.surface,
-    ...t.shadows.raised,
+    backgroundColor: t.colors.action,
   },
   segBtnOff: {
     opacity: 0.5,
@@ -659,7 +658,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text3,
   },
   segTextOn: {
-    color: t.colors.text,
+    color: t.colors.onAction,
   },
   notice: {
     flexDirection: "row",

@@ -23,7 +23,6 @@ export function ThreadAvatar({
         photoUrl={a.photoUrl}
         gradient={a.gradient}
         size={size}
-        style={t.shadows.raised}
         decorative
       />
     )
@@ -33,7 +32,6 @@ export function ThreadAvatar({
       style={[
         styles.wrap,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: a.color },
-        t.shadows.raised,
       ]}
     >
       <Icon icon={iconMap.Users} size={size >= 40 ? "md" : "sm"} color={t.colors.onAction} />

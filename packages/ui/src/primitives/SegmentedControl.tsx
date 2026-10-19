@@ -4,7 +4,6 @@ import {
   focusRingProps,
   hitSlopToTarget,
   makeThemedStyles,
-  useTheme,
   webCursor,
   webHover,
   webTransition,
@@ -40,7 +39,6 @@ export function SegmentedControl({
   disabled = false,
 }: SegmentedControlProps) {
   const styles = useStyles()
-  const t = useTheme()
   const sm = size === "sm"
   return (
     <View
@@ -66,7 +64,6 @@ export function SegmentedControl({
               webTransition,
               webCursor(disabled),
               on ? styles.segmentOn : null,
-              on ? t.shadows.raised : null,
               !on && !disabled && webHover(state) ? styles.segmentHovered : null,
               !on && state.pressed && !disabled ? styles.segmentPressed : null,
             ]}

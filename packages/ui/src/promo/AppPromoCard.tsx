@@ -139,11 +139,6 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: t.colors.separator,
-    shadowColor: t.colors.shadowColor,
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: -2 },
-    elevation: 3,
   },
   head: {
     flexDirection: "row",

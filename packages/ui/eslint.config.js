@@ -31,6 +31,32 @@ const RN_FREE_PATTERNS = [
   { group: ["react-native/*", "react-native-*"], message: "This module is published as an RN-free subpath; it must not import react-native." },
 ]
 
+// Foundations (design-review foundations spec §16): type, spacing, radius and icon size come from the
+// named scales, so a literal in a style object is drift the next screen copies.
+const DESIGN_SYSTEM_SYNTAX = [
+  {
+    selector: "Property[key.name=/^(fontSize|lineHeight|letterSpacing)$/] > Literal",
+    message: "Set type with a named style: <Text variant> or ...t.type.<style>.",
+  },
+  {
+    selector: "Property[key.name='textTransform'] > Literal[value='uppercase']",
+    message: "Sentence case: no uppercase transforms (catalog S83/S104).",
+  },
+  {
+    selector:
+      "Property[key.name=/^(padding|margin|gap|rowGap|columnGap)/] > Literal[raw=/^(?!(0|2|4|8|12|16|20|24|32|40|48|64)$)[0-9.]+$/]",
+    message: "Spacing comes from t.space (2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64).",
+  },
+  {
+    selector: "Property[key.name=/^border(Top|Bottom)?(Left|Right|Start|End)?Radius$/] > Literal[raw!='0']",
+    message: "Radius comes from t.radius by role (xs, sm, md, lg, xl, pill).",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='Icon'] > JSXAttribute[name.name='size'] > JSXExpressionContainer > Literal",
+    message: "Icon sizes are named: size=\"sm\" | \"md\" | \"lg\".",
+  },
+]
+
 const TYPED_RULES = {
   "@typescript-eslint/no-floating-promises": "error",
   "@typescript-eslint/no-misused-promises": ["error", { checksVoidReturn: { attributes: true } }],
@@ -137,6 +163,13 @@ export default tseslint.config(
           patterns: [...BANNED_PATH_PATTERNS],
         },
       ],
+    },
+  },
+  {
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    ignores: ["src/theme/**", "src/typography/Text.tsx", "src/primitives/Brand.tsx", "src/**/__tests__/**"],
+    rules: {
+      "no-restricted-syntax": ["error", ...DESIGN_SYSTEM_SYNTAX],
     },
   },
   {

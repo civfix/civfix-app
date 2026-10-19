@@ -267,8 +267,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   segBtnOn: {
-    backgroundColor: t.colors.surface,
-    ...t.shadows.raised,
+    backgroundColor: t.colors.action,
   },
   segBtnPressed: {
     opacity: 0.7,
@@ -277,7 +276,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text3,
   },
   segTextOn: {
-    color: t.colors.text,
+    color: t.colors.onAction,
   },
 
   eventsList: {
