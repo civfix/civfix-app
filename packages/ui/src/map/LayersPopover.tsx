@@ -12,7 +12,7 @@ import { reportKindLabelKey } from "../report/categoryLabel"
 const LAYERS_POPOVER_ANIM_MS = motion.fadeUp.duration
 /** Unmounts the card anyway if its exit never reports finished, a little after the animation would. */
 const POPOVER_UNMOUNT_SLACK_MS = 40
-const POPOVER_WIDTH = 264
+const POPOVER_WIDTH = 296
 /** The legend pin: the map's own marker at a row's glyph size. */
 const LEGEND_PIN = 20
 const CHECK_SLOT = 20
