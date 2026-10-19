@@ -81,7 +81,6 @@ export interface SignInEmailStepProps {
 
 export function SignInEmailStep({ email, onEmailChange, onSubmit, submitting, error }: SignInEmailStepProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("auth")
   return (
     <KeyboardRevealGroup style={styles.stack}>
