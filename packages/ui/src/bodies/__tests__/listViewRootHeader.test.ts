@@ -74,6 +74,7 @@ describe("the tab-root title row is one box", () => {
   it.each([
     ["SearchBody", search],
     ["MessagingListBody", inbox],
+    ["EventsBody", events],
   ])("%s carries the same header control, so its row is the same box", (_name, src) => {
     expect(src).toMatch(/alignItems: "center",[\s\S]{0,120}?minHeight: HEADER_CONTROL_SIZE/)
     expect(src).toContain("HeaderProfileButton")
@@ -82,7 +83,6 @@ describe("the tab-root title row is one box", () => {
   it.each([
     ["SocialBody", people],
     ["ReportsBody", reports],
-    ["EventsBody", events],
   ])("%s carries no header control, so its row keeps the bare 44pt minimum", (_name, src) => {
     expect(src).toMatch(/alignItems: "center",[\s\S]{0,120}?minHeight: (?:44|MIN_TOUCH_TARGET)/)
     expect(src).not.toContain("HeaderProfileButton")
@@ -107,7 +107,7 @@ describe("every view root starts on the same rule", () => {
     ["MessagingListBody", inbox, /contentExpanded: \{ paddingTop: t\.space\["4"\] \}/],
     ["SocialBody", people, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
     ["ReportsBody", reports, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
-    ["EventsBody", events, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
+    ["EventsBody", events, /minHeight: HEADER_CONTROL_SIZE,\s*marginTop: t\.space\["4"\]/],
   ])("%s opens its first line one 16pt step below the card edge", (_name, src, re) => {
     expect(src).toMatch(re)
     if (re.source.includes("MIN_TOUCH_TARGET")) expect(expectThemeTouchTarget(src)).toBe(44)
@@ -135,9 +135,9 @@ describe("title first, then the surface's own field", () => {
 })
 
 describe("every view root names itself, and only at a view root", () => {
-  it("EventsBody titles the events root, the surface the rail deliberately lights no lozenge for", () => {
+  it("EventsBody titles the events root on both layouts, now that Events is a tab", () => {
     expect(events).toContain("useNavStore((s) => s.stack.length === 0)")
-    expect(events).toMatch(/showTitle=\{layout === "expanded" && atViewRoot\}/)
+    expect(events).toMatch(/showTitle=\{atViewRoot\}/)
     expect(events).toContain('tNav("title.cleanups")')
   })
 
@@ -159,7 +159,7 @@ describe("portrait keeps its own rhythms", () => {
   })
 
   it("the landscape-only surfaces are all gated on the layout mode, never on a width literal", () => {
-    for (const src of [search, inbox, people, reports, events]) {
+    for (const src of [search, inbox, people, reports]) {
       expect(src).toMatch(/useLayoutMode\(\)/)
     }
   })

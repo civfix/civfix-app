@@ -46,8 +46,9 @@
     "host_analytics": "분석"
   },
   "tab": {
-    "home": "홈",
+    "home": "피드",
     "map": "지도",
+    "events": "이벤트",
     "messages": "메시지",
     "report": "신고",
     "search": "검색"

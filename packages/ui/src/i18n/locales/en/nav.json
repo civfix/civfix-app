@@ -47,8 +47,9 @@
     "host_analytics": "Analytics"
   },
   "tab": {
-    "home": "Home",
+    "home": "Feed",
     "map": "Map",
+    "events": "Events",
     "messages": "Messages",
     "report": "Report",
     "search": "Search"

@@ -63,8 +63,9 @@ describe("the rail carries the brand pill", () => {
 describe("system parity: one neutral ink, selection is the lozenge - everywhere, including the orb", () => {
   it("never tints a glyph with the action colour, and draws tab icons at the lg step, one stroke", () => {
     expect(code).not.toContain("colors.action")
-    expect(rail).toContain("color={th.colors.text2}")
+    expect(rail).toContain("searchActive ? th.colors.text : th.colors.text2")
     expect(rail).toContain("size={TAB_ICON}")
+    expect(rail, "rail tabs draw the dock's own labelled cell").toContain("<TabGlyphLabel")
     expect(TAB_ICON).toBe("lg")
     expect(TAB_ICON_SIZE).toBe(24)
     expect(code).not.toContain("strokeWidth")

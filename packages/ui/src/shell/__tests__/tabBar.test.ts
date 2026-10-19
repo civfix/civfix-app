@@ -38,6 +38,10 @@ import {
   TAB_PILL_INSET_X,
   TAB_PILL_LOCK_COUNT,
   TAB_ICON_CENTER_Y,
+  TAB_GLYPH_REST_Y,
+  TAB_LABEL_GAP,
+  TAB_LABEL_LINE,
+  TAB_STACK_H,
   TAB_ICON,
   TAB_ICON_SIZE,
   TAB_PILL_INSET_Y,
@@ -49,20 +53,22 @@ import { useSearchBarStore } from "../searchBarStore"
 beforeEach(() => useTabBarStore.setState({ tabBarHeight: 0, lastNonSearchView: "home" }))
 
 describe("map-first tab bar model", () => {
-  it("contains Map, Home, Messages, and the Report view tab in order (no always-coral accent flag)", () => {
+  it("holds places only: Map, Feed, Events, Messages, with no action tab", () => {
     expect(TAB_SPECS).toEqual([
       { id: "map", view: "map" },
       { id: "home", view: "home" },
+      { id: "events", view: "events" },
       { id: "messages", view: "messaging" },
-      { id: "report", view: "report" },
     ])
+    expect(TAB_SPECS.some((tab) => (tab.view as string) === "report")).toBe(false)
   })
 
-  it("tracks the active view tab (incl. Report) while search has no active pill", () => {
+  it("tracks the active view tab; the report flow and search select no tab", () => {
     expect(activeTabIndex("map")).toBe(0)
     expect(activeTabIndex("home")).toBe(1)
-    expect(activeTabIndex("messaging")).toBe(2)
-    expect(activeTabIndex("report")).toBe(3)
+    expect(activeTabIndex("events")).toBe(2)
+    expect(activeTabIndex("messaging")).toBe(3)
+    expect(activeTabIndex("report")).toBe(-1)
     expect(activeTabIndex("search")).toBe(-1)
   })
 
@@ -93,18 +99,27 @@ describe("map-first tab bar model", () => {
     )
   })
 
-  it("renders ICONS-ONLY tab cells (no text labels) with band-centered lg glyphs at the one stroke", () => {
+  it("labels every tab under its lg glyph, at the one stroke, in both seams", () => {
     const native = readFileSync(new URL("../TabBar.native.tsx", import.meta.url), "utf8")
-    expect(native).not.toMatch(/tabLabel/)
-    expect(native).not.toMatch(/LABEL_TOP/)
+    const shared = readFileSync(new URL("../TabBar.shared.tsx", import.meta.url), "utf8")
     expect(native).toMatch(/accessibilityLabel=\{label\}/)
     expect(TAB_ICON).toBe("lg")
     expect(TAB_ICON_SIZE).toBe(24)
     expect(TAB_ICON_CENTER_Y).toBe(DOCK_H / 2)
-    expect(native).toMatch(/<Icon icon=\{icon\} size=\{TAB_ICON\}/)
+    expect(TAB_STACK_H).toBe(TAB_ICON_SIZE + TAB_LABEL_GAP + TAB_LABEL_LINE)
+    expect(TAB_GLYPH_REST_Y).toBe((DOCK_H - TAB_STACK_H) / 2 + TAB_ICON_SIZE / 2)
+    expect(native).toMatch(/<Icon icon=\{icon\} size=\{TAB_ICON\} color=\{ink\}/)
+    expect(native).toMatch(/variant="captionStrong"/)
+    expect(shared).toMatch(/variant="captionStrong"/)
     expect(native).not.toMatch(/strokeWidth=/)
+    expect(shared).not.toMatch(/strokeWidth=/)
+  })
+
+  it("draws the selected tab, and only it, in full ink", () => {
     const shared = readFileSync(new URL("../TabBar.shared.tsx", import.meta.url), "utf8")
-    expect(shared).not.toMatch(/tabLabel/)
+    const native = readFileSync(new URL("../TabBar.native.tsx", import.meta.url), "utf8")
+    expect(shared).toContain("const color = active ? th.colors.text : th.colors.text2")
+    expect(native).toContain("const ink = active ? th.colors.text : th.colors.text2")
   })
 
   it("gives the home tab a feed glyph, and declares it in exactly one place", () => {
@@ -122,16 +137,21 @@ describe("map-first tab bar model", () => {
     }
   })
 
-  it("puts a camera on the centre tab and opens the report wizard straight from it", () => {
+  it("moves Report out of the dock into a map button and the expanded top bar, both through openReportFlow", () => {
     const shared = readFileSync(new URL("../TabBar.shared.tsx", import.meta.url), "utf8")
-    expect(shared).toContain('report: { icon: iconMap.Camera, labelKey: "tab.report" }')
-    expect(shared).toContain('import { openReportFlow } from "../bodies/composerCreateFlow"')
-    expect(shared).toMatch(/if \(tab\.id === "report"\) \{[\s\S]*?openReportFlow\(\)/)
+    const button = readFileSync(new URL("../MapReportButton.tsx", import.meta.url), "utf8")
+    const rail = readFileSync(new URL("../Rail.tsx", import.meta.url), "utf8")
+    expect(shared).not.toContain("openReportFlow")
+    expect(shared).not.toContain("iconMap.Camera")
+    expect(button).toContain('import { openReportFlow } from "../bodies/composerCreateFlow"')
+    expect(button).toContain("icon={iconMap.Camera}")
+    expect(rail).toContain("onPress={openReportFlow}")
     for (const locale of ["en", "es", "de", "ko"]) {
       const nav = JSON.parse(
         readFileSync(new URL(`../../i18n/locales/${locale}/nav.json`, import.meta.url), "utf8"),
-      ) as { tab: { report: string }; create?: unknown; a11y: Record<string, string> }
+      ) as { tab: { report: string; events: string }; create?: unknown; a11y: Record<string, string> }
       expect(typeof nav.tab.report).toBe("string")
+      expect(typeof nav.tab.events).toBe("string")
       expect(nav.create, `${locale} still ships the create-menu copy`).toBeUndefined()
       expect(nav.a11y.create_menu).toBeUndefined()
       expect(nav.a11y.dismiss_create_menu).toBeUndefined()
@@ -839,8 +859,8 @@ describe("the report tab is no longer fenced off by a divider rule", () => {
     expect(logic).not.toMatch(/dividerRect/)
   })
 
-  it("still locks the draggable pill to the tabs before Report, derived from the tab list itself", () => {
-    expect(TAB_PILL_LOCK_COUNT).toBe(TAB_SPECS.findIndex((tab) => tab.id === "report"))
-    expect(TAB_PILL_LOCK_COUNT).toBe(3)
+  it("lets the draggable pill reach every tab, now that every tab is a place", () => {
+    expect(TAB_PILL_LOCK_COUNT).toBe(TAB_SPECS.length)
+    expect(TAB_PILL_LOCK_COUNT).toBe(4)
   })
 })

@@ -75,8 +75,8 @@ describe("a picker with no centre yet tells the user what is happening and how o
   })
 })
 
-describe("the expanded map header's profile entry", () => {
-  const controls = code(read("../MapControls.tsx"))
+describe("the expanded top bar's profile entry", () => {
+  const controls = code(read("../../shell/AccountCluster.tsx"))
 
   it("continues to the profile after sign-in, like the compact header's button", () => {
     expect(controls).not.toContain("requireAuth(() => {})")

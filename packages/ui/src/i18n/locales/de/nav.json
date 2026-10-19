@@ -47,8 +47,9 @@
     "host_analytics": "Auswertung"
   },
   "tab": {
-    "home": "Start",
+    "home": "Feed",
     "map": "Karte",
+    "events": "Events",
     "messages": "Nachrichten",
     "report": "Melden",
     "search": "Suchen"

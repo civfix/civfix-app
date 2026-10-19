@@ -2,7 +2,8 @@ import React, { useCallback } from "react"
 import { Pressable, View } from "react-native"
 import { focusRingProps, makeThemedStyles, useLayoutMode, useTheme, PRESSED_OPACITY_SUBTLE } from "../theme"
 import { Avatar, ICON_BUTTON_OVERLAY_SIZE } from "../primitives"
-import { Icon, iconMap } from "../typography"
+import { Button } from "../primitives/Button"
+import { SignInPill } from "../shell/AccountCluster"
 import { useAuthState, useRequireAuth } from "../data"
 import { useNavStore } from "../nav"
 import { headerAuthAffordance } from "../shell/headerAuthAffordance"
@@ -12,7 +13,6 @@ import {
   HEADER_BADGED_AVATAR_SIZE,
   HEADER_CONTROL_RADIUS,
   HEADER_CONTROL_SIZE,
-  HEADER_GLYPH_SIZE,
 } from "../primitives/headerControls"
 
 export interface HeaderProfileButtonProps {
@@ -38,18 +38,16 @@ export function HeaderProfileButton({ surface = "plain" }: HeaderProfileButtonPr
   if (layout === "expanded") return null
 
   if (headerAuthAffordance({ isAuthenticated, isPending }) === "sign-in") {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("a11y.sign_in")}
+    // Worded, not a log-in glyph: it is the one way in for a signed-out visitor, so it must read (S45).
+    return surface === "overlay" ? (
+      <SignInPill />
+    ) : (
+      <Button
+        variant="secondary"
+        size="compact"
+        label={t("a11y.sign_in")}
         onPress={signIn}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.target, pressed ? styles.pressed : null]}
-      >
-        <View style={[styles.signInBadge, surface === "overlay" ? [styles.overlay, th.shadows.raised] : null]}>
-          <Icon icon={iconMap.LogIn} size={HEADER_GLYPH_SIZE} color={th.colors.text} />
-        </View>
-      </Pressable>
+      />
     )
   }
 
@@ -72,7 +70,7 @@ export function HeaderProfileButton({ surface = "plain" }: HeaderProfileButtonPr
       style={({ pressed }) => [styles.target, pressed ? styles.pressed : null]}
     >
       {surface === "overlay" ? (
-        <View style={[styles.signInBadge, styles.overlay, th.shadows.raised]}>{avatar}</View>
+        <View style={[styles.badge, styles.overlay, th.shadows.raised]}>{avatar}</View>
       ) : (
         avatar
       )}
@@ -88,7 +86,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     borderRadius: HEADER_CONTROL_RADIUS,
   },
-  signInBadge: {
+  badge: {
     width: HEADER_CONTROL_SIZE,
     height: HEADER_CONTROL_SIZE,
     borderRadius: HEADER_CONTROL_RADIUS,
