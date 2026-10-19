@@ -60,6 +60,7 @@ function OwnServiceHours({ totalHours }: { totalHours?: number }) {
         items={items}
         isLoading={entriesQuery.isLoading}
         isError={entriesQuery.isError}
+        onRetry={() => void entriesQuery.refetch()}
         emptyBody={t("ledger.empty_body")}
         hasNextPage={!!entriesQuery.hasNextPage}
         isFetchingNextPage={entriesQuery.isFetchingNextPage}
@@ -84,11 +85,13 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
 
   if (query.isError) {
     return (
-      <EmptyState kind="error"
+      <EmptyState
+        kind="error"
         variant="detail"
         icon={iconMap.CloudOff}
         title={t("ledger.error_title")}
         body={t("ledger.error_body")}
+        onRetry={() => void query.refetch()}
       />
     )
   }
@@ -285,6 +288,7 @@ function HoursLedger({
   hasNextPage,
   isFetchingNextPage,
   onLoadMore,
+  onRetry,
 }: {
   items: readonly VolunteerHoursEntryDTO[]
   isLoading: boolean
@@ -293,6 +297,7 @@ function HoursLedger({
   hasNextPage: boolean
   isFetchingNextPage: boolean
   onLoadMore: () => void
+  onRetry?: () => void
 }) {
   const sectionStyles = useSectionStyles()
   const { t } = useT("volunteer-hours")
@@ -300,11 +305,13 @@ function HoursLedger({
     <>
       <ProfileSectionHeader>{t("ledger.eyebrow")}</ProfileSectionHeader>
       {isError ? (
-        <EmptyState kind="error"
+        <EmptyState
+          kind="error"
           variant="detail"
           icon={iconMap.CloudOff}
           title={t("ledger.error_title")}
           body={t("ledger.error_body")}
+          onRetry={onRetry}
         />
       ) : isLoading ? (
         <View>

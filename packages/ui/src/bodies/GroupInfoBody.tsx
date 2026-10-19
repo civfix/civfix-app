@@ -601,11 +601,16 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
           info.isLoading || members.isLoading ? (
             <LoadingState skeleton="person" rows={8} />
           ) : info.isError || members.isError ? (
-            <EmptyState kind="error"
+            <EmptyState
+              kind="error"
               variant="detail"
               icon={iconMap.CloudOff}
               title={t("error.title")}
               body={t("error.body")}
+              onRetry={() => {
+                void info.refetch()
+                void members.refetch()
+              }}
             />
           ) : null
         }

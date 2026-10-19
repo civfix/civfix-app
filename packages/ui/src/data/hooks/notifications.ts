@@ -31,11 +31,11 @@ export function useNotifications(limit = INBOX_LIMIT) {
     enabled: isAuthenticated,
     queryFn: async () => listItems((await api.listNotifications({ limit }))?.items),
   })
-  const { data, isLoading, isError } = query
+  const { data, isLoading, isError, refetch } = query
   const unreadCount = useMemo(() => (data ?? []).filter((n) => !n.read).length, [data])
   // Picking fields keeps TanStack's tracked-property subscription; a spread reads every getter, so the
   // always-mounted map controls re-rendered on each background fetch start and settle.
-  return { data, isLoading, isError, unreadCount }
+  return { data, isLoading, isError, refetch, unreadCount }
 }
 
 export function useMarkNotificationsRead() {

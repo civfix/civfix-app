@@ -256,11 +256,13 @@ export function EditCleanupBody({ id }: { id: string }) {
   if (query.isError || !query.data) {
     return (
       <View style={styles.stateFill}>
-        <EmptyState kind="error"
+        <EmptyState
+          kind="error"
           variant="detail"
           icon={iconMap.CloudOff}
           title={t("unavailable.title")}
           body={t("unavailable.body")}
+          onRetry={() => void query.refetch()}
         />
       </View>
     )

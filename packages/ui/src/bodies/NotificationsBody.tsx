@@ -105,6 +105,7 @@ export function NotificationsBody() {
   const { isAuthenticated, isPending } = useAuthState()
   const requireAuth = useRequireAuth()
   const query = useNotifications()
+  const { refetch: refetchNotifications } = query
   const markRead = useMarkNotificationsRead()
   const notifications = query.data ?? NO_NOTIFICATIONS
   const unreadCount = query.unreadCount
@@ -159,11 +160,13 @@ export function NotificationsBody() {
     if (query.isError) {
       return (
         <View style={styles.emptyFill}>
-          <EmptyState kind="error"
+          <EmptyState
+            kind="error"
             variant="detail"
             icon={iconMap.CloudOff}
             title={t("error.title")}
             body={t("error.body")}
+            onRetry={() => void refetchNotifications()}
           />
         </View>
       )
@@ -178,7 +181,7 @@ export function NotificationsBody() {
         />
       </View>
     )
-  }, [isAuthenticated, isPending, query.isLoading, query.isError, requireAuth, t, styles])
+  }, [isAuthenticated, isPending, query.isLoading, query.isError, refetchNotifications, requireAuth, t, styles])
 
   return (
     <FlatList

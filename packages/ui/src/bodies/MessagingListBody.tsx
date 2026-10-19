@@ -102,12 +102,14 @@ function InboxEmptyState({
   error,
   searchQuery,
   onSignIn,
+  onRetry,
 }: {
   signedOut: boolean
   loading: boolean
   error: boolean
   searchQuery: string | null
   onSignIn: () => void
+  onRetry: () => void
 }) {
   const styles = useStyles()
   const { t } = useT("messages-list")
@@ -133,6 +135,7 @@ function InboxEmptyState({
       <View style={styles.emptyFill}>
         <ListBodyEmpty
           phase={loading ? "loading" : error ? "error" : "noMatch"}
+          onRetry={onRetry}
           copy={{
             error: { title: t("error.title"), body: t("error.body") },
             noMatch: {
@@ -229,6 +232,7 @@ export function MessagingListBody() {
       error={query.isError}
       searchQuery={filtering ? search.trim() : null}
       onSignIn={() => requireAuth(() => {}, { next: "/messages" })}
+      onRetry={() => void refetch()}
     />
   )
 

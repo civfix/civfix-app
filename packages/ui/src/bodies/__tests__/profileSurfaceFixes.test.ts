@@ -39,7 +39,7 @@ describe("notifications list", () => {
 
   it("rebuilds the empty state on a theme switch", () => {
     expect(src).toContain(
-      "}, [isAuthenticated, isPending, query.isLoading, query.isError, requireAuth, t, styles])",
+      "}, [isAuthenticated, isPending, query.isLoading, query.isError, refetchNotifications, requireAuth, t, styles])",
     )
   })
 

@@ -114,6 +114,7 @@ export function BlockedAccountsBody() {
           phase={query.isLoading ? "loading" : query.isError ? "error" : "empty"}
           skeleton="person"
           skeletonRows={SKELETON_ROWS}
+          onRetry={() => void query.refetch()}
           copy={{
             error: { title: t("error.title"), body: t("error.body") },
             empty: { icon: iconMap.Ban, title: t("empty.title"), body: t("empty.body") },

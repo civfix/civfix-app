@@ -159,6 +159,7 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
           phase={phase}
           skeleton="person"
           skeletonRows={8}
+          onRetry={() => void query.refetch()}
           copy={{
             noMatch: {
               title: t("no_matches.title"),

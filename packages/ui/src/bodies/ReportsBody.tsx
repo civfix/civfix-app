@@ -131,6 +131,7 @@ export function ReportsBody() {
             phase={phase}
             skeleton="report"
             skeletonRows={listLoading ? LIST_SKELETON_ROWS : SEARCH_SKELETON_ROWS}
+            onRetry={() => void query.refetch()}
             copy={{
               noMatch: {
                 title: t("empty.no_match.title"),

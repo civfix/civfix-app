@@ -197,11 +197,13 @@ export function ReportDetailBody({ id }: { id: string }) {
   if (query.isError || !query.data) {
     return (
       <View style={styles.stateFill}>
-        <EmptyState kind="error"
+        <EmptyState
+          kind="error"
           variant="detail"
           icon={iconMap.CloudOff}
           title={t("loading_error.title")}
           body={t("loading_error.body")}
+          onRetry={() => void query.refetch()}
         />
       </View>
     )

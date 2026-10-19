@@ -278,10 +278,12 @@ export function EventsBody() {
             <CardSkeleton />
           </View>
         ) : query.isError ? (
-          <EmptyState kind="error"
+          <EmptyState
+            kind="error"
             icon={iconMap.CloudOff}
             title={t("empty.error.title")}
             body={t("empty.error.body")}
+            onRetry={() => void query.refetch()}
           />
         ) : q ? (
           <EmptyState

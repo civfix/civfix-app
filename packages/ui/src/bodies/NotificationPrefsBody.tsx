@@ -99,11 +99,13 @@ export function NotificationPrefsBody() {
   if (query.isError || !prefs) {
     return (
       <View style={styles.stateFill}>
-        <EmptyState kind="error"
+        <EmptyState
+          kind="error"
           variant="detail"
           icon={iconMap.CloudOff}
           title={t("error.title")}
           body={t("error.body")}
+          onRetry={() => void query.refetch()}
         />
       </View>
     )

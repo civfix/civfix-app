@@ -210,11 +210,13 @@ export function MemberPicker({
             <LoadingState skeleton="person" rows={3} />
           </View>
         ) : search.isError ? (
-          <EmptyState kind="error"
+          <EmptyState
+            kind="error"
             variant="detail"
             icon={iconMap.CloudOff}
             title={t("empty.error.title")}
             body={t("empty.error.body")}
+            onRetry={() => void search.refetch()}
           />
         ) : (
           <EmptyState

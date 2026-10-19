@@ -130,11 +130,13 @@ export function ProfileBody() {
         contentContainerStyle={styles.stateContent}
         showsVerticalScrollIndicator={false}
       >
-        <EmptyState kind="error"
+        <EmptyState
+          kind="error"
           variant="detail"
           icon={iconMap.CloudOff}
           title={t("error.title")}
           body={t("error.body")}
+          onRetry={() => void query.refetch()}
         />
       </ScrollView>
     )

@@ -196,7 +196,7 @@ export function ThreadFocalPost({
       ) : null}
 
       {!isFix && !isRepost && bodySegments.length > 0 ? (
-        <Text variant="title2" style={styles.body}>
+        <Text variant="body" style={styles.body}>
           {bodySegments.map((segment, index) =>
             segment.kind === "mention" ? (
               <Text variant="title2"

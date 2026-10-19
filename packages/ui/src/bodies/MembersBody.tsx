@@ -514,11 +514,13 @@ export function MembersBody({
         query.isLoading ? (
           <LoadingState skeleton="person" rows={8} />
         ) : query.isError ? (
-          <EmptyState kind="error"
+          <EmptyState
+            kind="error"
             variant="detail"
             icon={iconMap.CloudOff}
             title={t("error.title")}
             body={t("error.body")}
+            onRetry={() => void query.refetch()}
           />
         ) : roster.access === "followed-only" ? (
           <EmptyState

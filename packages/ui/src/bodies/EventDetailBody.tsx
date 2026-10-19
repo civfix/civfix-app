@@ -800,8 +800,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.surface,
-    ...t.shadows.raised,
+    backgroundColor: t.colors.fill,
   },
   titleBtnPressed: {
     opacity: 0.8,
