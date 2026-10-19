@@ -143,10 +143,10 @@ describe("delete-account dialog", () => {
     expect(src).toMatch(/if \(!visible \|\| codeFocusRequest === 0\) return[\s\S]{0,120}return \(\) => clearTimeout\(timer\)/)
   })
 
-  it("inks every warning line with the AA danger token", () => {
-    expect(src).toMatch(/warnText: \{[\s\S]{0,160}color: t\.colors\.danger,/)
+  it("sets the warning on the danger wash and keeps red for the one word that carries it", () => {
+    expect(src).toMatch(/warnBox: \{[\s\S]{0,160}backgroundColor: t\.colors\.dangerWash,/)
     expect(src).toMatch(/warnStrong: \{[\s\S]{0,80}color: t\.colors\.danger,/)
-    expect(src).toMatch(/warnSub: \{[\s\S]{0,160}color: t\.colors\.danger,/)
+    expect(src).toMatch(/warnText: \{[\s\S]{0,80}color: t\.colors\.text,/)
     expect(src).not.toMatch(/color: t\.colors\.bloom\["(600|700)"\]/)
   })
 

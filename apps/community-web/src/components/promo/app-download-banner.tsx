@@ -58,14 +58,13 @@ export function AppDownloadBanner() {
         zIndex: Z_APP_BANNER,
         display: "flex",
         alignItems: "center",
-        gap: 10,
+        gap: "var(--space-3)",
         // Safe-area padding is a no-op in a normal Safari tab (its viewport already starts below the
         // status bar) but keeps the banner clear of the notch in any edge-to-edge browser chrome.
         padding:
-          "calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px))",
-        background: "var(--card)",
-        borderBottom: "1px solid var(--ink-5)",
-        boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+          "calc(var(--space-2) + env(safe-area-inset-top, 0px)) calc(var(--space-3) + env(safe-area-inset-right, 0px)) var(--space-2) calc(var(--space-3) + env(safe-area-inset-left, 0px))",
+        background: "var(--surface)",
+        borderBottom: "1px solid var(--separator)",
       }}
     >
       <button
@@ -76,15 +75,15 @@ export function AppDownloadBanner() {
           flex: "0 0 auto",
           display: "grid",
           placeItems: "center",
-          width: 24,
-          height: 24,
+          width: 44,
+          height: 44,
           padding: 0,
           border: "none",
-          borderRadius: 12,
+          borderRadius: "var(--radius-pill)",
           background: "transparent",
-          color: "var(--ink-3)",
-          fontSize: 17,
-          lineHeight: 1,
+          color: "var(--text2)",
+          fontSize: "var(--type-title3-size)",
+          lineHeight: "var(--type-title3-line)",
           cursor: "pointer",
         }}
       >
@@ -95,11 +94,11 @@ export function AppDownloadBanner() {
       <div style={{ flex: "1 1 auto", minWidth: 0 }}>
         <div
           style={{
-            fontFamily: "var(--font-display, inherit)",
-            fontWeight: 700,
-            fontSize: 14,
-            lineHeight: 1.2,
-            color: "var(--ink)",
+            fontFamily: "var(--font-body, inherit)",
+            fontWeight: 600,
+            fontSize: "var(--type-headline-size)",
+            lineHeight: "var(--type-headline-line)",
+            color: "var(--text)",
           }}
         >
           {t("app_promo.banner_title")}
@@ -107,9 +106,9 @@ export function AppDownloadBanner() {
         <div
           style={{
             fontFamily: "var(--font-body, inherit)",
-            fontSize: 12,
-            lineHeight: 1.3,
-            color: "var(--ink-3)",
+            fontSize: "var(--type-caption-size)",
+            lineHeight: "var(--type-caption-line)",
+            color: "var(--text3)",
           }}
         >
           {t("app_promo.banner_subtitle")}

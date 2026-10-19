@@ -108,8 +108,6 @@ function FirstRunForm() {
         justifyContent: "center",
         padding: space["5"],
         background: "var(--scrim)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
       }}
     >
       <div
@@ -117,10 +115,10 @@ function FirstRunForm() {
         style={{
           width: "100%",
           maxWidth: 440,
-          background: "var(--card)",
-          borderRadius: 24,
+          background: "var(--surface)",
+          borderRadius: "var(--radius-xl)",
           padding: space["6"],
-          boxShadow: "var(--shadow-4), var(--sheen-top)",
+          boxShadow: "var(--shadow-2)",
           maxHeight: "calc(100vh - 40px)",
           overflowY: "auto",
           transform: vvShift ? `translateY(${vvShift}px)` : undefined,
@@ -128,7 +126,16 @@ function FirstRunForm() {
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
           <Avatar name={previewName} seed={user.id} photoUrl={user.avatarUrl} size={72} />
-          <h2 id="first-run-title" style={{ marginTop: 14, fontSize: 20, fontWeight: 800, color: "var(--ink)" }}>
+          <h2
+            id="first-run-title"
+            style={{
+              marginTop: space["3"],
+              fontSize: "var(--type-title2-size)",
+              lineHeight: "var(--type-title2-line)",
+              fontWeight: 700,
+              color: "var(--text)",
+            }}
+          >
             {t("title")}
           </h2>
           <p className="help" style={{ marginTop: space["1"], maxWidth: 320 }}>
@@ -136,7 +143,7 @@ function FirstRunForm() {
           </p>
         </div>
 
-        <div style={{ marginTop: 18 }}>
+        <div style={{ marginTop: space["4"] }}>
           <div className="cf-host-row">
             <div className="field">
               <label className="input-label" htmlFor="fr-first">{t("first_name_label")}</label>
@@ -182,7 +189,7 @@ function FirstRunForm() {
               id="fr-handle-hint"
               className="help"
               aria-live="polite"
-              style={{ display: "flex", alignItems: "center", gap: 6 }}
+              style={{ display: "flex", alignItems: "center", gap: space["2"] }}
             >
               <HandleHint
                 handle={trimmedHandle}
@@ -256,7 +263,7 @@ function HandleHint({
   if (!handle) return <>{t("handle.rule")}</>
   if (!valid) return <span style={{ color: "var(--danger)" }}>{t("handle.invalid")}</span>
   if (checking) return (<><Loader2 width={13} height={13} className="cf-spin" aria-hidden="true" /> {t("handle.checking")}</>)
-  if (available) return (<span style={{ color: "var(--success)", display: "inline-flex", alignItems: "center", gap: 6 }}><Check width={13} height={13} aria-hidden="true" /> {t("handle.available", { handle })}</span>)
-  if (taken) return (<span style={{ color: "var(--danger)", display: "inline-flex", alignItems: "center", gap: 6 }}><X width={13} height={13} aria-hidden="true" /> {t("handle.taken", { handle })}</span>)
+  if (available) return (<span style={{ color: "var(--success)", display: "inline-flex", alignItems: "center", gap: space["2"] }}><Check width={13} height={13} aria-hidden="true" /> {t("handle.available", { handle })}</span>)
+  if (taken) return (<span style={{ color: "var(--danger)", display: "inline-flex", alignItems: "center", gap: space["2"] }}><X width={13} height={13} aria-hidden="true" /> {t("handle.taken", { handle })}</span>)
   return <>{t("handle.rule")}</>
 }

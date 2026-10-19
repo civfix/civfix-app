@@ -81,10 +81,11 @@ describe("selection is neutral", () => {
     expect(chip).not.toMatch(/t\.colors\.(brand\.bloom|accent\b)/)
   })
 
-  it("raises the selected segment with a surface and a shadow instead of a fill colour", () => {
+  it("marks the selected segment with the action ink, the same selected state as a chip", () => {
     const segmented = strip(read("../SegmentedControl.tsx"))
-    expect(segmented).toContain("backgroundColor: t.colors.surface")
-    expect(segmented).toContain("t.shadows.raised")
+    expect(segmented).toContain("backgroundColor: t.colors.action")
+    expect(segmented).toContain("color: t.colors.onAction")
+    expect(segmented).not.toContain("t.shadows.raised")
     expect(segmented).not.toMatch(/t\.colors\.(brand\.bloom|accent\b)/)
   })
 
