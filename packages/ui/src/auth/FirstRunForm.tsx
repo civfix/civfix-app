@@ -104,7 +104,7 @@ export function FirstRunFields({ form }: { form: FirstRunForm }) {
   return (
     <View style={styles.stack}>
       <View style={styles.preview} accessible accessibilityLabel={t("preview.a11y", { name: previewName, handle: previewHandle })}>
-        <Avatar name={view.previewName} seed={user.id} photoUrl={user.avatarUrl ?? undefined} size={48} />
+        <Avatar name={view.displayName || view.previewName} seed={user.id} photoUrl={user.avatarUrl ?? undefined} size={48} />
         <View style={styles.previewCopy}>
           <Text variant="headline" numberOfLines={1}>
             {previewName}

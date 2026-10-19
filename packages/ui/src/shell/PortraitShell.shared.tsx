@@ -300,7 +300,8 @@ export function PortraitShellFrame({
             <>
               <MapFirstRunHint
                 bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP + BUTTON_HEIGHT.regular + space["3"]}
-                side={DOCK_SIDE_PAD}
+                left={DOCK_SIDE_PAD}
+                right={DOCK_SIDE_PAD}
               />
               <MapReportButton
                 bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP}

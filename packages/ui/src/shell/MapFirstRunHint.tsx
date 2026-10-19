@@ -8,7 +8,10 @@ import { useFirstRunStore } from "./firstRunStore"
 
 export interface MapFirstRunHintProps {
   bottom: number
-  side: number
+  left: number
+  right: number
+  /** A pointer map drops a pin with a right-click; a touch map with press and hold. */
+  pointer?: boolean
 }
 
 /**
@@ -16,7 +19,7 @@ export interface MapFirstRunHintProps {
  * gesture nobody would guess (press and hold to report a spot), and that civfix is not an emergency line.
  * The map stays usable underneath, and closing it is the only thing it asks for.
  */
-export function MapFirstRunHint({ bottom, side }: MapFirstRunHintProps) {
+export function MapFirstRunHint({ bottom, left, right, pointer = false }: MapFirstRunHintProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("map-ui")
@@ -24,12 +27,12 @@ export function MapFirstRunHint({ bottom, side }: MapFirstRunHintProps) {
   const dismiss = useFirstRunStore((s) => s.dismissMapHint)
   if (seen) return null
   return (
-    <View style={[styles.anchor, { bottom, left: side, right: side }]} pointerEvents="box-none">
+    <View style={[styles.anchor, { bottom, left, right }]} pointerEvents="box-none">
       <View style={[styles.card, th.shadows.raised]} accessibilityRole="summary">
         <View style={styles.copy}>
           <Text variant="headline">{t("first_run_hint.title")}</Text>
           <Text variant="footnote" color={th.colors.text2}>
-            {t("first_run_hint.body")}
+            {t(pointer ? "first_run_hint.body_pointer" : "first_run_hint.body")}
           </Text>
           <Text variant="footnoteStrong">{t("first_run_hint.emergency")}</Text>
         </View>

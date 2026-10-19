@@ -24,6 +24,7 @@ import { hasDetailHeader } from "./SheetHeader.shared"
 import { detailTrailingActionFor, type DetailTrailingAction } from "./detailTrailingAction"
 import { DetailTrailingButton } from "./DetailTrailingButton"
 import { expandedFramePlan, NAV_FOOTPRINT, NAV_LEFT, NAV_TOP } from "./expandedFramePlan"
+import { MapFirstRunHint } from "./MapFirstRunHint"
 import { cssTransition } from "./motionCss"
 import { surfaceKey } from "./bodyLayout"
 import { clearOcclusionLeft, writeOcclusionLeft } from "./occlusionVar"
@@ -41,6 +42,8 @@ type RenderBody = NonNullable<AppShellProps["renderBody"]>
 
 const RESIZE_HANDLE_W = 18
 const RESIZE_STEP = 24
+// Room for the map's zoom buttons in the bottom-right corner, so the hint never sits on them.
+const HINT_CLEAR_OF_ZOOM = 72
 const ADJUST_ACTIONS = [{ name: "increment" }, { name: "decrement" }]
 
 const CARD_SHOW_TRANSITION = cssTransition(["opacity", "transform"], motion.bodyPush)
@@ -265,6 +268,15 @@ export function ExpandedShell({
       >
         <View style={styles.resizeGrip} pointerEvents="none" />
       </Animated.View>
+
+      {held.active ? null : (
+        <MapFirstRunHint
+          pointer
+          bottom={th.space["6"]}
+          left={NAV_LEFT + (cardVisible ? cardWidth : 0) + th.space["4"]}
+          right={HINT_CLEAR_OF_ZOOM}
+        />
+      )}
     </>
   )
 }
