@@ -19,6 +19,7 @@ import { ReportRowView } from "./ReportRow"
 import { useListTimeAgo } from "./useListTimeAgo"
 import { matchesReportQuery, reportThumbUrl, searchBackfill } from "./reportsListModel"
 import { useT } from "../i18n"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { openReportFlow } from "./composerCreateFlow"
 
 const LIST_SKELETON_ROWS = 7
@@ -47,7 +48,7 @@ export function ReportsBody() {
     () =>
       !filtering
         ? all
-        : all.filter((r) => matchesReportQuery(r, t(`enums:category.${r.category}`), q)),
+        : all.filter((r) => matchesReportQuery(r, t(reportKindLabelKey(r.category, r.type)), q)),
     [all, filtering, q, t],
   )
 
@@ -73,7 +74,7 @@ export function ReportsBody() {
         id={item.id}
         category={item.category}
         status={item.status}
-        title={item.title?.trim() || t(`enums:category.${item.category}`)}
+        title={item.title?.trim() || t(reportKindLabelKey(item.category, item.type))}
         lat={item.lat}
         lng={item.lng}
         thumbUrl={reportThumbUrl(item)}

@@ -3,6 +3,7 @@ import { View, Pressable } from "react-native"
 import { makeThemedStyles, useTheme, focusRingProps, webCursor, MIN_TOUCH_TARGET } from "../theme"
 import { Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { ReportRowView } from "./ReportRow"
 import { linkedReportHeadline, type LinkedReportHeadline } from "./linkedReportHeadline"
 import type { LinkedReportCardData } from "./linkedReportCards"
@@ -42,12 +43,11 @@ export function LinkedReportCard({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("report-linked")
-  const categoryLabel = t(`enums:category.${report.category}`)
-  const typeLabel = report.type ? t(`enums:reportType.${report.type}`) : categoryLabel
+  const typeLabel = t(reportKindLabelKey(report.category, report.type))
   const title =
     layout === "strip"
-      ? report.title?.trim() || categoryLabel
-      : linkedReportHeadline(report, headline, typeLabel, categoryLabel)
+      ? report.title?.trim() || typeLabel
+      : linkedReportHeadline(report, headline, typeLabel, typeLabel)
   const place = [subtitle?.trim() || report.addr?.trim() || null, code?.trim() || null]
     .filter((part): part is string => !!part)
     .join(" · ")
@@ -64,7 +64,7 @@ export function LinkedReportCard({
       selectable={selectable}
       selected={selected}
       disabled={disabled}
-      accessibilityLabel={a11yLabel ?? t("card.a11yLabel", { title, category: categoryLabel })}
+      accessibilityLabel={a11yLabel ?? t("card.a11yLabel", { title, category: typeLabel })}
       onPress={onPress}
       trailing={onRemove ? <View style={styles.removeSpace} /> : undefined}
     />

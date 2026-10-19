@@ -16,6 +16,7 @@ import {
   PopoverMenu,
 } from "../primitives"
 import { useReport } from "../data"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { AddressRow } from "./AddressRow"
 import { usePageIsActive } from "../shell/pageActive"
 import { useScrollHost } from "../shell/ScrollHost"
@@ -39,8 +40,8 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
   const { t } = useT("report-detail")
   const { relative } = useRelativeTime()
   const { ScrollView } = useScrollHost()
-  const typeLabel = report.type ? t(`enums:reportType.${report.type}`) : t(`enums:category.${report.category}`)
-  const title = report.title?.trim() || t(`enums:category.${report.category}`)
+  const typeLabel = t(reportKindLabelKey(report.category, report.type))
+  const title = report.title?.trim() || typeLabel
   // The record reads newest first: the latest update is what someone opening a report came to see.
   const timeline = useMemo(() => buildTimeline(report, t, relative).reverse(), [report, t, relative])
 

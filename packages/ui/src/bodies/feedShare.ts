@@ -10,7 +10,6 @@ import type {
 } from "@civfix/contract"
 import { ErrorCode, appErrorCode } from "@civfix/contract"
 import { formInstantMs } from "./calendarModel"
-import type { LinkedReportCardData } from "./linkedReportCards"
 import { REPORT_TITLE_FALLBACK, buildOptimisticPost } from "./postComposerSubmit"
 
 export interface FeedShareAuthUser {
