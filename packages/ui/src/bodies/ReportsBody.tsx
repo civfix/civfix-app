@@ -17,8 +17,9 @@ import { tabRootTitleStyle } from "../shell/detailHeader"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { ReportRowView } from "./ReportRow"
 import { useListTimeAgo } from "./useListTimeAgo"
-import { latestNote, matchesReportQuery, reportThumbUrl, searchBackfill } from "./reportsListModel"
+import { matchesReportQuery, reportThumbUrl, searchBackfill } from "./reportsListModel"
 import { useT } from "../i18n"
+import { openReportFlow } from "./composerCreateFlow"
 
 const LIST_SKELETON_ROWS = 7
 const SEARCH_SKELETON_ROWS = 3
@@ -63,7 +64,7 @@ export function ReportsBody() {
   }, [backfill, fetchNextPage])
   const onEndReached = useListEndReached(query, filtering)
   const showSearch = layout === "expanded" && all.length > 0
-  const showTitle = layout === "compact" ? reports.length > 0 : atViewRoot
+  const showTitle = layout === "compact" || atViewRoot
 
   const timeAgo = useListTimeAgo()
   const renderItem = useCallback(
@@ -78,7 +79,6 @@ export function ReportsBody() {
         thumbUrl={reportThumbUrl(item)}
         subtitle={item.addr ?? null}
         when={timeAgo(item.createdAt)}
-        note={latestNote(item) ?? null}
       />
     ),
     [t, timeAgo],
@@ -88,7 +88,7 @@ export function ReportsBody() {
   const listLoading = isPending || query.isLoading
   const searchLoading = !!q && (backfill === "fetch" || backfill === "busy")
   const phase =
-    listLoading || searchLoading ? "loading" : q ? "noMatch" : query.isError ? "error" : "empty"
+    listLoading || searchLoading ? "loading" : query.isError ? "error" : q ? "noMatch" : "empty"
 
   return (
     <FlatList
@@ -104,7 +104,7 @@ export function ReportsBody() {
       onEndReachedThreshold={0.4}
       ListHeaderComponent={
         <>
-          {showTitle ? <ReportsHeader expanded={layout === "expanded"} /> : null}
+          {showTitle ? <ReportsHeader /> : null}
           {showSearch ? (
             <ListSearchField
               value={search}
@@ -135,13 +135,15 @@ export function ReportsBody() {
             copy={{
               noMatch: {
                 title: t("empty.no_match.title"),
-                body: t("empty.no_match.body", { query: search.trim() }),
+                body: t("empty.no_match.body"),
+                cta: { label: t("search.clear"), onPress: () => setSearch("") },
               },
               error: { title: t("error.title"), body: t("error.body") },
               empty: {
                 icon: iconMap.MapPin,
                 title: t("empty.none.title"),
                 body: t("empty.none.body"),
+                cta: { label: t("empty.none.cta"), onPress: openReportFlow },
               },
             }}
           />
@@ -162,16 +164,12 @@ export function ReportsBody() {
   )
 }
 
-function ReportsHeader({ expanded }: { expanded: boolean }) {
+function ReportsHeader() {
   const styles = useStyles()
   const { t } = useT("report-list")
   return (
-    <View style={expanded ? styles.titleRow : styles.sectionHeader}>
-      <Text variant="title2"
-        style={expanded ? styles.title : styles.sectionTitle}
-        accessibilityRole="header"
-        {...headingLevel(expanded ? 1 : 2)}
-      >
+    <View style={styles.titleRow}>
+      <Text variant="title1" style={styles.title} accessibilityRole="header" {...headingLevel(1)}>
         {t("section_title")}
       </Text>
     </View>
@@ -182,15 +180,6 @@ const useStyles = makeThemedStyles((t) => ({
   partialHint: {
     textAlign: "center",
     paddingVertical: t.space["4"],
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["3"],
-  },
-  sectionTitle: {
-    color: t.colors.text,
   },
   titleRow: {
     flexDirection: "row",

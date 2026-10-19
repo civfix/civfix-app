@@ -1,11 +1,11 @@
 {
   "header": {
-    "title": "Pin melden"
+    "title": "Neue Meldung"
   },
   "gate": {
     "camera": {
       "title": "Kamerazugriff",
-      "body": "civfix nutzt deine Kamera, um das gemeldete Problem zu erfassen. Du kannst auch ein vorhandenes Foto oder Video anhängen.",
+      "body": "civfix nutzt die Kamera, um das gemeldete Problem zu fotografieren. Du kannst auch ein vorhandenes Foto oder Video wählen.",
       "continue": "Weiter",
       "open_settings": "Einstellungen öffnen"
     },
@@ -20,7 +20,7 @@
   },
   "mode": {
     "photo": "Foto",
-    "video": "VIDEO · 10s"
+    "video": "Video"
   },
   "shutter": {
     "take_photo": "Foto aufnehmen",
@@ -30,6 +30,6 @@
   "error": {
     "photo": "Das Foto konnte nicht aufgenommen werden. Versuche es erneut.",
     "recording": "Das Video konnte nicht aufgenommen werden. Versuche es erneut.",
-    "library": "Dieses Foto oder Video konnte nicht geöffnet werden. Versuche es erneut oder wähle ein anderes."
+    "library": "Das Foto oder Video ließ sich nicht öffnen. Versuche es erneut oder wähle ein anderes."
   }
 }

@@ -77,27 +77,19 @@ describe("report hits render through the shared ReportRowView", () => {
     expect(searchResults).not.toMatch(/<View style=\{styles\.reportCard\}/)
   })
 
-  it("paints the card radius and its press feedback on one Pressable, with no overflow clip", () => {
+  it("paints the card chrome and its press feedback on one Pressable, with no overflow clip", () => {
     const pressableStyles = reportRow.match(/style=\{\(state\) => \[([\s\S]*?)\]\}/)?.[1] ?? ""
-    expect(pressableStyles).toMatch(/styles\.rowCard\b/)
-    expect(pressableStyles).toMatch(/styles\.rowCardPressed\b/)
-    // The pointer answer rides on the same one Pressable, in whichever vocabulary the presentation speaks.
-    expect(pressableStyles).toMatch(
-      /webHover\(state\) \? \(card \? styles\.rowCardHovered : styles\.rowHovered\) : null/,
-    )
-    const rowCard = reportRow.match(/\n {2}rowCard: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    // The card reads the SAME radius SearchResults' `styles.row` reads for the person/event/leaderboard
-    // hits, and the same hairline + surface card chrome - so retuning the search-card family cannot leave
-    // the report hit behind as the one hard-coded card in the list.
-    expect(rowCard).toMatch(/borderRadius: SEARCH_RESULT_CARD_LAYOUT\.radius,/)
-    expect(rowCard).toMatch(/borderWidth: StyleSheet\.hairlineWidth,/)
-    expect(rowCard).toMatch(/backgroundColor: t\.colors\.surface,/)
-    expect(rowCard).toMatch(/paddingHorizontal: t\.space\["3"\]/)
-    // No `overflow` style KEY anywhere in the row (the standing warning in the comments is fine).
+    expect(pressableStyles).toMatch(/\bframe\b/)
+    expect(reportRow).toMatch(/const frame = \[styles\.row, card \? styles\.card : divider \? styles\.divider : null/)
+    expect(pressableStyles).toMatch(/webHover\(state\) \|\| state\.pressed\) \? styles\.active : null/)
+    const card = reportRow.match(/\n {2}card: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
+    // The one card radius of the foundations, with a hairline and the surface fill.
+    expect(card).toMatch(/borderRadius: t\.radius\.lg,/)
+    expect(card).toMatch(/borderWidth: StyleSheet\.hairlineWidth,/)
+    expect(card).toMatch(/backgroundColor: t\.colors\.surface,/)
+    expect(card).toMatch(/paddingHorizontal: t\.space\["3"\]/)
     expect(reportRow).not.toMatch(/^\s*overflow:/m)
-    // Card hits fade like their person/leaderboard siblings; the divided lists keep the opaque fill.
-    expect(reportRow).toMatch(/rowCardPressed: \{\s*opacity: 0\.65,/)
-    expect(reportRow).toMatch(/rowPressed: \{\s*backgroundColor: t\.colors\.fill,/)
+    expect(reportRow).toMatch(/active: \{\s*backgroundColor: t\.colors\.fill,/)
   })
 
   it("threads the viewer location into every ReportHitRow call site", () => {

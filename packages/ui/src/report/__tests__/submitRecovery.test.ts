@@ -5,7 +5,7 @@ import {
   CreateReportRequestSchema,
   MAX_REPORT_DESCRIPTION_LENGTH,
 } from "@civfix/contract"
-import { STEP_ORDER_COMPACT, STEP_ORDER_EXPANDED, stepOrderFor, submitErrorRecovery } from "../wizardSteps"
+import { submitErrorRecovery } from "../wizardSteps"
 import {
   composeDescription,
   createSubmitRunSlot,
@@ -18,49 +18,23 @@ import { adoptViewer, discardViewerDrafts } from "../../viewerScope"
 const BOTH_FLAGS = { blockingSidewalk: true, safetyHazard: true }
 const NO_FLAGS = { blockingSidewalk: false, safetyHazard: false }
 
-describe("a refused submission offers a way to change the report", () => {
-  it("sends a slur-filtered title or description to the details step without a looping retry", () => {
-    expect(submitErrorRecovery("VALIDATION", { title: "not allowed" }, STEP_ORDER_COMPACT)).toEqual({
-      retryable: false,
-      editStep: "details",
-    })
-    expect(submitErrorRecovery("VALIDATION", { description: "not allowed" }, STEP_ORDER_EXPANDED)).toEqual({
-      retryable: false,
-      editStep: "details",
-    })
+describe("a refused submission says whether Try again can help", () => {
+  it("drops Try again for a refusal that would come back identical (filtered text, rejected media, place)", () => {
+    expect(submitErrorRecovery("VALIDATION", { title: "not allowed" })).toEqual({ retryable: false })
+    expect(submitErrorRecovery("VALIDATION", { description: "not allowed" })).toEqual({ retryable: false })
+    expect(submitErrorRecovery("MEDIA_REJECTED", undefined)).toEqual({ retryable: false })
+    expect(submitErrorRecovery("GPS_IMPLAUSIBLE", undefined)).toEqual({ retryable: false })
+    expect(submitErrorRecovery("NOT_ROUTABLE", undefined)).toEqual({ retryable: false })
   })
 
-  it("sends an unclaimable upload to the capture step and still lets a re-upload retry", () => {
-    expect(
-      submitErrorRecovery("VALIDATION", { mediaUploadIds: "One or more media uploads are unavailable." }, STEP_ORDER_COMPACT),
-    ).toEqual({ retryable: true, editStep: "capture" })
-    expect(submitErrorRecovery("MEDIA_REJECTED", undefined, STEP_ORDER_COMPACT)).toEqual({
-      retryable: false,
-      editStep: "capture",
-    })
+  it("still lets an unclaimable upload retry, since the retry re-uploads it", () => {
+    expect(submitErrorRecovery("VALIDATION", { mediaUploadIds: "unavailable" })).toEqual({ retryable: true })
+    expect(submitErrorRecovery("VALIDATION", { "mediaUploadIds.0": "Invalid" })).toEqual({ retryable: true })
   })
 
-  it("routes a location refusal to the location step, or to review where the layout has none", () => {
-    expect(submitErrorRecovery("GPS_IMPLAUSIBLE", undefined, STEP_ORDER_COMPACT).editStep).toBe("location")
-    expect(submitErrorRecovery("VALIDATION", { lat: "bad" }, STEP_ORDER_EXPANDED).editStep).toBe("review")
-    expect(
-      submitErrorRecovery("NOT_ROUTABLE", undefined, stepOrderFor("compact", { skipLocation: true })).editStep,
-    ).toBe("review")
-    expect(submitErrorRecovery("VALIDATION", { addr: "not allowed" }, STEP_ORDER_COMPACT).editStep).toBe("review")
-  })
-
-  it("matches nested zod field paths by their first segment", () => {
-    expect(submitErrorRecovery("VALIDATION", { "mediaUploadIds.0": "Invalid" }, STEP_ORDER_COMPACT).editStep).toBe(
-      "capture",
-    )
-  })
-
-  it("keeps Try again for transient failures, with review as the edit target", () => {
+  it("keeps Try again for transient failures", () => {
     for (const code of ["INTERNAL", "RATE_LIMITED", "TURNSTILE_FAILED", "UNAUTHORIZED", undefined]) {
-      expect(submitErrorRecovery(code, undefined, STEP_ORDER_COMPACT)).toEqual({
-        retryable: true,
-        editStep: "review",
-      })
+      expect(submitErrorRecovery(code, undefined)).toEqual({ retryable: true })
     }
   })
 })

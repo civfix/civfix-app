@@ -26,7 +26,7 @@ function slice(start: string, end: string): string {
 }
 
 describe("the submit error screen", () => {
-  const errorBranch = flat(slice('if (phase === "error") {', 'return (\n    <View style={styles.stateFill}>\n      <View style={styles.successCheck}>'))
+  const errorBranch = flat(slice('if (phase === "error") {', '<Icon icon={iconMap.CheckCircle2}'))
 
   it("offers Edit report and shows Try again only for a retryable failure", () => {
     expect(errorBranch).toContain('{retryable ? ( <Button label={t("submit.try_again")}')
@@ -35,11 +35,10 @@ describe("the submit error screen", () => {
     expect(errorBranch).toContain("onPress={onEdit}")
   })
 
-  it("returns to idle on the step the refusal names", () => {
-    const edit = flat(slice("const editAfterFailure = useCallback(", "}, [setStep, submitRecovery])"))
+  it("returns to the compose screen, which holds every field the refusal can name", () => {
+    const edit = flat(slice("const editAfterFailure = useCallback(", "}, [])"))
     expect(edit).toContain('setSubmitPhase("idle")')
-    expect(edit).toContain("setStep(target)")
-    expect(body).toContain("submitErrorRecovery(appErrorCode(settled.error), appErrorFields(settled.error), stepOrder)")
+    expect(body).toContain("submitErrorRecovery(appErrorCode(settled.error), appErrorFields(settled.error))")
     expect(body).toContain("onEdit={editAfterFailure}")
   })
 })
@@ -54,7 +53,7 @@ describe("stale upload ids", () => {
 
 describe("description budget", () => {
   it("sizes the description field from the flags that are on", () => {
-    expect(body).toContain("maxLength={descriptionMaxLength(draft.flags)}")
+    expect(body).toContain("maxLength={descriptionMaxLength(flags)}")
     expect(body).not.toContain("maxLength={2000}")
   })
 })
@@ -83,10 +82,8 @@ describe("a cached null centre is resolved again when the picker opens", () => {
   it("refreshes only while a picker is open, and only past a null cache", () => {
     expect(body).toContain("function useApproxCenter(enabled: boolean, refreshIfNull: boolean): ApproxCenter {")
     expect(body).toContain("staleTime: refreshIfNull ? 0 : Infinity,")
-    expect(flat(body)).toContain(
-      'useApproxCenter( hasMedia || activeStep === "location" || activeStep === "review" || picking, picking, )',
-    )
-    expect(body).toContain("const initialCenter = useApproxCenter(true, !compact)")
+    expect(body).toContain("const pickCenter = useApproxCenter(hasMedia || picking, picking)")
+    expect(body).toContain("const center = useApproxCenter(true, !compact)")
     const hook = slice("function useApproxCenter(", "\n}\n")
     expect(hook).toContain("if (cached) {\n      setCenter(cached)\n      return\n    }")
   })
@@ -150,7 +147,7 @@ describe("a submission never crosses to the next viewer", () => {
     expect(perform).toContain('if (!isCurrent()) return { kind: "discarded" }')
     expect(perform.indexOf('if (!isCurrent()) return { kind: "discarded" }')).toBeLessThan(perform.indexOf("haptics.success()"))
     expect(perform).toContain('if (err instanceof SubmitRunDiscarded || !isCurrent()) return { kind: "discarded" }')
-    const follow = flat(slice("const followRun = useCallback(", "[t, stepOrder],"))
+    const follow = flat(slice("const followRun = useCallback(", "[t],"))
     expect(follow).toContain('if (!submitRuns.claim(run) || settled.kind === "discarded") { setSubmitPhase("idle") return }')
   })
 
@@ -199,20 +196,16 @@ describe("post-submit invalidation", () => {
 })
 
 describe("target sizes and radio semantics", () => {
-  it("gives the capture remove button a 30px box around the 22px disc", () => {
-    const remove = flat(slice("  captureRemove: {", "  captureHint: {"))
-    expect(remove).toContain("width: 30, height: 30")
-    expect(remove).toContain("captureRemoveDisc: { width: 22, height: 22")
-    expect(body).toContain("<View style={styles.captureRemoveDisc}>")
-  })
-
-  it("makes the compact Reset link 44px tall", () => {
-    expect(flat(slice("  compactLocClear: {", "  compactLocClearText: {"))).toContain("minHeight: MIN_TOUCH_TARGET")
+  it("gives each photo's remove control a 44pt box around its 24pt disc", () => {
+    const remove = flat(slice("  removeHit: {", "  removeDisc: {"))
+    expect(remove).toContain("width: 44, height: 44")
+    expect(flat(slice("  removeDisc: {", "}))"))).toContain("width: 24, height: 24")
+    expect(body).toContain("<View style={styles.removeDisc}>")
     expect(MIN_TOUCH_TARGET).toBe(44)
   })
 
   it("groups the type rows as a radiogroup and names each row with its sub-line", () => {
-    expect(body).toContain('<View style={styles.typeList} accessibilityRole="radiogroup"')
+    expect(body).toContain('<View accessibilityRole="radiogroup"')
     expect(body).toContain('accessibilityLabel={t("types.row_a11y", { label, sub })}')
     expect(body).toContain("accessibilityState={{ checked: selected }}")
   })

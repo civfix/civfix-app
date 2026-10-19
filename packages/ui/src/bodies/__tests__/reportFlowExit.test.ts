@@ -12,8 +12,9 @@ describe("every exit from the report wizard returns to the surface it was launch
     expect(body).not.toContain(".reset()")
   })
 
-  it("routes the first-step Back through leaveReportFlow", () => {
-    expect(body).toContain("if (stepIndex <= 0) {\n      useNavStore.getState().leaveReportFlow()")
+  it("routes the header's close through leaveReportFlow", () => {
+    expect(body).toContain("const leave = useCallback(() => useNavStore.getState().leaveReportFlow(), [])")
+    expect(body).toContain('leading="close" onBack={leave}')
   })
 
   it("routes the three success hand-offs through finishReportFlow", () => {

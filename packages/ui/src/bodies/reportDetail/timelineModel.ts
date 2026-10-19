@@ -3,13 +3,13 @@ import type { TFunction } from "i18next"
 import { type NodeKind, kindForStatus, citizenStatusLabel } from "../../primitives/reportTimelineLabels"
 import { timelineEntryRender } from "../../primitives/reportTimelineModel"
 
+const OPEN_FOR_FORWARDING: ReadonlySet<ReportStatus> = new Set(["submitted", "held", "published"])
+
 export interface TimelineNode {
   kind: NodeKind
   when: string
   text: string
   detail?: string
-  pending?: boolean
-  note?: string
   body?: string
 }
 
@@ -36,7 +36,8 @@ export function buildTimeline(
       kind: "pending",
       when: rel(report.createdAt),
       text: t("timeline.pending_submission"),
-      pending: true,
+      // Why it is waiting only matters while it still waits; a closed report keeps the bare fact.
+      ...(OPEN_FOR_FORWARDING.has(report.status) ? { detail: t("timeline.pending_note") } : {}),
     })
   }
 
@@ -81,11 +82,13 @@ export function buildTimeline(
       })
       return
     }
+    // A status change's note is the server's own "Status set to X", which repeats the line above it.
+    const note = entry.kind === "status" ? undefined : (entry.note ?? undefined)
     nodes.push({
       kind: kindForStatus(entry.status),
       when: rel(entry.at),
       text: citizenStatusLabel(t, entry.status),
-      detail: entry.note ?? undefined,
+      detail: note,
     })
   })
 

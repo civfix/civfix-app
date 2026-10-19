@@ -1,7 +1,7 @@
 {
   "loading_error": {
     "title": "Reporte no disponible",
-    "body": "No pudimos cargar este reporte. Es posible que haya sido eliminado o que no tengas conexión."
+    "body": "No se pudo cargar este reporte. Puede que se haya eliminado o que no tengas conexión."
   },
   "actions": {
     "notify": "Notificarme",
@@ -20,7 +20,7 @@
     "show_on_map_again": "Mostrar en el mapa de nuevo",
     "report_this": "Denunciar este reporte"
   },
-  "hidden_banner": "Oculto del mapa - solo tú puedes verlo.",
+  "hidden_banner": "Oculto del mapa. Solo tú puedes verlo.",
   "subject_label": {
     "report": "este reporte",
     "comment": "este comentario",
@@ -29,13 +29,13 @@
     "message": "este mensaje"
   },
   "content_report": {
-    "submitted_toast": "Denuncia enviada - gracias",
-    "error": "No se pudo enviar tu denuncia. Inténtalo de nuevo."
+    "submitted_toast": "Enviado a moderación",
+    "error": "No se pudo enviar la denuncia. Inténtalo de nuevo."
   },
   "gallery": {
-    "processing_title": "Las fotos aún se están procesando...",
-    "processing_body_one": "Aparecerá aquí cuando termine de procesarse.",
-    "processing_body_other": "{{count}} fotos aparecerán aquí cuando terminen de procesarse.",
+    "processing_title": "Procesando fotos…",
+    "processing_body_one": "Aparecerá aquí cuando esté lista.",
+    "processing_body_other": "{{count}} fotos aparecerán aquí cuando estén listas.",
     "tile_processing": "Procesando...",
     "tile_rejected": "No se pudo publicar",
     "tile_held": "En revisión",
@@ -49,9 +49,8 @@
     "reported_by_you": "Tú reportaste esto",
     "reported_by_neighbor": "Reportado por un vecino",
     "forwarded_to_city": "Enviado a la agencia municipal",
-    "pending_submission": "Pendiente de envío a la ciudad",
-    "pending_a11y": "¿Por qué está pendiente?",
-    "pending_note": "Aún no tenemos el contacto de esta ciudad registrado. Tras un reporte, normalmente tardamos entre 1 y 3 días hábiles.",
+    "pending_submission": "Aún no enviado a la ciudad",
+    "pending_note": "civfix aún no ha añadido el contacto de esta ciudad. Suele tardar de 1 a 3 días hábiles tras el primer reporte.",
     "reopened": "Reabierto",
     "hidden_from_map": "Oculto del mapa",
     "shown_on_map_again": "Visible en el mapa de nuevo",
@@ -64,7 +63,7 @@
     "linked_to_cleanup": "Vinculado a la limpieza '{{title}}'",
     "linked_to_cleanup_detail": "{{organizer}} está organizando una limpieza para esto.",
     "status": {
-      "not_forwarded": "Aún no enviado",
+      "not_forwarded": "No enviado a la ciudad",
       "in_progress": "En proceso",
       "resolved": "Resuelto",
       "under_review": "En revisión",
@@ -106,11 +105,14 @@
     "sign_in_cta": "Inicia sesión para chatear",
     "sign_in_cta_a11y": "Inicia sesión para unirte al chat",
     "composer_placeholder": "Escribe un mensaje...",
-    "view_chat": "Ver chat",
     "view_chat_members_one": "{{count}} miembro",
     "view_chat_members_other": "{{count}} miembros",
     "view_chat_messages_one": "{{count}} mensaje",
     "view_chat_messages_other": "{{count}} mensajes",
     "view_chat_a11y": "Ver el chat de este informe"
-  }
+  },
+  "meta": {
+    "type_age": "{{type}} · {{when}}"
+  },
+  "reference": "Referencia {{code}}"
 }

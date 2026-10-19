@@ -945,13 +945,13 @@ describe("the wiring (source-pinned)", () => {
 
   it("ReportFlowBody routes on THIS RUN'S claim and threads it, never re-reading the latch", () => {
     const source = reportFlowSource()
-    expect(readSource("../ReportFlowBody.tsx")).toContain("useReportSubmitFlow({ fromComposer, stepOrder, setStep })")
+    expect(readSource("../ReportFlowBody.tsx")).toContain("useReportSubmitFlow({ fromComposer })")
     expect(source).toMatch(/const fromComposer = usePostComposerStore\(\(s\) => s\.claimedCreate\) === "report"/)
     expect(source).toMatch(/useReportSubmit\(\{ forComposer: fromComposer \}\)/)
     expect(source).toMatch(/if \(fromComposer\) \{/)
     expect(source).toMatch(/composer\.releaseClaimedCreate\("report"\)/)
-    expect(source).toMatch(/<ReviewStep\s*\n\s*fromComposer=\{fromComposer\}/)
-    // Neither the submit path nor the review step may read the unowned latch.
+    expect(source).toMatch(/\{fromComposer \? null : <ShareSection onReveal=\{revealEnd\} \/>\}/)
+    // Neither the submit path nor the compose screen may read the unowned latch.
     expect(source).not.toMatch(/draft\.pendingCreate/)
     expect(source).not.toMatch(/composerPendingReport/)
   })

@@ -418,7 +418,7 @@ describe("the Report tab's keep-alive slot", () => {
     )
     expect(pickStepWeb).toContain("const live = visible && !inert")
     expect(pickStepWeb).toContain('if (!live || typeof document === "undefined") return null')
-    expect(report).toContain("viewfinderSessionActive(activeStep, viewfinderMounted, stackNonEmpty, runActive)")
+    expect(report).toContain("viewfinderSessionActive(step, viewfinderMounted, stackNonEmpty, runActive)")
   })
 
   it("classes every fresh-start draft publication as stale, and a working draft as resumable", () => {

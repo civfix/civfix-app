@@ -50,8 +50,3 @@ export function reportThumbUrl(report: ReportDTO): string | null {
   const photo = firstReportPhoto(report)
   return photo ? (photo.thumbUrl ?? photo.url) : null
 }
-
-export function latestNote(report: ReportDTO): string | undefined {
-  const last = report.timeline.at(-1)
-  return last?.note?.trim() || undefined
-}

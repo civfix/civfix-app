@@ -2,27 +2,29 @@
   "section_title": "Deine Meldungen",
   "signin": {
     "title": "Anmelden, um deine Meldungen zu sehen",
-    "body": "Verfolge deine eingereichten Probleme und ihren Bearbeitungsstatus – alles an einem Ort."
+    "body": "Sieh alle deine Meldungen und ob sie bei der Stadt angekommen sind."
   },
   "search": {
     "placeholder": "Meldungen durchsuchen",
     "a11y": "Meldungen durchsuchen",
     "clear_a11y": "Suche löschen",
     "partial_one": "Treffer aus deiner neuesten Meldung.",
-    "partial_other": "Treffer aus deinen {{count}} neuesten Meldungen."
+    "partial_other": "Treffer aus deinen {{count}} neuesten Meldungen.",
+    "clear": "Suche löschen"
   },
   "empty": {
     "no_match": {
       "title": "Keine Meldungen gefunden",
-      "body": "Keine deiner Meldungen passt zu „{{query}}“. Versuche ein anderes Wort, einen Ort oder eine Kategorie."
+      "body": "Versuche ein anderes Wort, einen Ort oder eine Kategorie."
     },
     "none": {
-      "title": "Noch keine Meldungen",
-      "body": "Sobald du eine Meldung einreichst, erscheint sie hier – so siehst du, was behoben wird."
+      "title": "Noch keine Meldungen von dir",
+      "body": "Deine gesendeten Meldungen erscheinen hier, mit jeder Rückmeldung der Stadt.",
+      "cta": "Problem melden"
     }
   },
   "error": {
-    "title": "Laden fehlgeschlagen",
-    "body": "civfix war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "title": "Deine Meldungen konnten nicht geladen werden",
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   }
 }

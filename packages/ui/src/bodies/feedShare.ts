@@ -79,29 +79,6 @@ export function buildFeedShareInput(
   }
 }
 
-export interface FeedShareReportDraft {
-  category: string | null
-  reportTypeId: string | null
-  title: string
-  addr: string | null
-  media: ReadonlyArray<{ uri: string }>
-}
-
-export function buildReportPreviewCard(
-  draft: FeedShareReportDraft,
-  untitledLabel: string,
-): LinkedReportCardData {
-  return {
-    id: "draft",
-    category: (draft.category ?? "other") as ReportCategory,
-    type: (draft.reportTypeId ?? null) as ReportType | null,
-    title: draft.title.trim() || untitledLabel,
-    status: "published",
-    thumbUrl: draft.media[0]?.uri ?? null,
-    addr: draft.addr,
-  }
-}
-
 export interface FeedShareEventDraft {
   title: string
   eventKind: EventKind

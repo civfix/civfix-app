@@ -66,7 +66,7 @@ describe("3. the report slot is PRE-WARMED after boot, and OFF the boot path", (
   it("does NOT pre-arm the session - the slot is warmed, the camera is not started", () => {
     expect(portrait).toContain('const reportSlotVisible = RETAIN_REPORT_BODY && frame.base.bodyMounted && baseView === "report"')
     expect(reportBody).toContain(
-      "viewfinderSessionActive(activeStep, viewfinderMounted, stackNonEmpty, runActive)",
+      "viewfinderSessionActive(step, viewfinderMounted, stackNonEmpty, runActive)",
     )
   })
 })
@@ -96,7 +96,7 @@ describe("5. the resume grace is offered to the host, and only the host can hono
   it("passes the shared eligibility as its own prop, beside `active` and never instead of it", () => {
     expect(reportBody).toMatch(/resumeGrace=\{sessionResumeGrace\}/)
     expect(reportBody).toMatch(
-      /const sessionResumeGrace = viewfinderResumeGraceEligible\(\s*activeStep,\s*viewfinderMounted,\s*stackNonEmpty,\s*runActive,\s*\)/,
+      /const sessionResumeGrace = viewfinderResumeGraceEligible\(\s*step,\s*viewfinderMounted,\s*stackNonEmpty,\s*runActive,?\s*\)/,
     )
   })
 })

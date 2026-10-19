@@ -8,6 +8,8 @@ export type ListBodyPhase = "loading" | "error" | "noMatch" | "empty"
 export interface ListBodyCopy {
   title: string
   body: string
+  /** The one next action that fixes the state ("Clear search", "Report a problem"). */
+  cta?: { label: string; onPress: () => void }
 }
 
 export interface ListBodyCopies {
@@ -62,6 +64,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         icon={iconMap.Search}
         title={copies.noMatch.title}
         body={copies.noMatch.body}
+        cta={copies.noMatch.cta}
       />
     )
   }
@@ -72,6 +75,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         icon={copies.empty.icon}
         title={copies.empty.title}
         body={copies.empty.body}
+        cta={copies.empty.cta}
       />
     )
   }

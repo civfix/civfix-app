@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { ReportDTO } from "@civfix/contract"
-import { firstReportPhoto, latestNote, reportThumbUrl } from "../reportsListModel"
+import { firstReportPhoto, reportThumbUrl } from "../reportsListModel"
 
 type Media = ReportDTO["media"][number]
 const media = (id: string, status: Media["status"], kind: Media["kind"] = "image"): Media =>
@@ -35,9 +35,4 @@ describe("report list helpers", () => {
     expect(reportThumbUrl(report({ media: [media("p", "validating")] }))).toBeNull()
   })
 
-  it("shows the latest timeline note, trimmed, or nothing for a blank one", () => {
-    expect(latestNote(report({ timeline: [{ note: "old" }, { note: "  new  " }] as unknown as ReportDTO["timeline"] }))).toBe("new")
-    expect(latestNote(report({ timeline: [{ note: "   " }] as unknown as ReportDTO["timeline"] }))).toBeUndefined()
-    expect(latestNote(report())).toBeUndefined()
-  })
 })

@@ -11,7 +11,7 @@ import { useT, useLocale } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { ReportRowView } from "./ReportRow"
-import { latestNote, reportThumbUrl } from "./reportsListModel"
+import { reportThumbUrl } from "./reportsListModel"
 import { useListTimeAgo } from "./useListTimeAgo"
 
 function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
@@ -32,7 +32,6 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
       thumbUrl={(report ? reportThumbUrl(report) : null) ?? pin.thumbUrl ?? null}
       subtitle={report ? report.addr ?? pin.description ?? null : pin.description ?? null}
       when={report ? timeAgo(report.createdAt) : " "}
-      note={report ? latestNote(report) ?? null : null}
     />
   )
 }

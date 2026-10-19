@@ -11,7 +11,7 @@ const locationPicker = strip(read("../../map/LocationPicker.web.tsx"))
 const captureStep = strip(read("../reportFlow/CaptureStep.tsx"))
 const addressSearch = strip(read("../AddressSearch.tsx"))
 const linkedEvent = strip(read("../LinkedEventCard.tsx"))
-const linkedReport = strip(read("../LinkedReportCard.tsx"))
+const linkedReport = strip(read("../LinkedReportCard.tsx")) + strip(read("../ReportRow.tsx"))
 const notifications = strip(read("../NotificationsBody.tsx"))
 const rsvpPill = strip(read("../../primitives/RsvpPill.tsx"))
 const eventDetail = strip(read("../EventDetailBody.tsx"))
@@ -55,13 +55,11 @@ describe("controls that are not RNW Pressables still get the house ring", () => 
   })
 })
 
-describe("the report wizard's rings hug their controls", () => {
-  it("the library link is a hugging capsule, not a full-width square", () => {
-    const style = captureStep.match(/\n {2}libraryLink: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    expect(style).toContain("borderRadius: t.radius.pill")
-    expect(style).toContain('alignSelf: "center"')
-    expect(style).not.toContain("backgroundColor")
-    expect(style).not.toContain("borderWidth")
+describe("the report capture start uses the shared buttons", () => {
+  it("draws both capture actions with Button, so their focus rings hug the controls", () => {
+    expect(captureStep).toMatch(/<Button label=\{t\("capture\.take"\)\}/)
+    expect(captureStep).toMatch(/<Button\s+label=\{t\("capture\.choose_library"\)\}/)
+    expect(captureStep).not.toContain("libraryLink")
   })
 })
 
@@ -77,18 +75,16 @@ describe("the composer's two attach lists speak one web vocabulary", () => {
   })
 
   it("LinkedReportCard hovers with a FILL, because an opacity dim is invisible on a white card", () => {
-    const hovered = linkedReport.match(/\n {2}hovered: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    expect(hovered).toContain("t.colors.fill")
-    expect(hovered).toContain("t.colors.outline")
-    expect(hovered).not.toContain("opacity")
+    const active = linkedReport.match(/\n {2}active: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
+    expect(active).toContain("t.colors.fill")
+    expect(active).not.toContain("opacity")
   })
 
-  it("hovering a SELECTED picker card keeps its selection border instead of the plain hover outline", () => {
-    expect(linkedReport).toMatch(/selectable && selected\s*\?\s*styles\.hoveredSelected/)
-    const hoveredSelected = linkedReport.match(/\n {2}hoveredSelected: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    expect(hoveredSelected).toContain("t.colors.fill")
-    expect(hoveredSelected).not.toContain("borderColor")
-    expect(linkedReport).toMatch(/cardSelected: \{[\s\S]*?borderColor: t\.colors\.action/)
+  it("hovering a SELECTED picker card keeps its selection border", () => {
+    expect(linkedReport).toMatch(/selectable && selected \? styles\.selected : null/)
+    expect(linkedReport).toMatch(/selected: \{\s*borderColor: t\.colors\.action/)
+    const active = linkedReport.match(/\n {2}active: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
+    expect(active).not.toContain("borderColor")
   })
 
   it("the remove (x) sibling is ring-tagged on both cards", () => {

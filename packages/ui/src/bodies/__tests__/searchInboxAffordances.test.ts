@@ -54,8 +54,7 @@ describe("every row answers the pointer", () => {
     expect(inbox).toMatch(/rowHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.fill/)
     expect(inbox).toMatch(/rowPressed: \{\s*backgroundColor:/)
     expect(inbox).not.toMatch(/rowPressed: \{[\s\S]{0,160}?transform/)
-    expect(reportRow).toMatch(/rowHovered: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
-    expect(reportRow).toMatch(/rowCardHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.fill/)
+    expect(reportRow).toMatch(/active: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
   })
 
   it("tags its Pressables for the coral keyboard ring instead of Chrome's blue UA outline", () => {

@@ -5,7 +5,6 @@ import {
   buildEventPreviewCard,
   buildFeedShareInput,
   buildOptimisticFeedSharePost,
-  buildReportPreviewCard,
   classifyFeedShareFailure,
   findExistingFeedPost,
   personFromAuthUser,
@@ -64,32 +63,6 @@ describe("buildFeedShareInput edges", () => {
       mediaUploadIds: [],
       mentionedUserIds: [],
     })
-  })
-})
-
-describe("buildReportPreviewCard edges", () => {
-  it("defaults an unchosen category to other and an unchosen type to null", () => {
-    const card = buildReportPreviewCard(
-      { category: null, reportTypeId: null, title: "Couch", addr: null, media: [] },
-      "Untitled",
-    )
-    expect(card).toEqual({
-      id: "draft",
-      category: "other",
-      type: null,
-      title: "Couch",
-      status: "published",
-      thumbUrl: null,
-      addr: null,
-    })
-  })
-
-  it("uses the first capture as the thumb", () => {
-    const card = buildReportPreviewCard(
-      { category: "trash", reportTypeId: "dump", title: "", addr: "1 Main", media: [{ uri: "a" }, { uri: "b" }] },
-      "Untitled",
-    )
-    expect(card).toMatchObject({ thumbUrl: "a", title: "Untitled", type: "dump", addr: "1 Main" })
   })
 })
 

@@ -1,8 +1,8 @@
 {
   "title": "{{subject}} 신고",
-  "prompt": "신고하는 이유를 선택해 주세요.",
+  "prompt": "신고하는 이유는 무엇인가요?",
   "backdrop": {
-    "dismiss": "신고 취소"
+    "dismiss": "닫기"
   },
   "reason": {
     "spam": "스팸",
@@ -16,10 +16,10 @@
   },
   "details": {
     "placeholder": "세부 내용 추가 (선택)",
-    "a11y": "신고 세부 내용 (선택)"
+    "a11y": "운영자에게 전할 내용 (선택)"
   },
   "actions": {
     "cancel": "취소",
-    "submit": "제출"
+    "submit": "운영자에게 보내기"
   }
 }

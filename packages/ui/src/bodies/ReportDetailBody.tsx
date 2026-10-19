@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo } from "react"
-import { View, Pressable } from "react-native"
+import { View } from "react-native"
 import type { ReportDTO } from "@civfix/contract"
 import { isVerifiedReportAddress } from "@civfix/contract"
-import { makeThemedStyles, radius, useTheme, focusRingProps, headingLevel } from "../theme"
+import { makeThemedStyles, radius, useTheme, headingLevel } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import {
-  StatusBadge,
+  StatusLabel,
+  IconButton,
+  SectionHeader,
   EmptyState,
   SkeletonBlock,
   SkeletonGroup,
@@ -29,19 +31,19 @@ import { ReportLinkedEvents } from "./reportDetail/ReportLinkedEvents"
 import { ReportGallery } from "./reportDetail/ReportGallery"
 import { HostDraftBar } from "./reportDetail/HostDraftBar"
 import { GALLERY_ASPECT_RATIO } from "./reportDetail/galleryStyles"
-import { useReportDetailSharedStyles } from "./reportDetail/sharedStyles"
 import { useReportContentSheet } from "./reportDetail/useReportContentSheet"
 import { useReportTitleMenu } from "./reportDetail/useReportTitleMenu"
 
 function ReportDetailContent({ report }: { report: ReportDTO }) {
   const styles = useStyles()
-  const shared = useReportDetailSharedStyles()
   const th = useTheme()
   const { t } = useT("report-detail")
   const { relative } = useRelativeTime()
   const { ScrollView } = useScrollHost()
+  const typeLabel = report.type ? t(`enums:reportType.${report.type}`) : t(`enums:category.${report.category}`)
   const title = report.title?.trim() || t(`enums:category.${report.category}`)
-  const timeline = useMemo(() => buildTimeline(report, t, relative), [report, t, relative])
+  // The record reads newest first: the latest update is what someone opening a report came to see.
+  const timeline = useMemo(() => buildTimeline(report, t, relative).reverse(), [report, t, relative])
 
   const isActive = usePageIsActive()
   useEffect(() => {
@@ -69,40 +71,38 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
     >
       <HostDraftBar reportId={report.id} />
 
-      <View style={styles.titleRow}>
-        <Text variant="title2" style={styles.title} numberOfLines={2} accessibilityRole="header" {...headingLevel(2)}>
-          {title}
-        </Text>
-        <View style={styles.titleOverflow}>
-          <Pressable
-            ref={titleMenu.titleMenuAnchorRef}
-            onPress={titleMenu.openTitleMenu}
-            accessibilityRole="button"
-            accessibilityLabel={t("title_menu.options_a11y")}
-            accessibilityState={{ expanded: titleMenu.titleMenuOpen }}
-            hitSlop={6}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.titleOverflowBtn, pressed ? shared.pressed : null]}
-          >
-            <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text2} />
-          </Pressable>
-          <PopoverMenu
-            visible={titleMenu.titleMenuOpen}
-            anchorRect={titleMenu.titleMenuRect}
-            onClose={titleMenu.closeTitleMenu}
-            items={titleMenu.titleMenuItems}
-          />
+      <ReportGallery report={report} onReportPhoto={contentSheet.onReportGalleryPhoto} />
+
+      <View style={styles.head}>
+        <View style={styles.titleRow}>
+          <Text variant="title2" style={styles.title} accessibilityRole="header" {...headingLevel(2)}>
+            {title}
+          </Text>
+          <View>
+            <IconButton
+              ref={titleMenu.titleMenuAnchorRef}
+              icon={iconMap.Ellipsis}
+              accessibilityLabel={t("title_menu.options_a11y")}
+              expanded={titleMenu.titleMenuOpen}
+              onPress={titleMenu.openTitleMenu}
+              color={th.colors.text2}
+              style={styles.titleMenu}
+            />
+            <PopoverMenu
+              visible={titleMenu.titleMenuOpen}
+              anchorRect={titleMenu.titleMenuRect}
+              onClose={titleMenu.closeTitleMenu}
+              items={titleMenu.titleMenuItems}
+            />
+          </View>
         </View>
-      </View>
-
-      {report.referenceCode ? (
-        <Text variant="mono" color={th.colors.text3} style={styles.refCode}>
-          {report.referenceCode}
-        </Text>
-      ) : null}
-
-      {report.addr ? (
-        <View style={styles.locRow}>
+        <View style={styles.metaRow}>
+          <StatusLabel status={report.status} />
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={1} style={styles.metaText}>
+            {t("meta.type_age", { type: typeLabel, when: relative(report.createdAt) })}
+          </Text>
+        </View>
+        {report.addr ? (
           <AddressRow
             address={report.addr}
             point={{ lat: report.lat, lng: report.lng }}
@@ -112,38 +112,37 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
             title={title}
             numberOfLines={2}
           />
-        </View>
-      ) : null}
-
-      <View style={styles.statusRow}>
-        <StatusBadge status={report.status} large />
+        ) : null}
+        {report.mine && report.visibility === "hidden" ? (
+          <View style={styles.hiddenNote} accessibilityRole="text">
+            <Icon icon={iconMap.Lock} size="sm" color={th.colors.text2} />
+            <Text variant="footnote" color={th.colors.text2} style={styles.hiddenNoteText}>
+              {t("hidden_banner")}
+            </Text>
+          </View>
+        ) : null}
       </View>
-
-      {report.mine && report.visibility === "hidden" ? (
-        <View style={styles.hiddenBanner} accessibilityRole="text">
-          <Icon icon={iconMap.Lock} size="sm" color={th.colors.text2} />
-          <Text variant="caption" color={th.colors.text2} style={styles.hiddenBannerText}>
-            {t("hidden_banner")}
-          </Text>
-        </View>
-      ) : null}
 
       {report.mine ? <ResolveButton report={report} /> : null}
 
-      <ReportGallery report={report} onReportPhoto={contentSheet.onReportGalleryPhoto} />
-
-      {report.description ? <Text variant="footnote" style={styles.description}>{report.description}</Text> : null}
+      {report.description ? <Text variant="body" style={styles.description}>{report.description}</Text> : null}
 
       <ReportLinkedEvents events={report.linkedEvents} />
 
       <ViewChatRow report={report} />
 
-      <Text variant="captionStrong" style={[shared.eyebrow, styles.updatesGap]}>{t("updates_label")}</Text>
       <View>
+        <SectionHeader title={t("updates_label")} />
         {timeline.map((node, i) => (
           <TimelineRow key={i} node={node} last={i === timeline.length - 1} />
         ))}
       </View>
+
+      {report.referenceCode ? (
+        <Text variant="footnote" color={th.colors.text3} selectable>
+          {t("reference", { code: report.referenceCode })}
+        </Text>
+      ) : null}
 
       <ReportContentSheet
         visible={contentSheet.target !== null}
@@ -168,17 +167,17 @@ function ReportDetailSkeleton() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <SkeletonGroup style={styles.skeletonHead}>
-          <SkeletonText width="82%" height={20} />
-          <SkeletonText width="34%" height={12} />
-          <SkeletonText width="58%" height={12} />
-        </SkeletonGroup>
         <SkeletonBlock
           width="100%"
           height="auto"
           radius={radius.lg}
           style={styles.skeletonHero}
         />
+        <SkeletonGroup style={styles.skeletonHead}>
+          <SkeletonText width="82%" height={20} />
+          <SkeletonText width="34%" height={12} />
+          <SkeletonText width="58%" height={12} />
+        </SkeletonGroup>
         <SkeletonGroup style={styles.skeletonBlocks}>
           <SkeletonBlock width="100%" height={56} radius={radius.lg} />
           <SkeletonList rows={3} kind="notification" />
@@ -221,7 +220,9 @@ const useStyles = makeThemedStyles((t) => ({
   },
   content: {
     paddingHorizontal: t.space["4"],
+    paddingTop: t.space["4"],
     paddingBottom: t.space["10"],
+    gap: t.space["5"],
   },
   stateFill: {
     flex: 1,
@@ -232,68 +233,45 @@ const useStyles = makeThemedStyles((t) => ({
   },
   skeletonHero: {
     aspectRatio: GALLERY_ASPECT_RATIO,
-    marginTop: t.space["4"],
   },
   skeletonBlocks: {
     gap: t.space["4"],
     marginTop: t.space["5"],
   },
 
+  head: {
+    gap: t.space["2"],
+  },
   titleRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: t.space["2"],
-    marginTop: t.space["2"],
   },
   title: {
     flex: 1,
     color: t.colors.text,
   },
-  titleOverflow: {
-    marginTop: t.space.hair,
+  titleMenu: {
+    marginTop: -t.space["2"],
+    marginRight: -t.space["3"],
   },
-  titleOverflowBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  refCode: {
-    ...t.type.caption,
-    marginTop: t.space["1"],
-  },
-
-  locRow: {
-    marginTop: t.space["2"],
-  },
-
-  statusRow: {
-    alignSelf: "flex-start",
-    marginTop: t.space["3"],
-  },
-  hiddenBanner: {
+  metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
+    gap: t.space["3"],
+  },
+  metaText: {
+    flexShrink: 1,
+  },
+  hiddenNote: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: t.space["2"],
-    marginTop: t.space["2"],
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
   },
-  hiddenBannerText: {
-    fontFamily: t.fontFamily.bodySemiBold,
+  hiddenNoteText: {
+    flexShrink: 1,
   },
-
   description: {
-    marginTop: t.space["4"],
-    color: t.colors.text2,
-  },
-
-  updatesGap: {
-    marginTop: t.space["5"],
+    color: t.colors.text,
   },
 }))

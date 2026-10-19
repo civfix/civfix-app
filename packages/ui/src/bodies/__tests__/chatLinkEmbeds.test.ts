@@ -14,6 +14,7 @@ const SCOPE = code(read("../conversation/chatEmbedScope.ts"))
 const CONVERSATION = code(read("../ConversationBody.tsx"))
 const STYLES = code(read("../conversation/bubbleStyles.ts"))
 const REPORT_CARD = code(read("../LinkedReportCard.tsx"))
+const REPORT_ROW = code(read("../ReportRow.tsx"))
 const EVENT_CARD = code(read("../LinkedEventCard.tsx"))
 const LOCALES = ["en", "es", "de", "ko"].map((locale) => ({
   locale,
@@ -112,7 +113,8 @@ describe("the embed states never break the bubble", () => {
   })
 
   it("takes the reserved report and event heights from the list cards those embeds actually render", () => {
-    expect(REPORT_CARD).toMatch(/thumbList: \{[\s\S]*?minHeight: 64/)
+    expect(REPORT_CARD).toContain("<ReportRowView")
+    expect(REPORT_ROW).toMatch(/row: \{[\s\S]*?minHeight: 64/)
     expect(EVENT_CARD).toMatch(/eventTarget: \{\s*minHeight: 68/)
   })
 

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { View, Pressable, StyleSheet, ActivityIndicator } from "react-native"
-import Ionicons from "@expo/vector-icons/Ionicons"
 import {
   Camera,
   useCameraDevice,
@@ -12,7 +11,7 @@ import {
 import * as ImagePicker from "expo-image-picker"
 import * as Location from "expo-location"
 import { CAMERA_CHROME_THEME, makeThemedStyles, radius, space, typeScale, useTheme } from "@/theme"
-import { Text, Button, useToast } from "@civfix/ui"
+import { Text, Button, Icon, iconMap, useToast } from "@civfix/ui"
 import { useHaptics, type CameraViewfinderProps, type CapturedMedia } from "@civfix/ui/capabilities"
 import { useT } from "@civfix/ui/i18n"
 import { withTimeout } from "@civfix/ui/helpers/async"
@@ -40,7 +39,8 @@ export type ReportViewfinderProps = Omit<CameraViewfinderProps, "onCancel"> & {
 
 const stage = CAMERA_CHROME_THEME
 
-const RECORDING_RED = "#FF3B30"
+// Recording reads as red on every camera; the chrome theme's danger red is that red, not a second literal.
+const RECORDING_RED = stage.colors.danger
 
 const ELAPSED_TICK_MS = 100
 
@@ -381,7 +381,7 @@ export function ReportViewfinder({
             hitSlop={8}
             style={({ pressed }) => [styles.sideBtn, pressed && !(busy || recording) ? styles.pressed : null]}
           >
-            <Ionicons name="images" size={22} color={th.colors.text} />
+            <Icon icon={iconMap.Image} size="md" color={th.colors.text} />
           </Pressable>
 
           <Pressable

@@ -1,5 +1,8 @@
 {
   "a11y": {
     "row": "{{title}}, {{status}}"
+  },
+  "meta": {
+    "age": "· {{when}}"
   }
 }

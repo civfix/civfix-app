@@ -2,27 +2,29 @@
   "section_title": "Tus reportes",
   "signin": {
     "title": "Inicia sesión para ver tus reportes",
-    "body": "Haz seguimiento de los problemas que has reportado y consulta su estado de gestión municipal, todo en un mismo lugar."
+    "body": "Mira todos tus reportes y si llegaron a la ciudad."
   },
   "search": {
     "placeholder": "Buscar tus reportes",
     "a11y": "Buscar tus reportes",
     "clear_a11y": "Borrar búsqueda",
     "partial_one": "Mostrando coincidencias de tu reporte más reciente.",
-    "partial_other": "Mostrando coincidencias de tus {{count}} reportes más recientes."
+    "partial_other": "Mostrando coincidencias de tus {{count}} reportes más recientes.",
+    "clear": "Borrar búsqueda"
   },
   "empty": {
     "no_match": {
       "title": "Ningún reporte coincide con tu búsqueda",
-      "body": "Ninguno de tus reportes coincide con \"{{query}}\". Prueba con otra palabra, lugar o categoría."
+      "body": "Prueba otra palabra, lugar o categoría."
     },
     "none": {
-      "title": "Aún no hay reportes",
-      "body": "Cuando hagas un reporte aparecerá aquí para que puedas ver qué se va resolviendo."
+      "title": "Aún no has hecho reportes",
+      "body": "Los reportes que envíes aparecen aquí, con cada actualización de la ciudad.",
+      "cta": "Reportar un problema"
     }
   },
   "error": {
-    "title": "No se pudo cargar",
-    "body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+    "title": "No se pudieron cargar tus reportes",
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   }
 }

@@ -3,7 +3,6 @@ import type { LinkedEventRef } from "@civfix/contract"
 import { linkedEventToCleanup } from "../reportDetailModel"
 import { clampGallerySelection, refusedGalleryTiles } from "../reportDetail/galleryModel"
 import { matchesReportQuery } from "../reportsListModel"
-import { resumeStep, stepOrderFor } from "../../report/wizardSteps"
 import { reportDetailSource } from "../reportDetail/__tests__/reportDetailSource"
 import { pathForEntry } from "../../nav"
 
@@ -178,18 +177,3 @@ describe("report detail: share and host-an-event live in the overflow menu", () 
   })
 })
 
-describe("wizard step migration on a layout flip", () => {
-  it("migrates the compact-only location step onto a real expanded step instead of the first one", () => {
-    const draft = {
-      media: [{ id: "m1" }] as never,
-      lat: 34.04,
-      lng: -118.25,
-      reportTypeId: null,
-      title: "",
-    }
-    expect(stepOrderFor("expanded").includes("location" as never)).toBe(false)
-    const migrated = resumeStep(draft, "expanded")
-    expect(migrated).toBe("category")
-    expect(stepOrderFor("expanded").indexOf(migrated)).toBeGreaterThan(0)
-  })
-})

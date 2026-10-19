@@ -428,19 +428,13 @@ describe("the gate is decided in ONE place", () => {
     expect(sheet).toContain('leading={leading === "close" ? "close" : "back"}')
     // The landscape chip always navigates, so it keeps the boolean.
     expect(read("../ExpandedShell.tsx")).toContain("showBack={showBackAffordance(")
-    // A nav-store selector so only the boolean reaches the render.
-    expect(read("../../bodies/ReportFlowBody.tsx")).toContain(
-      "useNavStore((s) => showBackAffordance({ stack: s.stack, mode, stepIndex }))",
-    )
+    // The report flow always shows its close: it is a create flow whose drag-collapse is a no-op.
+    expect(read("../../bodies/ReportFlowBody.tsx")).toContain('leading="close" onBack={leave}')
   })
 
   it("holds each header row at its WITH-CHIP height, padding included (RN is border-box)", () => {
-    // Hiding the chip must not resize the row, or the report header shrinks on step 1 and grows on step
-    // 2. RN is border-box on both platforms, so on the wizard's padded row a bare
-    // `minHeight: DETAIL_BACK_SIZE` leaves 36 - 6 - 12 = 18pt for content and never binds.
-    const wizard = read("../../bodies/ReportFlowBody.tsx")
-    expect(wizard).toContain("minHeight: HEADER_PAD_COMPACT.top + DETAIL_BACK_SIZE + HEADER_PAD_COMPACT.bottom")
-    expect(wizard).toContain("minHeight: HEADER_PAD_EXPANDED.top + DETAIL_BACK_SIZE + HEADER_PAD_EXPANDED.bottom")
+    // The report flow draws the shared toolbar too, so its header row cannot change height between screens.
+    expect(read("../../bodies/ReportFlowBody.tsx")).toContain("<ScreenHeader")
     // The shared toolbar carries no vertical padding of its own (CompactShell's headerHost owns it), and
     // it keeps its 44pt row whether or not the Back chip renders.
     expect(read("../DetailBar.tsx")).toContain("<ScreenHeader")

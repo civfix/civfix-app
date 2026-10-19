@@ -30,6 +30,11 @@ export interface LocationPickerProps {
    * swallow the host's vertical scroll. Native honours it; the web inline picker already supports drag.
    */
   interactive?: boolean
+  /**
+   * With "main-map": collect taps on the main map but draw nothing in the host, which states the place and
+   * the reset itself. The inline fallback on a cold deep link still renders.
+   */
+  headless?: boolean
   /** Edge-to-edge with no card chrome or hint pill; the host's full-screen chrome supplies guidance. */
   fullBleed?: boolean
   /** With `fullBleed`, lifts the basemap credit clear of the host's floating confirm bar. */

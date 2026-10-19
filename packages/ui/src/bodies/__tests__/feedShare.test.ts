@@ -6,7 +6,6 @@ import {
   buildEventPreviewCard,
   buildFeedShareInput,
   buildOptimisticFeedSharePost,
-  buildReportPreviewCard,
   classifyFeedShareFailure,
   findExistingFeedPost,
 } from "../feedShare"
@@ -53,38 +52,6 @@ describe("buildFeedShareInput", () => {
     const input = buildFeedShareInput({ enabled: true, caption: "come!" }, { eventId: "e1" })
     expect(input).toMatchObject({ kind: "post", body: "come!", eventId: "e1" })
     expect(input).not.toHaveProperty("reportId")
-  })
-})
-
-describe("buildReportPreviewCard", () => {
-  it("projects the local draft, including the LOCAL capture uri as the thumb", () => {
-    const card = buildReportPreviewCard(
-      {
-        category: "trash",
-        reportTypeId: "dump",
-        title: "  Sofa on the sidewalk  ",
-        addr: "123 Main St",
-        media: [{ uri: "file:///tmp/a.jpg" }],
-      },
-      "Untitled report",
-    )
-    expect(card).toMatchObject({
-      category: "trash",
-      type: "dump",
-      title: "Sofa on the sidewalk",
-      status: "published",
-      thumbUrl: "file:///tmp/a.jpg",
-      addr: "123 Main St",
-    })
-  })
-
-  it("falls back to the wizard's untitled copy and a null thumb", () => {
-    const card = buildReportPreviewCard(
-      { category: null, reportTypeId: null, title: "   ", addr: null, media: [] },
-      "Untitled report",
-    )
-    expect(card.title).toBe("Untitled report")
-    expect(card.thumbUrl).toBeNull()
   })
 })
 

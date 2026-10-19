@@ -7,7 +7,7 @@ import {
 export interface ReportTypeOption {
   id: ReportTypeId
   category: ReportCategory
-  /** "Other": render the neutral + glyph circle rather than a category teardrop. */
+  /** "Other": its name says nothing about the problem, so it seeds no default title. */
   glyph?: boolean
 }
 

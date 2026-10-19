@@ -1,8 +1,8 @@
 {
-  "title": "Reportar {{subject}}",
-  "prompt": "¿Por qué quieres reportar esto?",
+  "title": "Denunciar {{subject}}",
+  "prompt": "¿Por qué lo denuncias?",
   "backdrop": {
-    "dismiss": "Cancelar reporte"
+    "dismiss": "Cerrar"
   },
   "reason": {
     "spam": "Spam",
@@ -16,10 +16,10 @@
   },
   "details": {
     "placeholder": "Añade detalles (opcional)",
-    "a11y": "Detalles del reporte (opcional)"
+    "a11y": "Detalles para moderación (opcional)"
   },
   "actions": {
     "cancel": "Cancelar",
-    "submit": "Enviar"
+    "submit": "Enviar a moderación"
   }
 }

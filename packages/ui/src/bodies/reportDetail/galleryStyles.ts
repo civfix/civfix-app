@@ -3,9 +3,7 @@ import { makeThemedStyles } from "../../theme"
 export const GALLERY_ASPECT_RATIO = 16 / 10
 
 export const useGalleryStyles = makeThemedStyles((t) => ({
-  gallery: {
-    marginTop: t.space["4"],
-  },
+  gallery: {},
   heroWrap: {
     position: "relative",
   },
@@ -19,12 +17,6 @@ export const useGalleryStyles = makeThemedStyles((t) => ({
     position: "absolute",
     top: t.space["2"],
     right: t.space["2"],
-    width: 30,
-    height: 30,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.scrim,
   },
   stripScroll: {
     marginTop: t.space["2"],
@@ -87,8 +79,6 @@ export const useGalleryStyles = makeThemedStyles((t) => ({
     aspectRatio: GALLERY_ASPECT_RATIO,
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.fill,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
     alignItems: "center",
     justifyContent: "center",
     gap: t.space["2"],

@@ -95,9 +95,9 @@ describe("ReportRowView's onPress override", () => {
   })
 
   it("REPLACES the nav push when provided instead of firing alongside it", () => {
-    expect(SRC).toContain("onPress={onPress ?? pushDetail}")
+    expect(SRC).toContain("const press = onPress ?? (lat != null && lng != null ? pushDetail : undefined)")
     expect(SRC).toMatch(
-      /const pushDetail = useCallback\(\(\) => \{\s*useNavStore\.getState\(\)\.push\(\{ kind: "pin", id, lat, lng \}\)\s*\}, \[id, lat, lng\]\)/,
+      /const pushDetail = useCallback\(\(\) => \{\s*if \(lat == null \|\| lng == null\) return\s*useNavStore\.getState\(\)\.push\(\{ kind: "pin", id, lat, lng \}\)\s*\}, \[id, lat, lng\]\)/,
     )
     expect(SRC).not.toMatch(/onPress\?\.\(\)[\s\S]{0,120}useNavStore/)
   })

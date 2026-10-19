@@ -22,7 +22,7 @@ describe("the main-map picker mirrors an external value instead of reverting it"
 
   it("moves the preview pin to an external value (an address pick) itself", () => {
     expect(body).toMatch(
-      /React\.useEffect\(\(\) => \{\n\s+if \(!value\) return\n\s+const current = useLocationPick\.getState\(\)\.draft\n\s+if \(current && samePickPoint\(current, value\)\) return\n\s+useLocationPick\.getState\(\)\.setDraft\(value\.lat, value\.lng\)\n\s+\}, \[value\]\)/,
+      /React\.useEffect\(\(\) => \{\n\s+if \(!value\) \{[\s\S]*?return\n\s+\}\n\s+const current = useLocationPick\.getState\(\)\.draft\n\s+if \(current && samePickPoint\(current, value\)\) return\n\s+useLocationPick\.getState\(\)\.setDraft\(value\.lat, value\.lng\)\n\s+\}, \[value\]\)/,
     )
   })
 })
