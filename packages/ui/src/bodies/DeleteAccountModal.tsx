@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { View, Pressable, StyleSheet, type TextInput as RNTextInput } from "react-native"
+import { View, Pressable, type TextInput as RNTextInput } from "react-native"
 import { TextInput } from "../primitives/TextInput"
 import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle, MIN_TOUCH_TARGET } from "../theme"
 import { Text } from "../typography"
@@ -120,7 +120,7 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
           introActions
         ) : (
           <>
-            <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} size="compact" />
+            <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
             <Button
               label={t("actions.deleteConfirm")}
               variant="destructive"
@@ -199,20 +199,18 @@ const useStyles = makeThemedStyles((t) => ({
   warnBox: {
     gap: t.space["1"],
     padding: t.space["3"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.fill,
+    borderRadius: t.radius.md,
+    backgroundColor: t.colors.dangerWash,
   },
   warnText: {
-    color: t.colors.danger,
+    color: t.colors.text,
   },
   warnStrong: {
     fontFamily: t.fontFamily.bodyBold,
     color: t.colors.danger,
   },
   warnSub: {
-    color: t.colors.danger,
+    color: t.colors.text2,
   },
   body: {
     color: t.colors.text2,

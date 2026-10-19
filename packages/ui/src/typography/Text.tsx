@@ -51,6 +51,7 @@ const VARIANT_STYLES_WITH_SELECT: Record<
 
 export interface AppTextProps extends TextProps {
   variant?: TextVariant
+  /** Wins over a `color` in `style`: the prop is the call site's explicit decision for this one element. */
   color?: string
   /** Tabular figures, for counts, times, distances and durations that sit in columns or update live. */
   numeric?: boolean
@@ -64,8 +65,8 @@ function TextImpl({ variant = "body", color, numeric: tabular, style, ...rest }:
           VARIANT_STYLES[scheme][variant],
           webSelectableText,
           tabular ? numeric : null,
-          color ? { color } : null,
           style,
+          color ? { color } : null,
         ]
       : VARIANT_STYLES_WITH_SELECT[scheme][variant]
   return <RNText {...rest} style={flat} />

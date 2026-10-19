@@ -93,7 +93,7 @@ export function DuplicateEventSheet({ event, onClose }: DuplicateEventSheetProps
       error={errorText}
       actions={
         <>
-          <Button variant="secondary" label={t("common:cancel")} onPress={onClose} size="compact" disabled={busy} />
+          <Button variant="secondary" label={t("common:cancel")} onPress={onClose} disabled={busy} />
           <Button
             label={t("events.duplicate_confirm")}
             onPress={submit}

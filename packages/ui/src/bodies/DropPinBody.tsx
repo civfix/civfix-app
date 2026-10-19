@@ -136,11 +136,12 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
           </View>
         </View>
       ) : (
-        <ActionCard tone={th.colors.action}
+        <ActionCard
           icon={iconMap.Camera}
           title={t("dropPin.report.title")}
           sub={t("dropPin.report.sub")}
           onPress={onReport}
+          tone={th.colors.action}
         />
       )}
 

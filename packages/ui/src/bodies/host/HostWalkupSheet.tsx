@@ -93,7 +93,7 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
       error={errorText}
       actions={
         <>
-          <Button variant="secondary" label={t("walkup.cancel")} onPress={onClose} size="compact" disabled={walkup.isPending} />
+          <Button variant="secondary" label={t("walkup.cancel")} onPress={onClose} disabled={walkup.isPending} />
           <Button
             label={t("walkup.submit")}
             onPress={submit}

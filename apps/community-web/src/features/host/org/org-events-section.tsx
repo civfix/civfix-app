@@ -53,7 +53,7 @@ export function OrgEventsSection() {
         onRetry={() => void events.refetch()}
         empty={rows.length === 0}
         emptyState={
-          <EmptyState tone="sky"
+          <EmptyState
             icon={CalendarDays}
             title={t("events.empty_title", { defaultValue: "No events linked yet" })}
             body={t("events.empty_body", {
@@ -64,6 +64,7 @@ export function OrgEventsSection() {
               label: tp("list.create"),
               onPress: openEventCreator,
             }}
+            tone="sky"
           />
         }
       >

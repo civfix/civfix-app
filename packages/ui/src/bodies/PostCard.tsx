@@ -329,26 +329,29 @@ function FixShowcase({
 
       {model.fixLayout === "before-after" && media[0] && media[1] ? (
         <View style={styles.beforeAfterRow}>
-          <LabeledMedia tone="before"
+          <LabeledMedia
             media={media[0]}
             label={t("post_card.media_before")}
             alt={t("post_card.media_before_a11y")}
             onPress={() => onOpenMedia(0)}
+            tone="before"
           />
-          <LabeledMedia tone="after"
+          <LabeledMedia
             media={media[1]}
             label={t("post_card.media_after")}
             alt={t("post_card.media_after_a11y")}
             onPress={() => onOpenMedia(1)}
+            tone="after"
           />
         </View>
       ) : model.fixLayout === "cleared" && media[0] ? (
-        <LabeledMedia tone="after"
+        <LabeledMedia
           media={media[0]}
           label={t("post_card.media_cleared")}
           alt={t("post_card.media_cleared_a11y")}
           wide
           onPress={() => onOpenMedia(0)}
+          tone="after"
         />
       ) : null}
     </View>

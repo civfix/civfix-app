@@ -93,8 +93,8 @@ describe("FeedBody hands the FlatList stable props", () => {
     expect(SRC).not.toMatch(/onPress=\{\(\) =>/)
   })
 
-  it("uses the shared alpha helper instead of a private hex-to-rgba copy", () => {
-    expect(SRC).toContain('import { alpha } from "../theme/alpha"')
+  it("fades to the ground without a private hex-to-rgba copy", () => {
+    expect(SRC).toContain("linear-gradient(to bottom, transparent, ${t.colors.bg})")
     expect(SRC).not.toContain("function withAlpha(")
   })
 

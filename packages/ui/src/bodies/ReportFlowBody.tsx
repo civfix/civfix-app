@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
-import { makeThemedStyles, motion, space, useTheme, useLayoutMode, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { View, StyleSheet } from "react-native"
+import { makeThemedStyles, motion, space, useLayoutMode } from "../theme"
+import { Text, iconMap } from "../typography"
 import { KeyboardPinnedFooter, KeyboardPinnedSurface, useToast } from "../primitives"
 import { PortraitMapPickStep } from "../map"
 import { useNavStore } from "../nav"
@@ -42,18 +42,16 @@ import { DetailsStep } from "./reportFlow/DetailsStep"
 import { LocationStep } from "./reportFlow/LocationStep"
 import { ReviewStep } from "./reportFlow/ReviewStep"
 import { SubmitState } from "./reportFlow/SubmitState"
-import { useFlowStyles } from "./reportFlow/flowStyles"
 import { usePickLayer } from "./reportFlow/usePickLayer"
 import { useReportRunClaim } from "./reportFlow/useReportRunClaim"
 import { useReportSubmitFlow } from "./reportFlow/useReportSubmitFlow"
+import { Button } from "../primitives/Button"
 import { BackButton } from "../shell/ScreenHeader"
 
 const VIEWFINDER_MOUNT_DELAY_MS = motion.pagePush.duration
 
 export function ReportFlowBody() {
   const styles = useStyles()
-  const flowStyles = useFlowStyles()
-  const th = useTheme()
   const { t } = useT("report-wizard")
   const { ScrollView } = useScrollHost()
   const fromComposer = usePostComposerStore((s) => s.claimedCreate) === "report"
@@ -300,30 +298,13 @@ export function ReportFlowBody() {
 
       {showsWizardFooter(activeStep, hasMedia) ? (
         <KeyboardPinnedFooter style={styles.footer}>
-          <Pressable
+          <Button
+            label={isLast ? t("footer.drop_pin") : t("footer.continue")}
+            icon={isLast ? iconMap.MapPin : undefined}
             onPress={onNext}
             disabled={!canAdvance}
-            accessibilityRole="button"
-            accessibilityLabel={isLast ? t("footer.drop_pin") : t("footer.continue")}
-            accessibilityState={{ disabled: !canAdvance }}
-            {...focusRingProps}
-            style={({ pressed }) => [
-              styles.nextBtn,
-              !canAdvance ? styles.nextDisabled : [styles.nextActive, th.shadows.pin],
-              pressed && canAdvance ? flowStyles.pressed : null,
-            ]}
-          >
-            <Text variant="headline" style={[styles.nextText, { color: canAdvance ? th.colors.onAction : th.colors.text3 }]}>
-              {isLast ? t("footer.drop_pin") : t("footer.continue")}
-            </Text>
-            <View style={styles.nextIcon}>
-              <Icon
-                icon={isLast ? iconMap.MapPin : iconMap.ChevronRight}
-                size="sm"
-                color={canAdvance ? th.colors.onAction : th.colors.text3}
-              />
-            </View>
-          </Pressable>
+            style={styles.nextBtn}
+          />
         </KeyboardPinnedFooter>
       ) : null}
 
@@ -428,17 +409,5 @@ const useStyles = makeThemedStyles((t) => ({
     borderTopColor: t.colors.separator,
     backgroundColor: t.colors.bg,
   },
-  nextBtn: {
-    flex: 1,
-    height: 50,
-    borderRadius: t.radius.md,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  nextActive: { backgroundColor: t.colors.action },
-  nextDisabled: { backgroundColor: t.colors.separator },
-  nextText: {
-  },
-  nextIcon: { marginLeft: t.space["2"] },
+  nextBtn: { flex: 1 },
 }))

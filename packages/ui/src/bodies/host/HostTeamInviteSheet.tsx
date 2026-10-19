@@ -59,7 +59,6 @@ export function HostTeamInviteSheet({ visible, cleanupId, onClose }: HostTeamInv
           <Button variant="secondary"
             label={t("common:cancel")}
             onPress={onClose}
-            size="compact"
             disabled={invite.isPending}
           />
           <Button

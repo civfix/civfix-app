@@ -54,7 +54,6 @@ export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps)
           <Button variant="secondary"
             label={t("common:cancel")}
             onPress={onClose}
-            size="compact"
             disabled={invite.isPending}
           />
           <Button

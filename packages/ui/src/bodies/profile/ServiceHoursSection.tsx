@@ -153,17 +153,13 @@ function HoursTotalCard({
   children?: React.ReactNode
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("volunteer-hours")
   const { locale } = useLocale()
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
-        <View style={styles.tile}>
-          <Icon icon={iconMap.Award} size="md" color={th.colors.action} />
-        </View>
         <View style={styles.totalCol}>
-          <Text variant="title1" style={styles.totalValue}>
+          <Text variant="title1" numeric style={styles.totalValue}>
             {t("total.value", { hours: formatHoursDisplay(total, locale) })}
           </Text>
           <Text variant="captionStrong" style={styles.totalLabel}>{t("total.label")}</Text>
@@ -449,14 +445,6 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-  },
-  tile: {
-    width: 40,
-    height: 40,
-    borderRadius: t.radius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
   },
   totalCol: {
     flex: 1,

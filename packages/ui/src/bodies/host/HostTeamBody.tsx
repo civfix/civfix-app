@@ -112,8 +112,9 @@ const TeamMemberRow = memo(function TeamMemberRow({
       onOpenPerson={onOpenPerson}
       openA11yLabel={tMembers("row.viewProfileA11y", { name: person.name })}
       nameSuffix={
-        <RoleChip tone={member.role === "organizer" ? "lead" : "neutral"}
+        <RoleChip
           label={tEnums(`cleanupMemberRole.${member.role}`)}
+          tone={member.role === "organizer" ? "lead" : "neutral"}
         />
       }
       trailing={
@@ -343,7 +344,6 @@ export function HostTeamBody({ id }: { id: string }) {
           <>
             <Button variant="secondary"
               label={t("common:cancel")}
-              size="compact"
               disabled={revokeInvite.isPending}
               onPress={() => setPendingRevoke(null)}
             />

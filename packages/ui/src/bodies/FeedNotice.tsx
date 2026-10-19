@@ -1,7 +1,8 @@
 import React from "react"
-import { Pressable, StyleSheet, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import type { StyleProp, TextStyle } from "react-native"
-import { focusRingProps, makeThemedStyles, useTheme, MIN_TOUCH_TARGET } from "../theme"
+import { makeThemedStyles, useTheme } from "../theme"
+import { Button } from "../primitives/Button"
 import { Icon, iconMap, Text, TextLink } from "../typography"
 
 export interface FeedNoticeLink {
@@ -53,67 +54,67 @@ export function FeedNotice({
 }: FeedNoticeProps) {
   const styles = useStyles()
   const t = useTheme()
+  const action =
+    actionLabel && onAction ? (
+      <Button
+        label={actionLabel}
+        variant="secondary"
+        size="compact"
+        onPress={onAction}
+        style={plain ? styles.plainAction : styles.noticeAction}
+      />
+    ) : null
   if (plain) {
     return (
       <View style={styles.plainNotice}>
-        <Text variant="title2" style={styles.plainTitle}>
+        <Text variant="title3" style={styles.centered}>
           {title}
         </Text>
-        <Text variant="body" color={t.colors.text2} style={styles.plainBody}>
+        <Text variant="footnote" style={[styles.centered, styles.plainBody]}>
           <NoticeCopy body={body} link={link} />
         </Text>
-        {actionLabel && onAction ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onAction}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.plainAction, pressed ? styles.actionPressed : null]}
-          >
-            <Text variant="captionStrong" style={styles.noticeActionText}>{actionLabel}</Text>
-          </Pressable>
-        ) : null}
+        {action}
       </View>
     )
   }
   return (
     <View style={styles.notice}>
-      <View style={styles.noticeIcon}>
-        <Icon icon={iconMap[icon]} size="md" color={t.colors.text2} />
-      </View>
+      <Icon icon={iconMap[icon]} size="md" color={t.colors.text2} />
       <View style={styles.noticeCopy}>
-        <Text variant="headline" style={styles.noticeTitle}>{title}</Text>
-        <Text variant="caption" style={styles.noticeBody}>
+        <Text variant="headline">{title}</Text>
+        <Text variant="footnote">
           <NoticeCopy body={body} link={link} linkStyle={styles.noticeLinkSize} />
         </Text>
-        {actionLabel && onAction ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onAction}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.noticeAction, pressed ? styles.actionPressed : null]}
-          >
-            <Text variant="captionStrong" style={styles.noticeActionText}>{actionLabel}</Text>
-          </Pressable>
-        ) : null}
+        {action}
       </View>
     </View>
   )
 }
 
-const NOTICE_TILE = 40
-
+// A notice in the feed is one container with a bare glyph, the copy and at most one secondary action;
+// the plain form is the same copy contract as EmptyState for a body that needs an inline link.
 const useStyles = makeThemedStyles((t) => ({
-  actionPressed: { opacity: 0.82, transform: [{ scale: 0.93 }] },
-  notice: { flexDirection: "row", gap: t.space["3"], borderRadius: t.radius.lg, backgroundColor: t.colors.surface, padding: t.space["3"], borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.separator, },
-  noticeIcon: { width: NOTICE_TILE, height: NOTICE_TILE, borderRadius: t.radius.md, alignItems: "center", justifyContent: "center", backgroundColor: t.colors.fill },
+  notice: {
+    flexDirection: "row",
+    gap: t.space["3"],
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.surface,
+    padding: t.space["4"],
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.separator,
+  },
   noticeCopy: { flex: 1, gap: t.space["1"] },
-  noticeTitle: { color: t.colors.text },
-  noticeBody: { color: t.colors.text2 },
-  noticeLinkSize: { ...t.type.caption },
-  plainNotice: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: t.space["8"], paddingVertical: t.space["10"], gap: t.space["2"] },
-  plainTitle: { textAlign: "center" },
-  plainBody: { textAlign: "center", maxWidth: 300 },
-  plainAction: { alignSelf: "center", minHeight: MIN_TOUCH_TARGET, justifyContent: "center", paddingHorizontal: t.space["3"], marginTop: t.space["2"], borderRadius: t.radius.pill, backgroundColor: t.colors.fill },
-  noticeAction: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET, justifyContent: "center", paddingHorizontal: t.space["3"], marginTop: t.space["2"], borderRadius: t.radius.pill, backgroundColor: t.colors.fill },
-  noticeActionText: { color: t.colors.text },
+  noticeLinkSize: { ...t.type.footnote },
+  plainNotice: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: t.space["8"],
+    paddingVertical: t.space["10"],
+    gap: t.space["1"],
+  },
+  centered: { textAlign: "center" },
+  plainBody: { maxWidth: 300 },
+  plainAction: { alignSelf: "center", marginTop: t.space["3"] },
+  noticeAction: { alignSelf: "flex-start", marginTop: t.space["2"] },
 }))

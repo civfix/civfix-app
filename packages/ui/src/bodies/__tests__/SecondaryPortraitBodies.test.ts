@@ -73,6 +73,6 @@ describe("secondary portrait behavior models", () => {
   })
 
   it("defines individual search cards instead of a divided group surface", () => {
-    expect(SEARCH_RESULT_CARD_LAYOUT).toEqual({ gap: 9, radius: 18 })
+    expect(SEARCH_RESULT_CARD_LAYOUT).toEqual({ gap: 8, radius: 16 })
   })
 })

@@ -88,8 +88,9 @@ const MarkerNode = memo(function MarkerNode({ node, markerId, active, onPress }:
     return (
       <Marker id={markerId} lngLat={lngLat} onPress={onPress}>
         <View {...markerButtonA11y(label, markerId, onPress)}>
-          <ClusterBubble tone={clusterToneFor(node.reportCount, node.eventCount)}
+          <ClusterBubble
             count={node.count}
+            tone={clusterToneFor(node.reportCount, node.eventCount)}
           />
         </View>
       </Marker>

@@ -68,7 +68,7 @@ export function SettingsRow({
 }: SettingsRowProps) {
   const styles = useStyles()
   const destructive = variant === "destructive"
-  const leading = icon ? <RowIcon icon={icon} /> : undefined
+  const leading = icon ? <RowIcon icon={icon} tone={destructive ? "danger" : "neutral"} /> : undefined
 
   if (toggle) {
     return (

@@ -50,7 +50,7 @@ export function CancelEventSheet({
       error={error}
       actions={
         <>
-          <Button variant="secondary" label={t("actions.keep")} onPress={onClose} size="compact" />
+          <Button variant="secondary" label={t("actions.keep")} onPress={onClose} />
           <Button
             label={t("actions.confirm")}
             variant="destructive"

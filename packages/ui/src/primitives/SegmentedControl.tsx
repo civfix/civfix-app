@@ -94,7 +94,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     maxWidth: "100%",
     backgroundColor: t.colors.fill,
-    borderRadius: t.radius.pill,
+    borderRadius: t.radius.md,
     padding: t.space["1"],
     gap: t.space["1"],
   },
@@ -107,7 +107,7 @@ const useStyles = makeThemedStyles((t) => ({
   segment: {
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: t.radius.pill,
+    borderRadius: t.radius.sm,
     paddingHorizontal: t.space["3"],
   },
   segmentMd: {
@@ -118,7 +118,7 @@ const useStyles = makeThemedStyles((t) => ({
     height: SEGMENT_HEIGHT_SM - t.space["2"],
   },
   segmentOn: {
-    backgroundColor: t.colors.surface,
+    backgroundColor: t.colors.action,
   },
   segmentHovered: {
     backgroundColor: t.colors.fill,
@@ -133,7 +133,7 @@ const useStyles = makeThemedStyles((t) => ({
     ...t.type.caption,
   },
   segmentTextOn: {
-    color: t.colors.text,
+    color: t.colors.onAction,
   },
   segmentTextDisabled: {
     color: t.colors.text3,

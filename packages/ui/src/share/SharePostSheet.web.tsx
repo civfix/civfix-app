@@ -36,7 +36,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       actions={
         isAuthenticated ? (
           <>
-            <Button variant="secondary" label={t("actions.cancel")} onPress={onCancel} size="compact" />
+            <Button variant="secondary" label={t("actions.cancel")} onPress={onCancel} />
             <Button
               label={
                 selected.length > 0
@@ -49,7 +49,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             />
           </>
         ) : (
-          <Button variant="secondary" label={t("actions.close")} onPress={onCancel} size="compact" />
+          <Button variant="secondary" label={t("actions.close")} onPress={onCancel} />
         )
       }
     >

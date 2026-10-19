@@ -52,7 +52,7 @@ export function PersonModerationLayer({
         dismissLabel={t("block.cancel")}
         actions={
           <>
-            <Button variant="secondary" label={t("block.cancel")} onPress={closeBlockConfirm} size="compact" />
+            <Button variant="secondary" label={t("block.cancel")} onPress={closeBlockConfirm} />
             <Button
               label={t("block.confirm")}
               variant="destructive"

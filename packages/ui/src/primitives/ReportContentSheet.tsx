@@ -72,7 +72,7 @@ export function ReportContentSheet({
       error={error}
       actions={
         <>
-          <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} size="compact" />
+          <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
           <Button label={t("actions.submit")} onPress={commit} loading={pending} disabled={!canSubmit} />
         </>
       }

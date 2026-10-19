@@ -219,7 +219,7 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
         MAP_ACTION_GAP * (MAP_ACTION_COUNT - 1) +
         MAP_PROFILE_EXTRA,
     )
-    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(336)
+    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(342)
     expect(GLASS_CONTROL_SIZE).toBe(MAP_ACTION_SIZE)
     expect(mapControls).toContain('import { GLASS_CONTROL_SIZE } from "./mapControlMetrics"')
     const plan = readFileSync(new URL("../expandedFramePlan.ts", import.meta.url), "utf8")
@@ -246,7 +246,7 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
     expect(EXPANDED_MIN_WIDTH).toBe(
       EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W + EXPANDED_CLUSTER_BREATHING,
     )
-    expect(EXPANDED_MIN_WIDTH).toBe(841)
+    expect(EXPANDED_MIN_WIDTH).toBe(847)
     expect(EXPANDED_MIN_WIDTH).toBeGreaterThanOrEqual(
       EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W,
     )

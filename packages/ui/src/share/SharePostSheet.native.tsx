@@ -173,13 +173,14 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       ) : (
         <View style={styles.actions}>
           {clipboard ? (
-            <ShareActionTile tone={copyTile.tone}
+            <ShareActionTile
               icon={copyTile.icon}
               label={copyTile.label}
               name={t("actions.copy_link")}
               status={copyState === "idle" ? undefined : copyTile.label}
               onPress={onCopyLink}
               disabled={pending}
+              tone={copyTile.tone}
             />
           ) : null}
           <ShareActionTile icon="Share" label={t("actions.more")} onPress={onShareAnotherWay} disabled={pending} />

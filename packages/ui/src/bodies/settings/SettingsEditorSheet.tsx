@@ -42,7 +42,7 @@ export function SettingsEditorSheet<D, V>({
         error={editor.submitError}
         actions={
           <>
-            <Button variant="secondary" label={cancelLabel} onPress={editor.cancel} size="compact" />
+            <Button variant="secondary" label={cancelLabel} onPress={editor.cancel} />
             <Button
               label={saveLabel}
               onPress={onCommit}

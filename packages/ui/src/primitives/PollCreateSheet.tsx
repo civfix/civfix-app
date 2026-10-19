@@ -70,7 +70,7 @@ export function PollCreateSheet({ visible, pending = false, error, onCreate, onC
       error={error}
       actions={
         <>
-          <Button variant="secondary" label={t("cancel")} onPress={onClose} size="compact" />
+          <Button variant="secondary" label={t("cancel")} onPress={onClose} />
           <Button label={t("create")} onPress={commit} loading={pending} disabled={!canSubmit} />
         </>
       }

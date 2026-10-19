@@ -165,7 +165,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
           <h2 id="portfolio-orgs" className="sr-only">
             {to("switcher.label", { defaultValue: "Organizations" })}
           </h2>
-          <EmptyState tone="lilac"
+          <EmptyState
             icon={Building2}
             title={to("portfolio.empty_title", { defaultValue: "Host as an organization" })}
             body={to("portfolio.empty_body", {
@@ -176,6 +176,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
               label: to("portfolio.empty_cta", { defaultValue: "Create an organization" }),
               onPress: () => go({ kind: "org-new" }),
             }}
+            tone="lilac"
           />
         </section>
       ) : null}

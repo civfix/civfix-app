@@ -80,7 +80,6 @@ export function HostModeSheets({
             <Button variant="secondary"
               label={t("no_shows.cancel")}
               onPress={() => onClose("noShows")}
-              size="compact"
               disabled={markNoShows.isPending}
             />
             <Button

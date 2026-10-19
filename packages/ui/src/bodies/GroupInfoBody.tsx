@@ -182,7 +182,7 @@ function AddMembersSheet({
       cardStyle={styles.addCard}
       actions={
         <>
-          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} size="compact" />
+          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} />
           <Button
             label={t("add")}
             onPress={sheet.onConfirm}
@@ -283,7 +283,7 @@ function EditGroupSheet({
       error={sheet.error ? t("edit_error") : null}
       actions={
         <>
-          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} size="compact" />
+          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} />
           <Button
             label={t("save")}
             onPress={sheet.onSave}
@@ -414,7 +414,7 @@ function LeaveGroupSheet({
       error={sheet.error ? t("leave_error") : null}
       actions={
         <>
-          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} size="compact" />
+          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} />
           <Button
             label={t("leave_action")}
             variant="destructive"

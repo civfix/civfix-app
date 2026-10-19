@@ -379,7 +379,7 @@ describe("PostActionBar markup honours the geometry it is modelled on", () => {
   it("tints each halo with the neutral fill, never a hue: colour on the bar belongs to the active state", () => {
     const tints = between(BAR, "function haloTints", "const HALO_TRANSITION")
     expect(tints).toContain("hover: { backgroundColor: t.colors.fill }")
-    expect(tints).toContain("press: { backgroundColor: t.colors.fill }")
+    expect(tints).toContain("press: { backgroundColor: t.colors.fillPressed }")
     expect(tints).not.toMatch(/t\.colors\.(bloom|moss|sky|sun|lilac|brand)/)
     expect(tints).not.toMatch(/#[0-9a-fA-F]{3,8}/)
   })

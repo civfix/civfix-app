@@ -272,12 +272,13 @@ export const ThreadRow = React.memo(function ThreadRow({
             style={[styles.actionsLayer, { width: swipe.width, opacity: swipe.progress }]}
           >
             {rowActions.map((action) => (
-              <ThreadRowAction tone={action.tone}
+              <ThreadRowAction
                 key={action.key}
                 icon={action.icon}
                 label={action.label}
                 a11yLabel={action.a11yLabel}
                 onPress={actionHandlers[action.key]}
+                tone={action.tone}
               />
             ))}
           </Animated.View>

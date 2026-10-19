@@ -28,8 +28,8 @@ describe("SearchResults groups", () => {
     ).toEqual([{ id: "events", count: 1 }])
   })
 
-  it("renders each result as its own rounded card with nine-pixel spacing", () => {
-    expect(SEARCH_RESULT_CARD_LAYOUT).toEqual({ gap: 9, radius: 18 })
+  it("renders each result as its own rounded card on the spacing and radius scales", () => {
+    expect(SEARCH_RESULT_CARD_LAYOUT).toEqual({ gap: 8, radius: 16 })
     const styles = readFileSync(new URL("../search/SearchResults.tsx", import.meta.url), "utf8")
     const row = styles.match(/\n {2}row: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
     expect(row).toMatch(/borderRadius: SEARCH_RESULT_CARD_LAYOUT\.radius,/)
@@ -97,7 +97,7 @@ describe("report hits render through the shared ReportRowView", () => {
     expect(reportRow).not.toMatch(/^\s*overflow:/m)
     // Card hits fade like their person/leaderboard siblings; the divided lists keep the opaque fill.
     expect(reportRow).toMatch(/rowCardPressed: \{\s*opacity: 0\.65,/)
-    expect(reportRow).toMatch(/rowPressed: \{\s*backgroundColor: t\.colors\.bgAlt,/)
+    expect(reportRow).toMatch(/rowPressed: \{\s*backgroundColor: t\.colors\.fill,/)
   })
 
   it("threads the viewer location into every ReportHitRow call site", () => {
@@ -129,7 +129,7 @@ describe("the leaderboard row lives in its own module", () => {
     expect(leaderboardRow).toMatch(/emphasis = "accent"/)
     expect(leaderboardRow).toMatch(/emphasis === "ink" \? styles\.leaderHoursInk : null/)
     expect(leaderboardRow).toMatch(/leaderHoursInk: \{ color: t\.colors\.text \}/)
-    expect(leaderboardRow).toMatch(/color: t\.colors\.accentText/)
+    expect(leaderboardRow).toMatch(/color: t\.colors\.text\b/)
   })
 
   it("carries the 56pt list geometry and a 40pt avatar, in tokens", () => {

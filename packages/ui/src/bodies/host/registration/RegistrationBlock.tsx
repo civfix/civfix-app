@@ -424,7 +424,6 @@ export function CancelRegistrationSheet({
         <>
           <Button variant="secondary"
             label={t("mine.cancel_keep")}
-            size="compact"
             disabled={pending}
             onPress={dismiss}
           />

@@ -68,7 +68,7 @@ const useStyles = makeThemedStyles((t) => ({
   track: {
     flexDirection: "row",
     padding: t.space["1"],
-    borderRadius: t.radius.pill,
+    borderRadius: t.radius.md,
     backgroundColor: t.colors.fill,
     marginTop: t.space["5"],
     marginBottom: t.space["4"],
@@ -78,22 +78,21 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 34,
+    minHeight: 36,
     paddingVertical: t.space["2"],
     paddingHorizontal: t.space["1"],
-    borderRadius: t.radius.pill,
+    borderRadius: t.radius.sm,
   },
   tabOn: {
-    backgroundColor: t.colors.surface,
-    ...t.shadows.raised,
+    backgroundColor: t.colors.action,
   },
   tabPressed: {
     opacity: 0.7,
   },
   text: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   textOn: {
-    color: t.colors.text,
+    color: t.colors.onAction,
   },
 }))

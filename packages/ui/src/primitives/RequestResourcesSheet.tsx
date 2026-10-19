@@ -53,7 +53,7 @@ export function RequestResourcesSheet({
       error={error}
       actions={
         <>
-          <Button variant="secondary" label={t("cancel")} onPress={onClose} size="compact" />
+          <Button variant="secondary" label={t("cancel")} onPress={onClose} />
           <Button label={t("submit")} onPress={commit} loading={pending} disabled={!canSubmit} />
         </>
       }
