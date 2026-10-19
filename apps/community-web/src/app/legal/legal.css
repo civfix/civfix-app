@@ -128,12 +128,12 @@
   color: var(--fg-3);
 }
 .legal-prose a {
-  color: var(--bloom-600);
+  color: var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .legal-prose a:hover {
-  color: var(--bloom-700);
+  color: var(--text2);
 }
 .legal-prose strong {
   font-weight: 700;

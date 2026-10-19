@@ -3,7 +3,7 @@ import { View, StyleSheet } from "react-native"
 import type { PersonDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../theme"
 import { Text } from "../typography"
-import { KeyboardPinnedFooter, KeyboardPinnedSurface, PrimaryButton } from "../primitives"
+import { KeyboardPinnedFooter, KeyboardPinnedSurface, Button } from "../primitives"
 import { useComposerAttachments } from "../primitives/useComposerAttachments"
 import { useAuthState } from "../data"
 import { useNavStore } from "../nav"
@@ -75,7 +75,7 @@ export function NewGroupBody() {
             <MemberPicker selected={selected} onChange={setSelected} excludeIds={excludeIds} />
           </View>
           <KeyboardPinnedFooter style={styles.footer}>
-            <PrimaryButton label={t("next")} onPress={onNext} disabled={nextDisabled} />
+            <Button label={t("next")} onPress={onNext} disabled={nextDisabled} />
           </KeyboardPinnedFooter>
         </>
       ) : (
@@ -102,13 +102,13 @@ export function NewGroupBody() {
               }}
             />
             {submitError ? (
-              <Text style={styles.errorText} accessibilityRole="alert">
+              <Text variant="captionStrong" style={styles.errorText} accessibilityRole="alert">
                 {t("create_error")}
               </Text>
             ) : null}
           </ScrollView>
           <KeyboardPinnedFooter style={styles.footer}>
-            <PrimaryButton
+            <Button
               label={t("create")}
               onPress={onCreate}
               disabled={createDisabled}
@@ -133,9 +133,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["6"],
   },
   errorText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.bloom["600"],
+    color: t.colors.danger,
     textAlign: "center",
     marginBottom: t.space["2"],
   },
@@ -144,6 +142,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["2"],
     paddingBottom: t.space["4"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
   },
 }))

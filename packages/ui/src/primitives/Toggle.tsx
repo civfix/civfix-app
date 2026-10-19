@@ -22,7 +22,7 @@ export function Toggle({ label, value, onValueChange, helper }: ToggleProps) {
         onValueChange={onValueChange}
         columnStyle={styles.textCol}
       >
-        <Text variant="bodyStrong">{label}</Text>
+        <Text variant="headline">{label}</Text>
         {helper ? (
           <Text variant="caption" style={styles.helper}>
             {helper}
@@ -41,7 +41,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["3"],
     minHeight: 56,
@@ -51,7 +51,6 @@ const useStyles = makeThemedStyles((t) => ({
     marginRight: t.space["3"],
   },
   helper: {
-    marginTop: 2,
-    lineHeight: 16,
+    marginTop: t.space.hair,
   },
 }))

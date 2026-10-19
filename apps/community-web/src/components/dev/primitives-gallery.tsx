@@ -1,7 +1,7 @@
 "use client"
 
 // Renders every shared primitive through react-native-web so contract fonts, lucide glyphs, the
-// backdrop-filter BlurSurface and layout can be checked visually at both breakpoints.
+// backdrop-filter ChromeSurface and layout can be checked visually at both breakpoints.
 //
 // The surrounding chrome is plain DOM, not react-native View: the web app's tsconfig carries no
 // react-native types, because RN is only a webpack alias to react-native-web owned by @civfix/ui.
@@ -10,8 +10,7 @@ import React, { useState } from "react"
 import {
   Brand,
   Text,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
   Avatar,
   StatusBadge,
   CategoryChip,
@@ -25,7 +24,7 @@ import {
   EmptyState,
   SignInPrompt,
   DateBadge,
-  BlurSurface,
+  ChromeSurface,
   iconMap,
   themeFor,
   useTheme,
@@ -51,13 +50,15 @@ import type { ReportStatus, ReportCategory } from "@civfix/contract"
 const noop = () => {}
 
 const TEXT_VARIANTS = [
-  "display",
-  "title",
-  "heading",
+  "title1",
+  "title2",
+  "title3",
+  "headline",
   "body",
-  "bodyStrong",
-  "label",
+  "footnote",
+  "footnoteStrong",
   "caption",
+  "captionStrong",
   "mono",
 ] as const
 
@@ -94,7 +95,7 @@ const staticTheme = themeFor("light")
 
 const fakeCaps = makeFakeCapabilities()
 
-const avatarShadowStyle = staticTheme.shadows.s1
+const avatarShadowStyle = staticTheme.shadows.raised
 
 /** data-section makes each block easy to target from the verification tooling. */
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -105,12 +106,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       style={{
         backgroundColor: theme.colors.surface,
         borderRadius: theme.radius.lg,
-        border: `1px solid ${theme.colors.border}`,
+        border: `1px solid ${theme.colors.separator}`,
         padding: 16,
         marginTop: 12,
       }}
     >
-      <Text variant="label" color={theme.colors.textSubtle}>
+      <Text variant="footnoteStrong" color={theme.colors.text3}>
         {title.toUpperCase()}
       </Text>
       <div
@@ -133,7 +134,7 @@ function Specimen({ note, children }: { note: string; children: React.ReactNode 
   const theme = useTheme()
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
-      <Text variant="caption" color={theme.colors.textSubtle}>
+      <Text variant="caption" color={theme.colors.text3}>
         {note}
       </Text>
       {children}
@@ -166,8 +167,8 @@ function StateBox({ children }: { children: React.ReactNode }) {
         width: 280,
         height: 240,
         borderRadius: theme.radius.md,
-        border: `1px solid ${theme.colors.border}`,
-        backgroundColor: theme.colors.bgAlt,
+        border: `1px solid ${theme.colors.separator}`,
+        backgroundColor: theme.colors.fill,
         overflow: "hidden",
       }}
     >
@@ -176,12 +177,12 @@ function StateBox({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Stripes behind the BlurSurface, so the backdrop-filter is visible. */
+/** Stripes behind the ChromeSurface, so the backdrop-filter is visible. */
 function BlurStage({ note, children }: { note: string; children: React.ReactNode }) {
   const theme = useTheme()
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <Text variant="caption" color={theme.colors.textSubtle}>
+      <Text variant="caption" color={theme.colors.text3}>
         {note}
       </Text>
       <div
@@ -264,11 +265,11 @@ function HostDashboardPanel({ scheme }: { scheme: ColorSchemeName }) {
           gap: 24,
           padding: 16,
           borderRadius: t.radius.lg,
-          border: `1px solid ${t.colors.border}`,
+          border: `1px solid ${t.colors.separator}`,
           backgroundColor: t.colors.bg,
         }}
       >
-        <Text variant="label">{scheme} scheme</Text>
+        <Text variant="footnoteStrong">{scheme} scheme</Text>
 
         <PhaseHeader
           phase="live"
@@ -289,8 +290,8 @@ function HostDashboardPanel({ scheme }: { scheme: ColorSchemeName }) {
 
         <StatTileRow columns={2}>
           <StatTile label="Still expected" value="4" />
-          <StatTile label="Walk-ups" value="6" tone="success" />
-          <StatTile label="No-shows" value="2" tone="danger" hint="2 of 42" />
+          <StatTile tone="success" label="Walk-ups" value="6" />
+          <StatTile tone="danger" label="No-shows" value="2" hint="2 of 42" />
           <StatTile label="Waitlist" value={null} />
         </StatTileRow>
 
@@ -363,9 +364,9 @@ function HostDashboardPanel({ scheme }: { scheme: ColorSchemeName }) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <PrimaryButton label="Share event" icon={iconMap.Share} onPress={noop} />
-          <PrimaryButton label="Cancel event" variant="destructive" icon={iconMap.Ban} onPress={noop} />
-          <SecondaryButton label="Edit event" icon={iconMap.Pencil} onPress={noop} />
+          <Button label="Share event" icon={iconMap.Share} onPress={noop} />
+          <Button label="Cancel event" variant="destructive" icon={iconMap.Ban} onPress={noop} />
+          <Button variant="secondary" label="Edit event" icon={iconMap.Pencil} onPress={noop} />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -398,8 +399,8 @@ export default function PrimitivesGallery() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 8 }}>
-          <Text variant="display">Primitives gallery</Text>
-          <Text variant="body" color={theme.colors.textMuted}>
+          <Text variant="title1">Primitives gallery</Text>
+          <Text variant="body" color={theme.colors.text2}>
             Every shared @civfix/ui primitive via react-native-web.
           </Text>
         </div>
@@ -409,12 +410,12 @@ export default function PrimitivesGallery() {
           style={{
             backgroundColor: theme.colors.surface,
             borderRadius: theme.radius.lg,
-            border: `1px solid ${theme.colors.border}`,
+            border: `1px solid ${theme.colors.separator}`,
             padding: 16,
             marginTop: 12,
           }}
         >
-          <Text variant="label" color={theme.colors.textSubtle}>
+          <Text variant="footnoteStrong" color={theme.colors.text3}>
             HOST DASHBOARD PRIMITIVES (LIGHT + DARK)
           </Text>
           <div
@@ -444,7 +445,7 @@ export default function PrimitivesGallery() {
           </Specimen>
         </Section>
 
-        <Section title="Text (all 8 variants)">
+        <Section title="Text (the named styles)">
           {TEXT_VARIANTS.map((v) => (
             <Specimen key={v} note={v}>
               <Text variant={v}>The quick brown fox 0123456789</Text>
@@ -454,37 +455,37 @@ export default function PrimitivesGallery() {
 
         <Section title="PrimaryButton">
           <Specimen note="primary">
-            <PrimaryButton label="Submit report" onPress={noop} />
+            <Button label="Submit report" onPress={noop} />
           </Specimen>
           <Specimen note="dark">
-            <PrimaryButton label="Continue" variant="dark" onPress={noop} />
+            <Button label="Continue" onPress={noop} />
           </Specimen>
           <Specimen note="outline">
-            <PrimaryButton label="Cancel" variant="outline" onPress={noop} />
+            <Button label="Cancel" variant="secondary" onPress={noop} />
           </Specimen>
           <Specimen note="ghost">
-            <PrimaryButton label="Skip" variant="ghost" onPress={noop} />
+            <Button label="Skip" variant="tertiary" onPress={noop} />
           </Specimen>
           <Specimen note="loading">
-            <PrimaryButton label="Submitting" loading onPress={noop} />
+            <Button label="Submitting" loading onPress={noop} />
           </Specimen>
           <Specimen note="with icon (Check)">
-            <PrimaryButton label="Mark resolved" icon={iconMap.Check} onPress={noop} />
+            <Button label="Mark resolved" icon={iconMap.Check} onPress={noop} />
           </Specimen>
         </Section>
 
         <Section title="SecondaryButton">
           <Specimen note="sm">
-            <SecondaryButton label="Filter" size="sm" onPress={noop} />
+            <Button variant="secondary" label="Filter" size="compact" onPress={noop} />
           </Specimen>
           <Specimen note="md (default)">
-            <SecondaryButton label="Add member" size="md" onPress={noop} />
+            <Button variant="secondary" label="Add member" onPress={noop} />
           </Specimen>
           <Specimen note="lg">
-            <SecondaryButton label="Set location" size="lg" onPress={noop} />
+            <Button variant="secondary" label="Set location" onPress={noop} />
           </Specimen>
           <Specimen note="with icon (UserPlus)">
-            <SecondaryButton label="Invite" icon={iconMap.UserPlus} onPress={noop} />
+            <Button variant="secondary" label="Invite" icon={iconMap.UserPlus} onPress={noop} />
           </Specimen>
         </Section>
 
@@ -577,15 +578,15 @@ export default function PrimitivesGallery() {
 
         <Section title="MetaDot (between two Text nodes)">
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center" }}>
-            <Text variant="caption" color={theme.colors.textMuted}>
+            <Text variant="caption" color={theme.colors.text2}>
               Wed
             </Text>
             <MetaDot />
-            <Text variant="caption" color={theme.colors.textMuted}>
+            <Text variant="caption" color={theme.colors.text2}>
               3:30 PM
             </Text>
             <MetaDot />
-            <Text variant="caption" color={theme.colors.textMuted}>
+            <Text variant="caption" color={theme.colors.text2}>
               Riverside Park
             </Text>
           </div>
@@ -645,25 +646,25 @@ export default function PrimitivesGallery() {
             <DateBadge iso={NEAR_FUTURE_ISO} />
           </Specimen>
           <Specimen note="size 44 (compact)">
-            <DateBadge iso={NEAR_FUTURE_ISO} size={44} />
+            <DateBadge iso={NEAR_FUTURE_ISO} />
           </Specimen>
         </Section>
 
-        <Section title="BlurSurface (over a colorful backdrop)">
+        <Section title="ChromeSurface (over a colorful backdrop)">
           <BlurStage note="kind=button">
-            <BlurSurface kind="button" style={blurButtonStyle}>
-              <Text variant="bodyStrong">button</Text>
-            </BlurSurface>
+            <ChromeSurface kind="button" style={blurButtonStyle}>
+              <Text variant="headline">button</Text>
+            </ChromeSurface>
           </BlurStage>
           <BlurStage note="kind=sheet">
-            <BlurSurface kind="sheet" style={blurSheetStyle}>
-              <Text variant="bodyStrong">sheet glass</Text>
-            </BlurSurface>
+            <ChromeSurface kind="sheet" style={blurSheetStyle}>
+              <Text variant="headline">sheet glass</Text>
+            </ChromeSurface>
           </BlurStage>
           <BlurStage note="kind=popover">
-            <BlurSurface kind="popover" style={blurPopoverStyle}>
-              <Text variant="bodyStrong">popover</Text>
-            </BlurSurface>
+            <ChromeSurface kind="popover" style={blurPopoverStyle}>
+              <Text variant="headline">popover</Text>
+            </ChromeSurface>
           </BlurStage>
         </Section>
       </main>

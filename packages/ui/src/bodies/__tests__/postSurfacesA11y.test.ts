@@ -109,8 +109,8 @@ describe("loading states have a name", () => {
 
 describe("screen titles are headings", () => {
   it("the composer's centered title", () => {
-    expect(strip(surfaceSource("postComposer"))).toContain(
-      '<Text accessibilityRole="header" style={styles.headerTitle}>{presentation.title}</Text>',
+    expect(strip(surfaceSource("postComposer"))).toMatch(
+      /<Text(?: variant="title3")? accessibilityRole="header" style=\{styles\.headerTitle\}>\{presentation\.title\}<\/Text>/,
     )
   })
 
@@ -118,8 +118,10 @@ describe("screen titles are headings", () => {
     const thread = code("../PostThreadBody.tsx")
     const header = code("../DetailBodyHeader.tsx")
     expect(thread).toMatch(/<DetailBodyHeader\s+title=\{t\("thread\.title"\)\}[^>]*compactTitle="heading"/)
-    expect(header).toMatch(
-      /compactTitle === "heading" \? \(\s*<View[^>]*>\s*<Text variant="heading" accessibilityRole="header" \{\.\.\.headingLevel\(1\)\}>\s*\{title\}/,
+    expect(header).toContain("<ScreenHeader title={title} onBack={onBack} backLabel={backLabel} titleRole={compactTitle} />")
+    const screenHeader = code("../../shell/ScreenHeader.tsx")
+    expect(screenHeader).toContain(
+      '{...(titleRole === "heading" ? { accessibilityRole: "header" as const, ...headingLevel(1) } : null)}',
     )
   })
 })

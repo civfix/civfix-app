@@ -17,13 +17,11 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
   headRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   blurb: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
 
   pill: {
@@ -35,14 +33,13 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.surface,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   pillDisabled: {
     opacity: 0.5,
   },
   pillText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
+    ...t.type.headline,
     color: t.colors.text,
   },
   pressedDim: {
@@ -50,35 +47,30 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
   },
 
   hint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
   errorLine: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.bloom["700"],
+    ...t.type.captionStrong,
+    color: t.colors.danger,
   },
 
   issued: {
     padding: t.space["3"],
     gap: t.space["2"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: 1.5,
-    borderColor: t.colors.moss["100"],
+    borderColor: t.colors.fill,
   },
   issuedHead: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   issuedTitle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.moss["700"],
+    ...t.type.footnoteStrong,
+    color: t.colors.success,
   },
   codeRow: {
     flexDirection: "row",
@@ -88,9 +80,8 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
   code: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.mono,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    ...t.type.mono,
+    color: t.colors.text2,
   },
   copyBtn: {
     width: 28,
@@ -106,12 +97,11 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     flexWrap: "wrap",
   },
   summaryDot: {
-    marginHorizontal: 5,
+    marginHorizontal: t.space["1"],
   },
   summaryText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
   actionRow: {
     flexDirection: "row",
@@ -121,7 +111,7 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
   openBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     height: 36,
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
@@ -130,50 +120,43 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
   shareBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     height: 36,
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
     backgroundColor: "transparent",
   },
   openText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.moss["700"],
+    ...t.type.footnoteStrong,
+    color: t.colors.action,
   },
   fallbackBlock: {
     gap: t.space["1"],
   },
   fallbackLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textMuted,
+    ...t.type.captionStrong,
+    color: t.colors.text2,
   },
   fallbackUrl: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.mono,
-    fontSize: 11,
-    color: t.colors.textSubtle,
+    ...t.type.mono,
+    color: t.colors.text3,
   },
   expiry: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    lineHeight: 16,
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
   expiryCountdown: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    ...t.type.captionStrong,
+    color: t.colors.text3,
   },
   expirySoon: {
-    color: t.colors.bloom["700"],
+    color: t.colors.action,
   },
   verifyAt: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
 
   revokeLink: {
@@ -181,23 +164,20 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["1"],
   },
   revokeLinkText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
+    ...t.type.captionStrong,
+    color: t.colors.text3,
   },
   confirm: {
     gap: t.space["2"],
     padding: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   confirmBody: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: t.colors.textMuted,
+    ...t.type.caption,
+    color: t.colors.text2,
   },
   confirmActions: {
     flexDirection: "row",
@@ -211,11 +191,10 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   confirmKeepText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
+    ...t.type.footnoteStrong,
     color: t.colors.text,
   },
   confirmRevoke: {
@@ -224,13 +203,12 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: 1.5,
-    borderColor: t.colors.bloom["100"],
+    borderColor: t.colors.fill,
   },
   confirmRevokeText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    ...t.type.footnoteStrong,
+    color: t.colors.text,
   },
 }))

@@ -153,6 +153,6 @@ describe("GuestRsvpSheet", () => {
     expect(modal).toContain('event.key === "Escape"')
     expect(modal).toContain("handlersRef.current.onClose()")
     expect(modal).not.toContain("backdropDismissDisabled ? undefined : onCommit")
-    expect(sheet).toContain('<SecondaryButton label={t("form.cancel")} onPress={onClose} size="sm" />')
+    expect(sheet).toContain('<Button variant="secondary" label={t("form.cancel")} onPress={onClose} size="compact" />')
   })
 })

@@ -24,7 +24,7 @@ export function PinSvg({ fill, glyph, size }: { fill: string; glyph: string; siz
       />
       <G
         transform="translate(20 16)"
-        stroke={inkOnFill(fill, t.scheme, t.colors.onAccent)}
+        stroke={inkOnFill(fill, t.scheme, t.colors.onAction)}
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -43,7 +43,7 @@ const BADGE_SIZE = 17
 export function PinBadge({ badge }: { badge: PinBadge }) {
   const t = useTheme()
   if (!badge) return null
-  const fill = badge === "check" ? t.colors.brand.moss : t.colors.brand.bloom
+  const fill = badge === "check" ? t.colors.action : t.colors.action
   return (
     <View
       pointerEvents="none"
@@ -58,14 +58,13 @@ export function PinBadge({ badge }: { badge: PinBadge }) {
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 1.5,
-        borderColor: t.colors.onAccent,
+        borderColor: t.colors.onAction,
       }}
     >
       <Icon
         icon={badge === "check" ? iconMap.Check : iconMap.Plus}
-        size={11}
-        color={t.colors.onAccent}
-        strokeWidth={2.5}
+        size="sm"
+        color={t.colors.onAction}
       />
     </View>
   )

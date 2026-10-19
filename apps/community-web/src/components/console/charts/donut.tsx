@@ -131,11 +131,11 @@ export function Donut({
                   className="h-2 w-2 shrink-0 rounded-pill"
                   style={{ background: color }}
                 />
-                <span className="truncate text-token-13 text-console-ink-2">{segment.label}</span>
-                <span className={cn("ml-auto text-token-13 text-console-ink", NUM_CLASS)}>
+                <span className="truncate text-footnote text-console-ink-2">{segment.label}</span>
+                <span className={cn("ml-auto text-footnote text-console-ink", NUM_CLASS)}>
                   {formatCount(segment.value, locale, { compact: true })}
                 </span>
-                <span className={cn("w-9 text-right text-token-12 text-console-ink-3", NUM_CLASS)}>
+                <span className={cn("w-9 text-right text-caption text-console-ink-3", NUM_CLASS)}>
                   {pct}%
                 </span>
               </span>

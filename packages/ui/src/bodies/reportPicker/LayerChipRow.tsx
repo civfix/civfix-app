@@ -8,12 +8,12 @@ import {
   hitSlopToTarget,
   makeThemedStyles,
   useTheme,
-  wash,
+  categoryWash,
   webCursorPointer,
   webHover,
   webTransition,
 } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
+import { Text, Icon, ICON_SIZE, iconMap } from "../../typography"
 import { FILTER_CHIP_HEIGHT } from "../../primitives"
 import { CATEGORY_ICONS } from "../../primitives/categoryIcons"
 import { useT } from "../../i18n"
@@ -61,17 +61,17 @@ function LayerChip({
         styles.chip,
         webCursorPointer,
         webTransition,
-        selected ? { backgroundColor: wash(color, 0.82, th), borderColor: color } : styles.chipOff,
+        selected ? { backgroundColor: categoryWash(color, th), borderColor: color } : styles.chipOff,
         !selected && webHover(state) ? styles.chipHovered : null,
         state.pressed ? styles.pressed : null,
       ]}
     >
-      <Glyph size={14} color={selected ? color : th.colors.textSubtle} />
-      <Text numberOfLines={1} style={[styles.label, selected ? styles.labelOn : null]}>
+      <Glyph size={ICON_SIZE.sm} color={selected ? color : th.colors.text3} />
+      <Text variant="footnoteStrong" numberOfLines={1} style={[styles.label, selected ? styles.labelOn : null]}>
         {label}
       </Text>
       {count > 0 ? (
-        <Text style={[styles.count, selected ? styles.labelOn : null]}>{count}</Text>
+        <Text variant="captionStrong" style={[styles.count, selected ? styles.labelOn : null]}>{count}</Text>
       ) : null}
     </Pressable>
   )
@@ -110,9 +110,9 @@ function PlainChip({
       ]}
     >
       {icon ? (
-        <Icon icon={iconMap[icon]} size={14} color={selected ? th.colors.selectedInk : th.colors.textSubtle} />
+        <Icon icon={iconMap[icon]} size="sm" color={selected ? th.colors.onAction : th.colors.text3} />
       ) : null}
-      <Text numberOfLines={1} style={[styles.label, selected ? styles.plainLabelOn : null]}>
+      <Text variant="footnoteStrong" numberOfLines={1} style={[styles.label, selected ? styles.plainLabelOn : null]}>
         {label}
       </Text>
     </Pressable>
@@ -174,14 +174,14 @@ const useStyles = makeThemedStyles((t) => ({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["1"] + 2,
+    gap: t.space["2"],
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
   },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["1"],
     height: FILTER_CHIP_HEIGHT,
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
@@ -189,38 +189,34 @@ const useStyles = makeThemedStyles((t) => ({
     borderColor: "transparent",
   },
   chipOff: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   chipHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   plainOn: {
-    backgroundColor: t.colors.selectedFill,
-    borderColor: t.colors.selectedFill,
+    backgroundColor: t.colors.action,
+    borderColor: t.colors.action,
   },
   pressed: {
     opacity: PRESSED_OPACITY_SUBTLE,
   },
   label: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   labelOn: {
     color: t.colors.text,
   },
   plainLabelOn: {
-    color: t.colors.selectedInk,
+    color: t.colors.onAction,
   },
   count: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   divider: {
     width: 1,
     height: FILTER_CHIP_HEIGHT - t.space["3"],
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
     marginHorizontal: t.space["1"],
   },
 }))

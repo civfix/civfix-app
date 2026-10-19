@@ -29,7 +29,8 @@ describe("the submit error screen", () => {
   const errorBranch = flat(slice('if (phase === "error") {', 'return (\n    <View style={styles.stateFill}>\n      <View style={styles.successCheck}>'))
 
   it("offers Edit report and shows Try again only for a retryable failure", () => {
-    expect(errorBranch).toContain('{retryable ? ( <PrimaryButton label={t("submit.try_again")}')
+    expect(errorBranch).toContain('{retryable ? ( <Button label={t("submit.try_again")}')
+    expect(errorBranch).toContain('variant={retryable ? "secondary" : "primary"}')
     expect(errorBranch).toContain('label={t("submit.edit_report")}')
     expect(errorBranch).toContain("onPress={onEdit}")
   })

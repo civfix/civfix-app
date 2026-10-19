@@ -68,11 +68,11 @@ export function AllEventsMode({
       <SectionCard label={t("page.signups_over_time")}>
         {hasSeriesData(daily) ? (
           <BarChart
-            bars={seriesBars(daily, th.colors.accent)}
+            bars={seriesBars(daily, th.colors.action)}
             xLabels={weeklyXLabels(daily, weekLabel)}
             width={width}
             height={BARS_HEIGHT}
-            labelColor={th.colors.textSubtle}
+            labelColor={th.colors.text3}
             accessibilityLabel={t("page.signups_over_time")}
           />
         ) : (

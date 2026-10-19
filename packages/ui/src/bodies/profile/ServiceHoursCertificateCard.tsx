@@ -24,7 +24,7 @@
  * pressable row), and no reanimated. The revoke confirm is an INLINE two-button block, the
  * `DropPinBody` idiom - a `Modal` inside the sheet is the banned pattern.
  *
- * Coral as ink is always `th.colors.accentText`; `th.colors.accent` is a FILL token (WCAG).
+ * Coral as ink is always `th.colors.text`; `th.colors.action` is a FILL token (WCAG).
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { View, Pressable, ActivityIndicator } from "react-native"
@@ -42,7 +42,6 @@ import { CertificateIssuedPanel } from "./certificate/CertificateIssuedPanel"
 import { CertificateRevokeControl } from "./certificate/CertificateRevokeControl"
 import { useSeededCertificate } from "./certificate/useSeededCertificate"
 import { useCertificateCardStyles } from "./certificate/certificateCardStyles"
-import { useSectionStyles } from "./sectionStyles"
 
 /**
  * How often the expiry countdown re-reads the clock. The presigned link lives 15 minutes and the copy
@@ -58,7 +57,6 @@ export interface ServiceHoursCertificateCardProps {
 
 export function ServiceHoursCertificateCard({ totalHours }: ServiceHoursCertificateCardProps) {
   const styles = useCertificateCardStyles()
-  const sectionStyles = useSectionStyles()
   const th = useTheme()
   const { t } = useT("volunteer-hours")
   const { locale } = useLocale()
@@ -179,10 +177,10 @@ export function ServiceHoursCertificateCard({ totalHours }: ServiceHoursCertific
   return (
     <View style={styles.wrap}>
       <View style={styles.headRow}>
-        <Icon icon={iconMap.FileText} size={16} color={th.colors.textMuted} />
-        <Text style={sectionStyles.eyebrowText}>{t("transcript.eyebrow")}</Text>
+        <Icon icon={iconMap.FileText} size="sm" color={th.colors.text2} />
+        <Text variant="headline">{t("transcript.eyebrow")}</Text>
       </View>
-      <Text style={styles.blurb}>{t("transcript.blurb")}</Text>
+      <Text variant="caption" style={styles.blurb}>{t("transcript.blurb")}</Text>
 
       {state === "ready" && certificate ? (
         <CertificateIssuedPanel
@@ -212,15 +210,15 @@ export function ServiceHoursCertificateCard({ totalHours }: ServiceHoursCertific
             ]}
           >
             {preparing ? (
-              <ActivityIndicator size="small" color={th.colors.textMuted} />
+              <ActivityIndicator size="small" color={th.colors.text2} />
             ) : (
-              <Icon icon={iconMap.FileText} size={16} color={th.colors.text} />
+              <Icon icon={iconMap.FileText} size="sm" color={th.colors.text} />
             )}
-            <Text style={styles.pillText}>{preparing ? t("transcript.preparing") : pillLabel}</Text>
+            <Text variant="headline" style={styles.pillText}>{preparing ? t("transcript.preparing") : pillLabel}</Text>
           </Pressable>
 
-          {disabled ? <Text style={styles.hint}>{t("transcript.disabled_hint")}</Text> : null}
-          {state === "expired" ? <Text style={styles.hint}>{t("transcript.expired")}</Text> : null}
+          {disabled ? <Text variant="caption" style={styles.hint}>{t("transcript.disabled_hint")}</Text> : null}
+          {state === "expired" ? <Text variant="caption" style={styles.hint}>{t("transcript.expired")}</Text> : null}
           {/* The CODE outlives the link, so it is shown here too - a document seeded from the list (or
               whose link has lapsed) is still the one printed on the paper a registrar is holding, and
               reading it back should not cost a refresh. */}
@@ -229,17 +227,17 @@ export function ServiceHoursCertificateCard({ totalHours }: ServiceHoursCertific
               code={certificate.code}
               canCopy={clipboard != null}
               onCopy={onCopy}
-              copyColor={th.colors.textMuted}
+              copyColor={th.colors.text2}
             />
           ) : null}
           {state === "error" ? (
-            <Text style={styles.errorLine}>
+            <Text variant="captionStrong" style={styles.errorLine}>
               {certificateErrorKey(issue.error) === "rate_limited"
                 ? t("transcript.error_rate_limited")
                 : t("transcript.error_generic")}
             </Text>
           ) : null}
-          {revokedNotice ? <Text style={styles.hint}>{t("transcript.revoked")}</Text> : null}
+          {revokedNotice ? <Text variant="caption" style={styles.hint}>{t("transcript.revoked")}</Text> : null}
         </>
       )}
 

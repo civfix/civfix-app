@@ -55,10 +55,10 @@ function SuggestedPersonCard({ person, expanded }: { person: PersonDTO; expanded
           gradient={person.avatar ?? null}
           size={56}
         />
-        <Text style={styles.personName} numberOfLines={1}>
+        <Text variant="headline" style={styles.personName} numberOfLines={1}>
           {person.name}
         </Text>
-        <Text style={styles.personHandle} numberOfLines={1}>
+        <Text variant="captionStrong" style={styles.personHandle} numberOfLines={1}>
           {person.handle ? `@${person.handle}` : " "}
         </Text>
       </Pressable>
@@ -125,7 +125,7 @@ export function Discovery({ expanded }: { expanded: boolean }) {
     <>
       {expanded ? null : (
         <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text variant="title1" accessibilityRole="header" style={styles.title}>
             {t("search_page.title")}
           </Text>
           <HeaderProfileButton />
@@ -134,7 +134,7 @@ export function Discovery({ expanded }: { expanded: boolean }) {
 
       {sections.people.length > 0 ? (
         <>
-          <Text accessibilityRole="header" {...headingLevel(2)} style={[styles.sectionTitle, styles.railTitle]}>
+          <Text variant="title2" accessibilityRole="header" {...headingLevel(2)} style={[styles.sectionTitle, styles.railTitle]}>
             {t("search_page.suggested_people")}
           </Text>
           <RNScrollView
@@ -153,7 +153,7 @@ export function Discovery({ expanded }: { expanded: boolean }) {
       {sections.events.length > 0 ? (
         <>
           <View style={[styles.sectionHeader, sections.people.length > 0 ? styles.laterTitle : null]}>
-            <Text accessibilityRole="header" {...headingLevel(2)} style={styles.sectionTitle}>
+            <Text variant="title2" accessibilityRole="header" {...headingLevel(2)} style={styles.sectionTitle}>
               {t("search_page.events_near")}
             </Text>
             <LinkAction
@@ -184,7 +184,7 @@ export function Discovery({ expanded }: { expanded: boolean }) {
 
       {sections.reports.length > 0 ? (
         <>
-          <Text
+          <Text variant="title2"
             accessibilityRole="header"
             {...headingLevel(2)}
             style={[

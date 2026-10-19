@@ -3,7 +3,7 @@ import { View } from "react-native"
 import type { PendingEventTeamInviteDTO, PendingOrganizationInviteDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../../theme"
 import { TextLink, iconMap } from "../../typography"
-import { IconTile, ListRow, SecondaryButton } from "../../primitives"
+import { RowIcon, ListRow, Button } from "../../primitives"
 import { useT } from "../../i18n"
 
 export interface EventInviteRowProps {
@@ -29,8 +29,8 @@ function InviteActions({
   const { t } = useT("profile")
   return (
     <View style={styles.actions}>
-      <SecondaryButton
-        size="sm"
+      <Button variant="secondary"
+        size="compact"
         icon={iconMap.Check}
         label={t("invites.accept")}
         accessibilityLabel={t("invites.accept_a11y", { title })}
@@ -38,7 +38,7 @@ function InviteActions({
         onPress={onAccept}
       />
       <TextLink
-        variant="label"
+        variant="footnoteStrong"
         standalone
         accessibilityLabel={t("invites.decline_a11y", { title })}
         disabled={pending}
@@ -63,7 +63,7 @@ export const EventInviteRow = memo(function EventInviteRow({
   const inviter = invite.invitedBy?.name ?? t("invites.invited_by_unknown")
   return (
     <ListRow
-      leading={<IconTile icon="Mail" tone="attention" />}
+      leading={<RowIcon icon="Mail" />}
       title={invite.event.title}
       titleLines={2}
       sub={t("invites.event_invited_as", { name: inviter, role: roleLabel })}
@@ -100,7 +100,7 @@ export const OrgInviteRow = memo(function OrgInviteRow({
   const inviter = invite.invitedBy?.name ?? t("invites.invited_by_unknown")
   return (
     <ListRow
-      leading={<IconTile icon="Building2" tone="attention" />}
+      leading={<RowIcon icon="Building2" />}
       title={invite.organization.name}
       titleLines={2}
       sub={t("invites.org_invited_as", { name: inviter, role: roleLabel })}

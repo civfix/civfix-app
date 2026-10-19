@@ -1,6 +1,6 @@
 import React, { useCallback } from "react"
-import { View, StyleSheet } from "react-native"
-import { space, useAppearancePreference } from "../theme"
+import { View } from "react-native"
+import { useAppearancePreference, makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import {
   SettingsRow,
@@ -24,6 +24,7 @@ const SHORT_COMMIT_LENGTH = 7
 
 export function SettingsBody() {
   const { ScrollView } = useScrollHost()
+  const styles = useStyles()
   const { t } = useT("settings")
   const { isAuthenticated, isPending } = useAuthState()
   const requireAuth = useRequireAuth()
@@ -66,7 +67,6 @@ export function SettingsBody() {
         <View style={styles.promptBox}>
           <SignInPrompt
             icon={iconMap.Settings}
-            iconSize={32}
             variant="detail"
             title={t("signedOut.title")}
             body={t("signedOut.body")}
@@ -147,20 +147,21 @@ export function SettingsBody() {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemedStyles((t) => ({
   scroll: {
     flex: 1,
+    backgroundColor: t.colors.bgGrouped,
   },
   content: {
-    paddingHorizontal: space["4"],
-    paddingTop: space["2"],
-    paddingBottom: space["10"],
+    paddingHorizontal: t.space["4"],
+    paddingTop: t.space["2"],
+    paddingBottom: t.space["10"],
   },
   promptBox: {
     minHeight: 300,
-    marginBottom: space["6"],
+    marginBottom: t.space["6"],
   },
   sectionGap: {
-    marginTop: space["6"],
+    marginTop: t.space["6"],
   },
-})
+}))

@@ -24,11 +24,11 @@ export function WizardStepHeader({ step, total, title, help }: WizardStepHeaderP
           />
         ))}
       </View>
-      <Text style={styles.stepCount}>{t("wizard_step_count", { current: step, total })}</Text>
-      <Text variant="title" style={styles.stepTitle} accessibilityRole="header">
+      <Text variant="captionStrong" style={styles.stepCount}>{t("wizard_step_count", { current: step, total })}</Text>
+      <Text variant="title2" style={styles.stepTitle} accessibilityRole="header">
         {title}
       </Text>
-      {help ? <Text style={styles.stepHelp}>{help}</Text> : null}
+      {help ? <Text variant="footnote" style={styles.stepHelp}>{help}</Text> : null}
     </View>
   )
 }
@@ -46,24 +46,18 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
     height: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
   progressSegOn: {
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
   },
   stepCount: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   stepTitle: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    lineHeight: t.fontSize["20"] * t.lineHeight.snug,
+    fontFamily: t.fontFamily.bodyBold,
   },
   stepHelp: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 }))

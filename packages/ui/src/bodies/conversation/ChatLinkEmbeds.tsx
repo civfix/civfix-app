@@ -76,7 +76,7 @@ function EmbedFallback({ link, linkOnly, linkStyle, onOpen }: EmbedCardProps) {
   const styles = useStyles()
   if (!linkOnly) return null
   return (
-    <Text style={[styles.fallbackLink, linkStyle]} accessibilityRole="link" onPress={() => onOpen(link)}>
+    <Text variant="body" style={[styles.fallbackLink, linkStyle]} accessibilityRole="link" onPress={() => onOpen(link)}>
       {link.url}
     </Text>
   )
@@ -221,7 +221,7 @@ function PostEmbedCard({
         />
         <View style={styles.identityCol}>
           <View style={styles.headerRow}>
-            <Text variant="bodyStrong" numberOfLines={1} style={styles.name}>
+            <Text variant="headline" numberOfLines={1} style={styles.name}>
               {identity.name}
             </Text>
             {identity.official ? <VerifiedBadge size="sm" /> : null}
@@ -231,11 +231,11 @@ function PostEmbedCard({
           </View>
           <View style={styles.headerRow}>
             {byline ? (
-              <Text numberOfLines={1} style={styles.meta}>
+              <Text variant="footnote" numberOfLines={1} style={styles.meta}>
                 {byline}
               </Text>
             ) : null}
-            <Text style={[styles.meta, styles.metaFixed]}>{byline ? `· ${time}` : time}</Text>
+            <Text variant="footnote" style={[styles.meta, styles.metaFixed]}>{byline ? `· ${time}` : time}</Text>
           </View>
         </View>
       </View>
@@ -317,7 +317,7 @@ function PersonEmbedCard({ profile, onPress }: { profile: UserProfileDTO; onPres
         />
         <View style={styles.identityCol}>
           <View style={styles.headerRow}>
-            <Text variant="bodyStrong" numberOfLines={1} style={styles.name}>
+            <Text variant="headline" numberOfLines={1} style={styles.name}>
               {profile.name}
             </Text>
             {profile.official ? <VerifiedBadge size="sm" /> : null}
@@ -325,7 +325,7 @@ function PersonEmbedCard({ profile, onPress }: { profile: UserProfileDTO; onPres
               <OrgAffiliationBadge organization={profile.organization} size="sm" interactive={false} />
             ) : null}
           </View>
-          <Text variant="caption" color={th.colors.textMuted} numberOfLines={1}>
+          <Text variant="caption" color={th.colors.text2} numberOfLines={1}>
             {handle
               ? `@${handle} · ${t("embed.followers", { count: profile.followers })}`
               : t("embed.followers", { count: profile.followers })}
@@ -377,11 +377,11 @@ function OrgEmbedCard({ org, onPress }: { org: OrganizationDTO; onPress: () => v
       <View style={styles.identityRow}>
         <Avatar name={org.name} seed={org.id} photoUrl={org.logoUrl} size={40} style={styles.orgAvatar} decorative />
         <View style={styles.identityCol}>
-          <Text variant="bodyStrong" numberOfLines={1} style={styles.name}>
+          <Text variant="headline" numberOfLines={1} style={styles.name}>
             {org.name}
           </Text>
           {org.memberCount !== undefined ? (
-            <Text variant="caption" color={th.colors.textMuted} numberOfLines={1}>
+            <Text variant="caption" color={th.colors.text2} numberOfLines={1}>
               {t("header.members", { count: org.memberCount })}
             </Text>
           ) : null}
@@ -469,9 +469,6 @@ const useStyles = makeThemedStyles((t) => ({
     width: "100%",
   },
   fallbackLink: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
     textDecorationLine: "underline",
   },
   card: {
@@ -479,13 +476,12 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
   },
   cardHovered: {
-    borderColor: t.colors.borderStrong,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.outline,
+    backgroundColor: t.colors.fill,
   },
   pressed: {
     opacity: 0.92,
@@ -499,34 +495,29 @@ const useStyles = makeThemedStyles((t) => ({
   identityRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"] + 2,
+    gap: t.space["3"],
   },
   identityCol: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: t.space.hair,
   },
   orgAvatar: {
     borderRadius: t.radius.sm,
   },
   name: {
     flexShrink: 1,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    ...t.type.body,
     color: t.colors.text,
   },
   meta: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   metaFixed: {
     flexShrink: 0,
   },
   body: {
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    ...t.type.body,
   },
 }))

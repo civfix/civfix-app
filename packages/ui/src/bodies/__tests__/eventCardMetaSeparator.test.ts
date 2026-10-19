@@ -34,11 +34,11 @@ function styleBlock(src: string, name: string): string {
   return m[1]
 }
 
-/** The design's separator dot is a 3px View; the foot row spaces its items with a 5px flex gap. */
+/** The separator dot is a 3px View; the foot row spaces its items with the 4pt space step. */
 const DOT_WIDTH = 3
-const ROW_GAP = 5
-/** What the count must reserve so the distance keeps its old x: one gap + the dot. */
-const RESERVED = ROW_GAP + DOT_WIDTH
+const ROW_GAP = 4
+/** The count reserves one 8pt space step, the dot hangs back into it from the distance group. */
+const RESERVED = 8
 
 describe("event card foot: the separator can never orphan", () => {
   it("keeps the wrap the non-English locales need (the row is allowed to break)", () => {
@@ -68,13 +68,16 @@ describe("event card foot: the separator can never orphan", () => {
   })
 
   it("reserves the separator's exact width on the count, and only when a distance follows", () => {
-    expect(styleBlock(events, "cntTextSep")).toMatch(new RegExp(`marginRight: ${RESERVED}`))
+    expect(styleBlock(events, "cntTextSep")).toContain('marginRight: t.space["2"]')
     // Gated on `dist`: with no distance there is no separator, so there is no reserved space either.
     expect(events).toMatch(/style=\{\[styles\.cntText, dist \? styles\.cntTextSep : null\]\}/)
-    // The reserved margin + the row's own gap must equal the in-flow spacing it replaced
-    // (gap + dot + gap), or the unwrapped row would shift and portrait pixels would move.
-    expect(RESERVED + ROW_GAP).toBe(ROW_GAP + DOT_WIDTH + ROW_GAP)
-    expect(styleBlock(events, "cnt")).toMatch(new RegExp(`gap: ${ROW_GAP}`))
+    // The dot sits optically centred between the count and the distance: the space before it (the
+    // reserve plus the gap, less the hang) and the space after it (the hang less the dot) differ by at most
+    // a pixel, the most a 3px dot on a 4pt grid allows.
+    const before = RESERVED + ROW_GAP - RESERVED
+    const after = RESERVED - DOT_WIDTH
+    expect(Math.abs(before - after)).toBeLessThanOrEqual(1)
+    expect(styleBlock(events, "cnt")).toContain('gap: t.space["1"]')
     expect(styleBlock(metaDot, "dot")).toMatch(new RegExp(`width: ${DOT_WIDTH}`))
   })
 

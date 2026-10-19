@@ -92,14 +92,18 @@ describe("ListSearchField is the one in-list search field", () => {
 })
 
 describe("ListBodyEmpty draws the list states one way", () => {
-  it("draws the error state as the neutral cloud at the house size", () => {
+  it("draws the error state as an error kind with the cloud glyph and the caller's retry", () => {
     const error = empty.slice(empty.indexOf('phase === "error"'), empty.indexOf('phase === "noMatch"'))
+    expect(error).toContain('kind="error"')
     expect(error).toContain('variant="detail"')
-    expect(error).toContain('tone="neutral"')
     expect(error).toContain("icon={iconMap.CloudOff}")
-    expect(error).toContain("iconColor={th.colors.textSubtle}")
-    expect(error).toContain("iconSize={ERROR_ICON_SIZE}")
-    expect(empty).toContain("const ERROR_ICON_SIZE = 30")
+    expect(error).toContain("onRetry={onRetry}")
+    expect(empty).not.toMatch(/tone=|iconSize=|iconColor=/)
+  })
+
+  it("draws no-match as the filtered kind, apart from a first-use empty", () => {
+    const noMatch = empty.slice(empty.indexOf('phase === "noMatch"'), empty.indexOf('phase === "empty"'))
+    expect(noMatch).toContain('kind="filtered"')
   })
 
   it("loads with the caller's skeleton rows, or the detail spinner when it has none", () => {

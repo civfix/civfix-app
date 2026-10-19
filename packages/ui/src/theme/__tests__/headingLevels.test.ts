@@ -112,10 +112,13 @@ describe("the two ladders the snapshot reads on /search and /profile", () => {
     expect(/heroName[\s\S]{0,120}?headingLevel\(2\)/.test(src)).toBe(true)
   })
 
-  it("a profile section eyebrow is level 2 and the subhead INSIDE it is level 3", () => {
+  it("a profile section header is level 2 and the subhead INSIDE it is level 3", () => {
     const src = strip(read("../../bodies/profile/SectionHeadings.tsx"))
-    expect(/SectionEyebrow[\s\S]*?headingLevel\(2\)/.test(src)).toBe(true)
-    expect(/SubHead[\s\S]*?headingLevel\(3\)/.test(src)).toBe(true)
+    const header = strip(read("../../primitives/SectionHeader.tsx"))
+    expect(header).toContain("level = 2")
+    expect(header).toContain("{...headingLevel(level)}")
+    expect(/ProfileSectionHeader[\s\S]*?<SectionHeader title=\{children\}(?![^>]*level=)/.test(src)).toBe(true)
+    expect(/SubHead[\s\S]*?<SectionHeader[\s\S]*?level=\{3\}/.test(src)).toBe(true)
   })
 
   it("the promo card's title is a section of the feed, not a second page title", () => {

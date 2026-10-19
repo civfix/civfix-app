@@ -12,7 +12,7 @@ import {
 } from "../theme"
 import { alpha } from "../theme/alpha"
 import { Text, Icon, iconMap } from "../typography"
-import { PrimaryButton } from "./PrimaryButton"
+import { Button } from "./Button"
 import { pollInteractivity, reconcilePollSelection } from "./pollBubbleModel"
 import { useT } from "../i18n"
 
@@ -79,8 +79,8 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
     return () => run.stop()
   }, [showResults, fractions, barsStill])
 
-  const subtitleColor = mine ? alpha(th.colors.onAccent, ON_BLOOM_SUBTLE_ALPHA) : th.colors.textSubtle
-  const questionColor = mine ? th.colors.onAccent : th.colors.text
+  const subtitleColor = mine ? alpha(th.colors.onAction, ON_BLOOM_SUBTLE_ALPHA) : th.colors.text3
+  const questionColor = mine ? th.colors.onAction : th.colors.text
   const subtitle =
     (poll.anonymous ? t("anonymous_poll") : t("poll")) + (poll.closed ? " · " + t("final_results") : "")
 
@@ -112,10 +112,10 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
           pressed && votable ? styles.rowPressed : null,
         ]}
       >
-        <Icon icon={glyph} size={20} color={mine ? th.colors.onAccent : th.colors.accent} />
+        <Icon icon={glyph} size="md" color={mine ? th.colors.onAction : th.colors.action} />
         <Text
           variant="body"
-          color={mine ? th.colors.onAccent : th.colors.text}
+          color={mine ? th.colors.onAction : th.colors.text}
           style={[styles.optionText, webNoSelect]}
         >
           {opt.text}
@@ -155,19 +155,19 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
         <View style={styles.resultContent}>
           <View style={styles.resultLabelRow}>
             {opt.mine ? (
-              <Icon icon={iconMap.Check} size={14} color={mine ? th.colors.onAccent : th.colors.accent} />
+              <Icon icon={iconMap.Check} size="sm" color={mine ? th.colors.onAction : th.colors.action} />
             ) : null}
             <Text
-              variant={opt.mine ? "bodyStrong" : "body"}
-              color={mine ? th.colors.onAccent : th.colors.text}
+              variant={opt.mine ? "headline" : "body"}
+              color={mine ? th.colors.onAction : th.colors.text}
               style={[styles.optionText, webNoSelect]}
             >
               {opt.text}
             </Text>
           </View>
           <Text
-            variant="bodyStrong"
-            color={mine ? th.colors.onAccent : th.colors.text}
+            variant="headline"
+            color={mine ? th.colors.onAction : th.colors.text}
             style={webNoSelect}
           >
             {percentage}%
@@ -181,7 +181,7 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
 
   return (
     <View style={styles.root}>
-      <Text variant="bodyStrong" color={questionColor} style={styles.question}>
+      <Text variant="headline" color={questionColor} style={styles.question}>
         {poll.question}
       </Text>
       <Text variant="caption" color={subtitleColor} style={styles.subtitle}>
@@ -196,7 +196,7 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
 
       {votable && !showResults && poll.allowMultiple ? (
         <View style={styles.voteAction}>
-          <PrimaryButton label={t("vote")} onPress={() => onVote([...selected])} disabled={!canCommitMulti} />
+          <Button label={t("vote")} onPress={() => onVote([...selected])} disabled={!canCommitMulti} />
         </View>
       ) : null}
 
@@ -239,11 +239,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   voteRowTheirs: {
     backgroundColor: t.colors.surface,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   voteRowMine: {
-    backgroundColor: alpha(t.colors.onAccent, 0.14),
-    borderColor: alpha(t.colors.onAccent, 0.3),
+    backgroundColor: t.colors.onActionFill,
+    borderColor: t.colors.onActionLine,
   },
   optionText: {
     flex: 1,
@@ -261,11 +261,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   resultRowTheirs: {
     backgroundColor: t.colors.surface,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   resultRowMine: {
-    backgroundColor: alpha(t.colors.onAccent, 0.1),
-    borderColor: alpha(t.colors.onAccent, 0.24),
+    backgroundColor: t.colors.onActionFill,
+    borderColor: t.colors.onActionLine,
   },
   bar: {
     ...StyleSheet.absoluteFillObject,
@@ -273,13 +273,13 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.lg,
   },
   barTheirs: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   barTheirsSelected: {
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.fill,
   },
   barMine: {
-    backgroundColor: alpha(t.colors.onAccent, ON_BLOOM_BAR_ALPHA),
+    backgroundColor: alpha(t.colors.onAction, ON_BLOOM_BAR_ALPHA),
   },
   resultContent: {
     flexDirection: "row",

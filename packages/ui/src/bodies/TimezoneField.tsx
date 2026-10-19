@@ -92,8 +92,8 @@ export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
   return (
     <View style={styles.wrap}>
       <View style={styles.captionRow}>
-        <Icon icon={iconMap.Globe} size={13} color={th.colors.textSubtle} />
-        <Text numberOfLines={2} style={styles.caption}>
+        <Icon icon={iconMap.Globe} size="sm" color={th.colors.text3} />
+        <Text variant="caption" numberOfLines={2} style={styles.caption}>
           {t("timezone.caption", { zone: zoneLabel })}
         </Text>
         {onChange ? (
@@ -112,7 +112,7 @@ export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
       </View>
 
       {value !== deviceZone ? (
-        <Text numberOfLines={2} style={styles.caption}>
+        <Text variant="caption" numberOfLines={2} style={styles.caption}>
           {t("timezone.device_hint", { deviceZone: deviceLabel })}
         </Text>
       ) : null}
@@ -145,7 +145,7 @@ export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
             />
           ))}
 
-          {rows.length === 0 ? <Text style={styles.caption}>{t("timezone.no_match")}</Text> : null}
+          {rows.length === 0 ? <Text variant="caption" style={styles.caption}>{t("timezone.no_match")}</Text> : null}
         </View>
       ) : null}
     </View>
@@ -181,14 +181,14 @@ function ZoneRow({
       ]}
     >
       <View style={styles.zoneMeta}>
-        <Text numberOfLines={1} style={styles.zoneTitle}>
+        <Text variant="footnoteStrong" numberOfLines={1} style={styles.zoneTitle}>
           {title}
         </Text>
-        <Text numberOfLines={1} style={styles.zoneSub}>
+        <Text variant="caption" numberOfLines={1} style={styles.zoneSub}>
           {subtitle}
         </Text>
       </View>
-      {selected ? <Icon icon={iconMap.Check} size={14} color={th.colors.brand.bloom} /> : null}
+      {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.action} /> : null}
     </Pressable>
   )
 }
@@ -206,13 +206,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   caption: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   changeLink: {
     fontFamily: t.fontFamily.bodySemiBold,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
     textDecorationLine: "underline",
   },
   panel: {
@@ -221,7 +219,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["3"],
   },
@@ -234,21 +232,17 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   zoneRowHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   zoneMeta: {
     flex: 1,
     minWidth: 0,
   },
   zoneTitle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   zoneSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   pressed: {
     opacity: 0.85,

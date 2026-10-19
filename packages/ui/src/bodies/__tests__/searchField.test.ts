@@ -126,14 +126,15 @@ describe("the field's material", () => {
   it("keeps the docked pill on the shared list-field recipe and takes no new i18n key", () => {
     expectThemeTouchTarget(bodyCode)
     expect(bodyCode).toMatch(
-      /gap: 9,\s*\n\s*minHeight: MIN_TOUCH_TARGET,\s*\n\s*paddingHorizontal: 12,\s*\n\s*borderRadius: t\.radius\.md/,
+      /gap: t\.space\["2"\],\s*\n\s*minHeight: MIN_TOUCH_TARGET,\s*\n\s*paddingHorizontal: t\.space\["3"\],\s*\n\s*borderRadius: t\.radius\.md/,
     )
     expect(bodyCode).toContain("backgroundColor: t.colors.surface")
     expect(bodyCode).toContain('searchModeFor("search", null).placeholder')
     expect(bodyCode).toContain('tSearch("a11y.clear")')
   })
 
-  it("uses the on-sand border rule, lightened at web's unavoidable 1px", () => {
-    expect(bodyCode).toContain("wash(t.colors.borderStrong, 0.45, t)")
+  it("draws its edge with the separator role at web's unavoidable 1px, never an inline alpha", () => {
+    expect(bodyCode).toContain("? { borderWidth: 1, borderColor: t.colors.separator }")
+    expect(bodyCode).not.toMatch(/wash\(|alpha\(/)
   })
 })

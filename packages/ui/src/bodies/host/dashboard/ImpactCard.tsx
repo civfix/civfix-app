@@ -68,7 +68,7 @@ export function ImpactCard({ analytics, isPending, isError, onRetry }: ImpactCar
           value={value}
           unit={t(hours ? "impact.unit_hours" : "impact.unit_volunteers")}
         />
-        <Text variant="label" numberOfLines={1}>
+        <Text variant="footnoteStrong" numberOfLines={1}>
           {joinParts(meta)}
         </Text>
         {cameBack === null ? null : (

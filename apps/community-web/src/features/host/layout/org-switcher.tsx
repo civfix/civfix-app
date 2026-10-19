@@ -46,7 +46,7 @@ export function OrgSwitcher({ orgId, section, className }: OrgSwitcherProps) {
       ) : (
         <ul className="flex flex-col">
           {rows.length === 0 ? (
-            <li className="px-token-2 py-token-2 text-token-13 text-console-ink-3">
+            <li className="px-token-2 py-token-2 text-footnote text-console-ink-3">
               {t("switcher.empty", { defaultValue: "You are not part of an organization yet." })}
             </li>
           ) : null}
@@ -57,7 +57,7 @@ export function OrgSwitcher({ orgId, section, className }: OrgSwitcherProps) {
                 aria-current={org.id === orgId ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex min-h-11 items-center gap-token-3 rounded-xs px-token-2 py-1 text-token-13 transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring",
+                  "flex min-h-11 items-center gap-token-3 rounded-xs px-token-2 py-1 text-footnote transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring",
                   org.id === orgId ? "text-console-ink" : "text-console-ink-2",
                 )}
               >
@@ -77,7 +77,7 @@ export function OrgSwitcher({ orgId, section, className }: OrgSwitcherProps) {
                 )}
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-semibold">{org.name}</span>
-                  <span className="truncate text-token-12 text-console-ink-3">{`@${org.slug}`}</span>
+                  <span className="truncate text-caption text-console-ink-3">{`@${org.slug}`}</span>
                 </span>
                 {org.myRole ? <Chip kind="org-role" value={org.myRole} size="sm" /> : null}
               </ConsoleLink>
@@ -87,7 +87,7 @@ export function OrgSwitcher({ orgId, section, className }: OrgSwitcherProps) {
             <ConsoleLink
               href={hrefForRoute({ kind: "org-new" })}
               onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center gap-token-3 rounded-xs px-token-2 py-1 text-token-13 font-semibold text-console-ink-2 transition-colors duration-d1 hover:bg-console-surface-alt hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
+              className="flex min-h-11 items-center gap-token-3 rounded-xs px-token-2 py-1 text-footnote font-semibold text-console-ink-2 transition-colors duration-d1 hover:bg-console-surface-alt hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-dashed border-console-line-strong text-console-ink-3">
                 <Plus aria-hidden className="h-4 w-4" />

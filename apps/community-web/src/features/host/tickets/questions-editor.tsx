@@ -261,11 +261,11 @@ export function QuestionsEditor({
         <div>
           <h2
             id="questions-heading"
-            className="font-display text-token-16 font-bold text-console-ink"
+            className="font-display text-title3 font-bold text-console-ink"
           >
             {t("questions.title")}
           </h2>
-          <p className="text-token-12 text-console-ink-3">{t("questions.hint")}</p>
+          <p className="text-caption text-console-ink-3">{t("questions.hint")}</p>
         </div>
         <div className="flex items-center gap-token-2">
           <ConsoleButton
@@ -301,16 +301,16 @@ export function QuestionsEditor({
       </div>
 
       {formError ? (
-        <p role="alert" className="mb-token-3 text-token-13 font-medium text-console-bloom-strong">
+        <p role="alert" className="mb-token-3 text-footnote font-normal text-console-bloom-strong">
           {formError}
         </p>
       ) : null}
 
-      <p className="mb-token-3 text-token-12 text-console-ink-3">{t("questions.archive_note")}</p>
+      <p className="mb-token-3 text-caption text-console-ink-3">{t("questions.archive_note")}</p>
 
       <StateGate {...gate} onRetry={() => void questions.refetch()} skeleton={<LoadingState count={3} />}>
         {list.length === 0 ? (
-          <p className="text-token-13 text-console-ink-3">{t("questions.empty")}</p>
+          <p className="text-footnote text-console-ink-3">{t("questions.empty")}</p>
         ) : (
           <ol className="flex flex-col gap-token-4">
             {list.map((draft, index) => (
@@ -319,7 +319,7 @@ export function QuestionsEditor({
                 className="rounded-sm border border-console-line bg-console-tint p-token-3"
               >
                 <div className="mb-token-2 flex items-center gap-token-2">
-                  <span className="text-token-12 font-bold text-console-ink-3">{index + 1}</span>
+                  <span className="text-caption font-bold text-console-ink-3">{index + 1}</span>
                   <span className="min-w-0 flex-1" />
                   <ConsoleIconButton
                     label={t("questions.move_up_named", { name: questionName(draft, index) })}

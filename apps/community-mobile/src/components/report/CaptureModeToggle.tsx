@@ -35,7 +35,7 @@ export function CaptureModeToggle({ mode, onChange, disabled }: CaptureModeToggl
           hitSlop={8}
           style={({ pressed }) => (pressed && !disabled ? styles.pressed : null)}
         >
-          <Text style={[styles.modeText, mode === option ? styles.modeOn : null]}>
+          <Text variant="captionStrong" style={[styles.modeText, mode === option ? styles.modeOn : null]}>
             {t(MODE_LABEL_KEYS[option])}
           </Text>
         </Pressable>
@@ -46,12 +46,9 @@ export function CaptureModeToggle({ mode, onChange, disabled }: CaptureModeToggl
 
 const useStyles = makeThemedStyles((t) => ({
   pressed: { opacity: 0.6 },
-  modes: { flexDirection: "row", justifyContent: "center", gap: 30, marginBottom: 18 },
+  modes: { flexDirection: "row", justifyContent: "center", gap: t.space["8"], marginBottom: t.space["4"] },
   modeText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    letterSpacing: 1,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
-  modeOn: { color: t.colors.accentText },
+  modeOn: { color: t.colors.text },
 }))

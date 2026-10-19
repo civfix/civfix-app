@@ -59,7 +59,7 @@ export function DonationLinkEditor({ currentUrl, saving, onSave }: DonationLinkE
       canSave={canSave}
       onCommit={save}
     >
-      <Text style={styles.note}>{t("editor.hint")}</Text>
+      <Text variant="caption" style={styles.note}>{t("editor.hint")}</Text>
       <TextField
         placeholder={t("editor.placeholder")}
         value={draft}
@@ -72,10 +72,10 @@ export function DonationLinkEditor({ currentUrl, saving, onSave }: DonationLinkE
         accessibilityLabel={t("editor.field_label")}
       />
       {fieldError ? (
-        <Text style={[styles.hint, styles.hintError]}>{t("editor.invalid")}</Text>
+        <Text variant="caption" style={[styles.hint, styles.hintError]}>{t("editor.invalid")}</Text>
       ) : null}
       {saved !== null ? (
-        <TextLink variant="label" standalone onPress={remove} accessibilityLabel={t("editor.remove")}>
+        <TextLink variant="footnoteStrong" standalone onPress={remove} accessibilityLabel={t("editor.remove")}>
           {t("editor.remove")}
         </TextLink>
       ) : null}

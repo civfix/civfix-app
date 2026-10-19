@@ -224,11 +224,11 @@ function Intro({
 
   return (
     <div className="text-center">
-      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-bloom-50 text-primary">
+      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-primary">
         <ShieldCheck className="h-7 w-7" aria-hidden="true" />
       </span>
-      <h1 className="font-display text-token-30 font-extrabold text-ink">{t("intro.title")}</h1>
-      <p className="mx-auto mt-2 max-w-md text-token-15 text-ink-2">{t("intro.body")}</p>
+      <h1 className="font-display text-title1 font-bold text-text">{t("intro.title")}</h1>
+      <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("intro.body")}</p>
 
       <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left">
         <ValueItem>{t("intro.value.status")}</ValueItem>
@@ -238,7 +238,7 @@ function Intro({
 
       <div className="mt-6 flex justify-center">
         {isAuthenticated ? (
-          <p className="inline-flex items-center gap-2 text-token-14 text-ink-3">
+          <p className="inline-flex items-center gap-2 text-body text-text-3">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             {t("linking")}
           </p>
@@ -254,8 +254,8 @@ function Intro({
 
 function ValueItem({ children }: { children: React.ReactNode }) {
   return (
-    <li className="flex items-start gap-2 text-token-14 text-ink-2">
-      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-moss-600" aria-hidden="true" />
+    <li className="flex items-start gap-2 text-body text-text-2">
+      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
       <span>{children}</span>
     </li>
   )
@@ -270,20 +270,20 @@ function ClaimedReport({ report }: { report: ReportDTO }) {
   return (
     <div>
       <div className="text-center">
-        <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-moss-100 text-moss-600">
+        <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-success">
           <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </span>
-        <h1 className="font-display text-token-30 font-extrabold text-ink">{t("linked.title")}</h1>
-        <p className="mt-1.5 text-token-15 text-ink-3">{t("linked.body")}</p>
+        <h1 className="font-display text-title1 font-bold text-text">{t("linked.title")}</h1>
+        <p className="mt-1.5 text-body text-text-3">{t("linked.body")}</p>
       </div>
 
-      <div className="mt-6 rounded-lg border border-ink-5 bg-cardflat p-4 shadow-s1">
+      <div className="mt-6 rounded-lg border border-separator bg-surface p-4 shadow-s1">
         <div className="flex items-center justify-between gap-3">
-          <span className="truncate font-display text-token-18 font-bold text-ink">{title}</span>
+          <span className="truncate font-display text-title3 font-bold text-text">{title}</span>
           <StatusBadge status={report.status} />
         </div>
         {place && (
-          <p className="mt-1 flex items-center gap-1.5 text-token-13 text-ink-3">
+          <p className="mt-1 flex items-center gap-1.5 text-footnote text-text-3">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {place}
           </p>
@@ -308,7 +308,7 @@ function ClaimingState() {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-      <p className="mt-3 text-token-15 text-ink-2">{t("linking")}</p>
+      <p className="mt-3 text-body text-text-2">{t("linking")}</p>
       <Skeleton className="mt-6 h-20 w-full max-w-sm rounded-lg" />
     </div>
   )

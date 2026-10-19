@@ -45,7 +45,7 @@ describe("a report target never yields the event glyph", () => {
         const pin = pinAppearanceFor(target, scheme)
         expect(pin.glyph).toBe(DROP_PIN_GLYPH)
         expect(pin.glyph).not.toBe(PIN_GLYPHS.cleanup)
-        expect(pin.fill).toBe(colorSchemes[scheme].brand.bloom)
+        expect(pin.fill).toBe(colorSchemes[scheme].role.action)
       }
     }
   })
@@ -77,16 +77,14 @@ describe("a report target never yields the event glyph", () => {
 })
 
 describe("an event target keeps the marker the event actually gets on the map", () => {
-  it("matches EventPin's own kind mapping in both schemes", () => {
+  it("shares the one event hue across kinds, telling them apart by glyph, in both schemes", () => {
     for (const scheme of ["light", "dark"] as const) {
       const cleanup = pinAppearanceFor(eventPinTarget("cleanup"), scheme)
       expect(cleanup).toEqual({ fill: cleanupColorFor(scheme), glyph: PIN_GLYPHS.cleanup })
 
       const volunteer = pinAppearanceFor(eventPinTarget("other_volunteer"), scheme)
-      expect(volunteer).toEqual({
-        fill: colorSchemes[scheme].brand.lilac,
-        glyph: PIN_GLYPHS.other_volunteer,
-      })
+      expect(volunteer).toEqual({ fill: cleanupColorFor(scheme), glyph: PIN_GLYPHS.other_volunteer })
+      expect(volunteer.glyph).not.toBe(cleanup.glyph)
     }
   })
 })

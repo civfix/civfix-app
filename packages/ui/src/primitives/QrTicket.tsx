@@ -36,7 +36,7 @@ export function QrTicket({ value, size = 220, label, caption, code, style }: QrT
           </Svg>
         ) : (
           <View style={styles.fallback}>
-            <Text style={styles.fallbackText}>{t("qr_ticket.unavailable")}</Text>
+            <Text variant="footnote" style={styles.fallbackText}>{t("qr_ticket.unavailable")}</Text>
           </View>
         )}
       </View>
@@ -50,7 +50,7 @@ export function QrTicket({ value, size = 220, label, caption, code, style }: QrT
           {code}
         </Text>
       ) : null}
-      {caption ? <Text style={styles.caption}>{caption}</Text> : null}
+      {caption ? <Text variant="caption" style={styles.caption}>{caption}</Text> : null}
     </View>
   )
 }
@@ -67,7 +67,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   fallback: {
     width: "100%",
@@ -78,21 +78,16 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["4"],
   },
   fallbackText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
     color: qrInk,
     textAlign: "center",
   },
   code: {
-    fontSize: t.fontSize["13"],
-    letterSpacing: 1,
+    ...t.type.mono,
     color: t.colors.text,
     textAlign: "center",
   },
   caption: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     textAlign: "center",
   },
 }))

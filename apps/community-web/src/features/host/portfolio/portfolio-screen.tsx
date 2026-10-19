@@ -83,7 +83,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
       {notFoundPath ? (
         <div
           role="status"
-          className="mb-token-4 rounded-sm border border-console-sun-strong/40 bg-console-sun-soft px-token-4 py-token-3 text-token-13 text-console-sun-strong"
+          className="mb-token-4 rounded-sm border border-console-sun-strong/40 bg-console-sun-soft px-token-4 py-token-3 text-footnote text-console-sun-strong"
         >
           {t("unknown_route", { path: notFoundPath })}
         </div>
@@ -97,7 +97,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
         <div className="mb-token-3 flex flex-wrap items-center justify-between gap-token-3">
           <h2
             id="portfolio-events"
-            className="font-display text-token-16 font-bold text-console-ink"
+            className="font-display text-title3 font-bold text-console-ink"
           >
             {t("list.title")}
           </h2>
@@ -165,9 +165,8 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
           <h2 id="portfolio-orgs" className="sr-only">
             {to("switcher.label", { defaultValue: "Organizations" })}
           </h2>
-          <EmptyState
+          <EmptyState tone="lilac"
             icon={Building2}
-            tone="lilac"
             title={to("portfolio.empty_title", { defaultValue: "Host as an organization" })}
             body={to("portfolio.empty_body", {
               defaultValue:
@@ -233,11 +232,11 @@ function PortfolioTrend({ analytics }: { analytics: UseQueryResult<HostedEventsA
       <div className="mb-token-3 flex flex-wrap items-baseline justify-between gap-token-2">
         <h2
           id="portfolio-trend"
-          className="font-display text-token-16 font-bold text-console-ink"
+          className="font-display text-title3 font-bold text-console-ink"
         >
           {t("trend.title")}
         </h2>
-        <p className="text-token-12 text-console-ink-3">{t("trend.range")}</p>
+        <p className="text-caption text-console-ink-3">{t("trend.range")}</p>
       </div>
       <StateGate
         {...analyticsGate}
@@ -245,7 +244,7 @@ function PortfolioTrend({ analytics }: { analytics: UseQueryResult<HostedEventsA
         skeleton={<LoadingState shape="chart" count={1} />}
         empty={!seriesIsChartable(series)}
         emptyState={
-          <p className="text-token-13 text-console-ink-3">{t("trend.not_enough_data")}</p>
+          <p className="text-footnote text-console-ink-3">{t("trend.not_enough_data")}</p>
         }
       >
         <div className="flex flex-wrap items-center gap-token-5">
@@ -260,20 +259,20 @@ function PortfolioTrend({ analytics }: { analytics: UseQueryResult<HostedEventsA
           />
           <dl className="flex flex-wrap gap-token-5">
             <div>
-              <dt className="text-token-12 text-console-ink-3">{t("trend.registrations")}</dt>
-              <dd className="text-token-16 font-bold text-console-ink">
+              <dt className="text-caption text-console-ink-3">{t("trend.registrations")}</dt>
+              <dd className="text-title3 font-bold text-console-ink">
                 <AnalyticsValue value={analytics.data?.totals.registrations ?? null} k={k} />
               </dd>
             </div>
             <div>
-              <dt className="text-token-12 text-console-ink-3">{t("trend.unique")}</dt>
-              <dd className="text-token-16 font-bold text-console-ink">
+              <dt className="text-caption text-console-ink-3">{t("trend.unique")}</dt>
+              <dd className="text-title3 font-bold text-console-ink">
                 <AnalyticsValue value={analytics.data?.totals.uniqueAttendees ?? null} k={k} />
               </dd>
             </div>
             <div>
-              <dt className="text-token-12 text-console-ink-3">{t("trend.check_in_rate")}</dt>
-              <dd className="text-token-16 font-bold text-console-ink">
+              <dt className="text-caption text-console-ink-3">{t("trend.check_in_rate")}</dt>
+              <dd className="text-title3 font-bold text-console-ink">
                 <AnalyticsValue
                   value={analytics.data?.averageCheckInRate.value ?? null}
                   kind="rate"
@@ -286,7 +285,7 @@ function PortfolioTrend({ analytics }: { analytics: UseQueryResult<HostedEventsA
         {seriesHasSuppressedPoints(series) ? <SuppressionNote k={k} /> : null}
         {byEvent && !byEvent.panelSuppressed && byEvent.rows.length > 0 ? (
           <div className="mt-token-4">
-            <h3 className="mb-token-2 text-token-12 font-bold uppercase tracking-wider text-console-ink-3">
+            <h3 className="mb-token-2 text-caption font-bold text-console-ink-3">
               {t("trend.by_event")}
             </h3>
             <HBarRanked

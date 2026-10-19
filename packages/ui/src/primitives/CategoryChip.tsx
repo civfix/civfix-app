@@ -2,7 +2,7 @@ import React from "react"
 import { View } from "react-native"
 import type { ReportCategory } from "@civfix/contract"
 import { useT } from "../i18n"
-import { makeThemedStyles, useTheme, categoryColor, wash } from "../theme"
+import { makeThemedStyles, useTheme, categoryColor, categoryWash } from "../theme"
 import { Text } from "../typography"
 import { CATEGORY_ICONS } from "./categoryIcons"
 
@@ -32,14 +32,14 @@ export function CategoryChip({
             width: size,
             height: size,
             borderRadius: size * 0.3,
-            backgroundColor: wash(color, 0.82, t),
+            backgroundColor: categoryWash(color, t),
           },
         ]}
       >
         <Glyph size={size * 0.5} color={color} />
       </View>
       {showLabel ? (
-        <Text variant="bodyStrong" color={t.colors.text} style={styles.label}>
+        <Text variant="headline" color={t.colors.text} style={styles.label}>
           {tEnums(`category.${category}`)}
         </Text>
       ) : null}

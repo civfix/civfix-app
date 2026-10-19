@@ -209,7 +209,7 @@ export function PageBuilderScreen() {
           <div className="flex flex-wrap items-center gap-token-3">
             {page.data ? <Chip kind="page-state" value={page.data.status} /> : null}
             {page.data?.flaggedAt ? (
-              <span className="text-token-13 font-semibold text-console-bloom-strong">
+              <span className="text-footnote font-semibold text-console-bloom-strong">
                 {t("flagged")}
               </span>
             ) : null}
@@ -218,7 +218,7 @@ export function PageBuilderScreen() {
                 href={`/e/${page.data.slug}/`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-xs text-token-13 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+                className="rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
               >
                 {`/e/${page.data.slug}`}
               </a>
@@ -258,7 +258,7 @@ export function PageBuilderScreen() {
         <div className="grid gap-token-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="flex flex-col gap-token-4">
             <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-              <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">
+              <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
                 {t("settings.title")}
               </h2>
               <div className="flex flex-col gap-token-4">
@@ -278,7 +278,7 @@ export function PageBuilderScreen() {
                   />
                 </Field>
                 {slugStatus && slugStatus.tone !== "error" ? (
-                  <p role="status" className="-mt-token-2 text-token-12 text-console-ink-3">
+                  <p role="status" className="-mt-token-2 text-caption text-console-ink-3">
                     {slugStatus.message}
                   </p>
                 ) : null}
@@ -310,7 +310,7 @@ export function PageBuilderScreen() {
 
             <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
               <div className="mb-token-3 flex flex-wrap items-center justify-between gap-token-2">
-                <h2 className="font-display text-token-16 font-bold text-console-ink">
+                <h2 className="font-display text-title3 font-bold text-console-ink">
                   {t("blocks.title")}
                 </h2>
                 <div className="flex items-center gap-token-2">
@@ -321,7 +321,7 @@ export function PageBuilderScreen() {
                     id="page-add-block"
                     value={addKind}
                     onChange={(event) => setAddKind(event.target.value as EventPageBlockKind)}
-                    className="h-8 rounded-xs border border-console-line bg-console-surface px-token-2 text-token-13 text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
+                    className="h-8 rounded-xs border border-console-line bg-console-surface px-token-2 text-footnote text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
                   >
                     {BLOCK_KINDS.map((kind) => (
                       <option key={kind} value={kind} disabled={!canAddBlock(list, kind)}>
@@ -342,13 +342,13 @@ export function PageBuilderScreen() {
               </div>
 
               {serverFields.blocks ? (
-                <p role="alert" className="mb-token-3 text-token-13 text-console-bloom-strong">
+                <p role="alert" className="mb-token-3 text-footnote text-console-bloom-strong">
                   {serverFields.blocks}
                 </p>
               ) : null}
 
               {list.length === 0 ? (
-                <p className="text-token-13 text-console-ink-3">{t("blocks.empty")}</p>
+                <p className="text-footnote text-console-ink-3">{t("blocks.empty")}</p>
               ) : (
                 <ol className="flex flex-col gap-token-4">
                   {list.map((block, index) => (
@@ -357,7 +357,7 @@ export function PageBuilderScreen() {
                       className="rounded-sm border border-console-line bg-console-tint p-token-3"
                     >
                       <div className="mb-token-3 flex items-center gap-token-2">
-                        <span className="text-token-13 font-bold text-console-ink">
+                        <span className="text-footnote font-bold text-console-ink">
                           {t(`block.kind.${block.kind}`)}
                         </span>
                         <span className="min-w-0 flex-1" />
@@ -397,7 +397,7 @@ export function PageBuilderScreen() {
           </div>
 
           <aside aria-label={t("preview.title")} className="xl:sticky xl:top-[140px] xl:self-start">
-            <h2 className="mb-token-2 text-token-12 font-bold uppercase tracking-wider text-console-ink-3">
+            <h2 className="mb-token-2 text-caption font-bold text-console-ink-3">
               {t("preview.title")}
             </h2>
             <PagePreview

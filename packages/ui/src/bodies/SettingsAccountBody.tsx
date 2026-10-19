@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from "react"
 import { View } from "react-native"
 import type { SocialLinks, UpdateProfileRequest } from "@civfix/contract"
-import { makeThemedStyles, useTheme } from "../theme"
+import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import {
   EmptyState,
@@ -38,7 +38,6 @@ import { SocialLinksEditor } from "./settings/SocialLinksEditor"
 
 export function SettingsAccountBody() {
   const styles = useStyles()
-  const th = useTheme()
   const { ScrollView } = useScrollHost()
   const { t } = useT("settings-account")
   const { isAuthenticated, isPending, user } = useAuthState()
@@ -117,7 +116,6 @@ export function SettingsAccountBody() {
       <View style={styles.stateFill}>
         <SignInPrompt
           icon={iconMap.User}
-          iconSize={32}
           variant="detail"
           title={t("signedOut.title")}
           body={t("signedOut.body")}
@@ -154,12 +152,9 @@ export function SettingsAccountBody() {
   if (query.isError || !profile) {
     return (
       <View style={styles.stateFill}>
-        <EmptyState
+        <EmptyState kind="error"
           variant="detail"
-          tone="neutral"
           icon={iconMap.CloudOff}
-          iconColor={th.colors.textSubtle}
-          iconSize={30}
           title={t("error.title")}
           body={t("error.body")}
         />
@@ -234,6 +229,7 @@ export function SettingsAccountBody() {
 const useStyles = makeThemedStyles((t) => ({
   scroll: {
     flex: 1,
+    backgroundColor: t.colors.bgGrouped,
   },
   content: {
     paddingHorizontal: t.space["4"],

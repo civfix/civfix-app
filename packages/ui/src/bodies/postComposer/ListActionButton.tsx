@@ -32,7 +32,7 @@ export function ListActionButton({
         pressed ? styles.listActionPressed : null,
       ]}
     >
-      <Text style={styles.listActionText}>{label}</Text>
+      <Text variant="footnoteStrong" style={styles.listActionText}>{label}</Text>
     </Pressable>
   )
 }

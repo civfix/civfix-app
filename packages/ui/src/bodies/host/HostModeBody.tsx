@@ -6,7 +6,7 @@ import { eventPhase, eventEndsAtMs, hostStage, nextEventBoundaryMs } from "@civf
 import { makeThemedStyles } from "../../theme"
 import { iconMap, type LucideIcon } from "../../typography"
 import {
-  IconTile,
+  RowIcon,
   ListRow,
   SectionCard,
   SettingsRow,
@@ -339,7 +339,7 @@ export function HostModeBody({ id }: { id: string }) {
         {can.viewAnalytics ? (
           <SectionCard variant="list">
             <ListRow
-              leading={<IconTile icon="BarChart3" />}
+              leading={<RowIcon icon="BarChart3" />}
               title={tAnalytics("card.view_full")}
               titleLines={1}
               chevron

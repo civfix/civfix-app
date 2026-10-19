@@ -85,7 +85,7 @@ export function TicketScanner({ active, onScanned }: TicketScannerProps): React.
         <View style={scannerStyles.frame} pointerEvents="none" />
       </View>
       <View style={styles.hintRow}>
-        <Text variant="body" color={th.colors.textMuted} style={styles.hint}>
+        <Text variant="body" color={th.colors.text2} style={styles.hint}>
           {t("scan.hint")}
         </Text>
       </View>
@@ -95,14 +95,14 @@ export function TicketScanner({ active, onScanned }: TicketScannerProps): React.
 
 const useStyles = makeThemedStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.bg },
-  viewfinder: { flex: 1, overflow: "hidden", backgroundColor: t.colors.bgAlt },
+  viewfinder: { flex: 1, overflow: "hidden", backgroundColor: t.colors.fill },
   hintRow: {
     paddingHorizontal: t.space["6"],
     paddingTop: t.space["4"],
     paddingBottom: t.space["4"],
     backgroundColor: t.colors.bg,
   },
-  hint: { textAlign: "center", lineHeight: 20 },
+  hint: { textAlign: "center" },
 }))
 
 const scannerStyles = StyleSheet.create({
@@ -113,7 +113,7 @@ const scannerStyles = StyleSheet.create({
     right: 48,
     bottom: "22%",
     borderWidth: 2,
-    borderColor: CAMERA_CHROME_THEME.colors.onScrim,
+    borderColor: CAMERA_CHROME_THEME.colors.onMedia,
     borderRadius: radius.lg,
   },
 })

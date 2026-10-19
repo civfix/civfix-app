@@ -34,10 +34,10 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({ message }
       <View style={styles.row} accessibilityRole="text">
         <View style={styles.reply}>
           <View style={styles.replyHead}>
-            <Icon icon={iconMap[NODE_GLYPH.forwarded]} size={12} color={replyColor} />
-            <Text style={[styles.text, { color: replyColor }]}>{t("timeline.reply_from_city")}</Text>
+            <Icon icon={iconMap[NODE_GLYPH.forwarded]} size="sm" color={replyColor} />
+            <Text variant="captionStrong" style={[styles.text, { color: replyColor }]}>{t("timeline.reply_from_city")}</Text>
           </View>
-          <Text style={styles.replyBody}>{replyBody}</Text>
+          <Text variant="footnote" style={styles.replyBody}>{replyBody}</Text>
         </View>
       </View>
     )
@@ -49,8 +49,8 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({ message }
   return (
     <View style={styles.row} accessibilityRole="text">
       <View style={styles.pill}>
-        <Icon icon={iconMap[NODE_GLYPH[nodeKind]]} size={12} color={color} />
-        <Text style={[styles.text, { color }]} numberOfLines={2}>
+        <Icon icon={iconMap[NODE_GLYPH[nodeKind]]} size="sm" color={color} />
+        <Text variant="captionStrong" style={[styles.text, { color }]} numberOfLines={2}>
           {label}
         </Text>
       </View>
@@ -63,24 +63,24 @@ const useStyles = makeThemedStyles((t) => ({
   pill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["1"],
     paddingHorizontal: t.space["3"],
-    paddingVertical: 5,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
-  text: { fontFamily: t.fontFamily.bodySemiBold, fontSize: 11.5, textAlign: "center" },
+  text: { color: t.colors.text, textAlign: "center" },
   reply: {
     gap: t.space["1"],
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
-  replyHead: { flexDirection: "row", alignItems: "center", gap: 6 },
-  replyBody: { fontFamily: t.fontFamily.bodyRegular, fontSize: t.fontSize["13"], color: t.colors.text },
+  replyHead: { flexDirection: "row", alignItems: "center", gap: t.space["2"] },
+  replyBody: { color: t.colors.text },
 }))

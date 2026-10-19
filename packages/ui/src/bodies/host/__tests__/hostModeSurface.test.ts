@@ -75,11 +75,13 @@ describe("the comms rework", () => {
   })
 })
 
-describe("the host surface spends its coral once", () => {
-  it("renders exactly one PrimaryButton, and it is the PhaseHeader's CTA", () => {
-    expect(`${body}\n${sheets}`.match(/<PrimaryButton\b/g) ?? []).toHaveLength(1)
+describe("the host surface spends its primary once", () => {
+  const primaries = (src: string) => src.match(/<Button\b(?![^>]*\bvariant=)/g) ?? []
+
+  it("renders no primary Button of its own: the one primary is the PhaseHeader's CTA", () => {
+    expect(primaries(`${body}\n${sheets}`)).toHaveLength(0)
     expect(sheets).toContain('variant="destructive"')
-    expect(strip(read("../PhaseHeader.tsx"))).toContain("<PrimaryButton")
+    expect(primaries(strip(read("../PhaseHeader.tsx")))).toHaveLength(1)
   })
 
   it("takes the CTA and the action rows from the pure model, not from inline phase branches", () => {
@@ -99,13 +101,13 @@ describe("the host surface spends its coral once", () => {
     }
   })
 
-  it("spells destructive copy in the danger ink token everywhere it survived", () => {
-    expect(checkin).toContain("colors.dangerInk")
-    expect(ticket).toContain("colors.dangerInk")
+  it("spells destructive copy in the danger role everywhere it survived", () => {
+    expect(checkin).toContain("colors.danger")
+    expect(ticket).toContain("colors.danger")
     expect(checkin).not.toContain('colors.bloom["700"]')
     for (const part of ["../checkin/CheckinDeskCards.tsx", "../checkin/CheckinRosterSection.tsx"]) {
       const src = strip(read(part))
-      expect(src).toContain("colors.dangerInk")
+      expect(src).toContain("colors.danger")
       expect(src).not.toContain('colors.bloom["700"]')
     }
     expect(ticket).not.toContain('colors.bloom["700"]')
@@ -122,7 +124,7 @@ describe("cancelling lives in the danger card and nowhere else", () => {
 
   it("makes the confirm destructive rather than another coral button", () => {
     expect(cancelSheet).toContain('variant="destructive"')
-    expect(cancelSheet).toContain("colors.dangerInk")
+    expect(cancelSheet).not.toMatch(/colors\.(bloom|brand|action)/)
   })
 
   it("renders the cancel row without a chevron, in the destructive variant", () => {

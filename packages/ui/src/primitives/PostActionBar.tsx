@@ -39,11 +39,9 @@ import {
   POST_ACTION_POP_MS,
   postActionCountGap,
   postActionGlyphInset,
-  postActionHaloFamily,
   postActionHaloInset,
   postActionLayout,
   postDetailPath,
-  type PostActionHaloFamily,
   type PostActionKey,
   type PostActionLayout,
   type PostActionModel,
@@ -95,26 +93,10 @@ function layoutFor(variant: PostActionVariant): PostActionLayout {
 
 const TIMELINE_GLYPH_INSET = postActionGlyphInset(TIMELINE_LAYOUT)
 
-function haloTints(
-  family: PostActionHaloFamily,
-  t: Theme,
-): { hover: ViewStyle; press: ViewStyle } {
-  switch (family) {
-    case "moss":
-      return {
-        hover: { backgroundColor: t.colors.moss["50"] },
-        press: { backgroundColor: t.colors.moss["100"] },
-      }
-    case "sky":
-      return {
-        hover: { backgroundColor: t.colors.sky["50"] },
-        press: { backgroundColor: t.colors.sky["100"] },
-      }
-    default:
-      return {
-        hover: { backgroundColor: t.colors.bloom["50"] },
-        press: { backgroundColor: t.colors.bloom["100"] },
-      }
+function haloTints(t: Theme): { hover: ViewStyle; press: ViewStyle } {
+  return {
+    hover: { backgroundColor: t.colors.fill },
+    press: { backgroundColor: t.colors.fillPressed },
   }
 }
 
@@ -164,11 +146,8 @@ const BOX_STYLES = new Map<PostActionLayout, ActionBoxStyles>([
 const REPLY_MODEL_OPTIONS = { omit: ["save"] as const }
 
 function actionColor(action: PostActionModel, t: Theme): string {
-  if (!action.active) return t.colors.textMuted
-  if (action.key === "like") return t.colors.brand.bloom
-  if (action.key === "repost") return t.colors.moss["700"]
-  if (action.key === "save") return t.colors.sky["700"]
-  return t.colors.text
+  if (!action.active) return t.colors.text2
+  return t.colors.action
 }
 
 function ActionGlyph({ action, color, size }: { action: PostActionModel; color: string; size: number }) {
@@ -210,7 +189,7 @@ const PostActionButton = React.memo(function PostActionButton({
   const color = actionColor(action, t)
   const rotation = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] })
   const box = useMemo(() => BOX_STYLES.get(layout) ?? buildBoxStyles(layout), [layout])
-  const tints = haloTints(postActionHaloFamily(action.key), t)
+  const tints = haloTints(t)
   const glyphTransform = useMemo(
     () => ({
       transform: [{ scale }, ...(action.key === "repost" ? [{ rotate: rotation }] : [])],
@@ -481,7 +460,6 @@ const useStyles = makeThemedStyles((t) => ({
   count: {
     minWidth: 8,
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["13"],
+    ...t.type.footnote,
   },
 }))

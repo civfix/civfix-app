@@ -1,7 +1,7 @@
 import React, { useCallback } from "react"
-import { Pressable, StyleSheet, View } from "react-native"
-import { focusRingProps, makeThemedStyles, useLayoutMode, useTheme } from "../theme"
-import { Avatar } from "../primitives"
+import { Pressable, View } from "react-native"
+import { focusRingProps, makeThemedStyles, useLayoutMode, useTheme, PRESSED_OPACITY_SUBTLE } from "../theme"
+import { Avatar, ICON_BUTTON_OVERLAY_SIZE } from "../primitives"
 import { Icon, iconMap } from "../typography"
 import { useAuthState, useRequireAuth } from "../data"
 import { useNavStore } from "../nav"
@@ -16,10 +16,11 @@ import {
 } from "../primitives/headerControls"
 
 export interface HeaderProfileButtonProps {
-  surface?: "glass" | "solid"
+  /** `overlay` only over the map, where the control needs its own surface circle. */
+  surface?: "plain" | "overlay"
 }
 
-export function HeaderProfileButton({ surface = "glass" }: HeaderProfileButtonProps = {}) {
+export function HeaderProfileButton({ surface = "plain" }: HeaderProfileButtonProps = {}) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("common-search")
@@ -45,7 +46,7 @@ export function HeaderProfileButton({ surface = "glass" }: HeaderProfileButtonPr
         {...focusRingProps}
         style={({ pressed }) => [styles.target, pressed ? styles.pressed : null]}
       >
-        <View style={[styles.signInBadge, surface === "solid" ? styles.solid : null]}>
+        <View style={[styles.signInBadge, surface === "overlay" ? [styles.overlay, th.shadows.raised] : null]}>
           <Icon icon={iconMap.LogIn} size={HEADER_GLYPH_SIZE} color={th.colors.text} />
         </View>
       </Pressable>
@@ -58,7 +59,7 @@ export function HeaderProfileButton({ surface = "glass" }: HeaderProfileButtonPr
       seed={user?.id}
       photoUrl={user?.avatarUrl ?? null}
       gradient={null}
-      size={surface === "solid" ? HEADER_BADGED_AVATAR_SIZE : HEADER_AVATAR_SIZE}
+      size={surface === "overlay" ? HEADER_BADGED_AVATAR_SIZE : HEADER_AVATAR_SIZE}
     />
   )
 
@@ -68,10 +69,10 @@ export function HeaderProfileButton({ surface = "glass" }: HeaderProfileButtonPr
       accessibilityLabel={t("a11y.open_profile")}
       onPress={openProfile}
       {...focusRingProps}
-      style={({ pressed }) => [styles.target, styles.avatarButton, pressed ? styles.pressed : null]}
+      style={({ pressed }) => [styles.target, pressed ? styles.pressed : null]}
     >
-      {surface === "solid" ? (
-        <View style={[styles.signInBadge, styles.solid]}>{avatar}</View>
+      {surface === "overlay" ? (
+        <View style={[styles.signInBadge, styles.overlay, th.shadows.raised]}>{avatar}</View>
       ) : (
         avatar
       )}
@@ -87,19 +88,17 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     borderRadius: HEADER_CONTROL_RADIUS,
   },
-  avatarButton: { ...t.shadows.s1 },
-  solid: {
-    backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-  },
   signInBadge: {
     width: HEADER_CONTROL_SIZE,
     height: HEADER_CONTROL_SIZE,
     borderRadius: HEADER_CONTROL_RADIUS,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.glass.sheet.input,
   },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.93 }] },
+  overlay: {
+    width: ICON_BUTTON_OVERLAY_SIZE,
+    height: ICON_BUTTON_OVERLAY_SIZE,
+    backgroundColor: t.colors.surface,
+  },
+  pressed: { opacity: PRESSED_OPACITY_SUBTLE },
 }))

@@ -82,13 +82,13 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["3"],
     minHeight: 52,
   },
   rowHovered: {
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   rowPressed: {
     opacity: 0.92,
@@ -104,15 +104,14 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: PRESSED_OPACITY,
   },
   notice: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.sm,
     borderWidth: 1,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["3"],
   },
   noticeText: {
-    lineHeight: 18,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 }))

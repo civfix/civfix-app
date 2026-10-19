@@ -51,7 +51,7 @@ function SectionHeader({ title }: { title: string }) {
   const styles = useStyles()
   return (
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>{title}</Text>
+      <Text variant="captionStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>{title}</Text>
     </View>
   )
 }
@@ -75,10 +75,10 @@ function PersonHitRow({ person }: { person: UserSearchResultDTO }) {
     >
       <Avatar name={person.displayName} seed={person.id} photoUrl={person.avatarUrl ?? null} gradient={person.avatar ?? null} size={40} />
       <View style={styles.rowCopy}>
-        <Text style={styles.rowTitle} numberOfLines={1}>{person.displayName}</Text>
-        {person.handle ? <Text style={styles.rowDetail} numberOfLines={1}>@{person.handle}</Text> : null}
+        <Text variant="headline" style={styles.rowTitle} numberOfLines={1}>{person.displayName}</Text>
+        {person.handle ? <Text variant="caption" style={styles.rowDetail} numberOfLines={1}>@{person.handle}</Text> : null}
       </View>
-      <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -103,10 +103,10 @@ export function EventHitRow({ cleanup }: { cleanup: CleanupDTO }) {
         {...focusRingProps}
         style={(state) => [styles.eventTap, webTransition, state.pressed ? styles.pressed : null]}
       >
-        <DateTile variant="searchHit" day={day} month={month} />
+        <DateTile day={day} month={month} />
         <View style={styles.rowCopy}>
-          <Text style={styles.rowTitle} numberOfLines={1}>{cleanup.title}</Text>
-          <Text style={styles.rowDetail} numberOfLines={expanded ? 1 : 2}>{eventMeta}</Text>
+          <Text variant="headline" style={styles.rowTitle} numberOfLines={1}>{cleanup.title}</Text>
+          <Text variant="caption" style={styles.rowDetail} numberOfLines={expanded ? 1 : 2}>{eventMeta}</Text>
         </View>
       </Pressable>
       <RsvpPill
@@ -311,20 +311,15 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
         </SkeletonGroup>
       </View>
     ) : view.phase === "error" ? (
-      <EmptyState
-        tone="neutral"
+      <EmptyState kind="error"
         icon={iconMap.CloudOff}
-        iconColor={th.colors.textSubtle}
-        iconSize={30}
         title={t("search.error_title")}
         body={t("search.error")}
-        cta={{ label: t("search.retry"), onPress: onRetry, variant: "outline" }}
+        onRetry={onRetry}
       />
     ) : view.phase === "empty" ? (
       <EmptyState
-        tone="neutral"
         icon={iconMap.Search}
-        iconColor={th.colors.textSubtle}
         title={t("search.no_results_title")}
         body={emptyBody}
       />
@@ -343,8 +338,8 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
       ListHeaderComponent={
         view.showErrorNotice ? (
           <View style={styles.notice}>
-            <Icon icon={iconMap.CloudOff} size={18} color={th.colors.textSubtle} />
-            <Text style={styles.noticeText}>{t("search.error")}</Text>
+            <Icon icon={iconMap.CloudOff} size="md" color={th.colors.text3} />
+            <Text variant="caption" style={styles.noticeText}>{t("search.error")}</Text>
             <Pressable
               onPress={onRetry}
               accessibilityRole="button"
@@ -352,7 +347,7 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
               {...focusRingProps}
               style={(state) => [styles.retryPill, state.pressed ? styles.pressed : null]}
             >
-              <Text style={styles.retryText}>{t("search.retry")}</Text>
+              <Text variant="footnoteStrong" style={styles.retryText}>{t("search.retry")}</Text>
             </Pressable>
           </View>
         ) : null
@@ -381,7 +376,7 @@ function MoreReportsPill({ loading, onLoadMore }: { loading: boolean; onLoadMore
       {...focusRingProps}
       style={(state) => [styles.morePill, state.pressed ? styles.pressed : null]}
     >
-      <Text style={styles.retryText}>
+      <Text variant="footnoteStrong" style={styles.retryText}>
         {loading ? t("results.loading_more") : t("results.load_more_reports")}
       </Text>
     </Pressable>
@@ -392,7 +387,7 @@ const useStyles = makeThemedStyles((t) => ({
   scroll: { flex: 1 },
   content: { paddingHorizontal: t.space["4"], paddingBottom: t.space["10"] },
   sectionHeader: { paddingTop: t.space["3"], paddingBottom: t.space["2"] },
-  sectionTitle: { fontFamily: t.fontFamily.bodyExtraBold, fontSize: 11.5, lineHeight: 16, letterSpacing: 1.2, textTransform: "uppercase", color: t.colors.textMuted },
+  sectionTitle: { color: t.colors.text2 },
   group: { gap: SEARCH_RESULT_CARD_LAYOUT.gap },
   hitGap: { marginTop: SEARCH_RESULT_CARD_LAYOUT.gap },
   row: {
@@ -400,15 +395,14 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["3"],
     minHeight: 64,
-    paddingVertical: t.space["2"] + 2,
+    paddingVertical: t.space["3"],
     paddingHorizontal: t.space["3"],
     borderRadius: SEARCH_RESULT_CARD_LAYOUT.radius,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
   },
-  rowHovered: { backgroundColor: t.colors.surfaceTint, borderColor: t.colors.borderStrong },
+  rowHovered: { backgroundColor: t.colors.fill, borderColor: t.colors.outline },
   eventTap: {
     flex: 1,
     minWidth: 0,
@@ -418,11 +412,11 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   rowCopy: { flex: 1, minWidth: 0 },
-  rowTitle: { fontFamily: t.fontFamily.bodyBold, fontSize: 14.5, lineHeight: 20, color: t.colors.text },
-  rowDetail: { marginTop: 2, fontFamily: t.fontFamily.bodyRegular, fontSize: 12.5, lineHeight: 17, color: t.colors.textMuted },
+  rowTitle: { color: t.colors.text },
+  rowDetail: { marginTop: t.space.hair,  color: t.colors.text2 },
   pressed: { opacity: 0.65 },
-  notice: { flexDirection: "row", alignItems: "center", gap: t.space["3"], borderRadius: t.radius.md, backgroundColor: t.colors.bgAlt, padding: t.space["4"], marginBottom: t.space["2"] },
-  noticeText: { flex: 1, fontFamily: t.fontFamily.bodyRegular, fontSize: 12.5, lineHeight: 17, color: t.colors.textMuted },
+  notice: { flexDirection: "row", alignItems: "center", gap: t.space["3"], borderRadius: t.radius.md, backgroundColor: t.colors.fill, padding: t.space["4"], marginBottom: t.space["2"] },
+  noticeText: { flex: 1,  color: t.colors.text2 },
   retryPill: {
     flexShrink: 0,
     minHeight: 32,
@@ -439,9 +433,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
-  retryText: { color: t.colors.textMuted, fontFamily: t.fontFamily.bodyBold, fontSize: t.fontSize["13"], lineHeight: 18 },
+  retryText: { color: t.colors.text2,  },
   bottomPad: { height: t.space["8"] },
 }))

@@ -4,8 +4,7 @@ import { TextInput } from "./TextInput"
 import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle, MIN_TOUCH_TARGET } from "../theme"
 import { Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
-import { PrimaryButton } from "./PrimaryButton"
-import { SecondaryButton } from "./SecondaryButton"
+import { Button } from "./Button"
 import { Toggle } from "./Toggle"
 import { ModalCardSheet, modalSheetInputStyle } from "./ModalCardSheet"
 import { useResetOnOpen } from "./useModalClosed"
@@ -66,14 +65,13 @@ export function PollCreateSheet({ visible, pending = false, error, onCreate, onC
       visible={visible}
       onClose={onClose}
       onCommit={commit}
-      headerIcon="BarChart3"
       title={t("create_title")}
       dismissLabel={t("dismiss")}
       error={error}
       actions={
         <>
-          <SecondaryButton label={t("cancel")} onPress={onClose} size="sm" />
-          <PrimaryButton label={t("create")} onPress={commit} loading={pending} disabled={!canSubmit} />
+          <Button variant="secondary" label={t("cancel")} onPress={onClose} size="compact" />
+          <Button label={t("create")} onPress={commit} loading={pending} disabled={!canSubmit} />
         </>
       }
     >
@@ -84,7 +82,7 @@ export function PollCreateSheet({ visible, pending = false, error, onCreate, onC
         multiline
         maxLength={POLL_QUESTION_MAX}
         placeholder={t("question_placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         accessibilityLabel={t("question_placeholder")}
         onFocus={() => setFocusedField("q")}
         onBlur={() => setFocusedField(null)}
@@ -100,7 +98,7 @@ export function PollCreateSheet({ visible, pending = false, error, onCreate, onC
               editable={!pending}
               maxLength={POLL_OPTION_MAX}
               placeholder={t("option_placeholder", { index: idx + 1 })}
-              placeholderTextColor={th.colors.textSubtle}
+              placeholderTextColor={th.colors.text3}
               accessibilityLabel={t("option_placeholder", { index: idx + 1 })}
               onFocus={() => setFocusedField(opt.id)}
               onBlur={() => setFocusedField(null)}
@@ -120,7 +118,7 @@ export function PollCreateSheet({ visible, pending = false, error, onCreate, onC
                 {...focusRingProps}
                 style={({ pressed }) => [styles.removeBtn, pressed ? styles.removeBtnPressed : null]}
               >
-                <Icon icon={iconMap.Close} size={16} color={th.colors.textSubtle} />
+                <Icon icon={iconMap.Close} size="sm" color={th.colors.text3} />
               </Pressable>
             ) : null}
           </View>

@@ -57,7 +57,7 @@ export function AnnouncementCard({
       </View>
 
       {heading ? (
-        <Text style={styles.title} numberOfLines={2}>
+        <Text variant="headline" style={styles.title} numberOfLines={2}>
           {heading}
         </Text>
       ) : null}
@@ -72,7 +72,7 @@ export function AnnouncementCard({
         <View style={styles.meta}>
           {audience ? (
             <View style={styles.chip}>
-              <Text style={styles.chipText} numberOfLines={1}>
+              <Text variant="captionStrong" style={styles.chipText} numberOfLines={1}>
                 {tEnums(`broadcastSegment.${audience.kind}`)}
               </Text>
             </View>
@@ -84,8 +84,8 @@ export function AnnouncementCard({
           ) : null}
           {counts && counts.failed > 0 ? (
             <View style={styles.failedChip}>
-              <Icon icon={iconMap.TriangleAlert} size={12} color={th.colors.dangerInk} />
-              <Text style={styles.failedText}>
+              <Icon icon={iconMap.TriangleAlert} size="sm" color={th.colors.danger} />
+              <Text variant="captionStrong" style={styles.failedText}>
                 {t("announce.failed", { failed: counts.failed })}
               </Text>
             </View>
@@ -121,7 +121,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.lg,
   },
   pressHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   pressed: {
     opacity: 0.9,
@@ -131,7 +131,7 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   byline: {
@@ -143,12 +143,10 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 1,
   },
   title: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   preview: {
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   meta: {
     flexDirection: "row",
@@ -159,14 +157,12 @@ const useStyles = makeThemedStyles((t) => ({
   },
   chip: {
     paddingHorizontal: t.space["2"],
-    paddingVertical: 2,
+    paddingVertical: t.space.hair,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   chipText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   failedChip: {
     flexDirection: "row",
@@ -174,8 +170,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   failedText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

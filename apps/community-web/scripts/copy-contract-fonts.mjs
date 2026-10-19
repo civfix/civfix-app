@@ -1,4 +1,4 @@
-// react-native-web emits raw `font-family: "Manrope_600SemiBold"` strings, the @expo-google-fonts
+// react-native-web emits raw `font-family: "HankenGrotesk_600SemiBold"` strings, the @expo-google-fonts
 // family names the native app registers. next/font registers fonts under hashed internal names and
 // cannot pin an arbitrary family name, so those literal names would resolve to nothing on web. Each
 // weight is self-hosted under its literal name via a real @font-face (src/styles/contract-fonts.css),
@@ -28,17 +28,7 @@ const HANKEN = {
 
 // The destination filename is the literal family name, so the mapping is self-documenting in public/.
 const FONTS = [
-  { family: "BricolageGrotesque_400Regular", pkg: "@fontsource/bricolage-grotesque", file: "bricolage-grotesque-latin-400-normal.woff2" },
-  { family: "BricolageGrotesque_500Medium", pkg: "@fontsource/bricolage-grotesque", file: "bricolage-grotesque-latin-500-normal.woff2" },
-  { family: "BricolageGrotesque_600SemiBold", pkg: "@fontsource/bricolage-grotesque", file: "bricolage-grotesque-latin-600-normal.woff2" },
-  { family: "BricolageGrotesque_700Bold", pkg: "@fontsource/bricolage-grotesque", file: "bricolage-grotesque-latin-700-normal.woff2" },
-  { family: "Manrope_400Regular", pkg: "@fontsource/manrope", file: "manrope-latin-400-normal.woff2" },
-  { family: "Manrope_500Medium", pkg: "@fontsource/manrope", file: "manrope-latin-500-normal.woff2" },
-  { family: "Manrope_600SemiBold", pkg: "@fontsource/manrope", file: "manrope-latin-600-normal.woff2" },
-  { family: "Manrope_700Bold", pkg: "@fontsource/manrope", file: "manrope-latin-700-normal.woff2" },
-  { family: "Manrope_800ExtraBold", pkg: "@fontsource/manrope", file: "manrope-latin-800-normal.woff2" },
   { family: "JetBrainsMono_400Regular", pkg: "@fontsource/jetbrains-mono", file: "jetbrains-mono-latin-400-normal.woff2" },
-  { family: "JetBrainsMono_500Medium", pkg: "@fontsource/jetbrains-mono", file: "jetbrains-mono-latin-500-normal.woff2" },
   { family: "Baloo2_800ExtraBold", pkg: "@fontsource/baloo-2", file: "baloo-2-latin-800-normal.woff2" },
 ]
 

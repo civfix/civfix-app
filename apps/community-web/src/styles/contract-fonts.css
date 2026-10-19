@@ -1,8 +1,8 @@
 /*
  * react-native-web emits the raw runtime font names the @civfix/ui components use (for example
- * `font-family: "HankenGrotesk_600SemiBold"`), so the web host registers each one, plus the legacy
- * Manrope and Bricolage Grotesque aliases kept for compatibility, against the Hanken Grotesk variable
- * asset at an explicit weight. Baloo 2 is a separate, brand-only face.
+ * `font-family: "HankenGrotesk_600SemiBold"`), so the web host registers each one against the Hanken
+ * Grotesk variable asset at an explicit weight: the same three weights native loads. Baloo 2 is a
+ * separate, brand-only face.
  *
  * Absolute /fonts/... URLs resolve identically in `next dev` and in the static export with no bundler
  * URL rewriting.
@@ -24,13 +24,6 @@
   src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
 }
 @font-face {
-  font-family: "HankenGrotesk_500Medium";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
   font-family: "HankenGrotesk_600SemiBold";
   font-style: normal;
   font-weight: 600;
@@ -45,93 +38,12 @@
   src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
 }
 @font-face {
-  font-family: "HankenGrotesk_800ExtraBold";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "BricolageGrotesque_400Regular";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "BricolageGrotesque_500Medium";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "BricolageGrotesque_600SemiBold";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "BricolageGrotesque_700Bold";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Manrope_400Regular";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Manrope_500Medium";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Manrope_600SemiBold";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Manrope_700Bold";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Manrope_800ExtraBold";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("/fonts/HankenGrotesk_Variable.woff2") format("woff2");
-}
-
-@font-face {
   font-family: "JetBrainsMono_400Regular";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/JetBrainsMono_400Regular.woff2") format("woff2");
 }
-@font-face {
-  font-family: "JetBrainsMono_500Medium";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/JetBrainsMono_500Medium.woff2") format("woff2");
-}
-
 @font-face {
   font-family: "Baloo2_800ExtraBold";
   font-style: normal;

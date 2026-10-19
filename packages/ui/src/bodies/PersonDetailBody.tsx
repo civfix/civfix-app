@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react"
 import { View } from "react-native"
 import type { CleanupDTO, PostDTO } from "@civfix/contract"
-import { useTheme } from "../theme"
 import { Text, iconMap } from "../typography"
 import { EmptyState } from "../primitives"
 import type { PopoverMenuItem } from "../primitives"
@@ -45,7 +44,6 @@ function PersonScroll({ children }: { children: React.ReactNode }) {
 
 export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => void }) {
   const styles = usePersonDetailStyles()
-  const th = useTheme()
   const { t } = useT("profile-person")
   const { t: tNav } = useT("nav")
   const { FlatList } = useScrollHost()
@@ -135,10 +133,7 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
         <View style={styles.stateFill}>
           <EmptyState
             variant="detail"
-            tone="neutral"
             icon={iconMap.User}
-            iconColor={th.colors.textSubtle}
-            iconSize={30}
             title={t("error.title")}
             body={t("error.body")}
           />
@@ -218,7 +213,7 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
             {postsTab ? <PersonPostsHead {...postsState} /> : null}
 
             {tabsModel.active === "events" && !hasEvents ? (
-              <Text style={styles.postsState}>{t("events.empty")}</Text>
+              <Text variant="footnote" style={styles.postsState}>{t("events.empty")}</Text>
             ) : null}
             {tabsModel.active === "events" && hasEvents ? (
               <PersonEventsTab eventSplit={eventSplit} pastEvents={pastEvents} onOpenEvent={onOpenEvent} />

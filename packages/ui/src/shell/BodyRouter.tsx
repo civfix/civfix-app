@@ -1,8 +1,8 @@
 import React from "react"
 import { StyleSheet, View } from "react-native"
-import { makeThemedStyles, useTheme } from "../theme"
+import { makeThemedStyles, useTheme, space } from "../theme"
 import { Text } from "../typography"
-import { BlurSurface } from "../surface"
+import { ChromeSurface } from "../surface"
 import {
   SocialBody,
   PersonDetailBody,
@@ -59,11 +59,11 @@ function Stub({ label }: { label: string }) {
   const t = useTheme()
   return (
     <View style={styles.center}>
-      <BlurSurface kind="sheet" style={themed.card}>
-        <Text variant="bodyStrong" color={t.colors.textMuted}>
+      <ChromeSurface kind="sheet" style={themed.card}>
+        <Text variant="headline" color={t.colors.text2}>
           {label}
         </Text>
-      </BlurSurface>
+      </ChromeSurface>
     </View>
   )
 }
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    padding: 24,
+    padding: space["6"],
   },
   empty: {
     flex: 1,
@@ -172,10 +172,10 @@ const useStyles = makeThemedStyles((t) => ({
   card: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 20,
-    paddingHorizontal: 24,
+    paddingVertical: t.space["5"],
+    paddingHorizontal: t.space["6"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
 }))

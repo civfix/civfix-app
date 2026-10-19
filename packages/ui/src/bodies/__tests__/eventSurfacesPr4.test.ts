@@ -55,8 +55,10 @@ describe("the events list", () => {
   })
 
   it("keeps the date chip's month legible", () => {
-    expect(eventsBody).toContain('<DateTile variant="eventCard"')
-    expect(code("../../primitives/DateBadge.tsx")).toMatch(/eventCardMonth: \{[^}]*fontSize: 11,/)
+    expect(eventsBody).toMatch(/<DateTile day=\{day\} month=\{month\} \/>/)
+    const mark = code("../../primitives/DateBadge.tsx")
+    expect(mark).toContain('<Text variant="captionStrong" numberOfLines={1}>')
+    expect(mark).not.toMatch(/fontSize:/)
   })
 })
 
@@ -69,7 +71,7 @@ describe("the slot board", () => {
 
   it("names the board as a section heading under the event title", () => {
     expect(slotsBlock).toMatch(
-      /<Text style=\{styles\.eyebrow\} accessibilityRole="header" \{\.\.\.headingLevel\(3\)\}>/,
+      /<Text(?: variant="\w+")? style=\{styles\.\w+\} accessibilityRole="header" \{\.\.\.headingLevel\(3\)\}>/,
     )
   })
 
@@ -107,8 +109,8 @@ describe("the slot editor", () => {
   })
 
   it("announces a card's validation error when it appears", () => {
-    expect(slotEditor).toContain(
-      '<Text style={styles.errorLine} accessibilityRole="alert" accessibilityLiveRegion="polite">',
+    expect(slotEditor).toMatch(
+      /<Text(?: variant="\w+")? style=\{styles\.errorLine\} accessibilityRole="alert" accessibilityLiveRegion="polite">/,
     )
   })
 

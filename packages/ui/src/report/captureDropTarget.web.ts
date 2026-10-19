@@ -80,8 +80,8 @@ export const captureDropTargetStyle: ViewStyle = {
 export function captureDropActiveStyleFor(theme: Theme): ViewStyle {
   return {
     boxShadow: [
-      `inset 0 0 0 2px ${theme.colors.onAccent}`,
-      `0 0 0 3px ${theme.colors.brand.bloom}`,
+      `inset 0 0 0 2px ${theme.colors.onAction}`,
+      `0 0 0 3px ${theme.colors.action}`,
       shadowSchemes[theme.scheme].pin,
     ].join(", "),
   } as ViewStyle

@@ -4,8 +4,7 @@ import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import { useT } from "../i18n"
 import { ModalCardSheet, modalSheetInputStyle } from "../primitives/ModalCardSheet"
-import { PrimaryButton } from "../primitives/PrimaryButton"
-import { SecondaryButton } from "../primitives/SecondaryButton"
+import { Button } from "../primitives/Button"
 import { useDeferredOverlayAction } from "../primitives/useDeferredOverlayAction"
 import { MemberPicker } from "../bodies/MemberPicker"
 import { useSharePostSession } from "./useSharePostSession"
@@ -29,7 +28,6 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       onClose={onCancel}
       onClosed={settled}
       onCommit={canSend ? onSend : undefined}
-      headerIcon="Share"
       title={t("title")}
       dismissLabel={t("backdrop.dismiss")}
       bodyLayout="fill"
@@ -38,8 +36,8 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       actions={
         isAuthenticated ? (
           <>
-            <SecondaryButton label={t("actions.cancel")} onPress={onCancel} size="sm" />
-            <PrimaryButton
+            <Button variant="secondary" label={t("actions.cancel")} onPress={onCancel} size="compact" />
+            <Button
               label={
                 selected.length > 0
                   ? t("actions.send_count", { count: selected.length })
@@ -51,7 +49,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             />
           </>
         ) : (
-          <SecondaryButton label={t("actions.close")} onPress={onCancel} size="sm" />
+          <Button variant="secondary" label={t("actions.close")} onPress={onCancel} size="compact" />
         )
       }
     >
@@ -79,7 +77,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
         <ShareSignedOut onSignIn={onSignIn} style={styles.signedOut} />
       )}
       <View style={styles.divider} />
-      <SecondaryButton
+      <Button variant="secondary"
         label={t("actions.more")}
         icon={iconMap.Share}
         onPress={onShareAnotherWay}
@@ -106,7 +104,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
   more: {
     alignSelf: "stretch",

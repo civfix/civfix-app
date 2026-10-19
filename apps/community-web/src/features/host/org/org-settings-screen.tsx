@@ -12,7 +12,7 @@ export function OrgSettingsScreen() {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <p className="mb-token-4 text-token-13 text-console-ink-3">
+      <p className="mb-token-4 text-footnote text-console-ink-3">
         {t("settings.intro", {
           defaultValue:
             "Changes show on the public page and on every event linked to this organization.",

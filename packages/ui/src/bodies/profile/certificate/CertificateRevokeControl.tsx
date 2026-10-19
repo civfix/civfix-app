@@ -40,14 +40,14 @@ export function CertificateRevokeControl({
         {...focusRingProps}
         style={({ pressed }) => [styles.revokeLink, pressed ? styles.pressedDim : null]}
       >
-        <Text style={styles.revokeLinkText}>{t("transcript.revoke")}</Text>
+        <Text variant="captionStrong" style={styles.revokeLinkText}>{t("transcript.revoke")}</Text>
       </Pressable>
     )
   }
 
   return (
     <View style={styles.confirm}>
-      <Text style={styles.confirmBody}>{t("transcript.revoke_confirm")}</Text>
+      <Text variant="caption" style={styles.confirmBody}>{t("transcript.revoke_confirm")}</Text>
       <View style={styles.confirmActions}>
         <Pressable
           onPress={onCancel}
@@ -57,7 +57,7 @@ export function CertificateRevokeControl({
           {...focusRingProps}
           style={({ pressed }) => [styles.confirmKeep, pressed ? styles.pressedDim : null]}
         >
-          <Text style={styles.confirmKeepText}>{t("transcript.revoke_cancel")}</Text>
+          <Text variant="footnoteStrong" style={styles.confirmKeepText}>{t("transcript.revoke_cancel")}</Text>
         </Pressable>
         <Pressable
           onPress={onConfirm}
@@ -69,7 +69,7 @@ export function CertificateRevokeControl({
           {...focusRingProps}
           style={({ pressed }) => [styles.confirmRevoke, pressed ? styles.pressedDim : null]}
         >
-          <Text style={styles.confirmRevokeText}>{t("transcript.revoke_ok")}</Text>
+          <Text variant="footnoteStrong" style={styles.confirmRevokeText}>{t("transcript.revoke_ok")}</Text>
         </Pressable>
       </View>
     </View>

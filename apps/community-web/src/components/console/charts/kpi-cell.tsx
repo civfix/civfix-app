@@ -37,7 +37,7 @@ export function KpiCell({
         <span
           className={cn(
             "font-bold text-console-ink",
-            strip ? "text-token-16" : "text-token-24",
+            strip ? "text-title3" : "text-title2",
             hot && "text-console-bloom-strong",
             NUM_CLASS,
           )}
@@ -46,12 +46,12 @@ export function KpiCell({
         </span>
       </span>
       {strip ? (
-        <span className="flex items-center gap-token-2 text-token-12 leading-tight text-console-ink-3">
+        <span className="flex items-center gap-token-2 text-caption leading-tight text-console-ink-3">
           {label}
           {sub ? <span className="text-console-ink-3">{sub}</span> : null}
         </span>
       ) : (
-        <span className="flex min-w-0 flex-col text-token-12 text-console-ink-3">
+        <span className="flex min-w-0 flex-col text-caption text-console-ink-3">
           <span>{label}</span>
           {sub ? <span>{sub}</span> : null}
         </span>

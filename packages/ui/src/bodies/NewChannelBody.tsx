@@ -4,7 +4,7 @@ import type { PersonDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import type { IconName } from "../typography"
-import { KeyboardPinnedFooter, KeyboardPinnedSurface, PrimaryButton } from "../primitives"
+import { KeyboardPinnedFooter, KeyboardPinnedSurface, Button } from "../primitives"
 import { useComposerAttachments } from "../primitives/useComposerAttachments"
 import { useAuthState } from "../data"
 import { useNavStore } from "../nav"
@@ -98,7 +98,7 @@ export function NewChannelBody() {
               {...focusRingProps}
               style={({ pressed }) => [styles.skipBtn, pressed ? headerStyles.backPressed : null]}
             >
-              <Text style={[styles.skipText, createDisabled ? styles.skipDisabled : null]}>{t("skip")}</Text>
+              <Text variant="headline" style={[styles.skipText, createDisabled ? styles.skipDisabled : null]}>{t("skip")}</Text>
             </Pressable>
           ) : null
         }
@@ -129,7 +129,7 @@ export function NewChannelBody() {
             />
           </ScrollView>
           <KeyboardPinnedFooter style={styles.footer}>
-            <PrimaryButton label={t("next")} onPress={onNextIdentity} disabled={identityNextDisabled} />
+            <Button label={t("next")} onPress={onNextIdentity} disabled={identityNextDisabled} />
           </KeyboardPinnedFooter>
         </>
       ) : step === "visibility" ? (
@@ -159,12 +159,12 @@ export function NewChannelBody() {
                   >
                     <Icon
                       icon={iconMap[opt.icon]}
-                      size={20}
-                      color={active ? th.colors.brand.moss : th.colors.textMuted}
+                      size="md"
+                      color={active ? th.colors.action : th.colors.text2}
                     />
                     <View style={styles.radioText}>
-                      <Text style={styles.radioLabel}>{t(`${opt.value}_label`)}</Text>
-                      <Text style={styles.radioHint}>{t(`${opt.value}_hint`)}</Text>
+                      <Text variant="headline" style={styles.radioLabel}>{t(`${opt.value}_label`)}</Text>
+                      <Text variant="caption" style={styles.radioHint}>{t(`${opt.value}_hint`)}</Text>
                     </View>
                     <View style={[styles.radioDot, active ? styles.radioDotActive : null]}>
                       {active ? <View style={styles.radioDotInner} /> : null}
@@ -175,7 +175,7 @@ export function NewChannelBody() {
             </View>
           </ScrollView>
           <KeyboardPinnedFooter style={styles.footer}>
-            <PrimaryButton label={t("next")} onPress={() => setStep("members")} />
+            <Button label={t("next")} onPress={() => setStep("members")} />
           </KeyboardPinnedFooter>
         </>
       ) : (
@@ -189,12 +189,12 @@ export function NewChannelBody() {
             />
           </View>
           {submitError ? (
-            <Text style={[styles.errorText, styles.submitError]} accessibilityRole="alert">
+            <Text variant="captionStrong" style={[styles.errorText, styles.submitError]} accessibilityRole="alert">
               {t("create_error")}
             </Text>
           ) : null}
           <KeyboardPinnedFooter style={styles.footer}>
-            <PrimaryButton
+            <Button
               label={t("create")}
               onPress={onCreate}
               disabled={createDisabled}
@@ -218,9 +218,7 @@ const useStyles = makeThemedStyles((t) => ({
     marginRight: -t.space["2"],
   },
   skipText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
-    color: t.colors.brand.moss,
+    color: t.colors.action,
   },
   skipDisabled: {
     opacity: 0.4,
@@ -240,12 +238,12 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
   },
   radioRowActive: {
-    borderColor: t.colors.brand.moss,
-    backgroundColor: t.colors.moss["50"],
+    borderColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   radioPressed: {
     opacity: 0.85,
@@ -255,38 +253,32 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   radioLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   radioHint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    color: t.colors.textMuted,
-    marginTop: 2,
+    color: t.colors.text2,
+    marginTop: t.space.hair,
   },
   radioDot: {
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: t.radius.sm,
     borderWidth: 2,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     alignItems: "center",
     justifyContent: "center",
   },
   radioDotActive: {
-    borderColor: t.colors.brand.moss,
+    borderColor: t.colors.action,
   },
   radioDotInner: {
     width: 10,
     height: 10,
-    borderRadius: 5,
-    backgroundColor: t.colors.brand.moss,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.action,
   },
   errorText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.bloom["600"],
+    color: t.colors.danger,
     textAlign: "center",
     marginBottom: t.space["2"],
   },
@@ -298,6 +290,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["2"],
     paddingBottom: t.space["4"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
   },
 }))

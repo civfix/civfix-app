@@ -1,28 +1,31 @@
-
+// The ground is white so the CARTO basemap is the only warm field on screen and text keeps AA outdoors;
+// grouped (settings-shaped) screens step to one neutral grey, never a tint.
 const lightNeutral = {
-  paper: "#F4EFE6",
-  paper2: "#EAE3D6",
-  card: "#FFFDF8",
-  cardTint: "#FAF6EE",
-  ink: "#211B13",
-  ink2: "#5C5546",
-  ink3: "#8D8577",
-  ink4: "#BDB5A6",
-  ink5: "#E6DFD2",
+  paper: "#FFFFFF",
+  paper2: "#F2F2F0",
+  card: "#FFFFFF",
+  cardTint: "#F2F2F0",
+  ink: "#1A1917",
+  ink2: "#55524D",
+  ink3: "#6B6862",
+  ink4: "#8C8983",
+  ink5: "#E3E2DF",
 } as const
 
 const darkNeutral = {
-  paper: "#17130E",
-  paper2: "#211C15",
-  card: "#2A241C",
-  cardTint: "#332C22",
-  ink: "#F1EAE0",
-  ink2: "#BDB4A4",
-  ink3: "#948C7F",
-  ink4: "#4F473C",
-  ink5: "#332D25",
+  paper: "#121211",
+  paper2: "#232321",
+  card: "#1C1C1A",
+  cardTint: "#232321",
+  ink: "#F2F1EE",
+  ink2: "#BDBAB4",
+  ink3: "#9A9790",
+  ink4: "#6E6B66",
+  ink5: "#2E2D2B",
 } as const
 
+// The hue ramps now only feed the wordmark and the registry consumers that still read them
+// (civfix-admin's Tailwind theme, the backend email layout). civfix-app UI reads `role` and `category`.
 const lightBloom = {
   "50": "#FDEAE7",
   "100": "#FAD0CB",
@@ -109,8 +112,88 @@ const darkLilac = {
   "700": "#D5C7F1",
 } as const
 
+// Category colours are tuned for discrimination on the basemap (each >= 3:1 on Voyager #F5F3EE and
+// Dark Matter #0E0E0E), not for harmony with the chrome. Eight hues cannot all clear dE 15 at pin size,
+// so a pin always carries its category glyph as well.
+const lightCategory = {
+  trash: "#6B5E50",
+  recycling: "#2E9B4A",
+  graffiti: "#8A5CD6",
+  hazard: "#D92D20",
+  encampment: "#0E8C8C",
+  water: "#2F7FD1",
+  other: "#8A8780",
+} as const
+
+const darkCategory = {
+  trash: "#B8A894",
+  recycling: "#5CC277",
+  graffiti: "#B79FF0",
+  hazard: "#FF6B5E",
+  encampment: "#3CC4C4",
+  water: "#6FB2F2",
+  other: "#8F8C86",
+} as const
+
+// One job per role. The action colour is ink because every hue on the map already means a category;
+// red is reserved for danger and the hazard pin; coral (`brand.bloom`) is the wordmark only.
+const lightRole = {
+  bg: lightNeutral.paper,
+  bgGrouped: lightNeutral.paper2,
+  surface: lightNeutral.card,
+  fill: lightNeutral.paper2,
+  fillPressed: "#E6E5E1",
+  separator: lightNeutral.ink5,
+  outline: lightNeutral.ink4,
+  text: lightNeutral.ink,
+  text2: lightNeutral.ink2,
+  text3: lightNeutral.ink3,
+  action: lightNeutral.ink,
+  onAction: "#FFFFFF",
+  danger: "#B42318",
+  onDanger: "#FFFFFF",
+  dangerWash: "#FDECEA",
+  success: "#2F7D46",
+  warning: "#81610E",
+  scrim: "rgba(0,0,0,0.40)",
+  scrimLightbox: "rgba(0,0,0,0.92)",
+  overlayOnMedia: "rgba(0,0,0,0.55)",
+  onMedia: "#FFFFFF",
+  pressed: "rgba(0,0,0,0.06)",
+  onActionFill: "rgba(255,255,255,0.14)",
+  onActionLine: "rgba(255,255,255,0.28)",
+} as const
+
+const darkRole = {
+  bg: darkNeutral.paper,
+  bgGrouped: darkNeutral.paper,
+  surface: darkNeutral.card,
+  fill: darkNeutral.paper2,
+  fillPressed: "#2C2C2A",
+  separator: darkNeutral.ink5,
+  outline: darkNeutral.ink4,
+  text: darkNeutral.ink,
+  text2: darkNeutral.ink2,
+  text3: darkNeutral.ink3,
+  action: darkNeutral.ink,
+  onAction: darkNeutral.paper,
+  danger: "#FF8A80",
+  onDanger: darkNeutral.paper,
+  dangerWash: "#3A1F1C",
+  success: "#8FD19A",
+  warning: "#F5D480",
+  scrim: "rgba(0,0,0,0.60)",
+  scrimLightbox: "rgba(0,0,0,0.94)",
+  overlayOnMedia: "rgba(0,0,0,0.55)",
+  onMedia: "#FFFFFF",
+  pressed: "rgba(255,255,255,0.08)",
+  onActionFill: "rgba(0,0,0,0.08)",
+  onActionLine: "rgba(0,0,0,0.20)",
+} as const
+
 export const tokens = {
   color: {
+    role: lightRole,
     brand: {
       bloom: lightBloom["500"],
       moss: lightMoss["500"],
@@ -132,39 +215,44 @@ export const tokens = {
       lilac: lightLilac["700"],
     },
     semantic: {
-      selectedFill: lightNeutral.ink,
-      selectedInk: lightNeutral.card,
-      dangerInk: "#A62F22",
-      dangerFill: "#A62F22",
-      onDanger: "#FFFFFF",
-      dangerWash: "#F9E4E1",
-      successInk: lightMoss["700"],
-      successWash: lightMoss["50"],
-      chartInk: lightMoss["600"],
-      chartInkMuted: lightNeutral.ink4,
-      chartTrack: lightNeutral.paper2,
+      selectedFill: lightRole.action,
+      selectedInk: lightRole.onAction,
+      dangerInk: lightRole.danger,
+      dangerFill: lightRole.danger,
+      onDanger: lightRole.onDanger,
+      dangerWash: lightRole.dangerWash,
+      successInk: lightRole.success,
+      successWash: lightRole.fill,
+      chartInk: lightRole.text,
+      chartInkMuted: lightRole.outline,
+      chartTrack: lightRole.fill,
     },
     neutral: lightNeutral,
-    category: {
-      trash: "#776C60",
-      recycling: lightMoss["500"],
-      graffiti: lightLilac["500"],
-      hazard: lightBloom["600"],
-      encampment: "#3E9E8E",
-      water: lightSky["500"],
-      other: lightNeutral.ink3,
-    },
-    cleanup: lightSun["500"],
+    category: lightCategory,
+    cleanup: "#B07800",
   },
   scan: {
     qrInk: "#000000",
     qrPaper: "#FFFFFF",
   },
   font: {
-    display: "Bricolage Grotesque",
+    display: "Hanken Grotesk",
     body: "Hanken Grotesk",
     mono: "JetBrains Mono",
   },
+  // Seven named styles, integer sizes, fixed line heights in the same unit (React Native cannot use
+  // unitless line heights). Tracking only on the two titles.
+  type: {
+    title1: { size: 28, line: 34, weight: 700, tracking: -0.4 },
+    title2: { size: 20, line: 25, weight: 700, tracking: -0.2 },
+    title3: { size: 17, line: 22, weight: 600, tracking: 0 },
+    headline: { size: 15, line: 20, weight: 600, tracking: 0 },
+    body: { size: 15, line: 21, weight: 400, tracking: 0 },
+    footnote: { size: 13, line: 18, weight: 400, tracking: 0 },
+    caption: { size: 12, line: 16, weight: 400, tracking: 0 },
+  },
+  // Legacy scales kept verbatim for the registry consumers (civfix-admin Tailwind, backend email);
+  // civfix-app sets type only through `type`.
   fontSize: {
     "12": "0.75rem",
     "13": "0.8125rem",
@@ -192,6 +280,7 @@ export const tokens = {
     wide: "0.06em",
   },
   space: {
+    hair: 2,
     "1": 4,
     "2": 8,
     "3": 12,
@@ -204,35 +293,37 @@ export const tokens = {
     "16": 64,
   },
   radius: {
-    xs: 6,
-    sm: 10,
-    md: 14,
-    lg: 20,
-    xl: 28,
-    "2xl": 36,
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    "2xl": 24,
     pill: 999,
-    pin: "50% 50% 50% 6px",
+    pin: "50% 50% 50% 4px",
   },
+  // Neutral only: no coloured shadows or glows. Level 1 (`s1`) floats a control over the map, level 2
+  // (`s3`) lifts a sheet, popover or toast; s2/s4 remain for registry consumers.
   shadow: {
-    s1: "0 1px 0 rgba(26,23,20,0.04), 0 1px 2px rgba(26,23,20,0.05)",
-    s2: "0 1px 0 rgba(26,23,20,0.03), 0 2px 4px rgba(26,23,20,0.04), 0 8px 16px -6px rgba(26,23,20,0.08)",
-    s3: "0 1px 0 rgba(26,23,20,0.03), 0 4px 8px rgba(26,23,20,0.05), 0 18px 32px -10px rgba(26,23,20,0.12)",
-    s4: "0 2px 4px rgba(26,23,20,0.05), 0 12px 20px rgba(26,23,20,0.08), 0 32px 56px -16px rgba(26,23,20,0.18)",
-    pin: "0 6px 10px -2px rgba(240,104,92,0.45), 0 2px 4px rgba(26,23,20,0.20)",
-    sheenTop: "inset 0 1px 0 rgba(255,255,255,0.6)",
-    ring: "0 0 0 3px rgba(240,104,92,0.30)",
+    s1: "0 1px 2px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.08)",
+    s2: "0 2px 4px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.08)",
+    s3: "0 4px 12px rgba(0,0,0,0.10), 0 16px 32px rgba(0,0,0,0.12)",
+    s4: "0 8px 20px rgba(0,0,0,0.12), 0 28px 56px rgba(0,0,0,0.16)",
+    pin: "0 1px 2px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.18)",
+    sheenTop: "none",
+    ring: "0 0 0 3px #1A1917",
   },
   motion: {
     ease: {
       out: "cubic-bezier(0.22,1,0.36,1)",
-      spring: "cubic-bezier(0.34,1.56,0.64,1)",
+      spring: "cubic-bezier(0.22,1,0.36,1)",
       inOut: "cubic-bezier(0.65,0,0.35,1)",
     },
     dur: {
       d1: 120,
       d2: 200,
-      d3: 320,
-      d4: 500,
+      d3: 250,
+      d4: 250,
     },
   },
 } as const
@@ -244,10 +335,14 @@ type WidenLeaves<T> = {
 }
 
 export type ColorPalette = WidenLeaves<typeof tokens.color>
+export type ColorRoles = WidenLeaves<typeof lightRole>
 export type ShadowTokens = WidenLeaves<typeof tokens.shadow>
 export type ColorSchemeName = "light" | "dark"
+export type TypeStyleName = keyof typeof tokens.type
+export type TypeStyleSpec = { readonly size: number; readonly line: number; readonly weight: number; readonly tracking: number }
 
 export const darkColor: ColorPalette = {
+  role: darkRole,
   brand: {
     bloom: darkBloom["500"],
     moss: darkMoss["500"],
@@ -269,39 +364,32 @@ export const darkColor: ColorPalette = {
     lilac: darkLilac["700"],
   },
   semantic: {
-    selectedFill: darkNeutral.ink,
-    selectedInk: darkNeutral.card,
-    dangerInk: "#FFB4AB",
-    dangerFill: "#FFB4AB",
-    onDanger: darkNeutral.paper,
-    dangerWash: darkBloom["50"],
-    successInk: darkMoss["700"],
-    successWash: darkMoss["50"],
-    chartInk: "#5FA05A",
-    chartInkMuted: darkNeutral.ink4,
-    chartTrack: darkNeutral.paper2,
+    selectedFill: darkRole.action,
+    selectedInk: darkRole.onAction,
+    dangerInk: darkRole.danger,
+    dangerFill: darkRole.danger,
+    onDanger: darkRole.onDanger,
+    dangerWash: darkRole.dangerWash,
+    successInk: darkRole.success,
+    successWash: darkRole.fill,
+    chartInk: darkRole.text,
+    chartInkMuted: darkRole.outline,
+    chartTrack: darkRole.fill,
   },
   neutral: darkNeutral,
-  category: {
-    trash: "#A89C8E",
-    recycling: darkMoss["500"],
-    graffiti: "#B79FE6",
-    hazard: darkBloom["500"],
-    encampment: "#5EBBAA",
-    water: darkSky["500"],
-    other: "#A39B8D",
-  },
-  cleanup: darkSun["500"],
+  category: darkCategory,
+  cleanup: "#F2B630",
 }
 
+// Dark mode separates level 1 with a hairline, not a shadow, so the dark shadows only carry level 2.
 export const darkShadow: ShadowTokens = {
-  s1: "0 1px 0 rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.35)",
-  s2: "0 1px 0 rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.3), 0 8px 16px -6px rgba(0,0,0,0.45)",
-  s3: "0 1px 0 rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.35), 0 18px 32px -10px rgba(0,0,0,0.55)",
-  s4: "0 2px 4px rgba(0,0,0,0.35), 0 12px 20px rgba(0,0,0,0.45), 0 32px 56px -16px rgba(0,0,0,0.65)",
-  pin: "0 6px 10px -2px rgba(244,121,108,0.45), 0 2px 4px rgba(0,0,0,0.50)",
-  sheenTop: "inset 0 1px 0 rgba(255,255,255,0.08)",
-  ring: "0 0 0 3px rgba(244,121,108,0.40)",
+  s1: "0 1px 2px rgba(0,0,0,0.40)",
+  s2: "0 2px 6px rgba(0,0,0,0.45), 0 8px 16px rgba(0,0,0,0.35)",
+  s3: "0 6px 16px rgba(0,0,0,0.50), 0 18px 36px rgba(0,0,0,0.45)",
+  s4: "0 10px 24px rgba(0,0,0,0.55), 0 30px 60px rgba(0,0,0,0.50)",
+  pin: "0 1px 2px rgba(0,0,0,0.60), 0 2px 6px rgba(0,0,0,0.40)",
+  sheenTop: "none",
+  ring: "0 0 0 3px #F2F1EE",
 }
 
 export const colorSchemes: Readonly<Record<ColorSchemeName, ColorPalette>> = {
@@ -316,6 +404,7 @@ export const shadowSchemes: Readonly<Record<ColorSchemeName, ShadowTokens>> = {
 
 export const color = tokens.color
 export const font = tokens.font
+export const type = tokens.type
 export const fontSize = tokens.fontSize
 export const lineHeight = tokens.lineHeight
 export const tracking = tokens.tracking

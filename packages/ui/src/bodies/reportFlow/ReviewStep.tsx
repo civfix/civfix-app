@@ -5,7 +5,7 @@ import { MAX_REPORT_ADDR_LENGTH } from "@civfix/contract"
 import { type LatLng } from "@civfix/contract/geocode"
 import { makeThemedStyles, useTheme, useLayoutMode } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { TextField, PrimaryButton, CategoryChip } from "../../primitives"
+import { TextField, Button, CategoryChip } from "../../primitives"
 import { LocationPicker, reportPinTarget } from "../../map"
 import { useResolveAddress, resolvedAddressValue, useResolveJurisdiction } from "../../data"
 import { useDraftReportStore } from "../../report/draftStore"
@@ -82,22 +82,22 @@ export function ReviewStep({
     <View style={flowStyles.stepBlock}>
       <View style={styles.summaryCard}>
         {category ? <CategoryChip category={category} showLabel size={36} /> : null}
-        <Text style={styles.summaryTitle} numberOfLines={2}>
+        <Text variant="title3" style={styles.summaryTitle} numberOfLines={2}>
           {draft.title.trim() || t("review.untitled")}
         </Text>
         {draft.description.trim() ? (
-          <Text style={styles.summaryDesc} numberOfLines={3}>
+          <Text variant="footnote" style={styles.summaryDesc} numberOfLines={3}>
             {draft.description.trim()}
           </Text>
         ) : null}
       </View>
 
       <View style={styles.locationBlock}>
-        <Text style={flowStyles.fieldLabel}>{t("review.where_label")}</Text>
+        <Text variant="footnoteStrong" style={flowStyles.fieldLabel}>{t("review.where_label")}</Text>
         {!point ? (
           <View style={styles.validationRow}>
-            <Icon icon={iconMap.AlertCircle} size={15} color={th.colors.brand.bloom} />
-            <Text style={styles.errorText}>
+            <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+            <Text variant="caption" style={styles.errorText}>
               {t("review.no_location")}
             </Text>
           </View>
@@ -152,10 +152,10 @@ function RouteCard({ point }: { point: LatLng | null }) {
   return (
     <View style={styles.routeCard}>
       <View style={styles.routeIcon}>
-        <Icon icon={iconMap.Building2} size={18} color={th.colors.sky["700"]} />
+        <Icon icon={iconMap.Building2} size="md" color={th.colors.text2} />
       </View>
       <View style={styles.routeText}>
-        <Text style={styles.routeLabel}>{t("review.route_label")}</Text>
+        <Text variant="captionStrong" style={styles.routeLabel}>{t("review.route_label")}</Text>
         <RouteStatus point={point} />
       </View>
     </View>
@@ -169,62 +169,57 @@ function RouteStatus({ point }: { point: LatLng | null }) {
   const route = routeCardState(point !== null, jurisdiction)
   switch (route.kind) {
     case "no_point":
-      return <Text style={styles.routeSub}>{t("review.route_no_point")}</Text>
+      return <Text variant="caption" style={styles.routeSub}>{t("review.route_no_point")}</Text>
     case "routable":
       return (
         <>
-          <Text style={styles.routeName}>{route.name}</Text>
-          <Text style={styles.routeSub}>{t("review.route_routable")}</Text>
+          <Text variant="headline" style={styles.routeName}>{route.name}</Text>
+          <Text variant="caption" style={styles.routeSub}>{t("review.route_routable")}</Text>
         </>
       )
     case "new_area":
       return (
-        <Text style={styles.routeSub}>
+        <Text variant="caption" style={styles.routeSub}>
           {t("review.route_new_area", { cityState: route.cityState })}
         </Text>
       )
     case "uncovered":
       return (
-        <Text style={styles.routeSub}>
+        <Text variant="caption" style={styles.routeSub}>
           {t("review.route_uncovered")}
         </Text>
       )
     case "unavailable":
       return (
         <View style={styles.routeRetry}>
-          <Text style={styles.routeSub}>{t("review.route_unavailable")}</Text>
-          <PrimaryButton
+          <Text variant="caption" style={styles.routeSub}>{t("review.route_unavailable")}</Text>
+          <Button
             label={t("submit.try_again")}
-            variant="outline"
+            variant="secondary"
             icon={iconMap.RefreshCw}
             onPress={() => void jurisdiction.refetch()}
           />
         </View>
       )
     default:
-      return <Text style={styles.routeSub}>{t("review.route_resolving")}</Text>
+      return <Text variant="caption" style={styles.routeSub}>{t("review.route_resolving")}</Text>
   }
 }
 
 const useStyles = makeThemedStyles((t) => ({
   summaryCard: {
     gap: t.space["2"],
-    padding: 14,
+    padding: t.space["4"],
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   summaryTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["16"],
     color: t.colors.text,
   },
   summaryDesc: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
-    lineHeight: 18,
+    color: t.colors.text2,
   },
   locationBlock: { gap: t.space["2"] },
   routeCard: {
@@ -233,9 +228,9 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     padding: t.space["3"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.sky["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.sky["100"],
+    borderColor: t.colors.fill,
   },
   routeIcon: {
     width: 36,
@@ -243,39 +238,28 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.sm,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.neutral.card,
+    backgroundColor: t.colors.surface,
   },
   routeText: { flex: 1 },
   routeRetry: { gap: t.space["2"], alignItems: "flex-start" },
   routeLabel: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 10.5,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    color: t.colors.sky["700"],
+    color: t.colors.text2,
   },
   routeName: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
-    marginTop: 1,
+    marginTop: t.space.hair,
   },
   routeSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 2,
-    lineHeight: 17,
+    color: t.colors.text2,
+    marginTop: t.space.hair,
   },
   validationRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   errorText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 }))

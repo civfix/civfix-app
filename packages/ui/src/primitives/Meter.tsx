@@ -69,7 +69,7 @@ const useStyles = makeThemedStyles((t) => ({
   track: {
     height: METER_HEIGHT,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.chartTrack,
+    backgroundColor: t.colors.fill,
     overflow: "hidden",
   },
   fill: {
@@ -78,9 +78,9 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
   },
   fillOk: {
-    backgroundColor: t.colors.chartInk,
+    backgroundColor: t.colors.text,
   },
   fillWarn: {
-    backgroundColor: t.colors.sun["600"],
+    backgroundColor: t.colors.warning,
   },
 }))

@@ -4,7 +4,6 @@ import { Text } from "../typography"
 import { DEFAULT_ATTRIBUTION } from "./mapStyle"
 
 const CREDIT_RIGHT_INSET = 6
-const CREDIT_FONT_SIZE = 9
 
 export interface MapCreditProps {
   /** Lifts the credit above host chrome that floats over the map's bottom edge. */
@@ -18,7 +17,7 @@ export interface MapCreditProps {
 export function MapCredit({ bottomInset = null }: MapCreditProps) {
   const styles = useStyles()
   return (
-    <Text style={[styles.credit, bottomInset != null ? { bottom: bottomInset } : null]} pointerEvents="none">
+    <Text variant="caption" style={[styles.credit, bottomInset != null ? { bottom: bottomInset } : null]} pointerEvents="none">
       {DEFAULT_ATTRIBUTION}
     </Text>
   )
@@ -29,8 +28,6 @@ const useStyles = makeThemedStyles((t) => ({
     position: "absolute",
     bottom: t.space["1"],
     right: CREDIT_RIGHT_INSET,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: CREDIT_FONT_SIZE,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

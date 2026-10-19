@@ -30,7 +30,7 @@ export function CheckinRosterSection({
   const { t: tRoster } = useT("host-common")
   return (
     <View style={styles.roster}>
-      <Text style={styles.rosterTitle} accessibilityRole="header" {...headingLevel(2)}>
+      <Text variant="title3" style={styles.rosterTitle} accessibilityRole="header" {...headingLevel(2)}>
         {t("roster.title")}
       </Text>
       <RosterSearchField
@@ -42,9 +42,9 @@ export function CheckinRosterSection({
         onFocusChange={onSearchFocusChange}
       />
       {roster.isLoading ? (
-        <Text style={styles.muted}>{tRoster("roster.loading")}</Text>
+        <Text variant="footnote" style={styles.muted}>{tRoster("roster.loading")}</Text>
       ) : roster.isError ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
           {tRoster("roster.error")}
         </Text>
       ) : waiting.length === 0 ? (
@@ -59,18 +59,12 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   rosterTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["16"],
     color: t.colors.text,
   },
   muted: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

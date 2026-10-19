@@ -52,7 +52,7 @@ export function SavedPostsBody() {
       ]}
       onPress={loadMore}
     >
-      <Text style={sectionStyles.loadMoreText}>
+      <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
         {isFetchingNextPage ? t("thread.loading") : t("saved.load_more")}
       </Text>
     </Pressable>
@@ -78,5 +78,5 @@ export function SavedPostsBody() {
 const useStyles = makeThemedStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.bg },
   content: { flexGrow: 1, paddingBottom: t.space["4"] },
-  state: { paddingVertical: t.space["6"], paddingHorizontal: t.space["4"], textAlign: "center", color: t.colors.textSubtle },
+  state: { paddingVertical: t.space["6"], paddingHorizontal: t.space["4"], textAlign: "center", color: t.colors.text3 },
 }))

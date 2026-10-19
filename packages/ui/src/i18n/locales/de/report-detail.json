@@ -45,7 +45,7 @@
   },
   "category_tag_a11y": "{{category}}",
   "timeline": {
-    "label": "UPDATES",
+    "label": "Updates",
     "reported_by_you": "Von dir gemeldet",
     "reported_by_neighbor": "Von einem Nachbarn gemeldet",
     "forwarded_to_city": "An die Stadtverwaltung weitergeleitet",
@@ -71,9 +71,9 @@
       "removed": "Entfernt"
     }
   },
-  "updates_label": "UPDATES",
+  "updates_label": "Updates",
   "linked_events": {
-    "heading": "AUFRÄUMAKTIONEN"
+    "heading": "Aufräumaktionen"
   },
   "tabs": {
     "timeline": "Verlauf",

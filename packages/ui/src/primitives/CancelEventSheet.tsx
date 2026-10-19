@@ -3,8 +3,7 @@ import { MAX_EVENT_CANCEL_REASON } from "@civfix/contract"
 import { TextInput } from "./TextInput"
 import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../theme"
 import { Text } from "../typography"
-import { PrimaryButton } from "./PrimaryButton"
-import { SecondaryButton } from "./SecondaryButton"
+import { Button } from "./Button"
 import { ModalCardSheet, modalSheetInputStyle } from "./ModalCardSheet"
 import { useT } from "../i18n"
 import { useResetOnOpen } from "./useModalClosed"
@@ -46,15 +45,13 @@ export function CancelEventSheet({
       visible={visible}
       onClose={onClose}
       onCommit={commit}
-      headerIcon="Ban"
-      headerIconColor={th.colors.dangerInk}
       title={t("title")}
       dismissLabel={t("a11y.dismiss")}
       error={error}
       actions={
         <>
-          <SecondaryButton label={t("actions.keep")} onPress={onClose} size="sm" />
-          <PrimaryButton
+          <Button variant="secondary" label={t("actions.keep")} onPress={onClose} size="compact" />
+          <Button
             label={t("actions.confirm")}
             variant="destructive"
             onPress={commit}
@@ -64,7 +61,7 @@ export function CancelEventSheet({
         </>
       }
     >
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("caption")}
       </Text>
 
@@ -75,7 +72,7 @@ export function CancelEventSheet({
         multiline
         maxLength={MAX_EVENT_CANCEL_REASON}
         placeholder={t("reason.placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         accessibilityLabel={t("reason.a11y")}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

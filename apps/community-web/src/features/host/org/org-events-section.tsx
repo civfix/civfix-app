@@ -29,10 +29,10 @@ export function OrgEventsSection() {
     <section aria-labelledby="org-events" className="flex flex-col gap-token-3">
       <div className="flex flex-wrap items-center justify-between gap-token-3">
         <div>
-          <h2 id="org-events" className="font-display text-token-16 font-bold text-console-ink">
+          <h2 id="org-events" className="font-display text-title3 font-bold text-console-ink">
             {t("events.title", { defaultValue: "Events" })}
           </h2>
-          <p className="text-token-12 text-console-ink-3">
+          <p className="text-caption text-console-ink-3">
             {t("events.subtitle", {
               defaultValue:
                 "Events linked to this organization. Link one from the event's Settings under Organization.",
@@ -53,9 +53,8 @@ export function OrgEventsSection() {
         onRetry={() => void events.refetch()}
         empty={rows.length === 0}
         emptyState={
-          <EmptyState
+          <EmptyState tone="sky"
             icon={CalendarDays}
-            tone="sky"
             title={t("events.empty_title", { defaultValue: "No events linked yet" })}
             body={t("events.empty_body", {
               defaultValue:

@@ -17,16 +17,16 @@ export function ComposerModeBar({ mode, title, excerpt, accentColor, onCancel }:
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("conversation")
-  const accent = accentColor ?? th.colors.accent
+  const accent = accentColor ?? th.colors.action
   return (
     <View style={styles.root}>
       <View style={[styles.accentLine, { backgroundColor: accent }]} />
-      <Icon icon={mode === "edit" ? iconMap.Pencil : iconMap.CornerUpLeft} size={15} color={accent} />
+      <Icon icon={mode === "edit" ? iconMap.Pencil : iconMap.CornerUpLeft} size="sm" color={accent} />
       <View style={styles.textCol}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text variant="captionStrong" style={styles.title} numberOfLines={1}>
           {title}
         </Text>
-        <Text style={styles.excerpt} numberOfLines={1}>
+        <Text variant="caption" style={styles.excerpt} numberOfLines={1}>
           {excerpt}
         </Text>
       </View>
@@ -38,7 +38,7 @@ export function ComposerModeBar({ mode, title, excerpt, accentColor, onCancel }:
         {...focusRingProps}
         style={({ pressed }) => [styles.cancelBtn, pressed ? styles.cancelBtnPressed : null]}
       >
-        <Icon icon={iconMap.Close} size={16} color={th.colors.textMuted} />
+        <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
       </Pressable>
     </View>
   )
@@ -53,7 +53,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["2"],
     paddingVertical: t.space["1"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   accentLine: QUOTE_ACCENT_LINE,
   textCol: {
@@ -61,25 +61,21 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   title: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
     color: t.colors.text,
   },
   excerpt: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 1,
+    color: t.colors.text2,
+    marginTop: t.space.hair,
   },
   cancelBtn: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
   },
   cancelBtnPressed: {
     opacity: 0.6,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
 }))

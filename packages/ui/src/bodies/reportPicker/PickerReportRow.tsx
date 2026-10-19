@@ -83,6 +83,6 @@ const useStyles = makeThemedStyles((t) => ({
     borderColor: "transparent",
   },
   focused: {
-    borderColor: t.colors.accent,
+    borderColor: t.colors.action,
   },
 }))

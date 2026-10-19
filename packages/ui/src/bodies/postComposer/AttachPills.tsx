@@ -29,7 +29,7 @@ function AttachPanel({
     <ScrollView style={styles.panel} nestedScrollEnabled contentContainerStyle={styles.pickerContent}>
       {group.state === "loading" ? <View style={styles.groupPlaceholder} /> : null}
       {group.state === "empty" ? (
-        <Text style={styles.emptyPicker}>{kind === "events" ? t("empty_events") : t("empty_reports")}</Text>
+        <Text variant="footnote" style={styles.emptyPicker}>{kind === "events" ? t("empty_events") : t("empty_reports")}</Text>
       ) : null}
       {group.state === "list" && kind === "events"
         ? attach.eventCandidates.map((event) => (
@@ -95,8 +95,8 @@ function AttachPill({
       {...focusRingProps}
       style={({ pressed }) => [styles.pill, open ? styles.pillOpen : null, pressed ? styles.listActionPressed : null]}
     >
-      <Icon icon={icon} size={16} color={th.colors.accent} />
-      <Text style={styles.pillText}>{label}</Text>
+      <Icon icon={icon} size="sm" color={th.colors.action} />
+      <Text variant="footnoteStrong" style={styles.pillText}>{label}</Text>
     </Pressable>
   )
 }

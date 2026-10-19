@@ -5,7 +5,7 @@ import { parseMarkdownSubset } from "@civfix/contract/markdown"
 import { renderMarkdownNodes, type MarkdownClasses } from "@/components/markdown/markdown-dom"
 import { cn } from "@/lib/utils"
 
-const CONSOLE_BODY_TEXT = "text-token-14 leading-base text-console-ink-2"
+const CONSOLE_BODY_TEXT = "text-body leading-normal text-console-ink-2"
 
 const CONSOLE_MARKDOWN_CLASSES: MarkdownClasses = {
   paragraph: CONSOLE_BODY_TEXT,

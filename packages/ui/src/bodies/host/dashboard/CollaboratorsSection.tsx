@@ -7,10 +7,10 @@ import { Text, TextLink, iconMap } from "../../../typography"
 import type { IconName } from "../../../typography"
 import {
   Avatar,
-  IconActionButton,
-  IconTile,
+  IconButton,
+  RowIcon,
   LIST_DIVIDER_INSET,
-  LIST_TILE,
+  LIST_LEADING,
   ListRow,
   PopoverMenu,
   SectionCard,
@@ -85,7 +85,7 @@ function MemberRow({
   if (person.deleted) {
     return (
       <ListRow
-        leading={<Avatar name={DELETED_USER_LABEL} seed={person.id} size={LIST_TILE} />}
+        leading={<Avatar name={DELETED_USER_LABEL} seed={person.id} size={LIST_LEADING} />}
         title={DELETED_USER_LABEL}
         titleLines={1}
         sub={roleLabel}
@@ -124,7 +124,7 @@ function MemberRow({
             seed={person.id}
             photoUrl={person.avatarUrl}
             gradient={person.avatar ?? null}
-            size={LIST_TILE}
+            size={LIST_LEADING}
           />
         }
         title={person.name}
@@ -134,10 +134,10 @@ function MemberRow({
         onPress={() => onOpenPerson(person.handle ?? person.id)}
         trailing={
           hasKebab ? (
-            <IconActionButton
+            <IconButton
               ref={menuAnchorRef}
               icon={iconMap.Ellipsis}
-              iconColor={th.colors.textSubtle}
+              color={th.colors.text3}
               onPress={() => {
                 measureMenu()
                 setMenuStep(ACTIONS)
@@ -196,7 +196,7 @@ function PendingInviteRow({
     invite.user?.handle ?? invite.user?.name ?? invite.email ?? t("team.invite_unknown")
   return (
     <ListRow
-      leading={<IconTile icon="Mail" tone="attention" />}
+      leading={<RowIcon icon="Mail" />}
       title={name}
       titleLines={1}
       sub={t("team.invite_row_sub", {
@@ -204,7 +204,7 @@ function PendingInviteRow({
       })}
       trailing={
         <TextLink
-          variant="label"
+          variant="footnoteStrong"
           standalone
           disabled={pending}
           accessibilityLabel={t("team.revoke")}
@@ -291,7 +291,7 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
 
   const invite = (
     <TextLink
-      variant="label"
+      variant="footnoteStrong"
       standalone
       disabled={quotaReached}
       accessibilityLabel={t("team.invite")}
@@ -335,7 +335,7 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
       >
         {members.length === 0 && invites.length === 0 ? (
           <View style={styles.noteRow}>
-            <Text variant="label">{t("team.empty")}</Text>
+            <Text variant="footnoteStrong">{t("team.empty")}</Text>
           </View>
         ) : null}
         {members.map((member) => (
@@ -363,7 +363,7 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
         {membersQuery.hasNextPage ? (
           <View style={styles.moreRow}>
             <TextLink
-              variant="label"
+              variant="footnoteStrong"
               standalone
               accessibilityLabel={t("team.show_more_a11y")}
               disabled={membersQuery.isFetchingNextPage}

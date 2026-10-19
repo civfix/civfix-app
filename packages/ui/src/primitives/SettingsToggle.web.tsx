@@ -1,22 +1,14 @@
 import React from "react"
 import { Pressable, View, type ViewStyle } from "react-native"
 import { makeThemedStyles, motion, useReducedMotion, useTheme, webCursor, focusRingProps } from "../theme"
-import { alpha } from "../theme/alpha"
 import type { SettingsToggleProps } from "./SettingsToggle.types"
-import {
-  trackOffColor,
-  KNOB_OFF_X,
-  KNOB_ON_X,
-  SETTINGS_TOGGLE_TRACK,
-  settingsToggleKnob,
-} from "./SettingsToggle.styles"
+import { KNOB_OFF_X, KNOB_ON_X, SETTINGS_TOGGLE_TRACK, settingsToggleKnob } from "./SettingsToggle.styles"
 
-const KNOB_TRANSITION = `transform ${motion.dur.d2}ms ${motion.ease.spring}`
+const KNOB_TRANSITION = `transform ${motion.dur.d2}ms ${motion.ease.out}`
 
 export function SettingsToggle({
   value,
   onValueChange,
-  onColor,
   accessibilityLabel,
   accessibilityHint,
 }: SettingsToggleProps) {
@@ -36,23 +28,22 @@ export function SettingsToggle({
       accessibilityState={{ checked: value }}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
-      hitSlop={6}
       {...focusRingProps}
-      style={[
-        styles.track,
-        webCursor(),
-        { backgroundColor: value ? (onColor ?? t.colors.brand.bloom) : trackOffColor(t) },
-      ]}
+      style={[styles.target, webCursor()]}
     >
-      <View style={[styles.knob, knobStyle]} />
+      <View style={[styles.track, { backgroundColor: value ? t.colors.action : t.colors.outline }]}>
+        <View style={[styles.knob, knobStyle]} />
+      </View>
     </Pressable>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  track: SETTINGS_TOGGLE_TRACK,
-  knob: {
-    ...settingsToggleKnob(t),
-    boxShadow: `0 2px 4px ${alpha(t.colors.shadowColor, 0.2)}`,
+  target: {
+    minHeight: 44,
+    justifyContent: "center",
+    flexShrink: 0,
   },
+  track: SETTINGS_TOGGLE_TRACK,
+  knob: settingsToggleKnob(t),
 }))

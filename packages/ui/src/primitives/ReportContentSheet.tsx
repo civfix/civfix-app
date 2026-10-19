@@ -5,8 +5,7 @@ import { CONTENT_REPORT_DETAILS_MAX, type ContentReportReason } from "@civfix/co
 import { a11yState, makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
-import { PrimaryButton } from "./PrimaryButton"
-import { SecondaryButton } from "./SecondaryButton"
+import { Button } from "./Button"
 import { ModalCardSheet, modalSheetInputStyle } from "./ModalCardSheet"
 import { useResetOnOpen } from "./useModalClosed"
 
@@ -68,18 +67,17 @@ export function ReportContentSheet({
       onClose={onClose}
       onClosed={onClosed}
       onCommit={commit}
-      headerIcon="Flag"
       title={t("title", { subject: subjectLabel })}
       dismissLabel={t("backdrop.dismiss")}
       error={error}
       actions={
         <>
-          <SecondaryButton label={t("actions.cancel")} onPress={onClose} size="sm" />
-          <PrimaryButton label={t("actions.submit")} onPress={commit} loading={pending} disabled={!canSubmit} />
+          <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} size="compact" />
+          <Button label={t("actions.submit")} onPress={commit} loading={pending} disabled={!canSubmit} />
         </>
       }
     >
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("prompt")}
       </Text>
 
@@ -103,13 +101,13 @@ export function ReportContentSheet({
               onPress={() => setReason(value)}
             >
               <Text
-                variant={selected ? "bodyStrong" : "body"}
-                color={selected ? th.colors.text : th.colors.textMuted}
+                variant={selected ? "headline" : "body"}
+                color={selected ? th.colors.text : th.colors.text2}
                 style={styles.reasonLabel}
               >
                 {label}
               </Text>
-              {selected ? <Icon icon={iconMap.Check} size={16} color={th.colors.accent} /> : null}
+              {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.action} /> : null}
             </Pressable>
           )
         })}
@@ -122,7 +120,7 @@ export function ReportContentSheet({
         multiline
         maxLength={CONTENT_REPORT_DETAILS_MAX}
         placeholder={t("details.placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         accessibilityLabel={t("details.a11y")}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -143,12 +141,12 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   reasonRowSelected: {
-    borderColor: t.colors.accent,
+    borderColor: t.colors.action,
   },
   reasonRowPressed: {
     opacity: 0.6,

@@ -29,7 +29,7 @@ export function PersonActions({
   return (
     <View style={styles.actions}>
       {profile.blockedByMe ? (
-        <Text style={styles.blockedLabel}>{t("blocked.label")}</Text>
+        <Text variant="footnoteStrong" style={styles.blockedLabel}>{t("blocked.label")}</Text>
       ) : (
         <>
           <FollowButton
@@ -46,8 +46,8 @@ export function PersonActions({
             {...focusRingProps}
             style={({ pressed }) => [styles.secondary, pressed ? styles.secondaryPressed : null]}
           >
-            <Icon icon={iconMap.MessageCircle} size={17} color={th.colors.text} />
-            <Text style={styles.secondaryText}>{t("actions.message")}</Text>
+            <Icon icon={iconMap.MessageCircle} size="md" color={th.colors.text} />
+            <Text variant="headline" style={styles.secondaryText}>{t("actions.message")}</Text>
           </Pressable>
         </>
       )}
@@ -60,7 +60,7 @@ export function PersonActions({
         {...focusRingProps}
         style={({ pressed }) => [styles.overflowBtn, pressed ? styles.secondaryPressed : null]}
       >
-        <Icon icon={iconMap.Ellipsis} size={18} color={th.colors.text} />
+        <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text} />
       </Pressable>
     </View>
   )

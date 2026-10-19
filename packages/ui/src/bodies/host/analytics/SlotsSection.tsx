@@ -19,9 +19,9 @@ export function SlotsSection({ data }: { data: GetEventAnalyticsResponse }) {
     <SectionCard label={t("page.slots_section")}>
       {rows.length > 0 ? (
         <BarChart
-          bars={breakdownBars(rows, th.colors.accent)}
+          bars={breakdownBars(rows, th.colors.action)}
           horizontal
-          labelColor={th.colors.textMuted}
+          labelColor={th.colors.text2}
           accessibilityLabel={t("page.slots_section")}
         />
       ) : (

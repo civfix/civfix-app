@@ -37,16 +37,16 @@ export function FormValidationRow({ error, hint }: { error: string | null; hint:
   if (error) {
     return (
       <View style={styles.validationRow}>
-        <Icon icon={iconMap.AlertCircle} size={15} color={th.colors.brand.bloom} />
-        <Text style={styles.errorText}>{error}</Text>
+        <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+        <Text variant="caption" style={styles.errorText}>{error}</Text>
       </View>
     )
   }
   if (!hint) return null
   return (
     <View style={styles.validationRow}>
-      <Icon icon={iconMap.Info} size={15} color={th.colors.textSubtle} />
-      <Text style={styles.hintText}>{hint}</Text>
+      <Icon icon={iconMap.Info} size="sm" color={th.colors.text3} />
+      <Text variant="caption" style={styles.hintText}>{hint}</Text>
     </View>
   )
 }
@@ -65,19 +65,15 @@ const useStyles = makeThemedStyles((t) => ({
   validationRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     justifyContent: "center",
   },
   errorText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   hintText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

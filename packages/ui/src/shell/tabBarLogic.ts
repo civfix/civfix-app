@@ -1,6 +1,7 @@
 import type { Snap, View } from "../nav"
 import { MOTION } from "../theme/motion"
 import { clamp01 } from "../math/clamp"
+import { ICON_SIZE, type IconSize } from "../typography/Icon"
 import { DOCK_H, DOCK_MORPH_SHRINK, DOCK_MORPH_TOP_OFFSET } from "../surface/liquidGlass/liquidGlassModel"
 
 export type TabId = "home" | "map" | "messages" | "report"
@@ -27,11 +28,9 @@ export const TAB_ANIMATION_MS = MOTION.tabPill.duration
 export const TAB_EASING_CSS = "cubic-bezier(.22,1,.36,1)"
 export const TAB_BAR_HEIGHT = 60
 
-export const TAB_ICON_SIZE = 25
-/** The web dock's tab and search-orb glyphs, which the expanded rail repeats. */
-export const DOCK_TAB_GLYPH_SIZE = 24
-export const DOCK_ORB_GLYPH_SIZE = 22
-export const TAB_ICON_STROKE_WIDTH = 2.4
+/** Tab-bar glyphs are the `lg` icon step; the number is for layout math around the glyph. */
+export const TAB_ICON: IconSize = "lg"
+export const TAB_ICON_SIZE = ICON_SIZE[TAB_ICON]
 export const TAB_ICON_CENTER_Y = DOCK_H / 2
 export const TAB_PILL_INSET_Y = 4
 export const TAB_PILL_INSET_X = 5

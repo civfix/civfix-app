@@ -179,7 +179,7 @@ export function SettingsScreen() {
   return (
     <div className="flex flex-col gap-token-5">
       <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-token-16 font-bold text-console-ink">
+        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
           {t("registration.title")}
         </h2>
         <div className="flex flex-col gap-token-4">
@@ -224,7 +224,7 @@ export function SettingsScreen() {
             </Field>
           </div>
           {zoneNames.hint ? (
-            <p className="text-token-12 text-console-ink-3">
+            <p className="text-caption text-console-ink-3">
               {t("registration.zone_hint", { zone: zoneNames.hint })}
             </p>
           ) : null}
@@ -232,7 +232,7 @@ export function SettingsScreen() {
       </section>
 
       <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-token-16 font-bold text-console-ink">
+        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
           {t("messaging.title")}
         </h2>
         <div className="flex flex-col gap-token-4">
@@ -277,10 +277,10 @@ export function SettingsScreen() {
 
       {canLinkOrg ? (
         <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-          <h2 className="mb-token-1 font-display text-token-16 font-bold text-console-ink">
+          <h2 className="mb-token-1 font-display text-title3 font-bold text-console-ink">
             {to("event_link.title", { defaultValue: "Organization" })}
           </h2>
-          <p className="mb-token-4 text-token-13 text-console-ink-3">
+          <p className="mb-token-4 text-footnote text-console-ink-3">
             {to("event_link.body", {
               defaultValue:
                 "Host this event under an organization: it carries the organization's name and verification badge, and its admins can manage the event.",
@@ -324,7 +324,7 @@ export function SettingsScreen() {
             />
           </Field>
           {linkableOrgs.length === 0 && !orgs.isPending ? (
-            <p className="mt-token-2 text-token-12 text-console-ink-3">
+            <p className="mt-token-2 text-caption text-console-ink-3">
               {to("event_link.none", {
                 defaultValue: "You are not an owner or admin of any organization yet.",
               })}{" "}
@@ -340,7 +340,7 @@ export function SettingsScreen() {
       ) : null}
 
       <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-token-16 font-bold text-console-ink">
+        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
           {t("donations.title")}
         </h2>
         <Field
@@ -359,7 +359,7 @@ export function SettingsScreen() {
           />
         </Field>
         {event.organization?.donationUrl ? (
-          <p className="mt-token-2 text-token-12 text-console-ink-3">
+          <p className="mt-token-2 text-caption text-console-ink-3">
             {t("donations.org_fallback", { org: event.organization.name })}
           </p>
         ) : null}
@@ -372,10 +372,10 @@ export function SettingsScreen() {
       </div>
 
       <section className="rounded-md border border-console-bloom-strong/40 bg-console-bloom-soft p-token-4">
-        <h2 className="mb-token-2 font-display text-token-16 font-bold text-console-bloom-strong">
+        <h2 className="mb-token-2 font-display text-title3 font-bold text-console-bloom-strong">
           {t("danger.title")}
         </h2>
-        <p className="mb-token-3 text-token-13 text-console-ink-2">{t("danger.body")}</p>
+        <p className="mb-token-3 text-footnote text-console-ink-2">{t("danger.body")}</p>
         <ConsoleButton
           variant="destructive"
           size="sm"

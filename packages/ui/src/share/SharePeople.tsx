@@ -22,7 +22,6 @@ const ROW_AVATAR = 40
 const TILE_BADGE_SIZE = 20
 /** The row's selected badge and its empty checkbox share one footprint, so toggling never shifts the row. */
 const ROW_CHECK_SIZE = 22
-const SECTION_LABEL_LETTER_SPACING = 0.4
 
 export interface SharePeopleProps {
   view: SharePeopleView
@@ -38,7 +37,7 @@ const SelectedBadge = memo(function SelectedBadge({ size }: { size: number }) {
   const th = useTheme()
   return (
     <View style={[styles.badge, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Icon icon={iconMap.Check} size={size * 0.6} color={th.colors.onAccent} />
+      <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} />
     </View>
   )
 })
@@ -127,11 +126,11 @@ const PersonRow = memo(function PersonRow({
         decorative
       />
       <View style={styles.rowMeta}>
-        <Text variant="bodyStrong" numberOfLines={1}>
+        <Text variant="headline" numberOfLines={1}>
           {person.displayName}
         </Text>
         {person.handle.length > 0 ? (
-          <Text variant="caption" color={th.colors.textMuted} numberOfLines={1}>
+          <Text variant="caption" color={th.colors.text2} numberOfLines={1}>
             @{person.handle}
           </Text>
         ) : null}
@@ -166,7 +165,7 @@ export function SharePeople({ view, selected, query, searchPending, searchFailed
 
   if (view.mode === "prompt") {
     return (
-      <Text variant="caption" color={th.colors.textMuted} style={[styles.prompt, sizing]}>
+      <Text variant="caption" color={th.colors.text2} style={[styles.prompt, sizing]}>
         {t("recipients.empty_prompt")}
       </Text>
     )
@@ -175,7 +174,7 @@ export function SharePeople({ view, selected, query, searchPending, searchFailed
   if (view.mode === "recent") {
     return (
       <View style={[styles.recent, sizing]}>
-        <Text variant="label" color={th.colors.textSubtle} style={styles.sectionLabel}>
+        <Text variant="footnoteStrong" color={th.colors.text3} style={styles.sectionLabel}>
           {t("recipients.recent")}
         </Text>
         <FlatList
@@ -195,9 +194,9 @@ export function SharePeople({ view, selected, query, searchPending, searchFailed
     return (
       <View style={[styles.prompt, sizing]}>
         {searchPending ? (
-          <ActivityIndicator color={th.colors.textSubtle} />
+          <ActivityIndicator color={th.colors.text3} />
         ) : (
-          <Text variant="caption" color={th.colors.textMuted}>
+          <Text variant="caption" color={th.colors.text2}>
             {searchFailed ? t("recipients.search_failed") : t("recipients.no_results", { handle: query })}
           </Text>
         )}
@@ -226,8 +225,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   sectionLabel: {
-    textTransform: "uppercase",
-    letterSpacing: SECTION_LABEL_LETTER_SPACING,
   },
   tiles: {
     gap: t.space["3"],
@@ -239,13 +236,13 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   tileAvatar: {
-    padding: 2,
+    padding: t.space.hair,
     borderRadius: t.radius.pill,
     borderWidth: 2,
     borderColor: "transparent",
   },
   tileAvatarSelected: {
-    borderColor: t.colors.brand.moss,
+    borderColor: t.colors.action,
   },
   tileBadge: {
     position: "absolute",
@@ -259,7 +256,7 @@ const useStyles = makeThemedStyles((t) => ({
   badge: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.brand.moss,
+    backgroundColor: t.colors.action,
     borderWidth: 2,
     borderColor: t.colors.surface,
   },
@@ -275,7 +272,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     paddingVertical: t.space["2"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowMeta: {
     flex: 1,
@@ -286,6 +283,6 @@ const useStyles = makeThemedStyles((t) => ({
     height: ROW_CHECK_SIZE,
     borderRadius: ROW_CHECK_SIZE / 2,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
 }))

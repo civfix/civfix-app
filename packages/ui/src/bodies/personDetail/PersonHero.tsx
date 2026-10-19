@@ -26,20 +26,20 @@ export function PersonHero({
           size={72}
         />
         <View style={styles.nameRow}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text variant="title2" style={styles.name} numberOfLines={1}>
             {profile.name}
           </Text>
           {profile.official ? <VerifiedBadge size="md" /> : null}
         </View>
         {profile.handle ? (
           <View style={styles.handleRow}>
-            <Text style={styles.handle} numberOfLines={1}>
+            <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
               @{profile.handle}
             </Text>
           </View>
         ) : null}
         {profile.bio ? (
-          <Text style={styles.bio} numberOfLines={4}>
+          <Text variant="footnote" style={styles.bio} numberOfLines={4}>
             {profile.bio}
           </Text>
         ) : null}

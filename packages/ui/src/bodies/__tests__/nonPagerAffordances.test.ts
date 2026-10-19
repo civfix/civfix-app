@@ -18,19 +18,19 @@ function styleBlock(source: string, name: string): string {
 }
 
 describe("the pill's ink separates a pager from an affordance that is not one", () => {
-  it("offers an accent variant alongside the muted pager text", () => {
-    expect(styleBlock(SECTION_STYLES, "loadMoreText")).toMatch(/color: t\.colors\.textMuted/)
-    expect(styleBlock(SECTION_STYLES, "loadMoreAccentText")).toMatch(/color: t\.colors\.accentText/)
-    expect(styleBlock(SECTION_STYLES, "loadMoreError")).toMatch(/color: t\.colors\.dangerInk/)
+  it("offers a full-ink variant alongside the secondary-ink pager text", () => {
+    expect(styleBlock(SECTION_STYLES, "loadMoreText")).toMatch(/color: t\.colors\.text2/)
+    expect(styleBlock(SECTION_STYLES, "loadMoreAccentText")).toMatch(/color: t\.colors\.text,/)
+    expect(styleBlock(SECTION_STYLES, "loadMoreError")).toMatch(/color: t\.colors\.danger/)
   })
 
-  it("paints View conversation - the only way into a thread - in accent, not pager grey", () => {
+  it("paints View conversation - the only way into a thread - in full ink, not pager grey", () => {
     expect(POST_DETAIL).toContain("sectionStyles.loadMoreAccentText")
     expect(POST_DETAIL).not.toContain("sectionStyles.loadMoreText")
     expect(POST_DETAIL).toContain("sectionStyles.loadMore,")
   })
 
-  it("paints a failed page's retry in accent and its error line in danger ink", () => {
+  it("paints a failed page's retry in full ink and its error line in danger ink", () => {
     expect(PROFILE_EVENTS).toContain(
       "more.isRetry ? sectionStyles.loadMoreAccentText : sectionStyles.loadMoreText",
     )

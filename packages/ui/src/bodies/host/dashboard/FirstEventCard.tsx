@@ -2,10 +2,9 @@ import React from "react"
 import { View } from "react-native"
 import { makeThemedStyles, useTheme } from "../../../theme"
 import { Icon, Text, iconMap, type IconName } from "../../../typography"
-import { IconTile, PrimaryButton, SectionCard } from "../../../primitives"
+import { RowIcon, Button, SectionCard } from "../../../primitives"
 import { useT } from "../../../i18n"
 
-const STEP_ICON = 16
 
 const STEPS: readonly { key: string; icon: IconName }[] = [
   { key: "first_event.step_signup", icon: "Users" },
@@ -25,22 +24,22 @@ export function FirstEventCard({ onCreate }: FirstEventCardProps) {
     <SectionCard>
       <View style={styles.root}>
         <View style={styles.head}>
-          <IconTile icon="Calendar" />
-          <Text variant="heading" style={styles.title}>
+          <RowIcon icon="Calendar" />
+          <Text variant="title3" style={styles.title}>
             {t("first_event.title")}
           </Text>
         </View>
         <View style={styles.steps}>
           {STEPS.map((step) => (
             <View key={step.key} style={styles.step}>
-              <Icon icon={iconMap[step.icon]} size={STEP_ICON} color={th.colors.textSubtle} />
-              <Text variant="label" style={styles.stepCopy}>
+              <Icon icon={iconMap[step.icon]} size="sm" color={th.colors.text3} />
+              <Text variant="footnoteStrong" style={styles.stepCopy}>
                 {t(step.key)}
               </Text>
             </View>
           ))}
         </View>
-        <PrimaryButton
+        <Button
           label={t("first_event.cta")}
           icon={iconMap.Plus}
           accessibilityLabel={t("create.a11y_personal")}

@@ -3,7 +3,7 @@ import animate from "tailwindcss-animate"
 import { tokens } from "@civfix/tokens"
 import { Z_LAYERS } from "./src/styles/z-layers"
 
-const { color, fontSize, radius, shadow, space } = tokens
+const { color, radius, space, type } = tokens
 
 const px = (n: number): string => `${n}px`
 
@@ -36,39 +36,60 @@ const config: Config = {
     },
     extend: {
       colors: {
-        border: "hsl(var(--shadcn-border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        border: schemeVar("--shadcn-border"),
+        input: schemeVar("--input"),
+        ring: schemeVar("--ring"),
+        background: schemeVar("--background"),
+        foreground: schemeVar("--foreground"),
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: schemeVar("--primary"),
+          foreground: schemeVar("--primary-foreground"),
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          DEFAULT: schemeVar("--secondary"),
+          foreground: schemeVar("--secondary-foreground"),
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: schemeVar("--destructive"),
+          foreground: schemeVar("--destructive-foreground"),
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: schemeVar("--muted"),
+          foreground: schemeVar("--muted-foreground"),
         },
         accent: {
-          DEFAULT: "hsl(var(--shadcn-accent))",
-          foreground: "hsl(var(--shadcn-accent-foreground))",
+          DEFAULT: schemeVar("--shadcn-accent"),
+          foreground: schemeVar("--shadcn-accent-foreground"),
         },
         popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: schemeVar("--popover"),
+          foreground: schemeVar("--popover-foreground"),
         },
         card: {
-          DEFAULT: "hsl(var(--shadcn-card))",
-          foreground: "hsl(var(--shadcn-card-foreground))",
+          DEFAULT: schemeVar("--shadcn-card"),
+          foreground: schemeVar("--shadcn-card-foreground"),
         },
+
+        surface: schemeVar("--surface"),
+        fill: schemeVar("--fill"),
+        separator: schemeVar("--separator"),
+        outline: schemeVar("--outline"),
+        text: {
+          DEFAULT: schemeVar("--text"),
+          2: schemeVar("--text2"),
+          3: schemeVar("--text3"),
+        },
+        action: {
+          DEFAULT: schemeVar("--action"),
+          foreground: schemeVar("--on-action"),
+        },
+        danger: {
+          DEFAULT: schemeVar("--danger"),
+          foreground: schemeVar("--on-danger"),
+          wash: schemeVar("--danger-wash"),
+        },
+        success: schemeVar("--success"),
+        warning: schemeVar("--warning"),
 
         bloom: hueRamp("bloom"),
         moss: hueRamp("moss"),
@@ -139,22 +160,14 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
 
+      // The seven named text styles with their fixed line heights; weight comes from font-normal /
+      // font-semibold / font-bold so a class never carries two weights.
       fontSize: Object.fromEntries(
-        Object.entries(fontSize).map(([k, v]) => [`token-${k}`, v]),
+        Object.entries(type).map(([name, spec]) => [
+          name,
+          [px(spec.size), { lineHeight: px(spec.line), letterSpacing: spec.tracking ? px(spec.tracking) : "0" }],
+        ]),
       ),
-
-      lineHeight: {
-        tight: String(tokens.lineHeight.tight),
-        snug: String(tokens.lineHeight.snug),
-        base: String(tokens.lineHeight.base),
-        loose: String(tokens.lineHeight.loose),
-      },
-
-      letterSpacing: {
-        tightest: tokens.tracking.tight,
-        snugger: tokens.tracking.snug,
-        wider: tokens.tracking.wide,
-      },
 
       spacing: Object.fromEntries(
         Object.entries(space).map(([k, v]) => [`token-${k}`, px(v)]),
@@ -163,7 +176,6 @@ const config: Config = {
       borderRadius: {
         lg: px(radius.lg),
         xl: px(radius.xl),
-        "2xl": px(radius["2xl"]),
         md: px(radius.md),
         sm: px(radius.sm),
         xs: px(radius.xs),
@@ -171,13 +183,10 @@ const config: Config = {
       },
 
       boxShadow: {
-        s1: shadow.s1,
-        s2: shadow.s2,
-        s3: shadow.s3,
-        s4: shadow.s4,
-        pin: shadow.pin,
-        sheen: shadow.sheenTop,
-        ring: shadow.ring,
+        s1: "var(--shadow-1)",
+        s3: "var(--shadow-2)",
+        pin: "var(--shadow-pin)",
+        ring: "var(--focus-ring)",
         "console-1": "var(--console-shadow-1)",
         "console-2": "var(--console-shadow-2)",
         "console-3": "var(--console-shadow-3)",
@@ -191,7 +200,6 @@ const config: Config = {
 
       transitionTimingFunction: {
         out: tokens.motion.ease.out,
-        spring: tokens.motion.ease.spring,
         "in-out": tokens.motion.ease.inOut,
       },
 
@@ -199,7 +207,6 @@ const config: Config = {
         d1: ms(tokens.motion.dur.d1),
         d2: ms(tokens.motion.dur.d2),
         d3: ms(tokens.motion.dur.d3),
-        d4: ms(tokens.motion.dur.d4),
       },
     },
   },

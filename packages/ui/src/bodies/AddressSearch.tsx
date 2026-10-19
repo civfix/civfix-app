@@ -28,7 +28,7 @@ export function AddressSearch({ value, onChangeText, onPick }: AddressSearchProp
   return (
     <View>
       <View style={[styles.field, focused ? styles.fieldFocused : null]}>
-        <Icon icon={iconMap.Search} size={17} color={th.colors.textSubtle} />
+        <Icon icon={iconMap.Search} size="md" color={th.colors.text3} />
         <TextInput
           value={value}
           onChangeText={onChange}
@@ -39,13 +39,13 @@ export function AddressSearch({ value, onChangeText, onPick }: AddressSearchProp
           onBlur={() => setFocused(false)}
           placeholder={t("input.placeholder")}
           accessibilityLabel={t("input.a11y")}
-          placeholderTextColor={th.colors.textSubtle}
-          selectionColor={th.colors.brand.bloom}
+          placeholderTextColor={th.colors.text3}
+          selectionColor={th.colors.action}
           autoCorrect={false}
           style={[styles.input, webInputReset]}
         />
         {loading ? (
-          <ActivityIndicator size="small" color={th.colors.textSubtle} />
+          <ActivityIndicator size="small" color={th.colors.text3} />
         ) : value.length > 0 ? (
           <Pressable
             onPress={clear}
@@ -55,7 +55,7 @@ export function AddressSearch({ value, onChangeText, onPick }: AddressSearchProp
             {...focusRingProps}
             style={({ pressed }) => [styles.clear, pressed ? styles.pressed : null]}
           >
-            <Icon icon={iconMap.Close} size={15} color={th.colors.textMuted} />
+            <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
           </Pressable>
         ) : null}
       </View>
@@ -75,13 +75,13 @@ export function AddressSearch({ value, onChangeText, onPick }: AddressSearchProp
                 pressed ? styles.resultPressed : null,
               ]}
             >
-              <Icon icon={iconMap.MapPin} size={16} color={th.colors.textSubtle} />
+              <Icon icon={iconMap.MapPin} size="sm" color={th.colors.text3} />
               <View style={styles.resultMeta}>
-                <Text style={styles.resultName} numberOfLines={1}>
+                <Text variant="headline" style={styles.resultName} numberOfLines={1}>
                   {s.label}
                 </Text>
                 {s.secondary ? (
-                  <Text style={styles.resultAddr} numberOfLines={1}>
+                  <Text variant="caption" style={styles.resultAddr} numberOfLines={1}>
                     {s.secondary}
                   </Text>
                 ) : null}
@@ -89,15 +89,15 @@ export function AddressSearch({ value, onChangeText, onPick }: AddressSearchProp
             </Pressable>
           ))}
           {results.some((s) => s.source === "mapbox") ? (
-            <Text style={styles.attribution}>© Mapbox © OpenStreetMap</Text>
+            <Text variant="caption" style={styles.attribution}>© Mapbox © OpenStreetMap</Text>
           ) : null}
         </View>
       ) : status === "failed" ? (
         <View style={styles.results}>
           <View style={styles.result}>
-            <Icon icon={iconMap.AlertCircle} size={16} color={th.colors.textSubtle} />
+            <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.text3} />
             <View style={styles.resultMeta}>
-              <Text style={styles.resultAddr} numberOfLines={2}>
+              <Text variant="caption" style={styles.resultAddr} numberOfLines={2}>
                 {t("error.failed")}
               </Text>
             </View>
@@ -108,16 +108,16 @@ export function AddressSearch({ value, onChangeText, onPick }: AddressSearchProp
               {...focusRingProps}
               style={({ pressed }) => [styles.retry, pressed ? styles.pressed : null]}
             >
-              <Text style={styles.retryText}>{t("error.retry")}</Text>
+              <Text variant="footnoteStrong" style={styles.retryText}>{t("error.retry")}</Text>
             </Pressable>
           </View>
         </View>
       ) : status === "empty" ? (
         <View style={styles.results}>
           <View style={styles.result}>
-            <Icon icon={iconMap.Info} size={16} color={th.colors.textSubtle} />
+            <Icon icon={iconMap.Info} size="sm" color={th.colors.text3} />
             <View style={styles.resultMeta}>
-              <Text style={styles.resultAddr} numberOfLines={2}>
+              <Text variant="caption" style={styles.resultAddr} numberOfLines={2}>
                 {t("empty.noMatches")}
               </Text>
             </View>
@@ -136,34 +136,32 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
     minHeight: 52,
   },
   fieldFocused: inputFocusedStyle(t),
   input: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["16"],
+    ...t.type.body,
     color: t.colors.text,
     paddingVertical: t.space["3"],
   },
   clear: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   results: {
     marginTop: t.space["2"],
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     overflow: "hidden",
-    ...t.shadows.s2,
   },
   result: {
     flexDirection: "row",
@@ -174,25 +172,21 @@ const useStyles = makeThemedStyles((t) => ({
   },
   resultDivider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   resultPressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   resultMeta: {
     flex: 1,
     minWidth: 0,
   },
   resultName: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   resultAddr: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   pressed: {
     opacity: PRESSED_OPACITY,
@@ -203,17 +197,13 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["2"],
   },
   retryText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   attribution: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 10,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["2"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
   },
 }))

@@ -179,9 +179,9 @@ describe("Toast card layout", () => {
     expect(TOAST_SOURCE).toContain("style={styles.action}")
   })
 
-  it("holds the icon at 16 px in a non-shrinking box", () => {
+  it("holds the icon at the small icon step in a non-shrinking box", () => {
     expect(TOAST_SOURCE).toMatch(
-      /<View style=\{styles\.icon\}>\s*<Icon icon=\{iconMap\[iconName\]\} size=\{16\}/,
+      /<View style=\{styles\.icon\}>\s*<Icon icon=\{iconMap\[iconName\]\} size="sm"/,
     )
     expect(TOAST_SOURCE).toMatch(/icon: \{\s*flexShrink: 0,\s*\}/)
   })

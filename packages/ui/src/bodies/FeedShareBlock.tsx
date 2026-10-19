@@ -161,10 +161,10 @@ export function FeedSharePreview({
           decorative
         />
         <View style={styles.headText}>
-          <Text variant="bodyStrong" numberOfLines={1}>
+          <Text variant="headline" numberOfLines={1}>
             {authorName}
           </Text>
-          <Text variant="caption" color={t.colors.textSubtle}>
+          <Text variant="caption" color={t.colors.text3}>
             {nowLabel}
           </Text>
         </View>
@@ -172,7 +172,7 @@ export function FeedSharePreview({
 
       {readOnly ? (
         caption.trim().length > 0 ? (
-          <Text style={styles.captionRead}>{caption.trim()}</Text>
+          <Text variant="body" style={styles.captionRead}>{caption.trim()}</Text>
         ) : null
       ) : (
         <TextInput
@@ -180,8 +180,8 @@ export function FeedSharePreview({
           value={caption}
           onChangeText={onChangeCaption}
           placeholder={placeholder}
-          placeholderTextColor={t.colors.textSubtle}
-          selectionColor={t.colors.brand.bloom}
+          placeholderTextColor={t.colors.text3}
+          selectionColor={t.colors.action}
           multiline
           maxLength={FEED_CAPTION_MAX}
           textAlignVertical="top"
@@ -190,7 +190,7 @@ export function FeedSharePreview({
       )}
 
       {!readOnly && caption.length >= FEED_CAPTION_COUNTER_AT ? (
-        <Text
+        <Text variant="caption"
           style={[styles.counter, overCap ? styles.counterMax : null]}
           accessibilityLabel={tc("caption_remaining_a11y", { count: FEED_CAPTION_MAX - caption.length })}
         >
@@ -201,7 +201,7 @@ export function FeedSharePreview({
       <View style={styles.attach}>
         {attachment ?? (
           <View style={styles.dashed}>
-            <Text variant="caption" color={t.colors.textSubtle}>
+            <Text variant="caption" color={t.colors.text3}>
               {attachmentPlaceholder ?? ""}
             </Text>
           </View>
@@ -230,7 +230,7 @@ export function FeedSharePreview({
         inner
       )}
       {footnote ? (
-        <Text variant="caption" color={t.colors.textSubtle} style={styles.footnote}>
+        <Text variant="caption" color={t.colors.text3} style={styles.footnote}>
           {footnote}
         </Text>
       ) : null}
@@ -244,13 +244,13 @@ export function FeedShareEventCard({ title, whenLabel }: { title: string; whenLa
   return (
     <View style={styles.eventCard}>
       <View style={styles.eventGlyph}>
-        <Icon icon={iconMap.Calendar} size={22} color={t.colors.moss["700"]} />
+        <Icon icon={iconMap.Calendar} size="md" color={t.colors.action} />
       </View>
       <View style={styles.eventBody}>
-        <Text variant="bodyStrong" numberOfLines={1} style={styles.eventTitle}>
+        <Text variant="headline" numberOfLines={1} style={styles.eventTitle}>
           {title}
         </Text>
-        <Text variant="caption" color={t.colors.textSubtle} numberOfLines={2}>
+        <Text variant="caption" color={t.colors.text3} numberOfLines={2}>
           {whenLabel}
         </Text>
       </View>
@@ -267,40 +267,33 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   pressed: { opacity: 0.92 },
 
   head: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: t.space["2"],
   },
   headText: { flex: 1, minWidth: 0 },
 
   caption: {
     marginTop: t.space["2"],
     paddingHorizontal: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    lineHeight: 21,
+    ...t.type.body,
     color: t.colors.text,
     minHeight: MIN_TOUCH_TARGET,
   },
   captionRead: {
     marginTop: t.space["2"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    lineHeight: 21,
     color: t.colors.text,
   },
   counter: {
     alignSelf: "flex-end",
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
-  counterMax: { color: t.colors.accentText },
+  counterMax: { color: t.colors.text },
 
   attach: { marginTop: t.space["2"] },
   dashed: {
@@ -308,7 +301,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.lg,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -321,7 +314,7 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: t.space["16"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
     overflow: "hidden",
   },
@@ -330,19 +323,18 @@ const useStyles = makeThemedStyles((t) => ({
     alignSelf: "stretch",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
   eventBody: {
     flex: 1,
     minWidth: 0,
     gap: t.space["1"],
     paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["2"] + 2,
+    paddingVertical: t.space["3"],
     justifyContent: "center",
   },
   eventTitle: {
-    fontSize: 13.5,
-    lineHeight: 17,
+    ...t.type.footnote,
     color: t.colors.text,
   },
 }))

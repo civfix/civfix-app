@@ -16,7 +16,7 @@ export function MapHeaderActions({ topInset = 0 }: MapHeaderActionsProps) {
     <View style={[styles.root, { top: topInset + space["2"] + rowCenterOffset }]}>
       <View style={styles.actions}>
         <MapThemeToggle variant="solid" />
-        <HeaderProfileButton surface="solid" />
+        <HeaderProfileButton surface="overlay" />
       </View>
     </View>
   )

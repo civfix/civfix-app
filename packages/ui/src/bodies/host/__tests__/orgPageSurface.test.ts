@@ -57,7 +57,7 @@ describe("the organization page header", () => {
 describe("the Manage button", () => {
   it("fills the width on a compact window and stays inline on a wide one", () => {
     expect(body).toContain('const compact = useLayoutMode() === "compact"')
-    expect(body).toContain('size={compact ? "md" : "sm"}')
+    expect(body).toContain('size={compact ? "regular" : "compact"}')
     expect(body).toContain("{...(compact ? { style: styles.manageBlock } : {})}")
   })
 })

@@ -67,21 +67,21 @@ const RosterCheckinRow = React.memo(function RosterCheckinRow({
         size={36}
       />
       <View style={styles.rowMeta}>
-        <Text style={styles.rowName} numberOfLines={1}>
+        <Text variant="headline" style={styles.rowName} numberOfLines={1}>
           {name}
         </Text>
         {meta.length > 0 ? (
-          <Text style={styles.rowSub} numberOfLines={1}>
+          <Text variant="caption" style={styles.rowSub} numberOfLines={1}>
             {meta}
           </Text>
         ) : null}
       </View>
       {checkedIn ? (
         <View style={styles.checkedIn}>
-          <Icon icon={iconMap.UserCheck} size={16} color={th.colors.successInk} />
+          <Icon icon={iconMap.UserCheck} size="sm" color={th.colors.success} />
           {canCheckIn && undoSeat ? (
             <TextLink
-              variant="label"
+              variant="footnoteStrong"
               standalone
               disabled={pending}
               onPress={() => onUndo(undoSeat)}
@@ -107,7 +107,7 @@ const RosterCheckinRow = React.memo(function RosterCheckinRow({
             webHover(state) && !pending ? styles.checkInBtnHovered : null,
           ]}
         >
-          <Text style={styles.checkInLabel}>{t("roster.check_in")}</Text>
+          <Text variant="captionStrong" style={styles.checkInLabel}>{t("roster.check_in")}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -184,22 +184,18 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     paddingVertical: t.space["2"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowMeta: {
     flex: 1,
     minWidth: 0,
   },
   rowName: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   rowSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   checkedIn: {
     flexDirection: "row",
@@ -212,14 +208,12 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   checkInBtnHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   checkInLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
     color: t.colors.text,
   },
 }))

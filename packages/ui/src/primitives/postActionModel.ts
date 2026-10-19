@@ -60,7 +60,7 @@ export function postActionLayout(variant: PostActionVariant): PostActionLayout {
       return {
         keys: CARD_KEYS,
         glyphSize: 21,
-        gap: 2,
+        gap: space.hair,
         justify: "space-between",
         minHeight: 48,
         showCounts: false,
@@ -82,7 +82,7 @@ export function postActionLayout(variant: PostActionVariant): PostActionLayout {
       return {
         keys: CARD_KEYS,
         glyphSize: 19,
-        gap: 2,
+        gap: space.hair,
         justify: "space-between",
         minHeight: MIN_TOUCH_TARGET,
         showCounts: true,
@@ -138,14 +138,6 @@ export function postActionRowAvailableWidth(
   return (
     row.screenWidth - 2 * row.rowPaddingH - row.gutterWidth + 2 * postActionGlyphInset(layout)
   )
-}
-
-export type PostActionHaloFamily = "bloom" | "moss" | "sky"
-
-export function postActionHaloFamily(key: PostActionKey): PostActionHaloFamily {
-  if (key === "like") return "bloom"
-  if (key === "repost") return "moss"
-  return "sky"
 }
 
 export interface PostActionMenuLabels {

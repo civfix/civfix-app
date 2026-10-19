@@ -1,7 +1,16 @@
 import React from "react"
 import { View, Pressable, StyleSheet } from "react-native"
-import { makeThemedStyles, useTheme, webCursor, webTransition, webHover, focusRingProps } from "../theme"
-import { BlurSurface } from "../surface"
+import {
+  HOVERED_OPACITY,
+  PRESSED_OPACITY_SUBTLE,
+  focusRingProps,
+  makeThemedStyles,
+  useTheme,
+  webCursor,
+  webHover,
+  webTransition,
+} from "../theme"
+import { ChromeSurface } from "../surface"
 import { HEADER_CONTROL_SIZE } from "./headerControls"
 
 const SIZE = HEADER_CONTROL_SIZE
@@ -26,7 +35,7 @@ export function GlassButton({
   const styles = useStyles()
   const t = useTheme()
   const solidFill = active
-    ? { backgroundColor: t.glass.active.fill, borderColor: t.glass.active.fill }
+    ? { backgroundColor: t.chrome.active.fill, borderColor: t.chrome.active.fill }
     : null
 
   return (
@@ -43,14 +52,14 @@ export function GlassButton({
           styles.base,
           webTransition,
           webCursor(),
-          t.shadows.s2,
+          t.shadows.raised,
           solidFill,
           webHover(state) ? styles.hovered : null,
           state.pressed ? styles.pressed : null,
         ]}
       >
         {!solidFill ? (
-          <BlurSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+          <ChromeSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
         ) : null}
 
         <View style={styles.inner}>{children}</View>
@@ -72,8 +81,6 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.button.border,
     overflow: "hidden",
   },
   inner: {
@@ -84,11 +91,10 @@ const useStyles = makeThemedStyles((t) => ({
     pointerEvents: "none",
   },
   hovered: {
-    opacity: 0.94,
+    opacity: HOVERED_OPACITY,
   },
   pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.94 }],
+    opacity: PRESSED_OPACITY_SUBTLE,
   },
   dot: {
     position: "absolute",
@@ -96,9 +102,9 @@ const useStyles = makeThemedStyles((t) => ({
     right: -1,
     width: 12,
     height: 12,
-    borderRadius: 6,
-    backgroundColor: t.colors.brand.bloom,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.action,
     borderWidth: 2,
-    borderColor: t.colors.neutral.card,
+    borderColor: t.colors.surface,
   },
 }))

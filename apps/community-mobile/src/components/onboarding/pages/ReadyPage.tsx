@@ -6,8 +6,7 @@ import {
   Text,
   Icon,
   iconMap,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
   TERMS_URL,
   PRIVACY_URL,
   type IconName,
@@ -42,7 +41,7 @@ function SignInOptions({ onHandoff }: { onHandoff: () => void }) {
   if (!ready) {
     return (
       <View style={styles.optionsLoading}>
-        <ActivityIndicator color={th.colors.brand.bloom} />
+        <ActivityIndicator color={th.colors.action} />
       </View>
     )
   }
@@ -63,8 +62,8 @@ function TrustStrip() {
     <View style={styles.trust}>
       {TRUST_ROWS.map((row) => (
         <View key={row.key} style={styles.trustRow}>
-          <Icon icon={iconMap[row.icon]} size={14} color={th.colors.textSubtle} />
-          <Text variant="caption" color={th.colors.textSubtle} style={styles.trustLabel}>
+          <Icon icon={iconMap[row.icon]} size="sm" color={th.colors.text3} />
+          <Text variant="caption" color={th.colors.text3} style={styles.trustLabel}>
             {t(row.key)}
           </Text>
         </View>
@@ -94,11 +93,11 @@ function LegalLinks() {
         hitSlop={LINK_HIT_SLOP}
         style={({ pressed }) => [styles.legalLink, pressed ? styles.legalLinkPressed : null]}
       >
-        <Text variant="caption" color={th.colors.accentText}>
+        <Text variant="caption" color={th.colors.text}>
           {t("ready.legal.terms")}
         </Text>
       </Pressable>
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("ready.legal.separator")}
       </Text>
       <Pressable
@@ -108,7 +107,7 @@ function LegalLinks() {
         hitSlop={LINK_HIT_SLOP}
         style={({ pressed }) => [styles.legalLink, pressed ? styles.legalLinkPressed : null]}
       >
-        <Text variant="caption" color={th.colors.accentText}>
+        <Text variant="caption" color={th.colors.text}>
           {t("ready.legal.privacy")}
         </Text>
       </Pressable>
@@ -140,11 +139,11 @@ export function ReadyPage({
     >
       <View style={styles.actions}>
         {authed ? (
-          <PrimaryButton label={t("nav.done")} onPress={finish} />
+          <Button label={t("nav.done")} onPress={finish} />
         ) : (
           <>
             <SignInOptions onHandoff={onComplete} />
-            <SecondaryButton label={t("ready.guest")} size="lg" onPress={finish} />
+            <Button variant="secondary" label={t("ready.guest")} onPress={finish} />
           </>
         )}
       </View>

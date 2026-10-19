@@ -16,7 +16,7 @@ export function FractionBar({ fraction, ghost }: { fraction: number; ghost: bool
           styles.barFill,
           {
             width: `${Math.max(ghost ? 0 : MIN_FILL_PERCENT, fraction * 100)}%`,
-            backgroundColor: ghost ? th.colors.chartTrack : th.colors.accent,
+            backgroundColor: ghost ? th.colors.fill : th.colors.action,
           },
         ]}
       />

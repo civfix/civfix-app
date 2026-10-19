@@ -1,6 +1,6 @@
 import React from "react"
 import { Pressable, type StyleProp, type ViewStyle } from "react-native"
-import { useTheme, focusRingProps, webCursor } from "../theme"
+import { focusRingProps, webCursor } from "../theme"
 import { SettingsToggle } from "./SettingsToggle"
 
 /**
@@ -22,7 +22,6 @@ export function ToggleRowContent({
   columnStyle: StyleProp<ViewStyle>
   children: React.ReactNode
 }) {
-  const t = useTheme()
   return (
     <>
       <Pressable
@@ -39,7 +38,6 @@ export function ToggleRowContent({
       <SettingsToggle
         value={value}
         onValueChange={onValueChange}
-        onColor={t.colors.brand.bloom}
         accessibilityLabel={label}
         accessibilityHint={hint}
       />

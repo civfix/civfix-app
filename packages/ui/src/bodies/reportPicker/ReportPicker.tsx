@@ -64,7 +64,6 @@ export function ReportPicker(props: ReportPickerProps) {
       visible={visible && center !== null}
       onClose={onClose}
       onCommit={() => commitRef.current()}
-      headerIcon="Map"
       title={mode === "commit" ? t("title_commit") : t("title_draft")}
       dismissLabel={t("close_a11y")}
       backdropDismissDisabled={busy}
@@ -302,17 +301,17 @@ const useStyles = makeThemedStyles((t) => ({
   },
   mapPane: {
     width: "100%",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   mapPaneWide: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   sidePane: {
     width: PANE_WIDTH,
     borderLeftWidth: StyleSheet.hairlineWidth,
-    borderLeftColor: t.colors.border,
+    borderLeftColor: t.colors.separator,
     backgroundColor: t.colors.bg,
   },
   listArea: {

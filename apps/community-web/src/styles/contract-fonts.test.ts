@@ -9,19 +9,8 @@ const HANKEN_ASSET = 'url("/fonts/HankenGrotesk_Variable.woff2") format("woff2")
 
 const UI_ALIAS_WEIGHTS = [
   ["HankenGrotesk_400Regular", 400],
-  ["HankenGrotesk_500Medium", 500],
   ["HankenGrotesk_600SemiBold", 600],
   ["HankenGrotesk_700Bold", 700],
-  ["HankenGrotesk_800ExtraBold", 800],
-  ["BricolageGrotesque_400Regular", 400],
-  ["BricolageGrotesque_500Medium", 500],
-  ["BricolageGrotesque_600SemiBold", 600],
-  ["BricolageGrotesque_700Bold", 700],
-  ["Manrope_400Regular", 400],
-  ["Manrope_500Medium", 500],
-  ["Manrope_600SemiBold", 600],
-  ["Manrope_700Bold", 700],
-  ["Manrope_800ExtraBold", 800],
 ] as const
 
 function fontFaceDeclarations(family: string): Map<string, string> {

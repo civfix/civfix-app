@@ -11,17 +11,17 @@ type Tone = { fg: string; bg: string }
 function toneFor(status: ReportStatus, th: Theme): Tone {
   switch (status) {
     case "resolved":
-      return { fg: th.colors.moss["700"], bg: th.colors.moss["50"] }
+      return { fg: th.colors.success, bg: th.colors.fill }
     case "in_progress":
     case "acknowledged":
-      return { fg: th.colors.sun["700"], bg: th.colors.sun["50"] }
+      return { fg: th.colors.warning, bg: th.colors.fill }
     case "rejected":
-      return { fg: th.colors.bloom["700"], bg: th.colors.bloom["50"] }
+      return { fg: th.colors.danger, bg: th.colors.dangerWash }
     case "submitted":
     case "published":
     case "held":
     default:
-      return { fg: th.colors.textMuted, bg: th.colors.bgAlt }
+      return { fg: th.colors.text2, bg: th.colors.fill }
   }
 }
 
@@ -46,18 +46,18 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     alignSelf: "flex-start",
     paddingHorizontal: t.space["2"],
-    paddingVertical: 3,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
   },
   badgeLarge: {
     paddingHorizontal: t.space["3"],
-    paddingVertical: 5,
+    paddingVertical: t.space["1"],
   },
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
-    marginRight: 6,
+    borderRadius: t.radius.pill,
+    marginRight: t.space["1"],
   },
   label: {
     fontFamily: t.fontFamily.bodySemiBold,

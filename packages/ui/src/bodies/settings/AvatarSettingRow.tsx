@@ -3,7 +3,7 @@ import { View, Pressable, StyleSheet, ActivityIndicator } from "react-native"
 import type { UserProfileDTO } from "@civfix/contract"
 import { makeThemedStyles, space, useTheme, focusRingProps, webCursor } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { Avatar, LIST_TILE, SETTINGS_ROW_MIN_HEIGHT } from "../../primitives"
+import { Avatar, LIST_LEADING, SETTINGS_ROW_MIN_HEIGHT } from "../../primitives"
 import { useT } from "../../i18n"
 
 const ROW_PAD_H = space["4"]
@@ -38,24 +38,24 @@ export function AvatarSettingRow({ profile, uploading, onPress }: AvatarSettingR
           seed={profile.id}
           photoUrl={profile.avatarUrl}
           gradient={profile.avatar ?? null}
-          size={LIST_TILE}
+          size={LIST_LEADING}
           decorative
         />
         {uploading ? (
           <View style={styles.avatarBusy}>
-            <ActivityIndicator size="small" color={th.colors.onScrim} />
+            <ActivityIndicator size="small" color={th.colors.onMedia} />
           </View>
         ) : null}
       </View>
       <View style={styles.meta}>
-        <Text style={styles.label} numberOfLines={1}>
+        <Text variant="headline" style={styles.label} numberOfLines={1}>
           {t("avatar.change")}
         </Text>
-        <Text style={styles.sub} numberOfLines={1}>
+        <Text variant="caption" style={styles.sub} numberOfLines={1}>
           {uploading ? t("avatar.uploading") : t("avatar.sub")}
         </Text>
       </View>
-      <Icon icon={iconMap.ChevronRight} size={18} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="md" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -70,12 +70,12 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: ROW_PAD_H,
   },
   rowPressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   avatarWrap: {
     position: "relative",
-    width: LIST_TILE,
-    height: LIST_TILE,
+    width: LIST_LEADING,
+    height: LIST_LEADING,
     flexShrink: 0,
     borderRadius: t.radius.pill,
   },
@@ -84,21 +84,17 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.scrimStrong,
+    backgroundColor: t.colors.scrim,
   },
   meta: {
     flex: 1,
     minWidth: 0,
   },
   label: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
     color: t.colors.text,
   },
   sub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
 }))

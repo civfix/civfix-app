@@ -15,32 +15,32 @@ import { useListTimeAgo } from "./useListTimeAgo"
 function typeMeta(type: NotificationType, t: Theme): { glyph: IconName; color: string; tint: string } {
   switch (type) {
     case "report_update":
-      return { glyph: "MapPin", color: t.colors.brand.sky, tint: t.colors.sky["50"] }
+      return { glyph: "MapPin", color: t.colors.text2, tint: t.colors.fill }
     case "cleanup_chat":
-      return { glyph: "MessageCircle", color: t.colors.brand.moss, tint: t.colors.moss["50"] }
+      return { glyph: "MessageCircle", color: t.colors.text2, tint: t.colors.fill }
     case "report_chat":
-      return { glyph: "MessageCircle", color: t.colors.brand.sky, tint: t.colors.sky["50"] }
+      return { glyph: "MessageCircle", color: t.colors.text2, tint: t.colors.fill }
     case "cleanup_reminder":
-      return { glyph: "Calendar", color: t.colors.brand.sun, tint: t.colors.sun["50"] }
+      return { glyph: "Calendar", color: t.colors.text2, tint: t.colors.fill }
     case "cleanup_role":
-      return { glyph: "Megaphone", color: t.colors.brand.moss, tint: t.colors.moss["50"] }
+      return { glyph: "Megaphone", color: t.colors.text2, tint: t.colors.fill }
     case "new_follower":
-      return { glyph: "UserPlus", color: t.colors.brand.lilac, tint: t.colors.lilac["50"] }
+      return { glyph: "UserPlus", color: t.colors.text2, tint: t.colors.fill }
     case "claim_available":
-      return { glyph: "Award", color: t.colors.brand.bloom, tint: t.colors.bloom["50"] }
+      return { glyph: "Award", color: t.colors.text2, tint: t.colors.fill }
     case "hours_logged":
-      return { glyph: "Award", color: t.colors.brand.bloom, tint: t.colors.bloom["50"] }
+      return { glyph: "Award", color: t.colors.text2, tint: t.colors.fill }
     case "event_team_invite":
-      return { glyph: "ClipboardList", color: t.colors.brand.sun, tint: t.colors.sun["50"] }
+      return { glyph: "ClipboardList", color: t.colors.text2, tint: t.colors.fill }
     case "cleanup_slot":
       return {
         glyph: "ClipboardList",
-        color: t.colors.brand.moss,
-        tint: t.colors.moss["50"],
+        color: t.colors.text2,
+        tint: t.colors.fill,
       }
     case "system":
     default:
-      return { glyph: "Bell", color: t.colors.textMuted, tint: t.colors.neutral.paper2 }
+      return { glyph: "Bell", color: t.colors.text2, tint: t.colors.fill }
   }
 }
 
@@ -76,22 +76,22 @@ const NotificationRow = memo(function NotificationRow({
       ]}
     >
       <View style={[styles.thumb, { backgroundColor: meta.tint }]}>
-        <Icon icon={iconMap[meta.glyph]} size={20} color={meta.color} />
+        <Icon icon={iconMap[meta.glyph]} size="md" color={meta.color} />
       </View>
       <View style={styles.rowBody}>
         <View style={styles.rowTitleRow}>
           {item.read ? null : <View style={styles.unreadDot} />}
-          <Text style={styles.rowTitle} numberOfLines={2}>
+          <Text variant="footnoteStrong" style={styles.rowTitle} numberOfLines={2}>
             {item.title}
           </Text>
         </View>
         {item.body ? (
-          <Text style={styles.rowSub} numberOfLines={2}>
+          <Text variant="caption" style={styles.rowSub} numberOfLines={2}>
             {item.body}
           </Text>
         ) : null}
       </View>
-      <Text style={styles.rowTime}>{timeAgo(item.createdAt)}</Text>
+      <Text variant="captionStrong" style={styles.rowTime}>{timeAgo(item.createdAt)}</Text>
     </Pressable>
   )
 })
@@ -145,7 +145,6 @@ export function NotificationsBody() {
         <View style={styles.emptyFill}>
           <SignInPrompt
             icon={iconMap.Bell}
-            iconSize={32}
             variant="detail"
             title={t("signedOut.title")}
             body={t("signedOut.body")}
@@ -160,12 +159,9 @@ export function NotificationsBody() {
     if (query.isError) {
       return (
         <View style={styles.emptyFill}>
-          <EmptyState
+          <EmptyState kind="error"
             variant="detail"
-            tone="neutral"
             icon={iconMap.CloudOff}
-            iconColor={th.colors.textSubtle}
-            iconSize={30}
             title={t("error.title")}
             body={t("error.body")}
           />
@@ -176,14 +172,13 @@ export function NotificationsBody() {
       <View style={styles.emptyFill}>
         <EmptyState
           variant="detail"
-          tone="moss"
           icon={iconMap.BellOff}
           title={t("empty.title")}
           body={t("empty.body")}
         />
       </View>
     )
-  }, [isAuthenticated, isPending, query.isLoading, query.isError, requireAuth, t, styles, th])
+  }, [isAuthenticated, isPending, query.isLoading, query.isError, requireAuth, t, styles])
 
   return (
     <FlatList
@@ -210,8 +205,8 @@ export function NotificationsBody() {
                   pressed ? styles.pressed : null,
                 ]}
               >
-                <Icon icon={iconMap.CheckCheck} size={14} color={th.colors.brand.bloom} />
-                <Text style={styles.markAllText}>{t("actions.markAllRead")}</Text>
+                <Icon icon={iconMap.CheckCheck} size="sm" color={th.colors.action} />
+                <Text variant="captionStrong" style={styles.markAllText}>{t("actions.markAllRead")}</Text>
               </Pressable>
             ) : null}
             {showPrefsGear ? (
@@ -223,7 +218,7 @@ export function NotificationsBody() {
                 {...focusRingProps}
                 style={({ pressed }) => [styles.prefsGear, pressed ? styles.pressed : null]}
               >
-                <Icon icon={iconMap.Settings} size={16} color={th.colors.textMuted} />
+                <Icon icon={iconMap.Settings} size="sm" color={th.colors.text2} />
               </Pressable>
             ) : null}
           </View>
@@ -262,14 +257,12 @@ const useStyles = makeThemedStyles((t) => ({
   markAll: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     paddingHorizontal: t.space["2"],
-    paddingVertical: 6,
+    paddingVertical: t.space["2"],
   },
   markAllText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   prefsGear: {
     width: 32,
@@ -282,31 +275,31 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: t.space["3"] - 2,
+    paddingVertical: t.space["3"],
     paddingHorizontal: t.space["1"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowUnread: {
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.md,
     borderBottomColor: "transparent",
   },
   rowHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.md,
     borderBottomColor: "transparent",
   },
   rowUnreadHovered: {
-    backgroundColor: t.colors.bloom["100"],
+    backgroundColor: t.colors.fill,
   },
   rowPressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   thumb: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: t.radius.md,
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
@@ -318,33 +311,25 @@ const useStyles = makeThemedStyles((t) => ({
   rowTitleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   rowTitle: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 13.5,
-    lineHeight: 17,
     color: t.colors.text,
   },
   rowSub: {
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: 11.5,
-    lineHeight: 15,
-    color: t.colors.textSubtle,
-    marginTop: 2,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   rowTime: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   unreadDot: {
     width: 7,
     height: 7,
-    borderRadius: 4,
-    backgroundColor: t.colors.brand.bloom,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.action,
     flexShrink: 0,
   },
   pressed: { opacity: 0.6 },

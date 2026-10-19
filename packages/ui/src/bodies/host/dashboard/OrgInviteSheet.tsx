@@ -2,7 +2,7 @@ import React from "react"
 import { View } from "react-native"
 import { makeThemedStyles, useTheme } from "../../../theme"
 import { Text } from "../../../typography"
-import { FilterChip, ModalCardSheet, PrimaryButton, SecondaryButton } from "../../../primitives"
+import { FilterChip, ModalCardSheet, Button } from "../../../primitives"
 import { useT } from "../../../i18n"
 import { useInviteOrganizationMember } from "../../../data/hooks/orgs"
 import { InviteIdentifierFields } from "../InviteIdentifierFields"
@@ -45,21 +45,19 @@ export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps)
       onClose={onClose}
       onClosed={form.onClosed}
       onCommit={form.submit}
-      headerIcon="UserPlus"
-      headerIconColor={th.colors.moss["700"]}
       title={t("team.invite_title")}
       dismissLabel={t("team.invite_dismiss_a11y")}
       backdropDismissDisabled={invite.isPending}
       error={form.errorText}
       actions={
         <>
-          <SecondaryButton
+          <Button variant="secondary"
             label={t("common:cancel")}
             onPress={onClose}
-            size="sm"
+            size="compact"
             disabled={invite.isPending}
           />
-          <PrimaryButton
+          <Button
             label={t("team.invite_send")}
             onPress={form.submit}
             loading={invite.isPending}
@@ -85,7 +83,7 @@ export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps)
         disabled={invite.isPending}
       />
 
-      <Text variant="label">{t("team.invite_role")}</Text>
+      <Text variant="footnoteStrong">{t("team.invite_role")}</Text>
       <View style={styles.roles} accessibilityRole="radiogroup" accessibilityLabel={t("team.invite_role")}>
         {ORG_SETTABLE_ROLES.map((option) => (
           <FilterChip
@@ -98,7 +96,7 @@ export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps)
       </View>
       <Text variant="caption">{t(`team.role_hint_${role}`)}</Text>
 
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("team.invite_privacy_note")}
       </Text>
     </ModalCardSheet>

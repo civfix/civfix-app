@@ -68,8 +68,8 @@ describe("load-more links ignore taps while a page is already loading", () => {
 
 describe("the org page", () => {
   it("marks its upcoming and past event lists as headings", () => {
-    expect(read("../OrgPageBody.tsx")).toContain(
-      '<Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>',
+    expect(read("../OrgPageBody.tsx")).toMatch(
+      /<Text(?: variant="\w+")? style=\{styles\.sectionTitle\} accessibilityRole="header" \{\.\.\.headingLevel\(2\)\}>/,
     )
   })
 })

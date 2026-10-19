@@ -38,14 +38,14 @@ export function ListSearchField({
   const styles = useStyles()
   const th = useTheme()
   const [focused, setFocused] = useState(false)
-  const clearIcon = <Icon icon={iconMap.Close} size={14} color={th.colors.textSubtle} />
+  const clearIcon = <Icon icon={iconMap.Close} size="sm" color={th.colors.text3} />
   return (
     <View style={[styles.searchField, focused ? styles.searchFieldFocused : null, style]}>
-      <Icon icon={iconMap.Search} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Search} size="sm" color={th.colors.text3} />
       <TextInput
         style={[styles.searchInput, webInputReset]}
         placeholder={placeholder}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         value={value}
         onChangeText={onChangeText}
         onFocus={() => setFocused(true)}
@@ -87,14 +87,14 @@ const useStyles = makeThemedStyles((t) => ({
   searchField: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    gap: t.space["2"],
     minHeight: MIN_TOUCH_TARGET,
     marginTop: t.space["2"],
     marginBottom: t.space["2"],
     paddingHorizontal: t.space["3"],
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     borderRadius: t.radius.md,
   },
   searchFieldFocused: inputFocusedStyle(t),
@@ -102,8 +102,7 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
     minWidth: 0,
     padding: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
+    ...t.type.body,
     color: t.colors.text,
   },
   // The negative margin hands the box's extra width back to the field's padding, so the disc sits
@@ -120,12 +119,12 @@ const useStyles = makeThemedStyles((t) => ({
     width: CLEAR_BTN_SIZE,
     height: CLEAR_BTN_SIZE,
     borderRadius: CLEAR_BTN_SIZE / 2,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
   },
   clearBtnPressed: {
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
 }))

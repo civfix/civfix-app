@@ -16,52 +16,51 @@ export const useConvoHeaderStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
   },
   backPressed: {
     opacity: 0.6,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   convoTitles: {
     flex: 1,
     minWidth: 0,
   },
   convoTitle: {
-    ...detailTitleStyle(16, t),
+    ...detailTitleStyle(t),
   },
   convoTitleExpanded: {
-    fontSize: t.fontSize["18"],
+    ...t.type.body,
   },
   avatarTap: {
-    borderRadius: 19,
+    borderRadius: t.radius.lg,
   },
   convoSubRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    marginTop: 2,
+    gap: t.space["1"],
+    marginTop: t.space.hair,
     borderRadius: t.radius.xs,
   },
   convoSubPressed: {
     opacity: 0.6,
   },
   convoSub: {
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
   onlineDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
-    backgroundColor: t.colors.brand.moss,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.action,
   },
 
   menuBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     alignItems: "center",
     justifyContent: "center",
     marginRight: -t.space["2"],
@@ -70,17 +69,15 @@ export const useConvoHeaderStyles = makeThemedStyles((t) => ({
 
   confirm: {
     marginTop: t.space["3"],
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     padding: t.space["3"],
     gap: t.space["2"],
   },
   confirmText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
+    ...t.type.footnote,
     color: t.colors.text,
   },
   confirmRow: {
@@ -91,18 +88,16 @@ export const useConvoHeaderStyles = makeThemedStyles((t) => ({
   },
   confirmCancel: pillButton(t),
   confirmCancelText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    ...t.type.footnoteStrong,
+    color: t.colors.text2,
   },
   confirmBlock: {
     ...pillButton(t),
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.danger,
   },
   confirmBlockText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.onAccent,
+    ...t.type.footnoteStrong,
+    color: t.colors.onAction,
   },
   pressed: {
     opacity: 0.85,

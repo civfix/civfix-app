@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
+import { View, StyleSheet } from "react-native"
 import type { CleanupDTO, ReportDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { EmptyState, SignInPrompt } from "../primitives"
+import { makeThemedStyles } from "../theme"
+import { iconMap } from "../typography"
+import { EmptyState, ListRow, RowIcon, SignInPrompt } from "../primitives"
 import {
   useMyProfile,
   useAuthState,
@@ -28,35 +28,23 @@ const REPORTS_PREVIEW_LIMIT = 3
 
 function DashboardRow({ onOpen }: { onOpen: () => void }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("profile")
   return (
-    <Pressable
-      onPress={onOpen}
-      accessibilityRole="button"
-      accessibilityLabel={t("dashboard.title")}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.dashboardRow, pressed ? styles.dashboardRowPressed : null]}
-    >
-      <View style={styles.dashboardIcon}>
-        <Icon icon={iconMap.Calendar} size={16} color={th.colors.brand.sky} />
-      </View>
-      <View style={styles.dashboardMeta}>
-        <Text style={styles.dashboardTitle} numberOfLines={1}>
-          {t("dashboard.title")}
-        </Text>
-        <Text style={styles.dashboardSub} numberOfLines={1}>
-          {t("dashboard.sub")}
-        </Text>
-      </View>
-      <Icon icon={iconMap.ChevronRight} size={18} color={th.colors.textSubtle} />
-    </Pressable>
+    <View style={styles.dashboardCard}>
+      <ListRow
+        leading={<RowIcon icon="Calendar" />}
+        title={t("dashboard.title")}
+        titleLines={1}
+        sub={t("dashboard.sub")}
+        onPress={onOpen}
+        chevron
+      />
+    </View>
   )
 }
 
 export function ProfileBody() {
   const styles = useStyles()
-  const th = useTheme()
   const { ScrollView } = useScrollHost()
   const { t } = useT("profile")
   const { isAuthenticated, isPending } = useAuthState()
@@ -126,7 +114,6 @@ export function ProfileBody() {
       >
         <SignInPrompt
           icon={iconMap.User}
-          iconSize={32}
           variant="detail"
           title={t("signin.title")}
           body={t("signin.body")}
@@ -143,12 +130,9 @@ export function ProfileBody() {
         contentContainerStyle={styles.stateContent}
         showsVerticalScrollIndicator={false}
       >
-        <EmptyState
+        <EmptyState kind="error"
           variant="detail"
-          tone="neutral"
           icon={iconMap.CloudOff}
-          iconColor={th.colors.textSubtle}
-          iconSize={30}
           title={t("error.title")}
           body={t("error.body")}
         />
@@ -203,44 +187,11 @@ const useStyles = makeThemedStyles((t) => ({
   dashboardStack: {
     gap: t.space["4"],
   },
-  dashboardRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"] + 2,
+  dashboardCard: {
     borderRadius: t.radius.lg,
-    paddingVertical: t.space["3"],
-    paddingHorizontal: t.space["3"] + 1,
-    backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
-  },
-  dashboardRowPressed: {
-    opacity: 0.92,
-    transform: [{ scale: 0.99 }],
-  },
-  dashboardIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: t.radius.md,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.sky["50"],
-  },
-  dashboardMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  dashboardTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.text,
-  },
-  dashboardSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.surface,
+    overflow: "hidden",
   },
 }))

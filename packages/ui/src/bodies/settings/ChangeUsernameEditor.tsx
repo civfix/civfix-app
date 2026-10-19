@@ -124,7 +124,7 @@ export function ChangeUsernameEditor({
       canSave={canSave}
       onCommit={save}
     >
-      <Text style={styles.note}>{t("handle.cooldown_note")}</Text>
+      <Text variant="caption" style={styles.note}>{t("handle.cooldown_note")}</Text>
       <TextField
         placeholder={t("handle.placeholder")}
         value={draft}
@@ -136,7 +136,7 @@ export function ChangeUsernameEditor({
         accessibilityLabel={t("handle.field_label")}
       />
       {hint.text ? (
-        <Text
+        <Text variant="caption"
           style={[
             styles.hint,
             hint.tone === "error" ? styles.hintError : hint.tone === "ok" ? styles.hintOk : null,

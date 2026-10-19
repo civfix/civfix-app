@@ -33,7 +33,7 @@ import { TextInput } from "../../primitives/TextInput"
 import { useQueryClient } from "@tanstack/react-query"
 import type { CleanupDTO, LinkedEventRef, PostDTO, ReportDTO } from "@civfix/contract"
 import { POST_BODY_MAX } from "@civfix/contract"
-import { focusRingProps, makeThemedStyles, wash, useLayoutMode, useTheme, webInputReset, inputFocusedStyle, MIN_TOUCH_TARGET } from "../../theme"
+import { focusRingProps, makeThemedStyles, space, useLayoutMode, useTheme, webInputReset, inputFocusedStyle, MIN_TOUCH_TARGET } from "../../theme"
 import { useReducedMotion } from "../../theme/useReducedMotion"
 import { Text, Icon, iconMap } from "../../typography"
 import { Avatar } from "../../primitives/Avatar"
@@ -81,7 +81,7 @@ const COUNTER_URGENT_AT = 50
 const REPLY_FOCUS_AFTER_SEND = composerFocusAfterSend("thread-reply")
 const REPLY_INPUT_COLLAPSED = 36
 const REPLY_AVATAR_SIZE = 28
-const FIELD_ROW_GAP = 10
+const FIELD_ROW_GAP = space["2"]
 const EXPAND_ANIM_MS = 180
 
 export interface ReplyComposerHandle {
@@ -377,7 +377,7 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
               mode="reply"
               title={replyingTo}
               excerpt={threadFocalExcerpt(focalPost, tFeed)}
-              accentColor={th.colors.accent}
+              accentColor={th.colors.action}
               onCancel={() => grow.ref.current?.blur()}
             />
           </View>
@@ -401,7 +401,7 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             placeholder={t("reply.placeholder_named")}
-            placeholderTextColor={th.colors.textSubtle}
+            placeholderTextColor={th.colors.text3}
             multiline
             maxLength={POST_BODY_MAX}
             onContentSizeChange={grow.onContentSizeChange}
@@ -442,12 +442,12 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
               />
             ) : null}
             {attachments.attachError ? (
-              <Text style={styles.error} accessibilityRole="alert">
+              <Text variant="footnoteStrong" style={styles.error} accessibilityRole="alert">
                 {attachments.attachError}
               </Text>
             ) : null}
             {create.isError ? (
-              <Text style={styles.error} accessibilityRole="alert">
+              <Text variant="footnoteStrong" style={styles.error} accessibilityRole="alert">
                 {t("submit_error")}
               </Text>
             ) : null}
@@ -501,7 +501,7 @@ function SignedOutReplyPill({ restPad, onSignIn }: { restPad: number; onSignIn: 
         {...focusRingProps}
         style={({ pressed }) => [styles.signInPill, pressed ? styles.pressed : null]}
       >
-        <Text style={styles.signInLabel}>{t("reply.signed_out")}</Text>
+        <Text variant="headline" style={styles.signInLabel}>{t("reply.signed_out")}</Text>
       </Pressable>
     </View>
   )
@@ -548,14 +548,13 @@ function ReplyToolsRow({
       >
         <Icon
           icon={iconMap.Plus}
-          size={20}
-          color={canAttach ? th.colors.accent : th.colors.textSubtle}
-          strokeWidth={2.2}
+          size="md"
+          color={canAttach ? th.colors.action : th.colors.text3}
         />
       </Pressable>
       <View style={styles.toolsSpacer} />
       {remaining <= COUNTER_VISIBLE_AT ? (
-        <Text style={[styles.counter, remaining <= COUNTER_URGENT_AT ? styles.counterUrgent : null]}>
+        <Text variant="caption" style={[styles.counter, remaining <= COUNTER_URGENT_AT ? styles.counterUrgent : null]}>
           {t("reply.chars_left", { count: remaining })}
         </Text>
       ) : null}
@@ -570,7 +569,7 @@ function ReplyToolsRow({
           pressed ? styles.pressed : null,
         ]}
       >
-        <Text style={[styles.replyLabel, submitDisabled ? styles.replyLabelDisabled : null]}>
+        <Text variant="headline" style={[styles.replyLabel, submitDisabled ? styles.replyLabelDisabled : null]}>
           {pending ? t("action.posting") : t("action.reply")}
         </Text>
       </Pressable>
@@ -584,11 +583,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   surface: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     backgroundColor: t.colors.bg,
     paddingHorizontal: t.space["3"],
     paddingTop: t.space["2"],
-    gap: 6,
+    gap: t.space["2"],
   },
   // EXPANDED ONLY. The top hairline is the on-sand rule (`borderStrong` lightened to 0.45) because
   // `colors.border` on `colors.bg` is invisible, which would run the last reply straight into the field.
@@ -596,7 +595,7 @@ const useStyles = makeThemedStyles((t) => ({
   // added), so the field's four gaps to the card agree.
   surfaceInCard: {
     borderTopWidth: 1,
-    borderTopColor: wash(t.colors.borderStrong, 0.45, t),
+    borderTopColor: t.colors.separator,
     paddingTop: t.space["3"],
   },
   // Floats above the surface; `bottom: "100%"` puts its BOTTOM edge on the surface's TOP edge.
@@ -605,7 +604,7 @@ const useStyles = makeThemedStyles((t) => ({
     left: t.space["3"],
     right: t.space["3"],
     bottom: "100%",
-    marginBottom: 6,
+    marginBottom: t.space["2"],
     zIndex: 2,
   },
   // The two MEASURED, non-shrinking blocks. flexShrink:0 is what makes the field give first.
@@ -614,7 +613,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   chromeBottom: {
     flexShrink: 0,
-    gap: 6,
+    gap: t.space["2"],
   },
   // EXPANDED ONLY. The field is inset past the 28pt avatar, so indenting the two chrome blocks by the
   // avatar gutter (28 avatar + `fieldRow`'s 10 gap) puts the chip, field and tools row on one left edge.
@@ -643,12 +642,10 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["2"],
     paddingBottom: t.space["2"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
+    borderColor: t.colors.separator,
+    ...t.type.body,
     color: t.colors.text,
     textAlignVertical: "top",
   },
@@ -666,10 +663,10 @@ const useStyles = makeThemedStyles((t) => ({
   plus: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     flexShrink: 0,
   },
   plusDisabled: {
@@ -677,12 +674,10 @@ const useStyles = makeThemedStyles((t) => ({
   },
   counter: {
     marginRight: t.space["3"],
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   counterUrgent: {
-    color: t.colors.bloom["600"],
+    color: t.colors.action,
   },
   replyPill: {
     height: 36,
@@ -690,40 +685,31 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.action,
     flexShrink: 0,
   },
   replyPillDisabled: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   replyLabel: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["14"],
-    lineHeight: 18,
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   replyLabelDisabled: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 17,
-    color: t.colors.bloom["600"],
+    color: t.colors.danger,
   },
   signInPill: {
     minHeight: MIN_TOUCH_TARGET,
     borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.action,
     ...t.shadows.pin,
   },
   signInLabel: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["14"],
-    lineHeight: 18,
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   pressed: {
     opacity: 0.78,

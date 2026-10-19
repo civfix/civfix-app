@@ -36,17 +36,17 @@ function ReportTypeRow({ type, selected, onPress }: { type: ReportTypeOption; se
     >
       {type.glyph ? (
         <View style={styles.glyphCircle}>
-          <Icon icon={iconMap.Plus} size={18} color={th.colors.textMuted} />
+          <Icon icon={iconMap.Plus} size="md" color={th.colors.text2} />
         </View>
       ) : (
         <PinSvg fill={color} glyph={glyphForCategory(type.category)} size={TYPE_MARK_SIZE} />
       )}
       <View style={styles.typeMeta}>
-        <Text style={styles.typeTitle}>{label}</Text>
-        <Text style={styles.typeSub}>{sub}</Text>
+        <Text variant="headline" style={styles.typeTitle}>{label}</Text>
+        <Text variant="caption" style={styles.typeSub}>{sub}</Text>
       </View>
       <View style={[styles.check, selected ? { backgroundColor: color, borderColor: color } : null]}>
-        {selected ? <Icon icon={iconMap.Check} size={15} color={th.colors.onAccent} /> : null}
+        {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
       </View>
     </Pressable>
   )
@@ -75,18 +75,17 @@ export function CategoryStep() {
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  typeList: { gap: 10 },
+  typeList: { gap: t.space["2"] },
   typeRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 13,
+    gap: t.space["3"],
     width: "100%",
-    padding: 14,
+    padding: t.space["4"],
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
   },
   glyphCircle: {
     width: TYPE_MARK_SIZE,
@@ -94,28 +93,24 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: TYPE_MARK_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.neutral.paper2,
+    backgroundColor: t.colors.fill,
     borderWidth: 1,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   typeMeta: { flex: 1, minWidth: 0 },
   typeTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   typeSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 2,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   check: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
     alignItems: "center",
     justifyContent: "center",
   },

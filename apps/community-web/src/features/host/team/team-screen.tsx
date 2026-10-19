@@ -124,7 +124,7 @@ export function TeamScreen() {
     <div className="flex flex-col gap-token-5">
       <section className="rounded-md border border-console-line bg-console-surface shadow-console-1">
         <div className="flex flex-wrap items-center justify-between gap-token-3 border-b border-console-line px-token-4 py-token-3">
-          <h2 className="font-display text-token-16 font-bold text-console-ink">
+          <h2 className="font-display text-title3 font-bold text-console-ink">
             {t("members.title")}
           </h2>
           <ConsoleButton size="sm" onClick={() => setInviteOpen(true)}>
@@ -179,7 +179,7 @@ export function TeamScreen() {
 
       {(team.data?.invites.length ?? 0) > 0 ? (
         <section className="rounded-md border border-console-line bg-console-surface shadow-console-1">
-          <h2 className="border-b border-console-line px-token-4 py-token-3 font-display text-token-16 font-bold text-console-ink">
+          <h2 className="border-b border-console-line px-token-4 py-token-3 font-display text-title3 font-bold text-console-ink">
             {t("invites.title")}
           </h2>
           {(team.data?.invites ?? []).map((row) => (
@@ -198,7 +198,7 @@ export function TeamScreen() {
                     {t("invites.revoke")}
                   </ConsoleButton>
                 ) : (
-                  <span className="text-token-12 text-console-ink-3">
+                  <span className="text-caption text-console-ink-3">
                     {t(`invites.status_${row.status}`)}
                   </span>
                 )
@@ -264,7 +264,7 @@ export function TeamScreen() {
               }))}
             />
           </Field>
-          <p className="text-token-12 text-console-ink-3">{t("invite.privacy_note")}</p>
+          <p className="text-caption text-console-ink-3">{t("invite.privacy_note")}</p>
         </div>
       </Drawer>
 

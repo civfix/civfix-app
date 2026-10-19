@@ -1,6 +1,6 @@
 import React from "react"
 import { View, Pressable, Image, StyleSheet } from "react-native"
-import { makeThemedStyles, useTheme, categoryColor, wash, focusRingProps, webCursor, webHover, webTransition, MIN_TOUCH_TARGET } from "../theme"
+import { makeThemedStyles, useTheme, categoryColor, categoryWash, focusRingProps, webCursor, webHover, webTransition, MIN_TOUCH_TARGET } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { CategoryChip, StatusBadge, FramedImage } from "../primitives"
 import { useT } from "../i18n"
@@ -72,7 +72,7 @@ export function LinkedReportCard({
           style={[
             isList ? styles.thumbList : styles.thumb,
             styles.thumbPlaceholder,
-            { backgroundColor: wash(cat, 0.84, th) },
+            { backgroundColor: categoryWash(cat, th) },
           ]}
         >
           <CategoryChip category={report.category} size={isList ? 26 : 34} />
@@ -81,12 +81,12 @@ export function LinkedReportCard({
       <View style={[styles.body, isList ? styles.bodyList : null]}>
         {isList ? (
           <>
-            <Text variant="bodyStrong" numberOfLines={1} style={styles.title}>
+            <Text variant="headline" numberOfLines={1} style={styles.title}>
               {listTitle}
             </Text>
             <Text
               variant="caption"
-              color={th.colors.textSubtle}
+              color={th.colors.text3}
               numberOfLines={2}
               ellipsizeMode="tail"
               style={styles.catLabel}
@@ -94,19 +94,19 @@ export function LinkedReportCard({
               {listSubtitle}
             </Text>
             {code ? (
-              <Text variant="mono" color={th.colors.textSubtle} numberOfLines={1} style={styles.code}>
+              <Text variant="mono" color={th.colors.text3} numberOfLines={1} style={styles.code}>
                 {code}
               </Text>
             ) : null}
           </>
         ) : (
           <>
-            <Text variant="bodyStrong" numberOfLines={2} style={styles.title}>
+            <Text variant="headline" numberOfLines={2} style={styles.title}>
               {title}
             </Text>
             <Text
               variant="caption"
-              color={th.colors.textSubtle}
+              color={th.colors.text3}
               numberOfLines={1}
               style={styles.catLabel}
             >
@@ -125,15 +125,15 @@ export function LinkedReportCard({
         <View style={[styles.badge, { backgroundColor: cat }]} pointerEvents="none">
           <Icon
             icon={badge === "plus" ? iconMap.Plus : iconMap.Check}
-            size={13}
-            color={th.colors.onAccent}
+            size="sm"
+            color={th.colors.onAction}
           />
         </View>
       ) : null}
 
       {selectable ? (
         <View style={[styles.check, isList ? styles.checkList : styles.checkStrip, selected ? styles.checkOn : null]}>
-          {selected ? <Icon icon={iconMap.Check} size={14} color={th.colors.onAccent} /> : null}
+          {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
         </View>
       ) : null}
     </>
@@ -185,7 +185,7 @@ export function LinkedReportCard({
           style={({ pressed }) => [styles.removeBtn, webCursor(), pressed ? styles.pressed : null]}
         >
           <View style={styles.removeVisual}>
-            <Icon icon={iconMap.Close} size={13} color={th.colors.neutral.card} />
+            <Icon icon={iconMap.Close} size="sm" color={th.colors.surface} />
           </View>
         </Pressable>
       </View>
@@ -200,9 +200,8 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     overflow: "hidden",
-    ...t.shadows.s1,
   },
   cardStrip: {
     width: 212,
@@ -214,8 +213,8 @@ const useStyles = makeThemedStyles((t) => ({
   },
   cardSelected: {
     borderWidth: 1.5,
-    borderColor: t.colors.brand.bloom,
-    backgroundColor: t.colors.bloom["50"],
+    borderColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   pressed: {
     opacity: 0.92,
@@ -224,17 +223,17 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.55,
   },
   hovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   hoveredSelected: {
-    backgroundColor: t.colors.bloom["100"],
+    backgroundColor: t.colors.fill,
   },
   thumb: {
     width: "100%",
     height: 96,
     overflow: "hidden",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   thumbFramed: t.imageFrame,
   thumbList: {
@@ -243,14 +242,14 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: 64,
     flexShrink: 0,
     overflow: "hidden",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   thumbListImage: {
     width: 64,
     alignSelf: "stretch",
     minHeight: 64,
     flexShrink: 0,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   thumbPlaceholder: {
     alignItems: "center",
@@ -263,21 +262,20 @@ const useStyles = makeThemedStyles((t) => ({
   bodyList: {
     flex: 1,
     minWidth: 0,
-    paddingVertical: t.space["2"] + 2,
+    paddingVertical: t.space["3"],
   },
   title: {
-    fontSize: 13.5,
-    lineHeight: 17,
+    ...t.type.footnote,
     color: t.colors.text,
   },
   catLabel: {
     fontFamily: t.fontFamily.bodyRegular,
   },
   code: {
-    fontSize: t.fontSize["12"],
+    ...t.type.caption,
   },
   statusRow: {
-    marginTop: 2,
+    marginTop: t.space.hair,
     flexDirection: "row",
   },
 
@@ -287,22 +285,21 @@ const useStyles = makeThemedStyles((t) => ({
     right: t.space["2"],
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
     borderColor: t.colors.surface,
-    ...t.shadows.s1,
   },
 
   check: {
     width: 24,
     height: 24,
-    borderRadius: 7,
+    borderRadius: t.radius.sm,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.surface,
   },
   checkStrip: {
@@ -315,8 +312,8 @@ const useStyles = makeThemedStyles((t) => ({
     marginRight: t.space["3"],
   },
   checkOn: {
-    backgroundColor: t.colors.brand.bloom,
-    borderColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
+    borderColor: t.colors.action,
   },
 
   removeWrap: {
@@ -338,12 +335,11 @@ const useStyles = makeThemedStyles((t) => ({
   removeVisual: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: t.colors.text,
     borderWidth: 2,
     borderColor: t.colors.surface,
-    ...t.shadows.s1,
   },
 }))

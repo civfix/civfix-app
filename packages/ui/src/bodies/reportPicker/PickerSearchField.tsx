@@ -22,12 +22,12 @@ export function PickerSearchField({
   const [searchFocused, setSearchFocused] = useState(false)
   return (
     <View style={[styles.search, searchFocused ? styles.searchFocused : null, expanded ? styles.searchPane : styles.searchFloat]}>
-      <Icon icon={iconMap.Search} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Search} size="sm" color={th.colors.text3} />
       <TextInput
         value={query}
         onChangeText={onChangeQuery}
         placeholder={t("search_placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         accessibilityLabel={t("search_a11y")}
         autoCapitalize="none"
         autoCorrect={false}
@@ -45,7 +45,7 @@ export function PickerSearchField({
           {...focusRingProps}
           style={webCursorPointer}
         >
-          <Icon icon={iconMap.Close} size={16} color={th.colors.textMuted} />
+          <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
         </Pressable>
       ) : null}
     </View>
@@ -62,29 +62,28 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   searchFloat: {
     position: "absolute",
     top: t.space["3"],
     left: t.space["3"],
     right: t.space["3"],
-    ...t.shadows.s2,
+    ...t.shadows.raised,
   },
   searchPane: {
     marginHorizontal: t.space["3"],
     marginTop: t.space["3"],
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   searchFocused: {
-    borderColor: t.colors.accent,
+    borderColor: t.colors.action,
   },
   searchInput: {
     flex: 1,
     minWidth: 0,
     paddingVertical: t.space["2"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
+    ...t.type.body,
     color: t.colors.text,
   },
 }))

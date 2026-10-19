@@ -79,11 +79,11 @@ export function TicketsScreen() {
           <div>
             <h2
               id="ticket-types-heading"
-              className="font-display text-token-16 font-bold text-console-ink"
+              className="font-display text-title3 font-bold text-console-ink"
             >
               {t("types.title")}
             </h2>
-            <p className="text-token-12 text-console-ink-3">
+            <p className="text-caption text-console-ink-3">
               {t("types.count", { count: types.length, max: MAX_TICKET_TYPES_PER_EVENT })}
             </p>
           </div>

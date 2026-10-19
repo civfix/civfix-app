@@ -70,7 +70,7 @@ function StateHeading({
   icon: LucideIcon
   iconTone: string
   title: string
-  titleSize: "text-token-15" | "text-token-16"
+  titleSize: "text-body" | "text-title3"
   body?: string
 }) {
   return (
@@ -79,7 +79,7 @@ function StateHeading({
         <Icon aria-hidden className="h-5 w-5" />
       </span>
       <p className={`font-display ${titleSize} font-bold text-console-ink`}>{title}</p>
-      {body ? <p className="max-w-sm text-token-13 text-console-ink-3">{body}</p> : null}
+      {body ? <p className="max-w-sm text-footnote text-console-ink-3">{body}</p> : null}
     </>
   )
 }
@@ -132,7 +132,7 @@ export function EmptyState({
         icon={icon ?? (variant === "filtered" ? SearchX : CircleAlert)}
         iconTone={EMPTY_TONE_CLASSES[tone]}
         title={resolvedTitle}
-        titleSize="text-token-15"
+        titleSize="text-body"
         body={resolvedBody}
       />
       {variant === "filtered" || cta ? (
@@ -175,10 +175,10 @@ export function ErrorRegion({
     >
       <CircleAlert aria-hidden className="h-4 w-4 shrink-0 text-console-bloom-strong" />
       <div className="min-w-0 flex-1">
-        <p className="text-token-13 font-bold text-console-bloom-strong">
+        <p className="text-footnote font-bold text-console-bloom-strong">
           {title ?? t("state.error_title")}
         </p>
-        <p className="text-token-12 text-console-ink-2">{body ?? t("state.error_body")}</p>
+        <p className="text-caption text-console-ink-2">{body ?? t("state.error_body")}</p>
       </div>
       {onRetry ? (
         <ConsoleButton variant="outline" size="sm" onClick={onRetry} className="shrink-0">
@@ -226,7 +226,7 @@ function ExitState({
         icon={icon}
         iconTone={NEUTRAL_ICON_TONE}
         title={title}
-        titleSize="text-token-16"
+        titleSize="text-title3"
         body={body}
       />
       {onExit ? (
@@ -289,7 +289,7 @@ function OfflineState({
         icon={WifiOff}
         iconTone="bg-console-sun-soft text-console-sun-strong"
         title={title ?? t("state.offline_title")}
-        titleSize="text-token-15"
+        titleSize="text-body"
         body={body ?? t("state.offline_body")}
       />
       {onRetry ? (

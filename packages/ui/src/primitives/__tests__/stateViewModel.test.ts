@@ -15,9 +15,9 @@ const inlineBranch = emptyState.slice(
 const fullScreenBranch = emptyState.slice(emptyState.indexOf("<CenterBox variant={variant}>"))
 
 describe("EmptyState inline layout", () => {
-  it("costs less than a leaderboard row's worth of dead space", () => {
+  it("costs no more than one list row with a meta line", () => {
     expect(inlineEmptyHeight(0)).toBe(44)
-    expect(inlineEmptyHeight(1)).toBeLessThanOrEqual(60)
+    expect(inlineEmptyHeight(1)).toBeLessThanOrEqual(64)
   })
 
   it("pads with the space token the compact rhythm asks for, not the full-screen one", () => {
@@ -32,10 +32,10 @@ describe("EmptyState inline layout", () => {
     expect(inlineBranch).not.toContain("styles.bubble")
   })
 
-  it("sets the title at body scale and the copy below it, never the 20pt display title", () => {
-    expect(inlineBranch).toContain('variant="bodyStrong"')
-    expect(inlineBranch).not.toContain('variant="title"')
-    expect(inlineBranch).toContain('variant="label"')
+  it("sets the title as a headline and the copy below it as a footnote, never a title style", () => {
+    expect(inlineBranch).toContain('variant="headline"')
+    expect(inlineBranch).not.toMatch(/variant="title[123]"/)
+    expect(inlineBranch).toContain('variant="footnote"')
     expect(INLINE_EMPTY_LAYOUT.titleLineHeight).toBe(20)
     expect(INLINE_EMPTY_LAYOUT.bodyLineHeight).toBeLessThan(INLINE_EMPTY_LAYOUT.titleLineHeight)
   })
@@ -45,8 +45,10 @@ describe("EmptyState inline layout", () => {
     expect(source).toMatch(/inlineRow: \{\s*flexDirection: "row"/)
   })
 
-  it("leaves the full-screen variants on the bubble", () => {
-    expect(fullScreenBranch).toContain("IconBubble")
-    expect(source).toMatch(/bubble: \{\s*width: 64/)
+  it("draws the full-screen variants with a bare glyph and a title3, no tinted bubble", () => {
+    expect(fullScreenBranch).not.toContain("IconBubble")
+    expect(source).not.toMatch(/bubble: \{/)
+    expect(fullScreenBranch).toContain('<Icon icon={icon} size="lg" color={t.colors.text3} />')
+    expect(fullScreenBranch).toContain('variant="title3"')
   })
 })

@@ -75,7 +75,7 @@ export function SegmentedCodeInput({
               isActive ? styles.cellActive : null,
             ]}
           >
-            <Text variant="title" style={styles.cellText}>
+            <Text variant="title2" style={styles.cellText}>
               {char}
             </Text>
           </View>
@@ -115,17 +115,17 @@ const useStyles = makeThemedStyles((t) => ({
     height: CELL + 8,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
   cellFilled: {
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   cellActive: {
-    borderColor: t.colors.brand.bloom,
-    backgroundColor: t.colors.bloom["50"],
+    borderColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   cellText: {
     fontFamily: t.fontFamily.mono,

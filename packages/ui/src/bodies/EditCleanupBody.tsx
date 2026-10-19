@@ -222,11 +222,11 @@ function EditForm({ cleanup }: { cleanup: CleanupDTO }) {
         ]}
       >
         {update.isPending ? (
-          <ActivityIndicator size="small" color={th.colors.onAccent} />
+          <ActivityIndicator size="small" color={th.colors.onAction} />
         ) : (
-          <Icon icon={iconMap.Check} size={18} color={th.colors.onAccent} />
+          <Icon icon={iconMap.Check} size="md" color={th.colors.onAction} />
         )}
-        <Text style={styles.saveText}>{update.isPending ? t("save.saving") : t("save.button")}</Text>
+        <Text variant="headline" style={styles.saveText}>{update.isPending ? t("save.saving") : t("save.button")}</Text>
       </Pressable>
     </ScrollView>
   )
@@ -234,7 +234,6 @@ function EditForm({ cleanup }: { cleanup: CleanupDTO }) {
 
 export function EditCleanupBody({ id }: { id: string }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-edit")
   const query = useCleanup(id)
   const { user, isAuthenticated, isPending } = useAuthState()
@@ -246,7 +245,6 @@ export function EditCleanupBody({ id }: { id: string }) {
       <View style={styles.stateFill}>
         <SignInPrompt
           icon={iconMap.Lock}
-          tone="neutral"
           variant="detail"
           title={t("signIn.title")}
           body={t("signIn.body")}
@@ -258,12 +256,9 @@ export function EditCleanupBody({ id }: { id: string }) {
   if (query.isError || !query.data) {
     return (
       <View style={styles.stateFill}>
-        <EmptyState
+        <EmptyState kind="error"
           variant="detail"
-          tone="neutral"
           icon={iconMap.CloudOff}
-          iconColor={th.colors.textSubtle}
-          iconSize={30}
           title={t("unavailable.title")}
           body={t("unavailable.body")}
         />
@@ -277,10 +272,7 @@ export function EditCleanupBody({ id }: { id: string }) {
       <View style={styles.stateFill}>
         <EmptyState
           variant="detail"
-          tone="neutral"
           icon={iconMap.Lock}
-          iconColor={th.colors.textSubtle}
-          iconSize={30}
           title={t("denied.title")}
           body={t("denied.body")}
         />
@@ -311,17 +303,15 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     height: FORM_CONTROL_HEIGHT,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
     ...t.shadows.pin,
   },
   saveDisabled: {
-    backgroundColor: t.colors.borderStrong,
+    backgroundColor: t.colors.outline,
     ...noShadow,
   },
   saveText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   pressed: {
     opacity: 0.9,

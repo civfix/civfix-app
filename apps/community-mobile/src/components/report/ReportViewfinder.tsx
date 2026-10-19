@@ -11,8 +11,8 @@ import {
 } from "react-native-vision-camera"
 import * as ImagePicker from "expo-image-picker"
 import * as Location from "expo-location"
-import { CAMERA_CHROME_THEME, fontFamily, fontSize, makeThemedStyles, radius, space, useTheme } from "@/theme"
-import { Text, PrimaryButton, useToast } from "@civfix/ui"
+import { CAMERA_CHROME_THEME, fontFamily, makeThemedStyles, radius, space, typeScale, useTheme } from "@/theme"
+import { Text, Button, useToast } from "@civfix/ui"
 import { useHaptics, type CameraViewfinderProps, type CapturedMedia } from "@civfix/ui/capabilities"
 import { useT } from "@civfix/ui/i18n"
 import { withTimeout } from "@civfix/ui/helpers/async"
@@ -336,9 +336,9 @@ export function ReportViewfinder({
           void cameraPermission.requestPermission()
         }}
         secondaryAction={
-          <PrimaryButton
+          <Button
             label={t("gate.choose_library")}
-            variant="outline"
+            variant="secondary"
             onPress={() => void onPickFromLibrary()}
             style={styles.gateBtnSecondary}
           />
@@ -425,10 +425,10 @@ const useStyles = makeThemedStyles((t) => ({
   viewfinder: {
     flex: 1,
     overflow: "hidden",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   controls: {
-    paddingTop: 18,
+    paddingTop: t.space["4"],
     paddingBottom: t.space["4"],
     alignItems: "center",
     backgroundColor: t.colors.bg,
@@ -440,7 +440,7 @@ const useStyles = makeThemedStyles((t) => ({
     width: "100%",
     maxWidth: 320,
   },
-  sideBtn: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
+  sideBtn: { width: 52, height: 52, borderRadius: t.radius.pill, alignItems: "center", justifyContent: "center" },
 }))
 
 const cameraStyles = StyleSheet.create({
@@ -451,9 +451,9 @@ const cameraStyles = StyleSheet.create({
     right: 60,
     bottom: 60,
     borderWidth: 1,
-    borderColor: stage.colors.lightboxControl,
+    borderColor: stage.colors.overlayOnMedia,
     borderStyle: "dashed",
-    borderRadius: 8,
+    borderRadius: radius.sm,
   },
   recBadge: {
     position: "absolute",
@@ -461,24 +461,23 @@ const cameraStyles = StyleSheet.create({
     alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    backgroundColor: stage.colors.scrimStrong,
-    paddingHorizontal: 10,
+    gap: space["1"],
+    backgroundColor: stage.colors.scrim,
+    paddingHorizontal: space["2"],
     paddingVertical: space["1"],
     borderRadius: radius.pill,
   },
-  recDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: RECORDING_RED },
+  recDot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: RECORDING_RED },
   recText: {
-    fontFamily: fontFamily.bodySemiBold,
-    fontSize: fontSize["12"],
-    color: stage.colors.neutral.card,
+    ...typeScale.captionStrong,
+    color: stage.colors.surface,
   },
 
   shutter: {
     width: 78,
     height: 78,
-    borderRadius: 39,
-    backgroundColor: stage.colors.neutral.card,
+    borderRadius: radius.pill,
+    backgroundColor: stage.colors.surface,
     borderWidth: 4,
     borderColor: stage.colors.text,
     alignItems: "center",
@@ -486,5 +485,5 @@ const cameraStyles = StyleSheet.create({
   },
   shutterRec: { backgroundColor: RECORDING_RED },
   shutterPressed: { transform: [{ scale: 0.94 }] },
-  stopSquare: { width: 24, height: 24, borderRadius: 5, backgroundColor: stage.colors.neutral.card },
+  stopSquare: { width: 24, height: 24, borderRadius: radius.xs, backgroundColor: stage.colors.surface },
 })

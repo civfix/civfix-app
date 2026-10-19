@@ -54,7 +54,7 @@ export function DisplayNameEditor({ currentName, saving, onSave }: DisplayNameEd
       canSave={canSave}
       onCommit={save}
     >
-      <Text style={styles.note}>{t("name.note")}</Text>
+      <Text variant="caption" style={styles.note}>{t("name.note")}</Text>
       <TextField
         placeholder={t("name.placeholder")}
         value={draft}
@@ -66,7 +66,7 @@ export function DisplayNameEditor({ currentName, saving, onSave }: DisplayNameEd
         accessibilityLabel={t("name.field_label")}
       />
       {hint.text ? (
-        <Text
+        <Text variant="caption"
           style={[styles.hint, hint.tone === "error" ? styles.hintError : null]}
           numberOfLines={2}
         >

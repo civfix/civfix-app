@@ -17,28 +17,28 @@ const styleBlock = (name: string): string => {
   return found[1]
 }
 
-describe("ListRow is the one row geometry every list card shares", () => {
-  it("stands 56 tall on a 40pt leading tile", () => {
-    expect(num("LIST_TILE")).toBe(40)
+describe("ListRow is the one row geometry every list shares", () => {
+  it("stands 56 tall (64 with meta) on a 40pt leading slot", () => {
+    expect(num("LIST_LEADING")).toBe(40)
     expect(num("LIST_ROW_MIN_HEIGHT")).toBe(56)
+    expect(num("LIST_ROW_META_MIN_HEIGHT")).toBe(64)
     expect(styleBlock("row")).toContain("minHeight: LIST_ROW_MIN_HEIGHT")
-    expect(styleBlock("leading")).toContain("width: LIST_TILE")
-    expect(styleBlock("leading")).toContain("height: LIST_TILE")
+    expect(styleBlock("leading")).toContain("width: LIST_LEADING")
+    expect(styleBlock("leading")).toContain("height: LIST_LEADING")
   })
 
   it("derives the divider inset from the geometry instead of restating 68", () => {
-    expect(src).toContain('export const LIST_DIVIDER_INSET = space["4"] + LIST_TILE + space["3"]')
+    expect(src).toContain('export const LIST_DIVIDER_INSET = space["4"] + LIST_LEADING + space["3"]')
   })
 
   it("spends every dimension on a token, never on a bare number", () => {
-    for (const name of ["row", "meta", "tile"]) {
+    for (const name of ["row", "meta"]) {
       expect(styleBlock(name), name).not.toMatch(/(padding|margin|gap)[A-Za-z]*: [0-9]/)
     }
     expect(styleBlock("row")).toContain('gap: t.space["3"]')
-    expect(styleBlock("row")).toContain('paddingVertical: t.space["2"]')
+    expect(styleBlock("row")).toContain('paddingVertical: t.space["3"]')
     expect(styleBlock("row")).toContain('paddingHorizontal: t.space["4"]')
-    expect(styleBlock("meta")).toContain('gap: t.space["1"]')
-    expect(styleBlock("tile")).toContain("borderRadius: t.radius.md")
+    expect(styleBlock("meta")).toContain("gap: t.space.hair")
   })
 
   it("hardcodes no colour", () => {
@@ -46,36 +46,31 @@ describe("ListRow is the one row geometry every list card shares", () => {
   })
 
   it("reads the scheme at render time, never the static theme", () => {
-    expect(src).not.toMatch(/import \{[^}]*\b(theme|colors|glass|shadows)\b[^}]*\} from "\.\.\/theme"/)
+    expect(src).not.toMatch(/import \{[^}]*\b(theme|colors|chrome|shadows)\b[^}]*\} from "\.\.\/theme"/)
   })
 
-  it("keeps the title on one type step and lets it run to two lines by default", () => {
-    const title = styleBlock("title")
-    expect(title).toContain("fontFamily: t.fontFamily.bodyBold")
-    expect(title).toContain('fontSize: t.fontSize["15"]')
-    expect(title).toContain("lineHeight: 20")
+  it("sets the title in the headline style and lets it run to two lines by default", () => {
+    expect(src).toMatch(/<Text\s+variant="headline"/)
     expect(src).toContain("numberOfLines={titleLines ?? 2}")
+    expect(src).not.toMatch(/fontSize:/)
   })
 
-  it("renders a string sub as a caption and a node sub as authored", () => {
+  it("renders a string sub as a one-line footnote meta and a node sub as authored", () => {
     expect(src).toContain('typeof sub === "string"')
-    expect(src).toContain('<Text variant="caption" numberOfLines={1}>')
+    expect(src).toContain('<Text variant="footnote" numberOfLines={1}>')
   })
 
   it("drops an action line beneath the text column when a footer is given", () => {
     expect(src).toContain("{footer ? <View style={styles.footer}>{footer}</View> : null}")
-    expect(styleBlock("footer")).toContain('paddingLeft: LIST_TILE + t.space["3"]')
+    expect(styleBlock("footer")).toContain('paddingLeft: LIST_LEADING + t.space["3"]')
     expect(styleBlock("line")).toContain('flexDirection: "row"')
     expect(styleBlock("line")).toContain('alignItems: "center"')
     expect(styleBlock("row")).toContain('justifyContent: "center"')
   })
 
-  it("renders a string trailing as the row value and a node trailing as authored", () => {
+  it("renders a string trailing as a footnote value and a node trailing as authored", () => {
     expect(src).toContain('typeof trailing === "string"')
-    const value = styleBlock("rowValue")
-    expect(value).toContain("fontFamily: t.fontFamily.bodySemiBold")
-    expect(value).toContain('fontSize: t.fontSize["13"]')
-    expect(value).toContain("lineHeight: 18")
+    expect(src).toContain('<Text variant="footnote" numberOfLines={1} style={styles.rowValue}>')
     expect(styleBlock("trailing")).toContain("flexShrink: 0")
   })
 
@@ -86,48 +81,39 @@ describe("ListRow is the one row geometry every list card shares", () => {
     expect(src).toContain("accessibilityLabel={accessibilityLabel ?? title}")
   })
 
-  it("answers a press with bgAlt and a web hover with surfaceTint", () => {
-    expect(styleBlock("pressed")).toContain("backgroundColor: t.colors.bgAlt")
-    expect(styleBlock("hovered")).toContain("backgroundColor: t.colors.surfaceTint")
+  it("answers a press and a web hover with the fill", () => {
+    expect(styleBlock("pressed")).toContain("backgroundColor: t.colors.fill")
+    expect(styleBlock("hovered")).toContain("backgroundColor: t.colors.fill")
     expect(src).toContain("webHover(state) ? styles.hovered : null")
     expect(src).toContain("state.pressed ? styles.pressed : null")
   })
 
-  it("draws the chevron at 18 on the subtle ink, like every other row", () => {
-    expect(src).toContain("<Icon icon={iconMap.ChevronRight} size={18} color={t.colors.textSubtle} />")
+  it("draws the chevron at the small icon step on the tertiary ink", () => {
+    expect(src).toContain('<Icon icon={iconMap.ChevronRight} size="sm" color={t.colors.text3} />')
   })
 })
 
-describe("IconTile is the leading glyph of a list row", () => {
-  it("fills each tone from a role token, never a palette literal", () => {
-    expect(styleBlock("tile")).toContain("backgroundColor: t.colors.bgAlt")
-    expect(styleBlock("tileAttention")).toContain('backgroundColor: t.colors.sun["50"]')
-    expect(styleBlock("tileSuccess")).toContain("backgroundColor: t.colors.successWash")
-    expect(src).toContain('t.colors.sun["700"]')
-    expect(src).toContain("t.colors.successInk")
-    expect(src).toContain("t.colors.textMuted")
+describe("RowIcon is the bare leading glyph of a settings or action row", () => {
+  it("draws no tinted tile: the glyph sits bare in the secondary ink, or danger for a destructive row", () => {
+    expect(src).not.toMatch(/tile[A-Z]?\w*: \{/)
+    expect(src).toContain('color={tone === "danger" ? t.colors.danger : t.colors.text2}')
   })
 
   it("takes a semantic icon name so a caller needs no lucide import", () => {
     expect(src).toContain("icon: IconName")
-    expect(src).toContain("<Icon icon={iconMap[icon]} size={18} color={ink} />")
+    expect(src).toContain('<Icon icon={iconMap[icon]} size="md"')
   })
 
-  it("fits the 40pt leading slot exactly", () => {
-    const tile = styleBlock("tile")
-    expect(tile).toContain("width: LIST_TILE")
-    expect(tile).toContain("height: LIST_TILE")
-    expect(tile).toContain("flexShrink: 0")
+  it("fills the 40pt leading slot", () => {
+    expect(src).toMatch(/<View style=\{styles\.leading\}>\s*<Icon icon=\{iconMap\[icon\]\}/)
   })
 })
 
 describe("the package publishes the row and its geometry", () => {
-  it("exports ListRow, IconTile and the three constants", () => {
+  it("exports ListRow, RowIcon and the geometry constants", () => {
     expect(index).toContain(
-      'export { ListRow, IconTile, LIST_TILE, LIST_ROW_MIN_HEIGHT, LIST_DIVIDER_INSET } from "./ListRow"',
+      'export { ListRow, RowIcon, LIST_LEADING, LIST_ROW_MIN_HEIGHT, LIST_ROW_META_MIN_HEIGHT, LIST_DIVIDER_INSET } from "./ListRow"',
     )
-    expect(index).toContain(
-      'export type { ListRowProps, IconTileProps, IconTileTone } from "./ListRow"',
-    )
+    expect(index).toContain('export type { ListRowProps, RowIconProps, RowIconTone } from "./ListRow"')
   })
 })

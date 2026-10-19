@@ -4,8 +4,7 @@ import { TextInput } from "./TextInput"
 import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
-import { PrimaryButton } from "./PrimaryButton"
-import { SecondaryButton } from "./SecondaryButton"
+import { Button } from "./Button"
 import { ModalCardSheet, modalSheetInputStyle } from "./ModalCardSheet"
 import { useResetOnOpen } from "./useModalClosed"
 
@@ -49,19 +48,17 @@ export function RequestResourcesSheet({
       visible={visible}
       onClose={onClose}
       onCommit={commit}
-      headerIcon="Building2"
-      headerIconColor={th.colors.sky["700"]}
       title={t("title")}
       dismissLabel={t("dismiss_a11y")}
       error={error}
       actions={
         <>
-          <SecondaryButton label={t("cancel")} onPress={onClose} size="sm" />
-          <PrimaryButton label={t("submit")} onPress={commit} loading={pending} disabled={!canSubmit} />
+          <Button variant="secondary" label={t("cancel")} onPress={onClose} size="compact" />
+          <Button label={t("submit")} onPress={commit} loading={pending} disabled={!canSubmit} />
         </>
       }
     >
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("caption", { city: cityName ?? t("city_fallback") })}
       </Text>
 
@@ -72,7 +69,7 @@ export function RequestResourcesSheet({
         multiline
         maxLength={MAX_EVENT_RESOURCES_MESSAGE}
         placeholder={t("message_placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         accessibilityLabel={t("message_a11y")}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

@@ -69,21 +69,20 @@ function crashStyles(t: Theme) {
       paddingHorizontal: t.space["6"],
     },
     title: {
-      fontSize: t.fontSize["24"],
-      fontWeight: "700",
+      ...t.type.title2,
       color: t.colors.text,
       textAlign: "center",
     },
     body: {
       marginTop: t.space["3"],
-      fontSize: t.fontSize["16"],
-      color: t.colors.textMuted,
+      ...t.type.body,
+      color: t.colors.text2,
       textAlign: "center",
     },
     detail: {
       marginTop: t.space["3"],
-      fontSize: t.fontSize["13"],
-      color: t.colors.textSubtle,
+      ...t.type.footnote,
+      color: t.colors.text3,
       textAlign: "center",
     },
     action: {
@@ -94,15 +93,14 @@ function crashStyles(t: Theme) {
       height: 52,
       paddingHorizontal: t.space["5"],
       borderRadius: t.radius.pill,
-      backgroundColor: t.colors.brand.bloom,
+      backgroundColor: t.colors.action,
     },
     actionPressed: {
       opacity: PRESSED_OPACITY_SUBTLE,
     },
     actionLabel: {
-      fontSize: t.fontSize["16"],
-      fontWeight: "600",
-      color: t.colors.onAccent,
+      ...t.type.body,
+      color: t.colors.onAction,
     },
   })
 }

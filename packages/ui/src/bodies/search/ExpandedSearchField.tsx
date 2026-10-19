@@ -64,7 +64,7 @@ export function ExpandedSearchField() {
 
   return (
     <View style={[styles.field, focused ? styles.fieldFocused : null]}>
-      <Icon icon={iconMap.Search} size={18} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Search} size="md" color={th.colors.text3} />
       <TextInput
         ref={inputRef}
         value={query}
@@ -73,8 +73,8 @@ export function ExpandedSearchField() {
         onBlur={() => setFocused(false)}
         {...(Platform.OS === "web" ? { onKeyPress } : null)}
         placeholder={t(searchModeFor("search", null).placeholder)}
-        placeholderTextColor={th.colors.textSubtle}
-        selectionColor={th.colors.brand.bloom}
+        placeholderTextColor={th.colors.text3}
+        selectionColor={th.colors.action}
         accessibilityLabel={t("tab.search")}
         autoCorrect={false}
         returnKeyType="search"
@@ -90,7 +90,7 @@ export function ExpandedSearchField() {
           {...focusRingProps}
           style={({ pressed }) => [styles.fieldClear, pressed ? styles.fieldClearPressed : null]}
         >
-          <Icon icon={iconMap.Close} size={12} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.Close} size="sm" color={th.colors.text3} />
         </Pressable>
       ) : null}
     </View>

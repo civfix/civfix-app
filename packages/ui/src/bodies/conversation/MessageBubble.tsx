@@ -137,14 +137,14 @@ function SendStatusLine({ failed, onRetry }: { failed: boolean; onRetry: () => v
         {...focusRingProps}
         style={styles.statusLine}
       >
-        <Icon icon={iconMap.RefreshCw} size={11} color={th.colors.bloom["600"]} />
+        <Icon icon={iconMap.RefreshCw} size="sm" color={th.colors.danger} />
         <Text style={[styles.timeText, styles.failedText]}>{t("bubble.failed_retry")}</Text>
       </Pressable>
     )
   }
   return (
     <View style={styles.statusLine}>
-      <Icon icon={iconMap.Clock} size={11} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Clock} size="sm" color={th.colors.text3} />
       <Text style={styles.timeText}>{t("bubble.sending")}</Text>
     </View>
   )
@@ -211,7 +211,7 @@ function SenderName({
   const styles = useBubbleStyles()
   const th = useTheme()
   const name = (
-    <Text
+    <Text variant="captionStrong"
       style={[styles.who, from.official ? styles.whoBadged : null, { color: senderNameColor(from.id, th.scheme) }]}
       numberOfLines={1}
       onPress={from.deleted ? undefined : () => onOpenPerson(from)}
@@ -236,7 +236,7 @@ function TombstonePill() {
   const { t } = useT("conversation")
   return (
     <View style={styles.mutedPill}>
-      <Icon icon={iconMap.Ban} size={13} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Ban} size="sm" color={th.colors.text3} />
       <Text style={styles.mutedPillText}>{t("bubble.removed")}</Text>
     </View>
   )
@@ -248,7 +248,7 @@ function ProcessingPill() {
   const { t } = useT("conversation")
   return (
     <View style={styles.mutedPill}>
-      <Icon icon={iconMap.Image} size={13} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Image} size="sm" color={th.colors.text3} />
       <Text style={styles.mutedPillText}>{t("bubble.attachment_processing")}</Text>
     </View>
   )
@@ -287,7 +287,7 @@ function BubbleHoverActions({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.SmilePlus} size={14} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.SmilePlus} size="sm" color={th.colors.text3} />
         </Pressable>
       ) : null}
       <Pressable
@@ -305,7 +305,7 @@ function BubbleHoverActions({
           state.pressed ? styles.pressed : null,
         ]}
       >
-        <Icon icon={iconMap.Ellipsis} size={15} color={th.colors.textSubtle} />
+        <Icon icon={iconMap.Ellipsis} size="sm" color={th.colors.text3} />
       </Pressable>
     </>
   )
@@ -491,7 +491,7 @@ export const Bubble = React.memo(function Bubble({
           }}
         />
       ) : showBodyText ? (
-        <Text style={[styles.bubbleBody, mine ? styles.bubbleBodyMine : styles.bubbleBodyTheirs]}>
+        <Text variant="body" style={[styles.bubbleBody, mine ? styles.bubbleBodyMine : styles.bubbleBodyTheirs]}>
           {bodyContent}
         </Text>
       ) : null}
@@ -527,8 +527,8 @@ export const Bubble = React.memo(function Bubble({
       {showName && message.from ? <SenderName from={message.from} onOpenPerson={onOpenPerson} /> : null}
       {message.forwardedToCity ? (
         <View style={styles.forwardPill}>
-          <Icon icon={iconMap.Mail} size={12} color={th.colors.brand.moss} />
-          <Text style={styles.forwardPillText} numberOfLines={1}>
+          <Icon icon={iconMap.Mail} size="sm" color={th.colors.action} />
+          <Text variant="captionStrong" style={styles.forwardPillText} numberOfLines={1}>
             {message.cityMention?.name
               ? td("forwarded.named", { name: message.cityMention.name })
               : td("forwarded.generic")}
@@ -631,7 +631,7 @@ export const Bubble = React.memo(function Bubble({
       {swipe.active ? (
         <>
           <Animated.View pointerEvents="none" style={[styles.swipeReplyHint, { opacity: swipe.progress }]}>
-            <Icon icon={iconMap.CornerUpLeft} size={16} color={th.colors.textSubtle} />
+            <Icon icon={iconMap.CornerUpLeft} size="sm" color={th.colors.text3} />
           </Animated.View>
           <Animated.View
             style={[
@@ -654,7 +654,7 @@ export const DaySeparator = React.memo(function DaySeparator({ label }: { label:
   const styles = useBubbleStyles()
   return (
     <View style={styles.sepRow}>
-      <Text style={styles.sepText}>{label}</Text>
+      <Text variant="captionStrong" style={styles.sepText}>{label}</Text>
     </View>
   )
 })

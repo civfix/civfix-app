@@ -5,7 +5,7 @@ import { checkinResultRender, type CheckinTone } from "@civfix/contract/host"
 import type { CheckinReplayReport } from "../../../data/checkinOutbox"
 import { makeThemedStyles, useTheme, type Theme } from "../../../theme"
 import { Text, Icon, iconMap, type IconName } from "../../../typography"
-import { SecondaryButton, StatTile, StatTileRow } from "../../../primitives"
+import { Button, StatTile, StatTileRow } from "../../../primitives"
 import { formatStatValue } from "../../../primitives/statTileModel"
 import { joinParts } from "../../../primitives/joinParts"
 import { useLocale, useT } from "../../../i18n"
@@ -57,9 +57,9 @@ export function OutboxBanner({
   const { t } = useT("host-checkin")
   return (
     <View style={styles.outbox} accessibilityRole="alert">
-      <Icon icon={iconMap.WifiOff} size={14} color={th.colors.sun["700"]} />
-      <Text style={styles.outboxText}>{t("outbox.pending", { count: pending })}</Text>
-      <SecondaryButton label={t("outbox.retry")} size="sm" disabled={replaying} onPress={onRetry} />
+      <Icon icon={iconMap.WifiOff} size="sm" color={th.colors.warning} />
+      <Text variant="footnoteStrong" style={styles.outboxText}>{t("outbox.pending", { count: pending })}</Text>
+      <Button variant="secondary" label={t("outbox.retry")} size="compact" disabled={replaying} onPress={onRetry} />
     </View>
   )
 }
@@ -71,14 +71,14 @@ export function ReplayReportCard({ report, onDismiss }: { report: CheckinReplayR
   return (
     <View style={styles.replay} accessibilityRole="alert">
       <View style={styles.resultHead}>
-        <Icon icon={iconMap.ClipboardList} size={16} color={th.colors.text} />
-        <Text style={styles.replayTitle}>{t("replay.title")}</Text>
+        <Icon icon={iconMap.ClipboardList} size="sm" color={th.colors.text} />
+        <Text variant="headline" style={styles.replayTitle}>{t("replay.title")}</Text>
       </View>
       {report.sent > 0 ? (
-        <Text style={styles.replayLine}>{t("replay.sent", { count: report.sent })}</Text>
+        <Text variant="footnote" style={styles.replayLine}>{t("replay.sent", { count: report.sent })}</Text>
       ) : null}
       {report.refusals.map((refusal) => (
-        <Text key={refusal.outcome} style={styles.replayWarn}>
+        <Text variant="footnoteStrong" key={refusal.outcome} style={styles.replayWarn}>
           {t("replay.refused_line", {
             count: refusal.count,
             label: t(checkinResultRender(refusal.outcome, true).titleKey),
@@ -86,16 +86,16 @@ export function ReplayReportCard({ report, onDismiss }: { report: CheckinReplayR
         </Text>
       ))}
       {report.forbidden > 0 ? (
-        <Text style={styles.replayWarn}>{t("replay.forbidden", { count: report.forbidden })}</Text>
+        <Text variant="footnoteStrong" style={styles.replayWarn}>{t("replay.forbidden", { count: report.forbidden })}</Text>
       ) : null}
       {report.discarded > 0 ? (
-        <Text style={styles.replayWarn}>{t("replay.discarded", { count: report.discarded })}</Text>
+        <Text variant="footnoteStrong" style={styles.replayWarn}>{t("replay.discarded", { count: report.discarded })}</Text>
       ) : null}
       {report.held > 0 ? (
-        <Text style={styles.replayWarn}>{t("replay.held", { count: report.held })}</Text>
+        <Text variant="footnoteStrong" style={styles.replayWarn}>{t("replay.held", { count: report.held })}</Text>
       ) : null}
       <View style={styles.resultActions}>
-        <SecondaryButton label={t("replay.dismiss")} size="sm" onPress={onDismiss} />
+        <Button variant="secondary" label={t("replay.dismiss")} size="compact" onPress={onDismiss} />
       </View>
     </View>
   )
@@ -113,9 +113,9 @@ const CHECKIN_ICON: Readonly<Record<CheckinOutcome, IconName>> = {
 
 function checkinToneColor(th: Theme, tone: CheckinTone): string {
   const byTone: Record<CheckinTone, string> = {
-    success: th.colors.moss["700"],
-    warning: th.colors.sun["700"],
-    error: th.colors.dangerInk,
+    success: th.colors.success,
+    warning: th.colors.warning,
+    error: th.colors.danger,
   }
   return byTone[tone]
 }
@@ -139,14 +139,14 @@ export function CheckinResultCard({
   return (
     <View style={[styles.result, { borderColor: toneColor }]} accessibilityRole="alert">
       <View style={styles.resultHead}>
-        <Icon icon={iconMap[CHECKIN_ICON[render.shown]]} size={20} color={toneColor} />
-        <Text style={[styles.resultTitle, { color: toneColor }]}>{t(render.titleKey)}</Text>
+        <Icon icon={iconMap[CHECKIN_ICON[render.shown]]} size="md" color={toneColor} />
+        <Text variant="title3" style={[styles.resultTitle, { color: toneColor }]}>{t(render.titleKey)}</Text>
       </View>
-      <Text style={styles.resultBody}>{t(render.bodyKey)}</Text>
+      <Text variant="footnote" style={styles.resultBody}>{t(render.bodyKey)}</Text>
       {state.result.attendeeName ? (
-        <Text style={styles.resultName}>{state.result.attendeeName}</Text>
+        <Text variant="headline" style={styles.resultName}>{state.result.attendeeName}</Text>
       ) : null}
-      <Text style={styles.resultMeta}>
+      <Text variant="caption" style={styles.resultMeta}>
         {joinParts([
           state.result.ticketTypeName ?? null,
           state.result.partySize != null ? t("result.party", { count: state.result.partySize }) : null,
@@ -154,9 +154,9 @@ export function CheckinResultCard({
       </Text>
       <View style={styles.resultActions}>
         {render.undoable && state.seatId ? (
-          <SecondaryButton label={t("result.undo")} size="sm" disabled={undoPending} onPress={onUndo} />
+          <Button variant="secondary" label={t("result.undo")} size="compact" disabled={undoPending} onPress={onUndo} />
         ) : null}
-        <SecondaryButton label={t("result.dismiss")} size="sm" onPress={onDismiss} />
+        <Button variant="secondary" label={t("result.dismiss")} size="compact" onPress={onDismiss} />
       </View>
     </View>
   )
@@ -169,36 +169,28 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     padding: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.sun["50"],
+    backgroundColor: t.colors.fill,
   },
   outboxText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.sun["700"],
+    color: t.colors.warning,
   },
   replay: {
     gap: t.space["1"],
     padding: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   replayTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   replayLine: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   replayWarn: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
   result: {
     gap: t.space["1"],
@@ -213,24 +205,16 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   resultTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["16"],
   },
   resultBody: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   resultName: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
     marginTop: t.space["1"],
   },
   resultMeta: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   resultActions: {
     flexDirection: "row",

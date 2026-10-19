@@ -4,7 +4,7 @@ import { makeThemedStyles, useAppearancePreference, useTheme } from "../theme"
 import { Icon, iconMap, Text } from "../typography"
 import { AnchoredPopover, GlassButton, useMenuCardSize, usePopoverAnchor, type AnchorRect } from "../primitives"
 import { menuOrigin, useMenuMotion } from "../primitives/menuMotion"
-import { BlurSurface } from "../surface"
+import { ChromeSurface } from "../surface"
 import { HEADER_GLYPH_SIZE } from "../primitives/headerControls"
 import { HeaderIconButton } from "../bodies/HeaderIconButton"
 import { AppearanceOptionList } from "../bodies/AppearanceOptionList"
@@ -84,14 +84,14 @@ export function MapThemeToggle({ variant }: MapThemeToggleProps) {
     <View ref={anchorRef} onLayout={measure}>
       {variant === "glass" ? (
         <GlassButton accessibilityLabel={label} onPress={toggle} active={open} expanded={open}>
-          <Icon icon={iconMap.SunMoon} size={HEADER_GLYPH_SIZE} color={th.colors.neutral.ink2} />
+          <Icon icon={iconMap.SunMoon} size={HEADER_GLYPH_SIZE} color={th.colors.text2} />
         </GlassButton>
       ) : (
         <HeaderIconButton
           icon="SunMoon"
           label={label}
           onPress={toggle}
-          surface="solid"
+          surface="overlay"
           expanded={open}
         />
       )}
@@ -104,10 +104,10 @@ export function MapThemeToggle({ variant }: MapThemeToggleProps) {
         onCardLayout={onCardLayout}
         cardStyle={[styles.popover, frame]}
       >
-        <BlurSurface kind="popover" style={[styles.card, th.shadows.s3]}>
-          <Text style={styles.cardTitle}>{tAppearance("title")}</Text>
+        <ChromeSurface kind="popover" style={[styles.card, th.shadows.overlay]}>
+          <Text variant="headline" style={styles.cardTitle}>{tAppearance("title")}</Text>
           <AppearanceOptionList />
-        </BlurSurface>
+        </ChromeSurface>
       </AnchoredPopover>
     </View>
   )
@@ -125,11 +125,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["1"],
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.popover.border,
+    borderColor: t.chrome.popover.border,
   },
   cardTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
     paddingHorizontal: t.space["1"],
   },

@@ -32,6 +32,8 @@ export type {
 export type { SearchHeaderProps } from "./SearchHeader.types"
 export { DetailBar } from "./DetailBar"
 export type { DetailBarProps } from "./DetailBar"
+export { ScreenHeader, BackButton } from "./ScreenHeader"
+export type { ScreenHeaderProps, BackButtonProps } from "./ScreenHeader"
 export { BodyRouter, defaultRenderBody } from "./BodyRouter"
 export type { BodyRouterProps } from "./BodyRouter"
 export { VIEW_BODY, DETAIL_BODY } from "./bodyRoutes"

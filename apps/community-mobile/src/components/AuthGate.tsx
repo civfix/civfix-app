@@ -43,14 +43,14 @@ function WelcomeOptions() {
   if (!ready && !unreachable) {
     return (
       <View style={styles.optionsLoading}>
-        <ActivityIndicator color={th.colors.brand.bloom} />
+        <ActivityIndicator color={th.colors.action} />
       </View>
     )
   }
 
   return (
     <Animated.View style={style}>
-      <Text variant="title" style={styles.tagline}>
+      <Text variant="title2" style={styles.tagline}>
         {t("tagline")}
       </Text>
       <Text variant="caption" style={styles.subtag}>
@@ -135,7 +135,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   subtag: {
     textAlign: "center",
-    lineHeight: 19,
     maxWidth: 300,
     alignSelf: "center",
     marginTop: t.space["3"],

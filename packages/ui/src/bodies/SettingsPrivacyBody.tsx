@@ -1,6 +1,6 @@
 import React, { useCallback } from "react"
-import { View, StyleSheet } from "react-native"
-import { space } from "../theme"
+import { View } from "react-native"
+import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import {
   SettingsRow,
@@ -23,6 +23,7 @@ import { useT } from "../i18n"
 
 export function SettingsPrivacyBody() {
   const { ScrollView } = useScrollHost()
+  const styles = useStyles()
   const { t } = useT("settings-privacy")
   const { isAuthenticated, isPending, user } = useAuthState()
   const requireAuth = useRequireAuth()
@@ -50,7 +51,6 @@ export function SettingsPrivacyBody() {
       <View style={styles.stateFill}>
         <SignInPrompt
           icon={iconMap.Lock}
-          iconSize={32}
           variant="detail"
           title={t("signedOut.title")}
           body={t("signedOut.body")}
@@ -113,25 +113,26 @@ export function SettingsPrivacyBody() {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemedStyles((t) => ({
   scroll: {
     flex: 1,
+    backgroundColor: t.colors.bgGrouped,
   },
   content: {
-    paddingHorizontal: space["4"],
-    paddingTop: space["2"],
-    paddingBottom: space["10"],
+    paddingHorizontal: t.space["4"],
+    paddingTop: t.space["2"],
+    paddingBottom: t.space["10"],
   },
   stateFill: {
     flex: 1,
   },
   sectionGap: {
-    marginTop: space["6"],
+    marginTop: t.space["6"],
   },
   skeletonLabel: {
-    marginBottom: space["3"],
+    marginBottom: t.space["3"],
   },
   skeletonSection: {
-    marginTop: space["6"],
+    marginTop: t.space["6"],
   },
-})
+}))

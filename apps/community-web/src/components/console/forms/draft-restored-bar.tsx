@@ -23,7 +23,7 @@ export function DraftRestoredBar({
     <div
       role="status"
       className={cn(
-        "flex items-center gap-token-2 rounded-sm border border-console-sky-strong/40 bg-console-sky-soft px-token-3 py-token-2 text-token-13 text-console-sky-strong",
+        "flex items-center gap-token-2 rounded-sm border border-console-sky-strong/40 bg-console-sky-soft px-token-3 py-token-2 text-footnote text-console-sky-strong",
         className,
       )}
     >

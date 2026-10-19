@@ -15,7 +15,8 @@
     "og-image": "node scripts/generate-og-image.mjs",
     "test": "vitest run",
     "clean": "rimraf .next out *.tsbuildinfo",
-    "legal-hashes": "node scripts/legal-hashes.mjs"
+    "legal-hashes": "node scripts/legal-hashes.mjs",
+    "tokens:css": "node scripts/gen-token-css.mjs"
   },
   "dependencies": {
     "@civfix/contract": "^0.62.0",

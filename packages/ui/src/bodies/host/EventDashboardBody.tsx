@@ -102,7 +102,6 @@ export function EventDashboardBody() {
       >
         <SignInPrompt
           icon={iconMap.Calendar}
-          iconSize={32}
           variant="detail"
           title={t("state.signin_title")}
           body={t("state.signin_body")}

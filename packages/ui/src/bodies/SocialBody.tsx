@@ -21,7 +21,6 @@ import {
 } from "../data"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
-import { tabRootTitleStyle } from "../shell/detailHeader"
 import { useT } from "../i18n"
 import { FeedNotice } from "./FeedNotice"
 import { idKeyExtractor } from "../primitives/listKeys"
@@ -58,10 +57,10 @@ const PersonRow = memo(function PersonRow({
           size={46}
         />
         <View style={styles.meta}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text variant="headline" style={styles.name} numberOfLines={1}>
             {person.displayName}
           </Text>
-          <Text style={styles.handle} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
             @{person.handle}
           </Text>
         </View>
@@ -79,7 +78,7 @@ const PersonRow = memo(function PersonRow({
           state.pressed ? styles.iconBtnPressed : null,
         ]}
       >
-        <Icon icon={iconMap.MessageCircle} size={15} color={th.colors.textMuted} />
+        <Icon icon={iconMap.MessageCircle} size="sm" color={th.colors.text2} />
       </Pressable>
     </View>
   )
@@ -112,10 +111,10 @@ const SuggestedPersonRow = memo(function SuggestedPersonRow({
           size={46}
         />
         <View style={styles.meta}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text variant="headline" style={styles.name} numberOfLines={1}>
             {person.name}
           </Text>
-          <Text style={styles.handle} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
             {person.handle ? `@${person.handle}` : ""}
           </Text>
         </View>
@@ -300,7 +299,7 @@ function PeopleHeader() {
   const { t } = useT("nav")
   return (
     <View style={styles.titleRow}>
-      <Text style={styles.title} accessibilityRole="header">
+      <Text variant="title1" accessibilityRole="header">
         {t("title.people")}
       </Text>
     </View>
@@ -312,7 +311,7 @@ function SuggestionsHeader() {
   const { t } = useT("search")
   return (
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
+      <Text variant="title2" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
         {t("suggestions.title")}
       </Text>
     </View>
@@ -337,17 +336,17 @@ function LeaderboardEntry({ onPress }: { onPress: () => void }) {
       ]}
     >
       <View style={styles.contactsIcon}>
-        <Icon icon={iconMap.Award} size={18} color={th.colors.brand.bloom} />
+        <Icon icon={iconMap.Award} size="md" color={th.colors.action} />
       </View>
       <View style={styles.meta}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text variant="headline" style={styles.name} numberOfLines={1}>
           {t("leaderboard.title")}
         </Text>
-        <Text style={styles.handle} numberOfLines={1}>
+        <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
           {t("leaderboard.subtitle")}
         </Text>
       </View>
-      <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -357,9 +356,9 @@ function SearchResultsHeader({ count }: { count: number }) {
   const { t } = useT("search")
   return (
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>{t("results.title")}</Text>
+      <Text variant="title2" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>{t("results.title")}</Text>
       {count > 0 ? (
-        <Text style={styles.sectionLink}>
+        <Text variant="footnoteStrong" style={styles.sectionLink}>
           {t("results.count", { count })}
         </Text>
       ) : null}
@@ -384,10 +383,9 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     minHeight: MIN_TOUCH_TARGET,
-    marginTop: 14,
+    marginTop: t.space["4"],
     marginBottom: t.space["1"],
   },
-  title: tabRootTitleStyle(t),
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -396,37 +394,32 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["3"],
   },
   sectionTitle: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: 19,
     color: t.colors.text,
-    letterSpacing: -0.3,
   },
   sectionLink: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: ROW_GAP,
-    paddingVertical: 14,
+    paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   contactsRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: 14,
+    paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   contactsIcon: {
     width: 46,
     height: 46,
-    borderRadius: 23,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.fill,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
@@ -440,7 +433,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   rowHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   rowPressed: {
     opacity: 0.7,
@@ -450,30 +443,26 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   name: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   handle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   iconBtn: {
     width: ICON_BTN_SIZE,
     height: ICON_BTN_SIZE,
     borderRadius: ICON_BTN_SIZE / 2,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
   },
   iconBtnHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   iconBtnPressed: {
     opacity: 0.7,
@@ -485,16 +474,16 @@ const useStyles = makeThemedStyles((t) => ({
   skelAvatar: {
     width: 46,
     height: 46,
-    borderRadius: 23,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.fill,
   },
   skelLine: {
     height: 13,
-    borderRadius: 7,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.fill,
   },
   skelLineSm: {
     height: 10,
-    marginTop: 7,
+    marginTop: t.space["2"],
   },
 }))

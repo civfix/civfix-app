@@ -43,8 +43,8 @@ import {
   DOCK_OCCLUSION_SINK,
   dockBottomGap,
   dockKeyboardRestOffset,
+  TAB_ICON,
   TAB_ICON_SIZE,
-  TAB_ICON_STROKE_WIDTH,
   TAB_ICON_CENTER_Y,
   TAB_PILL_LOCK_COUNT,
   activeTabIndex,
@@ -85,7 +85,6 @@ const DOCK_PLATFORM: DockPlatform = Platform.OS === "android" ? "android" : "oth
 const H = DOCK_H
 const G = DOCK_GAP
 const ICON_SIZE = TAB_ICON_SIZE
-const ICON_STROKE = TAB_ICON_STROKE_WIDTH
 const ICON_CENTER_Y = TAB_ICON_CENTER_Y
 const PILL_TOP = selectedPillRect(0, 0).y
 const PILL_HEIGHT = selectedPillRect(0, 0).height
@@ -158,7 +157,7 @@ function MorphTabCell({
       style={[styles.tabHit, { left: index * tabW, width: tabW }]}
     >
       <Animated.View style={[styles.iconBox, wrapStyle]}>
-        <Icon icon={icon} size={ICON_SIZE} strokeWidth={ICON_STROKE} color={th.colors.textMuted} />
+        <Icon icon={icon} size={TAB_ICON} color={th.colors.text2} />
       </Animated.View>
     </Pressable>
   )
@@ -474,7 +473,7 @@ export function TabBar() {
                   style={[styles.magnifier, { left: restMagX - ICON_SIZE / 2 }, magStyle]}
                   pointerEvents="none"
                 >
-                  <Icon icon={iconMap.Search} size={ICON_SIZE} strokeWidth={ICON_STROKE} color={th.colors.textMuted} />
+                  <Icon icon={iconMap.Search} size={TAB_ICON} color={th.colors.text2} />
                 </Animated.View>
 
                 <Animated.View
@@ -517,7 +516,7 @@ export function TabBar() {
                     hitSlop={8}
                     style={styles.clearHit}
                   >
-                    <Icon icon={iconMap.Close} size={20} strokeWidth={ICON_STROKE} color={th.colors.textMuted} />
+                    <Icon icon={iconMap.Close} size="md" color={th.colors.text2} />
                   </Pressable>
                 </Animated.View>
               </>
@@ -569,7 +568,7 @@ const useStyles = makeThemedStyles((t) => ({
     left: 0,
     height: PILL_HEIGHT,
     borderRadius: PILL_HEIGHT / 2,
-    backgroundColor: t.glass.dock.selected,
+    backgroundColor: t.chrome.dock.selected,
   },
   exitHit: {
     position: "absolute",
@@ -598,14 +597,12 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   placeholderLabel: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    color: t.colors.textSubtle,
+    ...t.type.body,
+    color: t.colors.text3,
   },
   input: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
+    ...t.type.body,
     color: t.colors.text,
     padding: 0,
   },

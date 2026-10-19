@@ -87,12 +87,12 @@ export function SocialLinksEditor({ socialLinks, saving, onSave }: SocialLinksEd
       canSave={canSave}
       onCommit={save}
     >
-      <Text style={styles.note}>{t("social.note")}</Text>
+      <Text variant="caption" style={styles.note}>{t("social.note")}</Text>
       {SOCIAL_PLATFORMS.map((platform) => {
         const label = SOCIAL_PLATFORM_LABELS[platform]
         return (
           <View key={platform} style={styles.field}>
-            <Text style={styles.fieldLabel}>{label}</Text>
+            <Text variant="captionStrong" style={styles.fieldLabel}>{label}</Text>
             <TextField
               placeholder={
                 platform === "whatsapp"

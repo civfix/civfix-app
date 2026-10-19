@@ -15,9 +15,9 @@ export interface ReplyQuoteProps {
 }
 
 function quoteAccent(replyTo: ReplyToDTO, mine: boolean, th: Theme): string {
-  if (mine) return th.colors.onAccent
+  if (mine) return th.colors.onAction
   if (replyTo.from) return avatarGradient(replyTo.from.id)[0]
-  return th.colors.textMuted
+  return th.colors.text2
 }
 
 export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuoteProps) {
@@ -33,10 +33,10 @@ export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuo
     <>
       <View style={[styles.accentLine, { backgroundColor: accent }]} />
       <View style={styles.textCol}>
-        <Text style={[styles.author, { color: accent }]} numberOfLines={1}>
+        <Text variant="captionStrong" style={[styles.author, { color: accent }]} numberOfLines={1}>
           {author}
         </Text>
-        <Text
+        <Text variant="caption"
           style={[
             styles.excerpt,
             mine ? styles.excerptMine : styles.excerptTheirs,
@@ -89,18 +89,18 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignSelf: "stretch",
     gap: t.space["2"],
-    paddingVertical: 3,
+    paddingVertical: t.space["1"],
     paddingLeft: t.space["2"],
-    paddingRight: t.space["2"] + 2,
+    paddingRight: t.space["3"],
     borderRadius: t.radius.sm,
-    marginBottom: 5,
+    marginBottom: t.space["1"],
     overflow: "hidden",
   },
   rootTheirs: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   rootMine: {
-    backgroundColor: alpha(t.colors.onAccent, ON_BLOOM_QUOTE_BG_ALPHA),
+    backgroundColor: alpha(t.colors.onAction, ON_BLOOM_QUOTE_BG_ALPHA),
   },
   accentLine: QUOTE_ACCENT_LINE,
   textCol: {
@@ -108,19 +108,17 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   author: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
+    color: t.colors.text,
   },
   excerpt: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    marginTop: 1,
+    color: t.colors.text,
+    marginTop: t.space.hair,
   },
   excerptTheirs: {
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   excerptMine: {
-    color: alpha(t.colors.onAccent, ON_BLOOM_EXCERPT_ALPHA),
+    color: alpha(t.colors.onAction, ON_BLOOM_EXCERPT_ALPHA),
   },
   excerptDeleted: {
     fontStyle: "italic",

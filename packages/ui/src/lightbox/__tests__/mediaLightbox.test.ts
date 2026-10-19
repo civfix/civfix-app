@@ -15,8 +15,8 @@ describe("the lightbox scrim", () => {
     expect(base).toMatch(
       /scrim: \{\n\s*\.\.\.StyleSheet\.absoluteFillObject,\n\s*backgroundColor: t\.colors\.scrimLightbox,/,
     )
-    expect(base).not.toContain("t.colors.scrimStrong")
-    expect(base).toMatch(/controlBase: \{[\s\S]*?backgroundColor: t\.colors\.lightboxControl,/)
+    expect(base).not.toMatch(/t\.colors\.scrim\b/)
+    expect(base).toMatch(/controlBase: \{[\s\S]*?backgroundColor: t\.colors\.overlayOnMedia,/)
   })
 
   it("hardcodes no colour", () => {

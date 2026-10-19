@@ -7,8 +7,8 @@ import { Text, iconMap } from "../../../typography"
 import type { IconName } from "../../../typography"
 import {
   DateBadge,
-  IconActionButton,
-  LIST_TILE,
+  IconButton,
+  LIST_LEADING,
   ListRow,
   MetaDot,
   PopoverMenu,
@@ -82,7 +82,7 @@ function MetaLine({
       {leading ? <View style={styles.subLead}>{leading}</View> : null}
       {parts.map((part, index) => (
         <React.Fragment key={part.key}>
-          {index > 0 ? <MetaDot color={th.colors.textSubtle} /> : null}
+          {index > 0 ? <MetaDot color={th.colors.text3} /> : null}
           <Text
             variant="caption"
             numberOfLines={1}
@@ -98,7 +98,7 @@ function MetaLine({
       ))}
       {chip ? (
         <>
-          {parts.length > 0 ? <MetaDot color={th.colors.textSubtle} /> : null}
+          {parts.length > 0 ? <MetaDot color={th.colors.text3} /> : null}
           {chip}
         </>
       ) : null}
@@ -121,7 +121,7 @@ function EventBadge({
       <Image source={{ uri: coverThumbUrl }} style={styles.cover} accessibilityIgnoresInvertColors />
     )
   }
-  return <DateBadge iso={startsAt} size={LIST_TILE} timeZone={timeZone} />
+  return <DateBadge iso={startsAt} timeZone={timeZone} />
 }
 
 export const HostedEventRow = memo(function HostedEventRow({
@@ -226,7 +226,7 @@ export const HostedEventRow = memo(function HostedEventRow({
 
   const chip =
     eventWindow === "upcoming" && event.myRole && event.myRole !== "organizer" ? (
-      <RoleChip label={roleLabel(event.myRole)} tone="neutral" />
+      <RoleChip tone="neutral" label={roleLabel(event.myRole)} />
     ) : null
 
   const menuEntries: readonly MenuEntry[] = [
@@ -288,18 +288,18 @@ export const HostedEventRow = memo(function HostedEventRow({
           canCheckIn || hasMenu ? (
             <View style={styles.actions}>
               {canCheckIn ? (
-                <IconActionButton
+                <IconButton
                   icon={iconMap.QrCode}
-                  iconColor={th.colors.textMuted}
+                  color={th.colors.text2}
                   onPress={checkIn}
                   accessibilityLabel={t("events.check_in_a11y", { title: event.title })}
                 />
               ) : null}
               {hasMenu ? (
-                <IconActionButton
+                <IconButton
                   ref={menuAnchorRef}
                   icon={iconMap.Ellipsis}
-                  iconColor={th.colors.textSubtle}
+                  color={th.colors.text3}
                   onPress={openMenu}
                   accessibilityLabel={t("events.actions_a11y", { title: event.title })}
                   accessibilityState={{ expanded: menuOpen !== CLOSED }}
@@ -328,11 +328,11 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   cover: {
-    width: LIST_TILE,
-    height: LIST_TILE,
+    width: LIST_LEADING,
+    height: LIST_LEADING,
     flexShrink: 0,
     borderRadius: t.radius.sm,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   subRow: {
     flexDirection: "row",
@@ -350,13 +350,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   subMuted: {
     flexShrink: 0,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   subWarn: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.sun["700"],
+    ...t.type.captionStrong,
+    color: t.colors.warning,
   },
 }))

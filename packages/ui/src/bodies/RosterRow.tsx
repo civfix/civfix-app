@@ -45,7 +45,7 @@ export function RosterRow({
       <View style={styles.row}>
         <Avatar name={DELETED_USER_LABEL} seed={person.id} size={AVATAR_SIZE} />
         <View style={styles.meta}>
-          <Text style={styles.deletedName} numberOfLines={1}>
+          <Text variant="headline" style={styles.deletedName} numberOfLines={1}>
             {DELETED_USER_LABEL}
           </Text>
         </View>
@@ -81,7 +81,7 @@ export function RosterRow({
         />
         <View style={styles.meta}>
           <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text variant="headline" style={styles.name} numberOfLines={1}>
               {person.name}
             </Text>
             {person.official ? <VerifiedBadge size="sm" /> : null}
@@ -91,7 +91,7 @@ export function RosterRow({
             {nameSuffix}
           </View>
           {person.handle ? (
-            <Text style={styles.handle} numberOfLines={1}>
+            <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
               @{person.handle}
             </Text>
           ) : null}
@@ -115,7 +115,7 @@ export function RosterRow({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.Ellipsis} size={18} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text3} />
         </Pressable>
       ) : null}
       {hasKebab ? (
@@ -146,7 +146,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowMain: {
     flex: 1,
@@ -162,7 +162,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     paddingVertical: t.space["2"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowPressed: {
     opacity: 0.7,
@@ -170,13 +170,13 @@ const useStyles = makeThemedStyles((t) => ({
   kebab: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: t.space["2"],
   },
   kebabHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   pressed: {
     opacity: 0.55,
@@ -192,19 +192,13 @@ const useStyles = makeThemedStyles((t) => ({
   },
   name: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   deletedName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   handle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

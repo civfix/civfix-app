@@ -12,7 +12,7 @@ import {
   MIN_TOUCH_TARGET,
   PRESSED_OPACITY,
 } from "../theme"
-import { Icon, iconMap, type LucideIcon } from "../typography"
+import { Icon, iconMap, type IconSize, type LucideIcon } from "../typography"
 import { MediaPreview } from "../primitives/MediaPreview"
 import { useT } from "../i18n"
 import type { LightboxItem } from "./MediaLightbox.types"
@@ -28,8 +28,8 @@ import {
 } from "./lightboxStage"
 import { ZoomableMedia } from "./ZoomableMedia"
 
-const CLOSE_ICON_SIZE = 24
-const CHEVRON_ICON_SIZE = 28
+const CLOSE_ICON_SIZE: IconSize = "lg"
+const CHEVRON_ICON_SIZE: IconSize = "lg"
 
 export interface MediaLightboxViewProps {
   visible: boolean
@@ -122,7 +122,7 @@ export function MediaLightboxBase({
           offset={offsets.close}
           icon={iconMap.Close}
           iconSize={CLOSE_ICON_SIZE}
-          iconColor={th.colors.onScrim}
+          iconColor={th.colors.onMedia}
         />
 
         {multi ? (
@@ -133,7 +133,7 @@ export function MediaLightboxBase({
               offset={offsets.prev}
               icon={iconMap.ChevronLeft}
               iconSize={CHEVRON_ICON_SIZE}
-              iconColor={th.colors.onScrim}
+              iconColor={th.colors.onMedia}
             />
             <LightboxControl
               onPress={goNext}
@@ -141,7 +141,7 @@ export function MediaLightboxBase({
               offset={offsets.next}
               icon={iconMap.ChevronRight}
               iconSize={CHEVRON_ICON_SIZE}
-              iconColor={th.colors.onScrim}
+              iconColor={th.colors.onMedia}
             />
           </>
         ) : null}
@@ -155,7 +155,7 @@ interface LightboxControlProps {
   label: string
   offset: LightboxControlOffsets[keyof LightboxControlOffsets]
   icon: LucideIcon
-  iconSize: number
+  iconSize: IconSize
   iconColor: string
 }
 
@@ -201,7 +201,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.lightboxControl,
+    backgroundColor: t.colors.overlayOnMedia,
   },
   controlPressed: {
     opacity: PRESSED_OPACITY,

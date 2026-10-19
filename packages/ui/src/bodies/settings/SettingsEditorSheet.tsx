@@ -1,6 +1,6 @@
 import React from "react"
 import type { IconName } from "../../typography"
-import { ModalCardSheet, PrimaryButton, SecondaryButton, SettingsRow } from "../../primitives"
+import { ModalCardSheet, Button, SettingsRow } from "../../primitives"
 import type { SheetEditor } from "./useSheetEditor"
 
 export interface SettingsEditorSheetProps<D, V> {
@@ -37,14 +37,13 @@ export function SettingsEditorSheet<D, V>({
         visible={editor.editing}
         onClose={editor.cancel}
         onCommit={onCommit}
-        headerIcon={icon}
         title={label}
         dismissLabel={dismissLabel}
         error={editor.submitError}
         actions={
           <>
-            <SecondaryButton label={cancelLabel} onPress={editor.cancel} size="sm" />
-            <PrimaryButton
+            <Button variant="secondary" label={cancelLabel} onPress={editor.cancel} size="compact" />
+            <Button
               label={saveLabel}
               onPress={onCommit}
               loading={saving}

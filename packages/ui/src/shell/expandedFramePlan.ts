@@ -7,7 +7,7 @@
  *
  * Pure: RN-free and theme-free (the theme pulls `Platform`), so it unit-tests under vitest.
  */
-import { space } from "@civfix/tokens"
+import { space, tokens } from "@civfix/tokens"
 import { parentViewForEntry, type DetailEntry, type LayoutMode, type View } from "../nav"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
 import { DOCK_GAP, DOCK_H } from "../surface/liquidGlass/liquidGlassModel"
@@ -47,7 +47,7 @@ export const MAP_ACTION_GAP = space["2"]
 export const MAP_ACTION_COUNT = 5
 export const MAP_ACTIONS_RIGHT = space["3"]
 export const MAP_SIGN_IN_PAD_H = space["4"]
-export const MAP_SIGN_IN_FONT = 14
+export const MAP_SIGN_IN_FONT = tokens.type.headline.size
 export const MAP_SIGN_IN_LABEL_EM = 6
 export const MAP_SIGN_IN_W = Math.ceil(MAP_SIGN_IN_PAD_H * 2 + MAP_SIGN_IN_FONT * MAP_SIGN_IN_LABEL_EM)
 export const MAP_PROFILE_EXTRA = Math.max(MAP_SIGN_IN_W - MAP_ACTION_SIZE, 0)

@@ -34,8 +34,8 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
   return (
     <View style={styles.row}>
       <View style={styles.labels}>
-        <Text style={styles.label}>{t("party.label")}</Text>
-        <Text style={styles.hint}>{t("party.hint", { count: ceiling })}</Text>
+        <Text variant="headline" style={styles.label}>{t("party.label")}</Text>
+        <Text variant="caption" style={styles.hint}>{t("party.hint", { count: ceiling })}</Text>
       </View>
       <View style={styles.stepper}>
         <Pressable
@@ -53,9 +53,9 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
             canDecrement && webHover(state) ? styles.stepHovered : null,
           ]}
         >
-          <Icon icon={iconMap.Minus} size={16} color={th.colors.text} />
+          <Icon icon={iconMap.Minus} size="sm" color={th.colors.text} />
         </Pressable>
-        <Text style={styles.value} accessibilityLabel={t("party.value_a11y", { count: current })}>
+        <Text variant="title3" style={styles.value} accessibilityLabel={t("party.value_a11y", { count: current })}>
           {current}
         </Text>
         <Pressable
@@ -73,7 +73,7 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
             canIncrement && webHover(state) ? styles.stepHovered : null,
           ]}
         >
-          <Icon icon={iconMap.Plus} size={16} color={th.colors.text} />
+          <Icon icon={iconMap.Plus} size="sm" color={th.colors.text} />
         </Pressable>
       </View>
     </View>
@@ -92,14 +92,10 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   label: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   hint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   stepper: {
     flexDirection: "row",
@@ -112,7 +108,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   stepHovered: {
     backgroundColor: t.colors.surface,
@@ -123,8 +119,6 @@ const useStyles = makeThemedStyles((t) => ({
   value: {
     minWidth: 24,
     textAlign: "center",
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["16"],
     color: t.colors.text,
   },
 }))

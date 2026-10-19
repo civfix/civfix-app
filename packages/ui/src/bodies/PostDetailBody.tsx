@@ -59,7 +59,7 @@ export function PostDetailBody({ id }: { id: string }) {
         ]}
         onPress={() => useNavStore.getState().push({ kind: "post-thread", id })}
       >
-        <Text style={sectionStyles.loadMoreAccentText}>{t("thread.view_conversation")}</Text>
+        <Text variant="footnoteStrong" style={sectionStyles.loadMoreAccentText}>{t("thread.view_conversation")}</Text>
       </Pressable>
     </ScrollView>
   )
@@ -68,5 +68,5 @@ export function PostDetailBody({ id }: { id: string }) {
 const useStyles = makeThemedStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.bg },
   content: { flexGrow: 1, paddingBottom: t.space["4"] },
-  state: { padding: t.space["6"], textAlign: "center", color: t.colors.textSubtle },
+  state: { padding: t.space["6"], textAlign: "center", color: t.colors.text3 },
 }))

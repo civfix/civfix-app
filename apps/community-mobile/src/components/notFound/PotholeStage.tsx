@@ -53,8 +53,8 @@ export function PotholeStage({ live }: { live: boolean }) {
 
   const dark = theme.scheme === "dark"
   // As on web: in dark the hole is the page's own colour, with no lit rim.
-  const holeFill = dark ? theme.colors.neutral.paper : theme.colors.neutral.ink3
-  const holeRim = dark ? theme.colors.bg : theme.colors.neutral.ink2
+  const holeFill = dark ? theme.colors.bg : theme.colors.text3
+  const holeRim = dark ? theme.colors.bg : theme.colors.text2
 
   return (
     <View style={styles.scene} pointerEvents="none">
@@ -134,7 +134,7 @@ const useStyles = makeThemedStyles((t) => ({
     bottom: 0,
     height: ROAD,
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.neutral.ink5,
+    backgroundColor: t.colors.separator,
     overflow: "hidden",
   },
   lane: {
@@ -151,7 +151,7 @@ const useStyles = makeThemedStyles((t) => ({
   dash: {
     width: LANE_DASH,
     height: LANE,
-    backgroundColor: t.colors.sun["300"],
+    backgroundColor: t.colors.brand.sun,
   },
   row: {
     position: "absolute",

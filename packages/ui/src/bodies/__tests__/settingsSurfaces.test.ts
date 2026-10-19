@@ -33,8 +33,8 @@ describe("every Settings > Account editor is a row that opens a modal", () => {
 
   it("the shared editor sheet takes the house dialog buttons, not hand-rolled Pressables", () => {
     const src = read(SHEET)
-    expect(src).toContain("<SecondaryButton")
-    expect(src).toContain("<PrimaryButton")
+    expect(src).toContain('<Button variant="secondary"')
+    expect(src).toMatch(/<Button\s+(?!variant)/)
     expect(src).toContain("loading={saving}")
     expect(src).toContain("disabled={!canSave}")
     expect(src).not.toContain("ActivityIndicator")
@@ -136,7 +136,7 @@ describe("the profile is display-only - the bio is edited in Settings > Account"
   const BODY = read("../ProfileBody.tsx")
 
   it("renders the bio TEXT and nothing else - no edit link, no empty prompt", () => {
-    expect(VIEW).toContain("{profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}")
+    expect(VIEW).toMatch(/\{profile\.bio \? <Text(?: variant="\w+")? style=\{styles\.bio\}>\{profile\.bio\}<\/Text> : null\}/)
     expect(VIEW).not.toContain("EditableBio")
     expect(VIEW).not.toContain("bioEmpty")
     expect(VIEW).not.toContain("empty_prompt")

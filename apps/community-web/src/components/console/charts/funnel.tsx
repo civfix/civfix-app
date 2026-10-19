@@ -50,10 +50,10 @@ export function FunnelRibbon({ stages, summary, className }: FunnelRibbonProps) 
               )}
               style={{ clipPath: clip }}
             >
-              <span className={cn("text-token-16 font-bold leading-tight", NUM_CLASS)}>
+              <span className={cn("text-title3 font-bold leading-tight", NUM_CLASS)}>
                 {stage.value}
               </span>
-              <span className="text-token-12 leading-tight opacity-90">{stage.label}</span>
+              <span className="text-caption leading-tight opacity-90">{stage.label}</span>
             </div>
           )
         })}

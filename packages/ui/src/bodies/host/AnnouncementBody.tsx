@@ -3,7 +3,7 @@ import { View } from "react-native"
 import { eventWhenLabel } from "@civfix/contract/datetime"
 import { headingLevel, makeThemedStyles } from "../../theme"
 import { Text } from "../../typography"
-import { Avatar, Markdown, SecondaryButton, SkeletonDetail, SkeletonGroup } from "../../primitives"
+import { Avatar, Markdown, Button, SkeletonDetail, SkeletonGroup } from "../../primitives"
 import { useCleanup } from "../../data/hooks/cleanups"
 import { useAnnouncement } from "../../data/hooks/announcements"
 import { useLocale, useRelativeTime, useT, useViewerTimeZone } from "../../i18n"
@@ -98,7 +98,7 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
           decorative
         />
         <View style={styles.bylineMeta}>
-          <Text style={styles.bylineName} numberOfLines={1}>
+          <Text variant="headline" style={styles.bylineName} numberOfLines={1}>
             {byline.name}
           </Text>
           <Text variant="caption" numberOfLines={1}>
@@ -108,7 +108,7 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
       </View>
 
       {heading ? (
-        <Text variant="title" accessibilityRole="header" {...headingLevel(1)} style={styles.title}>
+        <Text variant="title2" accessibilityRole="header" {...headingLevel(1)} style={styles.title}>
           {heading}
         </Text>
       ) : null}
@@ -124,7 +124,7 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
         </Text>
       ) : null}
 
-      <SecondaryButton label={t("announce.open_event")} onPress={onOpenEvent} size="sm" />
+      <Button variant="secondary" label={t("announce.open_event")} onPress={onOpenEvent} size="compact" />
     </ScrollView>
   )
 }
@@ -147,7 +147,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   byline: {
     flexDirection: "row",
@@ -159,8 +159,6 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   bylineName: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   title: {

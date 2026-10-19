@@ -13,7 +13,7 @@ import { makeThemedStyles, useTheme } from "@/theme"
 import {
   IosKeyboardAvoidingView,
   PLAIN_SCROLL_HOST,
-  PrimaryButton,
+  Button,
   SegmentedCodeInput,
   announce,
   Text,
@@ -146,16 +146,16 @@ export default function OtpScreen() {
       >
         <View style={styles.content}>
           <View style={[styles.iconWrap, landscape && styles.iconWrapLandscape]}>
-            <Ionicons name="mail-open-outline" size={30} color={th.colors.brand.bloom} />
+            <Ionicons name="mail-open-outline" size={30} color={th.colors.action} />
           </View>
 
-          <Text variant="display" style={styles.title}>
+          <Text variant="title1" style={styles.title}>
             {t("title")}
           </Text>
-          <Text variant="body" color={th.colors.textMuted} style={styles.subtitle}>
+          <Text variant="body" color={th.colors.text2} style={styles.subtitle}>
             {reviewer ? t("reviewer.subtitle") : t("subtitle")}
           </Text>
-          <Text variant="bodyStrong" style={styles.email}>
+          <Text variant="headline" style={styles.email}>
             {email}
           </Text>
 
@@ -203,8 +203,8 @@ export default function OtpScreen() {
 
           {error ? (
             <View style={styles.errorRow}>
-              <Ionicons name="alert-circle" size={16} color={th.colors.dangerInk} />
-              <Text variant="caption" color={th.colors.dangerInk} style={styles.errorText}>
+              <Ionicons name="alert-circle" size={16} color={th.colors.danger} />
+              <Text variant="caption" color={th.colors.danger} style={styles.errorText}>
                 {error}
               </Text>
             </View>
@@ -214,7 +214,7 @@ export default function OtpScreen() {
             </Text>
           ) : null}
 
-          <PrimaryButton
+          <Button
             label={t("verify.label")}
             loading={verifying}
             disabled={locked || isCodeIncomplete(code, reviewer)}
@@ -223,7 +223,7 @@ export default function OtpScreen() {
           />
 
           <View style={styles.resendRow}>
-            <Text variant="caption" color={th.colors.textSubtle}>
+            <Text variant="caption" color={th.colors.text3}>
               {t("resend.prompt")}
             </Text>
             <Pressable
@@ -237,7 +237,7 @@ export default function OtpScreen() {
             >
               <Text
                 variant="caption"
-                color={cooldown > 0 ? th.colors.textSubtle : th.colors.brand.bloom}
+                color={cooldown > 0 ? th.colors.text3 : th.colors.action}
                 style={styles.resendText}
               >
                 {cooldown > 0
@@ -273,8 +273,8 @@ const useStyles = makeThemedStyles((t) => ({
   iconWrap: {
     width: 64,
     height: 64,
-    borderRadius: 32,
-    backgroundColor: t.colors.bloom["50"],
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.fill,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: t.space["5"],
@@ -290,7 +290,7 @@ const useStyles = makeThemedStyles((t) => ({
     textAlign: "center",
   },
   email: {
-    marginTop: 2,
+    marginTop: t.space.hair,
     textAlign: "center",
   },
   codeWrap: {
@@ -312,7 +312,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   errorText: {
     flex: 1,
-    lineHeight: 17,
   },
   attemptsHint: {
     marginTop: t.space["4"],

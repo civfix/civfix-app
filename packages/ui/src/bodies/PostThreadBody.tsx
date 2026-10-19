@@ -181,14 +181,14 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
         <Text style={styles.footerText}>{t("thread.loading")}</Text>
       ) : replies.isError ? (
         <View style={styles.errorBlock}>
-          <Text style={styles.errorText}>{t("thread.replies_error")}</Text>
+          <Text variant="body" style={styles.errorText}>{t("thread.replies_error")}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => void refetchReplies()}
             {...focusRingProps}
             style={({ pressed }) => [styles.retryPill, pressed ? styles.pressed : null]}
           >
-            <Text style={styles.retryText}>{t("thread.retry")}</Text>
+            <Text variant="footnoteStrong" style={styles.retryText}>{t("thread.retry")}</Text>
           </Pressable>
         </View>
       ) : (
@@ -236,14 +236,14 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
       <View style={styles.root}>
         {header}
         <View style={styles.errorBlock}>
-          <Text style={styles.errorText}>{t("thread.post_error")}</Text>
+          <Text variant="body" style={styles.errorText}>{t("thread.post_error")}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => void post.refetch()}
             {...focusRingProps}
             style={({ pressed }) => [styles.retryPill, pressed ? styles.pressed : null]}
           >
-            <Text style={styles.retryText}>{t("thread.retry")}</Text>
+            <Text variant="footnoteStrong" style={styles.retryText}>{t("thread.retry")}</Text>
           </Pressable>
         </View>
       </View>
@@ -293,8 +293,8 @@ const useStyles = makeThemedStyles((t) => ({
   footerText: {
     paddingVertical: t.space["4"],
     textAlign: "center",
-    color: t.colors.textSubtle,
-    fontFamily: t.fontFamily.bodyMedium,
+    color: t.colors.text3,
+    fontFamily: t.fontFamily.bodyRegular,
   },
   errorBlock: {
     flexDirection: "row",
@@ -305,39 +305,33 @@ const useStyles = makeThemedStyles((t) => ({
   },
   errorText: {
     flexShrink: 1,
-    color: t.colors.textMuted,
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    color: t.colors.text2,
   },
   retryPill: {
     minHeight: 36,
     justifyContent: "center",
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   retryText: {
-    color: t.colors.textMuted,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 13.5,
-    lineHeight: 18,
+    color: t.colors.text2,
   },
   pressed: { opacity: 0.7 },
   skeletonRow: {
     flexDirection: "row",
-    gap: 10,
+    gap: t.space["2"],
     paddingHorizontal: t.space["4"],
     paddingTop: t.space["3"],
     paddingBottom: t.space["2"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   skeletonAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: t.colors.surfaceTint,
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.fill,
   },
   skeletonContent: {
     flex: 1,
@@ -345,8 +339,8 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   skeletonBar: {
-    borderRadius: 7,
-    backgroundColor: t.colors.surfaceTint,
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.fill,
   },
   skeletonMeta: { height: 14, width: 100 },
   skeletonLineFull: { height: 21, width: "100%" },

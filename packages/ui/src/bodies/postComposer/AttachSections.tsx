@@ -30,7 +30,7 @@ function AttachGroup({
   return (
     <View style={styles.group}>
       <View style={styles.groupHeader}>
-        <Text accessibilityRole="header" {...headingLevel(2)} style={styles.groupTitle}>{title}</Text>
+        <Text variant="title2" accessibilityRole="header" {...headingLevel(2)} style={styles.groupTitle}>{title}</Text>
       </View>
       {plan.state === "attached" ? attached : null}
       {plan.state === "list" ? (

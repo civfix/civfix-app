@@ -56,7 +56,7 @@ export function AnnouncementsBody({ id }: { id: string }) {
       showsVerticalScrollIndicator={false}
     >
       {rows.length === 0 ? (
-        <Text variant="label" style={styles.empty}>
+        <Text variant="footnoteStrong" style={styles.empty}>
           {t("announce.empty")}
         </Text>
       ) : null}
@@ -79,7 +79,7 @@ export function AnnouncementsBody({ id }: { id: string }) {
       {query.hasNextPage ? (
         <View style={styles.moreRow}>
           <TextLink
-            variant="label"
+            variant="footnoteStrong"
             standalone
             accessibilityLabel={t("announce.show_more")}
             disabled={query.isFetchingNextPage}

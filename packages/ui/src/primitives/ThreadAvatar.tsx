@@ -23,7 +23,7 @@ export function ThreadAvatar({
         photoUrl={a.photoUrl}
         gradient={a.gradient}
         size={size}
-        style={t.shadows.s1}
+        style={t.shadows.raised}
         decorative
       />
     )
@@ -33,10 +33,10 @@ export function ThreadAvatar({
       style={[
         styles.wrap,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: a.color },
-        t.shadows.s1,
+        t.shadows.raised,
       ]}
     >
-      <Icon icon={iconMap.Users} size={size * 0.42} color={t.colors.onAccent} />
+      <Icon icon={iconMap.Users} size={size >= 40 ? "md" : "sm"} color={t.colors.onAction} />
     </View>
   )
 }
@@ -47,6 +47,6 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     overflow: "hidden",
     borderWidth: 1.5,
-    borderColor: t.colors.neutral.card,
+    borderColor: t.colors.surface,
   },
 }))

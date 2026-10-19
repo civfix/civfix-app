@@ -1,76 +1,29 @@
 import React from "react"
-import { Pressable, StyleSheet, View } from "react-native"
 import type { View as RNView } from "react-native"
-import { focusRingProps, makeThemedStyles, useTheme, webHover, webTransition } from "../theme"
-import { Icon, iconMap, type IconName } from "../typography"
-import { HEADER_CONTROL_RADIUS, HEADER_CONTROL_SIZE, HEADER_GLYPH_SIZE } from "../primitives/headerControls"
+import { iconMap, type IconName } from "../typography"
+import { IconButton } from "../primitives/IconButton"
+import { HEADER_GLYPH_SIZE } from "../primitives/headerControls"
 
 export interface HeaderIconButtonProps {
   icon: IconName
   label: string
   onPress: () => void
-  surface?: "glass" | "solid"
+  /** `overlay` only where the header floats over the map or a photo. */
+  surface?: "plain" | "overlay"
   expanded?: boolean
   ref?: React.Ref<RNView>
 }
 
-export function HeaderIconButton({
-  icon,
-  label,
-  onPress,
-  surface = "glass",
-  expanded,
-  ref,
-}: HeaderIconButtonProps) {
-  const styles = useStyles()
-  const t = useTheme()
+export function HeaderIconButton({ icon, label, onPress, surface = "plain", expanded, ref }: HeaderIconButtonProps) {
   return (
-    <Pressable
+    <IconButton
       ref={ref}
-      onPress={onPress}
-      accessibilityRole="button"
+      icon={iconMap[icon]}
+      glyph={HEADER_GLYPH_SIZE}
+      surface={surface}
       accessibilityLabel={label}
-      accessibilityState={{ expanded }}
-      aria-expanded={expanded}
-      {...focusRingProps}
-      style={(state) => [styles.target, webTransition, state.pressed ? styles.pressed : null]}
-    >
-      {(state) => (
-        <View
-          style={[
-            styles.chip,
-            surface === "solid" ? styles.chipSolid : null,
-            webHover(state) ? styles.chipHovered : null,
-          ]}
-        >
-          <Icon icon={iconMap[icon]} size={HEADER_GLYPH_SIZE} color={t.colors.text} />
-        </View>
-      )}
-    </Pressable>
+      onPress={onPress}
+      expanded={expanded}
+    />
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  target: {
-    width: HEADER_CONTROL_SIZE,
-    height: HEADER_CONTROL_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: HEADER_CONTROL_RADIUS,
-  },
-  chip: {
-    width: HEADER_CONTROL_SIZE,
-    height: HEADER_CONTROL_SIZE,
-    borderRadius: HEADER_CONTROL_RADIUS,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.glass.sheet.input,
-  },
-  chipSolid: {
-    backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-  },
-  chipHovered: { backgroundColor: t.colors.surfaceTint },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.93 }] },
-}))

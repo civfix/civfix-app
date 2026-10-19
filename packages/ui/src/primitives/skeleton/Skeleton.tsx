@@ -132,7 +132,7 @@ const SKELETON_ROW_KINDS: Record<SkeletonRowKind, SkeletonRowKindSpec> = {
     trailing: 74,
     trailingHeight: 30,
     trailingRadius: radiusScale.pill,
-    paddingVertical: 14,
+    paddingVertical: space["4"],
     gap: space["3"],
     align: "center",
   },
@@ -143,7 +143,7 @@ const SKELETON_ROW_KINDS: Record<SkeletonRowKind, SkeletonRowKindSpec> = {
     trailing: null,
     trailingHeight: 0,
     trailingRadius: 0,
-    paddingVertical: space["3"] + 1,
+    paddingVertical: space["3"],
     gap: space["3"],
     align: "flex-start",
   },
@@ -274,7 +274,7 @@ export function SkeletonDetail({
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  fill: { backgroundColor: t.colors.bgAlt },
+  fill: { backgroundColor: t.colors.fill },
   row: { flexDirection: "row", alignItems: "center" },
   copy: { flex: 1, gap: t.space["2"] },
   detail: { gap: t.space["5"], padding: t.space["4"] },

@@ -14,13 +14,13 @@
     "report": "Reportar"
   },
   "events": {
-    "label": "EVENTOS",
+    "label": "Eventos",
     "empty": "Aún no hay eventos.",
     "role_hosting": "Organizando",
     "role_going": "Asistiendo",
     "row_a11y": "{{title}}, {{role}}",
-    "group_upcoming": "PRÓXIMOS",
-    "group_past": "PASADOS",
+    "group_upcoming": "Próximos",
+    "group_past": "Pasados",
     "load_more": "Cargar más",
     "loading_more": "Cargando...",
     "load_more_a11y": "Cargar más eventos pasados",

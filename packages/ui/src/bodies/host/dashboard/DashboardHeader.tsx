@@ -3,7 +3,7 @@ import { View } from "react-native"
 import type { HostPortfolioKpis, OrganizationDTO } from "@civfix/contract"
 import { headingLevel, makeThemedStyles } from "../../../theme"
 import { Text, iconMap, type LucideIcon } from "../../../typography"
-import { Avatar, MetaDot, PopoverMenu, SecondaryButton } from "../../../primitives"
+import { Avatar, MetaDot, PopoverMenu, Button } from "../../../primitives"
 import { useAuthState } from "../../../data"
 import { useT } from "../../../i18n"
 import type { DashboardScope } from "./dashboardModel"
@@ -50,7 +50,7 @@ export function DashboardHeader({ scope, kpis, teaching, scopeMenu, onCreate }: 
     <View style={styles.header}>
       <View style={styles.headerTop}>
         <Text
-          variant="title"
+          variant="title2"
           style={styles.headerTitle}
           accessibilityRole="header"
           {...headingLevel(1)}
@@ -58,8 +58,8 @@ export function DashboardHeader({ scope, kpis, teaching, scopeMenu, onCreate }: 
           {t("header.title")}
         </Text>
         {teaching ? null : (
-          <SecondaryButton
-            size="sm"
+          <Button variant="secondary"
+            size="compact"
             icon={iconMap.Plus}
             label={t("create.short")}
             accessibilityLabel={
@@ -74,10 +74,10 @@ export function DashboardHeader({ scope, kpis, teaching, scopeMenu, onCreate }: 
       <View style={styles.headerMeta}>
         {scope.selectorVisible ? (
           <View ref={scopeMenu.anchorRef} style={styles.scopeSlot}>
-            <SecondaryButton
-              size="sm"
+            <Button variant="secondary"
+              size="compact"
+          menu
               icon={scopeIcon}
-              trailingIcon={iconMap.ChevronDown}
               label={scopeName}
               accessibilityLabel={t("scope.a11y", { name: scopeName })}
               onPress={scopeMenu.show}

@@ -19,7 +19,7 @@ export function HeroFigure({ value, unit, tone = "neutral", compact = false }: H
   const styles = useStyles()
   return (
     <View style={styles.figure}>
-      <Text
+      <Text variant="title1"
         style={[
           styles.value,
           compact ? styles.valueCompact : null,
@@ -30,7 +30,7 @@ export function HeroFigure({ value, unit, tone = "neutral", compact = false }: H
       >
         {value}
       </Text>
-      <Text variant="label" style={styles.unit} numberOfLines={2}>
+      <Text variant="footnoteStrong" style={styles.unit} numberOfLines={2}>
         {unit}
       </Text>
     </View>
@@ -64,8 +64,8 @@ export function HeroStat({
   return (
     <SectionCard>
       <View style={styles.root}>
-        <Text variant="label">{label}</Text>
-        <HeroFigure value={shown} unit={limitLabel} tone={tone} compact={compact} />
+        <Text variant="footnoteStrong">{label}</Text>
+        <HeroFigure tone={tone} value={shown} unit={limitLabel} compact={compact} />
         {limit === null ? null : (
           <Meter
             value={value}
@@ -94,21 +94,16 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   value: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["48"],
-    lineHeight: 52,
-    letterSpacing: -1,
     color: t.colors.text,
   },
   valueCompact: {
-    fontSize: t.fontSize["38"],
-    lineHeight: 42,
+    ...t.type.title1,
   },
   valueSuccess: {
-    color: t.colors.successInk,
+    color: t.colors.success,
   },
   valueDanger: {
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
   unit: {
     flex: 1,

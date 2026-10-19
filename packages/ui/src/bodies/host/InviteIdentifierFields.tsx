@@ -46,7 +46,7 @@ export function InviteIdentifierFields({
 
   return (
     <>
-      <Text variant="label">{labels.kind}</Text>
+      <Text variant="footnoteStrong">{labels.kind}</Text>
       <SegmentedControl
         label={labels.kind}
         options={IDENTIFIER_KINDS.map((kind) => ({
@@ -58,14 +58,14 @@ export function InviteIdentifierFields({
         disabled={disabled}
       />
 
-      <Text variant="label">{fieldLabel}</Text>
+      <Text variant="footnoteStrong">{fieldLabel}</Text>
       <TextInput
         value={identifier}
         onChangeText={(next) => onChangeIdentifier(next.slice(0, INVITE_IDENTIFIER_MAX))}
         editable={!disabled}
         maxLength={INVITE_IDENTIFIER_MAX}
         accessibilityLabel={fieldLabel}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType={identifierKind === "email" ? "email-address" : "default"}

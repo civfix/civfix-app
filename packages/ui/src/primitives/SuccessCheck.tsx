@@ -77,14 +77,14 @@ export function SuccessCheck({ size = 80, announce: message }: SuccessCheckProps
             cx={VIEWBOX / 2}
             cy={VIEWBOX / 2}
             r={CIRCLE_RADIUS}
-            fill={th.colors.moss["50"]}
-            stroke={th.colors.moss["500"]}
+            fill={th.colors.fill}
+            stroke={th.colors.action}
             strokeWidth={2}
           />
           <AnimatedPath
             d={CHECK_PATH}
             fill="none"
-            stroke={th.colors.moss["700"]}
+            stroke={th.colors.action}
             strokeWidth={6}
             strokeLinecap="round"
             strokeLinejoin="round"

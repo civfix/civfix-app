@@ -28,3 +28,13 @@ function mixHex(hex: string, toward: string, amount: number): string {
 export function wash(hex: string, amount: number, theme: Theme): string {
   return theme.scheme === "dark" ? mixHex(hex, theme.colors.surface, amount) : tint(hex, amount)
 }
+
+/**
+ * The one tint the UI may paint with a hue: a report category's colour washed toward the ground, behind
+ * that category's own glyph. One amount for every category surface, so no screen invents its own tint.
+ */
+export const CATEGORY_WASH = 0.84
+
+export function categoryWash(color: string, theme: Theme): string {
+  return wash(color, CATEGORY_WASH, theme)
+}

@@ -31,7 +31,7 @@ const REST_HOLD_S = 0.5
 const DIGITS = ["4", "0", "4"] as const
 
 function tileColor(i: number, t: Theme): string {
-  return [t.colors.brand.bloom, t.colors.sky["600"], t.colors.brand.moss][i] ?? t.colors.brand.bloom
+  return [t.colors.brand.bloom, t.colors.brand.sky, t.colors.brand.moss][i] ?? t.colors.brand.bloom
 }
 
 export function TilesStage({ live }: { live: boolean }) {
@@ -132,7 +132,7 @@ export function TilesStage({ live }: { live: boolean }) {
       )}
       <View style={styles.ground} />
       {live ? (
-        <Text style={styles.hint} color={theme.colors.textSubtle}>
+        <Text variant="footnote" style={styles.hint} color={theme.colors.text3}>
           {t("tiles_hint")}
         </Text>
       ) : null}
@@ -147,11 +147,11 @@ function Tile({ index, digit }: { index: number; digit: string }) {
     <View
       style={[
         styles.tile,
-        theme.shadows.s3,
+        theme.shadows.overlay,
         { backgroundColor: tileColor(index, theme), boxShadow: shadowSchemes[theme.scheme].sheenTop },
       ]}
     >
-      <Text style={styles.digit} color={theme.colors.onAccent}>
+      <Text style={styles.digit} color={theme.colors.onAction}>
         {digit}
       </Text>
     </View>
@@ -212,7 +212,7 @@ const useStyles = makeThemedStyles((t) => ({
     bottom: 0,
     height: GROUND,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.neutral.ink5,
+    backgroundColor: t.colors.separator,
   },
   hint: {
     position: "absolute",
@@ -220,6 +220,6 @@ const useStyles = makeThemedStyles((t) => ({
     right: 0,
     top: 0,
     textAlign: "center",
-    fontSize: t.fontSize["13"],
+    color: t.colors.text,
   },
 }))

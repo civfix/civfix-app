@@ -89,14 +89,14 @@ export function OnboardingPageFrame({
     >
       <Animated.View style={[styles.stage, stageStyle]}>{stage}</Animated.View>
       <Animated.View style={[styles.copy, copyStyle]}>
-        <Text variant="display" style={styles.title}>
+        <Text variant="title1" style={styles.title}>
           {title}
         </Text>
-        <Text variant="body" color={th.colors.textMuted} style={styles.body}>
+        <Text variant="body" color={th.colors.text2} style={styles.body}>
           {body}
         </Text>
         {caption ? (
-          <Text variant="caption" color={th.colors.textSubtle} style={styles.body}>
+          <Text variant="caption" color={th.colors.text3} style={styles.body}>
             {caption}
           </Text>
         ) : null}
@@ -145,6 +145,5 @@ const useStyles = makeThemedStyles((t) => ({
   },
   body: {
     textAlign: "center",
-    lineHeight: t.lineHeight.loose * t.fontSize["15"],
   },
 }))

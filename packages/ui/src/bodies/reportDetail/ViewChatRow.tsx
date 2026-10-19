@@ -31,17 +31,17 @@ export function ViewChatRow({ report }: { report: ReportDTO }) {
       {...focusRingProps}
       style={({ pressed }) => [styles.viewChatRow, pressed ? shared.pressed : null]}
     >
-      <Icon icon={iconMap.MessageCircle} size={18} color={th.colors.brand.bloom} />
+      <Icon icon={iconMap.MessageCircle} size="md" color={th.colors.action} />
       <View style={styles.viewChatBody}>
-        <Text style={styles.viewChatTitle} numberOfLines={1}>
+        <Text variant="headline" style={styles.viewChatTitle} numberOfLines={1}>
           {t("chat.view_chat")}
         </Text>
-        <Text style={styles.viewChatMeta} numberOfLines={1}>
+        <Text variant="caption" style={styles.viewChatMeta} numberOfLines={1}>
           {meta}
         </Text>
       </View>
       {unread > 0 ? <View style={styles.viewChatUnreadDot} /> : null}
-      <Icon icon={iconMap.ChevronRight} size={18} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="md" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -55,24 +55,20 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["3"],
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   viewChatBody: { flex: 1, minWidth: 0 },
   viewChatTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   viewChatMeta: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   viewChatUnreadDot: {
     width: 9,
     height: 9,
-    borderRadius: 5,
-    backgroundColor: t.colors.brand.bloom,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.action,
   },
 }))

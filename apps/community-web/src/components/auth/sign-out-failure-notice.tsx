@@ -40,7 +40,7 @@ export function SignOutFailureNotice(): React.ReactElement | null {
     <div
       role="alert"
       {...{ [SESSION_ALERT_ATTR]: "" }}
-      className="fixed inset-x-0 bottom-token-4 z-session-alert mx-auto flex w-[min(460px,calc(100vw-32px))] items-center gap-token-3 rounded-md border border-ink-5 bg-cardflat px-token-4 py-token-3 text-token-14 text-ink shadow-s1"
+      className="fixed inset-x-0 bottom-token-4 z-session-alert mx-auto flex w-[min(460px,calc(100vw-32px))] items-center gap-token-3 rounded-md border border-separator bg-surface px-token-4 py-token-3 text-body text-text shadow-s1"
     >
       <p className="min-w-0 flex-1">{t("sign_out_failed.message")}</p>
       <Button ref={retryRef} size="sm" disabled={pending} onClick={() => void logout()}>

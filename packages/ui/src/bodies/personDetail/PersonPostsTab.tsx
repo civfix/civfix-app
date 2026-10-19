@@ -22,9 +22,9 @@ export function PersonPostsHead(props: {
   if (personPostsListed(props)) {
     return <ProfileTimelineLane bleed={PROFILE_TIMELINE_BLEED}>{null}</ProfileTimelineLane>
   }
-  if (props.loading) return <Text style={styles.postsState}>{t("posts.loading")}</Text>
-  if (props.error) return <Text style={styles.postsState}>{t("posts.error")}</Text>
-  return <Text style={styles.postsState}>{t("posts.empty")}</Text>
+  if (props.loading) return <Text variant="footnote" style={styles.postsState}>{t("posts.loading")}</Text>
+  if (props.error) return <Text variant="footnote" style={styles.postsState}>{t("posts.error")}</Text>
+  return <Text variant="footnote" style={styles.postsState}>{t("posts.empty")}</Text>
 }
 
 export function renderPersonPost({ item }: { item: PostDTO }) {
@@ -59,7 +59,7 @@ export function PersonPostsFooter({
           accessibilityState={{ disabled: loadingMore, busy: loadingMore }}
           accessibilityLabel={t("posts.load_more_a11y")}
         >
-          <Text style={sectionStyles.loadMoreText}>
+          <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
             {loadingMore ? t("posts.loading_more") : t("posts.load_more")}
           </Text>
         </Pressable>

@@ -1,9 +1,10 @@
 import type { ViewStyle } from "react-native"
+import { radius } from "@civfix/tokens"
 
 export const QUOTE_ACCENT_LINE: ViewStyle = {
   width: 3,
   alignSelf: "stretch",
-  borderRadius: 1.5,
+  borderRadius: radius.xs,
 }
 
 export function excerptOf(text: string): string {

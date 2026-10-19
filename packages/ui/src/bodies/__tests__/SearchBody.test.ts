@@ -176,7 +176,8 @@ describe("Discovery leaderboard survives an empty board", () => {
   it("ends up SHORTER than the bespoke card it replaced, not taller", () => {
     expect(emptyNoticeHeight(0)).toBeLessThan(LEGACY_EMPTY_CARD_HEIGHT.titleOnly)
     expect(emptyNoticeHeight(2)).toBeLessThan(LEGACY_EMPTY_CARD_HEIGHT.withBody)
-    expect(emptyNoticeHeight(1)).toBeLessThanOrEqual(60)
+    // One line of copy costs no more than one list row with a meta line.
+    expect(emptyNoticeHeight(1)).toBeLessThanOrEqual(64)
   })
 
   it("renders the empty branch through the compact shared primitive", () => {

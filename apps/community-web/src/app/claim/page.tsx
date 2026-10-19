@@ -8,7 +8,7 @@ import { ClaimView } from "@/features/claim/claim-view"
  */
 export default function ClaimPage() {
   return (
-    <Suspense fallback={<div className="min-h-[100dvh] bg-paper" aria-hidden="true" />}>
+    <Suspense fallback={<div className="min-h-[100dvh] bg-background" aria-hidden="true" />}>
       <ClaimView />
     </Suspense>
   )

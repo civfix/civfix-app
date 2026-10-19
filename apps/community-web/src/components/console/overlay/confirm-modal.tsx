@@ -110,13 +110,13 @@ function ConfirmPanel({
         )}
       >
         <div className="flex flex-col gap-token-3 p-token-5">
-          <h2 id={titleId} className="font-display text-token-18 font-bold text-console-ink">
+          <h2 id={titleId} className="font-display text-title3 font-bold text-console-ink">
             {title}
           </h2>
           {banner ? (
             <div
               className={cn(
-                "flex items-start gap-token-2 rounded-sm border p-token-3 text-token-13 font-medium",
+                "flex items-start gap-token-2 rounded-sm border p-token-3 text-footnote font-normal",
                 styles.banner,
               )}
             >
@@ -127,18 +127,18 @@ function ConfirmPanel({
             </div>
           ) : null}
           {body ? (
-            <div id={bodyId} className="text-token-14 text-console-ink-2">
+            <div id={bodyId} className="text-body text-console-ink-2">
               {body}
             </div>
           ) : null}
           {scopeSummary ? (
-            <div className="rounded-sm border border-console-line bg-console-tint p-token-3 text-token-13 text-console-ink-2">
+            <div className="rounded-sm border border-console-line bg-console-tint p-token-3 text-footnote text-console-ink-2">
               {scopeSummary}
             </div>
           ) : null}
           {reasonField ? (
             <label className="flex flex-col gap-token-1">
-              <span className="text-token-13 font-semibold text-console-ink-2">
+              <span className="text-footnote font-semibold text-console-ink-2">
                 {reasonField.label}
                 {reasonField.required ? null : (
                   <span className="ml-1 font-normal text-console-ink-3">
@@ -151,7 +151,7 @@ function ConfirmPanel({
                 onChange={(event) => setReason(event.target.value)}
                 placeholder={reasonField.placeholder}
                 rows={2}
-                className="w-full rounded-xs border border-console-line bg-console-surface px-token-3 py-token-2 text-token-14 text-console-ink placeholder:text-console-ink-3 focus-visible:outline-none focus-visible:shadow-console-ring"
+                className="w-full rounded-xs border border-console-line bg-console-surface px-token-3 py-token-2 text-body text-console-ink placeholder:text-console-ink-3 focus-visible:outline-none focus-visible:shadow-console-ring"
               />
             </label>
           ) : null}
@@ -163,7 +163,7 @@ function ConfirmPanel({
                 onChange={(event) => setAgreed(event.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-console-accent"
               />
-              <span className="text-token-13 font-medium text-console-ink-2">
+              <span className="text-footnote font-normal text-console-ink-2">
                 {agreement.label}
               </span>
             </label>

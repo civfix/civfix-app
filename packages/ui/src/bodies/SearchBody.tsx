@@ -57,7 +57,7 @@ function ExpandedSearchHeader() {
   return (
     <View style={styles.expandedHead}>
       <View style={styles.tabRootRow}>
-        <Text accessibilityRole="header" style={[styles.title, styles.titleTabRoot]}>
+        <Text variant="title1" accessibilityRole="header" style={[styles.title, styles.titleTabRoot]}>
           {t("search_page.title")}
         </Text>
       </View>

@@ -26,8 +26,8 @@ export function SettingsSubpage({
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {headerTitlesPanel ? null : <Text style={styles.title}>{title}</Text>}
-      <Text style={[styles.subtitle, subtitleStyle, headerTitlesPanel ? styles.subtitleAlone : null]}>
+      {headerTitlesPanel ? null : <Text variant="title2" style={styles.title}>{title}</Text>}
+      <Text variant="footnote" style={[styles.subtitle, subtitleStyle, headerTitlesPanel ? styles.subtitleAlone : null]}>
         {subtitle}
       </Text>
       {children}
@@ -38,6 +38,7 @@ export function SettingsSubpage({
 const useStyles = makeThemedStyles((t) => ({
   scroll: {
     flex: 1,
+    backgroundColor: t.colors.bgGrouped,
   },
   content: {
     paddingHorizontal: t.space["4"],
@@ -45,14 +46,10 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["10"],
   },
   title: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["20"],
     color: t.colors.text,
   },
   subtitle: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     marginTop: t.space["1"],
     marginBottom: t.space["4"],
   },

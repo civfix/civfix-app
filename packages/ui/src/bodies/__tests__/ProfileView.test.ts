@@ -48,7 +48,7 @@ describe("the tree the tab bar replaced", () => {
   })
 
   it("runs the social icon row between the bio and the stats row, above the bar", () => {
-    const bio = SOURCE.indexOf("<Text style={styles.bio}>")
+    const bio = SOURCE.search(/<Text(?: variant="\w+")? style=\{styles\.bio\}>/)
     const social = SOURCE.indexOf("<SocialLinksRow")
     const stats = SOURCE.indexOf("<ProfileStatsRow")
     const bar = SOURCE.indexOf("<ProfileTabBar")

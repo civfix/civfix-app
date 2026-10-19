@@ -39,7 +39,7 @@ export function EventSwitcher({ eventId, section, className }: EventSwitcherProp
       {events.isPending ? (
         <LoadingState count={3} />
       ) : rows.length === 0 ? (
-        <p className="text-token-13 text-console-ink-3">{t("switcher.empty")}</p>
+        <p className="text-footnote text-console-ink-3">{t("switcher.empty")}</p>
       ) : (
         <ul className="flex flex-col">
           {rows.map((row) => (
@@ -49,12 +49,12 @@ export function EventSwitcher({ eventId, section, className }: EventSwitcherProp
                 aria-current={row.id === eventId ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex min-h-11 flex-col justify-center rounded-xs px-token-2 py-1 text-token-13 transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring",
+                  "flex min-h-11 flex-col justify-center rounded-xs px-token-2 py-1 text-footnote transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring",
                   row.id === eventId ? "text-console-ink" : "text-console-ink-2",
                 )}
               >
                 <span className="truncate font-semibold">{row.title}</span>
-                <span className="truncate text-token-12 text-console-ink-3">
+                <span className="truncate text-caption text-console-ink-3">
                   {row.orgName ?? t("switcher.personal")}
                 </span>
               </ConsoleLink>

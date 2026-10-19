@@ -10,7 +10,7 @@ import { useAuthState, useMyHours, useMyHoursEntries, usePublicHoursEntries } fr
 import { useNavStore } from "../../nav"
 import { useLocale, useT } from "../../i18n"
 import { formatHoursDisplay } from "../formatHours"
-import { SectionEyebrow } from "./SectionHeadings"
+import { ProfileSectionHeader } from "./SectionHeadings"
 import { useSectionStyles } from "./sectionStyles"
 import { ServiceHoursCertificateCard } from "./ServiceHoursCertificateCard"
 
@@ -70,7 +70,6 @@ function OwnServiceHours({ totalHours }: { totalHours?: number }) {
 }
 
 function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHours?: number }) {
-  const th = useTheme()
   const { t } = useT("volunteer-hours")
   const query = usePublicHoursEntries(userId)
 
@@ -85,12 +84,9 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
 
   if (query.isError) {
     return (
-      <EmptyState
+      <EmptyState kind="error"
         variant="detail"
-        tone="neutral"
         icon={iconMap.CloudOff}
-        iconColor={th.colors.textSubtle}
-        iconSize={30}
         title={t("ledger.error_title")}
         body={t("ledger.error_body")}
       />
@@ -101,7 +97,6 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
     return (
       <EmptyState
         variant="detail"
-        tone="moss"
         icon={iconMap.Award}
         title={t("ledger.empty_title")}
         body={t("ledger.public_empty")}
@@ -123,13 +118,10 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
       />
       {itemisationWithheld ? (
         <>
-          <SectionEyebrow>{t("ledger.eyebrow")}</SectionEyebrow>
+          <ProfileSectionHeader>{t("ledger.eyebrow")}</ProfileSectionHeader>
           <EmptyState
             variant="detail"
-            tone="neutral"
             icon={iconMap.Info}
-            iconColor={th.colors.textSubtle}
-            iconSize={30}
             title={t("ledger.withheld_title")}
             body={t("ledger.withheld_body")}
           />
@@ -168,13 +160,13 @@ function HoursTotalCard({
     <View style={styles.card}>
       <View style={styles.cardHead}>
         <View style={styles.tile}>
-          <Icon icon={iconMap.Award} size={20} color={th.colors.brand.bloom} />
+          <Icon icon={iconMap.Award} size="md" color={th.colors.action} />
         </View>
         <View style={styles.totalCol}>
-          <Text style={styles.totalValue}>
+          <Text variant="title1" style={styles.totalValue}>
             {t("total.value", { hours: formatHoursDisplay(total, locale) })}
           </Text>
-          <Text style={styles.totalLabel}>{t("total.label")}</Text>
+          <Text variant="captionStrong" style={styles.totalLabel}>{t("total.label")}</Text>
         </View>
       </View>
       <JurisdictionChips items={byJurisdiction} />
@@ -203,7 +195,7 @@ function JurisdictionChips({ items }: { items: readonly JurisdictionHours[] }) {
           {...focusRingProps}
           style={({ pressed }) => [styles.chip, pressed ? styles.pressedDim : null]}
         >
-          <Text style={styles.chipText} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.chipText} numberOfLines={1}>
             {t("total.chip", {
               name: entry.name ?? entry.geoid,
               hours: formatHoursDisplay(entry.hours, locale),
@@ -213,7 +205,7 @@ function JurisdictionChips({ items }: { items: readonly JurisdictionHours[] }) {
       ))}
       {extra > 0 ? (
         <View style={styles.chip}>
-          <Text style={styles.chipText}>{t("total.chip_more", { count: extra })}</Text>
+          <Text variant="captionStrong" style={styles.chipText}>{t("total.chip_more", { count: extra })}</Text>
         </View>
       ) : null}
     </View>
@@ -245,7 +237,7 @@ function OrganizationChips({ items }: { items: readonly OrgHoursDTO[] }) {
             photoUrl={organization.logoUrl ?? null}
             size={16}
           />
-          <Text style={[styles.chipText, styles.orgChipText]} numberOfLines={1}>
+          <Text variant="captionStrong" style={[styles.chipText, styles.orgChipText]} numberOfLines={1}>
             {t("total.org_chip", {
               name: organization.name,
               hours: formatHoursDisplay(hours, locale),
@@ -255,7 +247,7 @@ function OrganizationChips({ items }: { items: readonly OrgHoursDTO[] }) {
       ))}
       {extra > 0 ? (
         <View style={styles.chip}>
-          <Text style={styles.chipText}>{t("total.chip_more", { count: extra })}</Text>
+          <Text variant="captionStrong" style={styles.chipText}>{t("total.chip_more", { count: extra })}</Text>
         </View>
       ) : null}
     </View>
@@ -281,10 +273,10 @@ function VisibilityIndicator() {
     >
       <Icon
         icon={state === "public" ? iconMap.Globe : state === "private" ? iconMap.Lock : iconMap.Users}
-        size={13}
-        color={th.colors.textSubtle}
+        size="sm"
+        color={th.colors.text3}
       />
-      <Text style={styles.visibilityText}>{label}</Text>
+      <Text variant="captionStrong" style={styles.visibilityText}>{label}</Text>
     </Pressable>
   )
 }
@@ -307,18 +299,14 @@ function HoursLedger({
   onLoadMore: () => void
 }) {
   const sectionStyles = useSectionStyles()
-  const th = useTheme()
   const { t } = useT("volunteer-hours")
   return (
     <>
-      <SectionEyebrow>{t("ledger.eyebrow")}</SectionEyebrow>
+      <ProfileSectionHeader>{t("ledger.eyebrow")}</ProfileSectionHeader>
       {isError ? (
-        <EmptyState
+        <EmptyState kind="error"
           variant="detail"
-          tone="neutral"
           icon={iconMap.CloudOff}
-          iconColor={th.colors.textSubtle}
-          iconSize={30}
           title={t("ledger.error_title")}
           body={t("ledger.error_body")}
         />
@@ -331,7 +319,6 @@ function HoursLedger({
       ) : items.length === 0 ? (
         <EmptyState
           variant="detail"
-          tone="moss"
           icon={iconMap.Award}
           title={t("ledger.empty_title")}
           body={emptyBody}
@@ -356,7 +343,7 @@ function HoursLedger({
                 pressed ? sectionStyles.loadMorePressed : null,
               ]}
             >
-              <Text style={sectionStyles.loadMoreText}>
+              <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
                 {isFetchingNextPage ? t("ledger.loading_more") : t("ledger.load_more")}
               </Text>
             </Pressable>
@@ -411,17 +398,17 @@ function LedgerRow({ entry }: { entry: VolunteerHoursEntryDTO }) {
       {...focusRingProps}
       style={({ pressed }) => [styles.row, pressed && pressable ? styles.pressedDim : null]}
     >
-      <DateTile variant="ledger" day={day} month={month} />
+      <DateTile day={day} month={month} />
       <View style={styles.rowMeta}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text variant="headline" style={styles.rowTitle} numberOfLines={1}>
           {title}
         </Text>
         {subParts.length > 0 ? (
           <View style={styles.rowSubRow}>
             {subParts.map((part, i) => (
               <React.Fragment key={part}>
-                {i > 0 ? <MetaDot color={th.colors.textSubtle} style={styles.rowSubDot} /> : null}
-                <Text
+                {i > 0 ? <MetaDot color={th.colors.text3} style={styles.rowSubDot} /> : null}
+                <Text variant="caption"
                   style={[styles.rowSub, i === subParts.length - 1 ? styles.rowSubLast : null]}
                   numberOfLines={1}
                 >
@@ -432,7 +419,7 @@ function LedgerRow({ entry }: { entry: VolunteerHoursEntryDTO }) {
           </View>
         ) : null}
       </View>
-      <Text style={styles.rowHours}>{hoursText}</Text>
+      <Text variant="headline" style={styles.rowHours}>{hoursText}</Text>
     </Pressable>
   )
 }
@@ -455,9 +442,8 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     padding: t.space["4"],
-    ...t.shadows.s1,
   },
   cardHead: {
     flexDirection: "row",
@@ -467,26 +453,20 @@ const useStyles = makeThemedStyles((t) => ({
   tile: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: t.radius.lg,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.fill,
   },
   totalCol: {
     flex: 1,
     minWidth: 0,
   },
   totalValue: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["30"],
-    lineHeight: 34,
-    letterSpacing: -0.6,
     color: t.colors.text,
   },
   totalLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 
   chipRow: {
@@ -497,16 +477,14 @@ const useStyles = makeThemedStyles((t) => ({
   },
   chip: {
     paddingHorizontal: t.space["3"],
-    paddingVertical: 6,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   chipText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   orgChip: {
     flexDirection: "row",
@@ -522,14 +500,12 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    gap: 5,
+    gap: t.space["1"],
     paddingVertical: t.space["1"],
     marginTop: t.space["2"],
   },
   visibilityText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 12.5,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 
   row: {
@@ -538,59 +514,53 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowMeta: {
     flex: 1,
     minWidth: 0,
   },
   rowTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   rowSubRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 2,
+    marginTop: t.space.hair,
   },
   rowSub: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   rowSubLast: {
     flexShrink: 1,
   },
   rowSubDot: {
-    marginHorizontal: 5,
+    marginHorizontal: t.space["1"],
   },
   rowHours: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 
   skeletonChip: {
     width: 38,
     height: 38,
     flexShrink: 0,
-    borderRadius: 9,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.fill,
   },
   skeletonLine: {
     height: 11,
-    borderRadius: 7,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.fill,
   },
   skeletonLineWide: {
     width: "56%",
   },
   skeletonLineSmall: {
     width: "34%",
-    marginTop: 7,
+    marginTop: t.space["2"],
     height: 9,
   },
 

@@ -14,13 +14,13 @@
     "report": "Report"
   },
   "events": {
-    "label": "EVENTS",
+    "label": "Events",
     "empty": "No events yet.",
     "role_hosting": "Hosting",
     "role_going": "Going",
     "row_a11y": "{{title}}, {{role}}",
-    "group_upcoming": "UPCOMING",
-    "group_past": "PAST",
+    "group_upcoming": "Upcoming",
+    "group_past": "Past",
     "load_more": "Load more",
     "loading_more": "Loading...",
     "load_more_a11y": "Load more past events",

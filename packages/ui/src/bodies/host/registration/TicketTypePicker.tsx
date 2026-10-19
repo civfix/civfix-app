@@ -63,22 +63,22 @@ export function TicketTypePicker({
           >
             <Icon
               icon={selected ? iconMap.CircleDot : iconMap.Circle}
-              size={18}
-              color={selected ? th.colors.brand.bloom : th.colors.textSubtle}
+              size="md"
+              color={selected ? th.colors.action : th.colors.text3}
             />
             <View style={styles.meta}>
-              <Text style={styles.name} numberOfLines={1}>
+              <Text variant="headline" style={styles.name} numberOfLines={1}>
                 {type.name}
               </Text>
               {type.description ? (
-                <Text style={styles.description} numberOfLines={2}>
+                <Text variant="caption" style={styles.description} numberOfLines={2}>
                   {type.description}
                 </Text>
               ) : null}
-              {status ? <Text style={styles.status}>{status}</Text> : null}
+              {status ? <Text variant="captionStrong" style={styles.status}>{status}</Text> : null}
             </View>
             {type.visibility === "access_code" ? (
-              <Icon icon={iconMap.Lock} size={14} color={th.colors.textSubtle} />
+              <Icon icon={iconMap.Lock} size="sm" color={th.colors.text3} />
             ) : null}
           </Pressable>
         )
@@ -100,14 +100,14 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     borderRadius: t.radius.lg,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   rowSelected: {
-    borderColor: t.colors.brand.bloom,
+    borderColor: t.colors.action,
   },
   rowHovered: {
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   rowPressed: {
     opacity: 0.9,
@@ -120,20 +120,14 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   name: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   description: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 1,
+    color: t.colors.text2,
+    marginTop: t.space.hair,
   },
   status: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 2,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
 }))

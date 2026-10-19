@@ -8,7 +8,6 @@ import {
 } from "react-native"
 import {
   motion,
-  coloredShadow,
   makeThemedStyles,
   useTheme,
   webCursorPointer,
@@ -18,7 +17,7 @@ import {
   type Theme,
 } from "../theme"
 import { Icon, iconMap } from "../typography"
-import { BlurSurface } from "../surface"
+import { ChromeSurface } from "../surface"
 import { Brand, openBrandAbout } from "../primitives"
 import { useT } from "../i18n"
 import { useNavStore } from "../nav"
@@ -30,9 +29,7 @@ import {
 import { useSearchBarStore } from "./searchBarStore"
 import { searchPressOpensSearch } from "./shellKeyModel"
 import {
-  DOCK_ORB_GLYPH_SIZE,
-  DOCK_TAB_GLYPH_SIZE,
-  TAB_ICON_STROKE_WIDTH,
+  TAB_ICON,
   activeTabIndex,
   tabPillTransition,
 } from "./tabBarLogic"
@@ -59,14 +56,7 @@ import { prefersReducedMotion } from "./webMedia"
 const BRAND_SIZE = RAIL_BRAND_SIZE
 const RAIL_BORDER = StyleSheet.hairlineWidth
 const LOZENGE_TOP = (RAIL_CAPSULE_H - RAIL_BORDER * 2 - RAIL_ITEM) / 2
-const railShadow = (t: Theme): ViewStyle =>
-  coloredShadow(
-    t.glass.dock.shadow.color,
-    t.glass.dock.shadow.offsetY,
-    t.glass.dock.shadow.radius,
-    1,
-    8,
-  )
+const railShadow = (t: Theme): ViewStyle => t.shadows.raised
 const MOUNT_TRANSITION = cssTransition(["opacity", "transform"], motion.glassIn)
 const MOUNT_SCALE_FROM = motion.glassIn.scaleFrom
 const isWeb = Platform.OS === "web"
@@ -132,7 +122,7 @@ export function Rail() {
             pressed ? styles.pressed : null,
           ]}
         >
-          <BlurSurface kind="dock" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+          <ChromeSurface kind="dock" style={[StyleSheet.absoluteFill, styles.noPointer]} />
           <Brand size={BRAND_SIZE} />
         </Pressable>
 
@@ -141,7 +131,7 @@ export function Rail() {
           accessibilityRole="tablist"
           {...({ "aria-orientation": "horizontal" } as object)}
         >
-          <BlurSurface kind="dock" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+          <ChromeSurface kind="dock" style={[StyleSheet.absoluteFill, styles.noPointer]} />
           <View style={[styles.lozenge, lozengeStyle, styles.noPointer]} />
           {TABS.map((tab, i) => (
             <RailTab
@@ -170,13 +160,13 @@ export function Rail() {
         >
           {(state) => (
             <>
-              <BlurSurface kind="dock" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+              <ChromeSurface kind="dock" style={[StyleSheet.absoluteFill, styles.noPointer]} />
               {searchActive ? <View style={[styles.orbSelected, styles.noPointer]} /> : null}
               {webHover(state) && !searchActive ? (
                 <View style={[styles.hoverLozenge, styles.orbHoverLozenge, styles.noPointer]} />
               ) : null}
               <View style={styles.noPointer}>
-                <Icon icon={iconMap.Search} size={DOCK_ORB_GLYPH_SIZE} color={th.colors.textMuted} strokeWidth={TAB_ICON_STROKE_WIDTH} />
+                <Icon icon={iconMap.Search} size={TAB_ICON} color={th.colors.text2} />
               </View>
             </>
           )}
@@ -218,9 +208,8 @@ function RailTab({
           {webHover(state) && !selected ? <View style={[styles.hoverLozenge, styles.noPointer]} /> : null}
           <Icon
             icon={tab.icon}
-            size={DOCK_TAB_GLYPH_SIZE}
-            color={th.colors.textMuted}
-            strokeWidth={TAB_ICON_STROKE_WIDTH}
+            size={TAB_ICON}
+            color={th.colors.text2}
           />
         </>
       )}
@@ -252,7 +241,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: RAIL_BRAND_PAD_H,
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.dock.border,
+    borderColor: t.chrome.dock.border,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -266,7 +255,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: RAIL_ITEM_GAP,
     alignItems: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.dock.border,
+    borderColor: t.chrome.dock.border,
     overflow: "hidden",
   },
   lozenge: {
@@ -276,7 +265,7 @@ const useStyles = makeThemedStyles((t) => ({
     width: RAIL_ITEM,
     height: RAIL_ITEM,
     borderRadius: RAIL_ITEM / 2,
-    backgroundColor: t.glass.dock.selected,
+    backgroundColor: t.chrome.dock.selected,
   },
   tab: {
     width: RAIL_ITEM,
@@ -288,7 +277,7 @@ const useStyles = makeThemedStyles((t) => ({
   hoverLozenge: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: RAIL_ITEM / 2,
-    backgroundColor: t.glass.dock.selected,
+    backgroundColor: t.chrome.dock.selected,
     opacity: 0.6,
   },
   orb: {
@@ -298,13 +287,13 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.dock.border,
+    borderColor: t.chrome.dock.border,
     overflow: "hidden",
   },
   orbSelected: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: DOCK_ORB / 2,
-    backgroundColor: t.glass.dock.selected,
+    backgroundColor: t.chrome.dock.selected,
   },
   orbHoverLozenge: {
     borderRadius: DOCK_ORB / 2,

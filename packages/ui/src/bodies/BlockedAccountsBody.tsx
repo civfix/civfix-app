@@ -32,11 +32,11 @@ const BlockedRow = memo(function BlockedRow({
           size={46}
         />
         <View style={styles.meta}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text variant="headline" style={styles.name} numberOfLines={1}>
             {person.name}
           </Text>
           {person.handle ? (
-            <Text style={styles.handle} numberOfLines={1}>
+            <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
               @{person.handle}
             </Text>
           ) : null}
@@ -52,7 +52,7 @@ const BlockedRow = memo(function BlockedRow({
         {...focusRingProps}
         style={({ pressed }) => [styles.unblock, pressed ? styles.unblockPressed : null]}
       >
-        <Text style={styles.unblockText}>
+        <Text variant="footnoteStrong" style={styles.unblockText}>
           {pending ? t("row.unblocking") : t("row.unblock")}
         </Text>
       </Pressable>
@@ -105,7 +105,7 @@ export function BlockedAccountsBody() {
       ListFooterComponent={
         query.isFetchingNextPage ? (
           <View style={listStyles.footerCentered}>
-            <ActivityIndicator size="small" color={th.colors.textSubtle} />
+            <ActivityIndicator size="small" color={th.colors.text3} />
           </View>
         ) : null
       }
@@ -133,9 +133,9 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: 14,
+    paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowMeta: {
     flex: 1,
@@ -149,33 +149,27 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   name: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   handle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   unblock: {
     flexShrink: 0,
-    paddingHorizontal: t.space["3"] + 1,
+    paddingHorizontal: t.space["3"],
     height: UNBLOCK_HEIGHT,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.surface,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   unblockPressed: {
     opacity: 0.85,
   },
   unblockText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
 }))

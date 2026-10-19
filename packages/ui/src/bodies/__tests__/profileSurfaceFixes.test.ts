@@ -14,12 +14,12 @@ describe("another person's profile", () => {
     expect(src.match(/role=\{t\("events\.role_going"\)\}/g) ?? []).toHaveLength(1)
   })
 
-  it("confirms a block in the house danger dialog with 44pt buttons and a busy state", () => {
+  it("confirms a block in the house danger dialog with a destructive confirm and a busy state", () => {
     expect(src).not.toMatch(/import \{[^}]*\bModal\b[^}]*\} from "react-native"/)
     expect(src).not.toContain('accessibilityRole="alert"')
     expect(src).toMatch(/<ModalCardSheet\s*visible=\{confirmingBlock\}[\s\S]{0,200}tone="danger"/)
     expect(src).toMatch(
-      /<PrimaryButton\s*label=\{t\("block\.confirm"\)\}\s*variant="destructive"\s*onPress=\{confirmBlock\}\s*loading=\{blockUser\.isPending\}/,
+      /<Button\s*label=\{t\("block\.confirm"\)\}\s*variant="destructive"\s*onPress=\{confirmBlock\}\s*loading=\{blockUser\.isPending\}/,
     )
   })
 })

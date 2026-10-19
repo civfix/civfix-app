@@ -121,7 +121,7 @@ export function PopoverMenu({
       returnFocusRef={returnFocusRef}
     >
       {items.map((item) => {
-        const color = item.destructive ? th.colors.dangerInk : th.colors.text
+        const color = item.destructive ? th.colors.danger : th.colors.text
         return (
           <Pressable
             key={item.key}
@@ -142,7 +142,7 @@ export function PopoverMenu({
           >
             <MenuItemContent
               icon={item.icon ? iconMap[item.icon] : null}
-              iconSize={16}
+              iconSize="sm"
               color={color}
               label={item.label}
               labelStyle={styles.rowLabel}

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from "react"
-import { useTheme } from "../theme"
+import { useTheme, typeScale } from "../theme"
 import { iconMap } from "../typography"
 import { DateTimeFieldRow, fieldRowChrome } from "./DateTimeFieldRow"
 import { InlineDateTimePickerLayout } from "./InlineDateTimePicker.shared"
@@ -49,8 +49,9 @@ function useNativeInputStyle(): React.CSSProperties {
       padding: 0,
       colorScheme: th.scheme,
       color: th.colors.text,
-      fontFamily: th.fontFamily.bodyRegular,
-      fontSize: th.fontSize["15"],
+      fontFamily: typeScale.body.fontFamily,
+      fontSize: typeScale.body.fontSize,
+      lineHeight: `${typeScale.body.lineHeight}px`,
     }),
     [th],
   )

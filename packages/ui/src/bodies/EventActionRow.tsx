@@ -25,10 +25,10 @@ export function EventActionRow({
   const styles = useStyles()
   const t = useTheme()
   const iconColor = disabled
-    ? t.colors.textSubtle
+    ? t.colors.text3
     : destructive
-      ? t.colors.bloom["700"]
-      : t.colors.textMuted
+      ? t.colors.danger
+      : t.colors.text2
 
   return (
     <Pressable
@@ -46,9 +46,9 @@ export function EventActionRow({
         state.pressed && !disabled ? styles.pressed : null,
       ]}
     >
-      <Icon icon={icon} size={16} color={iconColor} />
+      <Icon icon={icon} size="sm" color={iconColor} />
       <View style={styles.meta}>
-        <Text
+        <Text variant="headline"
           style={[
             styles.label,
             destructive ? styles.labelDestructive : null,
@@ -57,10 +57,10 @@ export function EventActionRow({
         >
           {label}
         </Text>
-        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+        {hint ? <Text variant="caption" style={styles.hint}>{hint}</Text> : null}
       </View>
       {!disabled ? (
-        <Icon icon={iconMap.ChevronRight} size={16} color={t.colors.textSubtle} />
+        <Icon icon={iconMap.ChevronRight} size="sm" color={t.colors.text3} />
       ) : null}
     </Pressable>
   )
@@ -90,7 +90,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
   },
   hovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   pressed: {
     opacity: 0.7,
@@ -100,24 +100,20 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   label: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   labelDestructive: {
-    color: t.colors.bloom["700"],
+    color: t.colors.danger,
   },
   labelDisabled: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   hint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
 }))

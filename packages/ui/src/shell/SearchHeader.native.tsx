@@ -24,17 +24,17 @@ function SearchPill({
   const th = useTheme()
   return (
     <View style={styles.search}>
-      <Icon icon={iconMap.Search} size={17} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Search} size="md" color={th.colors.text3} />
       <BottomSheetTextInput
         value={value}
         placeholder={placeholder}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         style={styles.input}
         returnKeyType="search"
         onChangeText={onChangeText}
         onFocus={onFocus}
       />
-      {mode === "people" ? <Icon icon={iconMap.Users} size={17} color={th.colors.textSubtle} /> : null}
+      {mode === "people" ? <Icon icon={iconMap.Users} size="md" color={th.colors.text3} /> : null}
     </View>
   )
 }
@@ -122,7 +122,7 @@ export function SearchHeader(props: SearchHeaderProps) {
           hitSlop={8}
           style={({ pressed }) => [styles.signIn, pressed ? styles.buttonPressed : null]}
         >
-          <Icon icon={iconMap.LogIn} size={18} color={th.colors.text} />
+          <Icon icon={iconMap.LogIn} size="md" color={th.colors.text} />
         </Pressable>
       ) : userName ? (
         <Pressable

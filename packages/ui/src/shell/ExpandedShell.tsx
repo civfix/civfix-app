@@ -3,15 +3,12 @@ import {
   Animated,
   PanResponder,
   Platform,
-  Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
   type ViewStyle,
 } from "react-native"
-import { ArrowLeft } from "lucide-react-native/icons"
-import { motion, wash, makeThemedStyles, useTheme, webCursor, webCursorColResize, focusRingProps } from "../theme"
-import { Text, Icon } from "../typography"
+import { motion, makeThemedStyles, useTheme, webCursorColResize, focusRingProps } from "../theme"
 import { useT } from "../i18n"
 import { useNavStore, titleForEntry, titleParamsForEntry, type DetailEntry, type View as NavView } from "../nav"
 import { AppPromoCard } from "../promo"
@@ -21,7 +18,7 @@ import { BodyTransition, type BodyTransitionDirection } from "./BodyTransition"
 import { useStackDirection } from "./useStackDirection"
 import { ScrollHostProvider, PLAIN_SCROLL_HOST } from "./ScrollHost"
 import { makeKeyboardAwareScrollHost } from "./KeyboardAwareScroll"
-import { DETAIL_BACK_SIZE, DETAIL_BACK_RADIUS, DETAIL_BACK_ICON_SIZE, detailTitleStyle } from "./detailHeader"
+import { ScreenHeader } from "./ScreenHeader"
 import { showBackAffordance } from "./backAffordance"
 import { hasDetailHeader } from "./SheetHeader.shared"
 import { detailTrailingActionFor, type DetailTrailingAction } from "./detailTrailingAction"
@@ -213,7 +210,7 @@ export function ExpandedShell({
         importantForAccessibility={cardVisible ? "auto" : "no-hide-descendants"}
         style={[
           styles.card,
-          th.shadows.s4,
+          th.shadows.overlay,
           { width: animatedWidth },
           cardVisibilityStyle(cardVisible, reduceMotion),
         ]}
@@ -282,31 +279,17 @@ function PanelHeader({
   trailingAction: DetailTrailingAction | null
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("nav")
   return (
     <View style={styles.header}>
-      {showBack ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("a11y.back")}
-          onPress={() => useNavStore.getState().back()}
-          hitSlop={8}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.back, webCursor(), pressed ? styles.backPressed : null]}
-        >
-          <Icon icon={ArrowLeft} size={DETAIL_BACK_ICON_SIZE} color={th.colors.text} />
-        </Pressable>
-      ) : null}
-      <Text
-        style={styles.title}
-        numberOfLines={1}
-        accessibilityRole="header"
-        {...({ "data-civfix-panel-heading": "", tabIndex: -1 } as any)}
-      >
-        {title}
-      </Text>
-      <DetailTrailingButton action={trailingAction} />
+      <ScreenHeader
+        title={title}
+        onBack={showBack ? () => useNavStore.getState().back() : undefined}
+        backLabel={t("a11y.back")}
+        trailing={trailingAction ? <DetailTrailingButton action={trailingAction} /> : null}
+        titleRole="label"
+        titleProps={{ accessibilityRole: "header", "data-civfix-panel-heading": "", tabIndex: -1 }}
+      />
     </View>
   )
 }
@@ -331,37 +314,18 @@ const useStyles = makeThemedStyles((t) => ({
     top: NAV_FOOTPRINT,
     left: NAV_LEFT,
     bottom: NAV_TOP,
-    borderRadius: 24,
+    borderRadius: t.radius.lg,
     backgroundColor: t.colors.bg,
     overflow: "hidden",
     zIndex: 60,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingTop: 14,
-    paddingHorizontal: 18,
-    paddingBottom: t.space["3"],
+    paddingHorizontal: t.space["4"],
+    paddingVertical: t.space["2"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: isWeb ? wash(t.colors.borderStrong, 0.45, t) : t.colors.border,
+    borderBottomColor: t.colors.separator,
     backgroundColor: t.colors.bg,
   },
-  back: {
-    width: DETAIL_BACK_SIZE,
-    height: DETAIL_BACK_SIZE,
-    borderRadius: DETAIL_BACK_RADIUS,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceTint,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backPressed: {
-    opacity: 0.6,
-    backgroundColor: t.colors.bgAlt,
-  },
-  title: { ...detailTitleStyle(18, t), flex: 1 },
   fill: { flex: 1 },
   panelContent: { flex: 1 },
 
@@ -380,10 +344,9 @@ const useStyles = makeThemedStyles((t) => ({
   resizeGrip: {
     width: 6,
     height: 48,
-    borderRadius: 3,
-    backgroundColor: t.colors.neutral.card,
+    borderRadius: t.radius.xs,
+    backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
   },
 }))

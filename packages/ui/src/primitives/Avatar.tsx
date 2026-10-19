@@ -30,7 +30,7 @@ export function Avatar({
   const showPhoto = !!photoUrl && failedUrl !== photoUrl
   const color = gradient?.[0] ?? avatarColor(seed ?? name)
   const monogramStyle = useMemo<TextStyle>(
-    () => ({ fontFamily: fontFamily.displaySemiBold, fontSize: size * 0.42 }),
+    () => ({ fontFamily: fontFamily.bodySemiBold, fontSize: size * 0.42 }),
     [size],
   )
   const onPhotoError = useCallback(() => setFailedUrl(photoUrl ?? null), [photoUrl])
@@ -52,7 +52,7 @@ export function Avatar({
       ]}
     >
       <Text
-        color={t.colors.onAccent}
+        color={t.colors.onAction}
         style={monogramStyle}
         aria-hidden
         importantForAccessibility="no"
@@ -78,6 +78,6 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     overflow: "hidden",
     borderWidth: 1.5,
-    borderColor: t.colors.neutral.card,
+    borderColor: t.colors.surface,
   },
 }))

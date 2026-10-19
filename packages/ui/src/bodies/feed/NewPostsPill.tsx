@@ -74,8 +74,8 @@ export function NewPostsPill({ count, onPress }: { count: number; onPress: () =>
         {...focusRingProps}
         style={({ pressed }) => [styles.card, pressed ? styles.cardPressed : null]}
       >
-        <Icon icon={iconMap.ArrowUp} size={16} color={th.colors.accent} />
-        <Text variant="bodyStrong" color={th.colors.text} numberOfLines={1}>
+        <Icon icon={iconMap.ArrowUp} size="sm" color={th.colors.action} />
+        <Text variant="headline" color={th.colors.text} numberOfLines={1}>
           {label}
         </Text>
       </Pressable>
@@ -103,8 +103,8 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.bg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    borderColor: t.colors.separator,
+    ...t.shadows.overlay,
   },
   cardPressed: { opacity: 0.7 },
 }))

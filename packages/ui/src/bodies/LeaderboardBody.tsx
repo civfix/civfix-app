@@ -24,7 +24,7 @@ const LeaderboardRow = memo(function LeaderboardRow({ entry }: { entry: Leaderbo
         hours: formatHoursDisplay(entry.hours, locale),
       })}
     >
-      <Text style={styles.rank} numberOfLines={1}>
+      <Text variant="title3" style={styles.rank} numberOfLines={1}>
         {entry.rank}
       </Text>
       <Avatar
@@ -36,17 +36,17 @@ const LeaderboardRow = memo(function LeaderboardRow({ entry }: { entry: Leaderbo
       />
       <View style={styles.meta}>
         <View style={styles.nameRow}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text variant="headline" style={styles.name} numberOfLines={1}>
             {entry.name}
           </Text>
         </View>
         {entry.handle ? (
-          <Text style={styles.handle} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
             @{entry.handle}
           </Text>
         ) : null}
       </View>
-      <Text style={styles.hours} numberOfLines={1}>
+      <Text variant="headline" style={styles.hours} numberOfLines={1}>
         {hoursLabel}
       </Text>
     </View>
@@ -95,7 +95,7 @@ export function LeaderboardBody({ geoid }: LeaderboardBodyProps) {
       renderItem={renderItem}
       ListHeaderComponent={
         entries.length > 0 ? (
-          <Text style={styles.heading} accessibilityRole="header" numberOfLines={2}>
+          <Text variant="captionStrong" style={styles.heading} accessibilityRole="header" numberOfLines={2}>
             {heading}
           </Text>
         ) : null
@@ -104,12 +104,9 @@ export function LeaderboardBody({ geoid }: LeaderboardBodyProps) {
         query.isLoading ? (
           <LoadingState skeleton="person" rows={8} />
         ) : query.isError ? (
-          <EmptyState
+          <EmptyState kind="error"
             variant="detail"
-            tone="neutral"
             icon={iconMap.CloudOff}
-            iconColor={th.colors.textSubtle}
-            iconSize={30}
             title={t("error.title")}
             body={t("error.body")}
           />
@@ -125,7 +122,7 @@ export function LeaderboardBody({ geoid }: LeaderboardBodyProps) {
       ListFooterComponent={
         entries.length > 0 && query.isFetchingNextPage ? (
           <View style={styles.footer}>
-            <ActivityIndicator size="small" color={th.colors.textSubtle} />
+            <ActivityIndicator size="small" color={th.colors.text3} />
           </View>
         ) : null
       }
@@ -147,11 +144,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
   },
   heading: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    color: t.colors.textSubtle,
-    textTransform: "uppercase",
+    color: t.colors.text3,
     marginTop: t.space["3"],
     marginBottom: t.space["2"],
   },
@@ -161,15 +154,13 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rank: {
     width: 26,
     textAlign: "center",
     flexShrink: 0,
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["16"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   meta: {
     flex: 1,
@@ -178,25 +169,19 @@ const useStyles = makeThemedStyles((t) => ({
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
   },
   name: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   handle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   hours: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   footer: {
     paddingVertical: t.space["4"],

@@ -30,7 +30,7 @@ export function ReadyStage({ active, reduceMotion }: StageProps) {
   const { t } = useT("mobile-onboarding")
   const th = useTheme()
   const styles = useStyles()
-  const coral: readonly [string, string] = [th.colors.brand.bloom, th.colors.bloom["600"]]
+  const coral: readonly [string, string] = [th.colors.action, th.colors.action]
   const progress = useStageTimeline(active, reduceMotion, TOTAL_MS)
   const ghostHandle = t("ready.handle_ghost")
 
@@ -79,7 +79,7 @@ export function ReadyStage({ active, reduceMotion }: StageProps) {
           </Animated.View>
         </View>
         <Animated.View style={handleStyle}>
-          <Text variant="mono" color={th.colors.textSubtle}>
+          <Text variant="mono" color={th.colors.text3}>
             {ghostHandle}
           </Text>
         </Animated.View>

@@ -3,7 +3,7 @@ import { View, Pressable, StyleSheet, type TextInput as RNTextInput } from "reac
 import { TextInput } from "../primitives/TextInput"
 import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle, MIN_TOUCH_TARGET } from "../theme"
 import { Text } from "../typography"
-import { ModalCardSheet, PrimaryButton, SecondaryButton } from "../primitives"
+import { ModalCardSheet, Button } from "../primitives"
 import { MODAL_DISMISS_FOCUS_DELAY_MS } from "./modalFocusDelay"
 import { useRequestEmailCode, useDeleteAccount } from "../data"
 import { EMAIL_OTP_CODE_LENGTH, ErrorCode, errorCopyKey, type ErrorCodeTable } from "@civfix/contract"
@@ -96,8 +96,8 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
 
   const introActions = hasEmail ? (
     <>
-      <SecondaryButton label={t("actions.cancel")} onPress={onClose} size="sm" />
-      <PrimaryButton
+      <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} size="compact" />
+      <Button
         label={t("actions.emailCode")}
         onPress={sendCode}
         loading={requestCode.isPending}
@@ -105,15 +105,13 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
       />
     </>
   ) : (
-    <SecondaryButton label={t("actions.close")} onPress={onClose} size="sm" />
+    <Button variant="secondary" label={t("actions.close")} onPress={onClose} size="compact" />
   )
 
   return (
     <ModalCardSheet
       visible={visible}
       onClose={onClose}
-      headerIcon="Trash2"
-      tone="danger"
       title={t("title")}
       dismissLabel={t("a11y.dismiss")}
       error={error}
@@ -122,8 +120,8 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
           introActions
         ) : (
           <>
-            <SecondaryButton label={t("actions.cancel")} onPress={onClose} size="sm" />
-            <PrimaryButton
+            <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} size="compact" />
+            <Button
               label={t("actions.deleteConfirm")}
               variant="destructive"
               onPress={confirmDelete}
@@ -136,27 +134,27 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
       }
     >
       <View style={styles.warnBox}>
-        <Text style={styles.warnText}>
+        <Text variant="footnote" style={styles.warnText}>
           {t("warn.permanentPre")}
           <Text style={styles.warnStrong}>{t("warn.permanentEmphasis")}</Text>
           {t("warn.permanentPost")}
         </Text>
-        <Text style={styles.warnSub}>{t("warn.contentRemains")}</Text>
+        <Text variant="caption" style={styles.warnSub}>{t("warn.contentRemains")}</Text>
       </View>
 
       {step === "intro" ? (
         hasEmail ? (
-          <Text style={styles.body}>
+          <Text variant="footnote" style={styles.body}>
             {t("intro.sendPre")}
             <Text style={styles.email}>{emailLabel}</Text>
             {t("intro.sendPost")}
           </Text>
         ) : (
-          <Text style={styles.body}>{t("noEmail.body")}</Text>
+          <Text variant="footnote" style={styles.body}>{t("noEmail.body")}</Text>
         )
       ) : (
         <>
-          <Text style={styles.body}>
+          <Text variant="footnote" style={styles.body}>
             {t("verify.enterPre")}
             <Text style={styles.email}>{emailLabel}</Text>
             {t("verify.enterPost")}
@@ -172,7 +170,7 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
             autoComplete="one-time-code"
             maxLength={EMAIL_OTP_CODE_LENGTH}
             placeholder="000000"
-            placeholderTextColor={th.colors.textSubtle}
+            placeholderTextColor={th.colors.text3}
             accessibilityLabel={t("a11y.verificationCode")}
             onFocus={() => setCodeFocused(true)}
             onBlur={() => setCodeFocused(false)}
@@ -187,7 +185,7 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
             {...focusRingProps}
             style={styles.resend}
           >
-            <Text style={[styles.resendText, requestCode.isPending ? styles.resendDisabled : null]}>
+            <Text variant="captionStrong" style={[styles.resendText, requestCode.isPending ? styles.resendDisabled : null]}>
               {requestCode.isPending ? t("actions.sending") : t("actions.resend")}
             </Text>
           </Pressable>
@@ -202,31 +200,22 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
     padding: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.bloom["100"],
+    borderColor: t.colors.fill,
   },
   warnText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
   warnStrong: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    color: t.colors.dangerInk,
+    fontFamily: t.fontFamily.bodyBold,
+    color: t.colors.danger,
   },
   warnSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
   body: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   email: {
     fontFamily: t.fontFamily.bodyBold,
@@ -235,13 +224,11 @@ const useStyles = makeThemedStyles((t) => ({
   codeInput: {
     height: 52,
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     textAlign: "center",
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 22,
-    letterSpacing: 8,
+    ...t.type.title2,
     color: t.colors.text,
   },
   codeInputFocused: inputFocusedStyle(t),
@@ -251,11 +238,9 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   resendText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 12.5,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   resendDisabled: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

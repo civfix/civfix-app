@@ -60,7 +60,7 @@ export function ComposerMessageField({
             onFocus={() => setBodyFocused(true)}
             onBlur={() => setBodyFocused(false)}
             placeholder={placeholder}
-            placeholderTextColor={th.colors.textSubtle}
+            placeholderTextColor={th.colors.text3}
             multiline
             maxLength={POST_BODY_MAX}
             autoFocus
@@ -90,9 +90,8 @@ export function ComposerMessageField({
               <View style={styles.addMediaDisc}>
                 <Icon
                   icon={iconMap.Plus}
-                  size={18}
-                  color={canAttachMedia ? th.colors.accent : th.colors.textSubtle}
-                  strokeWidth={2.2}
+                  size="md"
+                  color={canAttachMedia ? th.colors.action : th.colors.text3}
                 />
               </View>
             </Pressable>

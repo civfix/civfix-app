@@ -7,11 +7,10 @@ import {
   KNOB_ON_X,
   SETTINGS_TOGGLE_TRACK,
   settingsToggleKnob,
-  trackOffColor,
 } from "../primitives/SettingsToggle.styles"
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
-import { BlurSurface } from "../surface"
+import { ChromeSurface } from "../surface"
 import { TeardropPin, inkOnFill } from "./pins"
 import { useReportFilterStore, FILTER_CATEGORIES } from "./filterStore"
 
@@ -76,7 +75,7 @@ function MiniToggle({ on }: { on: boolean }) {
     <View
       style={[
         styles.toggle,
-        { backgroundColor: on ? t.colors.brand.moss : trackOffColor(t) },
+        { backgroundColor: on ? t.colors.action : t.colors.outline },
       ]}
     >
       <View style={[styles.toggleKnob, { left: on ? KNOB_ON_X : KNOB_OFF_X }]} />
@@ -154,7 +153,7 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
 
   return (
     <Animated.View style={[styles.animWrap, { opacity: progress, transform: cardTransform }]}>
-      <BlurSurface kind="popover" style={[styles.card, th.shadows.s3]}>
+      <ChromeSurface kind="popover" style={[styles.card, th.shadows.overlay]}>
         {/* The popover opens from a keyboard stop, so every row carries `focusRingProps`; without it
             Tab lands on Chrome's UA focus rectangle instead of the house ring. */}
         <Pressable
@@ -165,12 +164,12 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
           accessibilityLabel={t("layers.eventsA11y")}
           {...focusRingProps}
         >
-          <View style={[styles.iconTile, { backgroundColor: th.colors.sun["50"] }]}>
-            <Icon icon={iconMap.Calendar} size={17} color={th.colors.sun["700"]} />
+          <View style={[styles.iconTile, { backgroundColor: th.colors.fill }]}>
+            <Icon icon={iconMap.Calendar} size="md" color={th.colors.warning} />
           </View>
           <View style={styles.meta}>
-            <Text style={styles.rowTitle}>{t("layers.events")}</Text>
-            <Text style={styles.rowSub}>{eventsEnabled ? t("layers.shown") : t("layers.hidden")}</Text>
+            <Text variant="headline" style={styles.rowTitle}>{t("layers.events")}</Text>
+            <Text variant="caption" style={styles.rowSub}>{eventsEnabled ? t("layers.shown") : t("layers.hidden")}</Text>
           </View>
           <MiniToggle on={eventsEnabled} />
         </Pressable>
@@ -185,17 +184,17 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
           accessibilityState={{ expanded: reportsOpen }}
           {...focusRingProps}
         >
-          <View style={[styles.iconTile, { backgroundColor: th.colors.bloom["50"] }]}>
-            <Icon icon={iconMap.MapPin} size={17} color={th.colors.bloom["700"]} />
+          <View style={[styles.iconTile, { backgroundColor: th.colors.fill }]}>
+            <Icon icon={iconMap.MapPin} size="md" color={th.colors.action} />
           </View>
           <View style={styles.meta}>
-            <Text style={styles.rowTitle}>{t("layers.reports")}</Text>
-            <Text style={styles.rowSub}>{summary}</Text>
+            <Text variant="headline" style={styles.rowTitle}>{t("layers.reports")}</Text>
+            <Text variant="caption" style={styles.rowSub}>{summary}</Text>
           </View>
           <Icon
             icon={reportsOpen ? iconMap.ChevronUp : iconMap.ChevronDown}
-            size={16}
-            color={th.colors.textSubtle}
+            size="sm"
+            color={th.colors.text3}
           />
         </Pressable>
 
@@ -210,9 +209,9 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
               {...focusRingProps}
             >
               <View style={[styles.check, allOn ? styles.checkOnNeutral : styles.checkOff]}>
-                {allOn ? <Icon icon={iconMap.Check} size={12} color={th.colors.onAccent} /> : null}
+                {allOn ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
               </View>
-              <Text style={styles.allLabel}>{allOn ? t("layers.clearAll") : t("layers.selectAll")}</Text>
+              <Text variant="captionStrong" style={styles.allLabel}>{allOn ? t("layers.clearAll") : t("layers.selectAll")}</Text>
             </Pressable>
 
             {FILTER_CATEGORIES.map((cat) => {
@@ -233,7 +232,7 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
                   <View style={styles.catPin}>
                     <TeardropPin category={cat} size={17} />
                   </View>
-                  <Text style={styles.catLabel}>{label}</Text>
+                  <Text variant="footnote" style={styles.catLabel}>{label}</Text>
                   <View
                     style={[
                       styles.check,
@@ -241,7 +240,7 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
                     ]}
                   >
                     {on ? (
-                      <Icon icon={iconMap.Check} size={12} color={inkOnFill(color, th.scheme, th.colors.onAccent)} />
+                      <Icon icon={iconMap.Check} size="sm" color={inkOnFill(color, th.scheme, th.colors.onAction)} />
                     ) : null}
                   </View>
                 </Pressable>
@@ -249,7 +248,7 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
             })}
           </View>
         ) : null}
-      </BlurSurface>
+      </ChromeSurface>
     </Animated.View>
   )
 }
@@ -264,7 +263,7 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["1"],
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.popover.border,
+    borderColor: t.chrome.popover.border,
   },
   row: {
     flexDirection: "row",
@@ -287,30 +286,26 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
   },
   rowTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   rowSub: {
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: 11,
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
     marginHorizontal: t.space["2"],
   },
   toggle: SETTINGS_TOGGLE_TRACK,
   toggleKnob: {
     ...settingsToggleKnob(t),
     top: KNOB_TOP,
-    ...t.shadows.s1,
+    ...t.shadows.raised,
   },
   catList: {
-    paddingTop: 2,
-    paddingBottom: 2,
+    paddingTop: t.space.hair,
+    paddingBottom: t.space.hair,
   },
   allRow: {
     flexDirection: "row",
@@ -320,11 +315,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
   },
   allLabel: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-    color: t.colors.bloom["700"],
+    color: t.colors.action,
   },
   catRow: {
     flexDirection: "row",
@@ -339,8 +330,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   catLabel: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: 13.5,
     color: t.colors.text,
   },
   check: {
@@ -352,10 +341,10 @@ const useStyles = makeThemedStyles((t) => ({
   },
   checkOff: {
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   checkOnNeutral: {
-    backgroundColor: t.colors.bloom["700"],
-    borderColor: t.colors.bloom["700"],
+    backgroundColor: t.colors.action,
+    borderColor: t.colors.action,
   },
 }))

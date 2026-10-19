@@ -66,11 +66,11 @@ export function Field({
       className={cn("flex flex-col gap-token-1", className)}
     >
       {grouped ? (
-        <span id={labelId} className="text-token-13 font-semibold text-console-ink-2">
+        <span id={labelId} className="text-footnote font-semibold text-console-ink-2">
           {labelContent}
         </span>
       ) : (
-        <label htmlFor={id} className="text-token-13 font-semibold text-console-ink-2">
+        <label htmlFor={id} className="text-footnote font-semibold text-console-ink-2">
           {labelContent}
         </label>
       )}
@@ -88,18 +88,18 @@ export function Field({
             <p
               id={errorId}
               role={announceError ? "alert" : undefined}
-              className="text-token-12 font-medium text-console-bloom-strong"
+              className="text-caption font-normal text-console-bloom-strong"
             >
               {error}
             </p>
           ) : hint ? (
-            <p id={hintId} className="text-token-12 text-console-ink-3">
+            <p id={hintId} className="text-caption text-console-ink-3">
               {hint}
             </p>
           ) : null}
         </div>
         {counter ? (
-          <span className="shrink-0 text-token-12 text-console-ink-3 [font-feature-settings:'tnum']">
+          <span className="shrink-0 text-caption text-console-ink-3 [font-feature-settings:'tnum']">
             {counter}
           </span>
         ) : null}

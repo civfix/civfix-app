@@ -1,12 +1,12 @@
 import { Platform, StyleSheet } from "react-native"
-import { makeThemedStyles, wash } from "../../theme"
+import { makeThemedStyles } from "../../theme"
 import { pillButton } from "./styleParts"
 
 export const useTranscriptStyles = makeThemedStyles((t) => {
   const statusRow = {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     paddingHorizontal: t.space["4"],
     paddingBottom: t.space["1"],
   } as const
@@ -22,35 +22,35 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
     emptyIcon: {
       width: 64,
       height: 64,
-      borderRadius: 32,
-      backgroundColor: t.colors.bgAlt,
+      borderRadius: t.radius.pill,
+      backgroundColor: t.colors.fill,
       alignItems: "center",
       justifyContent: "center",
       marginBottom: t.space["4"],
     },
     emptyIconMoss: {
-      backgroundColor: t.colors.moss["50"],
+      backgroundColor: t.colors.fill,
     },
     emptyTitle: { textAlign: "center", marginBottom: t.space["2"] },
-    emptyBody: { textAlign: "center", lineHeight: 20, maxWidth: 300 },
+    emptyBody: { textAlign: "center", maxWidth: 300 },
 
     headerHost: {
       backgroundColor: t.colors.bg,
       borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: t.colors.border,
+      borderBottomColor: t.colors.separator,
     },
     headerHostCompact: {
-      paddingHorizontal: 14,
-      paddingTop: 6,
+      paddingHorizontal: t.space["4"],
+      paddingTop: t.space["2"],
       paddingBottom: t.space["3"],
     },
     headerHostExpanded: {
-      paddingHorizontal: 18,
-      paddingTop: 14,
+      paddingHorizontal: t.space["4"],
+      paddingTop: t.space["4"],
       paddingBottom: t.space["3"],
       ...(Platform.OS === "web"
-        ? { borderBottomWidth: 1, borderBottomColor: wash(t.colors.borderStrong, 0.45, t) }
-        : { borderBottomColor: t.colors.borderStrong }),
+        ? { borderBottomWidth: 1, borderBottomColor: t.colors.separator }
+        : { borderBottomColor: t.colors.outline }),
     },
 
     listHost: {
@@ -75,15 +75,14 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
       alignItems: "center",
       gap: t.space["1"],
       paddingHorizontal: t.space["3"],
-      paddingVertical: t.space["2"] - 2,
+      paddingVertical: t.space["2"],
       borderRadius: t.radius.pill,
-      backgroundColor: t.colors.brand.bloom,
+      backgroundColor: t.colors.action,
       ...t.shadows.pin,
     },
     newPillText: {
-      fontFamily: t.fontFamily.bodySemiBold,
-      fontSize: t.fontSize["12"],
-      color: t.colors.onAccent,
+      ...t.type.captionStrong,
+      color: t.colors.onAction,
     },
 
     offlineRow: statusRow,
@@ -103,20 +102,19 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
       gap: t.space["3"],
       paddingHorizontal: t.space["4"],
       paddingVertical: t.space["3"],
-      backgroundColor: t.colors.moss["50"],
+      backgroundColor: t.colors.fill,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: t.colors.border,
+      borderTopColor: t.colors.separator,
     },
-    joinBannerText: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 },
+    joinBannerText: { flexDirection: "row", alignItems: "center", gap: t.space["2"], flex: 1, minWidth: 0 },
     joinBannerLabel: { flex: 1 },
     joinBannerBtn: {
       ...pillButton(t),
-      backgroundColor: t.colors.brand.moss,
+      backgroundColor: t.colors.action,
     },
     joinBannerBtnText: {
-      fontFamily: t.fontFamily.bodyBold,
-      fontSize: t.fontSize["13"],
-      color: t.colors.onAccent,
+      ...t.type.footnoteStrong,
+      color: t.colors.onAction,
     },
     pressed: {
       opacity: 0.85,

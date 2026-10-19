@@ -1,7 +1,7 @@
 import React from "react"
 import type { StyleProp, TextStyle } from "react-native"
 import { webNoSelect } from "../theme"
-import { Text, Icon, type LucideIcon } from "../typography"
+import { Text, Icon, type IconSize, type LucideIcon } from "../typography"
 
 export function MenuItemContent({
   icon,
@@ -11,7 +11,7 @@ export function MenuItemContent({
   labelStyle,
 }: {
   icon: LucideIcon | null
-  iconSize: number
+  iconSize: IconSize
   color: string
   label: string
   labelStyle: StyleProp<TextStyle>

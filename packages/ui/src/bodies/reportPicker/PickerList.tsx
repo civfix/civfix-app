@@ -2,7 +2,7 @@ import React, { useCallback, type RefObject } from "react"
 import { View, type LayoutChangeEvent } from "react-native"
 import { makeThemedStyles } from "../../theme"
 import { Text } from "../../typography"
-import { PrimaryButton, SkeletonGroup, SkeletonList } from "../../primitives"
+import { Button, SkeletonGroup, SkeletonList } from "../../primitives"
 import { useScrollHost, type ScrollHostListHandle } from "../../shell/ScrollHost"
 import { useT } from "../../i18n"
 import type { TFunction } from "i18next"
@@ -58,7 +58,7 @@ export function PickerList({
     ({ item }: { item: PickerListItem }) => {
       if (item.kind === "header") {
         return (
-          <Text style={styles.sectionHeader} onLayout={(e) => onItemLayout(item.key, e)}>
+          <Text variant="captionStrong" style={styles.sectionHeader} onLayout={(e) => onItemLayout(item.key, e)}>
             {t(
               item.place === "linked" && mode === "draft" ? "section_added" : `section_${item.place}`,
               { count: item.count },
@@ -84,8 +84,8 @@ export function PickerList({
   const listFooter =
     more === "hidden" ? null : (
       <View style={styles.loadMore}>
-        <PrimaryButton
-          variant="outline"
+        <Button
+          variant="secondary"
           label={t("load_more", { count: PICKER_PAGE_STEP })}
           accessibilityLabel={t("load_more_a11y", { count: PICKER_PAGE_STEP, shown, total })}
           onPress={onLoadMore}
@@ -121,7 +121,7 @@ export function PickerList({
       ) : listState === "error" ? (
         <FeedNotice icon="CloudOff" title={t("load_error")} actionLabel={t("retry")} onAction={onRetry} />
       ) : (
-        <Text style={styles.stateText}>{stateCopy(listState, query, t)}</Text>
+        <Text variant="footnote" style={styles.stateText}>{stateCopy(listState, query, t)}</Text>
       )}
     </View>
   )
@@ -149,11 +149,8 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["1"],
   },
   sectionHeader: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    color: t.colors.textSubtle,
+    ...t.type.captionStrong,
+    color: t.colors.text3,
     paddingTop: t.space["2"],
   },
   stateBox: {
@@ -162,10 +159,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
   },
   stateText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     textAlign: "center",
     paddingTop: t.space["4"],
   },

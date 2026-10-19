@@ -158,14 +158,14 @@ function SummaryRow({
   const { t } = useT("event-create")
   return (
     <View style={styles.summaryRow}>
-      <Icon icon={icon} size={16} color={th.colors.textMuted} />
+      <Icon icon={icon} size="sm" color={th.colors.text2} />
       <View style={styles.summaryMeta}>
-        <Text style={styles.summaryLabel}>{label}</Text>
-        <Text style={styles.summaryValue} numberOfLines={2}>
+        <Text variant="captionStrong" style={styles.summaryLabel}>{label}</Text>
+        <Text variant="headline" style={styles.summaryValue} numberOfLines={2}>
           {value}
         </Text>
         {sub ? (
-          <Text style={styles.summarySub} numberOfLines={2}>
+          <Text variant="caption" style={styles.summarySub} numberOfLines={2}>
             {sub}
           </Text>
         ) : null}
@@ -184,7 +184,7 @@ function SummaryRow({
           state.pressed ? styles.pressed : null,
         ]}
       >
-        <Text style={styles.editText}>{t("wizard.edit")}</Text>
+        <Text variant="footnoteStrong" style={styles.editText}>{t("wizard.edit")}</Text>
       </Pressable>
     </View>
   )
@@ -580,8 +580,8 @@ function WizardFooter({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.ArrowLeft} size={16} color={th.colors.textMuted} />
-          <Text style={styles.backText}>{t("wizard.back")}</Text>
+          <Icon icon={iconMap.ArrowLeft} size="sm" color={th.colors.text2} />
+          <Text variant="headline" style={styles.backText}>{t("wizard.back")}</Text>
         </Pressable>
       ) : null}
 
@@ -603,11 +603,11 @@ function WizardFooter({
           ]}
         >
           {publishPending ? (
-            <ActivityIndicator size="small" color={th.colors.onAccent} />
+            <ActivityIndicator size="small" color={th.colors.onAction} />
           ) : (
-            <Icon icon={iconMap.Megaphone} size={17} color={th.colors.onAccent} />
+            <Icon icon={iconMap.Megaphone} size="md" color={th.colors.onAction} />
           )}
-          <Text style={styles.publishText}>
+          <Text variant="headline" style={styles.publishText}>
             {publishPending ? t("publish.pending") : t("publish.label")}
           </Text>
         </Pressable>
@@ -628,8 +628,8 @@ function WizardFooter({
             state.pressed && canAdvance ? styles.pressed : null,
           ]}
         >
-          <Text style={styles.publishText}>{t("wizard.next")}</Text>
-          <Icon icon={iconMap.ChevronRight} size={17} color={th.colors.onAccent} />
+          <Text variant="headline" style={styles.publishText}>{t("wizard.next")}</Text>
+          <Icon icon={iconMap.ChevronRight} size="md" color={th.colors.onAction} />
         </Pressable>
       )}
     </View>
@@ -708,8 +708,8 @@ function HostForm({
             />
 
             <View style={styles.note}>
-              <Icon icon={iconMap.Users} size={16} color={th.colors.moss["700"]} />
-              <Text style={styles.noteText}>{t("followersNote")}</Text>
+              <Icon icon={iconMap.Users} size="sm" color={th.colors.action} />
+              <Text variant="footnoteStrong" style={styles.noteText}>{t("followersNote")}</Text>
             </View>
           </>
         ) : (
@@ -787,7 +787,6 @@ export function CreateCleanupBody({ standalone }: CreateCleanupBodyProps = {}) {
       <View style={styles.stateFill}>
         <SignInPrompt
           icon={iconMap.Leaf}
-          tone="moss"
           variant="detail"
           title={t("signIn.title")}
           body={t("signIn.body")}
@@ -828,16 +827,14 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.md,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["3"],
   },
   noteText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   stepHost: {
     gap: t.space["4"],
@@ -846,7 +843,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["4"],
@@ -859,22 +856,16 @@ const useStyles = makeThemedStyles((t) => ({
   summaryMeta: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: t.space.hair,
   },
   summaryLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   summaryValue: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   summarySub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   editBtn: {
     minHeight: 32,
@@ -883,12 +874,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
   },
   editBtnHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   editText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   wizardFooter: {
     flexDirection: "row",
@@ -899,22 +888,20 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: t.space["2"],
     height: FORM_CONTROL_HEIGHT,
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   backBtnHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   backText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   publishBtn: {
     flex: 1,
@@ -924,20 +911,18 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     height: FORM_CONTROL_HEIGHT,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
     ...t.shadows.pin,
   },
   publishHovered: {
-    backgroundColor: t.colors.bloom["700"],
+    backgroundColor: t.colors.action,
   },
   publishDisabled: {
-    backgroundColor: t.colors.borderStrong,
+    backgroundColor: t.colors.outline,
     ...noShadow,
   },
   publishText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   pressed: {
     opacity: 0.9,

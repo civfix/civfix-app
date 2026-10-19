@@ -41,7 +41,7 @@ describe("MapThemeToggle", () => {
 
   it("reuses the header/map control chrome rather than drawing its own button", () => {
     expect(source).toContain('from "../bodies/HeaderIconButton"')
-    expect(source).toContain('surface="solid"')
+    expect(source).toContain('surface="overlay"')
     expect(source).toContain('from "../primitives"')
     expect(source).toContain("iconMap.SunMoon")
     expect(source).toContain('icon="SunMoon"')
@@ -99,11 +99,13 @@ describe("MapThemeToggle", () => {
   it("tells a screen reader whether the menu is open, on both platforms", () => {
     expect(source).toContain("expanded={open}")
     const trigger = read("../../bodies/HeaderIconButton.tsx")
+    expect(trigger).toContain("expanded={expanded}")
+    const iconButton = read("../../primitives/IconButton.tsx")
+    expect(iconButton).toContain("accessibilityState={{ disabled, expanded, ...accessibilityState }}")
+    expect(iconButton).toContain("aria-expanded={expanded}")
     const glass = read("../../primitives/GlassButton.tsx")
-    for (const button of [trigger, glass]) {
-      expect(button).toContain("accessibilityState={{ expanded }}")
-      expect(button).toContain("aria-expanded={expanded}")
-    }
+    expect(glass).toContain("accessibilityState={{ expanded }}")
+    expect(glass).toContain("aria-expanded={expanded}")
   })
 
   it("measures its own anchor so the placement math has a real right edge", () => {

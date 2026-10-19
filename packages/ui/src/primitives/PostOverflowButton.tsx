@@ -75,7 +75,7 @@ export function PostOverflowButton({ label, onPress, buttonRef, expanded }: Post
               state.pressed ? styles.moreHaloPressed : webHover(state) ? styles.moreHaloHovered : null,
             ]}
           />
-          <Icon icon={iconMap.Ellipsis} size={RHYTHM.overflowGlyph} color={th.colors.textMuted} />
+          <Icon icon={iconMap.Ellipsis} size={RHYTHM.overflowGlyph} color={th.colors.text2} />
         </>
       )}
     </Pressable>
@@ -101,9 +101,9 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   moreHaloHovered: {
-    backgroundColor: t.colors.sky["50"],
+    backgroundColor: t.colors.fill,
   },
   moreHaloPressed: {
-    backgroundColor: t.colors.sky["100"],
+    backgroundColor: t.colors.fill,
   },
 }))

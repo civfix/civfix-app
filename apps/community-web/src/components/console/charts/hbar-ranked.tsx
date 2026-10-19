@@ -48,11 +48,11 @@ export function HBarRanked({
             className="flex min-h-11 w-full items-center gap-token-3 rounded-sm px-token-2"
           >
             <span className="flex min-w-0 flex-1 items-baseline gap-token-2">
-              <span className="truncate text-token-13 text-console-ink" title={item.label}>
+              <span className="truncate text-footnote text-console-ink" title={item.label}>
                 {item.label}
               </span>
               {item.sublabel ? (
-                <span className="shrink-0 text-token-12 text-console-ink-3">{item.sublabel}</span>
+                <span className="shrink-0 text-caption text-console-ink-3">{item.sublabel}</span>
               ) : null}
             </span>
             <span className="h-2 w-2/5 shrink-0 overflow-hidden rounded-pill bg-console-surface-alt">
@@ -64,7 +64,7 @@ export function HBarRanked({
             </span>
             <span
               className={cn(
-                "min-w-12 shrink-0 whitespace-nowrap text-right text-token-13 text-console-ink-2",
+                "min-w-12 shrink-0 whitespace-nowrap text-right text-footnote text-console-ink-2",
                 NUM_CLASS,
               )}
             >

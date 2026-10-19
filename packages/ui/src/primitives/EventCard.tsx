@@ -40,12 +40,12 @@ export function EventCard({ cleanup, onPress }: { cleanup: CleanupDTO; onPress: 
 
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <Text variant="heading" numberOfLines={1} style={styles.title}>
+          <Text variant="title3" numberOfLines={1} style={styles.title}>
             {cleanup.title}
           </Text>
           {cleanup.joined ? (
             <View style={styles.joinedTag}>
-              <Text variant="caption" color={th.colors.moss["700"]} style={styles.joinedTagText}>
+              <Text variant="caption" color={th.colors.success} style={styles.joinedTagText}>
                 {t("joined_tag")}
               </Text>
             </View>
@@ -54,22 +54,22 @@ export function EventCard({ cleanup, onPress }: { cleanup: CleanupDTO; onPress: 
 
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Icon icon={iconMap.Clock} size={13} color={th.colors.textSubtle} />
-            <Text variant="caption" color={th.colors.textMuted}>
+            <Icon icon={iconMap.Clock} size="sm" color={th.colors.text3} />
+            <Text variant="caption" color={th.colors.text2}>
               {when.timeWithZone}
             </Text>
           </View>
           {where ? (
             <View style={[styles.metaItem, styles.metaItemGrow]}>
-              <Icon icon={iconMap.MapPin} size={13} color={th.colors.textSubtle} />
-              <Text variant="caption" color={th.colors.textMuted} numberOfLines={1}>
+              <Icon icon={iconMap.MapPin} size="sm" color={th.colors.text3} />
+              <Text variant="caption" color={th.colors.text2} numberOfLines={1}>
                 {where}
               </Text>
             </View>
           ) : null}
           <View style={styles.metaItem}>
-            <Icon icon={iconMap.Users} size={13} color={th.colors.textSubtle} />
-            <Text variant="caption" color={th.colors.textMuted}>
+            <Icon icon={iconMap.Users} size="sm" color={th.colors.text3} />
+            <Text variant="caption" color={th.colors.text2}>
               {t("going", { count: cleanup.going })}
             </Text>
           </View>
@@ -83,7 +83,7 @@ export function EventCard({ cleanup, onPress }: { cleanup: CleanupDTO; onPress: 
             gradient={cleanup.organizer.avatar ?? null}
             size={22}
           />
-          <Text variant="caption" color={th.colors.textMuted} numberOfLines={1} style={styles.organizerText}>
+          <Text variant="caption" color={th.colors.text2} numberOfLines={1} style={styles.organizerText}>
             {t("organizer.by_prefix")}{" "}
             <Text variant="caption" color={th.colors.text} style={styles.organizerName}>
               {cleanup.organizer.name}
@@ -106,12 +106,11 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     padding: t.space["4"],
-    ...t.shadows.s1,
   },
   cardHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   cardPressed: {
     opacity: 0.92,
@@ -119,7 +118,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   body: {
     flex: 1,
-    gap: 6,
+    gap: t.space["2"],
   },
   titleRow: {
     flexDirection: "row",
@@ -131,9 +130,9 @@ const useStyles = makeThemedStyles((t) => ({
   },
   joinedTag: {
     paddingHorizontal: t.space["2"],
-    paddingVertical: 2,
+    paddingVertical: t.space.hair,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
   joinedTagText: {
     fontFamily: t.fontFamily.bodySemiBold,
@@ -155,8 +154,8 @@ const useStyles = makeThemedStyles((t) => ({
   organizerRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginTop: 2,
+    gap: t.space["2"],
+    marginTop: t.space.hair,
   },
   organizerText: {
     flexShrink: 1,

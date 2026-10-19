@@ -33,19 +33,19 @@ export function CompactLocationField({
         {...focusRingProps}
         style={({ pressed }) => [styles.compactLocBtn, pressed ? flowStyles.pressed : null]}
       >
-        <Icon icon={iconMap.MapPin} size={18} color={th.colors.brand.bloom} />
+        <Icon icon={iconMap.MapPin} size="md" color={th.colors.action} />
         <View style={styles.compactLocMeta}>
           {display ? (
-            <Text style={styles.compactLocValue} numberOfLines={2}>
+            <Text variant="headline" style={styles.compactLocValue} numberOfLines={2}>
               {display}
             </Text>
           ) : (
-            <Text style={styles.compactLocPlaceholder} numberOfLines={1}>
+            <Text variant="body" style={styles.compactLocPlaceholder} numberOfLines={1}>
               {t("pickStep.open")}
             </Text>
           )}
         </View>
-        <Icon icon={point ? iconMap.ChevronRight : iconMap.Plus} size={16} color={th.colors.textMuted} />
+        <Icon icon={point ? iconMap.ChevronRight : iconMap.Plus} size="sm" color={th.colors.text2} />
       </Pressable>
       {point && onClear ? (
         <Pressable
@@ -56,8 +56,8 @@ export function CompactLocationField({
           {...focusRingProps}
           style={({ pressed }) => [styles.compactLocClear, pressed ? flowStyles.pressed : null]}
         >
-          <Icon icon={iconMap.Close} size={13} color={th.colors.textMuted} />
-          <Text style={styles.compactLocClearText}>{t("actions.reset")}</Text>
+          <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
+          <Text variant="captionStrong" style={styles.compactLocClearText}>{t("actions.reset")}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -90,7 +90,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   compactLocMeta: {
@@ -98,27 +98,21 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   compactLocValue: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   compactLocPlaceholder: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   compactLocClear: {
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    gap: 5,
+    gap: t.space["1"],
     minHeight: MIN_TOUCH_TARGET,
     paddingVertical: t.space["1"],
-    paddingHorizontal: 6,
+    paddingHorizontal: t.space["2"],
   },
   compactLocClearText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 }))

@@ -399,7 +399,8 @@ describe("person is an own-header FULL body", () => {
     const header = read("../../bodies/DetailBodyHeader.tsx")
     expect(body).toMatch(/backLabel=\{tNav\("a11y\.back"\)\}/)
     expect(body).toContain("<DetailBodyHeader")
-    expect(header.match(/accessibilityLabel=\{backLabel\}/g)).toHaveLength(2)
+    expect(header).toContain("<ScreenHeader title={title} onBack={onBack} backLabel={backLabel}")
+    expect(header.match(/backLabel=\{backLabel\}/g)).toHaveLength(1)
     for (const src of [body, header]) {
       expect(src).not.toMatch(/a11y\.home/)
       expect(src).not.toMatch(/showHome/)
@@ -440,10 +441,12 @@ describe("the gate is decided in ONE place", () => {
     const wizard = read("../../bodies/ReportFlowBody.tsx")
     expect(wizard).toContain("minHeight: HEADER_PAD_COMPACT.top + DETAIL_BACK_SIZE + HEADER_PAD_COMPACT.bottom")
     expect(wizard).toContain("minHeight: HEADER_PAD_EXPANDED.top + DETAIL_BACK_SIZE + HEADER_PAD_EXPANDED.bottom")
-    // DetailBar carries no vertical padding of its own (CompactShell's headerHost owns it).
-    const bar = read("../DetailBar.tsx")
-    expect(bar).toContain("minHeight: DETAIL_BACK_SIZE")
-    expect(bar).not.toMatch(/row:\s*\{[^}]*padding(Top|Bottom|Vertical)/)
+    // The shared toolbar carries no vertical padding of its own (CompactShell's headerHost owns it), and
+    // it keeps its 44pt row whether or not the Back chip renders.
+    expect(read("../DetailBar.tsx")).toContain("<ScreenHeader")
+    const toolbar = read("../ScreenHeader.tsx")
+    expect(toolbar).toMatch(/row: \{[^}]*minHeight: MIN_TOUCH_TARGET/)
+    expect(toolbar).not.toMatch(/row:\s*\{[^}]*padding(Top|Bottom|Vertical)/)
   })
 
   it("keeps the flow-kind list in ONE module, shared with the store's collapse guard", () => {

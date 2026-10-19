@@ -2,9 +2,9 @@ import React, { useState } from "react"
 import { View } from "react-native"
 import type { AnalyticsRange } from "@civfix/contract"
 import { headingLevel, makeThemedStyles } from "../../theme"
-import { Text, iconMap } from "../../typography"
+import { Text } from "../../typography"
 import type { AnchorRect } from "../../primitives"
-import { PopoverMenu, SecondaryButton, SegmentedControl, usePopoverAnchor } from "../../primitives"
+import { PopoverMenu, Button, SegmentedControl, usePopoverAnchor } from "../../primitives"
 import { useMeasuredWidth } from "../../charts"
 import { useCleanup } from "../../data/hooks/cleanups"
 import { cleanupHostStanding, hasHostCapability } from "../../data/hooks/host"
@@ -80,9 +80,9 @@ export function EventAnalyticsBody({ id }: { id: string }) {
   const filters = (
     <View style={styles.filters}>
       <View ref={pickerAnchorRef} style={styles.pickerSlot}>
-        <SecondaryButton
-          size="sm"
-          trailingIcon={iconMap.ChevronDown}
+        <Button variant="secondary"
+          size="compact"
+          menu
           label={pickedTitle ?? t("filter.all_events")}
           accessibilityLabel={t("filter.event_a11y", {
             name: pickedTitle ?? t("filter.all_events"),
@@ -105,7 +105,7 @@ export function EventAnalyticsBody({ id }: { id: string }) {
 
   const header = (
     <View style={styles.header}>
-      <Text variant="title" accessibilityRole="header" {...headingLevel(1)}>
+      <Text variant="title2" accessibilityRole="header" {...headingLevel(1)}>
         {all ? t("page.all_title") : t("page.title")}
       </Text>
       {updatedAgo === null ? null : (

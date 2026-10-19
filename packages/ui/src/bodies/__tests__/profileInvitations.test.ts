@@ -74,8 +74,8 @@ describe("invitations live on the viewer's own profile", () => {
 
   it("keeps the accept secondary and the decline a plain link", () => {
     const rows = source("../profile/InviteRows.tsx")
-    expect(rows).not.toContain("PrimaryButton")
-    expect(rows).toContain("<SecondaryButton")
+    expect(rows).toMatch(/<Button variant="secondary"/)
+    expect(rows).not.toMatch(/<Button(?![^>]*variant="secondary")[^>]*\/>/)
     expect(rows).toContain("<TextLink")
     expect(rows.match(/footer=\{/g) ?? [], "both invite rows act below their text").toHaveLength(2)
     expect(rows, "the trailing slot no longer squeezes the text column").not.toContain("trailing={")

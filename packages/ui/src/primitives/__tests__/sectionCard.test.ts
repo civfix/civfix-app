@@ -14,49 +14,53 @@ const styleBlock = (name: string): string => {
   return found[1]
 }
 
-describe("the section header never wraps", () => {
-  it("lays the eyebrow and its trailing element on ONE line", () => {
-    const header = styleBlock("header")
-    expect(header).not.toContain("flexWrap")
-    expect(header).toContain('justifyContent: "space-between"')
-    expect(header).toContain('alignItems: "center"')
-    expect(header).toContain("minHeight: 16")
-    expect(header).toContain('gap: t.space["2"]')
+const headerSrc = strip(read("../SectionHeader.tsx"))
+
+const headerBlock = (name: string): string => {
+  const found = new RegExp(`\\n  ${name}: \\{([\\s\\S]*?)\\n  \\},`).exec(headerSrc)
+  if (!found || found[1] === undefined) throw new Error(`header style "${name}" not found`)
+  return found[1]
+}
+
+describe("the section label is the shared SectionHeader", () => {
+  it("renders the label through SectionHeader instead of an eyebrow of its own", () => {
+    expect(src).toContain('import { SectionHeader } from "./SectionHeader"')
+    expect(src).toContain("<SectionHeader title={label} trailing={trailing} />")
+    expect(src).not.toMatch(/eyebrow|uppercase|letterSpacing/)
   })
 
-  it("lets the eyebrow shrink and clip rather than push the trailing element down", () => {
-    const eyebrow = styleBlock("eyebrow")
-    expect(eyebrow).toContain("flexShrink: 1")
-    expect(eyebrow).not.toContain("flexGrow")
-    expect(src).toContain("numberOfLines={1}")
+  it("lays the name and its trailing element on ONE line", () => {
+    const row = headerBlock("row")
+    expect(row).not.toContain("flexWrap")
+    expect(row).toContain('justifyContent: "space-between"')
+    expect(row).toContain('alignItems: "center"')
+    expect(row).toContain('gap: t.space["2"]')
   })
 
-  it("gives the trailing element a fixed width, so it can never claim the header", () => {
-    const trailing = styleBlock("trailing")
-    expect(trailing).toContain("flexShrink: 0")
-    expect(trailing).not.toContain("flexGrow")
+  it("lets the name shrink rather than push the trailing element down, which never grows", () => {
+    expect(headerBlock("title")).toContain("flexShrink: 1")
+    expect(headerBlock("trailing")).toContain("flexShrink: 0")
+    expect(headerBlock("trailing")).not.toContain("flexGrow")
   })
 
-  it("sets the eyebrow on the 12/16 type step the whole app's eyebrows share", () => {
-    const eyebrow = styleBlock("eyebrow")
-    expect(eyebrow).toContain('fontSize: t.fontSize["12"]')
-    expect(eyebrow).toContain("lineHeight: 16")
-    expect(eyebrow).toContain("fontFamily: t.fontFamily.bodyExtraBold")
-    expect(eyebrow).toContain("letterSpacing: 0.6")
-    expect(eyebrow).not.toMatch(/fontSize: [0-9]/)
+  it("sets the name in the sentence-case footnote 600 style, more space above than below", () => {
+    expect(headerSrc).toContain('<Text variant="footnoteStrong"')
+    expect(headerBlock("row")).toContain('marginBottom: t.space["2"]')
+    expect(headerSrc).not.toMatch(/fontSize|letterSpacing|textTransform/)
   })
 
   it("labels the section with a real heading at level 2", () => {
-    expect(src).toContain('accessibilityRole="header"')
-    expect(src).toContain("headingLevel(2)")
+    expect(headerSrc).toContain('accessibilityRole="header"')
+    expect(headerSrc).toContain("level = 2")
+    expect(headerSrc).toContain("headingLevel(level)")
   })
 })
 
 describe('variant="list" turns the card into a divided row stack', () => {
-  it("drops the side padding, keeps a corner-clearing inset, and clips the rows to the radius", () => {
+  it("drops the padding, since the rows carry their own, and clips them to the radius", () => {
     const cardList = styleBlock("cardList")
     expect(cardList).toContain("paddingHorizontal: 0")
-    expect(cardList).toContain('paddingVertical: t.space["2"]')
+    expect(cardList).toContain("paddingVertical: 0")
     expect(cardList).toContain('overflow: "hidden"')
     expect(src).toContain("list ? styles.cardList : null")
   })
@@ -66,7 +70,7 @@ describe('variant="list" turns the card into a divided row stack', () => {
     expect(src).toContain("React.Children.toArray(children).filter(Boolean)")
     expect(src).toContain("index > 0 ? <View style={rowDivider} /> : null")
     expect(styleBlock("divider")).toContain("height: StyleSheet.hairlineWidth")
-    expect(styleBlock("divider")).toContain("backgroundColor: t.colors.border")
+    expect(styleBlock("divider")).toContain("backgroundColor: t.colors.separator")
   })
 
   it("insets the row dividers only when the caller asks for it", () => {
@@ -112,15 +116,14 @@ describe("the card is token-only", () => {
     expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
   })
 
-  it("takes its shell from the surface, radius, border and elevation roles", () => {
+  it("takes its shell from the surface, radius and separator roles, with ONE separation device", () => {
     const card = styleBlock("card")
     expect(card).toContain("backgroundColor: t.colors.surface")
     expect(card).toContain("borderRadius: t.radius.lg")
     expect(card).toContain("borderWidth: StyleSheet.hairlineWidth")
-    expect(card).toContain("borderColor: t.colors.border")
-    expect(card).toContain('paddingVertical: t.space["4"]')
-    expect(card).toContain('paddingHorizontal: t.space["4"]')
-    expect(card).toContain("...t.shadows.s1")
+    expect(card).toContain("borderColor: t.colors.separator")
+    expect(card).toContain('padding: t.space["4"]')
+    expect(card).not.toContain("shadows")
   })
 })
 

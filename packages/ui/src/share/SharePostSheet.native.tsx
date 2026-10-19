@@ -5,7 +5,7 @@ import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "..
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
 import { modalSheetInputStyle } from "../primitives/ModalCardSheet"
-import { PrimaryButton } from "../primitives/PrimaryButton"
+import { Button } from "../primitives/Button"
 import { SlideUpSheet } from "../primitives/SlideUpSheet"
 import { TextInput } from "../primitives/TextInput"
 import { useDeferredOverlayAction } from "../primitives/useDeferredOverlayAction"
@@ -22,7 +22,6 @@ import { ShareNoteInput, ShareSignedOut } from "./ShareSheetParts"
 
 const NO_RESULTS: readonly UserSearchResultDTO[] = []
 
-const SEARCH_ICON_SIZE = 16
 
 export function SharePostSheet({ visible, target, onClose, onClosed }: SharePostSheetProps) {
   const styles = useStyles()
@@ -116,20 +115,20 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       accessibilityLabel={t("title")}
       bodyLayout="fill"
     >
-      <Text variant="bodyStrong" style={styles.title}>
+      <Text variant="headline" style={styles.title}>
         {t("title")}
       </Text>
 
       {isAuthenticated ? (
         <>
           <View style={[styles.search, searchFocused ? inputFocusedStyle(th) : null]}>
-            <Icon icon={iconMap.Search} size={SEARCH_ICON_SIZE} color={th.colors.textSubtle} />
+            <Icon icon={iconMap.Search} size="sm" color={th.colors.text3} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               editable={!pending}
               placeholder={t("recipients.search_placeholder")}
-              placeholderTextColor={th.colors.textSubtle}
+              placeholderTextColor={th.colors.text3}
               autoCapitalize="none"
               autoCorrect={false}
               accessibilityLabel={t("recipients.search_placeholder")}
@@ -164,7 +163,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             onFocusedChange={setNoteFocused}
             style={styles.note}
           />
-          <PrimaryButton
+          <Button
             label={t("actions.send_count", { count: selected.length })}
             onPress={onSend}
             loading={pending}
@@ -174,12 +173,11 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       ) : (
         <View style={styles.actions}>
           {clipboard ? (
-            <ShareActionTile
+            <ShareActionTile tone={copyTile.tone}
               icon={copyTile.icon}
               label={copyTile.label}
               name={t("actions.copy_link")}
               status={copyState === "idle" ? undefined : copyTile.label}
-              tone={copyTile.tone}
               onPress={onCopyLink}
               disabled={pending}
             />
@@ -201,16 +199,15 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   searchInput: {
     flex: 1,
     minWidth: 0,
     paddingVertical: t.space["2"],
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["15"],
+    ...t.type.body,
     color: t.colors.text,
   },
   signedOut: {
@@ -219,7 +216,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
   compose: {
     flexDirection: "row",

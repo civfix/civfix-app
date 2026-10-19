@@ -235,8 +235,8 @@ export const ReportPickMap = React.forwardRef<ReportPickMapHandle, ReportPickMap
     React.useEffect(() => {
       const map = mapRef.current
       if (!map || !mapReady) return
-      const fill = alpha(th.colors.brand.bloom, REPORT_PICK_RADIUS_FILL_ALPHA)
-      const line = alpha(th.colors.brand.bloom, REPORT_PICK_RADIUS_LINE_ALPHA)
+      const fill = alpha(th.colors.action, REPORT_PICK_RADIUS_FILL_ALPHA)
+      const line = alpha(th.colors.action, REPORT_PICK_RADIUS_LINE_ALPHA)
       const apply = () => {
         const existing = map.getSource(RADIUS_SOURCE_ID) as maplibregl.GeoJSONSource | undefined
         if (existing) {
@@ -271,7 +271,7 @@ export const ReportPickMap = React.forwardRef<ReportPickMapHandle, ReportPickMap
       return () => {
         map.off("style.load", apply)
       }
-    }, [mapReady, radiusFeature, th.colors.brand.bloom, th.scheme])
+    }, [mapReady, radiusFeature, th.colors.action, th.scheme])
 
     React.useEffect(() => {
       const map = mapRef.current

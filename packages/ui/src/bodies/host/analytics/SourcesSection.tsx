@@ -27,11 +27,11 @@ export function SourcesSection({
   return (
     <SectionCard label={t("page.sources_section")}>
       <BarChart
-        bars={breakdownBars(rows, th.colors.accent, (row) =>
+        bars={breakdownBars(rows, th.colors.action, (row) =>
           tEnums(`registrationSource.${row.key}`),
         )}
         horizontal
-        labelColor={th.colors.textMuted}
+        labelColor={th.colors.text2}
         accessibilityLabel={t("page.sources_section")}
       />
       {views > 0 && percent !== null ? (

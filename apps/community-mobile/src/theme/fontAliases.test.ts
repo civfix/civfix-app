@@ -2,27 +2,19 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { createAppFontRegistry } from "./fontAliases.ts"
 
-test("the useFonts registry includes every app family alias", () => {
+test("the useFonts registry loads one UI family at three weights, the code mono and the wordmark face", () => {
   const sources = {
-    display: { regular: 1, medium: 2, semiBold: 3, bold: 4 },
-    body: { regular: 5, medium: 6, semiBold: 7, bold: 8, extraBold: 9 },
-    mono: { regular: 10, medium: 11 },
-    brand: { extraBold: 12 },
+    body: { regular: 1, semiBold: 2, bold: 3 },
+    mono: { regular: 4 },
+    brand: { extraBold: 5 },
   }
   const registry = createAppFontRegistry(sources)
 
   assert.deepEqual(registry, {
-    BricolageGrotesque_400Regular: 1,
-    BricolageGrotesque_500Medium: 2,
-    BricolageGrotesque_600SemiBold: 3,
-    BricolageGrotesque_700Bold: 4,
-    HankenGrotesk_400Regular: 5,
-    HankenGrotesk_500Medium: 6,
-    HankenGrotesk_600SemiBold: 7,
-    HankenGrotesk_700Bold: 8,
-    HankenGrotesk_800ExtraBold: 9,
-    JetBrainsMono_400Regular: 10,
-    JetBrainsMono_500Medium: 11,
-    Baloo2_800ExtraBold: 12,
+    HankenGrotesk_400Regular: 1,
+    HankenGrotesk_600SemiBold: 2,
+    HankenGrotesk_700Bold: 3,
+    JetBrainsMono_400Regular: 4,
+    Baloo2_800ExtraBold: 5,
   })
 })

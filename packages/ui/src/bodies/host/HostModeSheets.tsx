@@ -1,12 +1,10 @@
 import React from "react"
 import type { CleanupDTO, EventInsights } from "@civfix/contract"
-import { useTheme } from "../../theme"
 import { Text } from "../../typography"
 import {
   CancelEventSheet,
   ModalCardSheet,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
 } from "../../primitives"
 import { RequestResourcesSheet } from "../../primitives/RequestResourcesSheet"
 import { ErrorCode, appErrorCode } from "@civfix/contract"
@@ -44,7 +42,6 @@ export function HostModeSheets({
   onClose,
   actions,
 }: HostModeSheetsProps) {
-  const th = useTheme()
   const { t } = useT("host-mode")
   const { cancelCleanup, requestResources, markNoShows } = actions
 
@@ -75,20 +72,18 @@ export function HostModeSheets({
           if (!markNoShows.isPending) onClose("noShows")
         }}
         onCommit={actions.onConfirmNoShows}
-        headerIcon="CheckCheck"
-        headerIconColor={th.colors.dangerInk}
         title={t("no_shows.title")}
         dismissLabel={t("no_shows.dismiss_a11y")}
         backdropDismissDisabled={markNoShows.isPending}
         actions={
           <>
-            <SecondaryButton
+            <Button variant="secondary"
               label={t("no_shows.cancel")}
               onPress={() => onClose("noShows")}
-              size="sm"
+              size="compact"
               disabled={markNoShows.isPending}
             />
-            <PrimaryButton
+            <Button
               label={t("no_shows.confirm")}
               variant="destructive"
               onPress={actions.onConfirmNoShows}

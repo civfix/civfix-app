@@ -14,7 +14,7 @@ import {
   inputFocusedStyle,
 } from "../../theme"
 import { Icon, Text, iconMap } from "../../typography"
-import { FilterChip, PrimaryButton, useToast } from "../../primitives"
+import { FilterChip, Button, useToast } from "../../primitives"
 import { Markdown } from "../../primitives/Markdown"
 import { useAuthState, useCleanup } from "../../data"
 import { useDebouncedValue } from "../../data/hooks/useDebouncedValue"
@@ -39,7 +39,6 @@ import {
   type AnnouncementAudienceKindOption,
 } from "./announcementModel"
 
-const AUDIENCE_ICON_SIZE = 16
 
 const TOGGLE_MIN_HEIGHT = 24
 
@@ -135,17 +134,17 @@ export function HostAnnounceBody({ id }: { id: string }) {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.caption}>{t("announce.caption")}</Text>
+      <Text variant="caption" style={styles.caption}>{t("announce.caption")}</Text>
 
       <View style={styles.field}>
-        <Text style={styles.label}>{t("announce.title_label")}</Text>
+        <Text variant="footnoteStrong" style={styles.label}>{t("announce.title_label")}</Text>
         <TextInput
           value={title}
           onChangeText={(next) => setTitle(next.slice(0, MAX_ANNOUNCEMENT_TITLE))}
           editable={!create.isPending}
           maxLength={MAX_ANNOUNCEMENT_TITLE}
           placeholder={t("announce.title_placeholder")}
-          placeholderTextColor={th.colors.textSubtle}
+          placeholderTextColor={th.colors.text3}
           accessibilityLabel={t("announce.title_label")}
           onFocus={() => setFocusedField("title")}
           onBlur={() => setFocusedField(null)}
@@ -159,7 +158,7 @@ export function HostAnnounceBody({ id }: { id: string }) {
 
       <View style={styles.field}>
         <View style={styles.labelRow}>
-          <Text style={styles.label}>{t("announce.body_label")}</Text>
+          <Text variant="footnoteStrong" style={styles.label}>{t("announce.body_label")}</Text>
           <Pressable
             onPress={() => setPreview((value) => !value)}
             accessibilityRole="button"
@@ -175,7 +174,7 @@ export function HostAnnounceBody({ id }: { id: string }) {
               webHover(state) ? styles.toggleHovered : null,
             ]}
           >
-            <Text style={styles.toggleText}>
+            <Text variant="captionStrong" style={styles.toggleText}>
               {preview ? t("announce.edit") : t("announce.preview")}
             </Text>
           </Pressable>
@@ -185,7 +184,7 @@ export function HostAnnounceBody({ id }: { id: string }) {
             {body.trim().length > 0 ? (
               <Markdown source={body} />
             ) : (
-              <Text style={styles.caption}>{t("announce.preview_empty")}</Text>
+              <Text variant="caption" style={styles.caption}>{t("announce.preview_empty")}</Text>
             )}
           </View>
         ) : (
@@ -196,7 +195,7 @@ export function HostAnnounceBody({ id }: { id: string }) {
             maxLength={MAX_ANNOUNCEMENT_BODY}
             multiline
             placeholder={t("announce.body_placeholder")}
-            placeholderTextColor={th.colors.textSubtle}
+            placeholderTextColor={th.colors.text3}
             accessibilityLabel={t("announce.body_label")}
             onFocus={() => setFocusedField("body")}
             onBlur={() => setFocusedField(null)}
@@ -209,9 +208,9 @@ export function HostAnnounceBody({ id }: { id: string }) {
           />
         )}
         <View style={styles.labelRow}>
-          <Text style={styles.caption}>{t("announce.markdown_hint")}</Text>
+          <Text variant="caption" style={styles.caption}>{t("announce.markdown_hint")}</Text>
           {bodyCounterVisible(body.length) ? (
-            <Text style={styles.caption}>
+            <Text variant="caption" style={styles.caption}>
               {t("announce.body_counter", { used: body.length, max: MAX_ANNOUNCEMENT_BODY })}
             </Text>
           ) : null}
@@ -219,7 +218,7 @@ export function HostAnnounceBody({ id }: { id: string }) {
       </View>
 
       <View style={styles.field}>
-        <Text style={styles.label}>{t("announce.audience_label")}</Text>
+        <Text variant="footnoteStrong" style={styles.label}>{t("announce.audience_label")}</Text>
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel={t("announce.audience_label")}
@@ -245,10 +244,10 @@ export function HostAnnounceBody({ id }: { id: string }) {
               >
                 <Icon
                   icon={iconMap[AUDIENCE_ICONS[option]]}
-                  size={AUDIENCE_ICON_SIZE}
-                  color={selected ? th.colors.accentText : th.colors.textMuted}
+                  size="sm"
+                  color={selected ? th.colors.text : th.colors.text2}
                 />
-                <Text style={[styles.optionText, selected ? styles.optionTextSelected : null]}>
+                <Text variant="footnoteStrong" style={[styles.optionText, selected ? styles.optionTextSelected : null]}>
                   {tEnums(`broadcastSegment.${option}`)}
                 </Text>
                 {selected ? (
@@ -281,19 +280,19 @@ export function HostAnnounceBody({ id }: { id: string }) {
       </View>
 
       {errorText ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
           {errorText}
         </Text>
       ) : null}
 
-      <PrimaryButton
+      <Button
         label={sendLabel}
         icon={iconMap.Megaphone}
         onPress={submit}
         loading={create.isPending}
         disabled={!ready || !canBroadcast}
       />
-      <Text style={styles.caption}>
+      <Text variant="caption" style={styles.caption}>
         {count === 0 ? t("announce.nobody_note") : t("announce.channels_note")}
       </Text>
     </ScrollView>
@@ -320,14 +319,10 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   label: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   caption: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   input: {
     minHeight: MIN_TOUCH_TARGET,
@@ -335,10 +330,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
+    ...t.type.body,
     color: t.colors.text,
   },
   inputMultiline: {
@@ -350,8 +344,8 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.bgAlt,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
   },
   toggle: {
     minHeight: TOGGLE_MIN_HEIGHT,
@@ -360,12 +354,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.sm,
   },
   toggleHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   toggleText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   options: {
     gap: t.space["1"],
@@ -378,24 +370,22 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   optionHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   optionSelected: {
-    borderColor: t.colors.accent,
+    borderColor: t.colors.action,
   },
   optionText: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   optionTextSelected: {
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   slots: {
     flexDirection: "row",
@@ -403,8 +393,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

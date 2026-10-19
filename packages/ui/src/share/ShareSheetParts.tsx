@@ -34,7 +34,7 @@ export function ShareNoteInput({
       editable={editable}
       maxLength={maxLength}
       placeholder={t("note.placeholder")}
-      placeholderTextColor={th.colors.textSubtle}
+      placeholderTextColor={th.colors.text3}
       accessibilityLabel={t("note.a11y")}
       onFocus={() => onFocusedChange(true)}
       onBlur={() => onFocusedChange(false)}

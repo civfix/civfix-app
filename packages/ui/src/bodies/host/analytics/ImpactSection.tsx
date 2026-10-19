@@ -16,14 +16,14 @@ export function ImpactSection({ data }: { data: GetEventAnalyticsResponse }) {
 
   return (
     <View style={styles.block}>
-      <Text variant="label">
+      <Text variant="footnoteStrong">
         {t("page.hours_total", { hours: Math.round(data.kpis.hoursTotal ?? 0) })}
       </Text>
       {buckets.length > 0 ? (
         <BarChart
-          bars={breakdownBars(buckets, th.colors.accent)}
+          bars={breakdownBars(buckets, th.colors.action)}
           horizontal
-          labelColor={th.colors.textMuted}
+          labelColor={th.colors.text2}
           accessibilityLabel={t("page.hours_distribution")}
         />
       ) : (

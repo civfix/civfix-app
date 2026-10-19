@@ -85,9 +85,9 @@
   font-weight: 600;
 }
 .orgpage-stat-verified {
-  border-color: var(--moss-100);
-  background: var(--moss-50);
-  color: var(--moss-600);
+  border-color: var(--separator);
+  background: var(--fill);
+  color: var(--success);
 }
 
 .orgpage-donate {

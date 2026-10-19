@@ -47,11 +47,11 @@ export function TimelineList({
         >
           <time
             dateTime={entry.at}
-            className="w-20 shrink-0 font-mono text-token-12 text-console-ink-3"
+            className="w-20 shrink-0 font-mono text-caption text-console-ink-3"
           >
             {entry.atLabel}
           </time>
-          <span className="min-w-0 flex-1 text-token-13 text-console-ink-2">
+          <span className="min-w-0 flex-1 text-footnote text-console-ink-2">
             {entry.actorLabel ? (
               <span className="font-semibold text-console-ink">{entry.actorLabel} </span>
             ) : null}
@@ -73,7 +73,7 @@ export function TimelineList({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="rounded-xs text-token-12 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+            className="rounded-xs text-caption font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
           >
             {expanded ? t("timeline.show_less") : t("timeline.show_more", { count: hidden })}
           </button>

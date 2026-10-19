@@ -3,6 +3,7 @@ import { View, StyleSheet } from "react-native"
 import { BadgeCheck } from "lucide-react-native/icons"
 import { useTheme } from "../theme"
 import { useT } from "../i18n"
+import { ICON_SIZE } from "../typography"
 
 export type VerifiedBadgeSize = "sm" | "md"
 
@@ -12,7 +13,7 @@ export interface VerifiedBadgeProps {
   label?: string
 }
 
-const SIZES: Record<VerifiedBadgeSize, number> = { sm: 14, md: 18 }
+const SIZES: Record<VerifiedBadgeSize, number> = { sm: ICON_SIZE.sm, md: ICON_SIZE.md }
 
 export function VerifiedBadge({ size = "sm", color, label }: VerifiedBadgeProps) {
   const { t } = useT("common")
@@ -26,9 +27,9 @@ export function VerifiedBadge({ size = "sm", color, label }: VerifiedBadgeProps)
     >
       <BadgeCheck
         size={glyph}
-        color={th.colors.onAccent}
-        fill={color ?? th.colors.verifiedFill}
-        strokeWidth={2.25}
+        color={th.colors.onAction}
+        fill={color ?? th.colors.action}
+        strokeWidth={2}
       />
     </View>
   )

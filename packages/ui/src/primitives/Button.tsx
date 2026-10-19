@@ -1,0 +1,163 @@
+import React from "react"
+import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native"
+import {
+  focusRingProps,
+  hitSlopToTarget,
+  makeThemedStyles,
+  useTheme,
+  webCursor,
+  webHover,
+  webNoSelect,
+  webTransition,
+  HOVERED_OPACITY,
+  PRESSED_OPACITY_SUBTLE,
+  type Theme,
+} from "../theme"
+import { Icon, Text, iconMap, type LucideIcon } from "../typography"
+
+export type ButtonVariant = "primary" | "secondary" | "tertiary" | "destructive"
+export type ButtonSize = "regular" | "compact"
+
+export const BUTTON_HEIGHT: Readonly<Record<ButtonSize, number>> = { regular: 48, compact: 36 }
+const COMPACT_HIT_SLOP = hitSlopToTarget(BUTTON_HEIGHT.compact)
+
+export interface ButtonProps {
+  label: string
+  onPress: () => void
+  variant?: ButtonVariant
+  size?: ButtonSize
+  /** Leading only: an icon after the label reads as decoration (catalog S88). */
+  icon?: LucideIcon
+  /** A popup button: a trailing chevron says the press opens a menu of choices, the platform convention. */
+  menu?: boolean
+  loading?: boolean
+  disabled?: boolean
+  /**
+   * A two-state button (Follow, Going): selected renders as the primary fill so the state is visible
+   * without a second colour.
+   */
+  selected?: boolean
+  accessibilityLabel?: string
+  accessibilityHint?: string
+  testID?: string
+  style?: StyleProp<ViewStyle>
+}
+
+interface Ink {
+  fill: string | undefined
+  label: string
+}
+
+function inkFor(variant: ButtonVariant, disabled: boolean, t: Theme): Ink {
+  if (disabled) return { fill: variant === "tertiary" ? undefined : t.colors.fill, label: t.colors.text3 }
+  switch (variant) {
+    case "primary":
+      return { fill: t.colors.action, label: t.colors.onAction }
+    case "destructive":
+      return { fill: t.colors.danger, label: t.colors.onDanger }
+    case "secondary":
+      return { fill: t.colors.fill, label: t.colors.text }
+    case "tertiary":
+      return { fill: undefined, label: t.colors.text }
+  }
+}
+
+/**
+ * The one button. One primary per screen state; secondary for alternatives beside it; tertiary for
+ * low-emphasis actions such as Cancel; destructive only as the confirm step of something irreversible.
+ * Disabled is drawn with the fill and tertiary ink rather than opacity alone, and loading keeps the label
+ * in place (invisible) so the button does not change width.
+ */
+export function Button({
+  label,
+  onPress,
+  variant = "primary",
+  size = "regular",
+  icon,
+  menu = false,
+  loading = false,
+  disabled = false,
+  selected,
+  accessibilityLabel,
+  accessibilityHint,
+  testID,
+  style,
+}: ButtonProps) {
+  const styles = useStyles()
+  const t = useTheme()
+  const resolved: ButtonVariant = selected === undefined ? variant : selected ? "primary" : "secondary"
+  const inert = disabled || loading
+  const ink = inkFor(resolved, disabled, t)
+  const compact = size === "compact"
+  return (
+    <Pressable
+      onPress={inert ? undefined : onPress}
+      disabled={inert}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: inert, busy: loading, selected }}
+      hitSlop={compact ? COMPACT_HIT_SLOP : undefined}
+      testID={testID}
+      {...focusRingProps}
+      style={(state) => [
+        styles.base,
+        compact ? styles.compact : styles.regular,
+        ink.fill ? { backgroundColor: ink.fill } : null,
+        webTransition,
+        webCursor(inert),
+        !inert && webHover(state) ? styles.hovered : null,
+        !inert && state.pressed ? styles.pressed : null,
+        style,
+      ]}
+    >
+      <View style={[styles.row, loading ? styles.hidden : null]}>
+        {icon ? <Icon icon={icon} size={compact ? "sm" : "md"} color={ink.label} /> : null}
+        <Text
+          variant={compact ? "footnoteStrong" : "headline"}
+          color={ink.label}
+          numberOfLines={1}
+          style={webNoSelect}
+        >
+          {label}
+        </Text>
+        {menu ? <Icon icon={iconMap.ChevronDown} size="sm" color={ink.label} /> : null}
+      </View>
+      {loading ? <ActivityIndicator style={styles.spinner} color={ink.label} /> : null}
+    </Pressable>
+  )
+}
+
+const useStyles = makeThemedStyles((t) => ({
+  base: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: t.radius.pill,
+  },
+  regular: {
+    minHeight: BUTTON_HEIGHT.regular,
+    paddingHorizontal: t.space["5"],
+  },
+  compact: {
+    minHeight: BUTTON_HEIGHT.compact,
+    paddingHorizontal: t.space["4"],
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+  },
+  hidden: {
+    opacity: 0,
+  },
+  spinner: {
+    position: "absolute",
+  },
+  hovered: {
+    opacity: HOVERED_OPACITY,
+  },
+  pressed: {
+    opacity: PRESSED_OPACITY_SUBTLE,
+  },
+}))

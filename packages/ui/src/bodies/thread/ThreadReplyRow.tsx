@@ -6,7 +6,6 @@ import {
   makeThemedStyles,
   ROW_A11Y_PROPS,
   stopPress,
-  wash,
   WEB_ROW_FOCUS_INSET,
   webCursor,
   webTransition,
@@ -130,7 +129,7 @@ export const ThreadReplyRow = React.memo(function ThreadReplyRow({
 
           <View style={styles.content}>
             <View style={[styles.metaRow, POST_OVERFLOW_ROW_LIFT]}>
-              <Text numberOfLines={1} style={styles.metaName}>
+              <Text variant="headline" numberOfLines={1} style={styles.metaName}>
                 {identity.name}
               </Text>
               {identity.official ? <VerifiedBadge size="sm" /> : null}
@@ -150,12 +149,12 @@ export const ThreadReplyRow = React.memo(function ThreadReplyRow({
                   {...focusRingProps}
                   style={({ pressed }) => [styles.viaTail, pressed ? styles.pressed : null]}
                 >
-                  <Text numberOfLines={1} style={styles.metaTail}>
+                  <Text variant="footnote" numberOfLines={1} style={styles.metaTail}>
                     {`${identity.viaLabel} · `}
                   </Text>
                 </Pressable>
               ) : null}
-              <Text numberOfLines={1} style={styles.metaTail}>
+              <Text variant="footnote" numberOfLines={1} style={styles.metaTail}>
                 {metaTail}
               </Text>
 
@@ -172,10 +171,10 @@ export const ThreadReplyRow = React.memo(function ThreadReplyRow({
             </View>
 
             {segments.length > 0 ? (
-              <Text style={styles.body}>
+              <Text variant="body" style={styles.body}>
                 {segments.map((segment, index) =>
                   segment.kind === "mention" ? (
-                    <Text
+                    <Text variant="headline"
                       key={`${segment.userId}-${index}`}
                       style={styles.bodyMention}
                       accessibilityRole="link"
@@ -265,13 +264,13 @@ const useStyles = makeThemedStyles((t) => ({
   },
   outerRule: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   outerHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   outerPressed: {
-    backgroundColor: wash(t.colors.borderStrong, 0.35, t),
+    backgroundColor: t.colors.fillPressed,
   },
   outerOptimistic: {
     opacity: 0.55,
@@ -292,7 +291,7 @@ const useStyles = makeThemedStyles((t) => ({
     top: -t.space["3"],
     height: t.space["3"] + THREAD_AVATAR_SIZE / 2,
     width: THREAD_RAIL_W,
-    backgroundColor: t.colors.borderStrong,
+    backgroundColor: t.colors.outline,
   },
   railBelow: {
     position: "absolute",
@@ -300,7 +299,7 @@ const useStyles = makeThemedStyles((t) => ({
     top: THREAD_AVATAR_SIZE / 2,
     bottom: -t.space["2"],
     width: THREAD_RAIL_W,
-    backgroundColor: t.colors.borderStrong,
+    backgroundColor: t.colors.outline,
   },
   content: {
     flex: 1,
@@ -320,32 +319,20 @@ const useStyles = makeThemedStyles((t) => ({
   },
   metaName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 14.5,
-    lineHeight: 19,
     color: t.colors.text,
   },
   metaTail: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   body: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    lineHeight: 21,
     color: t.colors.text,
   },
   bodyMention: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 21,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   block: {
-    marginTop: 6,
+    marginTop: t.space["2"],
   },
   actionsWrap: {
     marginTop: t.space["1"],

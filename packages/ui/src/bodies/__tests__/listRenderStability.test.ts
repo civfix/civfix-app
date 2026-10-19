@@ -157,11 +157,11 @@ describe("LinkedEventCard does not fetch a roster per feed row", () => {
     }
   })
 
-  it("paints the card on the shared surface recipe and keeps no beige fill anywhere", () => {
+  it("paints the card on the one card recipe - surface and hairline, no shadow - and keeps no tint anywhere", () => {
     const card = SRC.slice(SRC.indexOf("  card: {"), SRC.indexOf("  cardStrip: {"))
     expect(card).toContain("backgroundColor: t.colors.surface")
-    expect(card).toContain("borderColor: t.colors.border")
-    expect(card).toContain("...t.shadows.s1")
+    expect(card).toContain("borderColor: t.colors.separator")
+    expect(card).not.toContain("shadows")
     expect(card).toContain("borderRadius: t.radius.lg")
     expect(card).not.toContain("overflow")
     expect(SRC).not.toContain('backgroundColor: t.colors.sun')
@@ -184,7 +184,7 @@ describe("Avatar", () => {
     expect(monogramAt).toBeGreaterThan(-1)
     expect(imageAt).toBeGreaterThan(monogramAt)
     expect(SRC).toContain("backgroundColor: color")
-    expect(SRC).not.toContain("showPhoto ? theme.colors.neutral.paper2 : color")
+    expect(SRC).not.toContain("showPhoto ? theme.colors.fill : color")
   })
 })
 

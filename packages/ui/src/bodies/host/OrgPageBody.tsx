@@ -18,7 +18,7 @@ import {
   DonateBlock,
   EventCard,
   Markdown,
-  SecondaryButton,
+  Button,
   SocialLinksRow,
   presentSocialPlatforms,
   shareLink,
@@ -47,12 +47,12 @@ function OrgHeader({ org, onShare }: { org: OrganizationDTO; onShare: () => void
     <View style={styles.header}>
       <Avatar name={org.name} seed={org.id} photoUrl={org.logoUrl ?? null} size={72} />
       <View style={styles.headerMeta}>
-        <Text style={styles.name} numberOfLines={2}>
+        <Text variant="title2" style={styles.name} numberOfLines={2}>
           {org.name}
         </Text>
-        <Text style={styles.slug}>{t("header.slug", { slug: org.slug })}</Text>
+        <Text variant="captionStrong" style={styles.slug}>{t("header.slug", { slug: org.slug })}</Text>
         {org.verifiedStatus === "verified" && org.verifiedKind ? (
-          <Text style={styles.verified}>{t(`enums:orgVerificationKind.${org.verifiedKind}`)}</Text>
+          <Text variant="captionStrong" style={styles.verified}>{t(`enums:orgVerificationKind.${org.verifiedKind}`)}</Text>
         ) : null}
       </View>
       <Pressable
@@ -63,7 +63,7 @@ function OrgHeader({ org, onShare }: { org: OrganizationDTO; onShare: () => void
         {...focusRingProps}
         style={({ pressed }) => [styles.headerBtn, pressed ? styles.headerBtnPressed : null]}
       >
-        <Icon icon={iconMap.Share} size={17} color={th.colors.text} />
+        <Icon icon={iconMap.Share} size="md" color={th.colors.text} />
       </Pressable>
     </View>
   )
@@ -86,11 +86,11 @@ function OrgEventsSection({
   )
 
   const body = query.isLoading ? (
-    <Text style={styles.muted}>{t("events.loading")}</Text>
+    <Text variant="footnote" style={styles.muted}>{t("events.loading")}</Text>
   ) : query.isError ? (
-    <Text style={styles.muted}>{t("events.error")}</Text>
+    <Text variant="footnote" style={styles.muted}>{t("events.error")}</Text>
   ) : rows.length === 0 ? (
-    <Text style={styles.muted}>
+    <Text variant="footnote" style={styles.muted}>
       {when === "upcoming" ? t("events.empty_upcoming") : t("events.empty_past")}
     </Text>
   ) : (
@@ -104,7 +104,7 @@ function OrgEventsSection({
       ))}
       {query.hasNextPage ? (
         <TextLink
-          variant="label"
+          variant="footnoteStrong"
           standalone
           disabled={query.isFetchingNextPage}
           onPress={() => {
@@ -124,7 +124,7 @@ function OrgEventsSection({
 
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
+      <Text variant="title3" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
         {when === "upcoming" ? t("events.upcoming") : t("events.past")}
       </Text>
       {body}
@@ -168,7 +168,7 @@ export function OrgPageBody({ slug }: { slug: string }) {
   if (query.isLoading) {
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Text style={styles.muted}>{t("state.loading")}</Text>
+        <Text variant="footnote" style={styles.muted}>{t("state.loading")}</Text>
       </ScrollView>
     )
   }
@@ -187,8 +187,8 @@ export function OrgPageBody({ slug }: { slug: string }) {
 
       {canOpenOrgManage(org) ? (
         <View style={styles.manageRow}>
-          <SecondaryButton
-            size={compact ? "md" : "sm"}
+          <Button variant="secondary"
+            size={compact ? "regular" : "compact"}
             icon={iconMap.Settings}
             label={t("manage.action")}
             accessibilityLabel={t("manage.action_a11y", { name: org.name })}
@@ -219,8 +219,8 @@ export function OrgPageBody({ slug }: { slug: string }) {
                 webHover(state) ? styles.linkChipHovered : null,
               ]}
             >
-              <Icon icon={iconMap.Globe} size={14} color={th.colors.textMuted} />
-              <Text style={styles.linkText}>{t("links.website")}</Text>
+              <Icon icon={iconMap.Globe} size="sm" color={th.colors.text2} />
+              <Text variant="captionStrong" style={styles.linkText}>{t("links.website")}</Text>
             </Pressable>
           ) : null}
           <SocialLinksRow links={org.socialLinks} />
@@ -229,18 +229,18 @@ export function OrgPageBody({ slug }: { slug: string }) {
 
       <View style={styles.statsRow}>
         {org.eventCount != null ? (
-          <Text style={styles.stat}>{t("stats.events", { count: org.eventCount })}</Text>
+          <Text variant="footnoteStrong" style={styles.stat}>{t("stats.events", { count: org.eventCount })}</Text>
         ) : null}
         {org.memberCount != null ? (
-          <Text style={styles.stat}>{t("stats.members", { count: org.memberCount })}</Text>
+          <Text variant="footnoteStrong" style={styles.stat}>{t("stats.members", { count: org.memberCount })}</Text>
         ) : null}
         {org.volunteerHours != null && org.volunteerHours > 0 ? (
-          <Text style={styles.stat}>
+          <Text variant="footnoteStrong" style={styles.stat}>
             {t("stats.hours", { hours: formatHoursDisplay(org.volunteerHours, locale) })}
           </Text>
         ) : null}
         {org.volunteerCount != null && org.volunteerCount > 0 ? (
-          <Text style={styles.stat}>{t("stats.volunteers", { count: org.volunteerCount })}</Text>
+          <Text variant="footnoteStrong" style={styles.stat}>{t("stats.volunteers", { count: org.volunteerCount })}</Text>
         ) : null}
       </View>
 
@@ -281,9 +281,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    ...t.shadows.raised,
   },
   headerBtnPressed: {
     opacity: 0.8,
@@ -291,21 +289,15 @@ const useStyles = makeThemedStyles((t) => ({
   },
   name: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["20"],
     color: t.colors.text,
   },
   slug: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 2,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   verified: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.moss["700"],
-    marginTop: 2,
+    color: t.colors.success,
+    marginTop: t.space.hair,
   },
   section: {
     gap: t.space["2"],
@@ -318,8 +310,6 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
   },
   sectionTitle: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["16"],
     color: t.colors.text,
   },
   links: {
@@ -331,20 +321,18 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: MIN_TOUCH_TARGET,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["1"],
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   linkChipHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   linkText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   statsRow: {
     flexDirection: "row",
@@ -352,13 +340,9 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["4"],
   },
   stat: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   muted: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

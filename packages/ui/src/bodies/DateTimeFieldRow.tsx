@@ -44,14 +44,14 @@ export function DateTimeFieldRow({
 
   const body = (
     <>
-      <Icon icon={icon} size={16} color={th.colors.textSubtle} />
+      <Icon icon={icon} size="sm" color={th.colors.text3} />
       {label ? (
-        <Text numberOfLines={1} style={styles.fieldLabel}>
+        <Text variant="captionStrong" numberOfLines={1} style={styles.fieldLabel}>
           {label}
         </Text>
       ) : null}
       {valueSlot ?? (
-        <Text
+        <Text variant="body"
           numberOfLines={1}
           style={[styles.fieldValue, placeholder ? styles.fieldPlaceholder : null]}
         >
@@ -59,7 +59,7 @@ export function DateTimeFieldRow({
         </Text>
       )}
       {suffix ? (
-        <Text numberOfLines={1} style={styles.fieldSuffix}>
+        <Text variant="captionStrong" numberOfLines={1} style={styles.fieldSuffix}>
           {suffix}
         </Text>
       ) : null}
@@ -98,8 +98,8 @@ export function DateTimeFieldRow({
       )}
       {error ? (
         <View style={styles.errorRow} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Icon icon={iconMap.AlertCircle} size={13} color={th.colors.accentText} />
-          <Text numberOfLines={2} style={styles.errorText}>
+          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.text} />
+          <Text variant="caption" numberOfLines={2} style={styles.errorText}>
             {error}
           </Text>
         </View>
@@ -137,45 +137,37 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     minHeight: FORM_CONTROL_HEIGHT,
     paddingHorizontal: t.space["4"],
   },
   fieldRowHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   fieldLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   fieldValue: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   fieldPlaceholder: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   fieldSuffix: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   errorRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     marginTop: t.space["1"],
     paddingHorizontal: t.space["1"],
   },
   errorText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   pressed: {
     opacity: 0.85,

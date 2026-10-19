@@ -952,7 +952,7 @@ function BodyFrame({
       style={{
         backgroundColor: theme.colors.bg,
         borderRadius: theme.radius.lg,
-        border: `1px solid ${theme.colors.border}`,
+        border: `1px solid ${theme.colors.separator}`,
         overflow: "hidden",
         marginTop: 16,
         boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
@@ -969,11 +969,11 @@ function BodyFrame({
       <div
         style={{
           padding: "10px 14px",
-          borderBottom: `1px solid ${theme.colors.border}`,
+          borderBottom: `1px solid ${theme.colors.separator}`,
           font: "600 12px/1.2 system-ui, sans-serif",
           letterSpacing: 0.4,
-          textTransform: "uppercase",
-          color: theme.colors.textSubtle,
+          textTransform: "",
+          color: theme.colors.text3,
           backgroundColor: theme.colors.surface,
         }}
       >
@@ -1021,14 +1021,14 @@ function CertificateHarness() {
     padding: "6px 10px",
     borderRadius: 999,
     cursor: "pointer",
-    border: `1px solid ${active ? theme.colors.moss["700"] : theme.colors.border}`,
-    color: active ? theme.colors.moss["700"] : theme.colors.textSubtle,
-    backgroundColor: active ? theme.colors.moss["100"] : theme.colors.surface,
+    border: `1px solid ${active ? theme.colors.action : theme.colors.separator}`,
+    color: active ? theme.colors.onAction : theme.colors.text3,
+    backgroundColor: active ? theme.colors.action : theme.colors.surface,
   })
   return (
     <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
-        <span style={{ font: "600 11px/1 system-ui, sans-serif", color: theme.colors.textSubtle }}>
+        <span style={{ font: "600 11px/1 system-ui, sans-serif", color: theme.colors.text3 }}>
           NEXT ISSUE RETURNS
         </span>
         <button type="button" style={btn(mode === "fresh")} onClick={() => select("fresh")}>
@@ -1042,8 +1042,8 @@ function CertificateHarness() {
         </button>
       </div>
       <ServiceHoursCertificateCard key={nonce} totalHours={12.5} />
-      <div style={{ height: 1, backgroundColor: theme.colors.border, margin: "20px 0" }} />
-      <span style={{ font: "600 11px/1 system-ui, sans-serif", color: theme.colors.textSubtle }}>
+      <div style={{ height: 1, backgroundColor: theme.colors.separator, margin: "20px 0" }} />
+      <span style={{ font: "600 11px/1 system-ui, sans-serif", color: theme.colors.text3 }}>
         totalHours = 0 (the inert disabled pill)
       </span>
       <ServiceHoursCertificateCard totalHours={0} />
@@ -1079,14 +1079,14 @@ export default function BodiesGallery() {
               maxWidth: 760,
               margin: "0 auto",
               padding: 16,
-              backgroundColor: theme.colors.bgAlt,
+              backgroundColor: theme.colors.fill,
               minHeight: "100vh",
             }}
           >
             <h1 style={{ font: "700 20px/1.2 system-ui, sans-serif", color: theme.colors.text, margin: "8px 2px 0" }}>
               Shared bodies
             </h1>
-            <p style={{ font: "400 13px/1.4 system-ui, sans-serif", color: theme.colors.textSubtle, margin: "4px 2px 0" }}>
+            <p style={{ font: "400 13px/1.4 system-ui, sans-serif", color: theme.colors.text3, margin: "4px 2px 0" }}>
               Shared @civfix/ui bodies rendered via react-native-web against fake data (no backend).
             </p>
 

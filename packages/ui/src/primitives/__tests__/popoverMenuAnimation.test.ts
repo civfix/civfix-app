@@ -186,7 +186,7 @@ describe("AnchoredPopover is the ONE Modal + scrim + anchored-card presentation"
   })
 
   it("paints a real tint, and no primitive keeps an invisible dismiss layer of its own", () => {
-    expect(anchoredPopover).toMatch(/backgroundColor: t\.colors\.scrimModal/)
+    expect(anchoredPopover).toMatch(/backgroundColor: t\.colors\.scrim,/)
     const invisible = /(?:backdrop|scrim)\w*:\s*\{[^}]*backgroundColor:\s*"transparent"/i
     const offenders = readdirSync(PRIMITIVES)
       .filter((name) => name.endsWith(".tsx"))

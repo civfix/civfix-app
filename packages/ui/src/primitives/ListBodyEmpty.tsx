@@ -1,5 +1,4 @@
 import React from "react"
-import { useTheme } from "../theme"
 import { iconMap, type LucideIcon } from "../typography"
 import { EmptyState, LoadingState } from "./StateView"
 import type { SkeletonRowKind } from "./skeleton"
@@ -24,17 +23,17 @@ export interface ListBodyEmptyProps<P extends ListBodyPhase> {
   copy: ListBodyEmptyCopy<P>
   skeleton?: SkeletonRowKind
   skeletonRows?: number
+  /** Required for a list that can fail: the error state offers Try again instead of a dead end. */
+  onRetry?: () => void
 }
-
-const ERROR_ICON_SIZE = 30
 
 export function ListBodyEmpty<P extends ListBodyPhase>({
   phase,
   copy,
   skeleton,
   skeletonRows,
+  onRetry,
 }: ListBodyEmptyProps<P>) {
-  const th = useTheme()
   const copies = copy as Partial<ListBodyCopies>
   if (phase === "loading") {
     return skeleton ? (
@@ -46,19 +45,19 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
   if (phase === "error" && copies.error) {
     return (
       <EmptyState
+        kind="error"
         variant="detail"
-        tone="neutral"
         icon={iconMap.CloudOff}
-        iconColor={th.colors.textSubtle}
-        iconSize={ERROR_ICON_SIZE}
         title={copies.error.title}
         body={copies.error.body}
+        onRetry={onRetry}
       />
     )
   }
   if (phase === "noMatch" && copies.noMatch) {
     return (
       <EmptyState
+        kind="filtered"
         variant="detail"
         icon={iconMap.Search}
         title={copies.noMatch.title}

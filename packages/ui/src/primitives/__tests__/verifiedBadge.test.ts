@@ -9,20 +9,20 @@ const badge = strip(read("../VerifiedBadge.tsx"))
 
 describe("VerifiedBadge is a solid seal, not an outline", () => {
   it("fills the seal with the brand sky, and lets a caller override that fill", () => {
-    expect(badge).toContain("fill={color ?? th.colors.verifiedFill}")
+    expect(badge).toContain("fill={color ?? th.colors.action}")
   })
 
   it("no longer spends the badge colour on the stroke, which is what made it an outline", () => {
-    expect(badge).not.toContain("color={color ?? th.colors.verifiedFill}")
+    expect(badge).not.toContain("color={color ?? th.colors.action}")
   })
 
   it("strokes the check in the on-accent ink, the same token the map pins use over a brand fill", () => {
-    expect(badge).toContain("color={th.colors.onAccent}")
+    expect(badge).toContain("color={th.colors.onAction}")
   })
 
   it("keeps the glyph weight and both sizes", () => {
-    expect(badge).toContain("strokeWidth={2.25}")
-    expect(badge).toContain("const SIZES: Record<VerifiedBadgeSize, number> = { sm: 14, md: 18 }")
+    expect(badge).toContain("strokeWidth={2}")
+    expect(badge).toContain("const SIZES: Record<VerifiedBadgeSize, number> = { sm: ICON_SIZE.sm, md: ICON_SIZE.md }")
     expect(badge).toContain("size={glyph}")
   })
 

@@ -6,13 +6,10 @@ import es from "../../i18n/locales/es/event-rsvp.json"
 import ko from "../../i18n/locales/ko/event-rsvp.json"
 
 describe("RsvpPill layout", () => {
-  it.each([
-    ["sm", 30],
-    ["md", 34],
-  ] as const)("keeps the %s visual dense inside a physical 44px target", (size, visualHeight) => {
-    expect(buildRsvpPillLayoutPlan(size)).toEqual({
+  it("draws every pill at the compact button height inside a physical 44px target", () => {
+    expect(buildRsvpPillLayoutPlan()).toEqual({
       target: { minWidth: 44, minHeight: 44 },
-      visual: { height: visualHeight },
+      visual: { height: 36 },
     })
   })
 })

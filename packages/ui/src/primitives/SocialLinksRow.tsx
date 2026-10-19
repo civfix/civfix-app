@@ -12,12 +12,13 @@ import {
 } from "../theme"
 import { useOpenExternal } from "../capabilities"
 import { useT } from "../i18n"
+import { ICON_SIZE } from "../typography"
 import { SocialGlyph } from "./SocialGlyph"
 import { useToast } from "./toastContext"
 import { presentSocialPlatforms } from "./socialLinksModel"
 
 const SOCIAL_LINK_HIT_SIZE = 38
-const SOCIAL_LINK_GLYPH_SIZE = 20
+const SOCIAL_LINK_GLYPH_SIZE = ICON_SIZE.md
 const SOCIAL_LINK_HIT_SLOP = hitSlopToTarget(SOCIAL_LINK_HIT_SIZE)
 
 export interface SocialLinksRowProps {
@@ -63,7 +64,7 @@ export function SocialLinksRow({ links, style }: SocialLinksRowProps) {
             <SocialGlyph
               platform={platform}
               size={SOCIAL_LINK_GLYPH_SIZE}
-              color={th.colors.textMuted}
+              color={th.colors.text2}
             />
           </Pressable>
         )
@@ -85,13 +86,13 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: SOCIAL_LINK_HIT_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   buttonHovered: {
-    borderColor: t.colors.borderStrong,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.outline,
+    backgroundColor: t.colors.fill,
   },
   buttonPressed: {
     opacity: 0.8,

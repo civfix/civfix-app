@@ -39,7 +39,7 @@ export function AnalyticsValue({ value, kind = "count", k = ANALYTICS_SUPPRESSIO
 export function SuppressionNote({ k = ANALYTICS_SUPPRESSION_K }: { k?: number }) {
   const { t } = useT("host-analytics")
   return (
-    <p className="mt-token-2 text-token-12 text-console-ink-3">{t("suppressed.note", { k })}</p>
+    <p className="mt-token-2 text-caption text-console-ink-3">{t("suppressed.note", { k })}</p>
   )
 }
 
@@ -48,7 +48,7 @@ export function PanelSuppressed({ k = ANALYTICS_SUPPRESSION_K }: { k?: number })
   return (
     <p
       role="status"
-      className="rounded-sm border border-dashed border-console-line bg-console-surface-alt/50 px-token-4 py-token-4 text-token-13 text-console-ink-3"
+      className="rounded-sm border border-dashed border-console-line bg-console-surface-alt/50 px-token-4 py-token-4 text-footnote text-console-ink-3"
     >
       {t("suppressed.panel", { k })}
     </p>

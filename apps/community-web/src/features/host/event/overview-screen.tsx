@@ -16,7 +16,7 @@ import { useConsoleFormat } from "../format"
 import { CountersStrip, type CounterCell } from "./counters-strip"
 
 const QUICK_LINK_CLASS =
-  "inline-flex min-h-11 items-center gap-token-2 rounded-sm border border-console-line bg-console-surface px-token-4 text-token-14 font-semibold text-console-ink shadow-console-1 transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring"
+  "inline-flex min-h-11 items-center gap-token-2 rounded-sm border border-console-line bg-console-surface px-token-4 text-body font-semibold text-console-ink shadow-console-1 transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring"
 
 const OVERVIEW_COUNTER_CELLS: readonly CounterCell[] = [
   "registered",
@@ -77,14 +77,14 @@ export function OverviewScreen() {
         <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
           <h2
             id="overview-details"
-            className="mb-token-3 font-display text-token-16 font-bold text-console-ink"
+            className="mb-token-3 font-display text-title3 font-bold text-console-ink"
           >
             {t("details.title")}
           </h2>
           <dl className="flex flex-col gap-token-3">
             <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-token-13 text-console-ink-3">{t("details.when")}</dt>
-              <dd className="text-token-14 font-semibold text-console-ink">
+              <dt className="text-footnote text-console-ink-3">{t("details.when")}</dt>
+              <dd className="text-body font-semibold text-console-ink">
                 {event.endsAt
                   ? t("details.when_range", {
                       start: format.dateTime(event.scheduledAt),
@@ -96,21 +96,21 @@ export function OverviewScreen() {
             </div>
             {event.timezone && zoneShort ? (
               <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-                <dt className="text-token-13 text-console-ink-3">{t("details.timezone")}</dt>
-                <dd className="text-token-14 text-console-ink-2">
+                <dt className="text-footnote text-console-ink-3">{t("details.timezone")}</dt>
+                <dd className="text-body text-console-ink-2">
                   {`${zoneShort} (${event.timezone})`}
                 </dd>
               </div>
             ) : null}
             <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-token-13 text-console-ink-3">{t("details.where")}</dt>
-              <dd className="max-w-[60%] text-right text-token-14 text-console-ink-2">
+              <dt className="text-footnote text-console-ink-3">{t("details.where")}</dt>
+              <dd className="max-w-[60%] text-right text-body text-console-ink-2">
                 {event.address ?? t("details.no_address")}
               </dd>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-token-13 text-console-ink-3">{t("details.registration")}</dt>
-              <dd className="text-token-14 text-console-ink-2">
+              <dt className="text-footnote text-console-ink-3">{t("details.registration")}</dt>
+              <dd className="text-body text-console-ink-2">
                 {event.registrationClosesAt
                   ? event.registrationOpensAt
                     ? t("details.registration_range", {
@@ -126,15 +126,15 @@ export function OverviewScreen() {
               </dd>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-token-13 text-console-ink-3">{t("details.team")}</dt>
-              <dd className="text-token-14 text-console-ink-2">
+              <dt className="text-footnote text-console-ink-3">{t("details.team")}</dt>
+              <dd className="text-body text-console-ink-2">
                 {format.number(event.teamCount ?? 0)}
               </dd>
             </div>
             {event.organization ? (
               <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-                <dt className="text-token-13 text-console-ink-3">{t("details.organization")}</dt>
-                <dd className="text-token-14 text-console-ink-2">{event.organization.name}</dd>
+                <dt className="text-footnote text-console-ink-3">{t("details.organization")}</dt>
+                <dd className="text-body text-console-ink-2">{event.organization.name}</dd>
               </div>
             ) : null}
           </dl>
@@ -142,21 +142,21 @@ export function OverviewScreen() {
 
         <div className="flex flex-col gap-token-4">
           <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-            <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">
+            <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
               {t("page.title")}
             </h2>
             <div className="flex flex-wrap items-center gap-token-3">
               {event.pageStatus ? (
                 <Chip kind="page-state" value={event.pageStatus} />
               ) : (
-                <span className="text-token-13 text-console-ink-3">{t("page.none")}</span>
+                <span className="text-footnote text-console-ink-3">{t("page.none")}</span>
               )}
               {event.pageSlug ? (
                 <a
                   href={`/e/${event.pageSlug}/`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xs text-token-13 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+                  className="inline-flex items-center gap-1 rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
                 >
                   {`/e/${event.pageSlug}`}
                   <ExternalLink aria-hidden className="h-3.5 w-3.5" />
@@ -165,7 +165,7 @@ export function OverviewScreen() {
               {can("manage_page") ? (
                 <ConsoleLink
                   href={hrefForRoute({ kind: "event", eventId, section: "page" })}
-                  className="rounded-xs text-token-13 font-semibold text-console-ink-2 underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+                  className="rounded-xs text-footnote font-semibold text-console-ink-2 underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
                 >
                   {t("page.edit")}
                 </ConsoleLink>
@@ -174,7 +174,7 @@ export function OverviewScreen() {
           </div>
 
           <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-            <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">
+            <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
               {t("tickets.title")}
             </h2>
             <StateGate
@@ -183,7 +183,7 @@ export function OverviewScreen() {
               skeleton={<LoadingState count={2} />}
               empty={types.length === 0}
               emptyState={
-                <p className="text-token-13 text-console-ink-3">{t("tickets.none")}</p>
+                <p className="text-footnote text-console-ink-3">{t("tickets.none")}</p>
               }
             >
               <Donut

@@ -1,20 +1,20 @@
 import type { ViewStyle } from "react-native"
-import { alpha } from "../theme/alpha"
 import type { Theme } from "../theme"
+import { radius } from "../theme"
 
-const TRACK_OFF_ALPHA = 0.16
+const TRACK_W = 46
+const TRACK_H = 28
+const KNOB = 24
+const INSET = (TRACK_H - KNOB) / 2
 
-export function trackOffColor(t: Theme): string {
-  return alpha(t.colors.text, TRACK_OFF_ALPHA)
-}
+export const KNOB_OFF_X = INSET
+export const KNOB_ON_X = TRACK_W - KNOB - INSET
 
-export const KNOB_OFF_X = 2
-export const KNOB_ON_X = 18
-
+/** Web only: the native build uses the platform Switch. Sized to the iOS switch so web and app match. */
 export const SETTINGS_TOGGLE_TRACK: ViewStyle = {
-  width: 40,
-  height: 24,
-  borderRadius: 12,
+  width: TRACK_W,
+  height: TRACK_H,
+  borderRadius: radius.pill,
   justifyContent: "center",
   flexShrink: 0,
 }
@@ -22,9 +22,9 @@ export const SETTINGS_TOGGLE_TRACK: ViewStyle = {
 export function settingsToggleKnob(t: Theme): ViewStyle {
   return {
     position: "absolute",
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: t.colors.onAccent,
+    width: KNOB,
+    height: KNOB,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.surface,
   }
 }

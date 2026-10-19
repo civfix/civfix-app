@@ -305,7 +305,7 @@ function InlineComposerForOwner() {
           {...focusRingProps}
           style={({ pressed }) => [styles.placeholder, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.placeholderText} numberOfLines={1}>
+          <Text variant="body" style={styles.placeholderText} numberOfLines={1}>
             {model.placeholder}
           </Text>
         </Pressable>
@@ -326,7 +326,7 @@ function InlineComposerForOwner() {
             onFocus={onFocus}
             onBlur={onBlur}
             placeholder={model.placeholder}
-            placeholderTextColor={th.colors.textSubtle}
+            placeholderTextColor={th.colors.text3}
             multiline
             maxLength={POST_BODY_MAX}
             autoFocus
@@ -340,7 +340,7 @@ function InlineComposerForOwner() {
           />
         </View>
         {attachments.attachError ? (
-          <Text style={styles.error}>{attachments.attachError}</Text>
+          <Text variant="captionStrong" style={styles.error}>{attachments.attachError}</Text>
         ) : null}
         {postAsOrganizations.length > 0 ? (
           <AuthorAsChips
@@ -354,8 +354,8 @@ function InlineComposerForOwner() {
             disabled={create.isPending}
           />
         ) : null}
-        {droppedMedia > 0 ? <Text style={styles.error}>{t("media_dropped")}</Text> : null}
-        {create.isError ? <Text style={styles.error}>{t("submit_error")}</Text> : null}
+        {droppedMedia > 0 ? <Text variant="captionStrong" style={styles.error}>{t("media_dropped")}</Text> : null}
+        {create.isError ? <Text variant="captionStrong" style={styles.error}>{t("submit_error")}</Text> : null}
         <View style={styles.actions}>
           <Pressable
             accessibilityRole="button"
@@ -376,9 +376,8 @@ function InlineComposerForOwner() {
             <View style={styles.addMediaDisc}>
               <Icon
                 icon={iconMap.Image}
-                size={18}
-                color={canAttachMedia ? th.colors.accent : th.colors.textSubtle}
-                strokeWidth={2.2}
+                size="md"
+                color={canAttachMedia ? th.colors.action : th.colors.text3}
               />
             </View>
           </Pressable>
@@ -390,7 +389,7 @@ function InlineComposerForOwner() {
             {...focusRingProps}
             style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
           >
-            <Icon icon={iconMap.Close} size={16} color={th.colors.textMuted} strokeWidth={2} />
+            <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
           </Pressable>
           <View style={styles.actionsSpacer} />
           {postButton}
@@ -406,10 +405,10 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: t.space["3"],
-    backgroundColor: t.colors.neutral.card,
+    backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["3"],
     marginBottom: t.space["3"],
@@ -422,16 +421,13 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   placeholderText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 14.5,
-    lineHeight: 21,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   inputSurface: {
-    borderRadius: 18,
-    backgroundColor: t.colors.surfaceTint,
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["2"],
     paddingVertical: t.space["1"],
   },
@@ -439,9 +435,7 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: 72,
     maxHeight: 220,
     padding: t.space["2"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 14.5,
-    lineHeight: 21,
+    ...t.type.body,
     color: t.colors.text,
     textAlignVertical: "top",
   },
@@ -467,12 +461,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.action,
   },
   error: {
-    color: t.colors.accentText,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
+    color: t.colors.text,
   },
   pressed: { opacity: 0.82 },
 }))

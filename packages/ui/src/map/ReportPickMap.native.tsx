@@ -232,8 +232,8 @@ export const ReportPickMap = memo(
     }, [markerNodes])
 
     const radiusFeature = useMemo(() => radiusCircleFeature(center, radiusM), [center, radiusM])
-    const radiusFill = alpha(th.colors.brand.bloom, REPORT_PICK_RADIUS_FILL_ALPHA)
-    const radiusLine = alpha(th.colors.brand.bloom, REPORT_PICK_RADIUS_LINE_ALPHA)
+    const radiusFill = alpha(th.colors.action, REPORT_PICK_RADIUS_FILL_ALPHA)
+    const radiusLine = alpha(th.colors.action, REPORT_PICK_RADIUS_LINE_ALPHA)
 
     return (
       <View style={styles.container} accessibilityLabel={mapLabel}>
@@ -323,7 +323,7 @@ export const ReportPickMap = memo(
 const useStyles = makeThemedStyles((t) => ({
   container: {
     flex: 1,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   map: {
     ...StyleSheet.absoluteFillObject,

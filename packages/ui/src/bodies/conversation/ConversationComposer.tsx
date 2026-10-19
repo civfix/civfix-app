@@ -82,8 +82,8 @@ export function ConversationComposer({
       ) : null}
       {att.attachError && !disabled ? (
         <View style={styles.composerAttachError} accessibilityRole="alert">
-          <Icon icon={iconMap.AlertCircle} size={13} color={th.colors.bloom["600"]} />
-          <Text variant="caption" color={th.colors.bloom["600"]} style={styles.composerAttachErrorText}>
+          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+          <Text variant="caption" color={th.colors.danger} style={styles.composerAttachErrorText}>
             {att.attachError}
           </Text>
         </View>
@@ -95,8 +95,8 @@ export function ConversationComposer({
 
       {notice ? (
         <View style={styles.composerNotice}>
-          <Icon icon={iconMap.Info} size={13} color={th.colors.textSubtle} />
-          <Text variant="caption" color={th.colors.textSubtle} numberOfLines={2}>
+          <Icon icon={iconMap.Info} size="sm" color={th.colors.text3} />
+          <Text variant="caption" color={th.colors.text3} numberOfLines={2}>
             {notice}
           </Text>
         </View>
@@ -118,14 +118,14 @@ export function ConversationComposer({
             attachDisabled ? styles.iconBtnDisabled : null,
           ]}
         >
-          <Icon icon={iconMap.Plus} size={22} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.Plus} size="md" color={th.colors.text3} />
         </Pressable>
         <TextInput
           ref={grow.ref}
           value={draft}
           onChangeText={composer.onChangeDraft}
           placeholder={placeholder}
-          placeholderTextColor={th.colors.textSubtle}
+          placeholderTextColor={th.colors.text3}
           style={[
             webInputReset,
             styles.input,
@@ -155,7 +155,7 @@ export function ConversationComposer({
             pressed && canSend ? styles.sendBtnPressed : null,
           ]}
         >
-          <Icon icon={composerMode?.kind === "edit" ? iconMap.Check : iconMap.ArrowUp} size={19} color={th.colors.onAccent} />
+          <Icon icon={composerMode?.kind === "edit" ? iconMap.Check : iconMap.ArrowUp} size="md" color={th.colors.onAction} />
         </Pressable>
       </View>
 
@@ -243,12 +243,12 @@ export function ChannelPillBar({
             pressed || joinPending ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.Megaphone} size={16} color={th.colors.onAccent} />
-          <Text style={styles.channelPillJoinText}>{t("channel.join")}</Text>
+          <Icon icon={iconMap.Megaphone} size="sm" color={th.colors.onAction} />
+          <Text variant="headline" style={styles.channelPillJoinText}>{t("channel.join")}</Text>
         </Pressable>
       ) : (
         <>
-          <Text style={styles.channelPillCaption} numberOfLines={1}>
+          <Text variant="caption" style={styles.channelPillCaption} numberOfLines={1}>
             {t("channel.read_only")}
           </Text>
           <Pressable
@@ -262,8 +262,8 @@ export function ChannelPillBar({
               pressed || mutePending ? styles.pressed : null,
             ]}
           >
-            <Icon icon={iconMap[muted ? "Bell" : "BellOff"]} size={16} color={th.colors.text} />
-            <Text style={styles.channelPillText}>{muted ? t("channel.unmute") : t("channel.mute")}</Text>
+            <Icon icon={iconMap[muted ? "Bell" : "BellOff"]} size="sm" color={th.colors.text} />
+            <Text variant="headline" style={styles.channelPillText}>{muted ? t("channel.unmute") : t("channel.mute")}</Text>
           </Pressable>
         </>
       )}

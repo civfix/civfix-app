@@ -6,9 +6,8 @@ export const SUBMIT_STATE_MAX_WIDTH = 340
 export const useFlowStyles = makeThemedStyles((t) => ({
   stepBlock: { gap: t.space["3"] },
   fieldLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    ...t.type.footnoteStrong,
+    color: t.colors.text2,
   },
   pressed: { opacity: 0.9 },
 }))

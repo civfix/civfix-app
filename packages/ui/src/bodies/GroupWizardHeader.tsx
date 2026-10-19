@@ -1,7 +1,8 @@
 import React from "react"
-import { View, Pressable } from "react-native"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { View } from "react-native"
+import { makeThemedStyles } from "../theme"
+import { Text } from "../typography"
+import { BackButton } from "../shell/ScreenHeader"
 
 export interface GroupWizardHeaderProps {
   title: string
@@ -10,24 +11,13 @@ export interface GroupWizardHeaderProps {
   trailing?: React.ReactNode
 }
 
-const BACK_ICON_SIZE = 20
 
 export function GroupWizardHeader({ title, backLabel, onBack, trailing }: GroupWizardHeaderProps) {
   const styles = useGroupWizardHeaderStyles()
-  const th = useTheme()
   return (
     <View style={styles.header}>
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={backLabel}
-        hitSlop={8}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.backBtn, pressed ? styles.backPressed : null]}
-      >
-        <Icon icon={iconMap.ArrowLeft} size={BACK_ICON_SIZE} color={th.colors.text} />
-      </Pressable>
-      <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
+      <BackButton onPress={onBack} accessibilityLabel={backLabel} />
+      <Text variant="title3" style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
         {title}
       </Text>
       {trailing}
@@ -47,20 +37,18 @@ export const useGroupWizardHeaderStyles = makeThemedStyles((t) => ({
   backBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: -t.space["2"],
   },
   backPressed: {
     opacity: 0.6,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   headerTitle: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["16"],
     color: t.colors.text,
   },
 }))

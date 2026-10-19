@@ -1,5 +1,5 @@
 import type { Snap } from "../nav"
-import { space } from "../theme"
+import { space, radius } from "../theme"
 
 // Card insets as [peek, full], interpolated between those snaps. The bottom gap is 0 at every snap: the
 // sheet presents as a modal flush to the screen bottom, because any gap exposed the raw background under
@@ -10,7 +10,7 @@ export const SHEET_FLOAT_RADIUS: [number, number] = [30, 22]
 
 /** Grab-handle geometry shared by the native and web compact sheets. */
 export const SHEET_HANDLE_HEIGHT = 20
-export const SHEET_HANDLE_BAR = { width: 38, height: 5, borderRadius: 3 } as const
+export const SHEET_HANDLE_BAR = { width: 38, height: 5, borderRadius: radius.pill } as const
 
 export const SHEET_HEADER_SIDE_PAD = 14
 

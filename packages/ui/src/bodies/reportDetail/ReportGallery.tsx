@@ -57,9 +57,9 @@ export function ReportGallery({
       return (
         <View style={styles.gallery}>
           <View style={styles.processingBlock}>
-            <Icon icon={iconMap.Clock} size={26} color={th.colors.textSubtle} />
-            <Text style={styles.processingTitle}>{t("gallery.processing_title")}</Text>
-            <Text style={styles.processingBody}>{t("gallery.processing_body", { count: total })}</Text>
+            <Icon icon={iconMap.Clock} size="lg" color={th.colors.text3} />
+            <Text variant="headline" style={styles.processingTitle}>{t("gallery.processing_title")}</Text>
+            <Text variant="caption" style={styles.processingBody}>{t("gallery.processing_body", { count: total })}</Text>
           </View>
           {refusedStrip}
         </View>
@@ -112,7 +112,7 @@ export function ReportGallery({
             {...focusRingProps}
             style={({ pressed }) => [styles.photoReportBtn, pressed ? shared.pressed : null]}
           >
-            <Icon icon={iconMap.Flag} size={14} color={th.colors.onScrim} />
+            <Icon icon={iconMap.Flag} size="sm" color={th.colors.onMedia} />
           </Pressable>
         ) : null}
       </View>
@@ -148,7 +148,7 @@ export function ReportGallery({
                 <Image source={{ uri: thumbUri }} style={styles.thumbImg} resizeMode="cover" />
                 {m.kind === "video" ? (
                   <View style={styles.thumbVideoBadge} pointerEvents="none">
-                    <Icon icon={iconMap.Video} size={12} color={th.colors.onScrim} />
+                    <Icon icon={iconMap.Video} size="sm" color={th.colors.onMedia} />
                   </View>
                 ) : null}
               </Pressable>

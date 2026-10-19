@@ -20,22 +20,22 @@ afterEach(() => {
   vi.resetModules()
 })
 
-const theme = { colors: { accent: "#F0685C" } } as unknown as Theme
+const theme = { colors: { action: "#1A1917" } } as unknown as Theme
 
 describe("inputFocusedStyle", () => {
-  it("draws the coral border and the ring token on web", async () => {
+  it("draws the action-ink border and the ring token on web", async () => {
     const { inputFocusedStyle } = await load("web")
-    expect(inputFocusedStyle(theme)).toEqual({ boxShadow: tokens.shadow.ring, borderColor: "#F0685C" })
+    expect(inputFocusedStyle(theme)).toEqual({ boxShadow: tokens.shadow.ring, borderColor: "#1A1917" })
   })
 
   it("ignores the native fallback on web", async () => {
     const { inputFocusedStyle } = await load("web")
-    expect(inputFocusedStyle(theme, {})).toEqual({ boxShadow: tokens.shadow.ring, borderColor: "#F0685C" })
+    expect(inputFocusedStyle(theme, {})).toEqual({ boxShadow: tokens.shadow.ring, borderColor: "#1A1917" })
   })
 
-  it("draws only the coral border on native", async () => {
+  it("draws only the action-ink border on native", async () => {
     const { inputFocusedStyle } = await load("ios")
-    expect(inputFocusedStyle(theme)).toEqual({ borderColor: "#F0685C" })
+    expect(inputFocusedStyle(theme)).toEqual({ borderColor: "#1A1917" })
   })
 
   it("hands back the caller's own native style when it passes one", async () => {

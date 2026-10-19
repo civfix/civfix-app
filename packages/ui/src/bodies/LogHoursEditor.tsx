@@ -144,8 +144,8 @@ export function LogHoursEditor({
         {...focusRingProps}
         style={({ pressed }) => [styles.openBtn, pressed ? styles.pressed : null]}
       >
-        <Icon icon={iconMap.Clock} size={16} color={th.colors.sky["700"]} />
-        <Text style={styles.openBtnText}>{t("log_hours.action")}</Text>
+        <Icon icon={iconMap.Clock} size="sm" color={th.colors.text2} />
+        <Text variant="headline" style={styles.openBtnText}>{t("log_hours.action")}</Text>
       </Pressable>
     )
   }
@@ -175,11 +175,11 @@ export function LogHoursEditor({
             pressed ? styles.pressed : null,
           ]}
         >
-          <Text style={styles.applyText}>{t("log_hours.apply_all")}</Text>
+          <Text variant="footnoteStrong" style={styles.applyText}>{t("log_hours.apply_all")}</Text>
         </Pressable>
       </View>
       {attendees.length === 0 ? (
-        <Text style={styles.hint}>
+        <Text variant="caption" style={styles.hint}>
           {attendeesQuery.isLoading ? t("log_hours.loading_roster") : t("log_hours.empty_roster")}
         </Text>
       ) : (
@@ -196,17 +196,17 @@ export function LogHoursEditor({
         ))
       )}
       {anyRowInvalid ? (
-        <Text style={styles.error}>{t("log_hours.invalid", { max: MAX_EVENT_HOURS })}</Text>
+        <Text variant="captionStrong" style={styles.error}>{t("log_hours.invalid", { max: MAX_EVENT_HOURS })}</Text>
       ) : null}
       {attendees.length > 0 ? (
-        <Text style={styles.blankHint}>
+        <Text variant="caption" style={styles.blankHint}>
           {hasLoggedRows ? t("log_hours.blank_hint_edit") : t("log_hours.blank_hint")}
         </Text>
       ) : null}
       {attendees.length > 0 && (planned !== null || suggestionById.size > 0) ? (
-        <Text style={styles.blankHint}>{t("log_hours.suggest_hint")}</Text>
+        <Text variant="caption" style={styles.blankHint}>{t("log_hours.suggest_hint")}</Text>
       ) : null}
-      {viewerOnRoster ? <Text style={styles.blankHint}>{t("log_hours.self_note")}</Text> : null}
+      {viewerOnRoster ? <Text variant="caption" style={styles.blankHint}>{t("log_hours.self_note")}</Text> : null}
       <View style={styles.actions}>
         <Pressable
           onPress={onCancel}
@@ -216,7 +216,7 @@ export function LogHoursEditor({
           {...focusRingProps}
           style={({ pressed }) => [styles.btn, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.cancelText}>{t("log_hours.cancel")}</Text>
+          <Text variant="footnoteStrong" style={styles.cancelText}>{t("log_hours.cancel")}</Text>
         </Pressable>
         <Pressable
           onPress={onSubmit}
@@ -232,9 +232,9 @@ export function LogHoursEditor({
           ]}
         >
           {logHours.isPending ? (
-            <ActivityIndicator size="small" color={th.colors.onAccent} />
+            <ActivityIndicator size="small" color={th.colors.onAction} />
           ) : (
-            <Text style={styles.saveText}>{t("log_hours.save")}</Text>
+            <Text variant="footnoteStrong" style={styles.saveText}>{t("log_hours.save")}</Text>
           )}
         </Pressable>
       </View>
@@ -274,7 +274,7 @@ const HoursRow = React.memo(function HoursRow({
       />
       <View style={styles.rowMain}>
         <View style={styles.rowNameLine}>
-          <Text style={styles.rowName} numberOfLines={1}>
+          <Text variant="footnoteStrong" style={styles.rowName} numberOfLines={1}>
             {attendee.name}
           </Text>
           {suggestion ? (
@@ -291,7 +291,7 @@ const HoursRow = React.memo(function HoursRow({
               {...focusRingProps}
               style={({ pressed }) => [styles.suggestChip, pressed ? styles.pressed : null]}
             >
-              <Text style={styles.suggestChipText} numberOfLines={1}>
+              <Text variant="captionStrong" style={styles.suggestChipText} numberOfLines={1}>
                 {t("log_hours.suggest_chip", {
                   hours: formatHoursDisplay(suggestion.hours, locale),
                   slot: suggestion.slotTitle,
@@ -301,7 +301,7 @@ const HoursRow = React.memo(function HoursRow({
           ) : null}
         </View>
         {loggedAt ? (
-          <Text style={styles.rowLogged} numberOfLines={1}>
+          <Text variant="caption" style={styles.rowLogged} numberOfLines={1}>
             {t("log_hours.row_logged", { ago: relative(loggedAt) })}
           </Text>
         ) : null}
@@ -316,7 +316,7 @@ const HoursRow = React.memo(function HoursRow({
         accessibilityLabel={t("log_hours.row_a11y", { name: attendee.name })}
       />
       {rowInvalid ? (
-        <Icon icon={iconMap.AlertCircle} size={15} color={th.colors.bloom["700"]} />
+        <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
       ) : null}
     </View>
   )
@@ -332,14 +332,12 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["3"],
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.sky["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: 1.5,
-    borderColor: t.colors.sky["100"],
+    borderColor: t.colors.fill,
   },
   openBtnText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.sky["700"],
+    color: t.colors.text2,
   },
   editor: {
     marginTop: t.space["3"],
@@ -362,11 +360,9 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     backgroundColor: t.colors.surface,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   applyText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   row: {
@@ -386,8 +382,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   rowName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 13.5,
     color: t.colors.text,
   },
   suggestChip: {
@@ -396,36 +390,26 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["2"],
     paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.sky["50"],
+    backgroundColor: t.colors.fill,
   },
   suggestChipText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.sky["700"],
+    color: t.colors.text2,
   },
   rowLogged: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   rowField: {
     width: 86,
     marginBottom: 0,
   },
   hint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   blankHint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.bloom["700"],
+    color: t.colors.danger,
   },
   actions: {
     flexDirection: "row",
@@ -441,21 +425,17 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   cancelText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   save: {
     minWidth: 96,
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
   },
   saveDisabled: {
     opacity: 0.5,
   },
   saveText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.neutral.card,
+    color: t.colors.surface,
   },
   pressed: {
     opacity: 0.85,

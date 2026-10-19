@@ -9,7 +9,6 @@ import {
   MIN_TOUCH_TARGET,
   type LayoutMode,
 } from "../../theme"
-import { alpha } from "../../theme/alpha"
 import { Text, Icon, iconMap } from "../../typography"
 import { MediaPreview } from "../../primitives"
 import { useCamera } from "../../capabilities"
@@ -109,7 +108,7 @@ function CapturedMediaStrip({
   const atCap = media.length >= MAX_REPORT_MEDIA
   return (
     <View style={flowStyles.stepBlock}>
-      <Text style={flowStyles.fieldLabel}>{t("capture.label_filled")}</Text>
+      <Text variant="footnoteStrong" style={flowStyles.fieldLabel}>{t("capture.label_filled")}</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -127,7 +126,7 @@ function CapturedMediaStrip({
               style={({ pressed }) => [styles.captureRemove, pressed ? flowStyles.pressed : null]}
             >
               <View style={styles.captureRemoveDisc}>
-                <Icon icon={iconMap.Close} size={13} color={th.colors.onScrim} />
+                <Icon icon={iconMap.Close} size="sm" color={th.colors.onMedia} />
               </View>
             </Pressable>
           </View>
@@ -146,8 +145,8 @@ function CapturedMediaStrip({
             atCap ? styles.retakeDisabled : null,
           ]}
         >
-          <Icon icon={iconMap.Camera} size={16} color={th.colors.textMuted} />
-          <Text style={styles.retakeText}>{t("capture.camera")}</Text>
+          <Icon icon={iconMap.Camera} size="sm" color={th.colors.text2} />
+          <Text variant="headline" style={styles.retakeText}>{t("capture.camera")}</Text>
         </Pressable>
         <Pressable
           onPress={() => onRun("library")}
@@ -161,16 +160,16 @@ function CapturedMediaStrip({
             atCap ? styles.retakeDisabled : null,
           ]}
         >
-          <Icon icon={iconMap.Plus} size={16} color={th.colors.textMuted} />
-          <Text style={styles.retakeText}>{t("capture.library")}</Text>
+          <Icon icon={iconMap.Plus} size="sm" color={th.colors.text2} />
+          <Text variant="headline" style={styles.retakeText}>{t("capture.library")}</Text>
         </Pressable>
       </View>
-      <Text style={styles.captureHint}>
+      <Text variant="caption" style={styles.captureHint}>
         {atCap
           ? t("capture.hint_at_cap", { max: MAX_REPORT_MEDIA })
           : t("capture.hint_add_more", { count: MAX_REPORT_MEDIA })}
       </Text>
-      {hint ? <Text style={styles.hintText}>{hint}</Text> : null}
+      {hint ? <Text variant="caption" style={styles.hintText}>{hint}</Text> : null}
     </View>
   )
 }
@@ -211,12 +210,12 @@ function CaptureCard({
         ]}
       >
         {busy ? (
-          <ActivityIndicator color={th.colors.neutral.card} />
+          <ActivityIndicator color={th.colors.surface} />
         ) : (
-          <Icon icon={iconMap.Camera} size={30} color={th.colors.neutral.card} />
+          <Icon icon={iconMap.Camera} size="lg" color={th.colors.surface} />
         )}
-        <Text style={styles.photoDropTitle}>{t("capture.drop_title")}</Text>
-        <Text style={styles.photoDropSub}>{t("capture.drop_sub")}</Text>
+        <Text variant="title3" style={styles.photoDropTitle}>{t("capture.drop_title")}</Text>
+        <Text variant="caption" style={styles.photoDropSub}>{t("capture.drop_sub")}</Text>
       </Pressable>
       <Pressable
         onPress={() => onRun("library")}
@@ -226,15 +225,15 @@ function CaptureCard({
         {...focusRingProps}
         style={({ pressed }) => [styles.libraryLink, pressed ? flowStyles.pressed : null]}
       >
-        <Icon icon={iconMap.Plus} size={15} color={th.colors.textMuted} />
-        <Text style={styles.libraryLinkText}>{t("capture.choose_library")}</Text>
+        <Icon icon={iconMap.Plus} size="sm" color={th.colors.text2} />
+        <Text variant="footnoteStrong" style={styles.libraryLinkText}>{t("capture.choose_library")}</Text>
       </Pressable>
       {drop.active ? (
-        <Text variant="caption" color={th.colors.textSubtle} style={styles.dragHint}>
+        <Text variant="caption" color={th.colors.text3} style={styles.dragHint}>
           {t("capture.drag_hint")}
         </Text>
       ) : null}
-      {hint ? <Text style={styles.hintText}>{hint}</Text> : null}
+      {hint ? <Text variant="caption" style={styles.hintText}>{hint}</Text> : null}
     </View>
   )
 }
@@ -244,23 +243,19 @@ const useStyles = makeThemedStyles((t) => ({
   photoDrop: {
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: t.space["2"],
     minHeight: 168,
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.bloom["700"],
+    backgroundColor: t.colors.action,
     paddingHorizontal: t.space["6"],
   },
   photoDropFill: { flex: 1, maxHeight: 520 },
   photoDropTitle: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["16"],
-    color: t.colors.neutral.card,
+    color: t.colors.surface,
     marginTop: t.space["1"],
   },
   photoDropSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.neutral.card,
+    color: t.colors.surface,
     textAlign: "center",
   },
   libraryLink: {
@@ -269,7 +264,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     alignSelf: "center",
     maxWidth: "100%",
-    gap: 6,
+    gap: t.space["2"],
     paddingVertical: t.space["2"],
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
@@ -279,9 +274,7 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: -t.space["2"],
   },
   libraryLinkText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   captureActions: {
     flexDirection: "row",
@@ -292,17 +285,15 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: t.space["2"],
     height: MIN_TOUCH_TARGET,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   retakeText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   retakeDisabled: {
     opacity: DISABLED_OPACITY_FAINT,
@@ -325,28 +316,24 @@ const useStyles = makeThemedStyles((t) => ({
     right: 0,
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
   },
   captureRemoveDisc: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: alpha(t.colors.shadowColor, 0.62),
+    backgroundColor: t.colors.overlayOnMedia,
   },
   captureHint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     marginTop: t.space["1"],
   },
   hintText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     textAlign: "center",
   },
 }))

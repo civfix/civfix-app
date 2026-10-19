@@ -20,7 +20,7 @@ export function ReportLinkedEvents({ events }: { events: LinkedEventRef[] }) {
   if (events.length === 0) return null
   return (
     <View style={styles.linkedSection}>
-      <Text style={shared.eyebrow}>{t("linked_events.heading")}</Text>
+      <Text variant="captionStrong" style={shared.eyebrow}>{t("linked_events.heading")}</Text>
       <View style={styles.linkedList}>
         {events.map((ev) => (
           <EventCard key={ev.id} cleanup={linkedEventToCleanup(ev)} onPress={() => onOpenEvent(ev)} />

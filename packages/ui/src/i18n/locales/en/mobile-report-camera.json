@@ -19,7 +19,7 @@
     "elapsed": "{{elapsed}}s / 10s"
   },
   "mode": {
-    "photo": "PHOTO",
+    "photo": "Photo",
     "video": "VIDEO · 10s"
   },
   "shutter": {

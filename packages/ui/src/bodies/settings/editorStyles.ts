@@ -2,27 +2,24 @@ import { makeThemedStyles } from "../../theme"
 
 export const useEditorStyles = makeThemedStyles((t) => ({
   note: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
   hint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
   hintError: {
-    color: t.colors.bloom["700"],
+    color: t.colors.danger,
   },
   hintOk: {
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   field: {
     gap: t.space["1"],
   },
   fieldLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 12.5,
-    color: t.colors.textMuted,
+    ...t.type.captionStrong,
+    color: t.colors.text2,
   },
 }))

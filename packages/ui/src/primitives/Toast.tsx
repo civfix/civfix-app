@@ -67,11 +67,11 @@ const VARIANT_ICON: Record<ToastVariant, IconName> = {
 function variantColor(variant: ToastVariant, t: Theme): string {
   switch (variant) {
     case "error":
-      return t.colors.bloom["600"]
+      return t.colors.danger
     case "info":
-      return t.colors.sky["700"]
+      return t.colors.text2
     default:
-      return t.colors.moss["700"]
+      return t.colors.action
   }
 }
 
@@ -354,10 +354,10 @@ function ToastCard({
           style={({ pressed }) => [styles.body, pressed ? styles.bodyPressed : null]}
         >
           <View style={styles.icon}>
-            <Icon icon={iconMap[iconName]} size={16} color={iconColor} />
+            <Icon icon={iconMap[iconName]} size="sm" color={iconColor} />
           </View>
           <Text
-            variant="bodyStrong"
+            variant="headline"
             color={th.colors.text}
             style={[styles.message, webBreakAnywhere]}
             numberOfLines={6}
@@ -367,7 +367,7 @@ function ToastCard({
         </Pressable>
         {action ? (
           <TextLink
-            variant="label"
+            variant="footnoteStrong"
             onPress={runAction}
             accessibilityLabel={action.label}
             numberOfLines={1}
@@ -404,8 +404,8 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.bg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    borderColor: t.colors.separator,
+    ...t.shadows.overlay,
   },
   body: {
     flexDirection: "row",
@@ -424,6 +424,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   action: {
     flexShrink: 0,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 }))

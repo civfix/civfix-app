@@ -8,15 +8,22 @@ const strip = (src: string): string =>
 const row = strip(read("../SettingsRow.tsx"))
 const toggleRow = strip(read("../ToggleRowContent.tsx"))
 
+const listRow = strip(read("../ListRow.tsx"))
+
 const MIN_TOUCH_TARGET = 44
-const rowMinHeight = Number.parseFloat(
-  /const SETTINGS_ROW_MIN_HEIGHT = ([0-9.]+)/.exec(row)?.[1] ?? "NaN",
-)
+const LIST_ROW_MIN_HEIGHT = Number.parseFloat(/const LIST_ROW_MIN_HEIGHT = ([0-9.]+)/.exec(listRow)?.[1] ?? "NaN")
 
 describe("SettingsRow", () => {
+  it("is a ListRow: one row anatomy for settings and every other list", () => {
+    expect(row).toContain('import { ListRow, RowIcon, LIST_DIVIDER_INSET, LIST_ROW_MIN_HEIGHT } from "./ListRow"')
+    expect(row).toContain("export const SETTINGS_ROW_MIN_HEIGHT = LIST_ROW_MIN_HEIGHT")
+    expect(row).toContain("<ListRow")
+  })
+
   it("clears the 44pt touch-target floor from its own box, not from hitSlop", () => {
-    expect(rowMinHeight).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+    expect(LIST_ROW_MIN_HEIGHT).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
     expect(row).toContain("minHeight: SETTINGS_ROW_MIN_HEIGHT")
+    expect(row).not.toContain("hitSlop")
   })
 
   it("renders the SHARED switch seam rather than a second pill implementation", () => {
@@ -33,120 +40,93 @@ describe("SettingsRow", () => {
     expect(toggleRow).toContain("tabIndex: -1")
   })
 
-  it("gives every focusable stop the coral ring", () => {
-    expect(row).toContain(
-      'import { makeThemedStyles, space, useTheme, focusRingProps, webCursor, webHover, webTransition, headingLevel } from "../theme"',
-    )
-    expect(row.match(/\{\.\.\.focusRingProps\}/g) ?? []).toHaveLength(1)
+  it("gets its focus ring from ListRow and the switch seam, not a second recipe", () => {
+    expect(row).not.toContain("focusRingProps")
+    expect(listRow.match(/\{\.\.\.focusRingProps\}/g) ?? []).toHaveLength(1)
     expect(toggleRow.match(/\{\.\.\.focusRingProps\}/g) ?? []).toHaveLength(1)
   })
 
   it("colours a destructive row with the danger role, never the brand accent", () => {
-    expect(row).toContain("color: t.colors.dangerInk")
-    expect(row).toContain('<IconTile icon={icon} tone={destructive ? "danger" : "neutral"} />')
-    const listRow = strip(read("../ListRow.tsx"))
-    expect(listRow).toMatch(/tileDanger: \{\s*backgroundColor: t\.colors\.dangerWash,/)
-    expect(listRow).toMatch(/case "danger":\s*return t\.colors\.dangerInk/)
-    expect(row).not.toMatch(/\bt\.colors\.accent(Text)?\b/)
-    expect(row).not.toMatch(/t\.colors\.bloom\[/)
+    expect(row).toContain('<RowIcon icon={icon} tone={destructive ? "danger" : "neutral"} />')
+    expect(row).toContain("destructive={destructive}")
+    expect(listRow).toContain("color={destructive ? t.colors.danger : undefined}")
+    expect(row).not.toMatch(/t\.colors\.(action|brand)/)
   })
 
   it("hardcodes no hex, size scale or radius that a token already names", () => {
     expect(row).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
-    expect(row).toContain("borderRadius: t.radius.lg")
-    expect(strip(read("../ListRow.tsx"))).toMatch(/\n {2}tile: \{[^}]*borderRadius: t\.radius\.md/)
+    expect(row).toContain("borderRadius: t.radius.md")
+    expect(row).not.toMatch(/fontSize|letterSpacing|textTransform/)
   })
 
   it("drops the chevron for a destructive row and for an explicit `chevron={false}`", () => {
-    expect(row).toContain("const showChevron = chevron ?? !destructive")
-    expect(row).toContain("showChevron ? (")
+    expect(row).toContain("chevron={onPress ? (chevron ?? !destructive) : false}")
   })
 
-  it("renders a read-only row (no onPress) as a plain View, never as a dead Pressable", () => {
-    expect(row).toContain("if (!onPress) {")
+  it("renders a read-only row (no onPress) as ListRow's plain View, never as a dead Pressable", () => {
+    expect(row).toContain("onPress={onPress}")
+    expect(listRow).toContain("if (!onPress) {")
   })
 })
 
 describe("SettingsSection", () => {
-  it("is ONE card with hairline dividers between rows, inset past the icon column", () => {
-    expect(row).toContain('import { IconTile, LIST_DIVIDER_INSET } from "./ListRow"')
+  it("is ONE grouped surface with hairline dividers between rows, inset past the icon column", () => {
     expect(row).toContain("marginLeft: LIST_DIVIDER_INSET")
     expect(row).toContain("height: StyleSheet.hairlineWidth")
     expect(row).toContain("index > 0 ? <View style={styles.divider} /> : null")
   })
 
-  it("labels the section with a real heading, not a styled string", () => {
-    expect(row).toContain('accessibilityRole="header"')
-    expect(row).toContain("headingLevel(2)")
+  it("separates the group with a fill step on the grouped ground, not a border plus a shadow", () => {
+    const card = /card: \{[\s\S]*?\}/.exec(row)?.[0] ?? ""
+    expect(card).toContain("backgroundColor: t.colors.surface")
+    expect(card).not.toMatch(/borderWidth|shadows/)
   })
 
-  it("keeps the eyebrow visually identical to the profile's SectionEyebrow", () => {
-    const eyebrow = /eyebrow: \{[\s\S]*?\}/.exec(row)?.[0] ?? ""
-    expect(eyebrow).toContain("fontFamily: t.fontFamily.bodyExtraBold")
-    expect(eyebrow).toContain('fontSize: t.fontSize["12"]')
-    expect(eyebrow).toContain("lineHeight: 16")
-    expect(eyebrow).toContain("letterSpacing: 0.6")
-    expect(eyebrow).toContain("color: t.colors.textSubtle")
+  it("names the section with the shared sentence-case SectionHeader, not a tracked eyebrow", () => {
+    expect(row).toContain('import { SectionHeader } from "./SectionHeader"')
+    expect(row).toContain("<SectionHeader title={label}")
+    expect(row).not.toMatch(/eyebrow|uppercase|letterSpacing/)
   })
 })
 
 describe("the settings row shares ONE rhythm with ListRow", () => {
-  const listRow = strip(read("../ListRow.tsx"))
-  const listTile = Number.parseFloat(/const LIST_TILE = ([0-9.]+)/.exec(listRow)?.[1] ?? "NaN")
-
-  it("wears the same 40pt tile the list card's rows do", () => {
-    expect(row).toContain("<IconTile icon={icon}")
-    expect(listRow).toMatch(/\n {2}tile: \{\s*width: LIST_TILE,\s*height: LIST_TILE,/)
-    expect(listTile).toBe(40)
+  it("leads with the bare RowIcon in ListRow's 40pt slot", () => {
+    expect(row).toContain("<RowIcon icon={icon}")
+    expect(listRow).toMatch(/\n {2}leading: \{\s*width: LIST_LEADING,\s*height: LIST_LEADING,/)
   })
 
-  it("takes its horizontal padding and vertical rhythm from the space scale", () => {
-    expect(row).toContain('const ROW_PAD_H = space["4"]')
-    expect(row).toContain('paddingVertical: t.space["2"]')
+  it("takes the toggle row's padding and rhythm from the space scale", () => {
+    expect(row).toContain('paddingHorizontal: t.space["4"]')
+    expect(row).toContain('gap: t.space["3"]')
     expect(row).not.toMatch(/padding(Vertical|Horizontal): [0-9]/)
   })
 
   it("puts the row text on the same x as a ListRow's, 68 past the card edge", () => {
-    const listInset = /const LIST_DIVIDER_INSET = space\["4"\] \+ LIST_TILE \+ space\["3"\]/.test(
-      listRow,
-    )
-    expect(listInset).toBe(true)
+    expect(listRow).toContain('export const LIST_DIVIDER_INSET = space["4"] + LIST_LEADING + space["3"]')
     expect(row).toContain("marginLeft: LIST_DIVIDER_INSET")
-    expect(row).toContain('const ROW_PAD_H = space["4"]')
-    expect(row).toContain('const ROW_GAP = space["3"]')
-    expect(row).toContain("paddingHorizontal: ROW_PAD_H")
-    expect(row).toContain("gap: ROW_GAP")
-  })
-
-  it("draws its glyph at the 18pt size both rows use", () => {
-    expect(row).toContain("size={18}")
-    expect(row).not.toContain("size={16}")
-    expect(listRow).toContain("<Icon icon={iconMap[icon]} size={18} color={ink} />")
   })
 })
 
-describe("the Account card's avatar row shares that rhythm exactly", () => {
+describe("the Account card's avatar row shares that rhythm", () => {
   const avatar = strip(read("../../bodies/settings/AvatarSettingRow.tsx"))
 
-  it("wears the SAME 40pt leading tile, so the divider inset of 68 lands on its text", () => {
-    expect(avatar).toContain("size={LIST_TILE}")
-    expect(avatar).toContain("width: LIST_TILE")
-    expect(avatar).toContain("height: LIST_TILE")
+  it("wears the SAME 40pt leading slot, so the divider inset of 68 lands on its text", () => {
+    expect(avatar).toContain("size={LIST_LEADING}")
+    expect(avatar).toContain("width: LIST_LEADING")
+    expect(avatar).toContain("height: LIST_LEADING")
     expect(avatar).not.toMatch(/const AVATAR_SIZE/)
   })
 
-  it("takes its padding and gap off the same scale SettingsRow does", () => {
+  it("takes its padding and gap off the space scale", () => {
     expect(avatar).toContain('const ROW_PAD_H = space["4"]')
     expect(avatar).toContain('const ROW_GAP = space["3"]')
     expect(avatar).toContain("paddingHorizontal: ROW_PAD_H")
     expect(avatar).toContain("gap: ROW_GAP")
-    expect(avatar).toContain('paddingVertical: t.space["2"]')
     expect(avatar).not.toMatch(/padding(Vertical|Horizontal): [0-9]/)
   })
 
   it("clears the same touch-target floor from its own box", () => {
     expect(avatar).toContain("minHeight: SETTINGS_ROW_MIN_HEIGHT")
-    expect(rowMinHeight).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
   })
 })
 

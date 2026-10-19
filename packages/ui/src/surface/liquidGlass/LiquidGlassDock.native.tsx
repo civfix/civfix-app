@@ -41,7 +41,7 @@ function clipStyle() {
 }
 
 function dockShadowStyle(t: Theme) {
-  const shadow = t.glass.dock.shadow
+  const shadow = t.chrome.dock.shadow
   return {
     shadowColor: shadow.color,
     shadowOffset: { width: 0, height: shadow.offsetY },
@@ -51,11 +51,11 @@ function dockShadowStyle(t: Theme) {
 }
 
 function dockColorUniforms(t: Theme) {
-  const spec = t.glass.dock
+  const spec = t.chrome.dock
   return {
     tint: parseRgba(spec.fill),
     borderColor: parseRgba(spec.border),
-    sheenColor: parseRgba(spec.sheen),
+    sheenColor: parseRgba(spec.fill),
   }
 }
 
@@ -73,7 +73,7 @@ const DockGlassLayers = memo(function DockGlassLayers({
 }: DockGlassLayersProps) {
   const t = useTheme()
   const styles = useStyles()
-  const spec = t.glass.dock
+  const spec = t.chrome.dock
   const blurTint = t.scheme === "dark" ? "dark" : "light"
   const shadowStyle = useMemo(() => dockShadowStyle(t), [t])
   const colorUniforms = useMemo(() => dockColorUniforms(t), [t])
@@ -214,6 +214,6 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: CLEAR_BASE / 2,
   },
   creamFill: {
-    backgroundColor: t.glass.dock.fill,
+    backgroundColor: t.chrome.dock.fill,
   },
 }))

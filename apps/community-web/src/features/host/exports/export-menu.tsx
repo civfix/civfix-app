@@ -79,7 +79,7 @@ export function ExportMenu({ eventId, eventTitle }: ExportMenuProps) {
     >
       <div className="flex flex-col gap-token-3">
         <div>
-          <p className="mb-token-2 text-token-12 font-bold uppercase tracking-wider text-console-ink-3">
+          <p className="mb-token-2 text-caption font-bold text-console-ink-3">
             {t("new_export")}
           </p>
           <div className="flex flex-wrap gap-token-1">
@@ -95,26 +95,26 @@ export function ExportMenu({ eventId, eventTitle }: ExportMenuProps) {
               </ConsoleButton>
             ))}
           </div>
-          <p className="mt-token-2 text-token-12 text-console-ink-3">
+          <p className="mt-token-2 text-caption text-console-ink-3">
             {t("privacy_note", { title: eventTitle })}
           </p>
         </div>
 
         <div>
-          <p className="mb-token-2 text-token-12 font-bold uppercase tracking-wider text-console-ink-3">
+          <p className="mb-token-2 text-caption font-bold text-console-ink-3">
             {t("recent")}
           </p>
           {(list.data?.items.length ?? 0) === 0 ? (
-            <p className="text-token-13 text-console-ink-3">{t("none")}</p>
+            <p className="text-footnote text-console-ink-3">{t("none")}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-console-line">
               {(list.data?.items ?? []).map((item: HostExportDTO) => (
                 <li key={item.id} className="flex items-center gap-token-2 py-token-2">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-token-13 text-console-ink">
+                    <span className="block truncate text-footnote text-console-ink">
                       {t(`kind.${item.kind}`)}
                     </span>
-                    <span className="block text-token-12 text-console-ink-3">
+                    <span className="block text-caption text-console-ink-3">
                       {format.dateTime(item.requestedAt)}
                       {item.truncated ? ` · ${t("truncated")}` : ""}
                     </span>

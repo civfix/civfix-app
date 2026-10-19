@@ -23,8 +23,8 @@ export interface SegmentedControlProps<V extends string> {
 }
 
 const SEGMENT_SIZE = {
-  sm: "h-7 px-token-2 text-token-12",
-  md: "h-9 px-token-3 text-token-13",
+  sm: "h-7 px-token-2 text-caption",
+  md: "h-9 px-token-3 text-footnote",
 } as const
 
 export function SegmentedControl<V extends string>({

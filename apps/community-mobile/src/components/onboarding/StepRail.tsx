@@ -33,9 +33,9 @@ function Segment({
   const styles = useStyles()
   const restColor =
     railSegmentState(index, current) === "done"
-      ? th.colors.brand.moss
-      : th.colors.borderStrong
-  const activeColor = th.colors.brand.bloom
+      ? th.colors.success
+      : th.colors.outline
+  const activeColor = th.colors.action
   const style = useAnimatedStyle(() => {
     const nearness = interpolate(
       Math.abs(position.value - index),

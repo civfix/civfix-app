@@ -1,37 +1,21 @@
 import React from "react"
-import { View, ActivityIndicator, type TextStyle } from "react-native"
-import { makeThemedStyles, useTheme, useLayoutMode, type Theme } from "../theme"
+import { View, ActivityIndicator } from "react-native"
+import { makeThemedStyles, useTheme, useLayoutMode } from "../theme"
 import { Icon, Text, iconMap, type LucideIcon } from "../typography"
-import { PrimaryButton, type ButtonVariant } from "./PrimaryButton"
+import { Button } from "./Button"
 import { DETAILS_ARE_FULL_PAGE } from "../shell/detailPresentationPlatform"
 import { useT } from "../i18n"
 import { SkeletonList, type SkeletonRowKind } from "./skeleton"
 import { INLINE_EMPTY_LAYOUT } from "./stateViewModel"
 
-export type StateTone = "bloom" | "moss" | "neutral"
 export type StateVariant = "list" | "detail" | "inline"
 
-function toneBg(tone: StateTone, t: Theme): string {
-  switch (tone) {
-    case "moss":
-      return t.colors.moss["50"]
-    case "neutral":
-      return t.colors.neutral.paper2
-    default:
-      return t.colors.bloom["50"]
-  }
-}
-
-function toneIcon(tone: StateTone, t: Theme): string {
-  switch (tone) {
-    case "moss":
-      return t.colors.brand.moss
-    case "neutral":
-      return t.colors.textSubtle
-    default:
-      return t.colors.brand.bloom
-  }
-}
+/**
+ * What the state is, which decides its copy contract: `empty` says why and offers the one action that
+ * fixes it, `filtered` names the filter and offers to clear or widen it, `error` says what failed and
+ * offers Try again, `offline` says the connection is the cause.
+ */
+export type StateKind = "empty" | "filtered" | "error" | "offline"
 
 export function CenterBox({
   children,
@@ -69,65 +53,44 @@ export function LoadingState({
   }
   return (
     <CenterBox variant={variant}>
-      <ActivityIndicator color={t.colors.brand.bloom} accessibilityLabel={loading} />
+      <ActivityIndicator color={t.colors.action} accessibilityLabel={loading} />
     </CenterBox>
   )
 }
 
-function IconBubble({
-  icon: IconCmp,
-  tone,
-  iconColor,
-  iconSize = 28,
-}: {
-  icon: LucideIcon
-  tone: StateTone
-  iconColor?: string
-  iconSize?: number
-}) {
-  const styles = useStyles()
-  const t = useTheme()
-  return (
-    <View style={[styles.bubble, { backgroundColor: toneBg(tone, t) }]}>
-      <IconCmp size={iconSize} color={iconColor ?? toneIcon(tone, t)} />
-    </View>
-  )
-}
-
 export interface EmptyStateProps {
+  kind?: StateKind
   icon?: LucideIcon
   title: string
   body?: string
-  tone?: StateTone
-  iconColor?: string
-  iconSize?: number
   cta?: {
     label: string
     icon?: LucideIcon
     onPress: () => void
-    variant?: ButtonVariant
   }
+  /** Error and offline states: wires the shared Try again action, so a failed load is never a dead end. */
+  onRetry?: () => void
   variant?: StateVariant
 }
 
-export function EmptyState({
-  icon,
-  title,
-  body,
-  tone = "bloom",
-  iconColor,
-  iconSize = 28,
-  cta,
-  variant = "list",
-}: EmptyStateProps) {
+/**
+ * Every empty, filtered, error and offline state. No illustration and no tinted bubble: an optional
+ * glyph in the tertiary ink, a title3 that says what is empty or failed, one line of why, and at most one
+ * secondary action.
+ */
+export function EmptyState({ kind = "empty", icon, title, body, cta, onRetry, variant = "list" }: EmptyStateProps) {
   const styles = useStyles()
   const t = useTheme()
-  const button = cta ? (
-    <PrimaryButton
-      label={cta.label}
-      icon={cta.icon}
-      variant={cta.variant}
-      onPress={cta.onPress}
+  const { t: tCommon } = useT("common")
+  const action =
+    cta ?? ((kind === "error" || kind === "offline") && onRetry ? { label: tCommon("try_again"), icon: undefined, onPress: onRetry } : null)
+  const button = action ? (
+    <Button
+      label={action.label}
+      icon={action.icon}
+      variant="secondary"
+      size="compact"
+      onPress={action.onPress}
       style={variant === "inline" ? styles.ctaInline : styles.cta}
     />
   ) : null
@@ -137,22 +100,12 @@ export function EmptyState({
         <View style={styles.inlineRow}>
           {icon ? (
             <View style={styles.inlineIcon}>
-              <Icon
-                icon={icon}
-                size={INLINE_EMPTY_LAYOUT.iconSize}
-                color={iconColor ?? toneIcon(tone, t)}
-              />
+              <Icon icon={icon} size="md" color={t.colors.text3} />
             </View>
           ) : null}
           <View style={styles.inlineCopy}>
-            <Text variant="bodyStrong" style={styles.titleInline}>
-              {title}
-            </Text>
-            {body ? (
-              <Text variant="label" color={t.colors.textMuted} style={styles.bodyInline}>
-                {body}
-              </Text>
-            ) : null}
+            <Text variant="headline">{title}</Text>
+            {body ? <Text variant="footnote">{body}</Text> : null}
           </View>
         </View>
         {button}
@@ -162,13 +115,15 @@ export function EmptyState({
   return (
     <CenterBox variant={variant}>
       {icon ? (
-        <IconBubble icon={icon} tone={tone} iconColor={iconColor} iconSize={iconSize} />
+        <View style={styles.glyph}>
+          <Icon icon={icon} size="lg" color={t.colors.text3} />
+        </View>
       ) : null}
-      <Text variant="title" style={styles.title}>
+      <Text variant="title3" style={styles.centered} accessibilityRole={kind === "error" ? "alert" : undefined}>
         {title}
       </Text>
       {body ? (
-        <Text variant="body" color={t.colors.textMuted} style={bodyStyle(variant, styles)}>
+        <Text variant="footnote" style={[styles.centered, styles.body]}>
           {body}
         </Text>
       ) : null}
@@ -178,51 +133,34 @@ export function EmptyState({
 }
 
 export interface SignInPromptProps {
-  icon: LucideIcon
+  icon?: LucideIcon
   title: string
   body: string
   onSignIn: () => void
-  tone?: StateTone
-  iconSize?: number
   variant?: StateVariant
 }
 
-export function SignInPrompt({
-  icon,
-  title,
-  body,
-  onSignIn,
-  tone = "bloom",
-  iconSize = 30,
-  variant = "list",
-}: SignInPromptProps) {
+export function SignInPrompt({ icon, title, body, onSignIn, variant = "list" }: SignInPromptProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("common")
   return (
     <CenterBox variant={variant}>
-      <IconBubble icon={icon} tone={tone} iconSize={iconSize} />
-      <Text variant="title" style={styles.title}>
+      {icon ? (
+        <View style={styles.glyph}>
+          <Icon icon={icon} size="lg" color={th.colors.text3} />
+        </View>
+      ) : null}
+      <Text variant="title3" style={styles.centered}>
         {title}
       </Text>
-      <Text variant="body" color={th.colors.textMuted} style={styles.body}>
+      <Text variant="footnote" style={[styles.centered, styles.body]}>
         {body}
       </Text>
-      <PrimaryButton
-        label={t("sign_in")}
-        icon={iconMap.LogIn}
-        onPress={onSignIn}
-        style={styles.cta}
-      />
+      <Button label={t("sign_in")} icon={iconMap.LogIn} onPress={onSignIn} style={styles.cta} />
     </CenterBox>
   )
 }
-
-function bodyStyle(variant: StateVariant, styles: StateViewStyles): TextStyle {
-  return variant === "detail" ? styles.bodyDetail : styles.body
-}
-
-type StateViewStyles = ReturnType<typeof useStyles>
 
 const useStyles = makeThemedStyles((t) => ({
   skeletonList: { paddingTop: t.space["2"] },
@@ -231,7 +169,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: t.space["8"],
-    paddingTop: t.space["16"],
+    paddingTop: t.space["12"],
   },
   centerDetail: {
     flex: 1,
@@ -255,20 +193,10 @@ const useStyles = makeThemedStyles((t) => ({
     height: INLINE_EMPTY_LAYOUT.titleLineHeight,
     justifyContent: "center",
   },
-  inlineCopy: { flex: 1, minWidth: 0 },
-  bubble: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: t.space["4"],
-  },
-  title: { textAlign: "center", marginBottom: t.space["2"] },
-  titleInline: { lineHeight: INLINE_EMPTY_LAYOUT.titleLineHeight },
-  body: { textAlign: "center", lineHeight: 20, maxWidth: 300 },
-  bodyDetail: { textAlign: "center", lineHeight: 20, maxWidth: 280 },
-  bodyInline: { lineHeight: INLINE_EMPTY_LAYOUT.bodyLineHeight },
-  cta: { marginTop: t.space["6"], minWidth: 220 },
+  inlineCopy: { flex: 1, minWidth: 0, gap: t.space.hair },
+  glyph: { marginBottom: t.space["3"] },
+  centered: { textAlign: "center" },
+  body: { marginTop: t.space["1"], maxWidth: 300 },
+  cta: { marginTop: t.space["4"] },
   ctaInline: { marginTop: t.space["3"], alignSelf: "flex-start" },
 }))

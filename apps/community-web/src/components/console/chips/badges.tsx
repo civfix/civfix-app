@@ -15,7 +15,7 @@ export function CountBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill px-1.5 text-token-12 font-bold [font-feature-settings:'tnum']",
+        "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill px-1.5 text-caption font-bold [font-feature-settings:'tnum']",
         hot
           ? "bg-console-bloom-soft text-console-bloom-strong"
           : "bg-console-surface-alt text-console-ink-2",
@@ -31,7 +31,7 @@ export function KbdHint({ keys, className }: { keys: string; className?: string 
   return (
     <kbd
       className={cn(
-        "inline-flex h-[18px] items-center rounded-xs border border-console-line bg-console-surface px-1 font-mono text-token-12 font-medium text-console-ink-3 shadow-console-1",
+        "inline-flex h-[18px] items-center rounded-xs border border-console-line bg-console-surface px-1 font-mono text-caption font-normal text-console-ink-3 shadow-console-1",
         className,
       )}
     >

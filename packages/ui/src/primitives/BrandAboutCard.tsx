@@ -94,7 +94,7 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
             {...focusRingProps}
             style={({ pressed }) => [styles.close, pressed ? styles.closePressed : null]}
           >
-            <Icon icon={iconMap.Close} size={17} color={th.colors.textSubtle} />
+            <Icon icon={iconMap.Close} size="md" color={th.colors.text3} />
           </Pressable>
 
           <ScrollView
@@ -104,8 +104,8 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
             bounces={false}
           >
             <Brand size={40} />
-            <Text style={styles.eyebrow}>{t("eyebrow", { zwnj: ZWNJ })}</Text>
-            <Text style={styles.lede}>{t("lede")}</Text>
+            <Text variant="captionStrong" style={styles.eyebrow}>{t("eyebrow", { zwnj: ZWNJ })}</Text>
+            <Text variant="body" style={styles.lede}>{t("lede")}</Text>
 
             <Pressable
               onPress={donate}
@@ -114,8 +114,8 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
               {...focusRingProps}
               style={({ pressed }) => [styles.donate, pressed ? styles.donatePressed : null]}
             >
-              <Text style={styles.donateText}>{t("support_civfix")}</Text>
-              <Icon icon={iconMap.ArrowRight} size={17} color={th.colors.onAccent} />
+              <Text variant="headline" style={styles.donateText}>{t("support_civfix")}</Text>
+              <Icon icon={iconMap.ArrowRight} size="md" color={th.colors.onAction} />
             </Pressable>
 
             <View style={styles.legalRow}>
@@ -127,9 +127,9 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
                 {...focusRingProps}
                 style={({ pressed }) => (pressed ? styles.legalPressed : null)}
               >
-                <Text style={styles.legalLink}>{t("legal.terms")}</Text>
+                <Text variant="captionStrong" style={styles.legalLink}>{t("legal.terms")}</Text>
               </Pressable>
-              <Text style={styles.legalDot}>·</Text>
+              <Text variant="caption" style={styles.legalDot}>·</Text>
               <Pressable
                 onPress={() => openLegal(PRIVACY_URL)}
                 accessibilityRole="link"
@@ -138,9 +138,9 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
                 {...focusRingProps}
                 style={({ pressed }) => (pressed ? styles.legalPressed : null)}
               >
-                <Text style={styles.legalLink}>{t("legal.privacy")}</Text>
+                <Text variant="captionStrong" style={styles.legalLink}>{t("legal.privacy")}</Text>
               </Pressable>
-              <Text style={styles.legalDot}>·</Text>
+              <Text variant="caption" style={styles.legalDot}>·</Text>
               <Pressable
                 onPress={() => openLegal(sourceUrl())}
                 accessibilityRole="link"
@@ -148,12 +148,12 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
                 hitSlop={6}
               {...focusRingProps}
               >
-                <Text style={styles.legalLink}>{t("legal.source")}</Text>
+                <Text variant="captionStrong" style={styles.legalLink}>{t("legal.source")}</Text>
               </Pressable>
             </View>
 
             {offProductionHost ? (
-              <Text
+              <Text variant="caption"
                 style={styles.apiHost}
                 accessibilityLabel={t("api_host_a11y", { host: offProductionHost })}
               >
@@ -184,15 +184,15 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.xl,
     overflow: "hidden",
-    ...t.shadows.s4,
+    ...t.shadows.overlay,
   },
   body: {
     flexGrow: 0,
   },
   bodyContent: {
-    paddingTop: 30,
+    paddingTop: t.space["8"],
     paddingHorizontal: t.space["6"],
-    paddingBottom: t.space["5"] + 2,
+    paddingBottom: t.space["6"],
   },
   close: {
     position: "absolute",
@@ -200,10 +200,10 @@ const useStyles = makeThemedStyles((t) => ({
     right: 14,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     zIndex: 2,
   },
   closePressed: {
@@ -211,17 +211,11 @@ const useStyles = makeThemedStyles((t) => ({
     transform: [{ scale: 0.92 }],
   },
   eyebrow: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 10.5,
-    letterSpacing: 0.7,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     marginTop: -t.space["1"],
   },
   lede: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 21,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
     marginTop: t.space["4"],
     marginBottom: t.space["5"],
   },
@@ -229,10 +223,10 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 9,
+    gap: t.space["2"],
     height: 50,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
     ...t.shadows.pin,
   },
   donatePressed: {
@@ -240,9 +234,7 @@ const useStyles = makeThemedStyles((t) => ({
     transform: [{ scale: 0.98 }],
   },
   donateText: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 15.5,
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   legalRow: {
     flexDirection: "row",
@@ -252,24 +244,18 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space["4"],
   },
   legalLink: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     textDecorationLine: "underline",
   },
   legalPressed: {
     opacity: 0.6,
   },
   legalDot: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   apiHost: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11,
     textAlign: "center",
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     marginTop: t.space["3"],
   },
 }))

@@ -159,7 +159,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   backdropTouch: {
     ...StyleSheet.absoluteFillObject,

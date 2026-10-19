@@ -10,7 +10,7 @@ import type { MyEventTicketSeat } from "@civfix/contract"
 import { formatTicketCode } from "@civfix/contract/host"
 import { makeThemedStyles, useTheme } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { PrimaryButton, SecondaryButton, QrTicket, useToast } from "../../primitives"
+import { Button, QrTicket, useToast } from "../../primitives"
 import { calendarSaveAvailable, saveCalendarFile } from "../../primitives/calendarFile"
 import { useCalendarFile } from "../../capabilities"
 import { useCancelEventRegistration, useMyEventTicket } from "../../data/hooks/host"
@@ -153,12 +153,12 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text variant="title2" style={styles.title} numberOfLines={2}>
           {ticket.title}
         </Text>
         <View style={styles.metaRow}>
-          <Icon icon={iconMap.Calendar} size={14} color={th.colors.textSubtle} />
-          <Text style={styles.meta}>{ticketWhen(ticket, locale)}</Text>
+          <Icon icon={iconMap.Calendar} size="sm" color={th.colors.text3} />
+          <Text variant="footnote" style={styles.meta}>{ticketWhen(ticket, locale)}</Text>
         </View>
         {where?.address ? (
           <AddressRow
@@ -171,21 +171,21 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
         ) : null}
         {ticket.ticketTypeName ? (
           <View style={styles.metaRow}>
-            <Icon icon={iconMap.Ticket} size={14} color={th.colors.textSubtle} />
-            <Text style={styles.meta}>{ticket.ticketTypeName}</Text>
+            <Icon icon={iconMap.Ticket} size="sm" color={th.colors.text3} />
+            <Text variant="footnote" style={styles.meta}>{ticket.ticketTypeName}</Text>
           </View>
         ) : null}
       </View>
 
       {waitlisted ? (
         <View style={styles.waitlist} accessibilityRole="alert">
-          <Icon icon={iconMap.Hourglass} size={16} color={th.colors.sun["700"]} />
-          <Text style={styles.waitlistText}>
+          <Icon icon={iconMap.Hourglass} size="sm" color={th.colors.warning} />
+          <Text variant="footnoteStrong" style={styles.waitlistText}>
             {t("mine.position", { position: ticket.waitlistPosition as number })}
           </Text>
         </View>
       ) : seats.length === 0 ? (
-        <Text style={styles.muted}>{t("state.no_seats")}</Text>
+        <Text variant="footnote" style={styles.muted}>{t("state.no_seats")}</Text>
       ) : (
         <>
           <RNScrollView
@@ -214,23 +214,23 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
             ))}
           </RNScrollView>
           {seats.length > 1 ? (
-            <Text style={styles.pageIndicator}>
+            <Text variant="captionStrong" style={styles.pageIndicator}>
               {t("qr.page", { index: Math.min(page, seats.length - 1) + 1, total: seats.length })}
             </Text>
           ) : null}
-          {active?.holderName ? <Text style={styles.holder}>{active.holderName}</Text> : null}
+          {active?.holderName ? <Text variant="headline" style={styles.holder}>{active.holderName}</Text> : null}
         </>
       )}
 
       {errorText ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
           {errorText}
         </Text>
       ) : null}
 
       <View style={styles.actions}>
         {calendarSaveAvailable({ writer: calendarWriter }) ? (
-          <PrimaryButton
+          <Button
             label={t("calendar.add")}
             icon={iconMap.Calendar}
             loading={icsDocument.isFetching}
@@ -238,10 +238,10 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
           />
         ) : null}
         {ticket.canCancel ? (
-          <SecondaryButton
+          <Button variant="secondary"
             label={t("mine.cancel")}
             onPress={() => setConfirmingCancel(true)}
-            size="sm"
+            size="compact"
             disabled={cancel.isPending}
           />
         ) : null}
@@ -272,25 +272,19 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   title: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["20"],
     color: t.colors.text,
   },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   meta: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   muted: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   waitlist: {
     flexDirection: "row",
@@ -298,13 +292,11 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     padding: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.sun["50"],
+    backgroundColor: t.colors.fill,
   },
   waitlistText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.sun["700"],
+    color: t.colors.warning,
   },
   pager: {
     marginHorizontal: -t.space["4"],
@@ -315,22 +307,16 @@ const useStyles = makeThemedStyles((t) => ({
   },
   pageIndicator: {
     textAlign: "center",
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   holder: {
     textAlign: "center",
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   actions: {
     gap: t.space["2"],
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

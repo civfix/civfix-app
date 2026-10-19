@@ -40,14 +40,14 @@ function ActionCard({
       {...focusRingProps}
       style={({ pressed }) => [styles.card, pressed ? styles.pressed : null]}
     >
-      <View style={[styles.cardIcon, { backgroundColor: th.colors.neutral.card }]}>
-        <Icon icon={icon} size={19} color={tone} />
+      <View style={[styles.cardIcon, { backgroundColor: th.colors.surface }]}>
+        <Icon icon={icon} size="md" color={tone} />
       </View>
       <View style={styles.cardMeta}>
-        <Text style={styles.cardTitle}>{title}</Text>
-        <Text style={styles.cardSub}>{sub}</Text>
+        <Text variant="headline" style={styles.cardTitle}>{title}</Text>
+        <Text variant="caption" style={styles.cardSub}>{sub}</Text>
       </View>
-      <Icon icon={iconMap.ChevronRight} size={17} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="md" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -104,16 +104,16 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.locationRow}>
-        <Icon icon={iconMap.MapPin} size={16} color={th.colors.brand.bloom} />
-        <Text style={styles.locationText} numberOfLines={2}>
+        <Icon icon={iconMap.MapPin} size="sm" color={th.colors.action} />
+        <Text variant="headline" style={styles.locationText} numberOfLines={2}>
           {display}
         </Text>
       </View>
 
       {confirmReset ? (
         <View style={styles.confirm}>
-          <Text style={styles.confirmTitle}>{t("dropPin.confirm.title")}</Text>
-          <Text style={styles.confirmBody}>{t("dropPin.confirm.body")}</Text>
+          <Text variant="headline" style={styles.confirmTitle}>{t("dropPin.confirm.title")}</Text>
+          <Text variant="footnote" style={styles.confirmBody}>{t("dropPin.confirm.body")}</Text>
           <View style={styles.confirmActions}>
             <Pressable
               onPress={() => setConfirmReset(false)}
@@ -122,7 +122,7 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
               {...focusRingProps}
               style={({ pressed }) => [styles.confirmKeep, pressed ? styles.pressed : null]}
             >
-              <Text style={styles.confirmKeepText}>{t("dropPin.confirm.keep")}</Text>
+              <Text variant="headline" style={styles.confirmKeepText}>{t("dropPin.confirm.keep")}</Text>
             </Pressable>
             <Pressable
               onPress={onConfirmReset}
@@ -131,14 +131,13 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
               {...focusRingProps}
               style={({ pressed }) => [styles.confirmDiscard, pressed ? styles.pressed : null]}
             >
-              <Text style={styles.confirmDiscardText}>{t("dropPin.confirm.discard")}</Text>
+              <Text variant="headline" style={styles.confirmDiscardText}>{t("dropPin.confirm.discard")}</Text>
             </Pressable>
           </View>
         </View>
       ) : (
-        <ActionCard
+        <ActionCard tone={th.colors.action}
           icon={iconMap.Camera}
-          tone={th.colors.brand.bloom}
           title={t("dropPin.report.title")}
           sub={t("dropPin.report.sub")}
           onPress={onReport}
@@ -152,7 +151,7 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
         {...focusRingProps}
         style={({ pressed }) => [styles.cancel, pressed ? styles.pressed : null]}
       >
-        <Text style={styles.cancelText}>{t("dropPin.cancel")}</Text>
+        <Text variant="headline" style={styles.cancelText}>{t("dropPin.cancel")}</Text>
       </Pressable>
     </ScrollView>
   )
@@ -172,29 +171,27 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-    backgroundColor: t.colors.neutral.card,
+    backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["3"],
   },
   locationText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   card: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    backgroundColor: t.colors.neutral.card,
+    backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["3"] + 2,
+    paddingVertical: t.space["4"],
   },
   cardIcon: {
     width: 38,
@@ -204,41 +201,32 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   cardMeta: {
     flex: 1,
-    gap: 2,
+    gap: t.space.hair,
   },
   cardTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   cardSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   confirm: {
     gap: t.space["2"],
-    backgroundColor: t.colors.neutral.card,
+    backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["4"],
   },
   confirmTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   confirmBody: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   confirmActions: {
     flexDirection: "row",
@@ -253,12 +241,10 @@ const useStyles = makeThemedStyles((t) => ({
     height: MIN_TOUCH_TARGET,
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   confirmKeepText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   confirmDiscard: {
     flex: 1,
@@ -266,12 +252,10 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     height: MIN_TOUCH_TARGET,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
   },
   confirmDiscardText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   cancel: {
     alignItems: "center",
@@ -279,9 +263,7 @@ const useStyles = makeThemedStyles((t) => ({
     height: MIN_TOUCH_TARGET,
   },
   cancelText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   pressed: {
     opacity: 0.9,

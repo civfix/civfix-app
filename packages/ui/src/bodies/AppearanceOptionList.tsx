@@ -101,6 +101,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
 }))

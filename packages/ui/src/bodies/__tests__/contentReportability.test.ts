@@ -105,7 +105,7 @@ describe("the overflow button is one primitive with one hit target", () => {
       "state.pressed ? styles.moreHaloPressed : webHover(state) ? styles.moreHaloHovered : null",
     )
     expect(BUTTON).toContain(
-      "<Icon icon={iconMap.Ellipsis} size={RHYTHM.overflowGlyph} color={th.colors.textMuted} />",
+      "<Icon icon={iconMap.Ellipsis} size={RHYTHM.overflowGlyph} color={th.colors.text2} />",
     )
   })
 

@@ -214,9 +214,9 @@ export function ConsoleToastProvider({ children }: { children: ReactNode }) {
               className={cn("absolute inset-y-0 left-0 w-1", TONE_ACCENT[item.tone ?? "default"])}
             />
             <div className="min-w-0 flex-1">
-              <p className="text-token-13 font-semibold">{item.title}</p>
+              <p className="text-footnote font-semibold">{item.title}</p>
               {item.description ? (
-                <p className="mt-0.5 text-token-12 text-console-toast-ink-dim">
+                <p className="mt-0.5 text-caption text-console-toast-ink-dim">
                   {item.description}
                 </p>
               ) : null}

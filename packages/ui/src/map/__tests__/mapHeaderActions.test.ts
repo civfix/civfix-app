@@ -8,7 +8,7 @@ const controls = read("../MapControls.tsx")
 describe("MapHeaderActions", () => {
   it("reuses the feed header controls so the map top-right is pixel-identical to Your Feed", () => {
     expect(source).toContain('from "../bodies/HeaderProfileButton"')
-    expect(source).toContain('<HeaderProfileButton surface="solid" />')
+    expect(source).toContain('<HeaderProfileButton surface="overlay" />')
     expect(source).toContain("<MapThemeToggle variant=\"solid\" />")
   })
 

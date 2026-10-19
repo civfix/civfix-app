@@ -25,7 +25,7 @@ type Answer = GetEventRegistrationAnswersResponse["answers"][number]
 
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mb-token-2 text-token-12 font-bold uppercase tracking-wider text-console-ink-3">
+    <h3 className="mb-token-2 text-caption font-bold text-console-ink-3">
       {children}
     </h3>
   )
@@ -51,7 +51,7 @@ export function RegistrationSection({
   return (
     <section>
       <SectionHeading>{t("drawer.registration")}</SectionHeading>
-      <dl className="flex flex-col gap-token-2 text-token-13">
+      <dl className="flex flex-col gap-token-2 text-footnote">
         <DetailRow label={t("drawer.ticket_type")}>
           {registration.ticketTypeName ?? <EmptyValue />}
         </DetailRow>
@@ -64,7 +64,7 @@ export function RegistrationSection({
         ) : null}
         <DetailRow label={t("drawer.source")}>{t(`source.${registration.source}`)}</DetailRow>
       </dl>
-      <p className="mt-token-2 text-token-12 text-console-ink-3">{t("drawer.no_contact")}</p>
+      <p className="mt-token-2 text-caption text-console-ink-3">{t("drawer.no_contact")}</p>
     </section>
   )
 }
@@ -94,14 +94,14 @@ export function SeatsSection({
         {registration.seats.map((seat, index) => (
           <li
             key={seat.id}
-            className="flex items-center gap-token-2 px-token-3 py-token-2 text-token-13"
+            className="flex items-center gap-token-2 px-token-3 py-token-2 text-footnote"
           >
             <span className="min-w-0 flex-1 truncate text-console-ink">
               {seat.attendeeName ?? t("drawer.seat_n", { n: index + 1 })}
             </span>
             {seat.checkedInAt ? (
               <>
-                <span className="text-token-12 text-console-ink-3">
+                <span className="text-caption text-console-ink-3">
                   {format.time(seat.checkedInAt)}
                 </span>
                 {seat.checkinMethod ? (
@@ -133,7 +133,7 @@ export function SeatsSection({
           </li>
         ))}
         {registration.seats.length === 0 ? (
-          <li className="px-token-3 py-token-3 text-token-13 text-console-ink-3">
+          <li className="px-token-3 py-token-3 text-footnote text-console-ink-3">
             {t("drawer.no_seats")}
           </li>
         ) : null}
@@ -177,9 +177,9 @@ export function AnswersSection({
         onRetry={() => void answers.refetch()}
         skeleton={<LoadingState count={2} />}
         empty={(answers.data?.answers.length ?? 0) === 0}
-        emptyState={<p className="text-token-13 text-console-ink-3">{t("drawer.no_answers")}</p>}
+        emptyState={<p className="text-footnote text-console-ink-3">{t("drawer.no_answers")}</p>}
       >
-        <dl className="flex flex-col gap-token-2 text-token-13">
+        <dl className="flex flex-col gap-token-2 text-footnote">
           {(answers.data?.answers ?? []).map((answer) => (
             <div key={answer.questionId} className="flex flex-col gap-0.5">
               <dt className="text-console-ink-3">{answer.prompt}</dt>

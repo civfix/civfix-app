@@ -20,7 +20,7 @@ export function RoleChip({ label, tone = "neutral" }: RoleChipProps) {
         tone === "slot" ? styles.chipSlot : null,
       ]}
     >
-      <Text
+      <Text variant="captionStrong"
         style={[
           styles.label,
           tone === "lead" ? styles.labelLead : null,
@@ -38,32 +38,29 @@ const useStyles = makeThemedStyles((t) => ({
   chip: {
     flexShrink: 0,
     paddingHorizontal: t.space["2"],
-    paddingVertical: 2,
+    paddingVertical: t.space.hair,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   chipLead: {
-    backgroundColor: t.colors.moss["50"],
-    borderColor: t.colors.moss["100"],
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.fill,
   },
   chipSlot: {
     flexShrink: 1,
     maxWidth: 120,
-    backgroundColor: t.colors.sky["50"],
-    borderColor: t.colors.sky["100"],
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.fill,
   },
   label: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["12"],
-    letterSpacing: 0.4,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   labelLead: {
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   labelSlot: {
-    color: t.colors.sky["700"],
+    color: t.colors.text2,
   },
 }))

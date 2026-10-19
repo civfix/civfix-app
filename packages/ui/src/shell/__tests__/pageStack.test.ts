@@ -327,7 +327,7 @@ describe("backPressDecision - the back-chip double-tap gate", () => {
     const bar = readFileSync(new URL("../DetailBar.tsx", import.meta.url), "utf8")
     expect(bar).toMatch(/backPressDecision\(now, lastBackRef\.current, BACK_PRESS_WINDOW_MS\)/)
     expect(bar).toMatch(/const BACK_PRESS_WINDOW_MS = motion\.pagePop\.duration/)
-    expect(bar).toMatch(/onPress=\{handleBack\}/)
+    expect(bar).toMatch(/onBack=\{showBack \? handleBack : undefined\}/)
   })
 })
 

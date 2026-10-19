@@ -61,7 +61,7 @@ function ReplyToLine({
   const th = useTheme()
   if (parentDeleted(parent)) {
     return (
-      <Text variant="caption" color={th.colors.textSubtle} numberOfLines={1} style={styles.replyToLine}>
+      <Text variant="caption" color={th.colors.text3} numberOfLines={1} style={styles.replyToLine}>
         {t("thread.parent_unavailable")}
       </Text>
     )
@@ -80,7 +80,7 @@ function ReplyToLine({
       {...focusRingProps}
       style={({ pressed }) => [styles.replyToPress, pressed ? styles.pressed : null]}
     >
-      <Text variant="caption" color={th.colors.textSubtle} numberOfLines={1}>
+      <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -128,8 +128,8 @@ export function ThreadFocalPost({
 
       {model.repostAttribution ? (
         <View style={styles.repostAttribution}>
-          <Icon icon={iconMap.Repeat2} size={15} color={th.colors.textMuted} />
-          <Text variant="caption" color={th.colors.textMuted} style={styles.repostAttributionText}>
+          <Icon icon={iconMap.Repeat2} size="sm" color={th.colors.text2} />
+          <Text variant="caption" color={th.colors.text2} style={styles.repostAttributionText}>
             {model.repostAttribution}
           </Text>
         </View>
@@ -155,7 +155,7 @@ export function ThreadFocalPost({
           />
           <View style={styles.authorCopy}>
             <View style={styles.nameRow}>
-              <Text numberOfLines={1} style={styles.authorName}>
+              <Text variant="title3" numberOfLines={1} style={styles.authorName}>
                 {identity.name}
               </Text>
               {identity.official ? <VerifiedBadge size="sm" /> : null}
@@ -164,7 +164,7 @@ export function ThreadFocalPost({
               ) : null}
             </View>
             {identity.handleLabel ? (
-              <Text variant="caption" color={th.colors.textSubtle} numberOfLines={1}>
+              <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
                 {identity.handleLabel}
               </Text>
             ) : null}
@@ -189,17 +189,17 @@ export function ThreadFocalPost({
           {...focusRingProps}
           style={({ pressed }) => [styles.viaRow, pressed ? styles.pressed : null]}
         >
-          <Text variant="caption" color={th.colors.textSubtle} numberOfLines={1}>
+          <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
             {identity.viaLabel}
           </Text>
         </Pressable>
       ) : null}
 
       {!isFix && !isRepost && bodySegments.length > 0 ? (
-        <Text style={styles.body}>
+        <Text variant="title2" style={styles.body}>
           {bodySegments.map((segment, index) =>
             segment.kind === "mention" ? (
-              <Text
+              <Text variant="title2"
                 key={`${segment.userId}-${index}`}
                 style={styles.bodyMention}
                 accessibilityRole="link"
@@ -222,11 +222,11 @@ export function ThreadFocalPost({
 
       {isFix && post.report ? (
         <View style={[styles.block, styles.fixBlock]}>
-          <Text variant="title" style={styles.fixTitle}>
+          <Text variant="title2" style={styles.fixTitle}>
             {post.report.title}
           </Text>
           {model.resolutionLabel ? (
-            <Text style={styles.resolutionText}>{model.resolutionLabel}</Text>
+            <Text variant="footnoteStrong" style={styles.resolutionText}>{model.resolutionLabel}</Text>
           ) : null}
           {model.categoryLabel ? (
             <View
@@ -235,7 +235,7 @@ export function ThreadFocalPost({
                 { backgroundColor: wash(categoryColor(post.report.category, th.scheme), 0.82, th) },
               ]}
             >
-              <Text style={[styles.categoryPillText, { color: categoryColor(post.report.category, th.scheme) }]}>
+              <Text variant="captionStrong" style={[styles.categoryPillText, { color: categoryColor(post.report.category, th.scheme) }]}>
                 {model.categoryLabel}
               </Text>
             </View>
@@ -280,7 +280,7 @@ export function ThreadFocalPost({
       ) : null}
 
       {timestampLine ? (
-        <Text variant="caption" color={th.colors.textSubtle} style={styles.timestamp}>
+        <Text variant="caption" color={th.colors.text3} style={styles.timestamp}>
           {timestampLine}
         </Text>
       ) : null}
@@ -292,9 +292,9 @@ export function ThreadFocalPost({
           <View style={styles.statsRow}>
             {stats.map((stat) => (
               <Text key={stat.key} variant="caption">
-                <Text style={styles.statCount}>{formatPostActionCount(stat.count)}</Text>
+                <Text variant="headline" style={styles.statCount}>{formatPostActionCount(stat.count)}</Text>
                 {" "}
-                <Text style={styles.statLabel}>{stat.label}</Text>
+                <Text variant="footnote" style={styles.statLabel}>{stat.label}</Text>
               </Text>
             ))}
           </View>
@@ -356,7 +356,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   viaRow: {
     alignSelf: "flex-start",
-    marginTop: 2,
+    marginTop: t.space.hair,
   },
   root: {
     paddingHorizontal: t.space["4"],
@@ -376,8 +376,8 @@ const useStyles = makeThemedStyles((t) => ({
   repostAttribution: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    paddingBottom: 9,
+    gap: t.space["2"],
+    paddingBottom: t.space["2"],
   },
   repostAttributionText: {
     fontFamily: t.fontFamily.bodySemiBold,
@@ -385,46 +385,36 @@ const useStyles = makeThemedStyles((t) => ({
   authorRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: t.space["2"],
   },
   authorTarget: {
     flex: 1,
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: t.space["2"],
     borderRadius: t.radius.md,
   },
   authorCopy: {
     flex: 1,
     minWidth: 0,
-    gap: 1,
+    gap: t.space.hair,
   },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
   },
   authorName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["16"],
-    lineHeight: 21,
     color: t.colors.text,
   },
   body: {
     marginTop: t.space["3"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 19,
-    lineHeight: 26,
-    letterSpacing: -0.1,
     color: t.colors.text,
   },
   bodyMention: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 19,
-    lineHeight: 26,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   block: {
     marginTop: t.space["3"],
@@ -433,69 +423,59 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   fixTitle: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 16.5,
-    lineHeight: 21,
+    ...t.type.title3,
   },
   resolutionText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 17,
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   categoryPill: {
     alignSelf: "flex-start",
-    paddingHorizontal: 9,
-    paddingVertical: 2.5,
+    paddingHorizontal: t.space["2"],
+    paddingVertical: t.space.hair,
     borderRadius: t.radius.pill,
   },
   categoryPillText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 10.5,
-    lineHeight: 12,
+    color: t.colors.text,
   },
   timestamp: {
-    marginTop: 14,
+    marginTop: t.space["4"],
   },
   divider: {
     marginTop: t.space["3"],
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
   statsRow: {
     flexDirection: "row",
     gap: t.space["5"],
-    paddingVertical: 10,
+    paddingVertical: t.space["2"],
   },
   statCount: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   statLabel: {
-    fontSize: 13.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   actionBar: {
-    marginTop: 2,
+    marginTop: t.space.hair,
     marginHorizontal: -postActionGlyphInset(postActionLayout("focal")),
   },
   openingDivider: {
     marginTop: t.space["2"],
     marginHorizontal: -t.space["4"],
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
   skeletonAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: t.colors.surfaceTint,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.fill,
   },
   skeletonBar: {
     height: 14,
-    borderRadius: 7,
-    backgroundColor: t.colors.surfaceTint,
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.fill,
   },
   skeletonName: {
     width: 120,
@@ -509,12 +489,12 @@ const useStyles = makeThemedStyles((t) => ({
   },
   skeletonLineFull: {
     height: 26,
-    borderRadius: 13,
+    borderRadius: t.radius.md,
     width: "100%",
   },
   skeletonLineShort: {
     height: 26,
-    borderRadius: 13,
+    borderRadius: t.radius.md,
     width: "60%",
   },
 }))

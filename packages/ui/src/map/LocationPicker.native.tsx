@@ -183,12 +183,12 @@ export function LocationPicker({
       <View style={fullBleed ? styles.wrapFull : [styles.wrap, { height }]}>
         {pickerSurface(cameraSeed, centerSettled) === "search" ? (
           <View style={styles.pending} accessibilityLiveRegion="polite">
-            <Text style={styles.pendingText}>{t("hint.search_address")}</Text>
+            <Text variant="captionStrong" style={styles.pendingText}>{t("hint.search_address")}</Text>
           </View>
         ) : (
           <View style={styles.pending} accessibilityRole="progressbar" accessibilityLiveRegion="polite">
-            <ActivityIndicator color={th.colors.textSubtle} />
-            <Text style={styles.pendingText}>{t("hint.pending")}</Text>
+            <ActivityIndicator color={th.colors.text3} />
+            <Text variant="captionStrong" style={styles.pendingText}>{t("hint.pending")}</Text>
           </View>
         )}
       </View>
@@ -232,7 +232,7 @@ export function LocationPicker({
           otherwise sit under that bottom bar. */}
       {fullBleed ? null : (
         <View style={styles.hint}>
-          <Text style={styles.hintText} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.hintText} numberOfLines={1}>
             {picked ? t("hint.move") : t("hint.place")}
           </Text>
         </View>
@@ -249,15 +249,15 @@ const useStyles = makeThemedStyles((t) => ({
   wrap: {
     borderRadius: t.radius.lg,
     overflow: "hidden",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     justifyContent: "flex-end",
   },
   // Full-screen picker: fill the parent edge-to-edge, no card chrome. paper-2 shows while tiles load.
   wrapFull: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     justifyContent: "flex-end",
   },
   // The "no centre known yet" surface, in place of the map (see the early return): the same warm paper-2
@@ -271,9 +271,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
   },
   pendingText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     textAlign: "center",
   },
   map: {
@@ -289,17 +287,15 @@ const useStyles = makeThemedStyles((t) => ({
     alignSelf: "center",
     marginBottom: t.space["3"],
     paddingHorizontal: t.space["3"],
-    paddingVertical: 7,
+    paddingVertical: t.space["2"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.glass.button.fill,
+    backgroundColor: t.chrome.button.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.button.border,
+    borderColor: t.chrome.button.border,
     maxWidth: "90%",
     pointerEvents: "none",
   },
   hintText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
     color: t.colors.text,
   },
 }))

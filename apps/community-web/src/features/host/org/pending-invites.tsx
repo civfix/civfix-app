@@ -107,11 +107,11 @@ export function PendingInvites() {
       <div className="border-b border-console-line px-token-4 py-token-3">
         <h2
           id="org-pending-invites-title"
-          className="font-display text-token-16 font-bold text-console-ink"
+          className="font-display text-title3 font-bold text-console-ink"
         >
           {t("invites.title", { defaultValue: "Pending invites" })}
         </h2>
-        <p className="text-token-12 text-console-ink-3">
+        <p className="text-caption text-console-ink-3">
           {t("invites.subtitle", {
             days: ORG_INVITE_TTL_DAYS,
             defaultValue: `Invites expire after ${ORG_INVITE_TTL_DAYS} days. Revoke one to stop the link working.`,
@@ -144,7 +144,7 @@ export function PendingInvites() {
               <>
                 <Chip kind="org-role" value={invite.role} size="sm" />
                 {expired ? (
-                  <span className="inline-flex items-center rounded-pill border border-current/25 bg-console-surface-alt px-2 py-0.5 text-token-11 font-semibold text-console-ink-3">
+                  <span className="inline-flex items-center rounded-pill border border-current/25 bg-console-surface-alt px-2 py-0.5 text-caption font-semibold text-console-ink-3">
                     {t("invites.status_expired", { defaultValue: "Expired" })}
                   </span>
                 ) : null}

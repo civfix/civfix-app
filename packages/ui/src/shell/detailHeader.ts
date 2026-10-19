@@ -11,24 +11,17 @@ export const DETAIL_ACTION_RADIUS = DETAIL_BACK_RADIUS
 export const DETAIL_ACTION_ICON_SIZE = HEADER_GLYPH_SIZE
 export const DETAIL_ACTION_HIT_SLOP = 8
 
-export function detailTitleStyle(fontSize: number, t: Theme): TextStyle {
+/** Every detail and sheet title: title3. The size argument is gone because the role, not the screen, sets it. */
+export function detailTitleStyle(t: Theme): TextStyle {
   return {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize,
+    ...t.type.title3,
     color: t.colors.text,
   }
 }
 
-const TAB_ROOT_TITLE_SIZE = 32
-const TAB_ROOT_TITLE_LINE_HEIGHT = 39
-const TAB_ROOT_TITLE_TRACKING = -0.5
-
 export function tabRootTitleStyle(t: Theme): TextStyle {
   return {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: TAB_ROOT_TITLE_SIZE,
-    lineHeight: TAB_ROOT_TITLE_LINE_HEIGHT,
-    letterSpacing: TAB_ROOT_TITLE_TRACKING,
+    ...t.type.title1,
     color: t.colors.text,
   }
 }

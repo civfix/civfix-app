@@ -20,7 +20,7 @@ export function HostBodyState({ state, t }: HostBodyStateProps) {
   if (state === "loading") {
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Text style={styles.muted}>{t("state.loading")}</Text>
+        <Text variant="footnote" style={styles.muted}>{t("state.loading")}</Text>
       </ScrollView>
     )
   }
@@ -42,8 +42,6 @@ export const useHostBodyStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["10"],
   },
   muted: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

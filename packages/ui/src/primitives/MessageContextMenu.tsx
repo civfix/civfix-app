@@ -135,7 +135,7 @@ export function MessageContextMenu({
   const handleAction = (action: ContextMenuAction) => run(action.onPress)
 
   const renderActionRow = (action: ContextMenuAction) => {
-    const color = action.destructive ? th.colors.dangerInk : th.colors.text
+    const color = action.destructive ? th.colors.danger : th.colors.text
     return (
       <Pressable
         key={action.key}
@@ -153,7 +153,7 @@ export function MessageContextMenu({
       >
         <MenuItemContent
           icon={action.icon}
-          iconSize={16}
+          iconSize="sm"
           color={color}
           label={action.label}
           labelStyle={styles.rowLabel}
@@ -182,7 +182,7 @@ export function MessageContextMenu({
           state.pressed ? styles.glyphPressed : null,
         ]}
       >
-        <Text style={[compact ? styles.glyphCompact : styles.glyph, webNoSelect]}>
+        <Text variant="body" style={[compact ? styles.glyphCompact : styles.glyph, webNoSelect]}>
           {REACTION_GLYPH[emoji]}
         </Text>
       </Pressable>
@@ -391,7 +391,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   scrimTouch: {
     ...StyleSheet.absoluteFillObject,
@@ -408,8 +408,8 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    borderColor: t.colors.separator,
+    ...t.shadows.overlay,
   },
   reactionCardCentered: {
     position: "relative",
@@ -435,20 +435,17 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   glyphButtonSelected: {
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: 1,
-    borderColor: t.colors.bloom["700"],
+    borderColor: t.colors.action,
   },
   glyph: {
-    fontSize: 22,
-    lineHeight: 28,
+    ...t.type.title2,
   },
   glyphCompact: {
-    fontSize: t.fontSize["16"],
-    lineHeight: 20,
   },
   glyphHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   glyphPressed: {
     opacity: 0.6,
@@ -473,7 +470,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
     marginVertical: t.space["1"],
     marginHorizontal: t.space["1"],
   },

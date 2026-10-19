@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { tokens, darkColor } from "@civfix/tokens"
-import { ACCENT_TEXT, makeThemeColors } from "../schemes"
+import { ACTION_INK, makeThemeColors } from "../schemes"
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8")
 const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
@@ -40,64 +40,35 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** What an rgba() ring actually paints over an opaque backdrop. */
-function over(hex: string, alpha: number, backdrop: string): string {
-  const f = rgb(hex)
-  const b = rgb(backdrop)
-  const mix = (i: 0 | 1 | 2) =>
-    Math.round(f[i] * alpha + b[i] * (1 - alpha))
-      .toString(16)
-      .padStart(2, "0")
-  return `#${mix(0)}${mix(1)}${mix(2)}`
-}
+const GROUND = tokens.color.role.bg
+const FILL = tokens.color.role.fill
+const RING = tokens.color.role.action
+const RING_DARK = darkColor.role.action
 
-const SAND = tokens.color.neutral.paper
-const CARD = tokens.color.neutral.card
-const RING = "#B03A2C"
-const RING_DARK = "#F79185"
-
-describe("the focus ring's ink clears 3:1 on both civfix surfaces", () => {
-  it("is the accentText coral, single-sourced with theme.colors.accentText", () => {
-    expect(SAND).toBe("#F4EFE6")
-    expect(CARD).toBe("#FFFDF8")
-    expect(ACCENT_TEXT.light).toBe(RING)
-    expect(affordancesCode).toContain("export const FOCUS_RING_COLOR = ACCENT_TEXT.light")
-    expect(makeThemeColors("light").accentText).toBe(RING)
+describe("the focus ring's ink clears 3:1 on every civfix surface", () => {
+  it("is the action ink, single-sourced with theme.colors.action", () => {
+    expect(ACTION_INK.light).toBe(RING)
+    expect(affordancesCode).toContain("export const FOCUS_RING_COLOR = ACTION_INK.light")
+    expect(makeThemeColors("light").action).toBe(RING)
   })
 
-  it("has a dark-scheme ink, single-sourced with the dark accentText, injected under :root.dark", () => {
-    expect(ACCENT_TEXT.dark).toBe(RING_DARK)
-    expect(affordancesCode).toContain("export const FOCUS_RING_COLOR_DARK = ACCENT_TEXT.dark")
-    expect(makeThemeColors("dark").accentText).toBe(RING_DARK)
+  it("has a dark-scheme ink, single-sourced with the dark action, injected under :root.dark", () => {
+    expect(ACTION_INK.dark).toBe(RING_DARK)
+    expect(affordancesCode).toContain("export const FOCUS_RING_COLOR_DARK = ACTION_INK.dark")
+    expect(makeThemeColors("dark").action).toBe(RING_DARK)
     expect(affordancesCode).toContain(":root.dark")
-    expect(contrast(RING_DARK, darkColor.neutral.paper)).toBeGreaterThanOrEqual(3)
-    expect(contrast(RING_DARK, darkColor.neutral.card)).toBeGreaterThanOrEqual(3)
+    expect(contrast(RING_DARK, darkColor.role.bg)).toBeGreaterThanOrEqual(3)
+    expect(contrast(RING_DARK, darkColor.role.surface)).toBeGreaterThanOrEqual(3)
   })
 
-  it("measures >= 3:1 against sand AND against a card", () => {
-    expect(contrast(RING, SAND)).toBeGreaterThanOrEqual(3)
-    expect(contrast(RING, CARD)).toBeGreaterThanOrEqual(3)
-    // The measured figures, so a hue tweak that still scrapes 3:1 is visible in the diff.
-    expect(+contrast(RING, SAND).toFixed(2)).toBe(5.26)
-    expect(+contrast(RING, CARD).toFixed(2)).toBe(5.92)
-  })
-
-  it("is a real raise: the token's own 30% fill coral fails both by a factor of three", () => {
-    const spec = /^0 0 0 \d+(?:\.\d+)?px\s+rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/.exec(tokens.shadow.ring)
-    expect(spec).not.toBeNull()
-    const parts = spec ?? ["", "0", "0", "0", "1"]
-    const hex2 = (c: string) => Number(c).toString(16).padStart(2, "0")
-    const fill = `#${hex2(String(parts[1]))}${hex2(String(parts[2]))}${hex2(String(parts[3]))}`
-    const alpha = Number(parts[4])
-    expect(contrast(over(fill, alpha, SAND), SAND)).toBeLessThan(1.5)
-    expect(contrast(over(fill, alpha, CARD), CARD)).toBeLessThan(1.5)
+  it("measures >= 3:1 against the ground and against the fill", () => {
+    expect(contrast(RING, GROUND)).toBeGreaterThanOrEqual(3)
+    expect(contrast(RING, FILL)).toBeGreaterThanOrEqual(3)
   })
 })
 
 describe("the ring's geometry", () => {
   it("keeps the token's 3px footprint, spending 1px of it as a gap", () => {
-    // The gap keeps the ring legible against the control too: accentText is under 3:1 on the ink orb.
-    expect(contrast(RING, tokens.color.neutral.ink)).toBeLessThan(3)
     expect(affordancesCode).toContain("export const FOCUS_RING_OFFSET = 1")
     expect(affordancesCode).toContain(
       "export const FOCUS_RING_WIDTH = FOCUS_RING_FOOTPRINT - FOCUS_RING_OFFSET",
@@ -109,8 +80,6 @@ describe("the ring's geometry", () => {
   it("emits the offset into the injected rule rather than a hard 0", () => {
     expect(affordancesCode).toContain("outline-offset:${FOCUS_RING_OFFSET}px")
     expect(affordancesCode).not.toContain("outline-offset:0")
-    // WCAG 2.4.13 asks for a stroke of at least 2px.
-    expect(3 - 1).toBeGreaterThanOrEqual(2)
   })
 })
 
@@ -121,8 +90,9 @@ describe("the shell chrome opts in", () => {
     expect((mapControls.match(/\{\.\.\.focusRingProps\}/g) ?? []).length).toBe(3)
   })
 
-  it("ExpandedShell tags the panel-header Back chip and the resize handle", () => {
+  it("ExpandedShell tags the resize handle; the panel header's Back comes from the shared IconButton", () => {
     expect(expandedShell).toContain("focusRingProps")
-    expect((expandedShell.match(/\{\.\.\.focusRingProps\}/g) ?? []).length).toBe(2)
+    expect((expandedShell.match(/\{\.\.\.focusRingProps\}/g) ?? []).length).toBe(1)
+    expect(expandedShell).toContain("<ScreenHeader")
   })
 })

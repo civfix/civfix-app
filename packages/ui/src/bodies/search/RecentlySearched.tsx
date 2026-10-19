@@ -18,7 +18,7 @@ export function RecentlySearched() {
   return (
     <>
       <View style={styles.sectionHeader}>
-        <Text accessibilityRole="header" {...headingLevel(2)} style={styles.sectionTitle}>
+        <Text variant="title2" accessibilityRole="header" {...headingLevel(2)} style={styles.sectionTitle}>
           {t("search_page.recent")}
         </Text>
         {recent.length > 0 ? (
@@ -46,17 +46,17 @@ export function RecentlySearched() {
               ]}
             >
               <View style={styles.recentIcon}>
-                <Icon icon={iconMap.Clock} size={17} color={th.colors.textMuted} />
+                <Icon icon={iconMap.Clock} size="md" color={th.colors.text2} />
               </View>
-              <Text style={styles.recentLabel} numberOfLines={1}>
+              <Text variant="headline" style={styles.recentLabel} numberOfLines={1}>
                 {item}
               </Text>
-              <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textSubtle} />
+              <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
             </Pressable>
           ))}
         </View>
       ) : (
-        <Text style={styles.emptyRecents}>{t("search_page.recent_empty")}</Text>
+        <Text variant="body" style={styles.emptyRecents}>{t("search_page.recent_empty")}</Text>
       )}
     </>
   )

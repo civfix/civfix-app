@@ -1,7 +1,7 @@
 import React from "react"
 import { Pressable, View } from "react-native"
 import { PRESSED_OPACITY, makeThemedStyles, useTheme } from "@/theme"
-import { Text, PrimaryButton } from "@civfix/ui"
+import { Text, Button } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 
 export function OnboardingFooter({
@@ -18,7 +18,7 @@ export function OnboardingFooter({
   const styles = useStyles()
   return (
     <View style={styles.footer}>
-      <PrimaryButton
+      <Button
         label={t("nav.next")}
         accessibilityLabel={t("a11y.next")}
         onPress={onNext}
@@ -31,7 +31,7 @@ export function OnboardingFooter({
             accessibilityLabel={t("a11y.back")}
             style={({ pressed }) => [styles.back, pressed ? styles.pressed : null]}
           >
-            <Text variant="bodyStrong" color={th.colors.textMuted}>
+            <Text variant="headline" color={th.colors.text2}>
               {t("nav.back")}
             </Text>
           </Pressable>

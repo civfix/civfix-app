@@ -9,13 +9,13 @@ export const useAnalyticsStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   eventRow: {
-    gap: 2,
+    gap: t.space.hair,
     paddingVertical: t.space["1"],
     paddingHorizontal: t.space["1"],
     borderRadius: t.radius.sm,
   },
   eventRowHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   eventRowHead: {
     flexDirection: "row",
@@ -27,7 +27,7 @@ export const useAnalyticsStyles = makeThemedStyles((t) => ({
     flexShrink: 1,
   },
   funnelRow: {
-    gap: 2,
+    gap: t.space.hair,
   },
   funnelHead: {
     flexDirection: "row",
@@ -43,7 +43,7 @@ export const useAnalyticsStyles = makeThemedStyles((t) => ({
     width: "100%",
     borderRadius: t.radius.sm,
     overflow: "hidden",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   barFill: {
     height: "100%",
@@ -57,11 +57,10 @@ export const useAnalyticsStyles = makeThemedStyles((t) => ({
   ringMeta: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: t.space.hair,
   },
   ringValue: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["18"],
+    ...t.type.title3,
     color: t.colors.text,
     fontVariant: ["tabular-nums"],
   },

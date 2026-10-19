@@ -29,8 +29,8 @@ export function HostDraftBar({ reportId }: { reportId: string }) {
         {...focusRingProps}
         style={({ pressed }) => [styles.hostDraftBack, pressed ? shared.pressed : null]}
       >
-        <Icon icon={iconMap.ArrowLeft} size={16} color={th.colors.text} />
-        <Text style={styles.hostDraftBackText} numberOfLines={1}>
+        <Icon icon={iconMap.ArrowLeft} size="sm" color={th.colors.text} />
+        <Text variant="footnoteStrong" style={styles.hostDraftBackText} numberOfLines={1}>
           {t("hostDraft.back", { count: linkedCount })}
         </Text>
       </Pressable>
@@ -48,13 +48,13 @@ export function HostDraftBar({ reportId }: { reportId: string }) {
       >
         <Icon
           icon={isLinked ? iconMap.Check : iconMap.Plus}
-          size={15}
-          color={isLinked ? th.colors.text : th.colors.onAccent}
+          size="sm"
+          color={isLinked ? th.colors.text : th.colors.onAction}
         />
-        <Text
+        <Text variant="footnoteStrong"
           style={[
             styles.hostDraftToggleText,
-            { color: isLinked ? th.colors.text : th.colors.onAccent },
+            { color: isLinked ? th.colors.text : th.colors.onAction },
           ]}
         >
           {isLinked ? t("hostDraft.remove") : t("hostDraft.add")}
@@ -71,21 +71,19 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["2"],
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.md,
     marginBottom: t.space["2"],
   },
-  hostDraftBack: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 },
+  hostDraftBack: { flexDirection: "row", alignItems: "center", gap: t.space["2"], flex: 1, minWidth: 0 },
   hostDraftBackText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   hostDraftToggle: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     height: 34,
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
@@ -93,8 +91,8 @@ const useStyles = makeThemedStyles((t) => ({
   hostDraftToggleOn: {
     backgroundColor: t.colors.surface,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
-  hostDraftToggleOff: { backgroundColor: t.colors.brand.bloom },
-  hostDraftToggleText: { fontFamily: t.fontFamily.bodyBold, fontSize: t.fontSize["13"] },
+  hostDraftToggleOff: { backgroundColor: t.colors.action },
+  hostDraftToggleText: { color: t.colors.text },
 }))

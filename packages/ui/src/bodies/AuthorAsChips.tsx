@@ -65,7 +65,7 @@ function Chip({
           decorative
         />
       ) : null}
-      <Text numberOfLines={1} style={[styles.chipText, active ? styles.chipTextActive : null]}>
+      <Text variant="footnoteStrong" numberOfLines={1} style={[styles.chipText, active ? styles.chipTextActive : null]}>
         {label}
       </Text>
     </Pressable>
@@ -87,7 +87,7 @@ export function AuthorAsChips({
   if (organizations.length === 0) return null
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label} color={th.colors.textSubtle}>
+      <Text variant="captionStrong" style={styles.label} color={th.colors.text3}>
         {label}
       </Text>
       <View style={styles.row} accessibilityRole="radiogroup" aria-label={groupA11y}>
@@ -118,32 +118,31 @@ export function AuthorAsChips({
 
 const useStyles = makeThemedStyles((t) => ({
   wrap: {
-    gap: 6,
+    gap: t.space["1"],
   },
   label: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
+    color: t.colors.text,
   },
   row: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
+    gap: t.space["1"],
   },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["1"],
     minHeight: 30,
     maxWidth: "100%",
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   chipActive: {
-    borderColor: t.colors.accent,
-    backgroundColor: t.colors.sky["50"],
+    borderColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   chipPressed: {
     opacity: 0.7,
@@ -153,11 +152,9 @@ const useStyles = makeThemedStyles((t) => ({
   },
   chipText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   chipTextActive: {
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 }))

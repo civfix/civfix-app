@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { expectThemeTouchTarget, surfaceSource } from "../../__tests__/sourceGuards"
 import { tabRootTitleStyle } from "../../shell/detailHeader"
 import { fontFamily } from "../../theme/fontFamily"
+import { tokens } from "@civfix/tokens"
 import type { Theme } from "../../theme/themes"
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8")
@@ -20,45 +21,39 @@ const reportFlow = strip(read("../ReportFlowBody.tsx"))
 
 const DETAIL_HEADER_IMPORT = /import \{[^}]*\btabRootTitleStyle\b[^}]*\} from "[./]+\/shell\/detailHeader"/
 
+// A view-root title is title1, reached either through the Text variant or the shared style recipe; never
+// a re-typed size.
+const TITLE1 = /<Text variant="title1"[^>]*accessibilityRole="header"|tabRootTitleStyle\(t\)/
+
 describe("the tab-root title type is one recipe", () => {
   it.each([
-    ["FeedBody", feed, /heading: tabRootTitleStyle\(t\),/],
-    ["MessagingListBody", inbox, /heading: tabRootTitleStyle\(t\),/],
-    ["SocialBody", people, /title: tabRootTitleStyle\(t\),/],
-    ["EventsBody", events, /rootTitle: tabRootTitleStyle\(t\),/],
-  ])("%s draws the same 32/800 title at its view root", (_name, src, re) => {
-    expect(src).toMatch(DETAIL_HEADER_IMPORT)
-    expect(src).toMatch(re)
-    expect(src).not.toMatch(/fontSize: 32,\s*lineHeight: 39/)
+    ["FeedBody", feed],
+    ["MessagingListBody", inbox],
+    ["SocialBody", people],
+    ["EventsBody", events],
+    ["ReportsBody", reports],
+    ["ReportFlowBody", reportFlow],
+  ])("%s draws title1 at its view root", (_name, src) => {
+    expect(src).toMatch(TITLE1)
+    expect(src).not.toMatch(/fontSize: (28|32),/)
   })
 
-  it("tabRootTitleStyle is the same recipe: Hanken 800, 32/39, tracking -0.5", () => {
-    const theme = { fontFamily, colors: { text: "ink" } } as unknown as Theme
-    expect(tabRootTitleStyle(theme)).toEqual({
-      fontFamily: theme.fontFamily.bodyExtraBold,
-      fontSize: 32,
-      lineHeight: 39,
-      letterSpacing: -0.5,
-      color: "ink",
-    })
-  })
-
-  it.each([
-    ["ReportsBody", reports, /title: tabRootTitleStyle\(t\),/],
-    ["ReportFlowBody", reportFlow, /headerTitleRoot: \{ \.\.\.tabRootTitleStyle\(t\), flex: 1 \}/],
-  ])("%s draws its view-root title from tabRootTitleStyle", (_name, src, re) => {
-    expect(src).toMatch(re)
+  it("tabRootTitleStyle is the named title1 style in the text ink, nothing re-typed", () => {
+    const title1 = { fontFamily: fontFamily.bodyBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 }
+    const theme = { fontFamily, type: { title1 }, colors: { text: "ink" } } as unknown as Theme
+    expect(tabRootTitleStyle(theme)).toEqual({ ...title1, color: "ink" })
+    expect(tokens.type.title1).toEqual({ size: 28, line: 34, weight: 700, tracking: -0.4 })
   })
 
   it("SearchBody layers the recipe over its portrait title instead of forking a second one", () => {
     expect(search).toMatch(DETAIL_HEADER_IMPORT)
     expect(search).toMatch(/titleTabRoot: tabRootTitleStyle\(t\),/)
     expect(search).toContain("[styles.title, styles.titleTabRoot]")
-    expect(search).toMatch(/title: \{[\s\S]{0,160}?fontFamily: t\.fontFamily\.displayBold/)
+    expect(search).toMatch(/title: \{[\s\S]{0,160}?\.\.\.t\.type\.title1/)
   })
 })
 
-describe("every tab-root title is a HEADING, not just 32pt text", () => {
+describe("every tab-root title is a HEADING, not just large text", () => {
   it.each([
     ["FeedBody", feed],
     ["SearchBody", search],
@@ -106,14 +101,14 @@ describe("the title is inset with the rows, not past them", () => {
   })
 })
 
-describe("a view root and a stacked panel start on the same rule", () => {
+describe("every view root starts on the same rule", () => {
   it.each([
-    ["SearchBody", search, /paddingTop: 14/],
-    ["MessagingListBody", inbox, /contentExpanded: \{ paddingTop: 14 \}/],
-    ["SocialBody", people, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: 14/],
-    ["ReportsBody", reports, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: 14/],
-    ["EventsBody", events, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: 14/],
-  ])("%s opens its first line 14 below the card edge", (_name, src, re) => {
+    ["SearchBody", search, /paddingTop: t\.space\["4"\]/],
+    ["MessagingListBody", inbox, /contentExpanded: \{ paddingTop: t\.space\["4"\] \}/],
+    ["SocialBody", people, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
+    ["ReportsBody", reports, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
+    ["EventsBody", events, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
+  ])("%s opens its first line one 16pt step below the card edge", (_name, src, re) => {
     expect(src).toMatch(re)
     if (re.source.includes("MIN_TOUCH_TARGET")) expect(expectThemeTouchTarget(src)).toBe(44)
   })
@@ -155,9 +150,12 @@ describe("every view root names itself, and only at a view root", () => {
 })
 
 describe("portrait keeps its own rhythms", () => {
-  it("ReportsBody still draws the 19px section label in compact", () => {
+  it("ReportsBody draws its compact section label in title2, one step under the expanded title1", () => {
     expect(reports).toContain("expanded ? styles.title : styles.sectionTitle")
-    expect(reports).toMatch(/sectionTitle: \{[\s\S]{0,160}?fontSize: 19/)
+    const viaVariant = /<Text variant="title2"\s+style=\{expanded \? styles\.title : styles\.sectionTitle\}/.test(reports)
+    const viaStyle = /sectionTitle: \{[\s\S]{0,160}?\.\.\.t\.type\.title2/.test(reports)
+    expect(viaVariant || viaStyle).toBe(true)
+    expect(reports).not.toMatch(/sectionTitle: \{[^}]*fontSize/)
   })
 
   it("the landscape-only surfaces are all gated on the layout mode, never on a width literal", () => {

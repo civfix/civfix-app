@@ -93,7 +93,7 @@ export function HostedEventsSection({
 
       {!hosted.isPending && !hosted.isError && events.length === 0 ? (
         <View style={styles.emptyRow}>
-          <Text variant="label">{t(`events.empty_${eventWindow}`)}</Text>
+          <Text variant="footnoteStrong">{t(`events.empty_${eventWindow}`)}</Text>
         </View>
       ) : null}
 
@@ -118,7 +118,7 @@ export function HostedEventsSection({
       {hosted.hasNextPage ? (
         <View style={styles.moreRow}>
           <TextLink
-            variant="label"
+            variant="footnoteStrong"
             standalone
             accessibilityLabel={t("events.show_more")}
             disabled={hosted.isFetchingNextPage}

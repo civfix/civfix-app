@@ -149,10 +149,10 @@ export function ReportsBody() {
       ListFooterComponent={
         reports.length > 0 && isFetchingNextPage ? (
           <View style={listStyles.footer}>
-            <ActivityIndicator size="small" color={th.colors.textSubtle} />
+            <ActivityIndicator size="small" color={th.colors.text3} />
           </View>
         ) : backfill === "partial" ? (
-          <Text variant="caption" color={th.colors.textSubtle} style={styles.partialHint}>
+          <Text variant="caption" color={th.colors.text3} style={styles.partialHint}>
             {t("search.partial", { count: all.length })}
           </Text>
         ) : null
@@ -166,7 +166,7 @@ function ReportsHeader({ expanded }: { expanded: boolean }) {
   const { t } = useT("report-list")
   return (
     <View style={expanded ? styles.titleRow : styles.sectionHeader}>
-      <Text
+      <Text variant="title2"
         style={expanded ? styles.title : styles.sectionTitle}
         accessibilityRole="header"
         {...headingLevel(expanded ? 1 : 2)}
@@ -189,16 +189,13 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["3"],
   },
   sectionTitle: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: 19,
     color: t.colors.text,
-    letterSpacing: -0.3,
   },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
     minHeight: MIN_TOUCH_TARGET,
-    marginTop: 14,
+    marginTop: t.space["4"],
     marginBottom: t.space["1"],
   },
   title: tabRootTitleStyle(t),

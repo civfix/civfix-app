@@ -21,7 +21,7 @@ import {
   linkKeyProps,
   makeThemedStyles,
   stopPress,
-  wash,
+  categoryWash,
   useLayoutMode,
   useTheme,
   webCursor,
@@ -112,8 +112,8 @@ function PostBody({
         segment.kind === "mention" ? (
           <Text
             key={`${segment.userId}-${index}`}
-            variant="bodyStrong"
-            color={th.colors.accent}
+            variant="headline"
+            color={th.colors.action}
             accessibilityRole="link"
             accessibilityLabel={t("post_card.profile_a11y", { name: segment.handle })}
             onPress={(event) => {
@@ -185,7 +185,7 @@ function PostMetaRow({
           state.pressed ? styles.pressed : null,
         ]}
       >
-        <Text variant="bodyStrong" numberOfLines={1} style={styles.authorName}>
+        <Text variant="headline" numberOfLines={1} style={styles.authorName}>
           {identity.name}
         </Text>
         {identity.official ? <VerifiedBadge size="sm" /> : null}
@@ -283,7 +283,7 @@ function LabeledMedia({
         alt={alt}
       />
       <View style={[styles.mediaLabel, tone === "after" ? styles.mediaLabelAfter : styles.mediaLabelBefore]}>
-        <Text style={styles.mediaLabelText}>{label}</Text>
+        <Text variant="captionStrong" style={styles.mediaLabelText}>{label}</Text>
       </View>
     </Pressable>
   )
@@ -310,46 +310,43 @@ function FixShowcase({
     <View style={styles.fixShowcase}>
       <View style={styles.fixHeaderRow}>
         <View style={styles.fixCheck}>
-          <Icon icon={iconMap.Check} size={14} color={th.colors.moss["700"]} strokeWidth={2.6} />
+          <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
         </View>
-        <Text style={styles.fixTitle}>{t("post_card.fix_confirmed")}</Text>
+        <Text variant="footnoteStrong" style={styles.fixTitle}>{t("post_card.fix_confirmed")}</Text>
         {model.categoryLabel ? (
-          <View style={[styles.categoryPill, { backgroundColor: wash(color, 0.82, th) }]}>
-            <Text style={[styles.categoryPillText, { color }]}>{model.categoryLabel}</Text>
+          <View style={[styles.categoryPill, { backgroundColor: categoryWash(color, th) }]}>
+            <Text variant="captionStrong" style={[styles.categoryPillText, { color }]}>{model.categoryLabel}</Text>
           </View>
         ) : null}
       </View>
 
-      <Text variant="bodyStrong" numberOfLines={2} style={styles.reportTitle}>
+      <Text variant="headline" numberOfLines={2} style={styles.reportTitle}>
         {post.report.title}
       </Text>
       {model.resolutionLabel ? (
-        <Text style={styles.resolutionText}>{model.resolutionLabel}</Text>
+        <Text variant="footnote" style={styles.resolutionText}>{model.resolutionLabel}</Text>
       ) : null}
 
       {model.fixLayout === "before-after" && media[0] && media[1] ? (
         <View style={styles.beforeAfterRow}>
-          <LabeledMedia
+          <LabeledMedia tone="before"
             media={media[0]}
             label={t("post_card.media_before")}
             alt={t("post_card.media_before_a11y")}
-            tone="before"
             onPress={() => onOpenMedia(0)}
           />
-          <LabeledMedia
+          <LabeledMedia tone="after"
             media={media[1]}
             label={t("post_card.media_after")}
             alt={t("post_card.media_after_a11y")}
-            tone="after"
             onPress={() => onOpenMedia(1)}
           />
         </View>
       ) : model.fixLayout === "cleared" && media[0] ? (
-        <LabeledMedia
+        <LabeledMedia tone="after"
           media={media[0]}
           label={t("post_card.media_cleared")}
           alt={t("post_card.media_cleared_a11y")}
-          tone="after"
           wide
           onPress={() => onOpenMedia(0)}
         />
@@ -445,7 +442,7 @@ function RepostBody({
   const th = useTheme()
   if (embedded.deleted) {
     return (
-      <Text variant="body" color={th.colors.textMuted} style={styles.bodyText}>
+      <Text variant="body" color={th.colors.text2} style={styles.bodyText}>
         {t("post_card.unavailable")}
       </Text>
     )
@@ -566,8 +563,8 @@ export const PostCard = React.memo(function PostCard({
       >
         {model.repostAttribution ? (
           <View style={styles.repostAttribution}>
-            <Icon icon={iconMap.Repeat2} size={13} color={th.colors.textMuted} />
-            <Text style={styles.repostAttributionText} numberOfLines={1}>
+            <Icon icon={iconMap.Repeat2} size="sm" color={th.colors.text2} />
+            <Text variant="captionStrong" style={styles.repostAttributionText} numberOfLines={1}>
               {model.repostAttribution}
             </Text>
           </View>
@@ -626,7 +623,7 @@ export const PostCard = React.memo(function PostCard({
                 })}
                 style={(state) => [styles.replyingTo, webCursor(false), state.pressed ? styles.pressed : null]}
               >
-                <Text numberOfLines={1} style={styles.replyingToText}>
+                <Text variant="footnote" numberOfLines={1} style={styles.replyingToText}>
                   {model.replyingToLabel}
                 </Text>
               </Pressable>
@@ -650,7 +647,7 @@ export const PostCard = React.memo(function PostCard({
                 {...focusRingProps}
                 style={(state) => [styles.showMore, webCursor(false), state.pressed ? styles.pressed : null]}
               >
-                <Text style={styles.showMoreText}>{t("post_card.show_more")}</Text>
+                <Text variant="headline" style={styles.showMoreText}>{t("post_card.show_more")}</Text>
               </Pressable>
             ) : null}
 
@@ -703,10 +700,8 @@ const META_ROW: ViewStyle = {
 
 function metaText(t: Theme): TextStyle {
   return {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
-    color: t.colors.textMuted,
+    ...t.type.body,
+    color: t.colors.text2,
   }
 }
 
@@ -719,28 +714,27 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.bg,
   },
   rowFlatHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   rowFlatPressed: {
-    backgroundColor: wash(t.colors.borderStrong, 0.35, t),
+    backgroundColor: t.colors.fillPressed,
   },
   rowCard: {
     width: "100%",
-    paddingHorizontal: 14,
+    paddingHorizontal: t.space["4"],
     paddingTop: t.space["3"],
-    paddingBottom: 2,
-    borderRadius: 24,
+    paddingBottom: t.space.hair,
+    borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
   },
   rowCardHovered: {
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   separator: Platform.OS === "web"
-    ? { height: 1, backgroundColor: wash(t.colors.borderStrong, 0.45, t) }
-    : { height: StyleSheet.hairlineWidth, backgroundColor: t.colors.borderStrong },
+    ? { height: 1, backgroundColor: t.colors.separator }
+    : { height: StyleSheet.hairlineWidth, backgroundColor: t.colors.outline },
   pressed: {
     opacity: 0.62,
   },
@@ -778,9 +772,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   authorName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
+    ...t.type.headline,
   },
   handle: {
     flexShrink: 1,
@@ -792,27 +784,20 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   bodyText: {
-    fontSize: t.fontSize["15"],
-    lineHeight: 21,
+    ...t.type.body,
   },
   replyingTo: {
     alignSelf: "flex-start",
   },
   replyingToText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 13.5,
-    lineHeight: 18,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   showMore: {
     alignSelf: "flex-start",
     paddingVertical: t.space["1"],
   },
   showMoreText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   repostAttribution: {
     flexDirection: "row",
@@ -823,18 +808,15 @@ const useStyles = makeThemedStyles((t) => ({
   },
   repostAttributionText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 12.5,
-    lineHeight: 16,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   fixShowcase: {
     gap: t.space["2"],
     padding: t.space["3"],
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
   },
   fixHeaderRow: {
     flexDirection: "row",
@@ -845,37 +827,27 @@ const useStyles = makeThemedStyles((t) => ({
   fixCheck: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
   fixTitle: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 17,
-    letterSpacing: 0.2,
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   categoryPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 2.5,
+    paddingHorizontal: t.space["2"],
+    paddingVertical: t.space.hair,
     borderRadius: t.radius.pill,
   },
   categoryPillText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 10.5,
-    lineHeight: 12,
+    color: t.colors.text,
   },
   reportTitle: {
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
+    ...t.type.body,
   },
   resolutionText: {
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["13"],
-    lineHeight: 17,
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   beforeAfterRow: {
     flexDirection: "row",
@@ -895,16 +867,12 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
   },
   mediaLabelBefore: {
-    backgroundColor: t.colors.scrimStrong,
+    backgroundColor: t.colors.scrim,
   },
   mediaLabelAfter: {
-    backgroundColor: t.colors.brand.moss,
+    backgroundColor: t.colors.action,
   },
   mediaLabelText: {
-    color: t.colors.onAccent,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 10,
-    lineHeight: 12,
-    letterSpacing: 0.6,
+    color: t.colors.onAction,
   },
 }))

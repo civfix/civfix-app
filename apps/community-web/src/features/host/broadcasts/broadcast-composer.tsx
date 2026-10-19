@@ -449,7 +449,7 @@ export function BroadcastComposer({ broadcast }: BroadcastComposerProps) {
       </div>
 
       {unsaved || (broadcast && testCapped) ? (
-        <p role="status" className="text-token-12 text-console-ink-3">
+        <p role="status" className="text-caption text-console-ink-3">
           {unsaved ? t("composer.save_before_send") : t("composer.test_cap")}
         </p>
       ) : null}
@@ -622,7 +622,7 @@ function AudienceSection({
   const { t } = useT("host-broadcasts")
   return (
     <section id="broadcast-audience" className={SECTION_CLASS}>
-      <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">
+      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
         {t("composer.audience")}
       </h2>
       <SegmentedControl
@@ -659,7 +659,7 @@ function AudienceSection({
         />
       ) : null}
       {audienceExcludesGuests(audienceOf(draft)) ? (
-        <p className="mt-token-2 text-token-12 text-console-ink-3">
+        <p className="mt-token-2 text-caption text-console-ink-3">
           {t("composer.slots_members_only")}
         </p>
       ) : null}
@@ -677,7 +677,7 @@ function ChannelsSection({
   const { t } = useT("host-broadcasts")
   return (
     <section id="broadcast-channels" className={SECTION_CLASS}>
-      <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">
+      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
         {t("composer.channels")}
       </h2>
       <ChipMultiSelect
@@ -715,7 +715,7 @@ function ScheduleSection({
   const { t } = useT("host-broadcasts")
   return (
     <section className={SECTION_CLASS}>
-      <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">
+      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
         {t("composer.schedule")}
       </h2>
       <Field
@@ -743,7 +743,7 @@ function ScheduleSection({
         {t("composer.schedule_action")}
       </ConsoleButton>
       {broadcast.scheduledAt ? (
-        <p className="mt-token-2 text-token-12 text-console-ink-3">
+        <p className="mt-token-2 text-caption text-console-ink-3">
           {t("composer.scheduled_for", {
             when: whenLabel(broadcast.scheduledAt),
           })}
@@ -765,22 +765,22 @@ function PreviewSection({
   const { t } = useT("host-broadcasts")
   return (
     <section aria-live="polite" className={SECTION_CLASS}>
-      <h2 className="mb-token-2 font-display text-token-16 font-bold text-console-ink">
+      <h2 className="mb-token-2 font-display text-title3 font-bold text-console-ink">
         {t("composer.preview")}
       </h2>
-      <p className="mb-token-2 text-token-13 text-console-ink-2">
+      <p className="mb-token-2 text-footnote text-console-ink-2">
         {t("composer.recipients", { count: recipients })}
       </p>
       {preview.warnings.length > 0 ? (
         <ul className="mb-token-2 flex flex-col gap-token-1">
           {preview.warnings.map((warning) => (
-            <li key={warning} className="text-token-12 text-console-sun-strong">
+            <li key={warning} className="text-caption text-console-sun-strong">
               {warning}
             </li>
           ))}
         </ul>
       ) : null}
-      <p className="text-token-13 font-semibold text-console-ink">{preview.subject}</p>
+      <p className="text-footnote font-semibold text-console-ink">{preview.subject}</p>
       <MarkdownPreview source={bodyMd} maxChars={MAX_BROADCAST_BODY} className="mt-token-2" />
     </section>
   )

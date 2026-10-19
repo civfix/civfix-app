@@ -82,11 +82,11 @@ export function GuidedSheet({
         <header className="flex shrink-0 items-center gap-token-2 border-b border-console-line px-token-4 py-token-3">
           <h3
             id={titleId}
-            className="min-w-0 flex-1 truncate font-display text-token-15 font-bold text-console-ink">
+            className="min-w-0 flex-1 truncate font-display text-body font-bold text-console-ink">
             {title}
           </h3>
           {progressLabel ? (
-            <span className="shrink-0 text-token-12 font-semibold text-console-ink-3 [font-feature-settings:'tnum']">
+            <span className="shrink-0 text-caption font-semibold text-console-ink-3 [font-feature-settings:'tnum']">
               {progressLabel}
             </span>
           ) : null}
@@ -98,7 +98,7 @@ export function GuidedSheet({
           {notice ? <div className="mb-token-3">{notice}</div> : null}
           {blocked ? (
             <section className="mb-token-3 rounded-sm border border-console-sun-strong/40 bg-console-sun-soft p-token-3">
-              <h4 className="mb-token-2 flex items-center gap-1.5 text-token-13 font-bold text-console-sun-strong">
+              <h4 className="mb-token-2 flex items-center gap-1.5 text-footnote font-bold text-console-sun-strong">
                 <CircleAlert aria-hidden className="h-4 w-4" />
                 {t("guided.blockers")}
               </h4>
@@ -106,14 +106,14 @@ export function GuidedSheet({
                 {blockers?.map((blocker) => (
                   <li
                     key={blocker.id}
-                    className="flex items-center gap-token-2 text-token-13 text-console-ink-2"
+                    className="flex items-center gap-token-2 text-footnote text-console-ink-2"
                   >
                     <span className="min-w-0 flex-1">{blocker.label}</span>
                     {blocker.onPress ? (
                       <button
                         type="button"
                         onClick={blocker.onPress}
-                        className="inline-flex shrink-0 items-center gap-0.5 rounded-xs text-token-12 font-semibold text-console-sky-strong hover:underline focus-visible:outline-none focus-visible:shadow-console-ring"
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded-xs text-caption font-semibold text-console-sky-strong hover:underline focus-visible:outline-none focus-visible:shadow-console-ring"
                       >
                         {t("guided.fix")}
                         <ChevronRight aria-hidden className="h-3 w-3" />
@@ -129,13 +129,13 @@ export function GuidedSheet({
               key={section.id}
               className="border-b border-console-line py-token-3 first:pt-0 last:border-b-0"
             >
-              <h4 className="mb-token-2 flex items-center gap-token-2 text-token-13 font-bold text-console-ink">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-pill bg-console-surface-alt text-token-12 text-console-ink-3 [font-feature-settings:'tnum']">
+              <h4 className="mb-token-2 flex items-center gap-token-2 text-footnote font-bold text-console-ink">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-pill bg-console-surface-alt text-caption text-console-ink-3 [font-feature-settings:'tnum']">
                   {index + 1}
                 </span>
                 {section.title}
               </h4>
-              <div className="text-token-13 text-console-ink-2">{section.content}</div>
+              <div className="text-footnote text-console-ink-2">{section.content}</div>
             </section>
           ))}
           {children}

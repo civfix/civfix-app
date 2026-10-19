@@ -36,10 +36,7 @@ const BADGE_WIDTH: Record<AppStore, number> = {
 
 const DISMISS_SIZE = 32
 const DISMISS_HIT_SLOP = 6
-const DISMISS_ICON_SIZE = 15
 const DISMISS_PRESSED_OPACITY = 0.55
-const TITLE_LETTER_SPACING = -0.15
-const BODY_FONT_SIZE = 12.5
 
 export function AppPromoCard() {
   const styles = useStyles()
@@ -77,7 +74,7 @@ export function AppPromoCard() {
   return (
     <View style={styles.section} onLayout={onLayout}>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header" {...headingLevel(2)}>
+        <Text variant="headline" style={styles.title} accessibilityRole="header" {...headingLevel(2)}>
           {t("app_promo.card_title")}
         </Text>
         <Pressable
@@ -94,11 +91,11 @@ export function AppPromoCard() {
             state.pressed ? styles.dismissPressed : null,
           ]}
         >
-          <Icon icon={iconMap.Close} size={DISMISS_ICON_SIZE} color={th.colors.textMuted} />
+          <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
         </Pressable>
       </View>
 
-      <Text style={styles.body}>{t("app_promo.card_body")}</Text>
+      <Text variant="caption" style={styles.body}>{t("app_promo.card_body")}</Text>
 
       <View style={styles.badges}>
         {links.map((link) => (
@@ -136,12 +133,12 @@ const useStyles = makeThemedStyles((t) => ({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 11,
+    paddingTop: t.space["3"],
     paddingBottom: t.space["3"],
     paddingHorizontal: t.space["4"],
     backgroundColor: t.colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     shadowColor: t.colors.shadowColor,
     shadowOpacity: 0.05,
     shadowRadius: 8,
@@ -152,13 +149,10 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 6,
+    marginBottom: t.space["2"],
   },
   title: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
-    letterSpacing: TITLE_LETTER_SPACING,
   },
   dismiss: {
     width: DISMISS_SIZE,
@@ -174,10 +168,8 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: HOVERED_OPACITY,
   },
   body: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: BODY_FONT_SIZE,
-    color: t.colors.textSubtle,
-    marginBottom: 10,
+    color: t.colors.text3,
+    marginBottom: t.space["3"],
   },
   badges: {
     flexDirection: "row",

@@ -1,3 +1,4 @@
+import { ICON_SIZE, type IconSize } from "../typography/Icon"
 /**
  * The timeline row's geometry, derived from the 4pt `space` scale so every alignment is a function of the
  * numbers it depends on: the content column is inset + avatar + gutter, and the repost label lands on it.
@@ -26,7 +27,7 @@ export interface PostCardRhythm {
   attachmentExtraMargin: number
   metaRowMinHeight: number
   overflowTarget: number
-  overflowGlyph: number
+  overflowGlyph: IconSize
   /**
    * Equal to `metaRowMinHeight` so the button cannot inflate the row, which would need a cancelling margin
    * on the shared meta-row style.
@@ -57,7 +58,7 @@ export function postCardGeometry(): PostCardRhythm {
   const textGap = space["1"]
   const attachmentGap = space["3"]
   const overflowTarget = MIN_TOUCH_TARGET
-  const overflowGlyph = 17
+  const overflowGlyph: IconSize = "md"
   const actionRowTarget = TIMELINE_ACTIONS.target.minHeight
   const actionGlyph = TIMELINE_ACTIONS.glyphSize
   // The author name's lineHeight (20) plus a hair, so the meta line is text-height and nothing more.
@@ -84,7 +85,7 @@ export function postCardGeometry(): PostCardRhythm {
     overflowHalo: TIMELINE_ACTIONS.haloSize,
     overflowHaloLeft: (overflowTarget - TIMELINE_ACTIONS.haloSize) / 2,
     overflowHaloTop: (metaRowMinHeight - TIMELINE_ACTIONS.haloSize) / 2,
-    overflowOverhang: (overflowTarget - overflowGlyph) / 2,
+    overflowOverhang: (overflowTarget - ICON_SIZE[overflowGlyph]) / 2,
     actionRowTarget,
     actionGlyph,
     actionRowSlack: (actionRowTarget - actionGlyph) / 2,

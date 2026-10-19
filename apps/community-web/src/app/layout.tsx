@@ -18,6 +18,7 @@ import {
   normalizeSiteUrl,
 } from "@/lib/site-meta"
 import { APPEARANCE_SCRIPT } from "@/lib/appearance-script"
+import "@/styles/tokens.generated.css"
 import "./globals.css"
 import "@/styles/design.css"
 import "@/styles/contract-fonts.css"

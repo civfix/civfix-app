@@ -21,8 +21,7 @@ import {
 import { Text } from "../../typography"
 import {
   Avatar,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
   SectionCard,
   SkeletonGroup,
   useToast,
@@ -213,7 +212,7 @@ export function OrgManageBody({ slug }: { slug: string }) {
     >
       <View style={styles.scrollBody}>
         <View style={styles.header}>
-          <Text variant="title" accessibilityRole="header" {...headingLevel(1)}>
+          <Text variant="title2" accessibilityRole="header" {...headingLevel(1)}>
             {t("manage.title")}
           </Text>
           <Text variant="caption">{t("manage.handle_locked", { slug: org.slug })}</Text>
@@ -229,8 +228,8 @@ export function OrgManageBody({ slug }: { slug: string }) {
               decorative
             />
             <View style={styles.logoActions}>
-              <SecondaryButton
-                size="sm"
+              <Button variant="secondary"
+                size="compact"
                 label={uploading ? t("manage.logo_uploading") : t("manage.logo_change")}
                 onPress={pickLogo}
                 disabled={uploading || save.isPending}
@@ -247,7 +246,7 @@ export function OrgManageBody({ slug }: { slug: string }) {
                   {...focusRingProps}
                   style={(state) => [styles.ghost, webCursor(), state.pressed ? styles.pressed : null]}
                 >
-                  <Text style={styles.ghostText}>{t("manage.logo_remove")}</Text>
+                  <Text variant="captionStrong" style={styles.ghostText}>{t("manage.logo_remove")}</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -274,8 +273,8 @@ export function OrgManageBody({ slug }: { slug: string }) {
 
           {profileChanged ? (
             <View style={styles.saveBar}>
-              <SecondaryButton
-                size="sm"
+              <Button variant="secondary"
+                size="compact"
                 label={t("manage.discard")}
                 onPress={() => {
                   setProfile(initialProfile)
@@ -283,7 +282,7 @@ export function OrgManageBody({ slug }: { slug: string }) {
                 }}
                 disabled={save.isPending}
               />
-              <PrimaryButton
+              <Button
                 label={t("manage.save")}
                 onPress={saveProfile}
                 loading={save.isPending}
@@ -331,13 +330,13 @@ export function OrgManageBody({ slug }: { slug: string }) {
 
           {linksChanged ? (
             <View style={styles.saveBar}>
-              <SecondaryButton
-                size="sm"
+              <Button variant="secondary"
+                size="compact"
                 label={t("manage.discard")}
                 onPress={() => setLinks(initialLinks)}
                 disabled={save.isPending}
               />
-              <PrimaryButton label={t("manage.save")} onPress={saveLinks} loading={save.isPending} />
+              <Button label={t("manage.save")} onPress={saveLinks} loading={save.isPending} />
             </View>
           ) : null}
         </SectionCard>
@@ -387,9 +386,7 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.8,
   },
   ghostText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
   saveBar: {
     flexDirection: "row",

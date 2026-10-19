@@ -7,7 +7,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated"
 import {
-  BlurSurface,
+  ChromeSurface,
   ClusterBubble,
   Icon,
   ReportRowView,
@@ -67,7 +67,7 @@ const CLUSTER_SIZE = 34
 const ROW_SLIDE = 120
 
 const DOCK_CELL = 54
-const DOCK_PADDING = 6
+const DOCK_PADDING = space["2"]
 const DOCK_WIDTH = DOCK_CELL * 4 + DOCK_PADDING * 2
 const DOCK_HEIGHT = 46
 const LOZENGE_WIDTH = 46
@@ -230,18 +230,18 @@ export function TrackStage({ active, reduceMotion }: StageProps) {
         </Animated.View>
 
         <Animated.View style={[styles.dockWrap, dockStyle]}>
-          <BlurSurface kind="dock" style={styles.dock}>
+          <ChromeSurface kind="dock" style={styles.dock}>
             <Animated.View style={[styles.lozenge, lozengeStyle]} />
             {DOCK_ICONS.map((icon, i) => (
               <View key={i} style={styles.dockCell}>
                 <Icon
                   icon={icon}
-                  size={20}
-                  color={i === DOCK_SELECTED_INDEX ? th.colors.text : th.colors.textSubtle}
+                  size="md"
+                  color={i === DOCK_SELECTED_INDEX ? th.colors.text : th.colors.text3}
                 />
               </View>
             ))}
-          </BlurSurface>
+          </ChromeSurface>
         </Animated.View>
       </View>
     </View>
@@ -282,7 +282,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: DOCK_PADDING,
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.dock.border,
+    borderColor: t.chrome.dock.border,
     flexDirection: "row",
     alignItems: "center",
     overflow: "hidden",
@@ -299,6 +299,6 @@ const useStyles = makeThemedStyles((t) => ({
     width: LOZENGE_WIDTH,
     height: LOZENGE_HEIGHT,
     borderRadius: t.radius.pill,
-    backgroundColor: t.glass.dock.selected,
+    backgroundColor: t.chrome.dock.selected,
   },
 }))

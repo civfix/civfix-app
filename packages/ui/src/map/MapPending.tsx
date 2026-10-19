@@ -11,8 +11,8 @@ export function MapPending() {
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.wrap]} accessibilityRole="progressbar">
-      <ActivityIndicator color={th.colors.textSubtle} />
-      <Text variant="label" color={th.colors.textMuted}>
+      <ActivityIndicator color={th.colors.text3} />
+      <Text variant="footnoteStrong" color={th.colors.text2}>
         {t("finding_area")}
       </Text>
     </View>
@@ -24,6 +24,6 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     gap: t.space["3"],
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
 }))

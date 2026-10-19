@@ -30,12 +30,12 @@ function LocaleRow({
         pressed ? styles.rowPressed : null,
       ]}
     >
-      <Text style={[styles.rowLabel, selected ? styles.rowLabelSelected : null]} numberOfLines={1}>
+      <Text variant="body" style={[styles.rowLabel, selected ? styles.rowLabelSelected : null]} numberOfLines={1}>
         {nativeName}
       </Text>
       {selected ? (
         <View style={styles.check}>
-          <Icon icon={iconMap.Check} size={16} color={t.colors.onAccent} />
+          <Icon icon={iconMap.Check} size="sm" color={t.colors.onAction} />
         </View>
       ) : (
         <View style={styles.radioEmpty} />
@@ -67,7 +67,7 @@ export function LanguageSettingsBody() {
 
 const useStyles = makeThemedStyles((t) => ({
   subtitle: {
-    fontSize: 13.5,
+    ...t.type.footnote,
   },
   list: {
     gap: t.space["2"],
@@ -79,21 +79,18 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    paddingVertical: 14,
-    paddingHorizontal: 15,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
+    paddingVertical: t.space["3"],
+    paddingHorizontal: t.space["4"],
   },
   rowSelected: {
-    borderColor: t.colors.brand.bloom,
+    borderColor: t.colors.action,
   },
   rowPressed: {
     opacity: 0.92,
     transform: [{ scale: 0.99 }],
   },
   rowLabel: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   rowLabelSelected: {
@@ -102,16 +99,16 @@ const useStyles = makeThemedStyles((t) => ({
   check: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
   },
   radioEmpty: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
 }))

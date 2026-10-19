@@ -10,8 +10,8 @@ export function ThreadEmptyReplies() {
   const { t } = useT("home-feed")
   return (
     <View style={styles.root}>
-      <Text style={styles.title}>{t("thread.no_replies")}</Text>
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="headline" style={styles.title}>{t("thread.no_replies")}</Text>
+      <Text variant="caption" color={th.colors.text3}>
         {t("thread.no_replies_hint")}
       </Text>
     </View>
@@ -26,9 +26,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   title: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
     color: t.colors.text,
   },
 }))

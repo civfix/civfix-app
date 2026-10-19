@@ -163,19 +163,19 @@ function CodeForm({
 
   return (
     <div className="text-center">
-      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-bloom-50 text-primary">
+      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-primary">
         <ShieldCheck className="h-7 w-7" aria-hidden="true" />
       </span>
-      <h1 className="font-display text-token-30 font-extrabold text-ink">{t("title")}</h1>
-      <p className="mx-auto mt-2 max-w-md text-token-15 text-ink-2">{t("subtitle")}</p>
+      <h1 className="font-display text-title1 font-bold text-text">{t("title")}</h1>
+      <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("subtitle")}</p>
 
       <form className="mx-auto mt-6 flex max-w-sm flex-col gap-3 text-left" onSubmit={onSubmit}>
-        <label className="text-token-13 font-semibold text-ink-2" htmlFor={inputId}>
+        <label className="text-footnote font-semibold text-text-2" htmlFor={inputId}>
           {t("enter_code")}
         </label>
         <input
           id={inputId}
-          className="w-full rounded-md border border-ink-5 bg-cardflat px-3 py-2 font-mono text-token-16 uppercase tracking-wider text-ink placeholder:text-ink-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full rounded-md border border-separator bg-surface px-3 py-2 font-mono text-title3 text-text placeholder:text-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={t("code_placeholder")}
@@ -198,7 +198,7 @@ function CheckingState({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center" aria-live="polite">
       <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-      <p className="mt-3 text-token-15 text-ink-2">{label}</p>
+      <p className="mt-3 text-body text-text-2">{label}</p>
     </div>
   )
 }
@@ -224,13 +224,13 @@ function RecordVerdict({
     <div>
       <section
         className={`sr-card rounded-lg border p-6 text-center shadow-s1 ${
-          revoked ? "border-ink-5 bg-paper2" : "border-moss-300 bg-moss-50"
+          revoked ? "border-separator bg-fill" : "border-separator bg-fill"
         }`}
         aria-live="polite"
       >
         <span
           className={`sr-verdict-icon mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill ${
-            revoked ? "bg-cardflat text-ink-3" : "bg-moss-100 text-moss-600"
+            revoked ? "bg-surface text-text-3" : "bg-fill text-success"
           }`}
         >
           {revoked ? (
@@ -240,18 +240,18 @@ function RecordVerdict({
           )}
         </span>
 
-        <h1 className="font-display text-token-30 font-extrabold text-ink">
+        <h1 className="font-display text-title1 font-bold text-text">
           {revoked ? t("revoked_title") : t("valid_title")}
         </h1>
 
         {revoked ? (
-          <p className="mx-auto mt-2 max-w-md text-token-15 text-ink-2">
+          <p className="mx-auto mt-2 max-w-md text-body text-text-2">
             {t("revoked_body", { date: formatDate(record.revokedAt, locale) })}
           </p>
         ) : (
           <>
             {holder !== null && (
-              <p className="mx-auto mt-2 max-w-md text-token-15 text-ink-2">
+              <p className="mx-auto mt-2 max-w-md text-body text-text-2">
                 {t("valid_subtitle", { name: holder })}
               </p>
             )}
@@ -260,12 +260,12 @@ function RecordVerdict({
           </>
         )}
 
-        <p className="sr-code mt-4 font-mono text-token-18 font-semibold tracking-wider text-ink">
+        <p className="sr-code mt-4 font-mono text-title3 font-semibold text-text">
           {formatCertificateCode(record.code)}
         </p>
       </section>
 
-      <dl className="sr-card mt-4 grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-ink-5 bg-cardflat p-5 sm:grid-cols-2">
+      <dl className="sr-card mt-4 grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-separator bg-surface p-5 sm:grid-cols-2">
         <Field label={t("issued")} value={formatDate(record.issuedAt, locale)} />
         <Field label={t("hours")} value={formatCertificateHours(record.totalHours, locale)} />
         <Field label={t("activities")} value={formatCount(record.entryCount, locale)} />
@@ -303,8 +303,8 @@ function RecordVerdict({
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-token-12 font-semibold uppercase tracking-wider text-ink-3">{label}</dt>
-      <dd className="mt-0.5 text-token-15 text-ink">{value}</dd>
+      <dt className="text-caption font-semibold text-text-3">{label}</dt>
+      <dd className="mt-0.5 text-body text-text">{value}</dd>
     </div>
   )
 }
@@ -334,23 +334,23 @@ function Fingerprint({ sha256 }: { sha256: string }) {
   }, [sha256])
 
   return (
-    <div className="sr-card mt-4 rounded-lg border border-ink-5 bg-cardflat p-5">
-      <p className="text-token-12 font-semibold uppercase tracking-wider text-ink-3">
+    <div className="sr-card mt-4 rounded-lg border border-separator bg-surface p-5">
+      <p className="text-caption font-semibold text-text-3">
         {t("fingerprint")}
       </p>
       <div className="mt-1.5 flex items-start gap-2">
-        <code className="min-w-0 flex-1 break-all font-mono text-token-13 text-ink-2">{sha256}</code>
+        <code className="min-w-0 flex-1 break-all font-mono text-footnote text-text-2">{sha256}</code>
         <button
           type="button"
           onClick={copy}
           aria-label={t("fingerprint_copy_a11y")}
-          className="sr-no-print inline-flex shrink-0 items-center gap-1.5 rounded-sm px-2 py-1 text-token-13 font-semibold text-ink-2 transition-colors duration-d2 ease-out hover:bg-paper2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="sr-no-print inline-flex shrink-0 items-center gap-1.5 rounded-sm px-2 py-1 text-footnote font-semibold text-text-2 transition-colors duration-d2 ease-out hover:bg-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
         {/* Outside the button: its accessible name is fixed by aria-label, so text inside it is never
             announced. The region stays mounted so screen readers pick up the change. */}
-        <span role="status" className="sr-no-print shrink-0 py-1 text-token-13 font-semibold text-ink-2">
+        <span role="status" className="sr-no-print shrink-0 py-1 text-footnote font-semibold text-text-2">
           {copied ? t("copied") : ""}
         </span>
       </div>
@@ -373,7 +373,7 @@ function ErrorVerdict({
     <div>
       {/* The page keeps a real <h1> in every state, so this publicly linkable document is never
           headingless whatever the failure reason. */}
-      <h1 className="mb-4 text-center font-display text-token-30 font-extrabold text-ink">
+      <h1 className="mb-4 text-center font-display text-title1 font-bold text-text">
         {t("title")}
       </h1>
       <EmptyState
@@ -401,7 +401,7 @@ function ErrorVerdict({
 function Disclaimer() {
   const { t } = useT("web-service-record")
   return (
-    <p className="sr-disclaimer mx-auto mt-6 max-w-md text-center text-token-13 text-ink-3">
+    <p className="sr-disclaimer mx-auto mt-6 max-w-md text-center text-footnote text-text-3">
       {t("disclaimer")}
     </p>
   )

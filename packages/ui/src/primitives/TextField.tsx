@@ -33,7 +33,7 @@ export function TextField({
   return (
     <View style={[styles.container, containerStyle]}>
       {label ? (
-        <Text variant="label" style={styles.label} nativeID={labelId}>
+        <Text variant="footnoteStrong" style={styles.label} nativeID={labelId}>
           {label}
         </Text>
       ) : null}
@@ -50,8 +50,8 @@ export function TextField({
           accessibilityLabelledBy={label ? labelId : undefined}
           accessibilityLabel={rest.accessibilityLabel ?? label}
           accessibilityHint={rest.accessibilityHint ?? helper}
-          placeholderTextColor={t.colors.textSubtle}
-          selectionColor={t.colors.brand.bloom}
+          placeholderTextColor={t.colors.text3}
+          selectionColor={t.colors.action}
           onFocus={(e) => {
             setFocused(true)
             onFocus?.(e)
@@ -79,13 +79,13 @@ const useStyles = makeThemedStyles((t) => ({
   label: {
     marginBottom: t.space["2"],
     fontFamily: t.fontFamily.bodySemiBold,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   field: {
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
     minHeight: 52,
     justifyContent: "center",
@@ -95,11 +95,10 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["3"],
   },
   fieldFocused: {
-    borderColor: t.colors.brand.bloom,
+    borderColor: t.colors.action,
   },
   input: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["16"],
+    ...t.type.body,
     color: t.colors.text,
     paddingVertical: t.space["3"],
   },
@@ -109,6 +108,5 @@ const useStyles = makeThemedStyles((t) => ({
   },
   helper: {
     marginTop: t.space["2"],
-    lineHeight: 16,
   },
 }))

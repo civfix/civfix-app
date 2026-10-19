@@ -15,7 +15,7 @@ export function CountBadge({ count, size = "md" }: CountBadgeProps): React.React
   const sm = size === "sm"
   return (
     <View style={[styles.badge, sm ? styles.badgeSm : styles.badgeMd]}>
-      <Text variant="caption" color={t.colors.onAccent} style={sm ? styles.textSm : styles.textMd}>
+      <Text variant="caption" color={t.colors.onAction} style={sm ? styles.textSm : styles.textMd}>
         {count > 99 ? "99+" : String(count)}
       </Text>
     </View>
@@ -24,7 +24,7 @@ export function CountBadge({ count, size = "md" }: CountBadgeProps): React.React
 
 const useStyles = makeThemedStyles((t) => ({
   badge: {
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -32,24 +32,20 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 18,
     height: 18,
     paddingHorizontal: t.space["1"],
-    borderRadius: 9,
+    borderRadius: t.radius.sm,
     borderWidth: 1.5,
-    borderColor: t.colors.neutral.card,
+    borderColor: t.colors.surface,
   },
   badgeMd: {
     minWidth: 20,
     height: 20,
-    paddingHorizontal: 6,
-    borderRadius: 10,
+    paddingHorizontal: t.space["1"],
+    borderRadius: t.radius.sm,
   },
   textSm: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 10,
-    lineHeight: 13,
+    ...t.type.captionStrong,
   },
   textMd: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 11,
-    lineHeight: 14,
+    ...t.type.captionStrong,
   },
 }))

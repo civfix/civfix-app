@@ -45,7 +45,7 @@ describe("a civfix link in a message becomes a card inside the bubble", () => {
 
   it("drops the duplicated raw url when the message is nothing but that one link", () => {
     expect(BUBBLE).toContain("const showBodyText = !embedPlan.linkOnly")
-    expect(BUBBLE).toMatch(/\) : showBodyText \? \(\s*<Text style=\{\[styles\.bubbleBody/)
+    expect(BUBBLE).toMatch(/\) : showBodyText \? \(\s*<Text(?: variant="\w+")? style=\{\[styles\.bubbleBody/)
     expect(BUBBLE).toContain("linkOnly={embedPlan.linkOnly}")
   })
 
@@ -214,9 +214,9 @@ describe("a link-only message is drawn as its card, never as a tinted bubble fra
 
   it("paints every card on the neutral surface with the hairline border, in both schemes", () => {
     expect(EMBEDS).toMatch(
-      /card: \{[^}]*borderWidth: StyleSheet\.hairlineWidth,\s*borderColor: t\.colors\.border,\s*backgroundColor: t\.colors\.surface,/,
+      /card: \{[^}]*borderWidth: StyleSheet\.hairlineWidth,\s*borderColor: t\.colors\.separator,\s*backgroundColor: t\.colors\.surface,/,
     )
-    expect(EMBEDS).toMatch(/cardHovered: \{\s*borderColor: t\.colors\.borderStrong,\s*backgroundColor: t\.colors\.surfaceTint,\s*\}/)
+    expect(EMBEDS).toMatch(/cardHovered: \{\s*borderColor: t\.colors\.outline,\s*backgroundColor: t\.colors\.fill,\s*\}/)
     expect(EMBEDS).not.toMatch(/bloom|danger|accent|brand\./)
   })
 })
@@ -276,7 +276,7 @@ describe("the post card byline gives the name the first line and moves the handl
     expect(nameRow).toContain('<OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />')
     expect(nameRow).not.toContain("byline")
     expect(nameRow).not.toContain("timeAgo")
-    expect(card).toContain("<Text style={[styles.meta, styles.metaFixed]}>{byline ? `· ${time}` : time}</Text>")
+    expect(card).toMatch(/<Text(?: variant="\w+")? style=\{\[styles\.meta, styles\.metaFixed\]\}>\{byline \? `· \$\{time\}` : time\}<\/Text>/)
   })
 
   it("lets the handle truncate but never the time", () => {

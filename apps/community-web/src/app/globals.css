@@ -1,11 +1,11 @@
 /*
- * The shadcn/ui semantic theme. Every value is the HSL form of a hex in @civfix/tokens; the
- * trailing comment names the source token so the mapping stays auditable.
+ * The shadcn/ui and host-console semantic layers, as names over the colour roles in tokens.generated.css
+ * (generated from @civfix/tokens). Both schemes follow automatically because the roles flip under
+ * :root.dark; no hex is re-typed here.
  *
  * styles/design.css is imported AFTER this file and unlayered, so a :root name shared with it would win
- * the cascade with a flat hex/rgba value and the Tailwind utility would emit an invalid hsl(rgba(...)).
- * That is why some names here carry a shadcn- prefix; design-css-tokens.test.ts asserts the two files'
- * :root variable names stay disjoint.
+ * the cascade. That is why some names here carry a shadcn- prefix; design-css-tokens.test.ts asserts the
+ * two files' :root variable names stay disjoint.
  */
 
 @import "maplibre-gl/dist/maplibre-gl.css";
@@ -16,36 +16,35 @@
 
 @layer base {
   :root {
-    --background: 38.6 38.9% 92.9%; /* neutral.paper  #F4EFE6 */
-    --foreground: 34.3 26.9% 10.2%; /* neutral.ink    #211B13 */
+    --background: var(--bg);
+    --foreground: var(--text);
 
-    --shadcn-card: 42.9 100% 98.6%; /* neutral.card   #FFFDF8 */
-    --shadcn-card-foreground: 34.3 26.9% 10.2%; /* neutral.ink */
+    --shadcn-card: var(--surface);
+    --shadcn-card-foreground: var(--text);
 
-    --popover: 42.9 100% 98.6%; /* neutral.card   #FFFDF8 */
-    --popover-foreground: 34.3 26.9% 10.2%; /* neutral.ink */
+    --popover: var(--surface);
+    --popover-foreground: var(--text);
 
-    --primary: 4.9 83.1% 65.1%; /* bloom.500      #F0685C */
-    --primary-foreground: 0 0% 100%; /* white */
+    --primary: var(--action);
+    --primary-foreground: var(--on-action);
 
-    --secondary: 39.0 32.3% 87.8%; /* neutral.paper2 #EAE3D6 */
-    --secondary-foreground: 34.3 26.9% 10.2%; /* neutral.ink */
+    --secondary: var(--fill);
+    --secondary-foreground: var(--text);
 
-    --muted: 39.0 32.3% 87.8%; /* neutral.paper2 #EAE3D6 */
-    --muted-foreground: 38.2 8.8% 51%; /* neutral.ink3   #8D8577 */
+    --muted: var(--fill);
+    --muted-foreground: var(--text3);
 
-    --shadcn-accent: 42.6 77.9% 47.8%; /* sun.500        #D9A21B */
-    --shadcn-accent-foreground: 34.3 26.9% 10.2%; /* neutral.ink */
+    --shadcn-accent: var(--fill);
+    --shadcn-accent-foreground: var(--text);
 
-    --destructive: 5.1 74% 59.2%; /* bloom.600      #E4574A */
-    --destructive-foreground: 0 0% 100%; /* white */
+    --destructive: var(--danger);
+    --destructive-foreground: var(--on-danger);
 
-    --shadcn-border: 39.0 28.6% 86.3%; /* neutral.ink5   #E6DFD2 (hairlines) */
-    --input: 39.0 28.6% 86.3%; /* neutral.ink5   #E6DFD2 */
-    --ring: 4.9 83.1% 65.1%; /* bloom.500      #F0685C focus ring */
+    --shadcn-border: var(--separator);
+    --input: var(--outline);
+    --ring: var(--action);
 
-    /* Radius base for shadcn components; matches token radius.lg (20px). */
-    --radius: 20px;
+    --radius: 16px;
 
     /* Hanken Grotesk is self-hosted in contract-fonts.css. Baloo 2 is reserved for the Brand primitive. */
     --font-display: "HankenGrotesk";
@@ -55,105 +54,37 @@
     --font-body-stack: var(--font-body), ui-sans-serif, system-ui, sans-serif;
     --font-mono-stack: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 
-    /*
-     * Host Console (`/manage/*`) semantic surface layer. The raw hue scales (bg-sun-50, text-bloom-600)
-     * are light-only literals, and the console is the one screen set that needs scheme-correct hue
-     * surfaces without a per-component branch, so it reads these through the `console.*` Tailwind group.
-     *
-     * Every value is a `colorSchemes[scheme]` entry from @civfix/tokens; the hue pairs are
-     * `color[hue][50]` (soft) over `color.chipInk[hue]` (strong), the one pair that clears WCAG AA in
-     * both schemes. console-tokens.test.ts asserts every value against the contract.
-     */
-    --console-canvas: #F4EFE6;
-    --console-surface: #FFFDF8;
-    --console-surface-alt: #EAE3D6;
-    --console-tint: #FAF6EE;
-    --console-line: #E6DFD2;
-    --console-line-strong: #BDB5A6;
-    --console-ink: #211B13;
-    --console-ink-2: #5C5546;
-    --console-ink-3: #8D8577;
-    --console-accent: #F0685C;
-    --console-scrim: rgba(33, 27, 19, 0.35);
-    --console-toast-surface: #211B13;
-    --console-toast-ink: #F4EFE6;
-    --console-toast-ink-dim: #8D8577;
-    --console-hue-bloom-soft: #FDEAE7;
-    --console-hue-bloom-strong: #BD4234;
-    --console-hue-moss-soft: #EAF3E8;
-    --console-hue-moss-strong: #2D7743;
-    --console-hue-sun-soft: #F8EED3;
-    --console-hue-sun-strong: #81610E;
-    --console-hue-sky-soft: #E9F1FA;
-    --console-hue-sky-strong: #356291;
-    --console-hue-lilac-soft: #F0EAFA;
-    --console-hue-lilac-strong: #7457B6;
-    --console-shadow-1: 0 1px 0 rgba(26,23,20,0.04), 0 1px 2px rgba(26,23,20,0.05);
-    --console-shadow-2: 0 1px 0 rgba(26,23,20,0.03), 0 2px 4px rgba(26,23,20,0.04), 0 8px 16px -6px rgba(26,23,20,0.08);
-    --console-shadow-3: 0 1px 0 rgba(26,23,20,0.03), 0 4px 8px rgba(26,23,20,0.05), 0 18px 32px -10px rgba(26,23,20,0.12);
-    --console-shadow-4: 0 2px 4px rgba(26,23,20,0.05), 0 12px 20px rgba(26,23,20,0.08), 0 32px 56px -16px rgba(26,23,20,0.18);
-    --console-shadow-ring: 0 0 0 3px rgba(240,104,92,0.30);
-  }
-
-  .dark {
-    --background: 33.3 24.3% 7.3%; /* darkColor.neutral.paper  #17130E */
-    --foreground: 35.3 37.8% 91.2%; /* darkColor.neutral.ink    #F1EAE0 */
-
-    --shadcn-card: 34.3 20.0% 13.7%; /* darkColor.neutral.card   #2A241C */
-    --shadcn-card-foreground: 35.3 37.8% 91.2%; /* darkColor.neutral.ink */
-
-    --popover: 34.3 20.0% 13.7%; /* darkColor.neutral.card   #2A241C */
-    --popover-foreground: 35.3 37.8% 91.2%; /* darkColor.neutral.ink */
-
-    --primary: 5.7 86.1% 69.0%; /* darkColor.bloom.500      #F4796C */
-    --primary-foreground: 33.3 24.3% 7.3%; /* darkColor.neutral.paper  #17130E (6.87:1 on primary) */
-
-    --secondary: 35.0 22.2% 10.6%; /* darkColor.neutral.paper2 #211C15 */
-    --secondary-foreground: 35.3 37.8% 91.2%; /* darkColor.neutral.ink */
-
-    --muted: 35.0 22.2% 10.6%; /* darkColor.neutral.paper2 #211C15 */
-    --muted-foreground: 37.1 8.9% 53.9%; /* darkColor.neutral.ink3   #948C7F */
-
-    --shadcn-accent: 42.5 75.3% 55.5%; /* darkColor.sun.500        #E3B138 */
-    --shadcn-accent-foreground: 33.3 24.3% 7.3%; /* darkColor.neutral.paper */
-
-    --destructive: 6.3 87.7% 74.5%; /* darkColor.bloom.600      #F79185 */
-    --destructive-foreground: 33.3 24.3% 7.3%; /* darkColor.neutral.paper */
-
-    --shadcn-border: 34.3 15.9% 17.3%; /* darkColor.neutral.ink5   #332D25 (hairlines) */
-    --input: 34.3 15.9% 17.3%; /* darkColor.neutral.ink5   #332D25 */
-    --ring: 6.3 87.7% 74.5%; /* darkColor.bloom.600 #F79185 = FOCUS_RING_COLOR_DARK */
-
-    /* Host Console semantic surface layer - dark twins of the `:root` block above. */
-    --console-canvas: #17130E;
-    --console-surface: #2A241C;
-    --console-surface-alt: #211C15;
-    --console-tint: #332C22;
-    --console-line: #332D25;
-    --console-line-strong: #4F473C;
-    --console-ink: #F1EAE0;
-    --console-ink-2: #BDB4A4;
-    --console-ink-3: #948C7F;
-    --console-accent: #F4796C;
-    --console-scrim: rgba(0, 0, 0, 0.55);
-    --console-toast-surface: #332C22;
-    --console-toast-ink: #F1EAE0;
-    --console-toast-ink-dim: #BDB4A4;
-    --console-hue-bloom-soft: #3A211E;
-    --console-hue-bloom-strong: #FAB0A7;
-    --console-hue-moss-soft: #1F2E1D;
-    --console-hue-moss-strong: #A9D6A1;
-    --console-hue-sun-soft: #332A14;
-    --console-hue-sun-strong: #F5D480;
-    --console-hue-sky-soft: #1B2733;
-    --console-hue-sky-strong: #C2DBF1;
-    --console-hue-lilac-soft: #2B2438;
-    --console-hue-lilac-strong: #D5C7F1;
-    --console-shadow-1: 0 1px 0 rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.35);
-    --console-shadow-2: 0 1px 0 rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.3), 0 8px 16px -6px rgba(0,0,0,0.45);
-    --console-shadow-3: 0 1px 0 rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.35), 0 18px 32px -10px rgba(0,0,0,0.55);
-    --console-shadow-4: 0 2px 4px rgba(0,0,0,0.35), 0 12px 20px rgba(0,0,0,0.45), 0 32px 56px -16px rgba(0,0,0,0.65);
-    --console-shadow-ring: 0 0 0 3px rgba(244,121,108,0.40);
+    /* Host Console (`/manage/*`): the same roles, under the names the console's Tailwind group reads.
+       Status pairs put status ink on the neutral fill; the console has no pastel tints of its own. */
+    --console-canvas: var(--bg-grouped);
+    --console-surface: var(--surface);
+    --console-surface-alt: var(--fill);
+    --console-tint: var(--fill);
+    --console-line: var(--separator);
+    --console-line-strong: var(--outline);
+    --console-ink: var(--text);
+    --console-ink-2: var(--text2);
+    --console-ink-3: var(--text3);
+    --console-accent: var(--action);
+    --console-scrim: var(--scrim);
+    --console-toast-surface: var(--text);
+    --console-toast-ink: var(--bg);
+    --console-toast-ink-dim: var(--text3);
+    --console-hue-bloom-soft: var(--danger-wash);
+    --console-hue-bloom-strong: var(--danger);
+    --console-hue-moss-soft: var(--fill);
+    --console-hue-moss-strong: var(--success);
+    --console-hue-sun-soft: var(--fill);
+    --console-hue-sun-strong: var(--warning);
+    --console-hue-sky-soft: var(--fill);
+    --console-hue-sky-strong: var(--text2);
+    --console-hue-lilac-soft: var(--fill);
+    --console-hue-lilac-strong: var(--text2);
+    --console-shadow-1: var(--shadow-1);
+    --console-shadow-2: var(--shadow-1);
+    --console-shadow-3: var(--shadow-2);
+    --console-shadow-4: var(--shadow-2);
+    --console-shadow-ring: var(--focus-ring);
   }
 }
 
@@ -186,7 +117,6 @@
   h4,
   h5 {
     font-family: var(--font-display-stack);
-    letter-spacing: -0.01em;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -235,24 +165,24 @@
 .cf-shell .maplibregl-ctrl-group {
   border: none;
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--shadow-1);
   overflow: hidden;
 }
 .cf-shell .maplibregl-ctrl-group button {
-  background: var(--card);
-  width: 32px; height: 32px;
+  background: var(--surface);
+  width: 36px; height: 36px;
 }
 .dark .cf-shell .maplibregl-ctrl-group button .maplibregl-ctrl-icon,
 .dark .cf-shell .maplibregl-ctrl-attrib-button {
   filter: invert(1);
 }
 .cf-shell .maplibregl-ctrl-attrib.maplibregl-compact {
-  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  background: var(--surface);
   border-radius: var(--radius-xs);
 }
 .cf-shell .maplibregl-ctrl-attrib,
 .cf-shell .maplibregl-ctrl-attrib a {
-  color: var(--ink-2);
+  color: var(--text2);
 }
 /*
  * `--cf-occlusion-left` is the frame plan's `occlusionLeft` (the card's 14px inset plus its width, or

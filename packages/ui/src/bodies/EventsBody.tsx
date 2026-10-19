@@ -34,7 +34,6 @@ import {
 } from "../data"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
-import { tabRootTitleStyle } from "../shell/detailHeader"
 import { useEventWhen, useLocale, useT } from "../i18n"
 import { pushCleanup } from "../nav/verbs"
 import { useRowHover } from "./rowHover"
@@ -47,13 +46,13 @@ type Row =
   | { kind: "event"; key: string; cleanup: CleanupDTO; topGap: number }
 
 const HEADER_TO_CARD = space["2"]
-const CARD_GAP = space["3"] + 2
+const CARD_GAP = space["3"]
 const SECTION_GAP = space["4"]
 
 const IS_WEB = Platform.OS === "web"
 
 /** Room the card's foot row leaves free for the RSVP pill absolutely placed in its corner. */
-const RSVP_PILL_RESERVE = 88
+const RSVP_PILL_RESERVE = space["16"] + space["6"]
 
 const CARD_RING_INSET = space["4"] + StyleSheet.hairlineWidth
 const WEB_CARD_RING: ViewStyle = IS_WEB
@@ -93,11 +92,11 @@ const SheetEventCard = React.memo(function SheetEventCard({
           pressed ? styles.cardPressed : null,
         ]}
       >
-        <DateTile variant="eventCard" day={day} month={month} />
+        <DateTile day={day} month={month} />
 
         <View style={styles.meta}>
           <View style={styles.titleRow}>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text variant="headline" style={styles.title} numberOfLines={1}>
               {cleanup.title}
             </Text>
             {cleanup.organization ? (
@@ -106,18 +105,18 @@ const SheetEventCard = React.memo(function SheetEventCard({
           </View>
 
           <View style={styles.sub}>
-            <Icon icon={iconMap.Clock} size={12} color={th.colors.textSubtle} />
-            <Text style={styles.subText} numberOfLines={1}>
+            <Icon icon={iconMap.Clock} size="sm" color={th.colors.text3} />
+            <Text variant="caption" style={styles.subText} numberOfLines={1}>
               {when.dow}
             </Text>
             <MetaDot style={styles.metaDot} />
-            <Text style={styles.subText} numberOfLines={1}>
+            <Text variant="caption" style={styles.subText} numberOfLines={1}>
               {when.timeWithZone}
             </Text>
             {where ? (
               <>
                 <MetaDot style={styles.metaDot} />
-                <Text style={[styles.subText, styles.subWhere]} numberOfLines={1}>
+                <Text variant="caption" style={[styles.subText, styles.subWhere]} numberOfLines={1}>
                   {where}
                 </Text>
               </>
@@ -125,23 +124,23 @@ const SheetEventCard = React.memo(function SheetEventCard({
           </View>
 
           {blurb ? (
-            <Text style={styles.blurb} numberOfLines={2}>
+            <Text variant="caption" style={styles.blurb} numberOfLines={2}>
               {blurb}
             </Text>
           ) : null}
 
           <View style={styles.foot}>
             <View style={styles.cnt}>
-              <Icon icon={iconMap.Users} size={13} color={th.colors.textSubtle} />
-              <Text style={[styles.cntText, dist ? styles.cntTextSep : null]} numberOfLines={2}>
+              <Icon icon={iconMap.Users} size="sm" color={th.colors.text3} />
+              <Text variant="captionStrong" style={[styles.cntText, dist ? styles.cntTextSep : null]} numberOfLines={2}>
                 {t("card.going", { count: cleanup.going })}
               </Text>
               {dist ? (
                 <View style={styles.cntDistGroup}>
                   <View style={styles.cntSep}>
-                    <MetaDot color={th.colors.textMuted} style={styles.metaDot} />
+                    <MetaDot color={th.colors.text2} style={styles.metaDot} />
                   </View>
-                  <Text style={styles.cntDist} numberOfLines={1}>
+                  <Text variant="captionStrong" style={styles.cntDist} numberOfLines={1}>
                     {dist}
                   </Text>
                 </View>
@@ -183,7 +182,6 @@ function CardSkeleton() {
 export function EventsBody() {
   const styles = useStyles()
   const listStyles = useListBodyStyles()
-  const th = useTheme()
   const { t } = useT("event-list")
   const { FlatList } = useScrollHost()
   const query = useCleanups("upcoming")
@@ -247,7 +245,7 @@ export function EventsBody() {
   const renderItem = useCallback(
     ({ item }: { item: Row }) =>
       item.kind === "header" ? (
-        <Text style={[styles.sectionHeader, { marginTop: item.topGap }]}>{item.title}</Text>
+        <Text variant="footnoteStrong" style={[styles.sectionHeader, { marginTop: item.topGap }]}>{item.title}</Text>
       ) : (
         <View style={{ marginTop: item.topGap }}>
           <SheetEventCard cleanup={item.cleanup} onPress={onOpenEvent} />
@@ -280,10 +278,8 @@ export function EventsBody() {
             <CardSkeleton />
           </View>
         ) : query.isError ? (
-          <EmptyState
+          <EmptyState kind="error"
             icon={iconMap.CloudOff}
-            tone="neutral"
-            iconColor={th.colors.textSubtle}
             title={t("empty.error.title")}
             body={t("empty.error.body")}
           />
@@ -296,7 +292,6 @@ export function EventsBody() {
         ) : (
           <EmptyState
             icon={iconMap.Leaf}
-            tone="moss"
             title={t("empty.none.title")}
             body={t("empty.none.body")}
           />
@@ -324,7 +319,7 @@ function EventsHeader({
     <View>
       {showTitle ? (
         <View style={styles.rootTitleRow}>
-          <Text accessibilityRole="header" style={styles.rootTitle}>
+          <Text variant="title1" accessibilityRole="header">
             {tNav("title.cleanups")}
           </Text>
         </View>
@@ -347,22 +342,19 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     minHeight: MIN_TOUCH_TARGET,
-    marginTop: 14,
+    marginTop: t.space["4"],
     marginBottom: t.space["1"],
   },
-  rootTitle: tabRootTitleStyle(t),
 
   sectionHeader: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 
   card: {
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     padding: t.space["4"],
   },
   cardTap: {
@@ -371,8 +363,8 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.lg - CARD_RING_INSET,
   },
   cardHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   cardPressed: {
     opacity: 0.92,
@@ -384,37 +376,29 @@ const useStyles = makeThemedStyles((t) => ({
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     minWidth: 0,
   },
   title: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 19,
     color: t.colors.text,
   },
   sub: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     marginTop: t.space["1"],
   },
   subText: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   subWhere: {
     flexShrink: 1,
   },
   blurb: {
     marginTop: t.space["1"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   metaDot: {
     marginHorizontal: 0,
@@ -422,13 +406,13 @@ const useStyles = makeThemedStyles((t) => ({
   foot: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 14,
+    marginTop: t.space["4"],
     paddingRight: RSVP_PILL_RESERVE,
   },
   cnt: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     flexShrink: 1,
     flexWrap: "wrap",
     minWidth: 0,
@@ -436,12 +420,10 @@ const useStyles = makeThemedStyles((t) => ({
   },
   cntText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   cntTextSep: {
-    marginRight: 8,
+    marginRight: t.space["2"],
   },
   cntDistGroup: {
     flexDirection: "row",
@@ -457,9 +439,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   cntDist: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   rsvpSlot: {
     position: "absolute",
@@ -476,16 +456,16 @@ const useStyles = makeThemedStyles((t) => ({
     width: 50,
     height: 56,
     flexShrink: 0,
-    borderRadius: 12,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.md,
+    backgroundColor: t.colors.fill,
   },
   skelLine: {
     height: 13,
-    borderRadius: 7,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.fill,
   },
   skelLineSm: {
     height: 10,
-    marginTop: 7,
+    marginTop: t.space["2"],
   },
 }))

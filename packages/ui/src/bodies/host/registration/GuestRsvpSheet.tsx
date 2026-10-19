@@ -40,8 +40,7 @@ import {
   type ConsentState,
 } from "./consentModel"
 import { INPUT_MIN_HEIGHT } from "../hostLayout"
-import { PrimaryButton } from "../../../primitives/PrimaryButton"
-import { SecondaryButton } from "../../../primitives/SecondaryButton"
+import { Button } from "../../../primitives/Button"
 import { SegmentedCodeInput } from "../../../primitives/SegmentedCodeInput"
 import { ModalCardSheet, modalSheetInputStyle } from "../../../primitives/ModalCardSheet"
 import {
@@ -337,13 +336,13 @@ export function GuestRsvpSheet({
 
   const actions = ((): React.ReactNode => {
     if (step === "choice") {
-      return <SecondaryButton label={t("form.cancel")} onPress={onClose} size="sm" />
+      return <Button variant="secondary" label={t("form.cancel")} onPress={onClose} size="compact" />
     }
     if (step === "form") {
       return (
         <>
-          <SecondaryButton label={t("form.cancel")} onPress={onClose} size="sm" />
-          <PrimaryButton
+          <Button variant="secondary" label={t("form.cancel")} onPress={onClose} size="compact" />
+          <Button
             label={t("form.submit")}
             onPress={submitForm}
             loading={sendPending}
@@ -355,11 +354,11 @@ export function GuestRsvpSheet({
     if (step === "code") {
       return (
         <>
-          <SecondaryButton label={t("code.back")} onPress={startOver} size="sm" />
+          <Button variant="secondary" label={t("code.back")} onPress={startOver} size="compact" />
           {exhausted ? (
-            <PrimaryButton label={t("code.start_over")} onPress={startOver} />
+            <Button label={t("code.start_over")} onPress={startOver} />
           ) : (
-            <PrimaryButton
+            <Button
               label={t("code.submit")}
               onPress={submitCode}
               loading={verify.isPending}
@@ -369,7 +368,7 @@ export function GuestRsvpSheet({
         </>
       )
     }
-    return <PrimaryButton label={t("success.done")} onPress={onClose} />
+    return <Button label={t("success.done")} onPress={onClose} />
   })()
 
   return (
@@ -377,8 +376,6 @@ export function GuestRsvpSheet({
       visible={visible}
       onClose={onClose}
       onCommit={commit}
-      headerIcon="Calendar"
-      headerIconColor={th.colors.moss["700"]}
       title={t("title")}
       dismissLabel={t("dismiss_a11y")}
       backdropDismissDisabled={sendPending}
@@ -387,16 +384,16 @@ export function GuestRsvpSheet({
     >
       {step === "choice" ? (
         <>
-          <Text variant="caption" color={th.colors.textSubtle}>
+          <Text variant="caption" color={th.colors.text3}>
             {t("choice.caption")}
           </Text>
-          <PrimaryButton
+          <Button
             label={t("choice.sign_in")}
             onPress={onSignIn}
             accessibilityLabel={t("choice.sign_in")}
             style={styles.stacked}
           />
-          <SecondaryButton
+          <Button variant="secondary"
             label={t("choice.guest")}
             onPress={() => setStep("form")}
             accessibilityLabel={t("choice.guest")}
@@ -407,13 +404,13 @@ export function GuestRsvpSheet({
 
       {step === "form" ? (
         <>
-          <Text variant="caption" color={th.colors.textSubtle}>
+          <Text variant="caption" color={th.colors.text3}>
             {t("form.caption")}
           </Text>
 
           {hasTypes ? (
             <>
-              <Text variant="label">{t("form.ticket_label")}</Text>
+              <Text variant="footnoteStrong">{t("form.ticket_label")}</Text>
               <TicketTypePicker
                 ticketTypes={types}
                 selectedId={ticketTypeId}
@@ -435,7 +432,7 @@ export function GuestRsvpSheet({
             </>
           ) : null}
 
-          <Text variant="label">{t("form.name_label")}</Text>
+          <Text variant="footnoteStrong">{t("form.name_label")}</Text>
           <TextInput
             value={form.name}
             onChangeText={(next) =>
@@ -444,7 +441,7 @@ export function GuestRsvpSheet({
             editable={!sendPending}
             maxLength={MAX_GUEST_NAME}
             placeholder={t("form.name_placeholder")}
-            placeholderTextColor={th.colors.textSubtle}
+            placeholderTextColor={th.colors.text3}
             accessibilityLabel={t("form.name_a11y")}
             autoCapitalize="words"
             autoCorrect={false}
@@ -459,7 +456,7 @@ export function GuestRsvpSheet({
 
           {guestSmsEnabled === true ? (
             <>
-              <Text variant="label">{t("form.channel_label")}</Text>
+              <Text variant="footnoteStrong">{t("form.channel_label")}</Text>
               <View
                 style={styles.seg}
                 accessibilityRole="radiogroup"
@@ -487,7 +484,7 @@ export function GuestRsvpSheet({
                         pressed && !disabled ? styles.pressedFeedback : null,
                       ]}
                     >
-                      <Text style={[styles.segText, selected ? styles.segTextOn : null]}>
+                      <Text variant="footnoteStrong" style={[styles.segText, selected ? styles.segTextOn : null]}>
                         {channel === "email" ? t("form.channel_email") : t("form.channel_sms")}
                       </Text>
                     </Pressable>
@@ -499,12 +496,12 @@ export function GuestRsvpSheet({
 
           {smsBlocked ? (
             <View style={styles.notice} accessibilityRole="alert">
-              <Icon icon={iconMap.Info} size={14} color={th.colors.sky["700"]} />
-              <Text style={styles.noticeText}>{t("form.sms_unavailable")}</Text>
+              <Icon icon={iconMap.Info} size="sm" color={th.colors.text2} />
+              <Text variant="caption" style={styles.noticeText}>{t("form.sms_unavailable")}</Text>
             </View>
           ) : null}
 
-          <Text variant="label">
+          <Text variant="footnoteStrong">
             {form.channel === "email" ? t("form.email_label") : t("form.phone_label")}
           </Text>
           {form.channel === "email" ? (
@@ -516,7 +513,7 @@ export function GuestRsvpSheet({
               editable={!sendPending}
               maxLength={EMAIL_MAX_LENGTH}
               placeholder={t("form.email_placeholder")}
-              placeholderTextColor={th.colors.textSubtle}
+              placeholderTextColor={th.colors.text3}
               accessibilityLabel={t("form.email_label")}
               keyboardType="email-address"
               textContentType="emailAddress"
@@ -537,7 +534,7 @@ export function GuestRsvpSheet({
                 onChangeText={(next) => setForm((prev) => ({ ...prev, phone: next }))}
                 editable={!sendPending}
                 placeholder={t("form.phone_placeholder")}
-                placeholderTextColor={th.colors.textSubtle}
+                placeholderTextColor={th.colors.text3}
                 accessibilityLabel={t("form.phone_label")}
                 keyboardType="phone-pad"
                 textContentType="telephoneNumber"
@@ -550,7 +547,7 @@ export function GuestRsvpSheet({
                   focusedField === "contact" ? inputFocusedStyle(th) : null,
                 ]}
               />
-              <Text variant="caption" color={th.colors.textSubtle}>
+              <Text variant="caption" color={th.colors.text3}>
                 {t("form.sms_consent")}
               </Text>
             </>
@@ -586,7 +583,7 @@ export function GuestRsvpSheet({
 
       {step === "code" ? (
         <>
-          <Text variant="caption" color={th.colors.textSubtle}>
+          <Text variant="caption" color={th.colors.text3}>
             {sentTo?.channel === "sms"
               ? t("code.caption_sms", { contact: contactLabel })
               : t("code.caption_email", { contact: contactLabel })}
@@ -608,7 +605,7 @@ export function GuestRsvpSheet({
             {...focusRingProps}
             style={({ pressed }) => [styles.resend, pressed ? styles.pressedFeedback : null]}
           >
-            <Text style={[styles.resendText, secondsLeft > 0 ? styles.resendTextOff : null]}>
+            <Text variant="footnoteStrong" style={[styles.resendText, secondsLeft > 0 ? styles.resendTextOff : null]}>
               {secondsLeft > 0 ? t("code.resend_wait", { seconds: secondsLeft }) : t("code.resend")}
             </Text>
           </Pressable>
@@ -617,8 +614,8 @@ export function GuestRsvpSheet({
 
       {step === "success" ? (
         <>
-          <Text variant="bodyStrong">{t("success.title")}</Text>
-          <Text variant="caption" color={th.colors.textSubtle}>
+          <Text variant="headline">{t("success.title")}</Text>
+          <Text variant="caption" color={th.colors.text3}>
             {sentTo?.channel === "sms"
               ? t("success.body_sms", { contact: contactLabel })
               : t("success.body_email", { contact: contactLabel })}
@@ -641,7 +638,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     gap: t.space["1"],
     padding: t.space["1"],
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.pill,
   },
   segBtn: {
@@ -653,15 +650,13 @@ const useStyles = makeThemedStyles((t) => ({
   },
   segBtnOn: {
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
+    ...t.shadows.raised,
   },
   segBtnOff: {
     opacity: 0.5,
   },
   segText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 13.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   segTextOn: {
     color: t.colors.text,
@@ -672,14 +667,11 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     padding: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.sky["50"],
+    backgroundColor: t.colors.fill,
   },
   noticeText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: t.colors.sky["700"],
+    color: t.colors.text2,
   },
   resend: {
     alignSelf: "flex-start",
@@ -690,11 +682,9 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.6,
   },
   resendText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   resendTextOff: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

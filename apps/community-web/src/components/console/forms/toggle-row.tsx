@@ -38,7 +38,7 @@ export function ToggleRow({
       )}
     >
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-token-14 font-semibold text-console-ink">
+        <p className="flex items-center gap-1.5 text-body font-semibold text-console-ink">
           {label}
           {showReason ? (
             <span title={lockedReason}>
@@ -47,12 +47,12 @@ export function ToggleRow({
           ) : null}
         </p>
         {caption ? (
-          <p id={captionId} className="mt-0.5 text-token-12 text-console-ink-3">
+          <p id={captionId} className="mt-0.5 text-caption text-console-ink-3">
             {caption}
           </p>
         ) : null}
         {showReason ? (
-          <p id={reasonId} className="mt-0.5 text-token-12 font-medium text-console-ink-3">
+          <p id={reasonId} className="mt-0.5 text-caption font-normal text-console-ink-3">
             {lockedReason}
           </p>
         ) : null}

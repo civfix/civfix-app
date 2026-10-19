@@ -58,8 +58,8 @@ export function DataExportSection({ requestMyData, style }: DataExportSectionPro
 
       {requestMyData.isSuccess ? (
         <View style={styles.dataNote}>
-          <Icon icon={iconMap.CheckCircle2} size={14} color={th.colors.moss["600"]} />
-          <Text style={styles.dataNoteText}>
+          <Icon icon={iconMap.CheckCircle2} size="sm" color={th.colors.success} />
+          <Text variant="caption" style={styles.dataNoteText}>
             {requestMyData.data?.email
               ? t("data_export.note.success_email", { email: requestMyData.data.email })
               : t("data_export.note.success")}
@@ -67,8 +67,8 @@ export function DataExportSection({ requestMyData, style }: DataExportSectionPro
         </View>
       ) : requestMyData.isError ? (
         <View style={styles.dataNote}>
-          <Icon icon={iconMap.AlertCircle} size={14} color={th.colors.bloom["600"]} />
-          <Text style={[styles.dataNoteText, styles.dataNoteWarnText]}>
+          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+          <Text variant="caption" style={[styles.dataNoteText, styles.dataNoteWarnText]}>
             {requestErrorMessage(requestMyData.error, t)}
           </Text>
         </View>
@@ -81,17 +81,15 @@ const useStyles = makeThemedStyles((t) => ({
   dataNote: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 2,
+    gap: t.space["2"],
+    paddingHorizontal: t.space.hair,
     marginTop: t.space["2"],
   },
   dataNoteText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   dataNoteWarnText: {
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

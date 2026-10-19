@@ -35,16 +35,16 @@ export function ResolveButton({ report }: { report: ReportDTO }) {
       {resolve.isPending ? (
         <ActivityIndicator
           size="small"
-          color={isResolved ? th.colors.text : th.colors.moss["700"]}
+          color={isResolved ? th.colors.text : th.colors.success}
         />
       ) : (
         <Icon
           icon={isResolved ? iconMap.RefreshCw : iconMap.CheckCircle2}
-          size={17}
-          color={isResolved ? th.colors.text : th.colors.moss["700"]}
+          size="md"
+          color={isResolved ? th.colors.text : th.colors.success}
         />
       )}
-      <Text
+      <Text variant="headline"
         style={[styles.resolveText, isResolved ? styles.resolveTextReopen : styles.resolveTextResolve]}
         numberOfLines={1}
       >
@@ -59,26 +59,24 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 7,
+    gap: t.space["2"],
     height: 46,
     marginTop: t.space["4"],
     borderRadius: t.radius.pill,
     borderWidth: 1.5,
   },
   resolveBtnResolve: {
-    backgroundColor: t.colors.moss["50"],
-    borderColor: t.colors.brand.moss,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.success,
   },
   resolveBtnReopen: {
     backgroundColor: t.colors.surface,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   resolveText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
   },
   resolveTextResolve: {
-    color: t.colors.moss["700"],
+    color: t.colors.success,
   },
   resolveTextReopen: {
     color: t.colors.text,

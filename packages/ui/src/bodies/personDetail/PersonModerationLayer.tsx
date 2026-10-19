@@ -3,9 +3,8 @@ import { Text } from "../../typography"
 import {
   ModalCardSheet,
   PopoverMenu,
-  PrimaryButton,
+  Button,
   ReportContentSheet,
-  SecondaryButton,
 } from "../../primitives"
 import type { PopoverMenuItem } from "../../primitives"
 import { useT } from "../../i18n"
@@ -49,14 +48,12 @@ export function PersonModerationLayer({
       <ModalCardSheet
         visible={confirmingBlock}
         onClose={closeBlockConfirm}
-        headerIcon="Ban"
-        tone="danger"
         title={t("block.confirm")}
         dismissLabel={t("block.cancel")}
         actions={
           <>
-            <SecondaryButton label={t("block.cancel")} onPress={closeBlockConfirm} size="sm" />
-            <PrimaryButton
+            <Button variant="secondary" label={t("block.cancel")} onPress={closeBlockConfirm} size="compact" />
+            <Button
               label={t("block.confirm")}
               variant="destructive"
               onPress={confirmBlock}
@@ -65,7 +62,7 @@ export function PersonModerationLayer({
           </>
         }
       >
-        <Text style={styles.confirmText}>
+        <Text variant="footnote" style={styles.confirmText}>
           {t("block.confirm_message", { name })}
         </Text>
       </ModalCardSheet>

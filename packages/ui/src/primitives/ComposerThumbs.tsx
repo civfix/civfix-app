@@ -31,7 +31,7 @@ export function ComposerThumbs({ attachments, onRemove, singleRow = false, style
           />
           {!a.uploadId ? (
             <View style={styles.thumbUploading}>
-              <ActivityIndicator size="small" color={th.colors.onScrim} accessibilityLabel={t("media.uploading")} />
+              <ActivityIndicator size="small" color={th.colors.onMedia} accessibilityLabel={t("media.uploading")} />
             </View>
           ) : null}
           <Pressable
@@ -42,7 +42,7 @@ export function ComposerThumbs({ attachments, onRemove, singleRow = false, style
             {...focusRingProps}
             style={({ pressed }) => [styles.thumbRemove, pressed ? styles.pressed : null]}
           >
-            <Icon icon={iconMap.Close} size={13} color={th.colors.bg} />
+            <Icon icon={iconMap.Close} size="sm" color={th.colors.bg} />
           </Pressable>
         </View>
       ))}
@@ -82,7 +82,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   thumbRemove: {
     position: "absolute",

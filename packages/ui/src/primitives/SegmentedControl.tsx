@@ -66,12 +66,12 @@ export function SegmentedControl({
               webTransition,
               webCursor(disabled),
               on ? styles.segmentOn : null,
-              on ? t.shadows.s1 : null,
+              on ? t.shadows.raised : null,
               !on && !disabled && webHover(state) ? styles.segmentHovered : null,
               !on && state.pressed && !disabled ? styles.segmentPressed : null,
             ]}
           >
-            <Text
+            <Text variant="footnoteStrong"
               numberOfLines={1}
               style={[
                 styles.segmentText,
@@ -93,7 +93,7 @@ const useStyles = makeThemedStyles((t) => ({
   track: {
     flexDirection: "row",
     maxWidth: "100%",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.pill,
     padding: t.space["1"],
     gap: t.space["1"],
@@ -121,23 +121,21 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   segmentHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   segmentPressed: {
     opacity: 0.8,
   },
   segmentText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   segmentTextSm: {
-    fontSize: t.fontSize["12"],
+    ...t.type.caption,
   },
   segmentTextOn: {
     color: t.colors.text,
   },
   segmentTextDisabled: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

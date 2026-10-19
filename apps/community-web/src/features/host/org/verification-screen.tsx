@@ -123,12 +123,12 @@ function StatusPanel({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-token-2">
-            <h2 className="font-display text-token-16 font-bold text-console-ink">{title}</h2>
+            <h2 className="font-display text-title3 font-bold text-console-ink">{title}</h2>
             <Chip kind="org-verification" value={status} size="sm" />
             {verification.kind ? <Chip kind="org-kind" value={verification.kind} size="sm" /> : null}
           </div>
-          <p className="mt-token-1 text-token-13 text-console-ink-2">{body}</p>
-          <dl className="mt-token-3 flex flex-wrap gap-x-token-5 gap-y-token-2 text-token-12">
+          <p className="mt-token-1 text-footnote text-console-ink-2">{body}</p>
+          <dl className="mt-token-3 flex flex-wrap gap-x-token-5 gap-y-token-2 text-caption">
             {verification.submittedAt ? (
               <div>
                 <dt className="text-console-ink-3">
@@ -153,7 +153,7 @@ function StatusPanel({
           {status === "rejected" ? (
             <div
               role="status"
-              className="mt-token-3 rounded-sm border border-console-bloom-strong/30 bg-console-bloom-soft px-token-3 py-token-2 text-token-13 text-console-ink"
+              className="mt-token-3 rounded-sm border border-console-bloom-strong/30 bg-console-bloom-soft px-token-3 py-token-2 text-footnote text-console-ink"
             >
               <span className="font-semibold text-console-bloom-strong">
                 {t("verification.reason", { defaultValue: "Reason" })}:{" "}
@@ -268,7 +268,7 @@ function ApplyForm({ orgId, onSubmitted }: { orgId: string; onSubmitted: () => v
       <ErrorSummary errors={submitCount > 0 ? summary : []} submitCount={submitCount} />
 
       <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-token-16 font-bold text-console-ink">
+        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
           {t("verification.apply_title", { defaultValue: "Apply for verification" })}
         </h2>
         <div className="flex flex-col gap-token-4">

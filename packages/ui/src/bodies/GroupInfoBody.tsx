@@ -8,8 +8,7 @@ import {
   EmptyState,
   LoadingState,
   ModalCardSheet,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
   useToast,
 } from "../primitives"
 import type { PopoverMenuItem } from "../primitives"
@@ -121,7 +120,7 @@ const GroupMemberRow = memo(function GroupMemberRow({
       openA11yLabel={t("row.view_profile_a11y", { name: person.name })}
       trailing={
         roleLabel ? (
-          <Text style={styles.roleLabel} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.roleLabel} numberOfLines={1}>
             {roleLabel}
           </Text>
         ) : null
@@ -176,7 +175,6 @@ function AddMembersSheet({
     <ModalCardSheet
       visible={sheet.open}
       onClose={sheet.close}
-      headerIcon="UserPlus"
       title={t("add_members")}
       dismissLabel={t("sheet_dismiss")}
       error={sheet.error ? t("add_error") : null}
@@ -184,8 +182,8 @@ function AddMembersSheet({
       cardStyle={styles.addCard}
       actions={
         <>
-          <SecondaryButton label={t("cancel")} onPress={sheet.close} size="sm" />
-          <PrimaryButton
+          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} size="compact" />
+          <Button
             label={t("add")}
             onPress={sheet.onConfirm}
             loading={sheet.pending}
@@ -280,14 +278,13 @@ function EditGroupSheet({
     <ModalCardSheet
       visible={sheet.open}
       onClose={sheet.close}
-      headerIcon="Pencil"
       title={t("edit_info")}
       dismissLabel={t("sheet_dismiss")}
       error={sheet.error ? t("edit_error") : null}
       actions={
         <>
-          <SecondaryButton label={t("cancel")} onPress={sheet.close} size="sm" />
-          <PrimaryButton
+          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} size="compact" />
+          <Button
             label={t("save")}
             onPress={sheet.onSave}
             loading={sheet.pending}
@@ -315,7 +312,7 @@ function EditGroupSheet({
       />
       {isOwner ? (
         <View style={styles.visibilityEdit}>
-          <Text style={styles.visibilityEditLabel}>{t("visibility_label")}</Text>
+          <Text variant="captionStrong" style={styles.visibilityEditLabel}>{t("visibility_label")}</Text>
           <View
             style={styles.visibilitySegment}
             accessibilityRole="radiogroup"
@@ -339,10 +336,10 @@ function EditGroupSheet({
                 >
                   <Icon
                     icon={iconMap[v === "public" ? "Globe" : "Lock"]}
-                    size={15}
-                    color={active ? th.colors.brand.moss : th.colors.textMuted}
+                    size="sm"
+                    color={active ? th.colors.action : th.colors.text2}
                   />
-                  <Text style={[styles.visibilityOptionText, active ? styles.visibilityOptionTextActive : null]}>
+                  <Text variant="footnoteStrong" style={[styles.visibilityOptionText, active ? styles.visibilityOptionTextActive : null]}>
                     {t(v === "public" ? "visibility_public" : "visibility_private")}
                   </Text>
                 </Pressable>
@@ -412,14 +409,13 @@ function LeaveGroupSheet({
     <ModalCardSheet
       visible={sheet.open}
       onClose={sheet.close}
-      headerIcon="LogOut"
       title={isChannel ? t("leave_channel") : t("leave")}
       dismissLabel={t("sheet_dismiss")}
       error={sheet.error ? t("leave_error") : null}
       actions={
         <>
-          <SecondaryButton label={t("cancel")} onPress={sheet.close} size="sm" />
-          <PrimaryButton
+          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} size="compact" />
+          <Button
             label={t("leave_action")}
             variant="destructive"
             onPress={sheet.onConfirm}
@@ -429,7 +425,7 @@ function LeaveGroupSheet({
         </>
       }
     >
-      <Text style={styles.confirmBody}>{t("leave_confirm", { name: groupName })}</Text>
+      <Text variant="body" style={styles.confirmBody}>{t("leave_confirm", { name: groupName })}</Text>
     </ModalCardSheet>
   )
 }
@@ -535,8 +531,8 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
         badge={
           group?.kind === "channel" ? (
             <View style={styles.kindBadge}>
-              <Icon icon={iconMap.Megaphone} size={12} color={th.colors.textMuted} />
-              <Text style={styles.kindBadgeText}>{t("kind_channel")}</Text>
+              <Icon icon={iconMap.Megaphone} size="sm" color={th.colors.text2} />
+              <Text variant="captionStrong" style={styles.kindBadgeText}>{t("kind_channel")}</Text>
             </View>
           ) : null
         }
@@ -549,10 +545,10 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
             <View style={styles.visibilityRow}>
               <Icon
                 icon={iconMap[isPublic ? "Globe" : "Lock"]}
-                size={13}
-                color={th.colors.textSubtle}
+                size="sm"
+                color={th.colors.text3}
               />
-              <Text style={styles.visibilityText}>
+              <Text variant="caption" style={styles.visibilityText}>
                 {isPublic ? t("visibility_public") : t("visibility_private")}
               </Text>
             </View>
@@ -582,7 +578,7 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
         ) : null}
       </View>
 
-      <Text style={styles.sectionLabel}>{isChannel ? t("subscribers_section") : t("members_section")}</Text>
+      <Text variant="footnoteStrong" style={styles.sectionLabel}>{isChannel ? t("subscribers_section") : t("members_section")}</Text>
     </View>
   )
 
@@ -605,12 +601,9 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
           info.isLoading || members.isLoading ? (
             <LoadingState skeleton="person" rows={8} />
           ) : info.isError || members.isError ? (
-            <EmptyState
+            <EmptyState kind="error"
               variant="detail"
-              tone="neutral"
               icon={iconMap.CloudOff}
-              iconColor={th.colors.textSubtle}
-              iconSize={30}
               title={t("error.title")}
               body={t("error.body")}
             />
@@ -645,35 +638,29 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["1"],
     paddingHorizontal: t.space["2"],
-    paddingVertical: 3,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   kindBadgeText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   visibilityRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
   },
   visibilityText: {
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   visibilityEdit: {
-    gap: 6,
+    gap: t.space["2"],
     marginBottom: t.space["1"],
   },
   visibilityEditLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   visibilitySegment: {
     flexDirection: "row",
@@ -684,45 +671,37 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: t.space["2"],
     height: 38,
     borderRadius: t.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
   },
   visibilityOptionActive: {
-    borderColor: t.colors.brand.moss,
-    backgroundColor: t.colors.moss["50"],
+    borderColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   visibilityOptionText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   visibilityOptionTextActive: {
     color: t.colors.text,
   },
   actions: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     paddingVertical: t.space["1"],
   },
   sectionLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
+    color: t.colors.text3,
     marginTop: t.space["2"],
     paddingTop: t.space["3"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
   },
   roleLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     marginLeft: t.space["2"],
   },
   pressed: {
@@ -732,8 +711,6 @@ const useStyles = makeThemedStyles((t) => ({
     height: "80%",
   },
   confirmBody: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 14.5,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 }))

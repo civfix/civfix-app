@@ -17,7 +17,7 @@ const composerStyles = strip(read("../conversation/composerStyles.ts"))
 const reportRow = strip(read("../ReportRow.tsx"))
 const events = strip(read("../EventsBody.tsx"))
 const people = strip(read("../SocialBody.tsx"))
-const headerIconButton = strip(read("../HeaderIconButton.tsx"))
+const iconButton = strip(read("../../primitives/IconButton.tsx"))
 
 describe("every row answers the pointer", () => {
   it.each([
@@ -25,7 +25,7 @@ describe("every row answers the pointer", () => {
     ["SearchResults (the person hit)", searchResults, 1],
     ["LeaderboardRow (the row search and both host screens share)", leaderboardRow, 1],
     ["MessagingListBody (thread rows)", inbox, 1],
-    ["HeaderIconButton (the compose control both list roots draw)", headerIconButton, 1],
+    ["IconButton (the compose control both list roots draw, via HeaderIconButton)", iconButton, 1],
     ["ReportRow (the row every report list draws)", reportRow, 1],
     ["SocialBody (contacts + leaderboard entries)", people, 2],
   ])("%s branches on webHover with the 120ms webTransition", (_name, src, atLeast) => {
@@ -46,18 +46,16 @@ describe("every row answers the pointer", () => {
     expect(src).not.toContain("tapHovered")
   })
 
-  it("uses the house fills: bgAlt on sand, surfaceTint + borderStrong on a card", () => {
-    expect(searchBody).toMatch(/recentRowHovered: \{ backgroundColor: t\.colors\.bgAlt \}/)
+  it("uses the house fills: the fill role on hover, the outline role on a card's edge", () => {
+    expect(searchBody).toMatch(/recentRowHovered: \{ backgroundColor: t\.colors\.fill \}/)
     for (const src of [searchResults, leaderboardRow]) {
-      expect(src).toMatch(
-        /rowHovered: \{ backgroundColor: t\.colors\.surfaceTint, borderColor: t\.colors\.borderStrong \}/,
-      )
+      expect(src).toMatch(/rowHovered: \{ backgroundColor: t\.colors\.fill, borderColor: t\.colors\.outline \}/)
     }
-    expect(inbox).toMatch(/rowHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.bgAlt/)
-    expect(inbox).toMatch(/rowPressed: \{[\s\S]{0,160}?backgroundColor: wash\(t\.colors\.borderStrong, 0\.35, t\)/)
+    expect(inbox).toMatch(/rowHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.fill/)
+    expect(inbox).toMatch(/rowPressed: \{\s*backgroundColor:/)
     expect(inbox).not.toMatch(/rowPressed: \{[\s\S]{0,160}?transform/)
-    expect(reportRow).toMatch(/rowHovered: \{[\s\S]{0,80}?backgroundColor: t\.colors\.bgAlt/)
-    expect(reportRow).toMatch(/rowCardHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.surfaceTint/)
+    expect(reportRow).toMatch(/rowHovered: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
+    expect(reportRow).toMatch(/rowCardHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.fill/)
   })
 
   it("tags its Pressables for the coral keyboard ring instead of Chrome's blue UA outline", () => {
@@ -94,21 +92,21 @@ describe("the coral links keep their contrast in EVERY state", () => {
   })
 })
 
-describe("coral TEXT is accentText", () => {
+describe("link TEXT is the text ink", () => {
   it("the link ink clears AA in every layout, not only landscape", () => {
-    expect(searchBody).toMatch(/clearLabel: \{\s*color: t\.colors\.accentText,/)
+    expect(searchBody).toMatch(/clearLabel: \{\s*color: t\.colors\.text,/)
     expect(searchBody).not.toContain('t.colors.bloom["600"]')
     expect(searchBody).not.toContain("clearLabelExpanded")
   })
 })
 
 describe("the hoisted head's scroll edge", () => {
-  it("SearchBody's head and the conversation bar both draw the on-sand rule", () => {
+  it("SearchBody's head and the conversation bar both draw the separator rule", () => {
     expect(searchBody).toMatch(
-      /expandedHead: \{[\s\S]{0,400}?borderBottomColor: wash\(t\.colors\.borderStrong, 0\.45, t\)/,
+      /expandedHead: \{[\s\S]{0,400}?borderBottomWidth: 1, borderBottomColor: t\.colors\.separator/,
     )
     expect(convoStyles).toMatch(
-      /headerHostExpanded: \{[\s\S]{0,300}?borderBottomColor: wash\(t\.colors\.borderStrong, 0\.45, t\)/,
+      /headerHostExpanded: \{[\s\S]{0,300}?borderBottomWidth: 1, borderBottomColor: t\.colors\.separator/,
     )
     expect(convoStyles).not.toMatch(/headerHostCompact: \{[\s\S]{0,200}?borderBottom/)
   })

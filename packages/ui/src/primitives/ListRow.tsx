@@ -8,49 +8,32 @@ import {
   webCursor,
   webHover,
   webTransition,
-  type Theme,
 } from "../theme"
 import { Icon, Text, iconMap, type IconName } from "../typography"
 
-export const LIST_TILE = 40
+export const LIST_LEADING = 40
 export const LIST_ROW_MIN_HEIGHT = 56
-export const LIST_DIVIDER_INSET = space["4"] + LIST_TILE + space["3"]
+/** A row with a meta line: two lines of text plus the 12pt vertical padding. */
+export const LIST_ROW_META_MIN_HEIGHT = 64
+export const LIST_DIVIDER_INSET = space["4"] + LIST_LEADING + space["3"]
 
-export type IconTileTone = "neutral" | "attention" | "success" | "danger"
+export type RowIconTone = "neutral" | "danger"
 
-export interface IconTileProps {
+export interface RowIconProps {
   icon: IconName
-  tone?: IconTileTone
+  tone?: RowIconTone
 }
 
-function iconTileInk(tone: IconTileTone, t: Theme): string {
-  switch (tone) {
-    case "attention":
-      return t.colors.sun["700"]
-    case "success":
-      return t.colors.successInk
-    case "danger":
-      return t.colors.dangerInk
-    case "neutral":
-      return t.colors.textMuted
-  }
-}
-
-const TONE_FILL_KEY: Record<IconTileTone, "tileAttention" | "tileSuccess" | "tileDanger" | null> = {
-  neutral: null,
-  attention: "tileAttention",
-  success: "tileSuccess",
-  danger: "tileDanger",
-}
-
-export function IconTile({ icon, tone = "neutral" }: IconTileProps) {
+/**
+ * The leading glyph for settings and action rows that have no photo, avatar or category mark: a bare
+ * icon in the secondary ink. No tinted tile, because a tint that is not the report category encodes nothing.
+ */
+export function RowIcon({ icon, tone = "neutral" }: RowIconProps) {
   const styles = useStyles()
   const t = useTheme()
-  const ink = iconTileInk(tone, t)
-  const fillKey = TONE_FILL_KEY[tone]
   return (
-    <View style={[styles.tile, fillKey ? styles[fillKey] : null]}>
-      <Icon icon={iconMap[icon]} size={18} color={ink} />
+    <View style={styles.leading}>
+      <Icon icon={iconMap[icon]} size="md" color={tone === "danger" ? t.colors.danger : t.colors.text2} />
     </View>
   )
 }
@@ -64,8 +47,11 @@ export interface ListRowProps {
   footer?: React.ReactNode
   onPress?: () => void
   chevron?: boolean
+  destructive?: boolean
+  disabled?: boolean
   pressedHighlight?: boolean
   accessibilityLabel?: string
+  accessibilityHint?: string
   testID?: string
 }
 
@@ -78,8 +64,11 @@ export function ListRow({
   footer,
   onPress,
   chevron,
+  destructive = false,
+  disabled = false,
   pressedHighlight = true,
   accessibilityLabel,
+  accessibilityHint,
   testID,
 }: ListRowProps) {
   const styles = useStyles()
@@ -89,11 +78,15 @@ export function ListRow({
       <View style={styles.line}>
         {leading ? <View style={styles.leading}>{leading}</View> : null}
         <View style={styles.meta}>
-          <Text style={styles.title} numberOfLines={titleLines ?? 2}>
+          <Text
+            variant="headline"
+            color={destructive ? t.colors.danger : undefined}
+            numberOfLines={titleLines ?? 2}
+          >
             {title}
           </Text>
           {typeof sub === "string" ? (
-            <Text variant="caption" numberOfLines={1}>
+            <Text variant="footnote" numberOfLines={1}>
               {sub}
             </Text>
           ) : (
@@ -103,7 +96,7 @@ export function ListRow({
         {trailing ? (
           <View style={styles.trailing}>
             {typeof trailing === "string" ? (
-              <Text style={styles.rowValue} numberOfLines={1}>
+              <Text variant="footnote" numberOfLines={1} style={styles.rowValue}>
                 {trailing}
               </Text>
             ) : (
@@ -112,7 +105,7 @@ export function ListRow({
           </View>
         ) : null}
         {chevron ? (
-          <Icon icon={iconMap.ChevronRight} size={18} color={t.colors.textSubtle} />
+          <Icon icon={iconMap.ChevronRight} size="sm" color={t.colors.text3} />
         ) : null}
       </View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
@@ -121,7 +114,7 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View style={styles.row} testID={testID}>
+      <View style={[styles.row, disabled ? styles.disabled : null]} testID={testID}>
         {content}
       </View>
     )
@@ -129,17 +122,21 @@ export function ListRow({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled }}
       testID={testID}
       {...focusRingProps}
       style={(state) => [
         styles.row,
         webTransition,
-        webCursor(),
-        pressedHighlight && webHover(state) ? styles.hovered : null,
-        pressedHighlight && state.pressed ? styles.pressed : null,
+        webCursor(disabled),
+        disabled ? styles.disabled : null,
+        !disabled && pressedHighlight && webHover(state) ? styles.hovered : null,
+        !disabled && pressedHighlight && state.pressed ? styles.pressed : null,
       ]}
     >
       {content}
@@ -152,7 +149,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     gap: t.space["3"],
     minHeight: LIST_ROW_MIN_HEIGHT,
-    paddingVertical: t.space["2"],
+    paddingVertical: t.space["3"],
     paddingHorizontal: t.space["4"],
   },
   line: {
@@ -161,17 +158,20 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
   },
   footer: {
-    paddingLeft: LIST_TILE + t.space["3"],
+    paddingLeft: LIST_LEADING + t.space["3"],
   },
   pressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   hovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   leading: {
-    width: LIST_TILE,
-    height: LIST_TILE,
+    width: LIST_LEADING,
+    height: LIST_LEADING,
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
@@ -179,39 +179,12 @@ const useStyles = makeThemedStyles((t) => ({
   meta: {
     flex: 1,
     minWidth: 0,
-    gap: t.space["1"],
-  },
-  title: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
-    color: t.colors.text,
+    gap: t.space.hair,
   },
   trailing: {
     flexShrink: 0,
   },
   rowValue: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.text,
-  },
-  tile: {
-    width: LIST_TILE,
-    height: LIST_TILE,
-    borderRadius: t.radius.md,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
-  },
-  tileAttention: {
-    backgroundColor: t.colors.sun["50"],
-  },
-  tileSuccess: {
-    backgroundColor: t.colors.successWash,
-  },
-  tileDanger: {
-    backgroundColor: t.colors.dangerWash,
+    maxWidth: 160,
   },
 }))

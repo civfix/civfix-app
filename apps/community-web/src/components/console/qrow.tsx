@@ -65,13 +65,13 @@ export function QRow({
         )}
       >
         {ident ? (
-          <span className="shrink-0 whitespace-nowrap font-mono text-token-12 text-console-ink-3">
+          <span className="shrink-0 whitespace-nowrap font-mono text-caption text-console-ink-3">
             {ident}
           </span>
         ) : null}
         <span
           className={cn(
-            "min-w-0 text-token-14 font-semibold text-console-ink",
+            "min-w-0 text-body font-semibold text-console-ink",
             wrapTitle ? "break-words" : clampTitle ? "line-clamp-2 break-words" : "truncate",
           )}
         >
@@ -79,7 +79,7 @@ export function QRow({
         </span>
       </span>
       {sub ? (
-        <span className="flex min-w-0 items-center truncate text-token-12 text-console-ink-3">
+        <span className="flex min-w-0 items-center truncate text-caption text-console-ink-3">
           {sub}
         </span>
       ) : null}
@@ -148,7 +148,7 @@ export function QRow({
         titleBlock
       )}
       {trailing ? (
-        <span className="flex shrink-0 items-center gap-token-2 text-token-12 text-console-ink-3">
+        <span className="flex shrink-0 items-center gap-token-2 text-caption text-console-ink-3">
           {trailing}
         </span>
       ) : null}

@@ -22,6 +22,6 @@ const useStyles = makeThemedStyles((t) => ({
   lane: {
     backgroundColor: t.colors.bg,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
   },
 }))

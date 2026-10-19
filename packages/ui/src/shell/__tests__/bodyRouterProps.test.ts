@@ -3,6 +3,7 @@ import { createRequire } from "node:module"
 import { runInThisContext } from "node:vm"
 import type { ReactElement } from "react"
 import ts from "typescript"
+import { space } from "@civfix/tokens"
 import { describe, expect, it } from "vitest"
 import type { DetailEntry, View } from "../../nav"
 import * as bodyRoutes from "../bodyRoutes"
@@ -39,9 +40,13 @@ const HARNESS_MODULES: Record<string, unknown> = {
     View: RNView,
     StyleSheet: { create: <T,>(styles: T): T => styles, hairlineWidth: 1 },
   },
-  "../theme": { makeThemedStyles: () => () => ({}), useTheme: () => ({ colors: {} }) },
+  "../theme": {
+    makeThemedStyles: () => () => ({}),
+    useTheme: () => ({ colors: {} }),
+    space,
+  },
   "../typography": { Text: standIn("Text") },
-  "../surface": { BlurSurface: standIn("BlurSurface") },
+  "../surface": { ChromeSurface: standIn("ChromeSurface") },
   "../bodies": new Proxy(
     {},
     { get: (_, key) => (typeof key === "string" && key !== "__esModule" ? bodyExport(key) : undefined) },

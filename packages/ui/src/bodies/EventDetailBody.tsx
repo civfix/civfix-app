@@ -102,28 +102,28 @@ function HostIdentity({ cleanup, isOrganizer }: { cleanup: CleanupDTO; isOrganiz
       />
       <View style={styles.hostMeta}>
         <View style={styles.hostNameRow}>
-          <Text style={styles.hostName} numberOfLines={1}>
+          <Text variant="headline" style={styles.hostName} numberOfLines={1}>
             {isOrganizer ? t("going.you") : cleanup.organizer.name}
           </Text>
         </View>
         {cleanup.organizer.handle || cleanup.organizer.bio ? (
           <View style={styles.hostSubRow}>
             {cleanup.organizer.handle ? (
-              <Text style={styles.hostSub} numberOfLines={1}>
+              <Text variant="caption" style={styles.hostSub} numberOfLines={1}>
                 @{cleanup.organizer.handle}
               </Text>
             ) : null}
             {cleanup.organizer.handle && cleanup.organizer.bio ? (
-              <MetaDot color={th.colors.textSubtle} style={styles.hostSubDot} />
+              <MetaDot color={th.colors.text3} style={styles.hostSubDot} />
             ) : null}
             {cleanup.organizer.bio ? (
-              <Text style={[styles.hostSub, styles.hostSubBio]} numberOfLines={1}>
+              <Text variant="caption" style={[styles.hostSub, styles.hostSubBio]} numberOfLines={1}>
                 {cleanup.organizer.bio}
               </Text>
             ) : null}
           </View>
         ) : (
-          <Text style={styles.hostSub}>{t("host.neighbor")}</Text>
+          <Text variant="caption" style={styles.hostSub}>{t("host.neighbor")}</Text>
         )}
       </View>
     </>
@@ -141,7 +141,7 @@ function LinkedReportsStrip({
   const { t } = useT("event-detail")
   return (
     <View style={styles.subsection}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
+      <Text variant="footnoteStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
         {reports.length > LINKED_REPORTS_COUNT_AT
           ? t("linked_reports.heading_count", { count: reports.length })
           : t("linked_reports.heading")}
@@ -219,10 +219,10 @@ function EventDetailHeader({
   const dist = eventDistanceLabel(cleanup.dist, locale)
   const statusColor =
     status?.tone === "cancelled"
-      ? th.colors.bloom["700"]
+      ? th.colors.danger
       : status?.tone === "ended"
-        ? th.colors.textMuted
-        : th.colors.moss["700"]
+        ? th.colors.text2
+        : th.colors.action
   const sharePath = `/cleanups/${cleanup.referenceCode ?? cleanup.id}`
 
   const onShare = useCallback(() => {
@@ -247,7 +247,7 @@ function EventDetailHeader({
   return (
     <View style={styles.header}>
       <View style={styles.titleRow}>
-        <Text
+        <Text variant="title2"
           style={styles.title}
           numberOfLines={2}
           accessibilityRole="header"
@@ -263,7 +263,7 @@ function EventDetailHeader({
           {...focusRingProps}
           style={({ pressed }) => [styles.titleBtn, pressed ? styles.titleBtnPressed : null]}
         >
-          <Icon icon={iconMap.Share} size={17} color={th.colors.text} />
+          <Icon icon={iconMap.Share} size="md" color={th.colors.text} />
         </Pressable>
         {isCancelled ? null : (
           <Pressable
@@ -274,20 +274,20 @@ function EventDetailHeader({
             {...focusRingProps}
             style={({ pressed }) => [styles.titleBtn, pressed ? styles.titleBtnPressed : null]}
           >
-            <Icon icon={iconMap.RefreshCw} size={17} color={th.colors.text} />
+            <Icon icon={iconMap.RefreshCw} size="md" color={th.colors.text} />
           </Pressable>
         )}
       </View>
-      {status ? <Text style={[styles.status, { color: statusColor }]}>{t(status.key)}</Text> : null}
+      {status ? <Text variant="footnoteStrong" style={[styles.status, { color: statusColor }]}>{t(status.key)}</Text> : null}
       {cleanup.referenceCode ? (
-        <Text variant="mono" color={th.colors.textSubtle} style={styles.refCode}>
+        <Text variant="mono" color={th.colors.text3} style={styles.refCode}>
           {cleanup.referenceCode}
         </Text>
       ) : null}
       <View style={styles.metaRows}>
         <View style={styles.metaRow}>
-          <Icon icon={iconMap.Calendar} size={14} color={th.colors.textSubtle} />
-          <Text style={styles.metaWhen}>{eventWhenLabel(cleanup, { locale, weekdays, viewerTimeZone })}</Text>
+          <Icon icon={iconMap.Calendar} size="sm" color={th.colors.text3} />
+          <Text variant="headline" style={styles.metaWhen}>{eventWhenLabel(cleanup, { locale, weekdays, viewerTimeZone })}</Text>
         </View>
         <AddressRow
           address={where ?? null}
@@ -300,8 +300,8 @@ function EventDetailHeader({
           trailing={
             dist ? (
               <>
-                <MetaDot color={th.colors.textSubtle} />
-                <Text style={styles.metaDist} numberOfLines={1}>
+                <MetaDot color={th.colors.text3} />
+                <Text variant="footnote" style={styles.metaDist} numberOfLines={1}>
                   {t("where.distance_away", { dist })}
                 </Text>
               </>
@@ -340,17 +340,17 @@ function EventDetailsSection({
   return (
     <View style={[styles.section, styles.sectionFlush]}>
       {cleanup.description ? (
-        <Text style={styles.description}>{cleanup.description}</Text>
+        <Text variant="footnote" style={styles.description}>{cleanup.description}</Text>
       ) : null}
       {cleanup.bring.length > 0 ? (
         <View style={styles.subsection}>
-          <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
+          <Text variant="footnoteStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
             {t("bring.heading")}
           </Text>
           {cleanup.bring.map((item, i) => (
             <View key={`${item}-${i}`} style={styles.bringRow}>
-              <Icon icon={iconMap.Check} size={14} color={th.colors.moss["700"]} />
-              <Text style={styles.bringText}>{item}</Text>
+              <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
+              <Text variant="body" style={styles.bringText}>{item}</Text>
             </View>
           ))}
         </View>
@@ -386,7 +386,7 @@ function EventHostSection({
 
   return (
     <View style={[styles.section, flush ? styles.sectionFlush : null]}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
+      <Text variant="footnoteStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
         {t("host.heading")}
       </Text>
       <View style={styles.hostRow}>
@@ -551,7 +551,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
       {boardSlots ? (
         <View style={styles.section}>
           {generalBoard ? (
-            <Text style={styles.slotsNone}>{t("event-slots:block.none_yet")}</Text>
+            <Text variant="caption" style={styles.slotsNone}>{t("event-slots:block.none_yet")}</Text>
           ) : null}
           <EventSlotsBlock
             key={cleanup.id}
@@ -569,7 +569,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
         </View>
       ) : isLive && !isEnded && !actsAsHost ? (
         <View style={styles.section}>
-          <Text style={styles.slotsNone}>{t("event-slots:block.none_yet")}</Text>
+          <Text variant="caption" style={styles.slotsNone}>{t("event-slots:block.none_yet")}</Text>
         </View>
       ) : null}
 
@@ -768,11 +768,11 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.lg,
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   heroCover: {
     aspectRatio: HERO_COVER_RATIO,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   heroImage: {
     width: "100%",
@@ -791,11 +791,7 @@ const useStyles = makeThemedStyles((t) => ({
   title: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["24"],
-    lineHeight: 28,
     color: t.colors.text,
-    letterSpacing: -0.3,
   },
   titleBtn: {
     width: 36,
@@ -805,21 +801,18 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    ...t.shadows.raised,
   },
   titleBtnPressed: {
     opacity: 0.8,
     transform: [{ scale: 0.94 }],
   },
   status: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
+    color: t.colors.text,
     marginTop: t.space["1"],
   },
   refCode: {
-    fontSize: t.fontSize["12"],
+    ...t.type.caption,
     marginTop: t.space["1"],
   },
   metaRows: {
@@ -829,18 +822,14 @@ const useStyles = makeThemedStyles((t) => ({
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   metaWhen: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   metaDist: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 
   donate: {
@@ -853,7 +842,7 @@ const useStyles = makeThemedStyles((t) => ({
 
   section: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     paddingVertical: t.space["4"],
     gap: t.space["3"],
   },
@@ -861,24 +850,17 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: 0,
   },
   slotsNone: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   sectionTitle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   subsection: {
     gap: t.space["2"],
   },
 
   description: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 21,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   bringRow: {
     flexDirection: "row",
@@ -887,8 +869,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   bringText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   linkedStripScroll: {
@@ -898,7 +878,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     gap: t.space["3"],
     paddingHorizontal: t.space["1"],
-    paddingVertical: 2,
+    paddingVertical: t.space.hair,
   },
 
   hostRow: {
@@ -920,31 +900,27 @@ const useStyles = makeThemedStyles((t) => ({
   hostNameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     minWidth: 0,
   },
   hostName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   hostSubRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 1,
+    marginTop: t.space.hair,
   },
   hostSub: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   hostSubBio: {
     flexShrink: 1,
   },
   hostSubDot: {
-    marginHorizontal: 5,
+    marginHorizontal: t.space["1"],
   },
 
   pressed: {

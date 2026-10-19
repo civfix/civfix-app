@@ -48,7 +48,7 @@ export function AnnouncementSeeAllLink({ cleanupId, loaded, hasMore }: Announcem
   const total = seeAllTotal(loaded, hasMore)
   return (
     <TextLink
-      variant="label"
+      variant="footnoteStrong"
       standalone
       accessibilityLabel={t("announce.see_all_a11y")}
       onPress={() => useNavStore.getState().push({ kind: "announcements", id: cleanupId })}
@@ -64,7 +64,7 @@ export function AnnouncementRetryRow({ onRetry }: { onRetry: () => void }) {
   return (
     <View style={styles.retryRow}>
       <Text variant="caption">{t("announce.section_error")}</Text>
-      <TextLink variant="label" standalone accessibilityLabel={t("announce.retry")} onPress={onRetry}>
+      <TextLink variant="footnoteStrong" standalone accessibilityLabel={t("announce.retry")} onPress={onRetry}>
         {t("announce.retry")}
       </TextLink>
     </View>

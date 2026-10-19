@@ -54,7 +54,7 @@ export function BringInput({ value, onChange }: BringInputProps) {
   return (
     <View>
       <View style={[styles.inputRow, focused ? styles.inputRowFocused : null]}>
-        <Icon icon={iconMap.ShoppingBag} size={18} color={th.colors.textSubtle} />
+        <Icon icon={iconMap.ShoppingBag} size="md" color={th.colors.text3} />
         <TextInput
           value={draft}
           onChangeText={setDraft}
@@ -63,8 +63,8 @@ export function BringInput({ value, onChange }: BringInputProps) {
           onBlur={() => setFocused(false)}
           accessibilityLabel={t("input.a11y_label")}
           placeholder={t("input.placeholder")}
-          placeholderTextColor={th.colors.textSubtle}
-          selectionColor={th.colors.brand.bloom}
+          placeholderTextColor={th.colors.text3}
+          selectionColor={th.colors.action}
           returnKeyType="done"
           blurOnSubmit={false}
           style={[styles.input, webInputReset]}
@@ -84,7 +84,7 @@ export function BringInput({ value, onChange }: BringInputProps) {
               state.pressed ? styles.pressed : null,
             ]}
           >
-            <Icon icon={iconMap.Plus} size={18} color={th.colors.onAccent} />
+            <Icon icon={iconMap.Plus} size="md" color={th.colors.onAction} />
           </Pressable>
         ) : null}
       </View>
@@ -109,13 +109,13 @@ export function BringInput({ value, onChange }: BringInputProps) {
             >
               <Text
                 variant="caption"
-                color={th.colors.moss["700"]}
+                color={th.colors.action}
                 style={styles.chipText}
                 numberOfLines={1}
               >
                 {item}
               </Text>
-              <Icon icon={iconMap.Close} size={13} color={th.colors.moss["600"]} />
+              <Icon icon={iconMap.Close} size="sm" color={th.colors.action} />
             </Pressable>
           ))}
         </View>
@@ -123,7 +123,7 @@ export function BringInput({ value, onChange }: BringInputProps) {
 
       {remaining.length > 0 ? (
         <View style={styles.suggestBlock}>
-          <Text variant="caption" color={th.colors.textSubtle} style={styles.suggestLabel}>
+          <Text variant="caption" color={th.colors.text3} style={styles.suggestLabel}>
             {t("suggestions.label")}
           </Text>
           <View style={styles.chips}>
@@ -143,8 +143,8 @@ export function BringInput({ value, onChange }: BringInputProps) {
                   state.pressed ? styles.pressed : null,
                 ]}
               >
-                <Icon icon={iconMap.Plus} size={13} color={th.colors.textMuted} />
-                <Text variant="caption" color={th.colors.textMuted} style={styles.suggestText}>
+                <Icon icon={iconMap.Plus} size="sm" color={th.colors.text2} />
+                <Text variant="caption" color={th.colors.text2} style={styles.suggestText}>
                   {s}
                 </Text>
               </Pressable>
@@ -164,28 +164,27 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
     minHeight: 52,
   },
   inputRowFocused: inputFocusedStyle(t),
   input: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["16"],
+    ...t.type.body,
     color: t.colors.text,
     paddingVertical: t.space["3"],
   },
   addBtn: {
     width: 30,
     height: 30,
-    borderRadius: 15,
-    backgroundColor: t.colors.brand.bloom,
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.action,
     alignItems: "center",
     justifyContent: "center",
   },
   addBtnHovered: {
-    backgroundColor: t.colors.bloom["700"],
+    backgroundColor: t.colors.action,
   },
   chips: {
     flexDirection: "row",
@@ -196,48 +195,47 @@ const useStyles = makeThemedStyles((t) => ({
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     maxWidth: "100%",
     paddingLeft: t.space["3"],
     paddingRight: t.space["2"],
-    paddingVertical: 6,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.moss["100"],
+    borderColor: t.colors.fill,
   },
   chipHovered: {
-    backgroundColor: t.colors.moss["100"],
+    backgroundColor: t.colors.fill,
   },
   chipText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
+    ...t.type.footnoteStrong,
   },
   suggestBlock: {
     marginTop: t.space["4"],
   },
   suggestLabel: {
-    fontFamily: t.fontFamily.bodyMedium,
-    marginBottom: 2,
+    fontFamily: t.fontFamily.bodyRegular,
+    marginBottom: t.space.hair,
   },
   suggestPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["1"],
     paddingHorizontal: t.space["3"],
-    paddingVertical: 6,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   suggestPillHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   suggestText: {
-    fontFamily: t.fontFamily.bodyMedium,
+    fontFamily: t.fontFamily.bodyRegular,
   },
   pressed: {
     opacity: 0.7,

@@ -91,7 +91,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["4"],
     borderRadius: t.radius.xl,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   head: {
@@ -109,11 +109,11 @@ const useStyles = makeThemedStyles((t) => ({
   line: {
     height: 8,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   lineTitle: {
     width: "70%",
-    backgroundColor: t.colors.borderStrong,
+    backgroundColor: t.colors.outline,
   },
   lineMeta: {
     width: "40%",

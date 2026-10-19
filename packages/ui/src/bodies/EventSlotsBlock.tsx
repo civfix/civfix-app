@@ -97,14 +97,14 @@ function ViewerStrip({
     if (heldSlot === null || cancelled) return null
     return (
       <View style={[styles.strip, styles.stripMuted]}>
-        <Icon icon={iconMap.Check} size={16} color={th.colors.textMuted} />
-        <Text style={[styles.stripText, styles.stripTextMuted]} numberOfLines={2}>
+        <Icon icon={iconMap.Check} size="sm" color={th.colors.text2} />
+        <Text variant="footnoteStrong" style={[styles.stripText, styles.stripTextMuted]} numberOfLines={2}>
           {t("viewer.held", { slot: heldSlot.title })}
         </Text>
         {heldRange ? (
           <>
-            <MetaDot color={th.colors.textSubtle} />
-            <Text style={styles.stripMeta}>{heldRange}</Text>
+            <MetaDot color={th.colors.text3} />
+            <Text variant="caption" style={styles.stripMeta}>{heldRange}</Text>
           </>
         ) : null}
       </View>
@@ -113,14 +113,14 @@ function ViewerStrip({
   if (viewerState === "holds" && heldSlot !== null) {
     return (
       <View style={[styles.strip, styles.stripMoss]}>
-        <Icon icon={iconMap.Check} size={16} color={th.colors.moss["700"]} />
-        <Text style={[styles.stripText, styles.stripTextMoss]} numberOfLines={2}>
+        <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
+        <Text variant="footnoteStrong" style={[styles.stripText, styles.stripTextMoss]} numberOfLines={2}>
           {t("viewer.holds", { slot: heldSlot.title })}
         </Text>
         {heldRange ? (
           <>
-            <MetaDot color={th.colors.textSubtle} />
-            <Text style={styles.stripMeta}>{heldRange}</Text>
+            <MetaDot color={th.colors.text3} />
+            <Text variant="caption" style={styles.stripMeta}>{heldRange}</Text>
           </>
         ) : null}
       </View>
@@ -129,13 +129,13 @@ function ViewerStrip({
   if (viewerState === "going_no_slot" && (!ticketed || viewer.registered)) {
     return (
       <View style={[styles.strip, styles.stripSun]}>
-        <Icon icon={iconMap.ClipboardList} size={16} color={th.colors.sun["700"]} />
-        <Text style={[styles.stripText, styles.stripTextSun]}>{t("viewer.going_no_slot")}</Text>
+        <Icon icon={iconMap.ClipboardList} size="sm" color={th.colors.warning} />
+        <Text variant="footnoteStrong" style={[styles.stripText, styles.stripTextSun]}>{t("viewer.going_no_slot")}</Text>
       </View>
     )
   }
-  if (ticketed) return <Text style={styles.hint}>{t("viewer.ticketed_hint")}</Text>
-  return <Text style={styles.hint}>{t("viewer.pick_hint")}</Text>
+  if (ticketed) return <Text variant="caption" style={styles.hint}>{t("viewer.ticketed_hint")}</Text>
+  return <Text variant="caption" style={styles.hint}>{t("viewer.pick_hint")}</Text>
 }
 
 export function EventSlotsBlock({
@@ -288,10 +288,10 @@ export function EventSlotsBlock({
   return (
     <View style={styles.block}>
       <View style={styles.head}>
-        <Text style={styles.eyebrow} accessibilityRole="header" {...headingLevel(3)}>
+        <Text variant="captionStrong" style={styles.eyebrow} accessibilityRole="header" {...headingLevel(3)}>
           {t("block.heading")}
         </Text>
-        <Text style={styles.filled} numberOfLines={1}>
+        <Text variant="captionStrong" style={styles.filled} numberOfLines={1}>
           {summary.kind === "capped" && summary.capacity !== null && summary.capacity > 0
             ? t("block.filled", { claimed: summary.claimed, capacity: summary.capacity })
             : summary.claimed > 0
@@ -342,7 +342,7 @@ export function EventSlotsBlock({
       {viewerState === "signed_out" && onGuestRsvp && !ticketed ? (
         <View style={styles.guestLine}>
           <TextLink
-            variant="label"
+            variant="footnoteStrong"
             onPress={onGuestRsvp}
             standalone
             accessibilityLabel={t("viewer.guest_link_a11y")}
@@ -368,21 +368,14 @@ const useStyles = makeThemedStyles((t) => ({
   },
   eyebrow: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   filled: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   hint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     marginBottom: t.space["2"],
   },
 
@@ -395,34 +388,30 @@ const useStyles = makeThemedStyles((t) => ({
     marginBottom: t.space["3"],
   },
   stripMoss: {
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
   stripSun: {
-    backgroundColor: t.colors.sun["50"],
+    backgroundColor: t.colors.fill,
   },
   stripMuted: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   stripText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   stripTextMoss: {
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
   stripTextSun: {
-    color: t.colors.sun["700"],
+    color: t.colors.warning,
   },
   stripTextMuted: {
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   stripMeta: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 
   rows: {

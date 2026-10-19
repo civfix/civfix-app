@@ -31,7 +31,7 @@ export function ComposerAuthorRow({
       ) : (
         <Avatar name={profile?.name ?? t("post_as.personal")} seed={profile?.id} photoUrl={profile?.avatarUrl} gradient={profile?.avatar ?? null} size={AUTHOR_AVATAR} />
       )}
-      <Text style={styles.authorName}>{postAsOrganization?.name ?? profile?.name ?? t("post_as.personal")}</Text>
+      <Text variant="footnoteStrong" style={styles.authorName}>{postAsOrganization?.name ?? profile?.name ?? t("post_as.personal")}</Text>
     </View>
   )
 }

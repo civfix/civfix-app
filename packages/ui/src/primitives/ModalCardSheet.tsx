@@ -20,10 +20,10 @@ import {
   webHover,
   webScrimProps,
   webTransition,
+  useLayoutMode,
   type Theme,
 } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
-import type { IconName } from "../typography"
 import { announce } from "../announce"
 import { IosKeyboardAvoidingView } from "../shell/IosKeyboardAvoidingView"
 import { makeKeyboardAwareScrollHost } from "../shell/KeyboardAwareScroll"
@@ -72,13 +72,10 @@ export interface ModalCardSheetProps {
   onClose: () => void
   onCommit?: () => void
   onClosed?: () => void
-  headerIcon: IconName
-  headerIconColor?: string
   title: string
   dismissLabel: string
   backdropDismissDisabled?: boolean
   error?: string | null
-  tone?: "default" | "danger"
   actions: React.ReactNode
   bodyLayout?: "scroll" | "fill"
   bodyContentStyle?: StyleProp<ViewStyle>
@@ -92,13 +89,10 @@ export function ModalCardSheet({
   onClose,
   onCommit,
   onClosed,
-  headerIcon,
-  headerIconColor,
   title,
   dismissLabel,
   backdropDismissDisabled = false,
   error,
-  tone = "default",
   actions,
   bodyLayout = "scroll",
   bodyContentStyle,
@@ -110,6 +104,8 @@ export function ModalCardSheet({
   const t = useTheme()
   const insets = useContext(SafeAreaInsetsContext)
   const kbReserve = useKeyboardReserve({ enabled: visible })
+  // On a phone the card is a bottom sheet: a centred dialog is a desktop container.
+  const asSheet = useLayoutMode() === "compact" && !fullBleed
   useDialogWebKeys({ visible, onCommit, onClose })
   const cardMotion = useMenuMotion({ visible, recipes: CARD_RECIPES })
   const { rendered } = cardMotion
@@ -143,11 +139,19 @@ export function ModalCardSheet({
         <IosKeyboardAvoidingView
           style={[
             styles.avoider,
+            asSheet ? styles.avoiderSheet : null,
             fullBleed ? styles.avoiderFull : null,
             kbReserve > 0 ? { paddingBottom: (fullBleed ? 0 : t.space["4"]) + kbReserve } : null,
           ]}
         >
-          <View style={[styles.card, fullBleed ? styles.cardFull : null, cardStyle]}>
+          <View
+            style={[
+              styles.card,
+              asSheet ? [styles.cardSheet, { paddingBottom: (insets?.bottom ?? 0) + t.space["4"] }] : null,
+              fullBleed ? styles.cardFull : null,
+              cardStyle,
+            ]}
+          >
             <View
               style={[
                 styles.header,
@@ -155,14 +159,7 @@ export function ModalCardSheet({
                 fullBleed ? { paddingTop: (insets?.top ?? 0) + t.space["2"] } : null,
               ]}
             >
-              {tone === "danger" ? (
-                <View style={styles.headerBadge}>
-                  <Icon icon={iconMap[headerIcon]} size={16} color={headerIconColor ?? t.colors.brand.bloom} />
-                </View>
-              ) : (
-                <Icon icon={iconMap[headerIcon]} size={16} color={headerIconColor ?? t.colors.text} />
-              )}
-              <Text variant="bodyStrong" color={t.colors.text} style={styles.title} numberOfLines={1}>
+              <Text variant="title3" style={styles.title} numberOfLines={1} accessibilityRole="header">
                 {title}
               </Text>
               {fullBleed ? (
@@ -181,7 +178,7 @@ export function ModalCardSheet({
                     state.pressed ? styles.closeBtnPressed : null,
                   ]}
                 >
-                  <Icon icon={iconMap.Close} size={18} color={t.colors.text} />
+                  <Icon icon={iconMap.Close} size="md" color={t.colors.text} />
                 </Pressable>
               ) : null}
             </View>
@@ -204,7 +201,7 @@ export function ModalCardSheet({
             {error ? (
               <Text
                 variant="caption"
-                color={tone === "danger" ? t.colors.bloom["700"] : t.colors.bloom["600"]}
+                color={t.colors.danger}
                 accessibilityRole="alert"
                 accessibilityLiveRegion="polite"
                 style={fullBleed ? styles.errorFull : null}
@@ -237,11 +234,10 @@ export function modalSheetInputStyle(t: Theme) {
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
+    borderColor: t.colors.separator,
+    ...t.type.body,
     color: t.colors.text,
   } as const
 }
@@ -259,7 +255,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   bodyScroll: {
     flexGrow: 0,
@@ -279,23 +275,25 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     padding: t.space["4"],
     borderRadius: t.radius.xl,
-    backgroundColor: t.colors.bg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    backgroundColor: t.colors.surface,
+    ...t.shadows.overlay,
+  },
+  avoiderSheet: {
+    padding: 0,
+    justifyContent: "flex-end",
+  },
+  cardSheet: {
+    maxWidth: "100%",
+    maxHeight: "92%",
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    paddingHorizontal: t.space["4"],
+    paddingTop: t.space["5"],
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-  },
-  headerBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: t.radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.bloom["50"],
   },
   title: {
     flex: 1,
@@ -324,17 +322,17 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["2"],
     backgroundColor: t.colors.surface,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     alignItems: "center",
     justifyContent: "center",
   },
   closeBtnHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   closeBtnPressed: {
     opacity: 0.85,
@@ -348,6 +346,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["3"],
     backgroundColor: t.colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
   },
 }))

@@ -28,7 +28,7 @@ const ROW_ICON: Record<ComposerAttachRowKey, IconName> = {
 
 const CARD_WIDTH = 232
 const CARD_MAX_WIDTH = 320
-const ROW_ICON_SIZE = 18
+const ROW_ICON_SIZE = "md" as const
 
 export function ComposerAttachSheet({
   visible,

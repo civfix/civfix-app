@@ -7,7 +7,8 @@ import { hexWithAlpha } from "./color"
 export { fontFamily } from "./fontFamily"
 
 export {
-  fontSize,
+  typeScale,
+  numeric,
   noShadow,
   radius,
   space,
@@ -23,6 +24,7 @@ export type {
   ThemeShadows,
   ImageFrameStyle,
   Theme,
+  TypeScaleName,
 } from "./themes"
 
 export {
@@ -37,7 +39,8 @@ export type {
   ColorPalette,
   ShadowTokens,
   ThemeColors,
-  ThemeGlass,
+  ThemeChrome,
+  ChromeSpec,
 } from "./schemes"
 
 export {
@@ -58,46 +61,22 @@ export function useTheme(): Theme {
   return themes[useColorSchemeName()]
 }
 
-function nativeShadow(
-  color: string,
-  offsetY: number,
-  blur: number,
-  opacity: number,
-  elevation: number,
-): ViewStyle {
+/**
+ * A pin is an SVG shape, so on web it needs a `drop-shadow` filter (a box-shadow would draw its bounding
+ * box). Neutral like every other elevation: a pin's colour is its category, never a glow.
+ */
+export function pinShadow(theme: Theme): ViewStyle {
+  const opacity = theme.scheme === "dark" ? 0.6 : 0.3
+  if (Platform.OS === "web") {
+    return { filter: `drop-shadow(0 1px 2px ${hexWithAlpha("#000000", opacity)})` } as unknown as ViewStyle
+  }
   return {
-    shadowColor: color,
-    shadowOffset: { width: 0, height: offsetY },
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: opacity,
-    shadowRadius: blur,
-    elevation,
+    shadowRadius: 2,
+    elevation: 3,
   } as ViewStyle
-}
-
-export function coloredShadow(
-  color: string,
-  offsetY: number,
-  blur: number,
-  opacity: number,
-  elevation: number,
-): ViewStyle {
-  if (Platform.OS === "web") {
-    return { boxShadow: `0 ${offsetY}px ${blur}px ${hexWithAlpha(color, opacity)}` }
-  }
-  return nativeShadow(color, offsetY, blur, opacity, elevation)
-}
-
-export function pinGlow(
-  color: string,
-  offsetY: number,
-  blur: number,
-  opacity: number,
-  elevation: number,
-): ViewStyle {
-  if (Platform.OS === "web") {
-    return { filter: `drop-shadow(0 ${offsetY}px ${blur}px ${hexWithAlpha(color, opacity)})` } as unknown as ViewStyle
-  }
-  return nativeShadow(color, offsetY, blur, opacity, elevation)
 }
 
 export { categoryColor }
@@ -114,7 +93,7 @@ export {
 export { MIN_TOUCH_TARGET, hitSlopToTarget } from "./touchTarget"
 export type { TimingRecipe, EaseTuple } from "./motion"
 
-export { wash } from "./color"
+export { wash, categoryWash } from "./color"
 
 export const wordmarkColors: readonly string[] = [
   tokens.color.brand.bloom,

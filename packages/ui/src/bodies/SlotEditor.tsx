@@ -126,15 +126,15 @@ function SlotCardHeader({
   return (
     <View style={styles.cardHead}>
       <View style={styles.indexBadge}>
-        <Text style={styles.indexBadgeText}>{String(position)}</Text>
+        <Text variant="captionStrong" style={styles.indexBadgeText}>{String(position)}</Text>
       </View>
       <TextInput
         value={draft.title}
         onChangeText={(title) => onPatch(draft.key, { title })}
         accessibilityLabel={t("editor.title_a11y", { index: position })}
         placeholder={t(index === 0 ? "editor.title_placeholder_first" : "editor.title_placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
-        selectionColor={th.colors.brand.bloom}
+        placeholderTextColor={th.colors.text3}
+        selectionColor={th.colors.action}
         maxLength={MAX_SLOT_TITLE}
         onFocus={() => setFocusedField("title")}
         onBlur={() => setFocusedField(null)}
@@ -158,7 +158,7 @@ function SlotCardHeader({
             state.pressed && canMoveUp ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.ChevronUp} size={14} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.ChevronUp} size="sm" color={th.colors.text3} />
         </Pressable>
         <Pressable
           onPress={() => onMove(draft.key, 1)}
@@ -177,7 +177,7 @@ function SlotCardHeader({
             state.pressed && canMoveDown ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.ChevronDown} size={14} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.ChevronDown} size="sm" color={th.colors.text3} />
         </Pressable>
       </View>
       <Pressable
@@ -205,8 +205,8 @@ function SlotCardHeader({
           >
             <Icon
               icon={iconMap.Close}
-              size={14}
-              color={total === 1 ? th.colors.textSubtle : th.colors.textMuted}
+              size="sm"
+              color={total === 1 ? th.colors.text3 : th.colors.text2}
             />
           </View>
         )}
@@ -234,7 +234,7 @@ function CapacityStepper({
 
   return (
     <View style={styles.capacityRow}>
-      <Text style={styles.capacityLabel}>{t("editor.capacity_label")}</Text>
+      <Text variant="captionStrong" style={styles.capacityLabel}>{t("editor.capacity_label")}</Text>
       <Pressable
         onPress={() => onPatch(draft.key, { capacity: bumpCapacity(draft.capacity, -1) })}
         accessibilityRole="button"
@@ -248,7 +248,7 @@ function CapacityStepper({
       >
         {(state) => (
           <View style={[styles.stepBtn, webTransition, webHover(state) ? styles.discHovered : null]}>
-            <Icon icon={iconMap.Minus} size={14} color={th.colors.textMuted} />
+            <Icon icon={iconMap.Minus} size="sm" color={th.colors.text2} />
           </View>
         )}
       </Pressable>
@@ -257,8 +257,8 @@ function CapacityStepper({
         onChangeText={(capacity) => onPatch(draft.key, { capacity })}
         accessibilityLabel={t("editor.capacity_a11y", { index: position })}
         placeholder={t("editor.capacity_any")}
-        placeholderTextColor={th.colors.textSubtle}
-        selectionColor={th.colors.brand.bloom}
+        placeholderTextColor={th.colors.text3}
+        selectionColor={th.colors.action}
         keyboardType="number-pad"
         maxLength={CAPACITY_MAX_DIGITS}
         onFocus={() => setFocusedField("capacity")}
@@ -278,12 +278,12 @@ function CapacityStepper({
       >
         {(state) => (
           <View style={[styles.stepBtn, webTransition, webHover(state) ? styles.discHovered : null]}>
-            <Icon icon={iconMap.Plus} size={14} color={th.colors.textMuted} />
+            <Icon icon={iconMap.Plus} size="sm" color={th.colors.text2} />
           </View>
         )}
       </Pressable>
       {claimed !== undefined && claimed > 0 ? (
-        <Text style={styles.claimedCount} numberOfLines={1}>
+        <Text variant="caption" style={styles.claimedCount} numberOfLines={1}>
           {t("editor.claimed_count", { count: claimed })}
         </Text>
       ) : null}
@@ -320,7 +320,7 @@ function SlotTimeBlock({
   return (
     <View style={styles.timeBlock}>
       <View style={styles.timeRow}>
-        <Text style={styles.capacityLabel}>{t("editor.time_label")}</Text>
+        <Text variant="captionStrong" style={styles.capacityLabel}>{t("editor.time_label")}</Text>
         <FilterChip
           label={t("editor.whole_event")}
           selected={!timed}
@@ -336,9 +336,9 @@ function SlotTimeBlock({
         />
       </View>
       {!eventEnd ? (
-        <Text style={styles.timeHint}>{t("editor.time_needs_event_end")}</Text>
+        <Text variant="caption" style={styles.timeHint}>{t("editor.time_needs_event_end")}</Text>
       ) : eventEndUnsaved && timed ? (
-        <Text style={styles.timeHint}>
+        <Text variant="caption" style={styles.timeHint}>
           {t("editor.time_stores_event_end", {
             time: timeLabel(eventEnd.toISOString(), locale, timeZone),
           })}
@@ -410,8 +410,8 @@ function SlotCard({
         onChangeText={(description) => onPatch(draft.key, { description })}
         accessibilityLabel={t("editor.description_a11y", { index: position })}
         placeholder={t("editor.description_placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
-        selectionColor={th.colors.brand.bloom}
+        placeholderTextColor={th.colors.text3}
+        selectionColor={th.colors.action}
         multiline
         numberOfLines={2}
         maxLength={MAX_SLOT_DESCRIPTION}
@@ -443,7 +443,7 @@ function SlotCard({
       />
 
       {error ? (
-        <Text style={styles.errorLine} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <Text variant="captionStrong" style={styles.errorLine} accessibilityRole="alert" accessibilityLiveRegion="polite">
           {t(ERROR_KEY[error], {
             max: MAX_SLOT_TITLE,
             count: claimed ?? 0,
@@ -535,7 +535,7 @@ export function SlotEditor({
   const splitRow =
     eventWindow !== null ? (
       <View style={styles.splitRow}>
-        <Text style={styles.capacityLabel}>{t("editor.split_label")}</Text>
+        <Text variant="captionStrong" style={styles.capacityLabel}>{t("editor.split_label")}</Text>
         {SHIFT_SPLIT_COUNTS.map((count) => (
           <FilterChip
             key={count}
@@ -552,8 +552,8 @@ export function SlotEditor({
           onChangeText={setShiftPrefix}
           accessibilityLabel={t("editor.prefix_a11y")}
           placeholder={prefixPlaceholder}
-          placeholderTextColor={th.colors.textSubtle}
-          selectionColor={th.colors.brand.bloom}
+          placeholderTextColor={th.colors.text3}
+          selectionColor={th.colors.action}
           maxLength={MAX_SLOT_TITLE}
           onFocus={() => setPrefixFocused(true)}
           onBlur={() => setPrefixFocused(false)}
@@ -578,12 +578,12 @@ export function SlotEditor({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.ClipboardList} size={18} color={th.colors.textSubtle} />
-          <Text style={styles.addRowText} numberOfLines={1}>
+          <Icon icon={iconMap.ClipboardList} size="md" color={th.colors.text3} />
+          <Text variant="body" style={styles.addRowText} numberOfLines={1}>
             {t("editor.add_first")}
           </Text>
           <View style={styles.addBtn}>
-            <Icon icon={iconMap.Plus} size={18} color={th.colors.onAccent} />
+            <Icon icon={iconMap.Plus} size="md" color={th.colors.onAction} />
           </View>
         </Pressable>
         {splitRow}
@@ -633,19 +633,19 @@ export function SlotEditor({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.Plus} size={14} color={th.colors.accentText} />
-          <Text style={styles.addMoreText}>{t("editor.add_more")}</Text>
+          <Icon icon={iconMap.Plus} size="sm" color={th.colors.text} />
+          <Text variant="footnoteStrong" style={styles.addMoreText}>{t("editor.add_more")}</Text>
         </Pressable>
       ) : (
-        <Text style={styles.capReached}>{t("editor.cap_reached", { max: MAX_EVENT_SLOTS })}</Text>
+        <Text variant="caption" style={styles.capReached}>{t("editor.cap_reached", { max: MAX_EVENT_SLOTS })}</Text>
       )}
 
       {splitRow}
 
       {removedClaimed > 0 ? (
         <View style={styles.caution}>
-          <Icon icon={iconMap.TriangleAlert} size={14} color={th.colors.bloom["700"]} />
-          <Text style={styles.cautionText}>
+          <Icon icon={iconMap.TriangleAlert} size="sm" color={th.colors.danger} />
+          <Text variant="captionStrong" style={styles.cautionText}>
             {t("editor.remove_warning", { count: removedClaimed })}
           </Text>
         </View>
@@ -672,22 +672,20 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   addRowText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   addBtn: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
   },
 
   card: {
@@ -695,7 +693,7 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   cardHead: {
@@ -706,21 +704,18 @@ const useStyles = makeThemedStyles((t) => ({
   indexBadge: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   indexBadgeText: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   titleInput: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
+    ...t.type.headline,
     color: t.colors.text,
     paddingVertical: t.space["1"],
   },
@@ -728,17 +723,17 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
   },
   iconBtnHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   discHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   addRowHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   addMoreHovered: {
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.fill,
   },
   reorderBtn: {
     width: MIN_TOUCH_TARGET,
@@ -757,15 +752,14 @@ const useStyles = makeThemedStyles((t) => ({
   removeBtn: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   descriptionInput: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    ...t.type.footnote,
+    color: t.colors.text2,
     minHeight: 34,
     textAlignVertical: "top",
   },
@@ -775,36 +769,29 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   capacityLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   stepBtn: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   capacityInput: {
     width: 56,
     textAlign: "center",
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
+    ...t.type.headline,
     color: t.colors.text,
     paddingVertical: t.space["1"],
   },
   claimedCount: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   errorLine: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.bloom["700"],
+    color: t.colors.danger,
   },
 
   timeBlock: {
@@ -817,9 +804,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   timeHint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   splitRow: {
     flexDirection: "row",
@@ -834,9 +819,8 @@ const useStyles = makeThemedStyles((t) => ({
     height: FILTER_CHIP_HEIGHT,
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
+    backgroundColor: t.colors.fill,
+    ...t.type.footnoteStrong,
     color: t.colors.text,
   },
 
@@ -844,20 +828,16 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    gap: 5,
-    paddingVertical: 6,
-    paddingHorizontal: 2,
+    gap: t.space["1"],
+    paddingVertical: t.space["2"],
+    paddingHorizontal: t.space.hair,
     borderRadius: t.radius.pill,
   },
   addMoreText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   capReached: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 
   caution: {
@@ -867,14 +847,12 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.bloom["100"],
-    backgroundColor: t.colors.bloom["50"],
+    borderColor: t.colors.fill,
+    backgroundColor: t.colors.fill,
   },
   cautionText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.bloom["700"],
+    color: t.colors.action,
   },
 
   disabled: {

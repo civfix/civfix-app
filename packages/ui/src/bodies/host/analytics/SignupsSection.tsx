@@ -40,7 +40,7 @@ export function SignupsSection({
     <View style={styles.block} onLayout={onLayout}>
       {capacity ? (
         <View style={styles.block}>
-          <Text variant="label">{t("page.capacity_line", { signups, capacity })}</Text>
+          <Text variant="footnoteStrong">{t("page.capacity_line", { signups, capacity })}</Text>
           <Meter
             value={signups}
             max={capacity}
@@ -51,9 +51,9 @@ export function SignupsSection({
 
       {hasSeriesData(daily) ? (
         <>
-          <Text variant="label">{t("registration.new")}</Text>
+          <Text variant="footnoteStrong">{t("registration.new")}</Text>
           <BarChart
-            bars={seriesBars(daily, th.colors.accent).map((bar, index) => ({
+            bars={seriesBars(daily, th.colors.action).map((bar, index) => ({
               ...bar,
               stackValue: cancellationAt(cancellations, index),
               stackColor: th.colors.dangerWash,
@@ -61,7 +61,7 @@ export function SignupsSection({
             xLabels={weeklyXLabels(daily, weekLabel)}
             width={width}
             height={BARS_HEIGHT}
-            labelColor={th.colors.textSubtle}
+            labelColor={th.colors.text3}
             accessibilityLabel={t("registration.over_time_a11y")}
           />
         </>

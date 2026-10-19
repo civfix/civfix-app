@@ -70,7 +70,7 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
       <HostDraftBar reportId={report.id} />
 
       <View style={styles.titleRow}>
-        <Text style={styles.title} numberOfLines={2} accessibilityRole="header" {...headingLevel(2)}>
+        <Text variant="title2" style={styles.title} numberOfLines={2} accessibilityRole="header" {...headingLevel(2)}>
           {title}
         </Text>
         <View style={styles.titleOverflow}>
@@ -84,7 +84,7 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
             {...focusRingProps}
             style={({ pressed }) => [styles.titleOverflowBtn, pressed ? shared.pressed : null]}
           >
-            <Icon icon={iconMap.Ellipsis} size={18} color={th.colors.textMuted} />
+            <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text2} />
           </Pressable>
           <PopoverMenu
             visible={titleMenu.titleMenuOpen}
@@ -96,7 +96,7 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
       </View>
 
       {report.referenceCode ? (
-        <Text variant="mono" color={th.colors.textSubtle} style={styles.refCode}>
+        <Text variant="mono" color={th.colors.text3} style={styles.refCode}>
           {report.referenceCode}
         </Text>
       ) : null}
@@ -121,8 +121,8 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
 
       {report.mine && report.visibility === "hidden" ? (
         <View style={styles.hiddenBanner} accessibilityRole="text">
-          <Icon icon={iconMap.Lock} size={13} color={th.colors.textMuted} />
-          <Text variant="caption" color={th.colors.textMuted} style={styles.hiddenBannerText}>
+          <Icon icon={iconMap.Lock} size="sm" color={th.colors.text2} />
+          <Text variant="caption" color={th.colors.text2} style={styles.hiddenBannerText}>
             {t("hidden_banner")}
           </Text>
         </View>
@@ -132,13 +132,13 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
 
       <ReportGallery report={report} onReportPhoto={contentSheet.onReportGalleryPhoto} />
 
-      {report.description ? <Text style={styles.description}>{report.description}</Text> : null}
+      {report.description ? <Text variant="footnote" style={styles.description}>{report.description}</Text> : null}
 
       <ReportLinkedEvents events={report.linkedEvents} />
 
       <ViewChatRow report={report} />
 
-      <Text style={[shared.eyebrow, styles.updatesGap]}>{t("updates_label")}</Text>
+      <Text variant="captionStrong" style={[shared.eyebrow, styles.updatesGap]}>{t("updates_label")}</Text>
       <View>
         {timeline.map((node, i) => (
           <TimelineRow key={i} node={node} last={i === timeline.length - 1} />
@@ -190,7 +190,6 @@ function ReportDetailSkeleton() {
 
 export function ReportDetailBody({ id }: { id: string }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("report-detail")
   const query = useReport(id)
 
@@ -198,12 +197,9 @@ export function ReportDetailBody({ id }: { id: string }) {
   if (query.isError || !query.data) {
     return (
       <View style={styles.stateFill}>
-        <EmptyState
+        <EmptyState kind="error"
           variant="detail"
-          tone="neutral"
           icon={iconMap.CloudOff}
-          iconColor={th.colors.textSubtle}
-          iconSize={30}
           title={t("loading_error.title")}
           body={t("loading_error.body")}
         />
@@ -249,25 +245,21 @@ const useStyles = makeThemedStyles((t) => ({
   },
   title: {
     flex: 1,
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: 22,
-    lineHeight: 26,
     color: t.colors.text,
-    letterSpacing: -0.3,
   },
   titleOverflow: {
-    marginTop: 2,
+    marginTop: t.space.hair,
   },
   titleOverflowBtn: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
   },
 
   refCode: {
-    fontSize: t.fontSize["12"],
+    ...t.type.caption,
     marginTop: t.space["1"],
   },
 
@@ -283,12 +275,12 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    gap: 6,
+    gap: t.space["2"],
     marginTop: t.space["2"],
     paddingHorizontal: t.space["2"],
     paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   hiddenBannerText: {
     fontFamily: t.fontFamily.bodySemiBold,
@@ -296,10 +288,7 @@ const useStyles = makeThemedStyles((t) => ({
 
   description: {
     marginTop: t.space["4"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 21,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 
   updatesGap: {

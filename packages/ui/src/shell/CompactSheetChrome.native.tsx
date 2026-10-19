@@ -1,9 +1,8 @@
 import React from "react"
-import { View, Pressable, StyleSheet, Platform } from "react-native"
+import { View, Pressable } from "react-native"
 import { useBottomSheetInternal, type BottomSheetBackgroundProps } from "@gorhom/bottom-sheet"
 import Animated, { useAnimatedStyle, interpolate, Extrapolation, type SharedValue } from "react-native-reanimated"
-import { BlurView } from "expo-blur"
-import { makeThemedStyles, useTheme } from "../theme"
+import { makeThemedStyles } from "../theme"
 import { useNavStore } from "../nav"
 import { useT } from "../i18n"
 import { SHEET_SNAP_RANGE, sheetSnapValueKey } from "./tabBarLogic"
@@ -15,8 +14,6 @@ import {
   SHEET_HANDLE_HEIGHT,
 } from "./sheetChrome"
 
-const useBlur = Platform.OS === "ios"
-const AnimatedBlur = Animated.createAnimatedComponent(BlurView)
 
 const ADJUST_ACTIONS = [{ name: "increment" }, { name: "decrement" }]
 
@@ -56,12 +53,9 @@ export function makeBackground(
 ) {
   return function GlassBackground({ style }: BottomSheetBackgroundProps) {
     const styles = useStyles()
-    const th = useTheme()
     // gorhom's measured container height is where the sheet bottoms in animatedPosition's space.
     // useWindowDimensions under-reports it by varying system-bar amounts on Android edge-to-edge.
     const { animatedLayoutState } = useBottomSheetInternal()
-    // No overflow:hidden on the shadow wrapper: iOS masksToBounds would eat the shadow, so a clip child
-    // masks the blur/wash/sheen instead.
     const cardStyle = useAnimatedStyle(() => {
       const i = animatedIndex.value
       const side = interpolate(i, [0, 2], SHEET_FLOAT_SIDE, Extrapolation.CLAMP)
@@ -82,26 +76,9 @@ export function makeBackground(
         borderBottomRightRadius: 0,
       }
     })
-    const radiusStyle = useAnimatedStyle(() => {
-      const radius = interpolate(animatedIndex.value, [0, 2], SHEET_FLOAT_RADIUS, Extrapolation.CLAMP)
-      return {
-        borderTopLeftRadius: radius,
-        borderTopRightRadius: radius,
-        borderBottomLeftRadius: 0,
-        borderBottomRightRadius: 0,
-      }
-    })
     return (
       <Animated.View style={[style, styles.bgRoot]}>
-        <Animated.View style={[styles.cardShadow, cardStyle]}>
-          <Animated.View style={[styles.cardClip, radiusStyle]}>
-            {useBlur ? (
-              <AnimatedBlur intensity={th.glass.sheet.blurIntensity} tint={th.scheme === "dark" ? "dark" : "light"} style={StyleSheet.absoluteFill} />
-            ) : null}
-            <View style={styles.cardWash} />
-            <View style={styles.cardSheen} />
-          </Animated.View>
-        </Animated.View>
+        <Animated.View style={[styles.cardShadow, cardStyle]} />
       </Animated.View>
     )
   }
@@ -116,24 +93,8 @@ const useStyles = makeThemedStyles((t) => ({
   cardShadow: {
     position: "absolute",
     top: 0,
-    backgroundColor: t.glass.sheet.fillFallback,
-    ...t.shadows.s4,
-  },
-  cardClip: {
-    ...StyleSheet.absoluteFillObject,
-    overflow: "hidden",
-  },
-  cardWash: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: useBlur ? t.glass.sheet.fill : "transparent",
-  },
-  cardSheen: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: t.glass.sheet.sheen,
+    backgroundColor: t.chrome.sheet.fill,
+    ...t.shadows.overlay,
   },
   handleArea: {
     height: SHEET_HANDLE_HEIGHT,
@@ -143,6 +104,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   handleBar: {
     ...SHEET_HANDLE_BAR,
-    backgroundColor: t.glass.grabHandle,
+    backgroundColor: t.chrome.grabHandle,
   },
 }))

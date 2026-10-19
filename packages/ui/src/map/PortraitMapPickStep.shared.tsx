@@ -4,7 +4,7 @@
  */
 import { coordsLabel } from "@civfix/contract"
 import React, { useEffect, useRef, useState } from "react"
-import { View, Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native"
+import { View, Pressable, type StyleProp, type ViewStyle } from "react-native"
 import { webCursorPointer, focusRingProps, makeThemedStyles, useTheme } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
@@ -56,7 +56,7 @@ export function PickStepBottomBar({ point, onConfirm, onCancel, style }: PickSte
 
   return (
     <View style={[pickStepStyles.bar, style]}>
-      <Text style={[pickStepStyles.echo, hasPoint ? pickStepStyles.echoCoords : null]} numberOfLines={1}>
+      <Text variant="caption" style={[pickStepStyles.echo, hasPoint ? pickStepStyles.echoCoords : null]} numberOfLines={1}>
         {hasPoint ? coordsLabel(point) : t("pickStep.needPin")}
       </Text>
       <View style={pickStepStyles.actions}>
@@ -71,7 +71,7 @@ export function PickStepBottomBar({ point, onConfirm, onCancel, style }: PickSte
             pressed ? pickStepStyles.pressed : null,
           ]}
         >
-          <Text style={pickStepStyles.cancelText}>{t("pickStep.cancel")}</Text>
+          <Text variant="headline" style={pickStepStyles.cancelText}>{t("pickStep.cancel")}</Text>
         </Pressable>
         <Pressable
           onPress={onConfirm}
@@ -89,13 +89,13 @@ export function PickStepBottomBar({ point, onConfirm, onCancel, style }: PickSte
         >
           <Icon
             icon={iconMap.Check}
-            size={16}
-            color={hasPoint ? th.colors.onAccent : th.colors.textSubtle}
+            size="sm"
+            color={hasPoint ? th.colors.onAction : th.colors.text3}
           />
-          <Text
+          <Text variant="headline"
             style={[
               pickStepStyles.confirmText,
-              { color: hasPoint ? th.colors.onAccent : th.colors.textSubtle },
+              { color: hasPoint ? th.colors.onAction : th.colors.text3 },
             ]}
           >
             {t("pickStep.confirm")}
@@ -112,14 +112,10 @@ const usePickStepStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s2,
+    ...t.shadows.raised,
   },
   echo: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
     textAlign: "center",
   },
   echoCoords: {
@@ -137,11 +133,9 @@ const usePickStepStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     backgroundColor: t.colors.surface,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   cancelText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   confirmBtn: {
@@ -151,15 +145,13 @@ const usePickStepStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
-    backgroundColor: t.colors.brand.bloom,
+    gap: t.space["2"],
+    backgroundColor: t.colors.action,
   },
   confirmDisabled: {
-    backgroundColor: t.colors.neutral.ink5,
+    backgroundColor: t.colors.separator,
   },
   confirmText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
   },
   pressed: { opacity: 0.9 },
 }))

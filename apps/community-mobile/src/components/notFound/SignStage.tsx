@@ -16,7 +16,6 @@ const LINK = 6
 const LINK_GAP = 3
 const RING_INSET = 6
 const RING = 3
-const STREET_TRACKING = 0.16
 const LINKS = Math.ceil(leftChain(SIGN, SIGN_SAG).length / (LINK + LINK_GAP)) + 1
 
 /**
@@ -60,14 +59,14 @@ export function SignStage({ live }: { live: boolean }) {
         <View style={[styles.chain, styles.chainRight]}>
           <Links />
         </View>
-        <Animated.View style={[styles.sign, theme.shadows.s3, signPose]}>
+        <Animated.View style={[styles.sign, theme.shadows.overlay, signPose]}>
           <View style={styles.ring} />
           <View style={[styles.bolt, styles.boltLeft]} />
           <View style={[styles.bolt, styles.boltRight]} />
-          <Text style={styles.number} color={theme.colors.onAccent}>
+          <Text style={styles.number} color={theme.colors.onAction}>
             404
           </Text>
-          <Text style={styles.street} color={theme.colors.onAccent}>
+          <Text variant="captionStrong" style={styles.street} color={theme.colors.onAction}>
             {t("sign_street")}
           </Text>
         </Animated.View>
@@ -110,7 +109,7 @@ const useStyles = makeThemedStyles((t) => ({
     right: -BAR_OVERHANG,
     height: BAR_HEIGHT,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.neutral.ink3,
+    backgroundColor: t.colors.text3,
   },
   chain: {
     position: "absolute",
@@ -130,7 +129,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   link: {
     height: LINK,
-    backgroundColor: t.colors.neutral.ink3,
+    backgroundColor: t.colors.text3,
   },
   sign: {
     position: "absolute",
@@ -142,7 +141,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     gap: t.space["1"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.moss["700"],
+    backgroundColor: t.colors.brand.moss,
     transformOrigin: [SIGN.width - SIGN.boltInset, 0, 0],
   },
   ring: {
@@ -153,7 +152,7 @@ const useStyles = makeThemedStyles((t) => ({
     bottom: RING_INSET,
     borderWidth: RING,
     borderRadius: t.radius.md - RING_INSET,
-    borderColor: t.colors.onAccent,
+    borderColor: t.colors.onAction,
   },
   bolt: {
     position: "absolute",
@@ -161,7 +160,7 @@ const useStyles = makeThemedStyles((t) => ({
     width: t.space["2"],
     height: t.space["2"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.onAccent,
+    backgroundColor: t.colors.onAction,
   },
   boltLeft: {
     left: SIGN.boltInset - t.space["2"] / 2,
@@ -179,11 +178,6 @@ const useStyles = makeThemedStyles((t) => ({
     includeFontPadding: false,
   },
   street: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    letterSpacing: t.fontSize["12"] * STREET_TRACKING,
-    // Tracking trails the last letter too; matching it on the left keeps the name centred.
-    paddingLeft: t.fontSize["12"] * STREET_TRACKING,
-    textTransform: "uppercase",
+    color: t.colors.text,
   },
 }))

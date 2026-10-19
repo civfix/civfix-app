@@ -22,8 +22,8 @@ export const BlendPin = React.memo(function BlendPin({
   return (
     <View>
       <EventPin active={active} eventKind={eventKind} />
-      <View style={[styles.count, t.shadows.s2]}>
-        <Text variant="caption" color={inkOnFill(t.colors.brand.bloom, t.scheme, t.colors.onAccent)}>
+      <View style={[styles.count, t.shadows.raised]}>
+        <Text variant="caption" color={inkOnFill(t.colors.action, t.scheme, t.colors.onAction)}>
           {count > 99 ? "99+" : String(count)}
         </Text>
       </View>
@@ -40,9 +40,9 @@ const useStyles = makeThemedStyles((t) => ({
     height: COUNT_SIZE,
     paddingHorizontal: t.space["1"],
     borderRadius: COUNT_SIZE / 2,
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
     borderWidth: 1.5,
-    borderColor: t.colors.onAccent,
+    borderColor: t.colors.onAction,
     alignItems: "center",
     justifyContent: "center",
   },

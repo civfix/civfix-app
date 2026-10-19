@@ -138,7 +138,7 @@ function ShiftsPanel({
           <ShiftRow key={slot.id} slot={slot} current={running?.has(slot.id) ?? false} timeZone={timeZone} />
         ))}
         {timed.length > MAX_COLLAPSED_SHIFTS ? (
-          <TextLink standalone variant="label" onPress={() => setExpanded(!expanded)}>
+          <TextLink standalone variant="footnoteStrong" onPress={() => setExpanded(!expanded)}>
             {expanded ? t("shifts.show_less") : t("shifts.show_all")}
           </TextLink>
         ) : null}
@@ -181,7 +181,7 @@ function ByTicketTypePanel({ insights }: { insights: EventInsights }) {
         {insights.byTicketType.map((type) => (
           <View key={type.ticketTypeId} style={styles.typeRow}>
             <View style={styles.typeHead}>
-              <Text variant="bodyStrong" numberOfLines={1} style={styles.typeName}>
+              <Text variant="headline" numberOfLines={1} style={styles.typeName}>
                 {type.name}
               </Text>
               <Text variant="caption">
@@ -258,7 +258,7 @@ function MessagesPanel({ insights }: { insights: EventInsights }) {
         {insights.broadcasts.map((broadcast) => (
           <View key={broadcast.id} style={styles.messageRow}>
             <View style={styles.messageMeta}>
-              <Text variant="bodyStrong" numberOfLines={1}>
+              <Text variant="headline" numberOfLines={1}>
                 {t(`enums:broadcastKind.${broadcast.kind}`)}
               </Text>
               <Text variant="caption" numberOfLines={1}>

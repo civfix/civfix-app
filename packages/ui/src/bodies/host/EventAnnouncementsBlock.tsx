@@ -27,7 +27,7 @@ export function EventAnnouncementsBlock({ cleanupId }: EventAnnouncementsBlockPr
 
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
+      <Text variant="title3" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
         {t("announce.section")}
       </Text>
       <AnnouncementPreviewCards
@@ -57,8 +57,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   sectionTitle: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["16"],
     color: t.colors.text,
   },
 }))

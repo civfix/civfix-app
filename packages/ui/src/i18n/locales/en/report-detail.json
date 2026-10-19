@@ -45,7 +45,7 @@
   },
   "category_tag_a11y": "{{category}}",
   "timeline": {
-    "label": "UPDATES",
+    "label": "Updates",
     "reported_by_you": "You reported this",
     "reported_by_neighbor": "Reported by a neighbor",
     "forwarded_to_city": "Forwarded to the city agency",
@@ -71,9 +71,9 @@
       "removed": "Removed"
     }
   },
-  "updates_label": "UPDATES",
+  "updates_label": "Updates",
   "linked_events": {
-    "heading": "CLEANUP EVENTS"
+    "heading": "Cleanup events"
   },
   "tabs": {
     "timeline": "Timeline",

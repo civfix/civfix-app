@@ -15,13 +15,11 @@ import { useT } from "../i18n"
 import { useHomeFeed } from "../data/hooks/posts"
 import { useFeedRealtime } from "../data/hooks/feedRealtime"
 import { useNavStore } from "../nav"
-import { alpha } from "../theme/alpha"
 import { useReducedMotion } from "../theme/useReducedMotion"
 import { useScrollHost, type ScrollHostListHandle } from "../shell/ScrollHost"
 import { useRefreshControlProps } from "../primitives/useRefreshControlProps"
 import { useAppPromoStore } from "../promo"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
-import { tabRootTitleStyle } from "../shell/detailHeader"
 import { HeaderIconButton } from "./HeaderIconButton"
 import { HeaderProfileButton } from "./HeaderProfileButton"
 import { FeedNotice } from "./FeedNotice"
@@ -210,7 +208,7 @@ export function FeedBody() {
     () => (
       <Animated.View style={headerStyle}>
         <View style={styles.header}>
-          <Text style={styles.heading} accessibilityRole="header">
+          <Text variant="title1" accessibilityRole="header">
             {headerModel.title}
           </Text>
           <View style={styles.headerActions}>
@@ -299,7 +297,7 @@ export function FeedBody() {
         ) : null}
         {footerState === "caught-up" ? (
           <View style={styles.caughtUp}>
-            <Text style={styles.caughtUpText}>{t("feed.caught_up")}</Text>
+            <Text variant="captionStrong" style={styles.caughtUpText}>{t("feed.caught_up")}</Text>
           </View>
         ) : null}
         {promoHeight > 0 ? null : <View style={styles.bottomPad} />}
@@ -368,7 +366,7 @@ const EMPTY_FILL_MIN_HEIGHT = 300
 const webScrollFade = (t: Theme): ViewStyle =>
   IS_WEB
     ? ({
-        backgroundImage: `linear-gradient(to bottom, ${alpha(t.colors.bg, 0)}, ${t.colors.bg})`,
+        backgroundImage: `linear-gradient(to bottom, transparent, ${t.colors.bg})`,
       } as unknown as ViewStyle)
     : {}
 
@@ -382,23 +380,22 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["2"],
     paddingBottom: t.space["10"],
   },
-  contentExpanded: { paddingTop: 14 },
+  contentExpanded: { paddingTop: t.space["4"] },
   headerInset: { paddingHorizontal: POST_SURFACE === "flat" ? POST_CARD_RHYTHM.rowPaddingH : 0 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: HEADER_CONTROL_SIZE, marginBottom: t.space["3"] },
-  heading: tabRootTitleStyle(t),
-  headerActions: { flexDirection: "row", alignItems: "center", gap: 9 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: t.space["2"] },
   list: { gap: POST_SURFACE === "flat" ? 0 : t.space["3"] },
   emptyFill: { flexGrow: 1, minHeight: EMPTY_FILL_MIN_HEIGHT },
   skeletonCard: { flexDirection: "row", gap: POST_CARD_RHYTHM.gutterGap, paddingVertical: POST_CARD_RHYTHM.rowPaddingTop },
-  skeletonAvatar: { width: POST_CARD_RHYTHM.avatar, height: POST_CARD_RHYTHM.avatar, borderRadius: POST_CARD_RHYTHM.avatar / 2, backgroundColor: t.colors.bgAlt },
+  skeletonAvatar: { width: POST_CARD_RHYTHM.avatar, height: POST_CARD_RHYTHM.avatar, borderRadius: POST_CARD_RHYTHM.avatar / 2, backgroundColor: t.colors.fill },
   skeletonCopy: { flex: 1, gap: t.space["2"], paddingTop: t.space["1"] },
-  skeletonLine: { height: 10, borderRadius: 5, backgroundColor: t.colors.bgAlt },
+  skeletonLine: { height: 10, borderRadius: t.radius.xs, backgroundColor: t.colors.fill },
   skeletonLineWide: { width: "88%" },
   skeletonLineShort: { width: "62%" },
   rowSeparator: { height: t.space["3"] },
   footer: { gap: t.space["3"] },
   caughtUp: { alignItems: "center", paddingVertical: t.space["4"] },
-  caughtUpText: { fontFamily: t.fontFamily.bodyBold, fontSize: 11.5, lineHeight: 16, color: t.colors.textSubtle },
+  caughtUpText: { color: t.colors.text3 },
   bottomPad: { height: t.space["8"] },
 }))
 

@@ -24,7 +24,7 @@ import {
 } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { MIN_TOUCH_TARGET } from "../theme/touchTarget"
-import { TextField, BringInput, MetaDot, SecondaryButton } from "../primitives"
+import { TextField, BringInput, MetaDot, Button } from "../primitives"
 import {
   actableOrganizations,
   useMyOrganizations,
@@ -101,7 +101,7 @@ function KindSelector({
   const { t } = useT("event-form")
   return (
     <View style={styles.fieldBlock}>
-      <Text style={styles.fieldLabel}>{t("field.eventType")}</Text>
+      <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.eventType")}</Text>
       <View style={styles.segment} accessibilityRole="radiogroup">
         {EVENT_KIND_VALUES.map((kind) => {
           const active = value === kind
@@ -124,10 +124,10 @@ function KindSelector({
             >
               <Icon
                 icon={kind === "cleanup" ? iconMap.Leaf : iconMap.Heart}
-                size={15}
-                color={active ? th.colors.neutral.card : th.colors.textMuted}
+                size="sm"
+                color={active ? th.colors.surface : th.colors.text2}
               />
-              <Text
+              <Text variant="footnoteStrong"
                 style={[styles.segmentText, active ? styles.segmentTextActive : null]}
                 numberOfLines={2}
               >
@@ -177,22 +177,22 @@ function MeetLocationCompact({
           state.pressed ? styles.pressed : null,
         ]}
       >
-        <Icon icon={iconMap.MapPin} size={18} color={th.colors.brand.bloom} />
+        <Icon icon={iconMap.MapPin} size="md" color={th.colors.action} />
         <View style={styles.compactLocMeta}>
           {display ? (
-            <Text style={styles.compactLocValue} numberOfLines={2}>
+            <Text variant="headline" style={styles.compactLocValue} numberOfLines={2}>
               {display}
             </Text>
           ) : (
-            <Text style={styles.compactLocPlaceholder} numberOfLines={1}>
+            <Text variant="body" style={styles.compactLocPlaceholder} numberOfLines={1}>
               {tMap("pickStep.open")}
             </Text>
           )}
         </View>
         <Icon
           icon={value.coords ? iconMap.ChevronRight : iconMap.Plus}
-          size={16}
-          color={th.colors.textMuted}
+          size="sm"
+          color={th.colors.text2}
         />
       </Pressable>
       {value.coords ? (
@@ -209,8 +209,8 @@ function MeetLocationCompact({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.Close} size={13} color={th.colors.textMuted} />
-          <Text style={styles.compactLocClearText}>{tMap("actions.reset")}</Text>
+          <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
+          <Text variant="captionStrong" style={styles.compactLocClearText}>{tMap("actions.reset")}</Text>
         </Pressable>
       ) : null}
 
@@ -288,16 +288,16 @@ function MeetAddressField({
         editable={value.coords !== null}
       />
       {value.coords === null ? (
-        <Text style={styles.addressHint}>{t("address.pinFirst")}</Text>
+        <Text variant="caption" style={styles.addressHint}>{t("address.pinFirst")}</Text>
       ) : status === "resolving" ? (
         <View style={styles.addressNote}>
-          <ActivityIndicator size="small" color={th.colors.textSubtle} />
-          <Text style={styles.addressHint}>{t("address.resolving")}</Text>
+          <ActivityIndicator size="small" color={th.colors.text3} />
+          <Text variant="caption" style={styles.addressHint}>{t("address.resolving")}</Text>
         </View>
       ) : status === "manual" && value.address.trim().length === 0 ? (
         <View style={styles.addressNote}>
-          <Icon icon={iconMap.AlertCircle} size={13} color={th.colors.brand.bloom} />
-          <Text style={styles.addressError}>
+          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+          <Text variant="caption" style={styles.addressError}>
             {cityHint.length > 0
               ? t("address.manualRequiredNear", { cityState: cityHint })
               : t("address.manualRequired")}
@@ -305,16 +305,16 @@ function MeetAddressField({
         </View>
       ) : missing ? (
         <View style={styles.addressNote}>
-          <Icon icon={iconMap.AlertCircle} size={13} color={th.colors.brand.bloom} />
-          <Text style={styles.addressError}>{t("address.tooShort")}</Text>
+          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+          <Text variant="caption" style={styles.addressError}>{t("address.tooShort")}</Text>
         </View>
       ) : pinMoved ? (
         <View style={styles.addressNote}>
-          <Icon icon={iconMap.Info} size={13} color={th.colors.textSubtle} />
-          <Text style={styles.addressHint}>{t("address.pinMoved")}</Text>
+          <Icon icon={iconMap.Info} size="sm" color={th.colors.text3} />
+          <Text variant="caption" style={styles.addressHint}>{t("address.pinMoved")}</Text>
         </View>
       ) : (
-        <Text style={styles.addressHint}>{t("address.confirmHint")}</Text>
+        <Text variant="caption" style={styles.addressHint}>{t("address.confirmHint")}</Text>
       )}
     </View>
   )
@@ -418,8 +418,8 @@ function CoverField({ value, cover }: { value: CleanupFormValue; cover: CoverUpl
   const { coverUploading, coverErrorKey, onPickCover, onRemoveCover } = cover
   return (
     <View style={styles.fieldBlock}>
-      <Text style={styles.fieldLabel}>{t("cover.label")}</Text>
-      <Text style={styles.coverHint}>{t("cover.hint")}</Text>
+      <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("cover.label")}</Text>
+      <Text variant="caption" style={styles.coverHint}>{t("cover.hint")}</Text>
       {value.coverPreviewUrl ? (
         <View style={styles.coverFrame}>
           <Image
@@ -431,8 +431,8 @@ function CoverField({ value, cover }: { value: CleanupFormValue; cover: CoverUpl
         </View>
       ) : null}
       <View style={styles.coverActions}>
-        <SecondaryButton
-          size="sm"
+        <Button variant="secondary"
+          size="compact"
           label={
             coverUploading
               ? t("cover.uploading")
@@ -456,11 +456,11 @@ function CoverField({ value, cover }: { value: CleanupFormValue; cover: CoverUpl
               state.pressed ? styles.coverGhostPressed : null,
             ]}
           >
-            <Text style={styles.coverGhostText}>{t("cover.remove")}</Text>
+            <Text variant="footnoteStrong" style={styles.coverGhostText}>{t("cover.remove")}</Text>
           </Pressable>
         ) : null}
       </View>
-      {coverErrorKey ? <Text style={styles.coverError}>{t(coverErrorKey)}</Text> : null}
+      {coverErrorKey ? <Text variant="caption" style={styles.coverError}>{t(coverErrorKey)}</Text> : null}
     </View>
   )
 }
@@ -548,7 +548,7 @@ function MeetLocationField({
 
   return (
     <View style={styles.fieldBlock}>
-      <Text style={styles.fieldLabel}>{t("field.meetLocation")}</Text>
+      <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.meetLocation")}</Text>
       {compact ? (
         <MeetLocationCompact
           value={value}
@@ -612,7 +612,7 @@ function WhenSection({
 
   return (
     <View style={styles.fieldBlock}>
-      <Text style={styles.fieldLabel}>{t("field.dateTime")}</Text>
+      <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.dateTime")}</Text>
       <InlineDateTimePicker
         date={value.date}
         time={value.time}
@@ -646,9 +646,9 @@ function ExtrasSection({
     <>
       <View style={styles.fieldBlock}>
         <View style={styles.labelRow}>
-          <Text style={styles.fieldLabel}>{t("field.slots")}</Text>
+          <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.slots")}</Text>
         </View>
-        <Text style={styles.fieldHelp}>{t("field.slotsHelp")}</Text>
+        <Text variant="caption" style={styles.fieldHelp}>{t("field.slotsHelp")}</Text>
         <SlotEditor
           value={value.slots}
           onChange={(slots) => patch({ slots })}
@@ -661,9 +661,9 @@ function ExtrasSection({
 
       <View style={styles.fieldBlock}>
         <View style={styles.labelRow}>
-          <Text style={styles.fieldLabel}>{t("field.whatToBring")}</Text>
-          <MetaDot color={th.colors.textSubtle} style={styles.labelDot} />
-          <Text style={styles.optional}>{t("field.optional")}</Text>
+          <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.whatToBring")}</Text>
+          <MetaDot color={th.colors.text3} style={styles.labelDot} />
+          <Text variant="caption" style={styles.optional}>{t("field.optional")}</Text>
         </View>
         <BringInput value={value.bring} onChange={(bring) => patch({ bring })} />
       </View>
@@ -825,22 +825,18 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   fieldLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   coverHint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   coverFrame: {
     aspectRatio: COVER_RATIO,
     borderRadius: t.radius.lg,
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.bgAlt,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
   },
   coverImage: {
     width: "100%",
@@ -860,32 +856,23 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.7,
   },
   coverGhostText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   coverError: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.brand.bloom,
+    color: t.colors.danger,
   },
   labelRow: {
     flexDirection: "row",
     alignItems: "center",
   },
   labelDot: {
-    marginHorizontal: 6,
+    marginHorizontal: t.space["1"],
   },
   optional: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   fieldHelp: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     marginTop: -t.space["1"],
   },
 
@@ -894,7 +881,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
     padding: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   segmentItem: {
     flex: 1,
@@ -903,7 +890,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: t.space["2"],
     minHeight: t.space["10"],
     paddingVertical: t.space["1"],
     paddingHorizontal: t.space["2"],
@@ -913,17 +900,15 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.text,
   },
   segmentItemHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   segmentText: {
     flexShrink: 1,
     textAlign: "center",
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   segmentTextActive: {
-    color: t.colors.neutral.card,
+    color: t.colors.surface,
   },
 
   addressBlock: {
@@ -932,21 +917,15 @@ const useStyles = makeThemedStyles((t) => ({
   addressNote: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   addressHint: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   addressError: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.brand.bloom,
+    color: t.colors.danger,
   },
 
   compactLoc: {
@@ -961,43 +940,37 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   compactLocBtnHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   compactLocMeta: {
     flex: 1,
     minWidth: 0,
   },
   compactLocValue: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   compactLocPlaceholder: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   compactLocClear: {
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    gap: 5,
+    gap: t.space["1"],
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: 6,
+    paddingHorizontal: t.space["2"],
     borderRadius: t.radius.pill,
   },
   compactLocClearHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   compactLocClearText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 
   pressed: {

@@ -201,7 +201,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   scrimTouch: {
     ...StyleSheet.absoluteFillObject,
@@ -218,12 +218,12 @@ const useStyles = makeThemedStyles((t) => ({
   sheet: {
     width: "100%",
     flexShrink: 1,
-    borderTopLeftRadius: t.radius["2xl"],
-    borderTopRightRadius: t.radius["2xl"],
+    borderTopLeftRadius: t.radius.xl,
+    borderTopRightRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    borderColor: t.colors.separator,
+    ...t.shadows.overlay,
   },
   grabArea: {
     alignItems: "center",
@@ -234,7 +234,7 @@ const useStyles = makeThemedStyles((t) => ({
     width: 36,
     height: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
   content: {
     flexGrow: 0,

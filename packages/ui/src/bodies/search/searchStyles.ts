@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from "react-native"
-import { makeThemedStyles, wash, hitSlopToTarget, MIN_TOUCH_TARGET, inputFocusedStyle } from "../../theme"
+import { makeThemedStyles, hitSlopToTarget, MIN_TOUCH_TARGET, inputFocusedStyle } from "../../theme"
 import { HEADER_CONTROL_SIZE } from "../../primitives/headerControls"
 import { tabRootTitleStyle } from "../../shell/detailHeader"
 import { SEARCH_RESULT_CARD_LAYOUT } from "./searchResultsModel"
@@ -22,45 +22,44 @@ export const useSearchStyles = makeThemedStyles((t) => ({
   expandedRoot: { flex: 1 },
   expandedHead: {
     paddingHorizontal: t.space["4"],
-    paddingTop: 14,
+    paddingTop: t.space["4"],
     paddingBottom: t.space["3"],
     gap: t.space["3"],
     ...(Platform.OS === "web"
-      ? { borderBottomWidth: 1, borderBottomColor: wash(t.colors.borderStrong, 0.45, t) }
-      : { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.border }),
+      ? { borderBottomWidth: 1, borderBottomColor: t.colors.separator }
+      : { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.separator }),
   },
   tabRootRow: { flexDirection: "row", alignItems: "center", minHeight: MIN_TOUCH_TARGET },
   field: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    gap: t.space["2"],
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: 12,
+    paddingHorizontal: t.space["3"],
     borderRadius: t.radius.md,
     backgroundColor: t.colors.surface,
     ...(Platform.OS === "web"
-      ? { borderWidth: 1, borderColor: wash(t.colors.borderStrong, 0.45, t) }
-      : { borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border }),
+      ? { borderWidth: 1, borderColor: t.colors.separator }
+      : { borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.separator }),
   },
   fieldFocused: inputFocusedStyle(t),
   fieldInput: {
     flex: 1,
     minWidth: 0,
     padding: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["15"],
+    ...t.type.body,
     color: t.colors.text,
   },
   fieldClear: {
     width: FIELD_CLEAR_SIZE,
     height: FIELD_CLEAR_SIZE,
     borderRadius: FIELD_CLEAR_SIZE / 2,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
   },
-  fieldClearPressed: { backgroundColor: t.colors.border },
+  fieldClearPressed: { backgroundColor: t.colors.separator },
 
   titleRow: {
     alignItems: "center",
@@ -71,10 +70,7 @@ export const useSearchStyles = makeThemedStyles((t) => ({
   },
   title: {
     color: t.colors.text,
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: 32,
-    lineHeight: 38,
-    letterSpacing: -1.1,
+    ...t.type.title1,
   },
   titleTabRoot: tabRootTitleStyle(t),
   sectionHeader: {
@@ -85,36 +81,31 @@ export const useSearchStyles = makeThemedStyles((t) => ({
   },
   sectionTitle: {
     color: t.colors.text,
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["20"],
-    lineHeight: 25,
-    letterSpacing: -0.35,
+    ...t.type.title2,
   },
   clear: { minHeight: MIN_TOUCH_TARGET, justifyContent: "center", borderRadius: t.radius.xs },
   clearLabel: {
-    color: t.colors.accentText,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    color: t.colors.text,
+    ...t.type.headline,
   },
   linkHovered: { textDecorationLine: "underline" },
   recents: {
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   recentRow: {
     alignItems: "center",
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     gap: t.space["3"],
     minHeight: MIN_TOUCH_TARGET,
   },
-  recentRowHovered: { backgroundColor: t.colors.bgAlt },
+  recentRowHovered: { backgroundColor: t.colors.fill },
   recentIcon: {
     alignItems: "center",
-    backgroundColor: t.colors.bgAlt,
-    borderRadius: 16,
+    backgroundColor: t.colors.fill,
+    borderRadius: t.radius.pill,
     height: 32,
     justifyContent: "center",
     width: 32,
@@ -122,31 +113,25 @@ export const useSearchStyles = makeThemedStyles((t) => ({
   recentLabel: {
     color: t.colors.text,
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
+    ...t.type.headline,
   },
   emptyRecents: {
-    color: t.colors.textMuted,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 20,
+    color: t.colors.text2,
+    ...t.type.body,
     marginBottom: t.space["2"],
   },
   laterTitle: { marginTop: t.space["5"], marginBottom: t.space["3"] },
   surfaceBreak: { height: t.space["5"] },
   railTitle: { marginBottom: t.space["3"] },
   leaderboardSub: {
-    color: t.colors.textMuted,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
+    color: t.colors.text2,
+    ...t.type.footnote,
     marginTop: -t.space["1"],
     marginBottom: t.space["2"],
   },
   leaderboardEmpty: {
     backgroundColor: t.colors.surface,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     borderRadius: SEARCH_RESULT_CARD_LAYOUT.radius,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: t.space["4"],
@@ -159,13 +144,12 @@ export const useSearchStyles = makeThemedStyles((t) => ({
   personCard: {
     alignItems: "center",
     backgroundColor: t.colors.surface,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     borderRadius: SEARCH_RESULT_CARD_LAYOUT.radius,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["3"],
     width: 140,
-    ...t.shadows.s1,
   },
   personCardExpanded: { width: 116 },
   personTap: {
@@ -175,23 +159,19 @@ export const useSearchStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   personCardHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   personName: {
     color: t.colors.text,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    ...t.type.headline,
     marginTop: t.space["2"],
     maxWidth: "100%",
   },
   personHandle: {
-    color: t.colors.textSubtle,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    lineHeight: 15,
-    marginTop: 1,
+    color: t.colors.text3,
+    ...t.type.captionStrong,
+    marginTop: t.space.hair,
     maxWidth: "100%",
   },
   suggestGroup: { gap: SEARCH_RESULT_CARD_LAYOUT.gap },

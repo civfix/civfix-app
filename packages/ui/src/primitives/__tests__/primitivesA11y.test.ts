@@ -168,7 +168,7 @@ describe("StatTile is one readable element", () => {
 describe("loading is announced", () => {
   it("labels the spinner and the skeleton path", () => {
     const view = code("../StateView.tsx")
-    expect(view).toContain("<ActivityIndicator color={t.colors.brand.bloom} accessibilityLabel={loading} />")
+    expect(view).toContain("<ActivityIndicator color={t.colors.action} accessibilityLabel={loading} />")
     expect(view).toContain('accessible accessibilityRole="progressbar" accessibilityLabel={loading}')
   })
 })
@@ -199,12 +199,17 @@ describe("the reaction rows are labelled toolbars", () => {
   })
 })
 
-describe("the switch knob honors reduced motion", () => {
-  it("drops the overshooting transition on web", () => {
-    expect(code("../SettingsToggle.web.tsx")).toContain("transition: still ? undefined : KNOB_TRANSITION")
+describe("the switch honors reduced motion", () => {
+  it("drops the knob transition on web, which eases out with no overshoot", () => {
+    const web = code("../SettingsToggle.web.tsx")
+    expect(web).toContain("transition: still ? undefined : KNOB_TRANSITION")
+    expect(web).toContain("motion.ease.out")
   })
 
-  it("snaps instead of springing on native", () => {
-    expect(code("../SettingsToggle.native.tsx")).toContain("still ? x : withSpring(x, SPRING)")
+  it("is the platform Switch on native, which follows the OS motion setting itself", () => {
+    const native = code("../SettingsToggle.native.tsx")
+    expect(native).toContain('import { Switch } from "react-native"')
+    expect(native).toContain("<Switch")
+    expect(native).not.toContain("withSpring")
   })
 })

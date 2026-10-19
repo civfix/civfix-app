@@ -88,7 +88,7 @@ export function CountersStrip({
           <CounterKpi key={cell} cell={cell} counters={counters} format={format} t={t} />
         ))}
       </StatStrip>
-      <p className="mt-token-2 text-token-12 text-console-ink-3">
+      <p className="mt-token-2 text-caption text-console-ink-3">
         {t("counters.as_of", { time: format.time(counters.asOf) })} · {t("counters.units")}
       </p>
     </>

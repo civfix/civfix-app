@@ -148,7 +148,7 @@ export function AttendeesScreen() {
         onReset={() => setFilters({ q: null, ticket: null })}
       />
 
-      <p className="text-token-12 text-console-ink-3">
+      <p className="text-caption text-console-ink-3">
         {t("summary.shown", { shown: format.number(rows.length) })}
         {eventTotal !== null
           ? ` · ${t("summary.event_total", { total: format.number(eventTotal) })}`
@@ -158,7 +158,7 @@ export function AttendeesScreen() {
       {waitlistView ? (
         <p
           role="status"
-          className="rounded-sm border border-console-sky-strong/40 bg-console-sky-soft px-token-3 py-token-2 text-token-12 text-console-sky-strong"
+          className="rounded-sm border border-console-sky-strong/40 bg-console-sky-soft px-token-3 py-token-2 text-caption text-console-sky-strong"
         >
           {t("waitlist_notice")}
         </p>

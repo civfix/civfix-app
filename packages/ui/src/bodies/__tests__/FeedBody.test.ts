@@ -148,18 +148,15 @@ describe("the feed header's compose control", () => {
     }
   })
 
-  it("draws the one 52pt control the profile button and every other top row use", () => {
+  it("draws the one 44pt control the profile button and every other top row use", () => {
     const controls = readFileSync(new URL("../../primitives/headerControls.ts", import.meta.url), "utf8")
-    expect(controls).toContain("export const HEADER_CONTROL_SIZE = 52")
-    expect(controls).toContain("export const HEADER_GLYPH_SIZE = 26")
-    expect(controls).toContain("export const HEADER_AVATAR_SIZE = 52")
-    expect(BUTTON_SOURCE).toContain("width: HEADER_CONTROL_SIZE")
-    expect(BUTTON_SOURCE).toContain("size={HEADER_GLYPH_SIZE}")
-    expect(BUTTON_SOURCE).toContain("backgroundColor: t.glass.sheet.input")
+    expect(controls).toContain("export const HEADER_CONTROL_SIZE = 44")
+    expect(controls).toContain('export const HEADER_GLYPH_SIZE = "lg" satisfies IconSize')
+    expect(controls).toContain("export const HEADER_AVATAR_SIZE = 32")
+    expect(BUTTON_SOURCE).toContain("<IconButton")
+    expect(BUTTON_SOURCE).toContain("glyph={HEADER_GLYPH_SIZE}")
     const profile = readFileSync(new URL("../HeaderProfileButton.tsx", import.meta.url), "utf8")
-    expect(profile).toContain("backgroundColor: t.glass.sheet.input")
     expect(profile).toContain("HEADER_BADGED_AVATAR_SIZE : HEADER_AVATAR_SIZE")
-    expect(controls).toContain("export const HEADER_BADGED_AVATAR_SIZE = HEADER_AVATAR_SIZE - 6")
     expect(profile).toContain("width: HEADER_CONTROL_SIZE")
     expect(FEED_SOURCE).toContain("minHeight: HEADER_CONTROL_SIZE")
   })
@@ -198,7 +195,7 @@ describe("the tab-root title is a heading", () => {
   const SRC = readFileSync(new URL("../FeedBody.tsx", import.meta.url), "utf8")
 
   it("names itself the way the other five view roots do", () => {
-    expect(SRC).toMatch(/<Text style=\{styles\.heading\} accessibilityRole="header">/)
+    expect(SRC).toMatch(/<Text variant="title1"[^>]*accessibilityRole="header">/)
   })
 })
 

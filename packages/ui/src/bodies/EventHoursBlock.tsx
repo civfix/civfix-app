@@ -156,17 +156,17 @@ function HoursSummaryCard({
 
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>{t("log_hours.summary_eyebrow")}</Text>
+      <Text variant="captionStrong" style={styles.eyebrow}>{t("log_hours.summary_eyebrow")}</Text>
 
       <View style={styles.totalRow}>
         <View style={styles.tile}>
-          <Icon icon={iconMap.Award} size={16} color={th.colors.moss["700"]} />
+          <Icon icon={iconMap.Award} size="sm" color={th.colors.success} />
         </View>
         <View style={styles.totalCol}>
-          <Text style={styles.totalValue}>
+          <Text variant="headline" style={styles.totalValue}>
             {t("log_hours.summary_total", { hours: formatHoursDisplay(total, locale) })}
           </Text>
-          <Text style={styles.totalCount}>
+          <Text variant="caption" style={styles.totalCount}>
             {t("log_hours.summary_count", { count: entries.length })}
           </Text>
         </View>
@@ -177,7 +177,7 @@ function HoursSummaryCard({
           {...focusRingProps}
           style={({ pressed }) => [styles.editTarget, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.editText}>{t("log_hours.summary_edit")}</Text>
+          <Text variant="footnoteStrong" style={styles.editText}>{t("log_hours.summary_edit")}</Text>
         </Pressable>
       </View>
 
@@ -202,10 +202,10 @@ function HoursSummaryCard({
                   gradient={attendee?.avatar ?? null}
                   size={24}
                 />
-                <Text style={styles.personName} numberOfLines={1}>
+                <Text variant="footnoteStrong" style={styles.personName} numberOfLines={1}>
                   {name}
                 </Text>
-                <Text style={styles.personHours}>
+                <Text variant="footnoteStrong" style={styles.personHours}>
                   {t("volunteer-hours:ledger.hours_unit", { hours: formatHoursDisplay(entry.hours, locale) })}
                 </Text>
               </View>
@@ -250,19 +250,19 @@ function AttendeeReceipt({
         {...focusRingProps}
         style={({ pressed }) => [styles.credited, pressed ? styles.pressed : null]}
       >
-        <Icon icon={iconMap.Award} size={16} color={th.colors.moss["700"]} />
-        <Text style={styles.creditedText}>
+        <Icon icon={iconMap.Award} size="sm" color={th.colors.success} />
+        <Text variant="footnoteStrong" style={styles.creditedText}>
           {t(range ? "receipt.credited_shift" : "receipt.credited", vars)}
         </Text>
-        <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.moss["700"]} />
+        <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.success} />
       </Pressable>
     )
   }
 
   return (
     <View style={styles.flatRow} accessibilityRole="text">
-      <Icon icon={iconMap.Clock} size={15} color={th.colors.textSubtle} />
-      <Text style={styles.flatRowText}>
+      <Icon icon={iconMap.Clock} size="sm" color={th.colors.text3} />
+      <Text variant="footnote" style={styles.flatRowText}>
         {state === "not-credited" ? t("receipt.not_credited") : t("receipt.pending")}
       </Text>
     </View>
@@ -277,14 +277,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
   },
   eyebrow: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   totalRow: {
     flexDirection: "row",
@@ -294,24 +290,20 @@ const useStyles = makeThemedStyles((t) => ({
   tile: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
   totalCol: {
     flex: 1,
     minWidth: 0,
   },
   totalValue: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   totalCount: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   editTarget: {
     minWidth: MIN_TOUCH_TARGET,
@@ -320,9 +312,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   editText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   people: {
     gap: t.space["2"],
@@ -335,15 +325,11 @@ const useStyles = makeThemedStyles((t) => ({
   personName: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   personHours: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 
   credited: {
@@ -354,27 +340,23 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["3"],
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: 1.5,
-    borderColor: t.colors.moss["100"],
+    borderColor: t.colors.fill,
   },
   creditedText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 13.5,
-    color: t.colors.moss["700"],
+    color: t.colors.success,
   },
   flatRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     marginTop: t.space["3"],
   },
   flatRowText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 
   pressed: {

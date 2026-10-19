@@ -53,13 +53,13 @@ export function ProfileStatsRow({
     const pressable = onPress != null
     const content = (
       <>
-        <Text style={styles.count}>{count}</Text>
+        <Text variant="headline" style={styles.count}>{count}</Text>
         {pressable ? (
           <TextLink style={styles.label} numberOfLines={1}>
             {label}
           </TextLink>
         ) : (
-          <Text style={[styles.label, styles.labelPlain]} numberOfLines={1}>
+          <Text variant="caption" style={[styles.label, styles.labelPlain]} numberOfLines={1}>
             {label}
           </Text>
         )}
@@ -112,17 +112,13 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.7,
   },
   count: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 19,
     color: t.colors.text,
   },
   label: {
-    marginTop: 1,
-    fontSize: 11.5,
-    lineHeight: 14,
+    marginTop: t.space.hair,
+    ...t.type.caption,
   },
   labelPlain: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

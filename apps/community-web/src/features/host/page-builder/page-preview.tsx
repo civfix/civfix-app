@@ -25,7 +25,7 @@ function PreviewSection({
   const { t } = useT("host-page-builder")
   return (
     <section>
-      <h4 className="mb-token-1 font-display text-token-16 font-bold text-console-ink">
+      <h4 className="mb-token-1 font-display text-title3 font-bold text-console-ink">
         {block.title ?? t(`block.kind.${block.kind}`)}
       </h4>
       {children}
@@ -55,11 +55,11 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
         <img src={coverUrl} alt="" className="aspect-[16/9] w-full object-cover" />
       ) : null}
       <div className="flex flex-col gap-token-5 p-token-4">
-        <h3 className={cn("font-display text-token-24 font-bold", ACCENT_CLASS[accent])}>
+        <h3 className={cn("font-display text-title2 font-bold", ACCENT_CLASS[accent])}>
           {title}
         </h3>
         {blocks.length === 0 ? (
-          <p className="text-token-13 text-console-ink-3">{t("preview.empty")}</p>
+          <p className="text-footnote text-console-ink-3">{t("preview.empty")}</p>
         ) : null}
         {blocks.map((block) => {
           switch (block.kind) {
@@ -67,12 +67,12 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
               return (
                 <section key={block.id}>
                   {block.headline ? (
-                    <p className="font-display text-token-20 font-bold text-console-ink">
+                    <p className="font-display text-title2 font-bold text-console-ink">
                       {block.headline}
                     </p>
                   ) : null}
                   {block.subhead ? (
-                    <p className="text-token-14 text-console-ink-2">{block.subhead}</p>
+                    <p className="text-body text-console-ink-2">{block.subhead}</p>
                   ) : null}
                 </section>
               )
@@ -87,7 +87,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
                 <PreviewSection key={block.id} block={block}>
                   <ol className="flex flex-col gap-token-1">
                     {block.items.map((item, index) => (
-                      <li key={index} className="flex gap-token-2 text-token-13">
+                      <li key={index} className="flex gap-token-2 text-footnote">
                         <span className="w-20 shrink-0 font-mono text-console-ink-3">
                           {item.time ?? ""}
                         </span>
@@ -107,7 +107,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
                 <PreviewSection key={block.id} block={block}>
                   <ul className="flex flex-col gap-token-2">
                     {block.entries.map((entry, index) => (
-                      <li key={index} className="text-token-13">
+                      <li key={index} className="text-footnote">
                         <span className="font-semibold text-console-ink">{entry.name}</span>
                         {entry.role ? (
                           <span className="text-console-ink-3"> · {entry.role}</span>
@@ -123,7 +123,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
             case "faq":
               return (
                 <PreviewSection key={block.id} block={block}>
-                  <dl className="flex flex-col gap-token-2 text-token-13">
+                  <dl className="flex flex-col gap-token-2 text-footnote">
                     {block.items.map((item, index) => (
                       <div key={index}>
                         <dt className="font-semibold text-console-ink">{item.question}</dt>
@@ -137,10 +137,10 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
               return (
                 <PreviewSection key={block.id} block={block}>
                   {block.note ? (
-                    <p className="text-token-13 text-console-ink-2">{block.note}</p>
+                    <p className="text-footnote text-console-ink-2">{block.note}</p>
                   ) : null}
                   {block.showMap ? (
-                    <p className="mt-token-1 text-token-12 text-console-ink-3">
+                    <p className="mt-token-1 text-caption text-console-ink-3">
                       {t("preview.map_placeholder")}
                     </p>
                   ) : null}
@@ -149,7 +149,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
             case "sponsors":
               return (
                 <PreviewSection key={block.id} block={block}>
-                  <ul className="flex flex-wrap gap-token-2 text-token-13 text-console-ink-2">
+                  <ul className="flex flex-wrap gap-token-2 text-footnote text-console-ink-2">
                     {block.entries.map((entry, index) => (
                       <li key={index}>{entry.name}</li>
                     ))}
@@ -160,7 +160,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
               return (
                 <PreviewSection key={block.id} block={block}>
                   {block.blurb ? (
-                    <p className="text-token-13 text-console-ink-2">{block.blurb}</p>
+                    <p className="text-footnote text-console-ink-2">{block.blurb}</p>
                   ) : null}
                 </PreviewSection>
               )
@@ -168,9 +168,9 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
               return (
                 <PreviewSection key={block.id} block={block}>
                   {block.note ? (
-                    <p className="text-token-13 text-console-ink-2">{block.note}</p>
+                    <p className="text-footnote text-console-ink-2">{block.note}</p>
                   ) : null}
-                  <p className="mt-token-1 text-token-12 text-console-ink-3">
+                  <p className="mt-token-1 text-caption text-console-ink-3">
                     {t("preview.registration_placeholder")}
                   </p>
                 </PreviewSection>
@@ -179,7 +179,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
               return (
                 <PreviewSection key={block.id} block={block}>
                   {block.body ? (
-                    <p className="text-token-13 text-console-ink-2">{block.body}</p>
+                    <p className="text-footnote text-console-ink-2">{block.body}</p>
                   ) : null}
                 </PreviewSection>
               )

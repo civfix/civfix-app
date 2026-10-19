@@ -283,7 +283,7 @@ export function TicketTypeDrawer({ eventId, ticketType, open, onClose }: TicketT
           </Field>
         </div>
         {zoneNames.hint ? (
-          <p className="-mt-token-2 text-token-12 text-console-ink-3">
+          <p className="-mt-token-2 text-caption text-console-ink-3">
             {t("field.sales_zone_hint", { zone: zoneNames.hint })}
           </p>
         ) : null}

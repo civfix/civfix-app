@@ -24,7 +24,7 @@ export function CertificateCopyButton({
       {...focusRingProps}
       style={({ pressed }) => [styles.copyBtn, pressed ? styles.pressedDim : null]}
     >
-      <Icon icon={iconMap.Copy} size={14} color={color} />
+      <Icon icon={iconMap.Copy} size="sm" color={color} />
     </Pressable>
   )
 }
@@ -46,7 +46,7 @@ export function CertificateCode({
   const formatted = formatCertificateCode(code)
   return (
     <View style={styles.codeRow}>
-      <Text
+      <Text variant="mono"
         style={[styles.code, webSelectableText]}
         accessibilityLabel={t("transcript.code_a11y", { code: formatted })}
       >

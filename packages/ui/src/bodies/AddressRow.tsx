@@ -111,7 +111,7 @@ function AddressActionsSheet({
                 state.pressed ? styles.sheetRowHovered : null,
               ]}
             >
-              <Icon icon={iconMap[OPTION_ICON[option]]} size={18} color={th.colors.text} />
+              <Icon icon={iconMap[OPTION_ICON[option]]} size="md" color={th.colors.text} />
               <Text
                 variant="body"
                 color={th.colors.text}
@@ -154,7 +154,7 @@ function AddressIconButton({
         state.pressed ? styles.pressed : null,
       ]}
     >
-      <Icon icon={iconMap[icon]} size={15} color={th.colors.textSubtle} />
+      <Icon icon={iconMap[icon]} size="sm" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -185,7 +185,7 @@ export function AddressRow({
   if (!display) return null
 
   const text = (
-    <Text style={variant === "compact" ? styles.compactText : styles.text} numberOfLines={numberOfLines}>
+    <Text variant="caption" style={variant === "compact" ? styles.compactText : styles.text} numberOfLines={numberOfLines}>
       {display}
     </Text>
   )
@@ -193,7 +193,7 @@ export function AddressRow({
   if (variant === "compact") {
     return (
       <View style={styles.row}>
-        <Icon icon={iconMap.MapPin} size={13} color={th.colors.textSubtle} />
+        <Icon icon={iconMap.MapPin} size="sm" color={th.colors.text3} />
         {text}
         {trailing}
       </View>
@@ -203,7 +203,7 @@ export function AddressRow({
   const body = (
     <View style={styles.main}>
       <View style={styles.label} accessible accessibilityLabel={t("row.static_a11y", { address: display })}>
-        <Icon icon={iconMap.MapPin} size={LABEL_ICON_SIZE} color={th.colors.textSubtle} />
+        <Icon icon={iconMap.MapPin} size="sm" color={th.colors.text3} />
         {text}
       </View>
       {trailing}
@@ -234,8 +234,8 @@ export function AddressRow({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.Map} size={14} color={th.colors.accentText} />
-          <Text style={[styles.showMapText, webNoSelect]}>{t("row.show_map")}</Text>
+          <Icon icon={iconMap.Map} size="sm" color={th.colors.text} />
+          <Text variant="footnoteStrong" style={[styles.showMapText, webNoSelect]}>{t("row.show_map")}</Text>
         </Pressable>
       ) : null}
       <AddressActionsSheet
@@ -261,7 +261,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["2"],
     borderRadius: t.radius.sm,
-    paddingVertical: 2,
+    paddingVertical: t.space.hair,
   },
   label: {
     flexShrink: 1,
@@ -279,29 +279,24 @@ const useStyles = makeThemedStyles((t) => ({
     alignSelf: "flex-start",
     gap: t.space["1"],
     marginLeft: LABEL_ICON_SIZE + t.space["2"],
-    paddingVertical: 2,
+    paddingVertical: t.space.hair,
     paddingHorizontal: t.space["1"],
     borderRadius: t.radius.pill,
   },
   showMapHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   showMapText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   text: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    ...t.type.footnote,
+    color: t.colors.text2,
   },
   compactText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   iconBtn: {
     width: 28,
@@ -312,7 +307,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
   },
   iconBtnHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   pressed: {
     opacity: PRESSED_OPACITY,
@@ -323,7 +318,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   sheet: {
     paddingTop: t.space["2"],
@@ -332,8 +327,8 @@ const useStyles = makeThemedStyles((t) => ({
     borderTopRightRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    borderColor: t.colors.separator,
+    ...t.shadows.overlay,
   },
   sheetRow: {
     flexDirection: "row",
@@ -344,7 +339,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   sheetRowHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   sheetLabel: {
     flex: 1,

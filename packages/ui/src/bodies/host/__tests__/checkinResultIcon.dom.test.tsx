@@ -17,7 +17,7 @@ vi.mock("../../../typography", async () => {
 
 // The primitives barrel and the skeletons also reach native-only modules; the card only needs its buttons.
 vi.mock("../../../primitives", () => ({
-  SecondaryButton: ({ label }: { label: string }) => <button type="button">{label}</button>,
+  Button: ({ label }: { label: string }) => <button type="button">{label}</button>,
   StatTile: () => null,
   StatTileRow: () => null,
 }))

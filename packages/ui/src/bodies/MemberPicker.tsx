@@ -47,10 +47,10 @@ const SelectedChip = memo(function SelectedChip({
         gradient={person.avatar ?? null}
         size={24}
       />
-      <Text style={styles.chipName} numberOfLines={1}>
+      <Text variant="captionStrong" style={styles.chipName} numberOfLines={1}>
         {person.name}
       </Text>
-      <Icon icon={iconMap.Close} size={13} color={th.colors.textMuted} />
+      <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
     </Pressable>
   )
 })
@@ -84,17 +84,17 @@ const ResultRow = memo(function ResultRow({
         size={46}
       />
       <View style={styles.meta}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text variant="headline" style={styles.name} numberOfLines={1}>
           {person.displayName}
         </Text>
         {person.handle.length > 0 ? (
-          <Text style={styles.handle} numberOfLines={1}>
+          <Text variant="caption" style={styles.handle} numberOfLines={1}>
             @{person.handle}
           </Text>
         ) : null}
       </View>
       <View style={[styles.check, selected ? styles.checkOn : null]}>
-        {selected ? <Icon icon={iconMap.Check} size={13} color={th.colors.onAccent} /> : null}
+        {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
       </View>
     </Pressable>
   )
@@ -170,12 +170,12 @@ export function MemberPicker({
             </View>
           ) : null}
           <View style={[styles.searchWrap, focused ? styles.searchWrapFocused : null]}>
-            <Icon icon={iconMap.Search} size={16} color={th.colors.textSubtle} />
+            <Icon icon={iconMap.Search} size="sm" color={th.colors.text3} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               placeholder={t("search_placeholder")}
-              placeholderTextColor={th.colors.textSubtle}
+              placeholderTextColor={th.colors.text3}
               autoCapitalize="none"
               autoCorrect={false}
               accessibilityLabel={t("search_placeholder")}
@@ -185,7 +185,7 @@ export function MemberPicker({
             />
           </View>
           {showSuggestions && suggestedLabel ? (
-            <Text style={styles.sectionLabel} numberOfLines={1}>
+            <Text variant="footnoteStrong" style={styles.sectionLabel} numberOfLines={1}>
               {suggestedLabel}
             </Text>
           ) : null}
@@ -210,11 +210,9 @@ export function MemberPicker({
             <LoadingState skeleton="person" rows={3} />
           </View>
         ) : search.isError ? (
-          <EmptyState
+          <EmptyState kind="error"
             variant="detail"
-            tone="neutral"
             icon={iconMap.CloudOff}
-            iconColor={th.colors.textSubtle}
             title={t("empty.error.title")}
             body={t("empty.error.body")}
           />
@@ -236,11 +234,7 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
   },
   sectionLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
+    color: t.colors.text3,
     paddingBottom: t.space["1"],
   },
   listContent: {
@@ -261,13 +255,13 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["1"],
-    paddingLeft: 3,
+    paddingLeft: t.space["1"],
     paddingRight: t.space["2"],
-    paddingVertical: 3,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     maxWidth: 180,
   },
   chipPressed: {
@@ -275,8 +269,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   chipName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
     color: t.colors.text,
   },
   searchWrap: {
@@ -285,18 +277,17 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     marginBottom: t.space["2"],
   },
   searchWrapFocused: inputFocusedStyle(t),
   searchInput: {
     flex: 1,
     minWidth: 0,
-    paddingVertical: 10,
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["14"],
+    paddingVertical: t.space["2"],
+    ...t.type.body,
     color: t.colors.text,
   },
   row: {
@@ -305,37 +296,33 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     paddingVertical: t.space["2"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowPressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   meta: {
     flex: 1,
     minWidth: 0,
   },
   name: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
     color: t.colors.text,
   },
   handle: {
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: 12.5,
-    color: t.colors.textMuted,
-    marginTop: 1,
+    color: t.colors.text2,
+    marginTop: t.space.hair,
   },
   check: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: t.radius.pill,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     alignItems: "center",
     justifyContent: "center",
   },
   checkOn: {
-    backgroundColor: t.colors.brand.moss,
-    borderColor: t.colors.brand.moss,
+    backgroundColor: t.colors.action,
+    borderColor: t.colors.action,
   },
 }))

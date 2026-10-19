@@ -83,13 +83,13 @@ export function EventRosterBlock({ cleanupId, canCheckIn = false, enabled = true
       </View>
 
       {roster.isLoading ? (
-        <Text style={styles.state}>{t("roster.loading")}</Text>
+        <Text variant="footnote" style={styles.state}>{t("roster.loading")}</Text>
       ) : roster.isError ? (
-        <Text style={styles.state} accessibilityRole="alert">
+        <Text variant="footnote" style={styles.state} accessibilityRole="alert">
           {t("roster.error")}
         </Text>
       ) : rows.length === 0 ? (
-        <Text style={styles.state}>{t("roster.empty")}</Text>
+        <Text variant="footnote" style={styles.state}>{t("roster.empty")}</Text>
       ) : (
         <RosterPagedList
           rows={rows}
@@ -116,9 +116,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   state: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     paddingVertical: t.space["2"],
   },
 }))

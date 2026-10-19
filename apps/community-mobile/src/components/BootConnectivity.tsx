@@ -32,12 +32,12 @@ export function BootOfflineGate() {
   return (
     <View style={styles.gate}>
       <View style={styles.tile}>
-        <Icon icon={iconMap.CloudOff} size={22} color={th.colors.textMuted} />
+        <Icon icon={iconMap.CloudOff} size="md" color={th.colors.text2} />
       </View>
-      <Text variant="title" color={th.colors.text} style={styles.title}>
+      <Text variant="title2" color={th.colors.text} style={styles.title}>
         {t("boot.offline_title")}
       </Text>
-      <Text variant="body" color={th.colors.textMuted} style={styles.body}>
+      <Text variant="body" color={th.colors.text2} style={styles.body}>
         {t("boot.offline_body")}
       </Text>
       <Pressable
@@ -46,7 +46,7 @@ export function BootOfflineGate() {
         {...focusRingProps}
         style={({ pressed }) => [styles.primary, pressed ? styles.pressed : null]}
       >
-        <Text style={styles.primaryLabel}>{t("boot.retry")}</Text>
+        <Text variant="title3" style={styles.primaryLabel}>{t("boot.retry")}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -58,9 +58,9 @@ export function BootOfflineGate() {
         style={({ pressed }) => [styles.secondary, pressed ? styles.pressed : null]}
       >
         {signingOut ? (
-          <ActivityIndicator color={th.colors.textMuted} />
+          <ActivityIndicator color={th.colors.text2} />
         ) : (
-          <Text style={styles.secondaryLabel}>{t("boot.sign_out")}</Text>
+          <Text variant="headline" style={styles.secondaryLabel}>{t("boot.sign_out")}</Text>
         )}
       </Pressable>
     </View>
@@ -75,18 +75,18 @@ export function BootConnectivityNotice() {
   return (
     <View style={styles.notice}>
       <View style={styles.noticeIcon}>
-        <Icon icon={iconMap.CloudOff} size={18} color={th.colors.textMuted} />
+        <Icon icon={iconMap.CloudOff} size="md" color={th.colors.text2} />
       </View>
       <View style={styles.noticeCopy}>
-        <Text style={styles.noticeTitle}>{t("boot.offline_title")}</Text>
-        <Text style={styles.noticeBody}>{t("boot.offline_body")}</Text>
+        <Text variant="headline" style={styles.noticeTitle}>{t("boot.offline_title")}</Text>
+        <Text variant="caption" style={styles.noticeBody}>{t("boot.offline_body")}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={retrySessionRestore}
           {...focusRingProps}
           style={({ pressed }) => [styles.noticeAction, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.noticeActionLabel}>{t("boot.retry")}</Text>
+          <Text variant="captionStrong" style={styles.noticeActionLabel}>{t("boot.retry")}</Text>
         </Pressable>
       </View>
     </View>
@@ -108,7 +108,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   title: {
     marginTop: t.space["4"],
@@ -117,7 +117,6 @@ const useStyles = makeThemedStyles((t) => ({
   body: {
     marginTop: t.space["2"],
     textAlign: "center",
-    lineHeight: 20,
     maxWidth: 300,
   },
   primary: {
@@ -128,12 +127,10 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     paddingHorizontal: t.space["5"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.action,
   },
   primaryLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["16"],
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   secondary: {
     marginTop: t.space["2"],
@@ -143,19 +140,17 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
   },
   secondaryLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   notice: {
     flexDirection: "row",
     gap: t.space["3"],
     borderRadius: t.radius.lg,
-    backgroundColor: t.colors.neutral.card,
+    backgroundColor: t.colors.surface,
     padding: t.space["3"],
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
+    ...t.shadows.raised,
   },
   noticeIcon: {
     width: NOTICE_TILE,
@@ -163,20 +158,14 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   noticeCopy: { flex: 1, gap: t.space["1"] },
   noticeTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
-    lineHeight: 20,
     color: t.colors.text,
   },
   noticeBody: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   noticeAction: {
     alignSelf: "flex-start",
@@ -185,12 +174,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     marginTop: t.space["2"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   noticeActionLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 }))

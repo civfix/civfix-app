@@ -12,7 +12,7 @@ import type { HostAnalyticsSummaryResponse } from "@civfix/contract"
 import { visibleValue } from "@civfix/contract/host"
 import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, hitSlopToTarget } from "../../../theme"
 import { Icon, Text, iconMap } from "../../../typography"
-import { IconTile, ListRow, SectionCard, SkeletonBlock, SkeletonGroup } from "../../../primitives"
+import { RowIcon, ListRow, SectionCard, SkeletonBlock, SkeletonGroup } from "../../../primitives"
 import { AreaLineChart, BarChart, ProgressRing, useMeasuredWidth } from "../../../charts"
 import { useHostAnalyticsSummary } from "../../../data/hooks/analytics"
 import { EMPTY_VALUE, useT } from "../../../i18n"
@@ -111,7 +111,7 @@ export function AnalyticsCarouselCard({ orgId }: AnalyticsCarouselCardProps) {
 
   const footer = (
     <ListRow
-      leading={<IconTile icon="BarChart3" />}
+      leading={<RowIcon icon="BarChart3" />}
       title={t("card.view_full")}
       titleLines={1}
       chevron
@@ -207,7 +207,7 @@ export function AnalyticsCarouselCard({ orgId }: AnalyticsCarouselCardProps) {
                 state.pressed || webHover(state) ? styles.chevronHovered : null,
               ]}
             >
-              <Icon icon={iconMap.ChevronLeft} size={16} color={th.colors.textMuted} />
+              <Icon icon={iconMap.ChevronLeft} size="sm" color={th.colors.text2} />
             </Pressable>
           ) : null}
           {IS_WEB && width > 0 && index < panels.length - 1 ? (
@@ -223,7 +223,7 @@ export function AnalyticsCarouselCard({ orgId }: AnalyticsCarouselCardProps) {
                 state.pressed || webHover(state) ? styles.chevronHovered : null,
               ]}
             >
-              <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textMuted} />
+              <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text2} />
             </Pressable>
           ) : null}
         </View>
@@ -277,11 +277,11 @@ function Panel({
       >
         {hasSeriesData(daily) ? (
           <BarChart
-            bars={seriesBars(daily, th.colors.accent)}
+            bars={seriesBars(daily, th.colors.action)}
             xLabels={weeklyXLabels(daily, weekLabel)}
             width={width}
             height={CHART_HEIGHT - X_LABEL_ROW}
-            labelColor={th.colors.textSubtle}
+            labelColor={th.colors.text3}
             accessibilityLabel={t("card.signups_spark_a11y")}
           />
         ) : (
@@ -328,13 +328,13 @@ function Panel({
               key: `${index}:${row.key}`,
               label: row.label,
               value: visibleValue(row),
-              color: th.colors.accent,
+              color: th.colors.action,
               valueLabel: row.suppressed ? EMPTY_VALUE : String(row.value ?? 0),
             }))}
             width={width}
             horizontal
-            trackColor={th.colors.chartTrack}
-            labelColor={th.colors.textMuted}
+            trackColor={th.colors.fill}
+            labelColor={th.colors.text2}
             accessibilityLabel={t("card.hours_bars_a11y")}
           />
         )}
@@ -370,7 +370,7 @@ function PanelFrame({
   return (
     <View style={styles.frame}>
       <View style={styles.head}>
-        <Text style={styles.value} numberOfLines={1}>
+        <Text variant="title2" style={styles.value} numberOfLines={1}>
           {value}
         </Text>
         <Text variant="caption" numberOfLines={1} style={styles.caption}>
@@ -404,9 +404,9 @@ function EmptyChart({ width, label }: { width: number; label: string }) {
         series={FLAT_SERIES}
         width={width}
         height={CHART_HEIGHT}
-        stroke={th.colors.chartTrack}
-        gridColor={th.colors.border}
-        labelColor={th.colors.textSubtle}
+        stroke={th.colors.fill}
+        gridColor={th.colors.separator}
+        labelColor={th.colors.text3}
         accessibilityLabel={label}
       />
       <View style={styles.emptyLabel} pointerEvents="none">
@@ -437,11 +437,11 @@ function RingPanel({
         value={ring}
         size={RING_SIZE}
         thickness={RING_THICKNESS}
-        color={th.colors.accent}
-        trackColor={th.colors.chartTrack}
+        color={th.colors.action}
+        trackColor={th.colors.fill}
         accessibilityLabel={ringA11y}
       >
-        <Text style={styles.ringValue}>{ringLabel}</Text>
+        <Text variant="title2" style={styles.ringValue}>{ringLabel}</Text>
       </ProgressRing>
       <View style={styles.checkinsSide}>
         {note ? (
@@ -482,8 +482,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   value: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["20"],
     color: t.colors.text,
     fontVariant: ["tabular-nums"],
     flexShrink: 0,
@@ -514,7 +512,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
   },
   emptyText: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     textAlign: "center",
   },
   checkins: {
@@ -529,8 +527,6 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   ringValue: {
-    fontFamily: t.fontFamily.displaySemiBold,
-    fontSize: t.fontSize["20"],
     color: t.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -550,10 +546,10 @@ const useStyles = makeThemedStyles((t) => ({
     width: DOT_SIZE,
     height: DOT_SIZE,
     borderRadius: DOT_SIZE / 2,
-    backgroundColor: t.colors.chartTrack,
+    backgroundColor: t.colors.fill,
   },
   dotOn: {
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.action,
   },
   chevron: {
     position: "absolute",
@@ -566,7 +562,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   chevronHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   chevronLeft: {
     left: 0,

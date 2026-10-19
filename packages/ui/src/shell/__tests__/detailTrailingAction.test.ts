@@ -13,7 +13,6 @@ const PANEL = read("../ExpandedShell.tsx")
 const PAGE_NATIVE = read("../PageStack.native.tsx")
 const PAGE_WEB = read("../PageStack.web.tsx")
 const HEADER_ICON_BUTTON = read("../../bodies/HeaderIconButton.tsx")
-const GEOMETRY = read("../detailHeader.ts")
 const CONTROLS = read("../../primitives/headerControls.ts")
 
 const MIN_TOUCH_TARGET = 44
@@ -79,52 +78,40 @@ describe("the trailing chip", () => {
     expect(BUTTON).toContain("if (!action) return null")
   })
 
-  it("takes its geometry from the ONE header-control token set, like every other top row", () => {
-    expect(num(CONTROLS, "HEADER_CONTROL_SIZE")).toBe(52)
-    expect(num(CONTROLS, "HEADER_GLYPH_SIZE")).toBe(26)
-    expect(GEOMETRY).toContain("export const DETAIL_BACK_SIZE = HEADER_CONTROL_SIZE")
-    expect(GEOMETRY).toContain("export const DETAIL_BACK_RADIUS = HEADER_CONTROL_RADIUS")
-    expect(GEOMETRY).toContain("export const DETAIL_ACTION_SIZE = DETAIL_BACK_SIZE")
-    expect(GEOMETRY).toContain("export const DETAIL_ACTION_RADIUS = DETAIL_BACK_RADIUS")
-    expect(BUTTON).toContain("width: DETAIL_ACTION_SIZE")
-    expect(BUTTON).toContain("borderRadius: DETAIL_ACTION_RADIUS")
-    expect(HEADER_ICON_BUTTON).toContain("width: HEADER_CONTROL_SIZE")
-    expect(HEADER_ICON_BUTTON).toContain("borderRadius: HEADER_CONTROL_RADIUS")
+  it("is the shared IconButton at the header glyph size, like every other top-row control", () => {
+    expect(num(CONTROLS, "HEADER_CONTROL_SIZE")).toBe(44)
+    expect(CONTROLS).toContain('export const HEADER_GLYPH_SIZE = "lg" satisfies IconSize')
+    for (const src of [BUTTON, HEADER_ICON_BUTTON]) {
+      expect(src).toContain("<IconButton")
+      expect(src).toContain("glyph={HEADER_GLYPH_SIZE}")
+    }
   })
 
-  it("clears the 44pt touch minimum in the BOX, with hitSlop left as headroom", () => {
-    expect(BUTTON).toContain("hitSlop={DETAIL_ACTION_HIT_SLOP}")
+  it("clears the 44pt touch minimum in the BOX, so web gets it too", () => {
     expect(num(CONTROLS, "HEADER_CONTROL_SIZE")).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
-  })
-
-  it("wears the list roots' header-chip skin, glyph size included", () => {
-    expect(BUTTON).toContain("backgroundColor: t.glass.sheet.input")
-    expect(HEADER_ICON_BUTTON).toContain("backgroundColor: t.glass.sheet.input")
-    expect(BUTTON).toContain("chipHovered: { backgroundColor: t.colors.surfaceTint }")
-    expect(HEADER_ICON_BUTTON).toContain("chipHovered: { backgroundColor: t.colors.surfaceTint }")
-    expect(GEOMETRY).toContain("export const DETAIL_ACTION_ICON_SIZE = HEADER_GLYPH_SIZE")
-    expect(HEADER_ICON_BUTTON).toContain("size={HEADER_GLYPH_SIZE}")
+    expect(BUTTON).not.toContain("hitSlop")
+    expect(read("../../primitives/IconButton.tsx")).toMatch(/box: \{\s*width: MIN_TOUCH_TARGET,\s*height: MIN_TOUCH_TARGET,/)
   })
 
   it("shows the keyboard focus ring like every other header chip", () => {
-    expect(BUTTON).toContain("{...focusRingProps}")
+    expect(read("../../primitives/IconButton.tsx")).toContain("{...focusRingProps}")
   })
 })
 
 describe("every host that draws a detail header draws the trailing chip", () => {
-  const CHIP = "<DetailTrailingButton action={trailingAction} />"
+  const CHIP = "trailing={trailingAction ? <DetailTrailingButton action={trailingAction} /> : null}"
 
-  it("puts it AFTER the flex:1 title, so it right-aligns in the row", () => {
-    for (const [name, src, size] of [
-      ["DetailBar", BAR, 16],
-      ["ExpandedShell's PanelHeader", PANEL, 18],
+  it("hands it to the shared toolbar's trailing slot, which sits after the flex:1 title", () => {
+    for (const [name, src] of [
+      ["DetailBar", BAR],
+      ["ExpandedShell's PanelHeader", PANEL],
     ] as const) {
       expect(src, `${name} must draw the trailing chip`).toContain(CHIP)
-      expect(src).toContain(`title: { ...detailTitleStyle(${size}, t), flex: 1 }`)
-      expect(src.indexOf(CHIP), `${name} must draw it after the title`).toBeGreaterThan(
-        src.indexOf("{title}"),
-      )
+      expect(src).toContain("<ScreenHeader")
     }
+    const toolbar = read("../ScreenHeader.tsx")
+    expect(toolbar.indexOf("{title}")).toBeLessThan(toolbar.indexOf("{trailing}"))
+    expect(toolbar).toMatch(/title: \{\s*flex: 1,/)
   })
 
   it("resolves the action once per host, from the entry the header describes", () => {

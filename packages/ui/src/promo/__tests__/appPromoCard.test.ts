@@ -29,7 +29,7 @@ describe("the dismiss control is a real target, optically centred on the title",
   })
 
   it("keeps the glyph on the readable ink stop", () => {
-    expect(SRC).toMatch(/icon=\{iconMap\.Close\}[\s\S]{0,60}color=\{th\.colors\.textMuted\}/)
+    expect(SRC).toMatch(/icon=\{iconMap\.Close\}[\s\S]{0,60}color=\{th\.colors\.text2\}/)
   })
 })
 

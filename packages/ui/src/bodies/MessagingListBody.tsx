@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { View, ActivityIndicator, RefreshControl, StyleSheet } from "react-native"
 import type { MessageThreadDTO } from "@civfix/contract"
-import { makeThemedStyles, wash, useLayoutMode, useTheme } from "../theme"
+import { makeThemedStyles, useLayoutMode, useTheme } from "../theme"
 import { Text, type IconName } from "../typography"
 import {
   ListBodyEmpty,
@@ -20,7 +20,6 @@ import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { FeedNotice } from "./FeedNotice"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
-import { tabRootTitleStyle } from "../shell/detailHeader"
 import { HeaderIconButton } from "./HeaderIconButton"
 import { HeaderProfileButton } from "./HeaderProfileButton"
 import { matchesThreadQuery } from "./messagesListModel"
@@ -44,7 +43,7 @@ function InboxHeader({ showCompose }: { showCompose: boolean }) {
   const { t } = useT("nav")
   return (
     <View style={styles.header}>
-      <Text accessibilityRole="header" style={styles.heading}>
+      <Text variant="title1" accessibilityRole="header">
         {t("tab.messages")}
       </Text>
       <View style={styles.headerActions}>
@@ -267,7 +266,7 @@ export function MessagingListBody() {
       ListFooterComponent={
         !filtering && query.isFetchingNextPage ? (
           <View style={listStyles.footerCentered}>
-            <ActivityIndicator color={th.colors.textSubtle} />
+            <ActivityIndicator color={th.colors.text3} />
           </View>
         ) : null
       }
@@ -282,7 +281,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["10"],
     flexGrow: 1,
   },
-  contentExpanded: { paddingTop: 14 },
+  contentExpanded: { paddingTop: t.space["4"] },
   emptyFill: {
     flexGrow: 1,
     minHeight: EMPTY_FILL_MIN_HEIGHT,
@@ -298,12 +297,11 @@ const useStyles = makeThemedStyles((t) => ({
   headerActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    gap: t.space["2"],
   },
-  heading: tabRootTitleStyle(t),
   separator: {
     marginLeft: SEPARATOR_INSET,
     height: IS_WEB ? 1 : StyleSheet.hairlineWidth,
-    backgroundColor: IS_WEB ? wash(t.colors.borderStrong, 0.45, t) : t.colors.borderStrong,
+    backgroundColor: IS_WEB ? t.colors.separator : t.colors.outline,
   },
 }))

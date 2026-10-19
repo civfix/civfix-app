@@ -43,15 +43,15 @@ export function CertificateIssuedPanel({
   return (
     <View style={styles.issued}>
       <View style={styles.issuedHead}>
-        <Icon icon={iconMap.CheckCircle2} size={16} color={th.colors.moss["700"]} />
-        <Text style={styles.issuedTitle}>{t("transcript.ready")}</Text>
+        <Icon icon={iconMap.CheckCircle2} size="sm" color={th.colors.success} />
+        <Text variant="footnoteStrong" style={styles.issuedTitle}>{t("transcript.ready")}</Text>
       </View>
 
       <CertificateCode
         code={certificate.code}
         canCopy={canCopy}
         onCopy={onCopy}
-        copyColor={th.colors.moss["700"]}
+        copyColor={th.colors.success}
       />
 
       {summaryParts.length > 0 ? (
@@ -59,9 +59,9 @@ export function CertificateIssuedPanel({
           {summaryParts.map((part, i) => (
             <React.Fragment key={part}>
               {i > 0 ? (
-                <MetaDot color={th.colors.textSubtle} style={styles.summaryDot} />
+                <MetaDot color={th.colors.text3} style={styles.summaryDot} />
               ) : null}
-              <Text style={styles.summaryText}>{part}</Text>
+              <Text variant="caption" style={styles.summaryText}>{part}</Text>
             </React.Fragment>
           ))}
         </View>
@@ -76,8 +76,8 @@ export function CertificateIssuedPanel({
             {...focusRingProps}
             style={({ pressed }) => [styles.openBtn, pressed ? styles.pressedDim : null]}
           >
-            <Icon icon={iconMap.Download} size={15} color={th.colors.moss["700"]} />
-            <Text style={styles.openText}>{t("transcript.open")}</Text>
+            <Icon icon={iconMap.Download} size="sm" color={th.colors.action} />
+            <Text variant="footnoteStrong" style={styles.openText}>{t("transcript.open")}</Text>
           </Pressable>
         ) : null}
         <Pressable
@@ -87,8 +87,8 @@ export function CertificateIssuedPanel({
           {...focusRingProps}
           style={({ pressed }) => [styles.shareBtn, pressed ? styles.pressedDim : null]}
         >
-          <Icon icon={iconMap.Share} size={15} color={th.colors.moss["700"]} />
-          <Text style={styles.openText}>{t("transcript.share")}</Text>
+          <Icon icon={iconMap.Share} size="sm" color={th.colors.action} />
+          <Text variant="footnoteStrong" style={styles.openText}>{t("transcript.share")}</Text>
         </Pressable>
       </View>
 
@@ -96,22 +96,22 @@ export function CertificateIssuedPanel({
           selectable text plus the optional clipboard capability, so the document is still reachable. */}
       {!canOpen && certificate.url ? (
         <View style={styles.fallbackBlock}>
-          <Text style={styles.fallbackLabel}>{t("transcript.link_label")}</Text>
+          <Text variant="captionStrong" style={styles.fallbackLabel}>{t("transcript.link_label")}</Text>
           <View style={styles.codeRow}>
-            <Text style={[styles.fallbackUrl, webSelectableText]}>{certificate.url}</Text>
+            <Text variant="mono" style={[styles.fallbackUrl, webSelectableText]}>{certificate.url}</Text>
             {canCopy ? (
               <CertificateCopyButton
                 onPress={() => onCopy(certificate.url ?? "")}
-                color={th.colors.moss["700"]}
+                color={th.colors.success}
               />
             ) : null}
           </View>
         </View>
       ) : null}
 
-      <Text style={styles.expiry}>{t("transcript.expiry")}</Text>
+      <Text variant="caption" style={styles.expiry}>{t("transcript.expiry")}</Text>
       {urlExpiresAt ? (
-        <Text
+        <Text variant="captionStrong"
           style={[
             styles.expiryCountdown,
             certificateExpiryLabel(urlExpiresAt, now) === "soon" ? styles.expirySoon : null,
@@ -120,7 +120,7 @@ export function CertificateIssuedPanel({
           {t("transcript.expires_in", { minutes: minutesLeft(urlExpiresAt, now) })}
         </Text>
       ) : null}
-      <Text style={styles.verifyAt}>{t("transcript.verify_at")}</Text>
+      <Text variant="caption" style={styles.verifyAt}>{t("transcript.verify_at")}</Text>
     </View>
   )
 }

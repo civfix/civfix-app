@@ -3,7 +3,6 @@ import {
   View,
   Pressable,
   ScrollView,
-  StyleSheet,
   type StyleProp,
   type ViewStyle,
 } from "react-native"
@@ -82,7 +81,7 @@ function MentionRow({
     >
       {jurisdiction ? (
         <View style={styles.govBadge}>
-          <Icon icon={iconMap.Building2} size={16} color={th.colors.sky["700"]} />
+          <Icon icon={iconMap.Building2} size="sm" color={th.colors.text2} />
         </View>
       ) : (
         <Avatar
@@ -97,7 +96,7 @@ function MentionRow({
         <Text variant="caption" color={th.colors.text} style={styles.rowName} numberOfLines={1}>
           {candidate.displayName}
         </Text>
-        <Text variant="caption" color={th.colors.textSubtle} numberOfLines={1}>
+        <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
           @{candidate.handle}
         </Text>
       </View>
@@ -163,10 +162,8 @@ const useStyles = makeThemedStyles((t) => ({
   tray: {
     borderRadius: t.radius.md,
     backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    ...t.shadows.overlay,
     overflow: "hidden",
-    ...t.shadows.s2,
   },
   scroll: {
     maxHeight: MENTION_TRAY_MAX_HEIGHT,
@@ -179,15 +176,15 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
   },
   rowPressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   govBadge: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.sky["50"],
+    backgroundColor: t.colors.fill,
   },
   rowText: {
     flex: 1,

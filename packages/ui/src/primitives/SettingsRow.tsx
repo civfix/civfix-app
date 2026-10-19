@@ -1,13 +1,12 @@
 import React from "react"
-import { View, Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native"
-import { makeThemedStyles, space, useTheme, focusRingProps, webCursor, webHover, webTransition, headingLevel } from "../theme"
-import { Text, Icon, iconMap, type IconName } from "../typography"
+import { View, StyleSheet, type StyleProp, type ViewStyle } from "react-native"
+import { makeThemedStyles } from "../theme"
+import { Text, type IconName } from "../typography"
 import { ToggleRowContent } from "./ToggleRowContent"
-import { IconTile, LIST_DIVIDER_INSET } from "./ListRow"
+import { ListRow, RowIcon, LIST_DIVIDER_INSET, LIST_ROW_MIN_HEIGHT } from "./ListRow"
+import { SectionHeader } from "./SectionHeader"
 
-export const SETTINGS_ROW_MIN_HEIGHT = 56
-const ROW_PAD_H = space["4"]
-const ROW_GAP = space["3"]
+export const SETTINGS_ROW_MIN_HEIGHT = LIST_ROW_MIN_HEIGHT
 
 export interface SettingsToggleBinding {
   value: boolean
@@ -33,16 +32,16 @@ export interface SettingsSectionProps {
   style?: StyleProp<ViewStyle>
 }
 
+/**
+ * A grouped-list section: the quiet section header, then the rows on one surface. The surface is a fill
+ * step on the grouped ground (no border, no shadow), the platform settings idiom.
+ */
 export function SettingsSection({ label, children, style }: SettingsSectionProps) {
   const styles = useStyles()
   const rows = React.Children.toArray(children).filter(Boolean)
   return (
     <View style={style}>
-      {label ? (
-        <Text style={styles.eyebrow} accessibilityRole="header" {...headingLevel(2)}>
-          {label}
-        </Text>
-      ) : null}
+      {label ? <SectionHeader title={label} style={styles.header} /> : null}
       <View style={styles.card}>
         {rows.map((row, index) => (
           <React.Fragment key={React.isValidElement(row) && row.key != null ? row.key : index}>
@@ -52,35 +51,6 @@ export function SettingsSection({ label, children, style }: SettingsSectionProps
         ))}
       </View>
     </View>
-  )
-}
-
-function RowContent({
-  label,
-  icon,
-  sub,
-  destructive,
-}: {
-  label: string
-  icon?: IconName
-  sub?: string
-  destructive: boolean
-}) {
-  const styles = useStyles()
-  return (
-    <>
-      {icon ? <IconTile icon={icon} tone={destructive ? "danger" : "neutral"} /> : null}
-      <View style={styles.meta}>
-        <Text style={[styles.label, destructive ? styles.labelDestructive : null]} numberOfLines={2}>
-          {label}
-        </Text>
-        {sub ? (
-          <Text style={styles.sub} numberOfLines={2}>
-            {sub}
-          </Text>
-        ) : null}
-      </View>
-    </>
   )
 }
 
@@ -97,13 +67,12 @@ export function SettingsRow({
   accessibilityLabel,
 }: SettingsRowProps) {
   const styles = useStyles()
-  const t = useTheme()
   const destructive = variant === "destructive"
-  const showChevron = chevron ?? !destructive
+  const leading = icon ? <RowIcon icon={icon} /> : undefined
 
   if (toggle) {
     return (
-      <View style={styles.row}>
+      <View style={styles.toggleRow}>
         <ToggleRowContent
           label={accessibilityLabel ?? label}
           hint={sub}
@@ -111,127 +80,68 @@ export function SettingsRow({
           onValueChange={toggle.onValueChange}
           columnStyle={styles.toggleTextCol}
         >
-          <RowContent label={label} icon={icon} sub={sub} destructive={false} />
+          {leading}
+          <View style={styles.toggleMeta}>
+            <Text variant="headline" numberOfLines={2}>
+              {label}
+            </Text>
+            {sub ? (
+              <Text variant="footnote" numberOfLines={2}>
+                {sub}
+              </Text>
+            ) : null}
+          </View>
         </ToggleRowContent>
       </View>
     )
   }
 
-  if (!onPress) {
-    return (
-      <View style={[styles.row, disabled ? styles.rowDisabled : null]}>
-        <RowContent label={label} icon={icon} sub={sub} destructive={destructive} />
-        {value ? (
-          <Text style={styles.value} numberOfLines={1}>
-            {value}
-          </Text>
-        ) : null}
-      </View>
-    )
-  }
-
   return (
-    <Pressable
+    <ListRow
+      leading={leading}
+      title={label}
+      sub={sub}
+      trailing={value}
       onPress={onPress}
+      chevron={onPress ? (chevron ?? !destructive) : false}
+      destructive={destructive}
       disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      {...focusRingProps}
-      style={(state) => [
-        styles.row,
-        webCursor(disabled),
-        webTransition,
-        disabled ? styles.rowDisabled : null,
-        webHover(state) && !disabled ? styles.rowHovered : null,
-        state.pressed && !disabled ? styles.rowPressed : null,
-      ]}
-    >
-      <RowContent label={label} icon={icon} sub={sub} destructive={destructive} />
-      {value ? (
-        <Text style={styles.value} numberOfLines={1}>
-          {value}
-        </Text>
-      ) : null}
-      {showChevron ? (
-        <Icon icon={iconMap.ChevronRight} size={18} color={t.colors.textSubtle} />
-      ) : null}
-    </Pressable>
+      accessibilityLabel={accessibilityLabel}
+    />
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  eyebrow: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    letterSpacing: 0.6,
-    color: t.colors.textSubtle,
-    textTransform: "uppercase",
-    marginBottom: t.space["2"],
-    marginLeft: t.space["1"],
+  header: {
+    marginLeft: t.space["4"],
   },
   card: {
     backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    paddingVertical: t.space["2"],
+    borderRadius: t.radius.md,
     overflow: "hidden",
-    ...t.shadows.s1,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
     marginLeft: LIST_DIVIDER_INSET,
   },
-  row: {
+  toggleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: ROW_GAP,
+    gap: t.space["3"],
     minHeight: SETTINGS_ROW_MIN_HEIGHT,
     paddingVertical: t.space["2"],
-    paddingHorizontal: ROW_PAD_H,
-  },
-  rowHovered: {
-    backgroundColor: t.colors.surfaceTint,
-  },
-  rowPressed: {
-    backgroundColor: t.colors.bgAlt,
-  },
-  rowDisabled: {
-    opacity: 0.6,
+    paddingHorizontal: t.space["4"],
   },
   toggleTextCol: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: ROW_GAP,
-    minHeight: SETTINGS_ROW_MIN_HEIGHT - 24,
-    marginRight: t.space["3"],
+    gap: t.space["3"],
   },
-  meta: {
+  toggleMeta: {
     flex: 1,
     minWidth: 0,
-  },
-  label: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
-    color: t.colors.text,
-  },
-  labelDestructive: {
-    color: t.colors.dangerInk,
-  },
-  sub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 1,
-  },
-  value: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
-    flexShrink: 0,
-    maxWidth: 140,
+    gap: t.space.hair,
   },
 }))

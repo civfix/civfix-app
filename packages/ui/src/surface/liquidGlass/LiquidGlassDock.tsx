@@ -1,11 +1,11 @@
 /**
  * No Skia here: web bundlers and tsc resolve this extension-less file, so it must not pull Skia in. The
- * web dock is two BlurSurface panes on the same `dockShapes` geometry as native, rendered statically at
+ * web dock is two ChromeSurface panes on the same `dockShapes` geometry as native, rendered statically at
  * progress 0; the SDF morph is a native-only Skia treatment.
  */
 import React from "react"
 import { View } from "react-native"
-import { BlurSurface } from "../BlurSurface"
+import { ChromeSurface } from "../ChromeSurface"
 import { dockShapes, dockRadius } from "./liquidGlassModel"
 import type { LiquidGlassDockProps } from "./LiquidGlassDock.types"
 
@@ -14,7 +14,7 @@ export function LiquidGlassDock({ regionW, children, style }: LiquidGlassDockPro
   const radius = dockRadius()
   return (
     <View style={style}>
-      <BlurSurface
+      <ChromeSurface
         kind="dock"
         pointerEvents="none"
         style={{
@@ -27,7 +27,7 @@ export function LiquidGlassDock({ regionW, children, style }: LiquidGlassDockPro
           overflow: "hidden",
         }}
       />
-      <BlurSurface
+      <ChromeSurface
         kind="dock"
         pointerEvents="none"
         style={{

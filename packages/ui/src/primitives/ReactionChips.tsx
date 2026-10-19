@@ -57,8 +57,8 @@ export function ReactionChips({ reactions, onToggle, mine, disabled = false }: R
               state.pressed ? styles.pressed : null,
             ]}
           >
-            <Text style={[styles.glyph, webNoSelect]}>{chip.glyph}</Text>
-            <Text style={[styles.count, countStyle, webNoSelect]}>{chip.count}</Text>
+            <Text variant="caption" style={[styles.glyph, webNoSelect]}>{chip.glyph}</Text>
+            <Text variant="captionStrong" style={[styles.count, countStyle, webNoSelect]}>{chip.count}</Text>
           </Pressable>
         )
       })}
@@ -74,51 +74,48 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     flexWrap: "wrap",
     gap: t.space["1"],
-    marginTop: 6,
+    marginTop: t.space["1"],
   },
   chip: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["1"],
-    paddingHorizontal: 7,
+    paddingHorizontal: t.space["2"],
     height: 22,
     borderRadius: t.radius.pill,
   },
   chipTheirs: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   chipTheirsSelected: {
-    backgroundColor: t.colors.bloom["50"],
-    borderColor: t.colors.bloom["700"],
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.action,
   },
   chipMine: {
-    backgroundColor: alpha(t.colors.onAccent, ON_BLOOM_CHIP_BG_ALPHA),
+    backgroundColor: alpha(t.colors.onAction, ON_BLOOM_CHIP_BG_ALPHA),
   },
   chipMineSelected: {
-    backgroundColor: t.colors.onAccent,
+    backgroundColor: t.colors.onAction,
   },
   glyph: {
-    fontSize: t.fontSize["12"],
-    lineHeight: 15,
+    color: t.colors.text,
   },
   count: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11,
-    lineHeight: 14,
+    color: t.colors.text,
   },
   countTheirs: {
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   countTheirsSelected: {
-    color: t.colors.bloom["700"],
+    color: t.colors.action,
   },
   countMine: {
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   countMineSelected: {
-    color: t.colors.bloom["700"],
+    color: t.colors.action,
   },
   hovered: {
     opacity: 0.85,

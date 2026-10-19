@@ -43,7 +43,7 @@ function LanguagePill() {
         accessibilityState={{ expanded: open }}
         style={({ pressed }) => [styles.pill, pressed ? styles.pressed : null]}
       >
-        <Text variant="label" color={th.colors.textMuted}>
+        <Text variant="footnoteStrong" color={th.colors.text2}>
           {current?.nativeName ?? locale}
         </Text>
       </Pressable>
@@ -82,7 +82,7 @@ export function OnboardingHeader({
             accessibilityLabel={t("a11y.skip")}
             style={({ pressed }) => [styles.skip, pressed ? styles.pressed : null]}
           >
-            <Text variant="bodyStrong" color={th.colors.accentText}>
+            <Text variant="headline" color={th.colors.text}>
               {t("nav.skip")}
             </Text>
           </Pressable>
@@ -111,7 +111,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.surface,
   },
   skip: {

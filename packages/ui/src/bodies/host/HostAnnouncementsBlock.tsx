@@ -40,7 +40,7 @@ export function HostAnnouncementsBlock({ cleanupId }: HostAnnouncementsBlockProp
       ) : null}
 
       {!query.isPending && !query.isError && rows.length === 0 ? (
-        <Text variant="label">{t("announce.empty")}</Text>
+        <Text variant="footnoteStrong">{t("announce.empty")}</Text>
       ) : null}
 
       <AnnouncementPreviewCards

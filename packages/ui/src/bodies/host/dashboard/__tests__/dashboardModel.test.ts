@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { expectThemeHitSlop, folderSourceFiles } from "../../../../__tests__/sourceGuards"
+import { folderSourceFiles } from "../../../../__tests__/sourceGuards"
 import type {
   HostedEventDTO,
   HostedEventsAnalyticsResponse,
@@ -699,7 +699,7 @@ describe("first event and past rows", () => {
     expect(source).toContain("past.cancelled")
     expect(source).toContain('t("events.meta_cancelled")')
     expect(source).toContain('tone: "muted" as const')
-    expect(source).toContain("color: t.colors.textSubtle")
+    expect(source).toContain("color: t.colors.text3")
   })
 })
 
@@ -713,12 +713,13 @@ describe("portfolio surface", () => {
     expect(existsSync(new URL("../TopEventsCard.tsx", import.meta.url))).toBe(false)
   })
 
-  it("keeps one coral fill on the page, in whichever card is showing", () => {
+  it("keeps one primary fill on the page, in whichever card is showing", () => {
+    const primaries = (src: string) => src.match(/<Button\b(?![^>]*\bvariant=)/g) ?? []
     for (const file of DASHBOARD_PAGE_FILES) {
-      expect(source(file), file).not.toContain("<PrimaryButton")
+      expect(primaries(source(file)), file).toHaveLength(0)
     }
-    expect(dashboardSource("NextUpCard.tsx").match(/<PrimaryButton/g)).toHaveLength(1)
-    expect(dashboardSource("FirstEventCard.tsx").match(/<PrimaryButton/g)).toHaveLength(1)
+    expect(primaries(dashboardSource("NextUpCard.tsx"))).toHaveLength(1)
+    expect(primaries(dashboardSource("FirstEventCard.tsx"))).toHaveLength(1)
   })
 
   it("leaves no bloom selection fill anywhere under the dashboard", () => {
@@ -759,7 +760,7 @@ describe("portfolio surface", () => {
   })
 
   it("demotes create-event to secondary", () => {
-    expect(dashboardSource("DashboardHeader.tsx")).toContain("<SecondaryButton")
+    expect(dashboardSource("DashboardHeader.tsx")).toContain('<Button variant="secondary"')
   })
 
   it("keeps the team in the shared list card, and leaves donation editing to the org page", () => {
@@ -910,8 +911,8 @@ describe("portfolio surface", () => {
 
   it("points the one card button at host tools, whatever the stage", () => {
     const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toMatch(/<PrimaryButton[\s\S]*?label=\{t\("next_up\.host_tools"\)\}/)
-    expect(card).toMatch(/<PrimaryButton[\s\S]*?onPress=\{hostTools\}/)
+    expect(card).toMatch(/<Button[\s\S]*?label=\{t\("next_up\.host_tools"\)\}/)
+    expect(card).toMatch(/<Button[\s\S]*?onPress=\{hostTools\}/)
     expect(card).not.toContain("cta")
     expect(source("../dashboardModel.ts")).not.toContain("nextUpCta")
     const body = source("../../EventDashboardBody.tsx")
@@ -921,15 +922,13 @@ describe("portfolio surface", () => {
 
   it("shares from an icon button pinned to the top right of the card", () => {
     const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toMatch(/<IconActionButton\s+icon=\{iconMap\.Share\}[^>]*?onPress=\{share\}/)
+    expect(card).toMatch(/<IconButton\s+icon=\{iconMap\.Share\}[^>]*?onPress=\{share\}/)
     expect(card).toContain('accessibilityLabel={t("next_up.share_a11y", { title: event.title })}')
     expect(card).toContain("style={styles.share}")
     expect(card).toMatch(/share: \{\s*position: "absolute",\s*top: 0,\s*right: 0,\s*zIndex: 1,/)
-    expect(card).toContain("paddingRight: ICON_ACTION_SIZE + t.space[\"2\"]")
-    const button = source("../../../../primitives/IconActionButton.tsx")
-    expectThemeHitSlop(button)
-    expect(button).toContain("const ICON_ACTION_HIT_SLOP = hitSlopToTarget(ICON_ACTION_SIZE)")
-    expect(button).toContain("hitSlop={ICON_ACTION_HIT_SLOP}")
+    expect(card).toContain("paddingRight: MIN_TOUCH_TARGET + t.space[\"2\"]")
+    const button = source("../../../../primitives/IconButton.tsx")
+    expect(button).toMatch(/box: \{\s*width: MIN_TOUCH_TARGET,\s*height: MIN_TOUCH_TARGET,/)
     const body = source("../../EventDashboardBody.tsx")
     expect(body).toContain("onShare={onShare}")
     expect(dashboardNavSource()).toContain("shareLink({ title: event.title, path: cleanupSharePath(event) })")
@@ -945,12 +944,12 @@ describe("portfolio surface", () => {
   it("keeps the share icon and the host-tools button OUTSIDE the card pressable", () => {
     const card = dashboardSource("NextUpCard.tsx")
     expect(card.match(/<Pressable/g)).toHaveLength(1)
-    expect(card.match(/<IconActionButton/g)).toHaveLength(1)
+    expect(card.match(/<IconButton/g)).toHaveLength(1)
     const opens = card.indexOf("onPress={open}")
     const region = card.slice(opens, card.indexOf("</Pressable>", opens))
     expect(region).not.toContain("<Pressable")
-    expect(region).not.toContain("<IconActionButton")
-    expect(region).not.toContain("<PrimaryButton")
+    expect(region).not.toContain("<IconButton")
+    expect(region).not.toContain("<Button")
     expect(region).not.toContain("<TextLink")
     expect(region).not.toContain("onPress={share}")
     expect(region).not.toContain("onPress={hostTools}")

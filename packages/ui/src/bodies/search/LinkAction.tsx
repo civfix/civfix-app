@@ -23,7 +23,7 @@ export function LinkAction({
       style={(state) => [styles.clear, webTransition, state.pressed ? styles.pressed : null]}
     >
       {(state) => (
-        <Text
+        <Text variant="headline"
           style={[
             styles.clearLabel,
             webHover(state) ? styles.linkHovered : null,

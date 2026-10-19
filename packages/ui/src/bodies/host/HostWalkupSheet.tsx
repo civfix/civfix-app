@@ -8,8 +8,7 @@ import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "..
 import { Text } from "../../typography"
 import {
   ModalCardSheet,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
   modalSheetInputStyle,
   useToast,
 } from "../../primitives"
@@ -88,16 +87,14 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
       onClose={onClose}
       onClosed={onClosed}
       onCommit={submit}
-      headerIcon="UserPlus"
-      headerIconColor={th.colors.moss["700"]}
       title={t("walkup.title")}
       dismissLabel={t("walkup.dismiss_a11y")}
       backdropDismissDisabled={walkup.isPending}
       error={errorText}
       actions={
         <>
-          <SecondaryButton label={t("walkup.cancel")} onPress={onClose} size="sm" disabled={walkup.isPending} />
-          <PrimaryButton
+          <Button variant="secondary" label={t("walkup.cancel")} onPress={onClose} size="compact" disabled={walkup.isPending} />
+          <Button
             label={t("walkup.submit")}
             onPress={submit}
             loading={walkup.isPending}
@@ -106,18 +103,18 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
         </>
       }
     >
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("walkup.caption")}
       </Text>
 
-      <Text variant="label">{t("walkup.name_label")}</Text>
+      <Text variant="footnoteStrong">{t("walkup.name_label")}</Text>
       <TextInput
         value={name}
         onChangeText={(next) => setName(next.slice(0, MAX_ATTENDEE_NAME))}
         editable={!walkup.isPending}
         maxLength={MAX_ATTENDEE_NAME}
         placeholder={t("walkup.name_placeholder")}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         accessibilityLabel={t("walkup.name_label")}
         autoCapitalize="words"
         autoCorrect={false}
@@ -128,7 +125,7 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
 
       {types.length > 1 ? (
         <View style={styles.section}>
-          <Text variant="label">{t("walkup.type_label")}</Text>
+          <Text variant="footnoteStrong">{t("walkup.type_label")}</Text>
           <TicketTypePicker
             ticketTypes={types}
             selectedId={ticketTypeId}

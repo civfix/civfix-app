@@ -67,10 +67,10 @@ function BroadcastsList() {
     <div className="flex flex-col gap-token-4">
       <div className="flex flex-wrap items-center justify-between gap-token-3">
         <div>
-          <h2 className="font-display text-token-16 font-bold text-console-ink">
+          <h2 className="font-display text-title3 font-bold text-console-ink">
             {t("list.title")}
           </h2>
-          <p className="text-token-12 text-console-ink-3">{t("list.hint")}</p>
+          <p className="text-caption text-console-ink-3">{t("list.hint")}</p>
         </div>
         <ConsoleButton size="sm" onClick={() => go({ kind: "broadcast-new", eventId })}>
           <Plus aria-hidden className="h-4 w-4" />

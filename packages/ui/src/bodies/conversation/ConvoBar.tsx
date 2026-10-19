@@ -5,9 +5,9 @@ import { Text, Icon, iconMap } from "../../typography"
 import { ThreadAvatar, PopoverMenu } from "../../primitives"
 import type { AnchorRect, PopoverMenuItem } from "../../primitives"
 import { useT } from "../../i18n"
-import { DETAIL_BACK_ICON_SIZE } from "../../shell/detailHeader"
 import type { ConvoMeta } from "./conversationModel"
 import { useConvoHeaderStyles } from "./convoHeaderStyles"
+import { BackButton } from "../../shell/ScreenHeader"
 
 export function ConvoBar({
   meta,
@@ -65,16 +65,7 @@ export function ConvoBar({
   }
   return (
     <View style={styles.convoBar}>
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("header.back")}
-        hitSlop={8}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.back, pressed ? styles.backPressed : null]}
-      >
-        <Icon icon={iconMap.ArrowLeft} size={DETAIL_BACK_ICON_SIZE} color={th.colors.text} />
-      </Pressable>
+      <BackButton onPress={onBack} accessibilityLabel={t("header.back")} />
       {onTitlePress ? (
         // A pointer shortcut only: the title below is the one control screen readers and Tab reach.
         <Pressable
@@ -93,7 +84,7 @@ export function ConvoBar({
         <ThreadAvatar thread={avatarThread} size={38} />
       )}
       <View style={styles.convoTitles}>
-        <Text
+        <Text variant="body"
           style={[styles.convoTitle, isExpanded ? styles.convoTitleExpanded : null]}
           numberOfLines={1}
           onPress={onTitlePress}
@@ -114,15 +105,15 @@ export function ConvoBar({
               style={({ pressed }) => [styles.convoSubRow, pressed ? styles.convoSubPressed : null]}
             >
               {online ? <View style={styles.onlineDot} /> : null}
-              <Text style={styles.convoSub} numberOfLines={1}>
+              <Text variant="caption" style={styles.convoSub} numberOfLines={1}>
                 {sub}
               </Text>
-              <Icon icon={iconMap.ChevronRight} size={13} color={th.colors.textSubtle} />
+              <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
             </Pressable>
           ) : (
             <View style={styles.convoSubRow}>
               {online ? <View style={styles.onlineDot} /> : null}
-              <Text style={styles.convoSub} numberOfLines={1}>
+              <Text variant="caption" style={styles.convoSub} numberOfLines={1}>
                 {sub}
               </Text>
             </View>
@@ -140,7 +131,7 @@ export function ConvoBar({
           {...focusRingProps}
           style={({ pressed }) => [styles.menuBtn, pressed || menuOpen ? styles.backPressed : null]}
         >
-          <Icon icon={iconMap.Ellipsis} size={20} color={th.colors.textMuted} />
+          <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text2} />
         </Pressable>
       ) : null}
     </View>
@@ -237,7 +228,7 @@ export function BlockConfirmCard({
   const { t } = useT("conversation")
   return (
     <View style={styles.confirm}>
-      <Text style={styles.confirmText}>
+      <Text variant="footnote" style={styles.confirmText}>
         {isDm ? t("block_confirm.prompt_dm", { name }) : t("block_confirm.prompt_group", { name })}
       </Text>
       <View style={styles.confirmRow}>
@@ -248,7 +239,7 @@ export function BlockConfirmCard({
           {...focusRingProps}
           style={({ pressed }) => [styles.confirmCancel, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.confirmCancelText}>{t("block_confirm.cancel")}</Text>
+          <Text variant="footnoteStrong" style={styles.confirmCancelText}>{t("block_confirm.cancel")}</Text>
         </Pressable>
         <Pressable
           onPress={onConfirm}
@@ -258,7 +249,7 @@ export function BlockConfirmCard({
           {...focusRingProps}
           style={({ pressed }) => [styles.confirmBlock, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.confirmBlockText}>{t("block_confirm.block")}</Text>
+          <Text variant="footnoteStrong" style={styles.confirmBlockText}>{t("block_confirm.block")}</Text>
         </Pressable>
       </View>
     </View>

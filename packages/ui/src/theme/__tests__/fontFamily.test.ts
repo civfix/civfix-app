@@ -2,42 +2,20 @@ import { describe, expect, it } from "vitest"
 import { fontFamily } from "../fontFamily"
 
 describe("theme font aliases", () => {
-  it("maps every body weight to the host-loaded Hanken Grotesk aliases", () => {
-    const bodyAliases = new Set([
-      fontFamily.bodyRegular,
-      fontFamily.bodyMedium,
-      fontFamily.bodySemiBold,
-      fontFamily.bodyBold,
-      fontFamily.bodyExtraBold,
-    ])
-
-    expect(bodyAliases).toEqual(
-      new Set([
-        "HankenGrotesk_400Regular",
-        "HankenGrotesk_500Medium",
-        "HankenGrotesk_600SemiBold",
-        "HankenGrotesk_700Bold",
-        "HankenGrotesk_800ExtraBold",
-      ]),
+  it("loads one UI family at the three weights the type scale uses", () => {
+    expect(new Set([fontFamily.bodyRegular, fontFamily.bodySemiBold, fontFamily.bodyBold])).toEqual(
+      new Set(["HankenGrotesk_400Regular", "HankenGrotesk_600SemiBold", "HankenGrotesk_700Bold"]),
     )
   })
 
-  it("keeps Bricolage as display and Baloo as the brand-only face", () => {
-    const displayAliases = new Set([
-      fontFamily.displayRegular,
-      fontFamily.displayMedium,
-      fontFamily.displaySemiBold,
-      fontFamily.displayBold,
-    ])
+  it("has no second display family and no medium or extra-bold weight", () => {
+    for (const alias of Object.values(fontFamily)) {
+      expect(alias).not.toMatch(/Bricolage|Manrope|_500Medium|HankenGrotesk_800/)
+    }
+  })
 
-    expect(displayAliases).toEqual(
-      new Set([
-        "BricolageGrotesque_400Regular",
-        "BricolageGrotesque_500Medium",
-        "BricolageGrotesque_600SemiBold",
-        "BricolageGrotesque_700Bold",
-      ]),
-    )
+  it("keeps mono for copyable codes and Baloo as the brand-only face", () => {
+    expect(fontFamily.mono).toBe("JetBrainsMono_400Regular")
     expect(fontFamily.brand).toBe("Baloo2_800ExtraBold")
     expect(Object.values(fontFamily).filter((alias) => alias.startsWith("Baloo2_"))).toEqual([
       fontFamily.brand,

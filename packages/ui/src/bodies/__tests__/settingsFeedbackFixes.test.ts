@@ -130,7 +130,7 @@ describe("Settings > Account avatar and data export", () => {
   })
 
   it("inks the export failure note with the AA danger token", () => {
-    expect(dataExport).toMatch(/dataNoteWarnText: \{\s*color: t\.colors\.dangerInk,/)
+    expect(dataExport).toMatch(/dataNoteWarnText: \{\s*color: t\.colors\.danger,/)
   })
 })
 
@@ -144,9 +144,9 @@ describe("delete-account dialog", () => {
   })
 
   it("inks every warning line with the AA danger token", () => {
-    expect(src).toMatch(/warnText: \{[\s\S]{0,160}color: t\.colors\.dangerInk,/)
-    expect(src).toMatch(/warnStrong: \{[\s\S]{0,80}color: t\.colors\.dangerInk,/)
-    expect(src).toMatch(/warnSub: \{[\s\S]{0,160}color: t\.colors\.dangerInk,/)
+    expect(src).toMatch(/warnText: \{[\s\S]{0,160}color: t\.colors\.danger,/)
+    expect(src).toMatch(/warnStrong: \{[\s\S]{0,80}color: t\.colors\.danger,/)
+    expect(src).toMatch(/warnSub: \{[\s\S]{0,160}color: t\.colors\.danger,/)
     expect(src).not.toMatch(/color: t\.colors\.bloom\["(600|700)"\]/)
   })
 

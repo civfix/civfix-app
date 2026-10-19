@@ -108,7 +108,7 @@ export function InlineDateTimePickerLayout({
       {onEndTimeChange ? (
         <>
           <View style={styles.durationRow}>
-            <Text style={styles.durationLabel}>{tForm("field.runsFor")}</Text>
+            <Text variant="captionStrong" style={styles.durationLabel}>{tForm("field.runsFor")}</Text>
             {DURATION_CHIP_HOURS.map((hours) => (
               <FilterChip
                 key={hours}
@@ -148,8 +148,6 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space["2"],
   },
   durationLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

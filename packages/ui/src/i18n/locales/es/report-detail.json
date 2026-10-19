@@ -45,7 +45,7 @@
   },
   "category_tag_a11y": "{{category}}",
   "timeline": {
-    "label": "ACTUALIZACIONES",
+    "label": "Actualizaciones",
     "reported_by_you": "Tú reportaste esto",
     "reported_by_neighbor": "Reportado por un vecino",
     "forwarded_to_city": "Enviado a la agencia municipal",
@@ -71,9 +71,9 @@
       "removed": "Eliminado"
     }
   },
-  "updates_label": "ACTUALIZACIONES",
+  "updates_label": "Actualizaciones",
   "linked_events": {
-    "heading": "EVENTOS DE LIMPIEZA"
+    "heading": "Eventos de limpieza"
   },
   "tabs": {
     "timeline": "Cronología",

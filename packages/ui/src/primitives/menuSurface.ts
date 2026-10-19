@@ -8,8 +8,8 @@ export function menuSurfaceStyle(t: Theme): ViewStyle {
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    borderColor: t.colors.separator,
+    ...t.shadows.overlay,
   }
 }
 
@@ -31,10 +31,10 @@ export function menuRowStyles(t: Theme, inset: number): MenuRowStyles {
       borderRadius: t.radius.md,
     },
     rowHovered: {
-      backgroundColor: t.colors.surfaceTint,
+      backgroundColor: t.colors.fill,
     },
     rowPressed: {
-      backgroundColor: t.colors.surfaceTint,
+      backgroundColor: t.colors.fill,
       opacity: PRESSED_OPACITY_SUBTLE,
     },
     rowLabel: {

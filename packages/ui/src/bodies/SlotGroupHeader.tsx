@@ -36,19 +36,19 @@ export function SlotGroupHeader({
       {...(a11yLabel ? { accessibilityLabel: a11yLabel } : {})}
     >
       <View style={styles.slotHeader}>
-        <Text style={styles.slotHeaderTitle} numberOfLines={1}>
+        <Text variant="captionStrong" style={styles.slotHeaderTitle} numberOfLines={1}>
           {title}
         </Text>
         {claimed == null ? null : (
           <View style={styles.slotHeaderCount}>
-            <Text style={styles.slotHeaderCountText}>
+            <Text variant="captionStrong" style={styles.slotHeaderCountText}>
               {capacity == null ? String(claimed) : `${claimed}/${capacity}`}
             </Text>
           </View>
         )}
       </View>
       {range ? (
-        <Text style={styles.slotHeaderRange} numberOfLines={1}>
+        <Text variant="caption" style={styles.slotHeaderRange} numberOfLines={1}>
           {range}
         </Text>
       ) : null}
@@ -68,28 +68,20 @@ const useStyles = makeThemedStyles((t) => ({
   },
   slotHeaderRange: {
     marginTop: t.space["1"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   slotHeaderTitle: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   slotHeaderCount: {
     flexShrink: 0,
     paddingHorizontal: t.space["2"],
-    paddingVertical: 1,
+    paddingVertical: t.space.hair,
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   slotHeaderCountText: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

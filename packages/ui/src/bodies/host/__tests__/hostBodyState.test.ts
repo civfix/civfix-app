@@ -30,7 +30,7 @@ const CALLERS: readonly { file: string; ns: string; states: readonly StateKind[]
 describe("HostBodyState", () => {
   it("renders loading as muted copy inside the screen's scroll host", () => {
     expect(state).toContain('if (state === "loading") {')
-    expect(state).toContain('<Text style={styles.muted}>{t("state.loading")}</Text>')
+    expect(state).toMatch(/<Text(?: variant="\w+")? style=\{styles\.muted\}>\{t\("state\.loading"\)\}<\/Text>/)
     expect(state).toContain("const { ScrollView } = useScrollHost()")
   })
 

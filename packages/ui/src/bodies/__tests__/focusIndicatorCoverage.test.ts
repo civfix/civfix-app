@@ -43,9 +43,9 @@ describe("a field that strips the UA focus ring must draw one of its own", () =>
 })
 
 describe("the focused-field recipe is ONE recipe", () => {
-  const HOUSE = /boxShadow: tokens\.shadow\.ring, borderColor: (?:theme|t)\.colors\.accent/
+  const HOUSE = /boxShadow: tokens\.shadow\.ring, borderColor: (?:theme|t)\.colors\.action/
 
-  it("webAffordances holds the coral border + the ring token, once", () => {
+  it("webAffordances holds the action-ink border + the ring token, once", () => {
     const src = strip(read("theme/webAffordances.ts"))
     expect(src).toContain("export function inputFocusedStyle(")
     expect(src.match(new RegExp(HOUSE.source, "g")) ?? []).toHaveLength(1)

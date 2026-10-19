@@ -66,7 +66,7 @@ export function attendeeColumns({
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold text-console-ink">{nameOf(row)}</span>
           {row.answersPreview ? (
-            <span className="truncate text-token-12 text-console-ink-3">{row.answersPreview}</span>
+            <span className="truncate text-caption text-console-ink-3">{row.answersPreview}</span>
           ) : null}
         </span>
       ),

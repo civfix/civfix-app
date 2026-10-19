@@ -1,34 +1,32 @@
 import { StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../theme"
-import { alpha } from "../../theme/alpha"
 
 export const useBubbleStyles = makeThemedStyles((t) => {
   const mutedPill = {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 13,
+    gap: t.space["2"],
+    paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
-    borderRadius: 18,
-    backgroundColor: t.colors.bgAlt,
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   } as const
   const mutedPillText = {
-    fontFamily: t.fontFamily.bodyRegular,
     fontStyle: "italic",
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    ...t.type.footnote,
+    color: t.colors.text3,
   } as const
   const metaText = {
-    fontSize: 10,
-    color: t.colors.textSubtle,
-    marginTop: 3,
+    ...t.type.caption,
+    color: t.colors.text3,
+    marginTop: t.space["1"],
     marginHorizontal: t.space["1"],
   } as const
   return {
     flashOverlayBubble: {
-      borderRadius: 18,
+      borderRadius: t.radius.lg,
     },
     flashOverlayRounded: {
       borderRadius: t.radius.md,
@@ -37,15 +35,15 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       borderRadius: t.radius.lg,
     },
     flashOverlayTheirs: {
-      backgroundColor: t.colors.brand.bloom,
+      backgroundColor: t.colors.action,
     },
     flashOverlayMine: {
-      backgroundColor: t.colors.onAccent,
+      backgroundColor: t.colors.onAction,
     },
 
     bubbleWrap: {
       maxWidth: "80%",
-      marginVertical: 1,
+      marginVertical: t.space.hair,
       position: "relative",
     },
     bubbleWrapMine: {
@@ -57,7 +55,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       alignItems: "flex-start",
     },
     bubbleWrapGroupStart: {
-      marginTop: 10,
+      marginTop: t.space["3"],
     },
     swipeReplyHint: {
       position: "absolute",
@@ -76,37 +74,35 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       alignItems: "flex-start",
     },
     who: {
-      fontFamily: t.fontFamily.bodyExtraBold,
-      fontSize: 11,
+      ...t.type.captionStrong,
       marginLeft: t.space["1"],
-      marginBottom: 2,
+      marginBottom: t.space.hair,
     },
     whoRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 3,
+      gap: t.space["1"],
       maxWidth: "100%",
-      marginBottom: 2,
+      marginBottom: t.space.hair,
     },
     whoBadged: {
       flexShrink: 1,
       marginBottom: 0,
     },
     bubble: {
-      paddingHorizontal: 13,
-      paddingVertical: 9,
-      borderRadius: 18,
+      paddingHorizontal: t.space["3"],
+      paddingVertical: t.space["2"],
+      borderRadius: t.radius.lg,
     },
     bubbleMine: {
-      backgroundColor: t.colors.brand.bloom,
+      backgroundColor: t.colors.action,
       borderBottomRightRadius: t.radius.xs,
     },
     bubbleTheirs: {
       backgroundColor: t.colors.surface,
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.colors.border,
+      borderColor: t.colors.separator,
       borderBottomLeftRadius: t.radius.xs,
-      ...t.shadows.s1,
     },
     bubbleBare: {
       paddingHorizontal: 0,
@@ -114,30 +110,28 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       borderRadius: t.radius.lg,
     },
     bubbleFailed: {
-      backgroundColor: t.colors.bloom["600"],
+      backgroundColor: t.colors.danger,
     },
     bubbleBody: {
-      fontFamily: t.fontFamily.bodyRegular,
-      fontSize: t.fontSize["14"],
-      lineHeight: 19,
+      ...t.type.body,
     },
     bubbleBodyMine: {
-      color: t.colors.onAccent,
+      color: t.colors.onAction,
     },
     bubbleBodyTheirs: {
       color: t.colors.text,
     },
     mentionToken: {
       fontFamily: t.fontFamily.bodySemiBold,
-      color: t.colors.accentText,
+      color: t.colors.text,
     },
     mentionTokenMine: {
       fontFamily: t.fontFamily.bodyBold,
-      color: t.colors.onAccent,
+      color: t.colors.onAction,
     },
     attachments: {
       gap: t.space["1"],
-      marginTop: 3,
+      marginTop: t.space["1"],
       maxWidth: 240,
     },
     attachmentsMine: {
@@ -166,18 +160,18 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       right: t.space["1"],
       width: 26,
       height: 26,
-      borderRadius: 13,
+      borderRadius: t.radius.pill,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: t.colors.scrimStrong,
+      backgroundColor: t.colors.scrim,
     },
     photoReportBtnHovered: {
       opacity: 0.8,
     },
 
     typingBubble: {
-      paddingVertical: 11,
-      paddingHorizontal: 15,
+      paddingVertical: t.space["3"],
+      paddingHorizontal: t.space["4"],
     },
     typingDots: {
       flexDirection: "row",
@@ -188,8 +182,8 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     typingDot: {
       width: 7,
       height: 7,
-      borderRadius: 3.5,
-      backgroundColor: t.colors.textSubtle,
+      borderRadius: t.radius.pill,
+      backgroundColor: t.colors.text3,
     },
 
     bubbleRow: {
@@ -200,10 +194,10 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     hoverActionBtn: {
       width: 22,
       height: 22,
-      borderRadius: 11,
+      borderRadius: t.radius.pill,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 2,
+      marginBottom: t.space.hair,
     },
 
     mutedPill,
@@ -215,7 +209,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       gap: t.space["1"],
     },
     editedText: {
-      fontFamily: t.fontFamily.bodyMedium,
+      fontFamily: t.fontFamily.bodyRegular,
       ...metaText,
     },
     timeText: {
@@ -226,42 +220,40 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       flexDirection: "row",
       alignItems: "center",
       gap: t.space["1"],
-      marginTop: 3,
+      marginTop: t.space["1"],
       marginHorizontal: t.space["1"],
     },
     failedText: {
-      color: t.colors.bloom["600"],
+      color: t.colors.danger,
     },
 
     sepRow: {
       alignSelf: "center",
       marginVertical: t.space["2"],
-      paddingHorizontal: 10,
+      paddingHorizontal: t.space["2"],
       paddingVertical: t.space["1"],
       borderRadius: t.radius.sm,
-      backgroundColor: alpha(t.colors.textSubtle, 0.12),
+      backgroundColor: t.colors.fill,
     },
     sepText: {
-      fontFamily: t.fontFamily.bodySemiBold,
-      fontSize: 11,
-      color: t.colors.textSubtle,
+      ...t.type.captionStrong,
+      color: t.colors.text3,
     },
 
     forwardPill: {
       flexDirection: "row",
       alignItems: "center",
       alignSelf: "flex-start",
-      gap: 5,
+      gap: t.space["1"],
       paddingHorizontal: t.space["2"],
-      paddingVertical: 3,
-      marginBottom: 2,
+      paddingVertical: t.space["1"],
+      marginBottom: t.space.hair,
       borderRadius: t.radius.pill,
-      backgroundColor: t.colors.moss["50"],
+      backgroundColor: t.colors.fill,
     },
     forwardPillText: {
-      fontFamily: t.fontFamily.bodySemiBold,
-      fontSize: 11,
-      color: t.colors.brand.moss,
+      ...t.type.captionStrong,
+      color: t.colors.action,
     },
     pressed: {
       opacity: 0.85,

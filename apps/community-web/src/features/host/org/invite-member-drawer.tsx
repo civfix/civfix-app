@@ -232,7 +232,7 @@ export function InviteMemberDrawer({ orgId, open, onClose, disabled = false }: I
             />
           </Field>
           {disabled ? (
-            <p role="status" className="text-token-12 text-console-ink-3">
+            <p role="status" className="text-caption text-console-ink-3">
               {suspendedForbiddenCopy(t)}
             </p>
           ) : null}
@@ -255,10 +255,10 @@ function SentInvite({ invite }: { invite: OrganizationInviteDTO }) {
       <div className="flex items-start gap-token-3 rounded-sm border border-console-moss-strong/40 bg-console-moss-soft px-token-4 py-token-3">
         <MailCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-console-moss-strong" />
         <div className="min-w-0 flex-1">
-          <p className="text-token-13 font-bold text-console-moss-strong">
+          <p className="text-footnote font-bold text-console-moss-strong">
             {t("invite.sent", { defaultValue: "Invitation sent" })}
           </p>
-          <p className="text-token-12 text-console-ink-2">
+          <p className="text-caption text-console-ink-2">
             {invite.email
               ? t("invite.sent_email_body", {
                   email: invite.email,
@@ -273,7 +273,7 @@ function SentInvite({ invite }: { invite: OrganizationInviteDTO }) {
           </p>
         </div>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-token-4 gap-y-token-2 text-token-13">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-token-4 gap-y-token-2 text-footnote">
         <dt className="text-console-ink-3">{t("invite.sent_to", { defaultValue: "Sent to" })}</dt>
         <dd className="min-w-0 break-words font-semibold text-console-ink">
           {recipient}
@@ -286,7 +286,7 @@ function SentInvite({ invite }: { invite: OrganizationInviteDTO }) {
           <Chip kind="org-role" value={invite.role} size="sm" />
         </dd>
       </dl>
-      <p className="text-token-12 text-console-ink-3">
+      <p className="text-caption text-console-ink-3">
         {t("invite.sent_hint", {
           defaultValue:
             "They accept by signing in to civfix with the invited address. You can revoke it from the pending invites list.",

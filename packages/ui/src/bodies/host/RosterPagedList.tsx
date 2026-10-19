@@ -32,7 +32,7 @@ export function RosterSearchField({
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor={th.colors.textSubtle}
+      placeholderTextColor={th.colors.text3}
       accessibilityLabel={accessibilityLabel}
       autoCapitalize="none"
       autoCorrect={false}
@@ -69,7 +69,7 @@ export function RosterLoadMore({ paging }: { paging: RosterPaging }) {
   return (
     <View style={styles.more}>
       <TextLink
-        variant="label"
+        variant="footnoteStrong"
         standalone
         disabled={isFetchingNextPage}
         onPress={loadMore}
@@ -87,10 +87,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
+    ...t.type.body,
     color: t.colors.text,
   },
   more: {

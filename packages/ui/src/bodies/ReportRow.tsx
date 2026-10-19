@@ -29,7 +29,7 @@ function ReportPinDot({ category }: { category: ReportCategory }) {
   const th = useTheme()
   return (
     <View style={[styles.pin, { backgroundColor: categoryColor(category, th.scheme) }]}>
-      <Icon icon={iconMap.MapPin} size={18} color={th.colors.onAccent} />
+      <Icon icon={iconMap.MapPin} size="md" color={th.colors.onAction} />
     </View>
   )
 }
@@ -82,23 +82,23 @@ export const ReportRowView = React.memo(function ReportRowView({
       )}
       <View style={styles.meta}>
         <View style={styles.row1}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text variant="headline" style={styles.title} numberOfLines={1}>
             {title}
           </Text>
           <StatusBadge status={status} />
         </View>
         {subtitle ? (
-          <Text style={styles.addr} numberOfLines={1}>
+          <Text variant="caption" style={styles.addr} numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}
         {when ? (
           <View style={styles.foot}>
-            <Text style={styles.when}>{when}</Text>
+            <Text variant="captionStrong" style={styles.when}>{when}</Text>
             {note ? (
               <>
-                <MetaDot color={th.colors.textSubtle} style={styles.sepDot} />
-                <Text style={styles.note} numberOfLines={1}>
+                <MetaDot color={th.colors.text3} style={styles.sepDot} />
+                <Text variant="caption" style={styles.note} numberOfLines={1}>
                   {note}
                 </Text>
               </>
@@ -115,37 +115,36 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: t.space["3"],
-    paddingVertical: t.space["3"] + 1,
+    paddingVertical: t.space["3"],
   },
   rowDivider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowPressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   rowHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   rowCard: {
     paddingHorizontal: t.space["3"],
     borderRadius: SEARCH_RESULT_CARD_LAYOUT.radius,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
   },
   rowCardPressed: {
     opacity: 0.65,
   },
   rowCardHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   pin: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
@@ -155,7 +154,7 @@ const useStyles = makeThemedStyles((t) => ({
     height: 36,
     borderRadius: t.radius.sm,
     flexShrink: 0,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   meta: {
     flex: 1,
@@ -170,35 +169,27 @@ const useStyles = makeThemedStyles((t) => ({
   title: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
     color: t.colors.text,
   },
   addr: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 3,
+    color: t.colors.text2,
+    marginTop: t.space["1"],
   },
   foot: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginTop: 4,
+    gap: t.space["2"],
+    marginTop: t.space["1"],
   },
   when: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   sepDot: {
     marginHorizontal: 0,
   },
   note: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

@@ -58,7 +58,7 @@ export function StatTile({
       <Text variant="caption" numberOfLines={2} style={styles.label}>
         {label}
       </Text>
-      <Text
+      <Text variant="title2"
         style={[
           styles.value,
           size === "20" ? styles.value20 : null,
@@ -123,35 +123,28 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
   },
   label: {
     minHeight: LABEL_LINES * CAPTION_LINE_HEIGHT,
   },
   value: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["24"],
-    lineHeight: 28,
-    letterSpacing: -0.4,
     color: t.colors.text,
   },
   value20: {
-    fontSize: t.fontSize["20"],
-    lineHeight: 26,
+    ...t.type.title2,
   },
   value18: {
-    fontSize: t.fontSize["18"],
-    lineHeight: 24,
+    ...t.type.body,
   },
   valueUnknown: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   valueSuccess: {
-    color: t.colors.successInk,
+    color: t.colors.success,
   },
   valueDanger: {
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

@@ -7,13 +7,19 @@ export type LucideIcon = React.ComponentType<{
   strokeWidth?: number
 }>
 
+/** sm sits inline with footnote/caption text and in chips, md in rows, buttons, inputs and menus, lg in the tab bar and toolbars. */
+export const ICON_SIZE = { sm: 16, md: 20, lg: 24 } as const
+
+export type IconSize = keyof typeof ICON_SIZE
+
+const ICON_STROKE = 2
+
 export interface IconProps {
   icon: LucideIcon
-  size?: number
+  size?: IconSize
   color?: string
-  strokeWidth?: number
 }
 
-export function Icon({ icon: IconCmp, size, color, strokeWidth }: IconProps) {
-  return <IconCmp size={size} color={color} strokeWidth={strokeWidth ?? 2} />
+export function Icon({ icon: IconCmp, size = "md", color }: IconProps) {
+  return <IconCmp size={ICON_SIZE[size]} color={color} strokeWidth={ICON_STROKE} />
 }

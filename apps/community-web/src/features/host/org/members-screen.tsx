@@ -121,10 +121,10 @@ export function MembersScreen() {
       <section className="rounded-md border border-console-line bg-console-surface shadow-console-1">
         <div className="flex flex-wrap items-center justify-between gap-token-3 border-b border-console-line px-token-4 py-token-3">
           <div>
-            <h2 className="font-display text-token-16 font-bold text-console-ink">
+            <h2 className="font-display text-title3 font-bold text-console-ink">
               {t("members.title")}
             </h2>
-            <p className="text-token-12 text-console-ink-3">
+            <p className="text-caption text-console-ink-3">
               {t("members.subtitle", {
                 defaultValue:
                   "Owners manage roles; admins run the profile and events; members see the roster.",
@@ -169,7 +169,7 @@ export function MembersScreen() {
                 <>
                   <Chip kind="org-role" value={member.role} size="sm" />
                   {member.person.id === viewerId ? (
-                    <span className="text-token-12 text-console-ink-3">
+                    <span className="text-caption text-console-ink-3">
                       {t("members.you", { defaultValue: "You" })}
                     </span>
                   ) : null}
@@ -224,7 +224,7 @@ export function MembersScreen() {
             />
           ))}
           {!isOwner ? (
-            <p className="border-t border-console-line px-token-4 py-token-3 text-token-12 text-console-ink-3">
+            <p className="border-t border-console-line px-token-4 py-token-3 text-caption text-console-ink-3">
               {t("members.read_only")}
             </p>
           ) : null}

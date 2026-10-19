@@ -10,7 +10,7 @@ import {
   webTransition,
 } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { ModalCardSheet, PrimaryButton, SecondaryButton } from "../../primitives"
+import { ModalCardSheet, Button } from "../../primitives"
 import { useT } from "../../i18n"
 import { useInviteEventTeamMember } from "../../data/hooks/host"
 import { eventTeamTiers } from "../../data/eventTeamTiers"
@@ -50,21 +50,19 @@ export function HostTeamInviteSheet({ visible, cleanupId, onClose }: HostTeamInv
       onClose={onClose}
       onClosed={form.onClosed}
       onCommit={form.submit}
-      headerIcon="UserPlus"
-      headerIconColor={th.colors.moss["700"]}
       title={t("invite.title")}
       dismissLabel={t("invite.dismiss_a11y")}
       backdropDismissDisabled={invite.isPending}
       error={form.errorText}
       actions={
         <>
-          <SecondaryButton
+          <Button variant="secondary"
             label={t("common:cancel")}
             onPress={onClose}
-            size="sm"
+            size="compact"
             disabled={invite.isPending}
           />
-          <PrimaryButton
+          <Button
             label={t("invite.send")}
             onPress={form.submit}
             loading={invite.isPending}
@@ -90,7 +88,7 @@ export function HostTeamInviteSheet({ visible, cleanupId, onClose }: HostTeamInv
         disabled={invite.isPending}
       />
 
-      <Text variant="label">{t("invite.role")}</Text>
+      <Text variant="footnoteStrong">{t("invite.role")}</Text>
       <View style={styles.tiers} accessibilityRole="radiogroup" accessibilityLabel={t("invite.role")}>
         {tiers.map((tier) => {
           const selected = tier.role === role
@@ -114,19 +112,19 @@ export function HostTeamInviteSheet({ visible, cleanupId, onClose }: HostTeamInv
             >
               <Icon
                 icon={selected ? iconMap.CircleDot : iconMap.Circle}
-                size={18}
-                color={selected ? th.colors.text : th.colors.textSubtle}
+                size="md"
+                color={selected ? th.colors.text : th.colors.text3}
               />
               <View style={styles.tierMeta}>
-                <Text style={styles.tierName}>{t(tier.labelKey)}</Text>
-                <Text style={styles.tierHint}>{t(tier.hintKey)}</Text>
+                <Text variant="headline" style={styles.tierName}>{t(tier.labelKey)}</Text>
+                <Text variant="caption" style={styles.tierHint}>{t(tier.hintKey)}</Text>
               </View>
             </Pressable>
           )
         })}
       </View>
 
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("invite.privacy_note")}
       </Text>
     </ModalCardSheet>
@@ -145,15 +143,15 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     borderRadius: t.radius.lg,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   tierSelected: {
-    borderColor: t.colors.borderStrong,
-    backgroundColor: t.colors.bgAlt,
+    borderColor: t.colors.outline,
+    backgroundColor: t.colors.fill,
   },
   tierHovered: {
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   tierPressed: {
     opacity: 0.9,
@@ -163,14 +161,10 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   tierName: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   tierHint: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 2,
+    color: t.colors.text2,
+    marginTop: t.space.hair,
   },
 }))

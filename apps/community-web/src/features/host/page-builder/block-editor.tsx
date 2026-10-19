@@ -122,7 +122,7 @@ function ListRow({
   return (
     <li className="rounded-sm border border-console-line bg-console-surface p-token-3">
       <div className="mb-token-2 flex items-center justify-between gap-token-2">
-        <span className="text-token-12 font-bold uppercase tracking-wider text-console-ink-3">
+        <span className="text-caption font-bold text-console-ink-3">
           {label}
         </span>
         <ConsoleIconButton label={t("block.remove_row", { label })} onClick={onRemove}>

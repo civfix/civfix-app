@@ -40,7 +40,7 @@ export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: Lead
         state.pressed ? styles.pressed : null,
       ]}
     >
-      <Text style={styles.leaderRank} numberOfLines={1}>{entry.rank}</Text>
+      <Text variant="headline" style={styles.leaderRank} numberOfLines={1}>{entry.rank}</Text>
       <Avatar
         name={entry.name}
         seed={entry.userId}
@@ -50,17 +50,17 @@ export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: Lead
       />
       <View style={styles.rowCopy}>
         <View style={styles.leaderNameRow}>
-          <Text style={styles.leaderName} numberOfLines={1}>{name}</Text>
+          <Text variant="headline" style={styles.leaderName} numberOfLines={1}>{name}</Text>
         </View>
-        {entry.handle ? <Text style={styles.leaderHandle} numberOfLines={1}>@{entry.handle}</Text> : null}
+        {entry.handle ? <Text variant="captionStrong" style={styles.leaderHandle} numberOfLines={1}>@{entry.handle}</Text> : null}
       </View>
-      <Text
+      <Text variant="footnoteStrong"
         style={[styles.leaderHours, emphasis === "ink" ? styles.leaderHoursInk : null]}
         numberOfLines={1}
       >
         {t("hours_unit", { hours })}
       </Text>
-      <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -77,43 +77,30 @@ const useStyles = makeThemedStyles((t) => ({
   rowCard: {
     borderRadius: SEARCH_RESULT_CARD_LAYOUT.radius,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
   },
-  rowHovered: { backgroundColor: t.colors.surfaceTint, borderColor: t.colors.borderStrong },
+  rowHovered: { backgroundColor: t.colors.fill, borderColor: t.colors.outline },
   rowCopy: { flex: 1, minWidth: 0, gap: t.space["1"] },
   leaderRank: {
     width: t.space["6"],
     flexShrink: 0,
     textAlign: "center",
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   leaderNameRow: { flexDirection: "row", alignItems: "center", gap: t.space["1"], minWidth: 0 },
   leaderName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
     color: t.colors.text,
   },
   leaderHandle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   leaderHours: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   leaderHoursInk: { color: t.colors.text },
-  leaderYouRow: { borderWidth: 1.5, borderColor: t.colors.moss["100"] },
+  leaderYouRow: { borderWidth: 1.5, borderColor: t.colors.fill },
   pressed: { opacity: 0.65 },
 }))

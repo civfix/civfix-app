@@ -1,35 +1,57 @@
-import { Platform, type ViewStyle } from "react-native"
-import { tokens } from "@civfix/tokens"
+import { Platform, StyleSheet, type TextStyle, type ViewStyle } from "react-native"
+import { tokens, type TypeStyleName, type TypeStyleSpec } from "@civfix/tokens"
 import { fontFamily } from "./fontFamily"
 import { MOTION, EASE_STANDARD as EASE_STANDARD_TOKEN } from "./motion"
 import {
   COLOR_SCHEMES,
-  makeGlass,
+  makeChrome,
   makeThemeColors,
   shadowTokensFor,
   type ColorSchemeName,
+  type ThemeChrome,
   type ThemeColors,
-  type ThemeGlass,
 } from "./schemes"
 
-function remToPx(rem: string): number {
-  return Math.round(parseFloat(rem) * 16)
+const FAMILY_BY_WEIGHT: Readonly<Record<number, string>> = {
+  400: fontFamily.bodyRegular,
+  600: fontFamily.bodySemiBold,
+  700: fontFamily.bodyBold,
 }
 
-export const fontSize = {
-  "12": remToPx(tokens.fontSize["12"]),
-  "13": remToPx(tokens.fontSize["13"]),
-  "14": remToPx(tokens.fontSize["14"]),
-  "15": remToPx(tokens.fontSize["15"]),
-  "16": remToPx(tokens.fontSize["16"]),
-  "18": remToPx(tokens.fontSize["18"]),
-  "20": remToPx(tokens.fontSize["20"]),
-  "24": remToPx(tokens.fontSize["24"]),
-  "30": remToPx(tokens.fontSize["30"]),
-  "38": remToPx(tokens.fontSize["38"]),
-  "48": remToPx(tokens.fontSize["48"]),
-  "64": remToPx(tokens.fontSize["64"]),
-} as const
+function textStyle(spec: TypeStyleSpec, weight: number = spec.weight): TextStyle {
+  const style: TextStyle = {
+    fontFamily: FAMILY_BY_WEIGHT[weight] ?? fontFamily.bodyRegular,
+    fontSize: spec.size,
+    lineHeight: spec.line,
+  }
+  if (spec.tracking !== 0) style.letterSpacing = spec.tracking
+  return style
+}
+
+const named = tokens.type
+
+/**
+ * The seven named text styles plus the two weight variants the spec allows (600 footnote for section
+ * headers and field labels, 600 caption for count badges) and `mono` for copyable codes. Spread one into a
+ * style object (`...t.type.footnote`) or pick it with `<Text variant>`; nothing else sets type.
+ */
+export const typeScale = {
+  title1: textStyle(named.title1),
+  title2: textStyle(named.title2),
+  title3: textStyle(named.title3),
+  headline: textStyle(named.headline),
+  body: textStyle(named.body),
+  footnote: textStyle(named.footnote),
+  footnoteStrong: textStyle(named.footnote, 600),
+  caption: textStyle(named.caption),
+  captionStrong: textStyle(named.caption, 600),
+  mono: { ...textStyle(named.footnote), fontFamily: fontFamily.mono },
+} as const satisfies Record<TypeStyleName | "footnoteStrong" | "captionStrong" | "mono", TextStyle>
+
+export type TypeScaleName = keyof typeof typeScale
+
+/** Counts, times, distances and durations line up and stop jittering as they update. */
+export const numeric: TextStyle = { fontVariant: ["tabular-nums"] }
 
 export type NativeShadowStyle = {
   shadowColor: string
@@ -63,22 +85,23 @@ function shadow(cssToken: string, native: NativeShadowStyle): ShadowStyle {
   return Platform.OS === "web" ? { boxShadow: cssToken } : native
 }
 
-export type ShadowKey = "s1" | "s2" | "s3" | "s4" | "pin"
+export type ShadowKey = "raised" | "overlay" | "pin"
 
-export type ThemeShadows = Readonly<Record<ShadowKey, ShadowStyle>>
-
-const DARK_SHADOW_OPACITY_BOOST = 2.5
+export type ThemeShadows = Readonly<Record<ShadowKey, ViewStyle>>
 
 function makeShadows(scheme: ColorSchemeName, colors: ThemeColors): ThemeShadows {
   const css = shadowTokensFor(scheme)
-  const boost = scheme === "dark" ? DARK_SHADOW_OPACITY_BOOST : 1
   const ink = colors.shadowColor
+  // Dark mode separates a floating control with a hairline, because a shadow does not read on a
+  // near-black ground; light mode uses the level-1 shadow alone (one separation device per surface).
+  const raised: ViewStyle =
+    scheme === "dark"
+      ? { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator }
+      : (shadow(css.s1, nativeShadow(ink, 0.12, 2, 6, 2)) as ViewStyle)
   return {
-    s1: shadow(css.s1, nativeShadow(ink, Math.min(1, 0.05 * boost), 1, 2, 1)),
-    s2: shadow(css.s2, nativeShadow(ink, Math.min(1, 0.08 * boost), 8, 16, 4)),
-    s3: shadow(css.s3, nativeShadow(ink, Math.min(1, 0.12 * boost), 14, 24, 8)),
-    s4: shadow(css.s4, nativeShadow(ink, Math.min(1, 0.18 * boost), 22, 40, 16)),
-    pin: shadow(css.pin, nativeShadow(colors.brand.bloom, 0.45, 6, 10, 10)),
+    raised,
+    overlay: shadow(css.s3, nativeShadow(ink, scheme === "dark" ? 0.5 : 0.16, 10, 24, 8)) as ViewStyle,
+    pin: shadow(css.pin, nativeShadow(ink, scheme === "dark" ? 0.5 : 0.25, 1, 3, 3)) as ViewStyle,
   }
 }
 
@@ -93,13 +116,10 @@ export const radius = {
   md: tokens.radius.md,
   lg: tokens.radius.lg,
   xl: tokens.radius.xl,
-  "2xl": tokens.radius["2xl"],
   pill: tokens.radius.pill,
 } as const
 
 export const space = tokens.space
-
-export const lineHeight = tokens.lineHeight
 
 const EASE_STANDARD = EASE_STANDARD_TOKEN
 
@@ -113,11 +133,11 @@ export const motion = {
   slideUp: { duration: 300, easing: EASE_STANDARD, distance: 60 },
   glassIn: { duration: 250, easing: EASE_STANDARD, scaleFrom: 0.92 },
   pop: {
-    duration: 400,
+    duration: 200,
     from: 0.6,
-    overshoot: 1.08,
+    overshoot: 1,
     to: 1,
-    spring: { damping: 12, stiffness: 260, mass: 0.8 },
+    spring: { damping: 26, stiffness: 260, mass: 0.8 },
   },
 } as const
 
@@ -129,14 +149,14 @@ export interface ImageFrameStyle {
 export interface Theme {
   scheme: ColorSchemeName
   colors: ThemeColors
-  glass: ThemeGlass
+  chrome: ThemeChrome
   imageFrame: ImageFrameStyle
   fontFamily: typeof fontFamily
-  fontSize: typeof fontSize
+  type: typeof typeScale
+  numeric: TextStyle
   space: typeof space
   radius: typeof radius
   shadows: ThemeShadows
-  lineHeight: typeof lineHeight
   motion: typeof motion
 }
 
@@ -145,14 +165,14 @@ function makeTheme(scheme: ColorSchemeName): Theme {
   return {
     scheme,
     colors,
-    glass: makeGlass(scheme),
-    imageFrame: { borderWidth: 1, borderColor: colors.borderStrong },
+    chrome: makeChrome(scheme),
+    imageFrame: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.separator },
     fontFamily,
-    fontSize,
+    type: typeScale,
+    numeric,
     space,
     radius,
     shadows: makeShadows(scheme, colors),
-    lineHeight,
     motion,
   }
 }

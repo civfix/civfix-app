@@ -13,10 +13,10 @@ interface PostComposerStyleParts {
 export function postComposerStyleParts(t: Theme): PostComposerStyleParts {
   return {
     inputSurfaceFocused: inputFocusedStyle(t),
-    addMediaDisc: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: t.colors.surfaceTint },
+    addMediaDisc: { width: 36, height: 36, borderRadius: t.radius.lg, alignItems: "center", justifyContent: "center", backgroundColor: t.colors.fill },
     addMediaDisabled: { opacity: 0.52 },
-    postButtonDisabled: { backgroundColor: t.colors.surfaceTint },
-    postButtonText: { color: t.colors.neutral.card, fontFamily: t.fontFamily.bodyExtraBold, fontSize: t.fontSize["14"], lineHeight: 18 },
-    postButtonTextDisabled: { color: t.colors.textSubtle },
+    postButtonDisabled: { backgroundColor: t.colors.fill },
+    postButtonText: { color: t.colors.surface, ...t.type.headline },
+    postButtonTextDisabled: { color: t.colors.text3 },
   }
 }

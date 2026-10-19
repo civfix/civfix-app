@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { View, StyleSheet, type ViewStyle } from "react-native"
+import { View, type ViewStyle } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
@@ -131,8 +131,8 @@ export function PortraitMapPickStep({
     <View style={styles.host} pointerEvents="box-none">
       <View ref={topBarRef} style={styles.topBar} pointerEvents="auto">
         <View style={styles.titleRow}>
-          <Icon icon={iconMap.MapPin} size={16} color={th.colors.brand.bloom} />
-          <Text style={styles.title} numberOfLines={1}>
+          <Icon icon={iconMap.MapPin} size="sm" color={th.colors.action} />
+          <Text variant="headline" style={styles.title} numberOfLines={1}>
             {t("pickStep.title")}
           </Text>
         </View>
@@ -181,9 +181,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s2,
+    ...t.shadows.raised,
   },
   titleRow: {
     flexDirection: "row",
@@ -192,8 +190,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   title: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   spacer: { flex: 1 },

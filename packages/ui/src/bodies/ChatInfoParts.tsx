@@ -33,10 +33,10 @@ export function ChatInfoHero({
         {imageUrl ? (
           <Image source={{ uri: imageUrl }} style={styles.heroAvatarImage} resizeMode="cover" />
         ) : (
-          <Icon icon={iconMap[glyph]} size={34} color={th.colors.onAccent} />
+          <Icon icon={iconMap[glyph]} size="lg" color={th.colors.onAction} />
         )}
       </View>
-      <Text
+      <Text variant="title2"
         style={styles.heroName}
         numberOfLines={2}
         accessibilityRole="header"
@@ -46,11 +46,11 @@ export function ChatInfoHero({
       </Text>
       {badge}
       {subtitle ? (
-        <Text style={styles.heroSubtitle} numberOfLines={subtitleLines}>
+        <Text variant="footnote" style={styles.heroSubtitle} numberOfLines={subtitleLines}>
           {subtitle}
         </Text>
       ) : null}
-      <Text style={styles.heroMembers}>{memberLine}</Text>
+      <Text variant="captionStrong" style={styles.heroMembers}>{memberLine}</Text>
       {footer}
     </View>
   )
@@ -88,10 +88,10 @@ export function ChatInfoActionRow({
     >
       <Icon
         icon={iconMap[icon]}
-        size={18}
-        color={destructive ? th.colors.bloom["600"] : th.colors.text}
+        size="md"
+        color={destructive ? th.colors.danger : th.colors.text}
       />
-      <Text style={[styles.actionLabel, destructive ? styles.actionLabelDestructive : null]}>
+      <Text variant="headline" style={[styles.actionLabel, destructive ? styles.actionLabelDestructive : null]}>
         {label}
       </Text>
     </Pressable>
@@ -108,11 +108,11 @@ const useStyles = makeThemedStyles((t) => ({
   heroAvatar: {
     width: 84,
     height: 84,
-    borderRadius: 42,
+    borderRadius: t.radius.pill,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.brand.moss,
+    backgroundColor: t.colors.action,
   },
   heroAvatarFramed: t.imageFrame,
   heroAvatarImage: {
@@ -120,21 +120,15 @@ const useStyles = makeThemedStyles((t) => ({
     height: "100%",
   },
   heroName: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 19,
     color: t.colors.text,
     textAlign: "center",
   },
   heroSubtitle: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
     textAlign: "center",
   },
   heroMembers: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   actionRow: {
     flexDirection: "row",
@@ -146,12 +140,10 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.5,
   },
   actionLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   actionLabelDestructive: {
-    color: t.colors.bloom["600"],
+    color: t.colors.danger,
   },
   rowPressed: {
     opacity: 0.7,

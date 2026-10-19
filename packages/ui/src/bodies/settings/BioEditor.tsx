@@ -48,7 +48,7 @@ export function BioEditor({ currentBio, saving, onSave }: BioEditorProps) {
       canSave={canSave}
       onCommit={save}
     >
-      <Text style={styles.note}>{t("bio.note")}</Text>
+      <Text variant="caption" style={styles.note}>{t("bio.note")}</Text>
       <TextField
         placeholder={t("bio.placeholder")}
         value={draft}
@@ -58,7 +58,7 @@ export function BioEditor({ currentBio, saving, onSave }: BioEditorProps) {
         editable={!saving}
         accessibilityLabel={t("bio.field_label")}
       />
-      <Text style={styles.hint}>
+      <Text variant="caption" style={styles.hint}>
         {t("bio.count", { current: draft.length, max: MAX_BIO_LENGTH })}
       </Text>
     </SettingsEditorSheet>

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react"
 import { View } from "react-native"
 import { makeThemedStyles, useTheme, MIN_TOUCH_TARGET } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { PrimaryButton } from "../../primitives"
+import { Button } from "../../primitives"
 import { useMyProfile } from "../../data"
 import { useNavStore } from "../../nav"
 import { useFeedShareRetry } from "../../report/submit"
@@ -35,7 +35,7 @@ export function FeedShareOutcomeRow({ outcome, share }: { outcome: FeedShareOutc
     const postId = state.postId
     return (
       <View style={styles.sharedBlock}>
-        <Text style={styles.sharedHeading}>{t("share.posted_heading")}</Text>
+        <Text variant="footnoteStrong" style={styles.sharedHeading}>{t("share.posted_heading")}</Text>
         <FeedSharePreview
           authorName={me?.name ?? ""}
           authorId={me?.id}
@@ -77,12 +77,12 @@ export function FeedShareOutcomeRow({ outcome, share }: { outcome: FeedShareOutc
   const retry = state.retry
   return (
     <View style={styles.shareFailRow}>
-      <Icon icon={iconMap.AlertCircle} size={15} color={th.colors.brand.bloom} />
-      <Text style={styles.shareFailText}>{copy}</Text>
+      <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+      <Text variant="caption" style={styles.shareFailText}>{copy}</Text>
       {state.retryable ? (
-        <PrimaryButton
+        <Button
           label={t("share.retry")}
-          variant="outline"
+          variant="secondary"
           disabled={retrying}
           onPress={() => {
             setRetrying(true)
@@ -108,9 +108,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   sharedHeading: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   shareFailRow: {
     marginTop: t.space["6"],
@@ -123,9 +121,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   shareFailText: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 }))

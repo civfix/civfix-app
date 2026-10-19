@@ -109,7 +109,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["1"],
     minHeight: 52,
@@ -131,7 +131,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 1,
   },
   link: {
-    color: t.colors.accentText,
+    color: t.colors.text,
     textDecorationLine: "underline",
   },
 }))

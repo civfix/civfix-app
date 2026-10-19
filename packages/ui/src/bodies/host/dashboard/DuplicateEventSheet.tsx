@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react"
 import type { HostedEventDTO } from "@civfix/contract"
 import { useTheme } from "../../../theme"
 import { Text } from "../../../typography"
-import { ModalCardSheet, PrimaryButton, SecondaryButton, useToast } from "../../../primitives"
+import { ModalCardSheet, Button, useToast } from "../../../primitives"
 import { useT, viewerTimeZone } from "../../../i18n"
 import { useNavStore } from "../../../nav"
 import { useDuplicateCleanup } from "../../../data/hooks/cleanups"
@@ -87,16 +87,14 @@ export function DuplicateEventSheet({ event, onClose }: DuplicateEventSheetProps
       onClose={onClose}
       onClosed={onClosed}
       onCommit={submit}
-      headerIcon="Copy"
-      headerIconColor={th.colors.sky["700"]}
       title={t("events.duplicate_title")}
       dismissLabel={t("events.duplicate_dismiss_a11y")}
       backdropDismissDisabled={busy}
       error={errorText}
       actions={
         <>
-          <SecondaryButton label={t("common:cancel")} onPress={onClose} size="sm" disabled={busy} />
-          <PrimaryButton
+          <Button variant="secondary" label={t("common:cancel")} onPress={onClose} size="compact" disabled={busy} />
+          <Button
             label={t("events.duplicate_confirm")}
             onPress={submit}
             loading={busy}
@@ -105,7 +103,7 @@ export function DuplicateEventSheet({ event, onClose }: DuplicateEventSheetProps
         </>
       }
     >
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t("events.duplicate_hint")}
       </Text>
       <InlineDateTimePicker

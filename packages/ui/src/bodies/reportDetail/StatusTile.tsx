@@ -8,9 +8,9 @@ import { useGalleryStyles } from "./galleryStyles"
 export type StatusTileKind = "processing" | "rejected" | "held"
 
 const statusTile = (t: Theme): Record<StatusTileKind, { icon: IconName; labelKey: string; color: string }> => ({
-  processing: { icon: "Clock", labelKey: "gallery.tile_processing", color: t.colors.textSubtle },
-  rejected: { icon: "Ban", labelKey: "gallery.tile_rejected", color: t.colors.brand.bloom },
-  held: { icon: "AlertCircle", labelKey: "gallery.tile_held", color: t.colors.brand.sun },
+  processing: { icon: "Clock", labelKey: "gallery.tile_processing", color: t.colors.text3 },
+  rejected: { icon: "Ban", labelKey: "gallery.tile_rejected", color: t.colors.danger },
+  held: { icon: "AlertCircle", labelKey: "gallery.tile_held", color: t.colors.warning },
 })
 
 export function StatusTile({ kind, variant }: { kind: StatusTileKind; variant: "hero" | "thumb" }) {
@@ -22,14 +22,14 @@ export function StatusTile({ kind, variant }: { kind: StatusTileKind; variant: "
   if (variant === "thumb") {
     return (
       <View style={[styles.thumb, styles.thumbStatus]} accessible accessibilityRole="image" accessibilityLabel={label}>
-        <Icon icon={iconMap[icon]} size={16} color={color} />
+        <Icon icon={iconMap[icon]} size="sm" color={color} />
       </View>
     )
   }
   return (
     <View style={styles.statusHero}>
-      <Icon icon={iconMap[icon]} size={26} color={color} />
-      <Text style={styles.statusHeroText}>{label}</Text>
+      <Icon icon={iconMap[icon]} size="lg" color={color} />
+      <Text variant="footnoteStrong" style={styles.statusHeroText}>{label}</Text>
     </View>
   )
 }

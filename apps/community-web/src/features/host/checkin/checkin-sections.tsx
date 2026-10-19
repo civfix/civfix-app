@@ -67,7 +67,7 @@ const TONE_CLASSES: Record<ResultTone, string> = {
 
 const PANEL_CLASS =
   "rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
-const PANEL_HEADING_CLASS = "mb-token-3 font-display text-token-16 font-bold text-console-ink"
+const PANEL_HEADING_CLASS = "mb-token-3 font-display text-title3 font-bold text-console-ink"
 
 export function ScanResultCard({
   result,
@@ -84,12 +84,12 @@ export function ScanResultCard({
       className={`flex items-start gap-token-3 rounded-md border p-token-4 ${TONE_CLASSES[OUTCOME_TONE[result.outcome]]}`}
     >
       <div className="min-w-0 flex-1">
-        <p className="text-token-15 font-bold">{t(titleKey)}</p>
-        <p className="text-token-13">{t(bodyKey)}</p>
+        <p className="text-body font-bold">{t(titleKey)}</p>
+        <p className="text-footnote">{t(bodyKey)}</p>
         {result.attendeeName ? (
-          <p className="mt-token-1 text-token-14 font-semibold">{result.attendeeName}</p>
+          <p className="mt-token-1 text-body font-semibold">{result.attendeeName}</p>
         ) : null}
-        {result.ticketTypeName ? <p className="text-token-12">{result.ticketTypeName}</p> : null}
+        {result.ticketTypeName ? <p className="text-caption">{result.ticketTypeName}</p> : null}
       </div>
       <ConsoleButton variant="ghost" size="sm" onClick={onDismiss}>
         {t("result.dismiss")}
@@ -129,7 +129,7 @@ export function ManualCheckinForm({
       <h2 id="checkin-manual" className={PANEL_HEADING_CLASS}>
         {t("manual.title")}
       </h2>
-      <p className="mb-token-3 text-token-13 text-console-ink-3">{t("manual.hint")}</p>
+      <p className="mb-token-3 text-footnote text-console-ink-3">{t("manual.hint")}</p>
       <form
         className="flex flex-wrap items-end gap-token-3"
         onSubmit={(event) => {
@@ -217,7 +217,7 @@ export function DoorRoster({
       className="rounded-md border border-console-line bg-console-surface shadow-console-1"
     >
       <div className="flex flex-wrap items-center justify-between gap-token-3 border-b border-console-line px-token-4 py-token-3">
-        <h2 id="checkin-roster" className="font-display text-token-16 font-bold text-console-ink">
+        <h2 id="checkin-roster" className="font-display text-title3 font-bold text-console-ink">
           {t("roster.title")}
         </h2>
         <TextInput
@@ -237,7 +237,7 @@ export function DoorRoster({
         empty={rows.length === 0}
         emptyState={
           <div className="p-token-4">
-            <EmptyState title={t("roster.empty_title")} body={t("roster.empty_body")} tone="moss" />
+            <EmptyState tone="moss" title={t("roster.empty_title")} body={t("roster.empty_body")} />
           </div>
         }
       >
@@ -310,16 +310,16 @@ export function CheckinCharts({
           {t("arrivals.title")}
         </h2>
         {arrivals.length === 0 ? (
-          <p className="text-token-13 text-console-ink-3">{t("arrivals.empty")}</p>
+          <p className="text-footnote text-console-ink-3">{t("arrivals.empty")}</p>
         ) : (
           <Histogram bins={arrivals} summary={t("arrivals.a11y")} valueLabel={t("arrivals.value")} />
         )}
-        <p className="mt-token-2 text-token-12 text-console-ink-3">{t("arrivals.buckets")}</p>
+        <p className="mt-token-2 text-caption text-console-ink-3">{t("arrivals.buckets")}</p>
       </div>
       <div className={PANEL_CLASS}>
         <h2 className={PANEL_HEADING_CLASS}>{t("by_type.title")}</h2>
         {(counters?.byTicketType.length ?? 0) === 0 ? (
-          <p className="text-token-13 text-console-ink-3">{t("by_type.empty")}</p>
+          <p className="text-footnote text-console-ink-3">{t("by_type.empty")}</p>
         ) : (
           <Donut
             summary={t("by_type.a11y")}
@@ -390,7 +390,7 @@ export function WalkupSheet({
       primaryLabel={t("walkup.submit")}
       primaryDisabled={name.trim().length === 0 || walkup.isPending}
       onPrimary={() => walkup.mutate()}
-      notice={<p className="text-token-13 text-console-ink-3">{t("walkup.notice")}</p>}
+      notice={<p className="text-footnote text-console-ink-3">{t("walkup.notice")}</p>}
     >
       <div className="flex flex-col gap-token-3">
         <Field label={t("walkup.name")}>

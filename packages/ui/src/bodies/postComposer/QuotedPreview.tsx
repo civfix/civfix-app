@@ -25,7 +25,7 @@ export function QuotedPreview({
       {quotedRef ? (
         <EmbeddedPost post={quotedRef} t={tf} timeAgo={timeAgo} />
       ) : failed ? (
-        <Text style={styles.quotedUnavailable}>{t("quote.unavailable")}</Text>
+        <Text variant="footnote" style={styles.quotedUnavailable}>{t("quote.unavailable")}</Text>
       ) : (
         <View style={styles.quotedSkeleton} />
       )}

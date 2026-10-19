@@ -15,7 +15,7 @@ export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
   if (items.length === 0) return null
   return (
     <nav aria-label={t("shell.breadcrumbs")}>
-      <ol className="flex flex-wrap items-center gap-1 text-token-12 text-console-ink-3">
+      <ol className="flex flex-wrap items-center gap-1 text-caption text-console-ink-3">
         {items.map((item, index) => (
           <li key={`${item.label}:${index}`} className="flex items-center gap-1">
             {index > 0 ? <ChevronRight aria-hidden className="h-3 w-3" /> : null}

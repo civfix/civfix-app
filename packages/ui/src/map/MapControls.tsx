@@ -13,7 +13,7 @@ import {
 } from "../theme"
 import { Brand, GlassButton, Avatar, openBrandAbout } from "../primitives"
 import { Text, Icon, iconMap } from "../typography"
-import { BlurSurface } from "../surface"
+import { ChromeSurface } from "../surface"
 import { useNavStore } from "../nav"
 import { useAuthState, useNotifications, useRequireAuth } from "../data"
 import { LayersPopover, useLayersPopoverPresence } from "./LayersPopover"
@@ -55,14 +55,14 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
       {...focusRingProps}
       style={(state) => [
         styles.logoPill,
-        th.shadows.s2,
+        th.shadows.raised,
         webCursor(),
         webTransition,
         webHover(state) ? styles.hovered : null,
         state.pressed ? styles.pressed : null,
       ]}
     >
-      <BlurSurface kind="button" style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <ChromeSurface kind="button" style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Brand size={23} />
     </Pressable>
   )
@@ -77,7 +77,7 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
         icon={iconMap.Layers}
         size={HEADER_GLYPH_SIZE}
         color={
-          layersOpen ? th.glass.active.icon : reportsShown ? th.glass.on : th.colors.neutral.ink2
+          layersOpen ? th.chrome.active.icon : reportsShown ? th.colors.action : th.colors.text2
         }
       />
     </GlassButton>
@@ -88,7 +88,7 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
       <View style={[styles.topBar, { top }]}>
         <View style={styles.topActions}>
           <GlassButton accessibilityLabel={t("actions.locate")} onPress={onLocate}>
-            <Icon icon={iconMap.Navigation} size={HEADER_GLYPH_SIZE} color={th.colors.neutral.ink2} />
+            <Icon icon={iconMap.Navigation} size={HEADER_GLYPH_SIZE} color={th.colors.text2} />
           </GlassButton>
           {layersButton}
           <ActivityBell onPress={onActivity} />
@@ -114,7 +114,7 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
           {brandPill}
 
           <GlassButton accessibilityLabel={t("actions.locate")} onPress={onLocate}>
-            <Icon icon={iconMap.Navigation} size={HEADER_GLYPH_SIZE} color={th.colors.neutral.ink2} />
+            <Icon icon={iconMap.Navigation} size={HEADER_GLYPH_SIZE} color={th.colors.text2} />
           </GlassButton>
 
           {layersButton}
@@ -143,7 +143,7 @@ function ActivityBell({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       dot={unread}
     >
-      <Icon icon={iconMap.Bell} size={HEADER_GLYPH_SIZE} color={th.colors.neutral.ink2} />
+      <Icon icon={iconMap.Bell} size={HEADER_GLYPH_SIZE} color={th.colors.text2} />
     </GlassButton>
   )
 }
@@ -168,15 +168,15 @@ function ProfileEntry() {
         {...focusRingProps}
         style={(state) => [
           styles.signInPill,
-          th.shadows.s2,
+          th.shadows.raised,
           webCursor(),
           webTransition,
           webHover(state) ? styles.hovered : null,
           state.pressed ? styles.pressed : null,
         ]}
       >
-        <BlurSurface kind="button" style={StyleSheet.absoluteFill} pointerEvents="none" />
-        <Text style={styles.signInText}>{t("profile.signIn")}</Text>
+        <ChromeSurface kind="button" style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <Text variant="headline" style={styles.signInText}>{t("profile.signIn")}</Text>
       </Pressable>
     )
   }
@@ -190,7 +190,7 @@ function ProfileEntry() {
       {...focusRingProps}
       style={(state) => [
         styles.profileWrap,
-        th.shadows.s2,
+        th.shadows.raised,
         webCursor(),
         webTransition,
         webHover(state) ? styles.hovered : null,
@@ -248,7 +248,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.button.border,
+    borderColor: t.chrome.button.border,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -266,14 +266,12 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.button.border,
+    borderColor: t.chrome.button.border,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
   },
   signInText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14,
     color: t.colors.text,
   },
   hovered: {

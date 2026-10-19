@@ -11,7 +11,7 @@ import {
   KeyboardPinnedFooter,
   KeyboardPinnedSurface,
   PLAIN_SCROLL_HOST,
-  PrimaryButton,
+  Button,
   TermsConfirmation,
   Text,
   TextField,
@@ -115,10 +115,10 @@ function FirstRunForm() {
           >
             <View style={styles.head}>
               <Avatar name={previewName} seed={user?.id} photoUrl={user?.avatarUrl} size={76} />
-              <Text variant="title" style={styles.title}>
+              <Text variant="title2" style={styles.title}>
                 {t("title")}
               </Text>
-              <Text variant="body" color={th.colors.textSubtle} style={styles.sub}>
+              <Text variant="body" color={th.colors.text3} style={styles.sub}>
                 {t("subtitle")}
               </Text>
             </View>
@@ -167,8 +167,8 @@ function FirstRunForm() {
 
             {error ? (
               <View style={styles.errorRow}>
-                <Ionicons name="alert-circle" size={16} color={th.colors.dangerInk} />
-                <Text variant="caption" color={th.colors.dangerInk}>
+                <Ionicons name="alert-circle" size={16} color={th.colors.danger} />
+                <Text variant="caption" color={th.colors.danger}>
                   {error}
                 </Text>
               </View>
@@ -181,7 +181,7 @@ function FirstRunForm() {
           </FirstRunScrollView>
 
           <KeyboardPinnedFooter style={styles.footer} safeAreaBottom={insets.bottom}>
-            <PrimaryButton label={t("continue")} loading={submitting} disabled={!canSubmit} onPress={() => void onSubmit()} />
+            <Button label={t("continue")} loading={submitting} disabled={!canSubmit} onPress={() => void onSubmit()} />
             <Pressable
               onPress={() => void signOut()}
               accessibilityRole="button"
@@ -189,7 +189,7 @@ function FirstRunForm() {
               hitSlop={8}
               style={({ pressed }) => [styles.signOut, pressed ? styles.signOutPressed : null]}
             >
-              <Text variant="caption" color={th.colors.textSubtle} style={styles.signOutText}>
+              <Text variant="caption" color={th.colors.text3} style={styles.signOutText}>
                 {t("signout.prompt")} {t("signout.action")}
               </Text>
             </Pressable>
@@ -221,25 +221,25 @@ function HandleHint({
   const th = useTheme()
   const styles = useStyles()
   let content: React.ReactNode = t("handle.rule")
-  let color: string = th.colors.textSubtle
+  let color: string = th.colors.text3
   if (handle && !valid) {
     content = t("handle.rule_invalid")
-    color = th.colors.brand.bloom
+    color = th.colors.danger
   } else if (checking) {
     content = t("handle.checking")
   } else if (available) {
     content = t("handle.available", { handle })
-    color = th.colors.successInk
+    color = th.colors.success
   } else if (taken) {
     content = t("handle.taken", { handle })
-    color = th.colors.brand.bloom
+    color = th.colors.danger
   } else if (checkFailed) {
     content = t("handle.check_failed")
-    color = th.colors.dangerInk
+    color = th.colors.danger
   }
   return (
     <View style={styles.hintRow}>
-      {checking ? <ActivityIndicator size="small" color={th.colors.textSubtle} /> : null}
+      {checking ? <ActivityIndicator size="small" color={th.colors.text3} /> : null}
       <Text variant="caption" color={color}>
         {content}
       </Text>
@@ -249,7 +249,7 @@ function HandleHint({
           accessibilityRole="button"
           style={({ pressed }) => [styles.retryTarget, pressed ? styles.retryPressed : null]}
         >
-          <Text variant="caption" color={th.colors.accentText} style={styles.retryText}>
+          <Text variant="caption" color={th.colors.text} style={styles.retryText}>
             {t("handle.retry")}
           </Text>
         </Pressable>
@@ -276,15 +276,15 @@ const useStyles = makeThemedStyles((t) => ({
   sub: { textAlign: "center" },
   row: { flexDirection: "row", gap: t.space["3"] },
   col: { flex: 1 },
-  hintRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: -t.space["2"] },
-  errorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  hintRow: { flexDirection: "row", alignItems: "center", gap: t.space["2"], marginTop: -t.space["2"] },
+  errorRow: { flexDirection: "row", alignItems: "center", gap: t.space["2"] },
   ageGate: { marginTop: t.space["2"], gap: t.space["2"] },
   footer: {
     paddingHorizontal: t.space["5"],
     paddingTop: t.space["3"],
     paddingBottom: t.space["3"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     backgroundColor: t.colors.bg,
   },
   signOut: { alignSelf: "center", marginTop: t.space["3"] },

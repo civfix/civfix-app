@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { MOTION } from "../../theme/motion"
-import { DOCK_MOUNT_MS, DOCK_MOUNT_SCALE_FROM, DOCK_TAB_GLYPH_SIZE, TAB_ICON_STROKE_WIDTH } from "../tabBarLogic"
+import { DOCK_MOUNT_MS, DOCK_MOUNT_SCALE_FROM, TAB_ICON, TAB_ICON_SIZE } from "../tabBarLogic"
 
 const rail = readFileSync(new URL("../Rail.tsx", import.meta.url), "utf8")
 const code = rail.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
@@ -9,14 +9,14 @@ const mapControls = readFileSync(new URL("../../map/MapControls.tsx", import.met
 const mapControlsCode = mapControls.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
 
 describe("the rail's material and geometry", () => {
-  it("wears the DOCK glass, not the map-button glass", () => {
-    expect(rail).toMatch(/BlurSurface kind="dock"/)
-    expect(code).not.toMatch(/BlurSurface kind="button"/)
-    expect(rail).toContain("t.glass.dock.border")
-    expect(rail).toContain("t.glass.dock.selected")
-    expect(rail).toContain("t.glass.dock.shadow")
-    expect(code).not.toContain("glass.active.fill")
-    expect(code).not.toContain("glass.active.icon")
+  it("wears the DOCK chrome, not the map-button chrome, lifted at elevation level 1", () => {
+    expect(rail).toMatch(/ChromeSurface kind="dock"/)
+    expect(code).not.toMatch(/ChromeSurface kind="button"/)
+    expect(rail).toContain("t.chrome.dock.border")
+    expect(rail).toContain("t.chrome.dock.selected")
+    expect(rail).toContain("const railShadow = (t: Theme): ViewStyle => t.shadows.raised")
+    expect(code).not.toContain("chrome.active.fill")
+    expect(code).not.toContain("chrome.active.icon")
   })
 
   it("takes every dimension from the tested frame plan instead of re-typing the numbers", () => {
@@ -61,18 +61,18 @@ describe("the rail carries the brand pill", () => {
 })
 
 describe("system parity: one neutral ink, selection is the lozenge - everywhere, including the orb", () => {
-  it("never tints a glyph with the accent, and draws tab icons at the dock's weight", () => {
-    expect(code).not.toContain("colors.accent")
-    expect(rail).toContain("color={th.colors.textMuted}")
-    expect(rail).toContain("size={DOCK_TAB_GLYPH_SIZE}")
-    expect(DOCK_TAB_GLYPH_SIZE).toBe(24)
-    expect(rail).toContain("strokeWidth={TAB_ICON_STROKE_WIDTH}")
-    expect(TAB_ICON_STROKE_WIDTH).toBe(2.4)
+  it("never tints a glyph with the action colour, and draws tab icons at the lg step, one stroke", () => {
+    expect(code).not.toContain("colors.action")
+    expect(rail).toContain("color={th.colors.text2}")
+    expect(rail).toContain("size={TAB_ICON}")
+    expect(TAB_ICON).toBe("lg")
+    expect(TAB_ICON_SIZE).toBe(24)
+    expect(code).not.toContain("strokeWidth")
   })
 
   it("lights the orb with the SAME lozenge tint the tabs use, not a solid fill", () => {
     expect(rail).toContain("orbSelected")
-    expect(rail).toMatch(/orbSelected:\s*\{[^}]*backgroundColor:\s*t\.glass\.dock\.selected/s)
+    expect(rail).toMatch(/orbSelected:\s*\{[^}]*backgroundColor:\s*t\.chrome\.dock\.selected/s)
   })
 })
 

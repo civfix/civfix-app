@@ -42,7 +42,7 @@ export function BulkBar({ count, actions, onClear, className }: BulkBarProps) {
         className,
       )}
     >
-      <span className="shrink-0 whitespace-nowrap text-token-13 font-bold text-console-ink [font-feature-settings:'tnum']">
+      <span className="shrink-0 whitespace-nowrap text-footnote font-bold text-console-ink [font-feature-settings:'tnum']">
         {selectedLabel}
       </span>
       <span aria-hidden className="h-5 w-px shrink-0 bg-console-line" />
@@ -62,7 +62,7 @@ export function BulkBar({ count, actions, onClear, className }: BulkBarProps) {
                 if (!action.disabled) action.onPress()
               }}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-token-2 text-token-13 font-semibold transition-colors duration-d1 focus-visible:outline-none focus-visible:shadow-console-ring",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-token-2 text-footnote font-semibold transition-colors duration-d1 focus-visible:outline-none focus-visible:shadow-console-ring",
                 action.destructive
                   ? "text-console-bloom-strong hover:bg-console-bloom-soft"
                   : "text-console-ink-2 hover:bg-console-surface-alt",

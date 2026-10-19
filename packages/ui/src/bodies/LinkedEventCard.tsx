@@ -83,7 +83,7 @@ function AttendeeStack({
       ) : null}
       <Text
         variant="caption"
-        color={t.colors.textMuted}
+        color={t.colors.text2}
         numberOfLines={1}
         style={styles.goingText}
       >
@@ -195,20 +195,20 @@ export function LinkedEventCard({
           state.pressed && onPress ? styles.pressed : null,
         ]}
       >
-        <DateTile variant="linkedEvent" day={model.day} month={model.month} />
+        <DateTile day={model.day} month={model.month} />
 
         <View style={styles.body}>
-          <Text variant="bodyStrong" numberOfLines={2} style={styles.title}>
+          <Text variant="headline" numberOfLines={2} style={styles.title}>
             {model.title}
           </Text>
-          <Text variant="caption" color={th.colors.textMuted} numberOfLines={1}>
+          <Text variant="caption" color={th.colors.text2} numberOfLines={1}>
             {model.scheduleLabel}
           </Text>
           <View style={styles.locationRow}>
-            <Icon icon={iconMap.MapPin} size={13} color={th.colors.textMuted} />
+            <Icon icon={iconMap.MapPin} size="sm" color={th.colors.text2} />
             <Text
               variant="caption"
-              color={th.colors.textMuted}
+              color={th.colors.text2}
               numberOfLines={1}
               style={styles.location}
             >
@@ -219,7 +219,7 @@ export function LinkedEventCard({
 
         {selectable ? (
           <View style={[styles.check, selected ? styles.checkSelected : null]}>
-            {selected ? <Icon icon={iconMap.Check} size={14} color={th.colors.onAccent} /> : null}
+            {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
           </View>
         ) : null}
       </Pressable>
@@ -248,7 +248,7 @@ export function LinkedEventCard({
         style={({ pressed }) => [styles.removeButton, targets.removeTarget, pressed ? styles.pressed : null]}
       >
         <View style={[styles.removeVisual, targets.removeVisual]}>
-          <Icon icon={iconMap.Close} size={13} color={th.colors.neutral.card} />
+          <Icon icon={iconMap.Close} size="sm" color={th.colors.surface} />
         </View>
       </Pressable>
     </View>
@@ -260,9 +260,8 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
   },
   cardStrip: {
     width: 292,
@@ -272,8 +271,8 @@ const useStyles = makeThemedStyles((t) => ({
   },
   selected: {
     borderWidth: 1.5,
-    borderColor: t.colors.brand.bloom,
-    backgroundColor: t.colors.bloom["50"],
+    borderColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   eventTarget: {
     minHeight: 68,
@@ -292,12 +291,10 @@ const useStyles = makeThemedStyles((t) => ({
   body: {
     flex: 1,
     minWidth: 0,
-    gap: 3,
+    gap: t.space["1"],
   },
   title: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 15.5,
-    lineHeight: 19,
+    ...t.type.headline,
   },
   locationRow: {
     flexDirection: "row",
@@ -313,14 +310,14 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 10,
+    gap: t.space["2"],
   },
   attendeeGroup: {
     minWidth: 0,
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
+    gap: t.space["2"],
   },
   avatarStack: {
     flexShrink: 0,
@@ -330,7 +327,7 @@ const useStyles = makeThemedStyles((t) => ({
   avatarShell: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
@@ -338,20 +335,20 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   avatarOverlap: {
-    marginLeft: -7,
+    marginLeft: -t.space["2"],
   },
   attendeePlaceholder: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     borderWidth: 1.5,
     borderColor: t.colors.surface,
   },
   placeholderCoral: {
-    backgroundColor: t.colors.bloom["300"],
+    backgroundColor: t.colors.fill,
   },
   placeholderMoss: {
-    backgroundColor: t.colors.moss["300"],
+    backgroundColor: t.colors.action,
   },
   goingText: {
     flexShrink: 1,
@@ -362,16 +359,16 @@ const useStyles = makeThemedStyles((t) => ({
     width: 24,
     height: 24,
     flexShrink: 0,
-    borderRadius: 12,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.surface,
   },
   checkSelected: {
-    borderColor: t.colors.brand.bloom,
-    backgroundColor: t.colors.brand.bloom,
+    borderColor: t.colors.action,
+    backgroundColor: t.colors.action,
   },
   removeWrap: {
     position: "relative",
@@ -388,12 +385,11 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   removeVisual: {
-    borderRadius: 12,
+    borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
     borderColor: t.colors.surface,
     backgroundColor: t.colors.text,
-    ...t.shadows.s1,
   },
 }))

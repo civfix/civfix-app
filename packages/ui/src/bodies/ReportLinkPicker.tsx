@@ -4,7 +4,7 @@ import { MAX_LINKED_REPORTS } from "@civfix/contract"
 import type { LatLng } from "@civfix/contract/geocode"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
-import { IconTile, ListRow, MetaDot, SkeletonGroup, SkeletonList } from "../primitives"
+import { RowIcon, ListRow, MetaDot, SkeletonGroup, SkeletonList } from "../primitives"
 import { useNearbyReports, NEARBY_RADIUS_KM } from "../data"
 import { useHaptics } from "../capabilities"
 import { announce } from "../announce"
@@ -99,23 +99,23 @@ export function ReportLinkPicker({
   return (
     <View style={styles.block}>
       <View style={styles.labelRow}>
-        <Text style={styles.fieldLabel}>{t("linkedReports.label")}</Text>
+        <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("linkedReports.label")}</Text>
         {readonly ? null : (
           <>
-            <MetaDot color={th.colors.textSubtle} style={styles.labelDot} />
-            <Text style={styles.optional}>{t("field.optional")}</Text>
+            <MetaDot color={th.colors.text3} style={styles.labelDot} />
+            <Text variant="caption" style={styles.optional}>{t("field.optional")}</Text>
           </>
         )}
         <View style={styles.labelSpacer} />
         {value.length > 0 ? (
-          <Text style={styles.count}>{t("linkedReports.linked_count", { count: value.length })}</Text>
+          <Text variant="captionStrong" style={styles.count}>{t("linkedReports.linked_count", { count: value.length })}</Text>
         ) : null}
       </View>
 
-      <Text style={styles.fieldHelp}>{t("linkedReports.help")}</Text>
+      <Text variant="caption" style={styles.fieldHelp}>{t("linkedReports.help")}</Text>
 
       {state === "pin_first" ? (
-        <Text style={styles.fieldHelp}>{t("linkedReports.pin_first")}</Text>
+        <Text variant="caption" style={styles.fieldHelp}>{t("linkedReports.pin_first")}</Text>
       ) : (
         <>
           {value.length > 0 ? (
@@ -134,7 +134,7 @@ export function ReportLinkPicker({
           ) : null}
 
           {atLimit && !readonly ? (
-            <Text style={styles.limit}>
+            <Text variant="captionStrong" style={styles.limit}>
               {t("linkedReports.limit_reached", { max: MAX_LINKED_REPORTS })}
             </Text>
           ) : null}
@@ -153,10 +153,10 @@ export function ReportLinkPicker({
                   <SkeletonList kind="report" rows={NEARBY_PREVIEW} />
                 </SkeletonGroup>
               ) : rows.length === 0 ? (
-                <Text style={styles.fieldHelp}>{t("linkedReports.nearby_empty")}</Text>
+                <Text variant="caption" style={styles.fieldHelp}>{t("linkedReports.nearby_empty")}</Text>
               ) : (
                 <View style={[styles.rows, nearby.isPlaceholderData ? styles.rowsStale : null]}>
-                  <Text style={styles.eyebrow}>{t("linkedReports.nearby_heading")}</Text>
+                  <Text variant="captionStrong" style={styles.eyebrow}>{t("linkedReports.nearby_heading")}</Text>
                   {rows.map((row) => (
                     <ReportLinkRow
                       key={row.pin.id}
@@ -172,7 +172,7 @@ export function ReportLinkPicker({
               )}
 
               <ListRow
-                leading={<IconTile icon="Map" />}
+                leading={<RowIcon icon="Map" />}
                 title={t("linkedReports.pick_on_map")}
                 sub={t("linkedReports.pick_on_map_sub")}
                 accessibilityLabel={t("linkedReports.pick_on_map_a11y")}
@@ -208,43 +208,28 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
   },
   labelDot: {
-    marginHorizontal: 6,
+    marginHorizontal: t.space["1"],
   },
   labelSpacer: {
     flex: 1,
   },
   fieldLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   optional: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   count: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   fieldHelp: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   limit: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
   eyebrow: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   rows: {
     gap: t.space["2"],

@@ -210,13 +210,13 @@ export function ImageUploadField({
             ) : (
               <>
                 <TriangleAlert aria-hidden className="h-4 w-4 text-console-bloom-strong" />
-                <span className="px-1 text-center text-token-12 font-semibold text-console-bloom-strong">
+                <span className="px-1 text-center text-caption font-semibold text-console-bloom-strong">
                   {slot.message ?? t("upload.failed")}
                 </span>
                 <button
                   type="button"
                   onClick={() => dismiss(slot)}
-                  className="rounded-xs text-token-12 font-semibold text-console-bloom-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+                  className="rounded-xs text-caption font-semibold text-console-bloom-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
                 >
                   {t("action.dismiss")}
                 </button>
@@ -245,8 +245,8 @@ export function ImageUploadField({
           )}
         >
           <ImagePlus aria-hidden className="h-5 w-5 text-console-ink-3" />
-          <span className="text-token-13 font-semibold text-console-ink-2">{label}</span>
-          <span className="text-token-12 text-console-ink-3">{t("upload.hint")}</span>
+          <span className="text-footnote font-semibold text-console-ink-2">{label}</span>
+          <span className="text-caption text-console-ink-3">{t("upload.hint")}</span>
         </button>
       ) : null}
     </div>

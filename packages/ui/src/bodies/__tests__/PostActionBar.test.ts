@@ -9,7 +9,6 @@ import {
   postActionButtonWidth,
   postActionCountGap,
   postActionGlyphInset,
-  postActionHaloFamily,
   postActionHaloInset,
   postActionHaloOverhang,
   postActionLayout,
@@ -234,27 +233,6 @@ describe("PostActionBar halo geometry", () => {
     expect(postActionLayout("reply").target).toEqual({ minWidth: 32, minHeight: 32 })
   })
 
-  // like -> coral, repost -> green: the halo intensifies the colour the ACTIVE glyph already turns, it
-  // never contradicts it. comment / save / share share sky, the way X gives reply, bookmark and share one
-  // blue (`save` already resolves to sky.700 when active).
-  it("maps each action to the colour family its own glyph uses", () => {
-    expect(postActionHaloFamily("like")).toBe("bloom")
-    expect(postActionHaloFamily("repost")).toBe("moss")
-    expect(postActionHaloFamily("comment")).toBe("sky")
-    expect(postActionHaloFamily("save")).toBe("sky")
-    expect(postActionHaloFamily("share")).toBe("sky")
-  })
-
-  // Not assertable here: that the two stops PostActionBar looks up per family are real `theme.colors`
-  // tokens (bloom/moss/sky .50 for hover, .100 for press) and that hover !== press. The theme imports
-  // react-native, which this pure test deliberately does not pull in - that is why the family mapping lives
-  // in the model and only the token LOOKUP lives in the component. Verified by reading HALO_TINTS.
-  it("names only families the component has tokens for", () => {
-    const known = new Set(["bloom", "moss", "sky"])
-    for (const key of ["like", "repost", "comment", "save", "share"] as const) {
-      expect(known.has(postActionHaloFamily(key))).toBe(true)
-    }
-  })
 })
 
 /**
@@ -398,18 +376,11 @@ describe("PostActionBar markup honours the geometry it is modelled on", () => {
     expect(BAR).toContain("numberOfLines={1}")
   })
 
-  /**
-   * `surfaceTint` is only dE 3.9 from the sand row, barely a colour at all; the palette stops sit at dE
-   * 6.9-15.5, measured in CIE Lab because a WCAG contrast ratio cannot see a hue shift at equal luminance.
-   * Asserted here: the stops come from the palette, never the near-white or an invented hex.
-   */
-  it("tints each halo from the palette, never from the near-white that caused the report", () => {
+  it("tints each halo with the neutral fill, never a hue: colour on the bar belongs to the active state", () => {
     const tints = between(BAR, "function haloTints", "const HALO_TRANSITION")
-    for (const family of ["bloom", "moss", "sky"] as const) {
-      expect(tints).toContain(`hover: { backgroundColor: t.colors.${family}["50"] }`)
-      expect(tints).toContain(`press: { backgroundColor: t.colors.${family}["100"] }`)
-    }
-    expect(tints).not.toContain("surfaceTint")
+    expect(tints).toContain("hover: { backgroundColor: t.colors.fill }")
+    expect(tints).toContain("press: { backgroundColor: t.colors.fill }")
+    expect(tints).not.toMatch(/t\.colors\.(bloom|moss|sky|sun|lilac|brand)/)
     expect(tints).not.toMatch(/#[0-9a-fA-F]{3,8}/)
   })
 })

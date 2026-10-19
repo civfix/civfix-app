@@ -88,8 +88,8 @@ function MetaLine({ parts, trailing }: { parts: readonly string[]; trailing?: Re
     <View style={styles.subRow}>
       {parts.map((part, index) => (
         <React.Fragment key={part}>
-          {index > 0 ? <MetaDot color={th.colors.textSubtle} /> : null}
-          <Text style={index === 0 ? styles.sub : styles.subMeta} numberOfLines={1}>
+          {index > 0 ? <MetaDot color={th.colors.text3} /> : null}
+          <Text variant="caption" style={index === 0 ? styles.sub : styles.subMeta} numberOfLines={1}>
             {part}
           </Text>
         </React.Fragment>
@@ -129,16 +129,16 @@ function PersonRow({ person, label, hostLabel }: { person: AttendeeDTO; label: s
         decorative
       />
       <View style={styles.personMeta}>
-        <Text style={styles.personName} numberOfLines={1}>
+        <Text variant="footnoteStrong" style={styles.personName} numberOfLines={1}>
           {label}
         </Text>
         {person.handle ? (
-          <Text style={styles.personHandle} numberOfLines={1}>
+          <Text variant="caption" style={styles.personHandle} numberOfLines={1}>
             @{person.handle}
           </Text>
         ) : null}
       </View>
-      {hostLabel ? <RoleChip label={hostLabel} tone="lead" /> : null}
+      {hostLabel ? <RoleChip tone="lead" label={hostLabel} /> : null}
     </Pressable>
   )
 }
@@ -172,8 +172,8 @@ function SlotPeople({
   if (errored) {
     return (
       <>
-        <Text style={styles.peopleState}>{t("people.error")}</Text>
-        <TextLink variant="label" onPress={onRetry} standalone>
+        <Text variant="caption" style={styles.peopleState}>{t("people.error")}</Text>
+        <TextLink variant="footnoteStrong" onPress={onRetry} standalone>
           {t("people.retry")}
         </TextLink>
       </>
@@ -182,8 +182,8 @@ function SlotPeople({
   if (view.shown === 0 && view.claimed === 0) {
     return (
       <>
-        <Text style={styles.peopleState}>{t("roster.empty_slot")}</Text>
-        {nudgeToSignUp ? <Text style={styles.peopleState}>{t("people.be_first")}</Text> : null}
+        <Text variant="caption" style={styles.peopleState}>{t("roster.empty_slot")}</Text>
+        {nudgeToSignUp ? <Text variant="caption" style={styles.peopleState}>{t("people.be_first")}</Text> : null}
       </>
     )
   }
@@ -197,11 +197,11 @@ function SlotPeople({
       />
     ) : (
       <>
-        <Text style={styles.peopleState}>
+        <Text variant="caption" style={styles.peopleState}>
           {t("people.partial", { shown: 0, claimed: view.claimed })}
         </Text>
         <TextLink
-          variant="label"
+          variant="footnoteStrong"
           onPress={onViewAll}
           standalone
           accessibilityLabel={t("people.more_a11y")}
@@ -225,7 +225,7 @@ function SlotPeople({
       ))}
       {view.hidden > 0 && view.access === "full" ? (
         <TextLink
-          variant="label"
+          variant="footnoteStrong"
           onPress={onViewAll}
           standalone
           accessibilityLabel={t("people.more_a11y")}
@@ -235,7 +235,7 @@ function SlotPeople({
       ) : null}
       {view.showGate ? (
         <>
-          <Text style={styles.peopleState}>
+          <Text variant="caption" style={styles.peopleState}>
             {t("people.partial", { shown: view.shown, claimed: view.claimed })}
           </Text>
           <FeedNotice
@@ -257,13 +257,13 @@ function SlotTile({ owned, state }: { owned: boolean; state: SlotRowState }) {
     <View style={[styles.tile, owned ? styles.tileMine : null]}>
       <Icon
         icon={owned ? iconMap.Check : state === "full" ? iconMap.Users : iconMap.ClipboardList}
-        size={16}
+        size="sm"
         color={
           owned
-            ? th.colors.moss["700"]
+            ? th.colors.action
             : state === "full"
-              ? th.colors.textSubtle
-              : th.colors.textMuted
+              ? th.colors.text3
+              : th.colors.text2
         }
       />
     </View>
@@ -308,7 +308,7 @@ function SlotPill({
           pressed || pending ? styles.pressed : null,
         ]}
       >
-        <Text style={[styles.pillText, switching ? styles.pillSwitchText : styles.pillClaimText]}>
+        <Text variant="captionStrong" style={[styles.pillText, switching ? styles.pillSwitchText : styles.pillClaimText]}>
           {t(switching ? "row.switch" : "row.claim")}
         </Text>
       </Pressable>
@@ -333,14 +333,14 @@ function SlotPill({
           pressed || pending ? styles.pressed : null,
         ]}
       >
-        <Icon icon={iconMap.Check} size={14} color={th.colors.moss["700"]} />
-        <Text style={[styles.pillText, styles.pillMineText]}>{t("row.claimed")}</Text>
+        <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
+        <Text variant="captionStrong" style={[styles.pillText, styles.pillMineText]}>{t("row.claimed")}</Text>
       </Pressable>
     )
   }
   return (
     <View style={styles.fullChip}>
-      <Text style={styles.fullChipText}>{t("row.full")}</Text>
+      <Text variant="captionStrong" style={styles.fullChipText}>{t("row.full")}</Text>
     </View>
   )
 }
@@ -378,7 +378,7 @@ function SlotFacePreview({
           />
         </View>
       ))}
-      <Text style={styles.facesNames} numberOfLines={1}>
+      <Text variant="caption" style={styles.facesNames} numberOfLines={1}>
         {previewOverflow > 0
           ? t("row.faces_names_more", { names: previewNames, count: previewOverflow })
           : previewNames}
@@ -502,11 +502,11 @@ export const SlotRow = memo(function SlotRow({
           )}
 
           <View style={styles.meta}>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text variant="headline" style={styles.title} numberOfLines={1}>
               {slot.title}
             </Text>
             {hasDescription ? (
-              <Text style={styles.sub} numberOfLines={metaParts.length > 0 ? 1 : 2}>
+              <Text variant="caption" style={styles.sub} numberOfLines={metaParts.length > 0 ? 1 : 2}>
                 {description}
               </Text>
             ) : null}
@@ -516,8 +516,8 @@ export const SlotRow = memo(function SlotRow({
                 trailing={
                   <Icon
                     icon={expanded ? iconMap.ChevronUp : iconMap.ChevronDown}
-                    size={14}
-                    color={th.colors.textSubtle}
+                    size="sm"
+                    color={th.colors.text3}
                   />
                 }
               />
@@ -563,7 +563,7 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   rowMain: {
@@ -572,12 +572,12 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
   },
   rowMine: {
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
     borderWidth: 1.5,
-    borderColor: t.colors.moss["100"],
+    borderColor: t.colors.fill,
   },
   rowFull: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderColor: "transparent",
   },
 
@@ -589,7 +589,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
   },
   disclosureHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     marginHorizontal: -t.space["2"],
     paddingHorizontal: t.space["2"],
     borderRadius: t.radius.sm,
@@ -601,10 +601,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: SLOT_TILE_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   tileMine: {
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
 
   meta: {
@@ -612,27 +612,22 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   title: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   subRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
+    gap: t.space.hair,
     minWidth: 0,
   },
   sub: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   subMeta: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    ...t.type.caption,
+    color: t.colors.text3,
   },
 
   facesRow: {
@@ -642,26 +637,22 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space["1"],
   },
   faceOverlap: {
-    marginLeft: -6,
+    marginLeft: -t.space["2"],
   },
   facesNames: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 
   people: {
     marginTop: t.space["3"],
     paddingTop: t.space["3"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     gap: t.space["2"],
   },
   peopleState: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   personRow: {
     minHeight: t.space["10"],
@@ -671,7 +662,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.sm,
   },
   personRowHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   personMeta: {
     flex: 1,
@@ -679,14 +670,10 @@ const useStyles = makeThemedStyles((t) => ({
   },
   personName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   personHandle: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 
   pillWrap: {
@@ -703,28 +690,27 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
   },
   pillClaim: {
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
   },
   pillSwitch: {
     backgroundColor: t.colors.surface,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   pillMine: {
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
   pillText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
+    color: t.colors.text,
   },
   pillClaimText: {
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   pillSwitchText: {
     color: t.colors.text,
   },
   pillMineText: {
-    color: t.colors.moss["700"],
+    color: t.colors.action,
   },
 
   fullChip: {
@@ -733,12 +719,10 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   fullChipText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 
   pressed: {

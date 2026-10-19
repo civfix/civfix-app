@@ -42,14 +42,14 @@ export function AffiliationRow({
         decorative
       />
       <View style={styles.copy}>
-        <Text style={styles.eyebrow} numberOfLines={1}>
+        <Text variant="captionStrong" style={styles.eyebrow} numberOfLines={1}>
           {t("affiliation.label")}
         </Text>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text variant="headline" style={styles.name} numberOfLines={1}>
           {organization.name}
         </Text>
       </View>
-      <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -63,11 +63,11 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   rowHovered: {
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
   },
   rowPressed: {
     opacity: 0.7,
@@ -80,14 +80,10 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   eyebrow: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   name: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
-    marginTop: 1,
+    marginTop: t.space.hair,
   },
 }))

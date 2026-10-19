@@ -28,10 +28,10 @@ export function ComposerAttachChip({ kind, title, onRemove }: ComposerAttachChip
     <View style={styles.chip}>
       <Icon
         icon={kind === "event" ? iconMap.Calendar : iconMap.MapPin}
-        size={16}
-        color={th.colors.accent}
+        size="sm"
+        color={th.colors.action}
       />
-      <Text numberOfLines={1} style={styles.title}>
+      <Text variant="footnoteStrong" numberOfLines={1} style={styles.title}>
         {title}
       </Text>
       <Pressable
@@ -42,7 +42,7 @@ export function ComposerAttachChip({ kind, title, onRemove }: ComposerAttachChip
         {...focusRingProps}
         style={({ pressed }) => [styles.remove, pressed ? styles.removePressed : null]}
       >
-        <Icon icon={iconMap.Close} size={14} color={th.colors.textMuted} />
+        <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
       </Pressable>
     </View>
   )
@@ -57,27 +57,24 @@ const useStyles = makeThemedStyles((t) => ({
     paddingLeft: t.space["3"],
     paddingRight: t.space["1"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   title: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 13.5,
-    lineHeight: 18,
     color: t.colors.text,
   },
   remove: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
   },
   removePressed: {
     opacity: 0.6,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
 }))

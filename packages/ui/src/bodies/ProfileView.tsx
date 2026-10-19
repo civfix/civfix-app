@@ -117,19 +117,19 @@ export function ProfileView({
         />
         <View style={styles.heroWho}>
           <View style={styles.heroNameRow}>
-            <Text style={styles.heroName} numberOfLines={1} accessibilityRole="header" {...headingLevel(2)}>
+            <Text variant="title2" style={styles.heroName} numberOfLines={1} accessibilityRole="header" {...headingLevel(2)}>
               {profile.name}
             </Text>
           </View>
           {heroSub ? (
-            <Text style={styles.heroSub} numberOfLines={1}>
+            <Text variant="footnote" style={styles.heroSub} numberOfLines={1}>
               {heroSub}
             </Text>
           ) : null}
         </View>
       </View>
 
-      {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
+      {profile.bio ? <Text variant="footnote" style={styles.bio}>{profile.bio}</Text> : null}
 
       {affiliation ? <AffiliationRow organization={affiliation} style={styles.affiliation} /> : null}
 
@@ -188,7 +188,7 @@ const HEADER_BLOCK_GAP = space["3"]
 const HEADER_CLUSTER_GAP = space["4"]
 
 const useStyles = makeThemedStyles((t) => ({
-  skeletonHeroSub: { marginTop: 5 },
+  skeletonHeroSub: { marginTop: t.space["1"] },
   skeletonBio: { gap: t.space["2"], marginTop: HEADER_BLOCK_GAP },
   skeletonStats: {
     flexDirection: "row",
@@ -204,7 +204,7 @@ const useStyles = makeThemedStyles((t) => ({
   hero: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["3"] + 2,
+    gap: t.space["4"],
     paddingTop: t.space["2"],
   },
   heroWho: {
@@ -212,30 +212,22 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   heroName: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: 22,
-    letterSpacing: -0.3,
     color: t.colors.text,
     flexShrink: 1,
     minWidth: 0,
   },
   heroSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   heroNameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
 
   bio: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
     marginTop: HEADER_BLOCK_GAP,
   },
 

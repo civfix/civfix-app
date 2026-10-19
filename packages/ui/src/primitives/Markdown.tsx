@@ -82,7 +82,7 @@ export function Markdown({ source, style, maxChars }: MarkdownProps) {
         const key = `b${index}`
         if (node.type === "paragraph") {
           return (
-            <Text key={key} style={styles.paragraph}>
+            <Text variant="body" key={key} style={styles.paragraph}>
               <InlineRun nodes={node.children} onOpenLink={onOpenLink} keyPrefix={key} />
             </Text>
           )
@@ -91,8 +91,8 @@ export function Markdown({ source, style, maxChars }: MarkdownProps) {
           <View key={key} style={styles.list}>
             {node.items.map((item, itemIndex) => (
               <View key={`${key}.${itemIndex}`} style={styles.listRow}>
-                <Text style={styles.bullet}>{node.ordered ? `${itemIndex + 1}.` : "•"}</Text>
-                <Text style={styles.listText}>
+                <Text variant="headline" style={styles.bullet}>{node.ordered ? `${itemIndex + 1}.` : "•"}</Text>
+                <Text variant="body" style={styles.listText}>
                   <InlineRun
                     nodes={item.children}
                     onOpenLink={onOpenLink}
@@ -113,9 +113,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   paragraph: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 20,
     color: t.colors.text,
   },
   strong: {
@@ -125,11 +122,11 @@ const useStyles = makeThemedStyles((t) => ({
     fontStyle: "italic",
   },
   link: {
-    color: t.colors.accentText,
+    color: t.colors.text,
     textDecorationLine: "underline",
   },
   list: {
-    gap: 2,
+    gap: t.space.hair,
   },
   listRow: {
     flexDirection: "row",
@@ -137,17 +134,11 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   bullet: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
-    lineHeight: 20,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     minWidth: 16,
   },
   listText: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 20,
     color: t.colors.text,
   },
 }))

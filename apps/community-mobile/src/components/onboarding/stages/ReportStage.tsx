@@ -101,11 +101,11 @@ function TypeRow({ index, progress }: { index: number; progress: SharedValue<num
     <Animated.View style={[styles.typeRow, rowStyle]}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.typeRowTint, tintStyle]} />
       <CategoryChip category={category} size={CHIP_SIZE} />
-      <Text variant="label" color={th.colors.text} numberOfLines={1} style={styles.typeLabel}>
+      <Text variant="footnoteStrong" color={th.colors.text} numberOfLines={1} style={styles.typeLabel}>
         {t(`reportType.${type}`)}
       </Text>
       <Animated.View style={[styles.check, checkStyle]}>
-        <Icon icon={iconMap.Check} size={11} color={th.colors.neutral.card} strokeWidth={3} />
+        <Icon icon={iconMap.Check} size="sm" color={th.colors.surface} />
       </Animated.View>
     </Animated.View>
   )
@@ -205,7 +205,7 @@ export function ReportStage({ active, reduceMotion }: StageProps) {
         </MapStill>
 
         <Animated.View style={[styles.successRow, successStyle]}>
-          <Text variant="heading" style={styles.successTitle} numberOfLines={2}>
+          <Text variant="title3" style={styles.successTitle} numberOfLines={2}>
             {tWizard("submit.success_title")}
           </Text>
         </Animated.View>
@@ -215,7 +215,7 @@ export function ReportStage({ active, reduceMotion }: StageProps) {
           <View style={styles.cardBody}>
             <View style={styles.frame}>
               <Animated.View style={[styles.shutter, shutterStyle]}>
-                <Icon icon={iconMap.Camera} size={17} color={th.colors.accent} />
+                <Icon icon={iconMap.Camera} size="md" color={th.colors.action} />
               </Animated.View>
             </View>
             <View style={styles.types}>
@@ -280,9 +280,9 @@ const useStyles = makeThemedStyles((t) => {
       padding: t.space["3"],
       borderRadius: t.radius.lg,
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.colors.border,
+      borderColor: t.colors.separator,
       backgroundColor: t.colors.surface,
-      ...t.shadows.s2,
+      ...t.shadows.raised,
     },
     cardBody: {
       flexDirection: "row",
@@ -293,7 +293,7 @@ const useStyles = makeThemedStyles((t) => {
       width: FRAME_SIZE,
       height: FRAME_SIZE,
       borderRadius: t.radius.md,
-      backgroundColor: t.colors.bgAlt,
+      backgroundColor: t.colors.fill,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -302,7 +302,7 @@ const useStyles = makeThemedStyles((t) => {
       height: SHUTTER_SIZE,
       borderRadius: SHUTTER_SIZE / 2,
       borderWidth: 3,
-      borderColor: t.colors.accent,
+      borderColor: t.colors.action,
       backgroundColor: t.colors.surface,
       alignItems: "center",
       justifyContent: "center",
@@ -310,14 +310,14 @@ const useStyles = makeThemedStyles((t) => {
     types: {
       flex: 1,
       minWidth: 0,
-      gap: 6,
+      gap: t.space["1"],
     },
     typeRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: t.space["2"],
-      paddingHorizontal: 6,
-      paddingVertical: 4,
+      paddingHorizontal: t.space["1"],
+      paddingVertical: t.space["1"],
       borderRadius: t.radius.sm,
       overflow: "hidden",
     },

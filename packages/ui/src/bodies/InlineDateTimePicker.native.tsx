@@ -32,7 +32,7 @@ function timePickerSeed(value: Date | null | undefined, day: Date | null | undef
 
 function Caret() {
   const th = useTheme()
-  return <Icon icon={iconMap.ChevronDown} size={16} color={th.colors.textSubtle} />
+  return <Icon icon={iconMap.ChevronDown} size="sm" color={th.colors.text3} />
 }
 
 export function DateFieldRow(props: DateFieldRowProps) {
@@ -73,7 +73,7 @@ export function DateFieldRow(props: DateFieldRowProps) {
             display="compact"
             value={current}
             minimumDate={minDate ?? undefined}
-            accentColor={th.colors.brand.bloom}
+            accentColor={th.colors.action}
             themeVariant={th.scheme}
             onChange={commit}
           />
@@ -125,7 +125,7 @@ export function TimeFieldRow(props: TimeFieldRowProps) {
             minimumDate={minTime ?? undefined}
             maximumDate={maxTime ?? undefined}
             minuteInterval={minuteInterval ?? TIME_PICKER_MINUTE_INTERVAL}
-            accentColor={th.colors.brand.bloom}
+            accentColor={th.colors.action}
             themeVariant={th.scheme}
             onChange={commit}
           />

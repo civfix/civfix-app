@@ -65,7 +65,7 @@ export const TypingBubble = React.memo(function TypingBubble({ name, color }: { 
       accessibilityLabel={name ? t("typing.indicator_named", { name }) : t("typing.indicator")}
     >
       {name ? (
-        <Text style={[styles.who, { color }]} numberOfLines={1}>
+        <Text variant="captionStrong" style={[styles.who, { color }]} numberOfLines={1}>
           {name}
         </Text>
       ) : null}

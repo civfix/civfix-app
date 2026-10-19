@@ -65,7 +65,7 @@ export function FilterChip({
         state.pressed && !disabled ? styles.chipPressed : null,
       ]}
     >
-      <Text
+      <Text variant="footnoteStrong"
         numberOfLines={1}
         style={[
           styles.label,
@@ -76,7 +76,7 @@ export function FilterChip({
         {label}
       </Text>
       {count === undefined ? null : (
-        <Text style={[styles.count, selected ? styles.labelOn : null]}>{count}</Text>
+        <Text variant="footnote" style={[styles.count, selected ? styles.labelOn : null]}>{count}</Text>
       )}
     </Pressable>
   )
@@ -90,31 +90,27 @@ const useStyles = makeThemedStyles((t) => ({
     height: FILTER_CHIP_HEIGHT,
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   chipOn: {
-    backgroundColor: t.colors.selectedFill,
+    backgroundColor: t.colors.action,
   },
   chipHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   chipPressed: {
     opacity: 0.86,
   },
   label: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   labelOn: {
-    color: t.colors.selectedInk,
+    color: t.colors.onAction,
   },
   labelDisabled: {
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   count: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 }))

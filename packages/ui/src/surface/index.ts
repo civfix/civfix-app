@@ -1,5 +1,5 @@
-export { BlurSurface } from "./BlurSurface"
-export type { BlurSurfaceProps, GlassKind } from "./types"
+export { ChromeSurface } from "./ChromeSurface"
+export type { ChromeSurfaceProps, ChromeKind } from "./types"
 
 export {
   LiquidGlassDock,

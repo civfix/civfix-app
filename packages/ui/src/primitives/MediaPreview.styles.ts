@@ -6,14 +6,14 @@ export const useMediaPreviewStyles = makeThemedStyles((t) => ({
     width: "100%",
     borderRadius: t.radius.lg,
     overflow: "hidden",
-    backgroundColor: t.colors.neutral.paper2,
+    backgroundColor: t.colors.fill,
   },
   framed: t.imageFrame,
   fallback: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: t.space["2"],
   },
   fallbackText: {
     fontFamily: t.fontFamily.bodySemiBold,
@@ -26,9 +26,9 @@ export const useMediaPreviewStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["1"],
     paddingHorizontal: t.space["2"],
-    paddingVertical: 3,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.scrimStrong,
+    backgroundColor: t.colors.scrim,
     pointerEvents: "none",
   },
   videoTagText: {

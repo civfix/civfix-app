@@ -6,7 +6,7 @@ import { hexWithAlpha } from "../../theme/color"
 import { Text, Icon, iconMap } from "../../typography"
 import { StatusBadge } from "../../primitives"
 import { useT } from "../../i18n"
-import { SectionEyebrow } from "./SectionHeadings"
+import { ProfileSectionHeader } from "./SectionHeadings"
 import { useSectionStyles } from "./sectionStyles"
 
 const REPORT_ICON_WASH = 0.12
@@ -39,11 +39,11 @@ function ProfileReportRow({ report, onPress }: { report: ReportDTO; onPress: () 
       style={({ pressed }) => [styles.reportRow, pressed ? styles.reportRowPressed : null]}
     >
       <View style={[styles.reportIcon, { backgroundColor: hexWithAlpha(color, REPORT_ICON_WASH) }]}>
-        <Icon icon={iconMap.MapPin} size={17} color={color} />
+        <Icon icon={iconMap.MapPin} size="md" color={color} />
       </View>
       <View style={styles.reportMeta}>
-        <Text style={styles.reportTitle} numberOfLines={1}>{title}</Text>
-        <Text style={styles.reportLocation} numberOfLines={1}>{location}</Text>
+        <Text variant="footnoteStrong" style={styles.reportTitle} numberOfLines={1}>{title}</Text>
+        <Text variant="caption" style={styles.reportLocation} numberOfLines={1}>{location}</Text>
       </View>
       <StatusBadge status={report.status} />
     </Pressable>
@@ -63,13 +63,13 @@ export function ProfileReportsSection({
   const { t } = useT("profile-view")
   return (
     <View style={styles.reportsSection}>
-      <SectionEyebrow>{t("reports.section")}</SectionEyebrow>
+      <ProfileSectionHeader>{t("reports.section")}</ProfileSectionHeader>
       {reports.isLoading ? (
-        <Text style={sectionStyles.empty}>{t("reports.loading")}</Text>
+        <Text variant="footnote" style={sectionStyles.empty}>{t("reports.loading")}</Text>
       ) : reports.isError ? (
-        <Text style={sectionStyles.empty}>{t("reports.error")}</Text>
+        <Text variant="footnote" style={sectionStyles.empty}>{t("reports.error")}</Text>
       ) : reports.items.length === 0 ? (
-        <Text style={sectionStyles.empty}>{t("reports.empty")}</Text>
+        <Text variant="footnote" style={sectionStyles.empty}>{t("reports.empty")}</Text>
       ) : (
         <View style={styles.reportList}>
           {reports.items.map((report) => (
@@ -86,8 +86,8 @@ export function ProfileReportsSection({
             {...focusRingProps}
             style={({ pressed }) => [styles.seeAllReports, pressed ? styles.reportRowPressed : null]}
           >
-            <Text style={styles.seeAllReportsText}>{t("reports.see_all", { count: totalCount })}</Text>
-            <Icon icon={iconMap.ChevronRight} size={15} color={th.colors.brand.bloom} />
+            <Text variant="captionStrong" style={styles.seeAllReportsText}>{t("reports.see_all", { count: totalCount })}</Text>
+            <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.action} />
           </Pressable>
         </View>
       )}
@@ -104,18 +104,17 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
   },
   reportRow: {
     minHeight: 60,
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: t.space["2"] + 2,
+    paddingVertical: t.space["3"],
     paddingHorizontal: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   reportRowPressed: {
     opacity: 0.82,
@@ -124,7 +123,7 @@ const useStyles = makeThemedStyles((t) => ({
     width: 36,
     height: 36,
     flexShrink: 0,
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -133,15 +132,11 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   reportTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 13.5,
     color: t.colors.text,
   },
   reportLocation: {
-    marginTop: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    marginTop: t.space.hair,
+    color: t.colors.text3,
   },
   seeAllReports: {
     minHeight: 46,
@@ -152,8 +147,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
   },
   seeAllReportsText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 12.5,
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 }))

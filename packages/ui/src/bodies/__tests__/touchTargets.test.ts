@@ -59,7 +59,7 @@ describe("ComposerThumbs: the remove button lives INSIDE the thumb it belongs to
   })
 
   it("takes its scrim from the token, not a re-typed rgba", () => {
-    expect(SRC).toContain("t.colors.scrimModal")
+    expect(SRC).toContain("t.colors.scrim")
     expect(SRC).not.toMatch(/rgba\(26,\s?23,\s?20/)
   })
 })
@@ -195,11 +195,11 @@ describe("the Posts tab's Saved affordance is a target, not just a text link", (
     expect(SRC, "the box IS the target - no slop to clip").not.toContain("hitSlop")
   })
 
-  it("sits inline opposite the POSTS eyebrow as soft underlined text, not a filled pill", () => {
+  it("sits inline opposite the Posts section name as soft underlined text, not a filled pill", () => {
     expect(SRC).toMatch(/headRow: \{[\s\S]*?justifyContent: "space-between",/)
-    expect(SRC).toMatch(/<View style=\{styles\.headRow\}>\s*<SectionEyebrow>/)
+    expect(SRC).toMatch(/<View style=\{styles\.headRow\}>\s*<ProfileSectionHeader>/)
     expect(SRC).toMatch(/savedText: \{[\s\S]*?textDecorationLine: "underline",/)
-    expect(SRC).toMatch(/savedText: \{[\s\S]*?color: t\.colors\.textMuted,/)
+    expect(SRC).toMatch(/savedText: \{[\s\S]*?color: t\.colors\.text2,/)
     expect(SRC).not.toMatch(/saved: \{[\s\S]*?backgroundColor/)
     expect(SRC).not.toContain("iconMap.Bookmark")
   })

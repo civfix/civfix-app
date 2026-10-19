@@ -3,7 +3,8 @@ import { tokens, darkColor } from "@civfix/tokens"
 import {
   APPEARANCE_PREFERENCES,
   isAppearancePreference,
-  makeGlass,
+  colorSchemes,
+  makeChrome,
   makeThemeColors,
   resolveColorScheme,
 } from "../schemes"
@@ -33,6 +34,19 @@ describe("resolveColorScheme", () => {
   })
 })
 
+function luminance(hex: string): number {
+  const channel = (index: number): number => {
+    const c = parseInt(hex.slice(index, index + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05)
+}
+
 describe("theme color schemes", () => {
   const light = makeThemeColors("light")
   const dark = makeThemeColors("dark")
@@ -41,101 +55,73 @@ describe("theme color schemes", () => {
     expect(leafPaths(dark).sort()).toEqual(leafPaths(light).sort())
   })
 
-  it("keeps the light scheme byte-identical to the historical theme aliases", () => {
-    expect(light.bg).toBe(tokens.color.neutral.paper)
-    expect(light.surface).toBe(tokens.color.neutral.card)
-    expect(light.text).toBe(tokens.color.neutral.ink)
-    expect(light.border).toBe(tokens.color.neutral.ink5)
-    expect(light.accent).toBe(tokens.color.brand.bloom)
-    expect(light.accentText).toBe("#B03A2C")
-    expect(light.sun["700"]).toBe("#A77B0A")
-    expect(light.lilac["100"]).toBe("#DED2F5")
-    expect(light.lilac["300"]).toBe("#BFA9EC")
-    expect(light.glass).toBe("rgba(255,255,255,0.82)")
-    expect(light.scrimModal).toBe("rgba(26,23,20,0.45)")
-    expect(light.shadowColor).toBe(tokens.color.neutral.ink)
+  it("passes the colour roles through from the token palette, unrecoloured", () => {
+    for (const [name, value] of Object.entries(tokens.color.role)) {
+      expect(light[name as keyof typeof light]).toBe(value)
+    }
+    for (const [name, value] of Object.entries(darkColor.role)) {
+      expect(dark[name as keyof typeof dark]).toBe(value)
+    }
+    expect(dark.category.hazard).toBe(darkColor.category.hazard)
   })
 
-  it("carries a near-opaque lightbox scrim in the same base colours as the rest of the family", () => {
-    expect(light.scrimLightbox).toBe("rgba(26,23,20,0.92)")
-    expect(dark.scrimLightbox).toBe("rgba(0,0,0,0.94)")
+  it("keeps the hue ramps out of the UI theme: chrome reads roles, the wordmark reads brand", () => {
+    for (const ramp of ["bloom", "moss", "sun", "sky", "lilac", "chipInk", "semantic", "neutral"]) {
+      expect(light).not.toHaveProperty(ramp)
+    }
+    expect(light.brand.bloom).toBe(tokens.color.brand.bloom)
   })
 
-  it("lifts the lightbox controls with a translucent light chip that reads over the near-black scrim", () => {
-    expect(light.lightboxControl).toBe("rgba(255,255,255,0.18)")
-    expect(dark.lightboxControl).toBe("rgba(255,255,255,0.16)")
+  it("separates the action from danger and from the hazard pin", () => {
+    for (const scheme of [light, dark]) {
+      expect(scheme.action).not.toBe(scheme.danger)
+      expect(scheme.action).not.toBe(scheme.category.hazard)
+      expect(scheme.action).not.toBe(scheme.brand.bloom)
+    }
   })
 
-  it("fills the verified badge with a sky that clears the 3:1 non-text floor under its check glyph", () => {
-    const luminance = (hex: string): number => {
-      const channel = (index: number): number => {
-        const c = parseInt(hex.slice(index, index + 2), 16) / 255
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  it("clears WCAG AA for every text role on the ground and on the fill, in both schemes", () => {
+    for (const scheme of [light, dark]) {
+      for (const ink of [scheme.text, scheme.text2, scheme.text3]) {
+        expect(contrast(ink, scheme.bg)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(ink, scheme.fill)).toBeGreaterThanOrEqual(4.5)
       }
-      return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+      expect(contrast(scheme.onAction, scheme.action)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(scheme.onDanger, scheme.danger)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(scheme.danger, scheme.bg)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(scheme.success, scheme.bg)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(scheme.warning, scheme.bg)).toBeGreaterThanOrEqual(4.5)
     }
-    const contrast = (a: string, b: string): number => {
-      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-      return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05)
-    }
-    expect(light.verifiedFill).toBe(tokens.color.sky["600"])
-    expect(dark.verifiedFill).toBe(darkColor.brand.sky)
-    expect(contrast(light.onAccent, light.verifiedFill)).toBeGreaterThanOrEqual(3)
-    expect(contrast(dark.onAccent, dark.verifiedFill)).toBeGreaterThanOrEqual(3)
   })
 
-  it("makes the lightbox scrim the darkest of the four, in both schemes", () => {
+  it("gives control outlines the 3:1 non-text contrast on the ground", () => {
+    for (const scheme of [light, dark]) {
+      expect(contrast(scheme.outline, scheme.bg)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it("keeps the lightbox scrim darker than the modal scrim", () => {
+    const alphaOf = (value: string): number => Number(/rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(value)?.[1])
+    for (const scheme of [light, dark]) {
+      expect(alphaOf(scheme.scrimLightbox)).toBeGreaterThan(alphaOf(scheme.scrim))
+      expect(alphaOf(scheme.scrimLightbox)).toBeLessThan(1)
+    }
+  })
+
+  it("draws chrome over the map opaque, with only the iOS dock keeping a near-opaque material", () => {
     const alphaOf = (value: string): number => {
       const parsed = /rgba\(\d+,\d+,\d+,([\d.]+)\)/.exec(value)
-      expect(parsed, `${value} is not an rgba() scrim`).not.toBeNull()
-      return Number(parsed?.[1])
+      return parsed ? Number(parsed[1]) : 1
     }
-    for (const scheme of [light, dark]) {
-      const family = [scheme.scrim, scheme.scrimModal, scheme.scrimStrong].map(alphaOf)
-      const lightbox = alphaOf(scheme.scrimLightbox)
-      for (const alpha of family) expect(lightbox).toBeGreaterThan(alpha)
-      expect(lightbox).toBeLessThan(1)
-    }
-  })
-
-  it("re-derives the dark aliases from the dark palette", () => {
-    expect(dark.bg).toBe(darkColor.neutral.paper)
-    expect(dark.surface).toBe(darkColor.neutral.card)
-    expect(dark.text).toBe(darkColor.neutral.ink)
-    expect(dark.border).toBe(darkColor.neutral.ink5)
-    expect(dark.accent).toBe(darkColor.brand.bloom)
-    expect(dark.category.hazard).toBe(darkColor.category.hazard)
-    expect(dark.shadowColor).toBe("#000000")
-  })
-
-  it("passes the semantic roles through from the palette, unrecoloured", () => {
-    expect(light.dangerInk).toBe(tokens.color.semantic.dangerInk)
-    expect(light.chartInk).toBe(tokens.color.semantic.chartInk)
-    expect(light.chartTrack).toBe(tokens.color.semantic.chartTrack)
-    expect(light.selectedFill).toBe(tokens.color.semantic.selectedFill)
-    expect(dark.dangerInk).toBe(darkColor.semantic.dangerInk)
-    expect(dark.chartInk).toBe(darkColor.semantic.chartInk)
-    expect(dark.selectedFill).toBe(darkColor.semantic.selectedFill)
-  })
-
-  it("labels the coral CTA with the scheme's ink neutral, leaving onAccent alone", () => {
-    expect(light.onCta).toBe(tokens.color.neutral.ink)
-    expect(dark.onCta).toBe(darkColor.neutral.paper)
-    expect(light.onAccent).toBe("#FFFFFF")
-    expect(dark.onAccent).toBe(darkColor.neutral.paper)
-  })
-
-  it("inverts the glass active state with the palette", () => {
-    const lightGlass = makeGlass("light")
-    const darkGlass = makeGlass("dark")
-    expect(leafPaths(darkGlass).sort()).toEqual(leafPaths(lightGlass).sort())
-    expect(lightGlass.active).toEqual({ fill: tokens.color.neutral.ink, icon: tokens.color.neutral.card })
-    expect(darkGlass.active).toEqual({ fill: darkColor.neutral.ink, icon: darkColor.neutral.card })
-    for (const glass of [lightGlass, darkGlass]) {
-      for (const geometry of ["height", "orbSize", "radius"]) {
-        expect(glass.dock, geometry).not.toHaveProperty(geometry)
+    for (const scheme of ["light", "dark"] as const) {
+      const chrome = makeChrome(scheme)
+      expect(leafPaths(chrome).sort()).toEqual(leafPaths(makeChrome("light")).sort())
+      for (const surface of [chrome.button, chrome.sheet, chrome.popover]) {
+        expect(alphaOf(surface.fill)).toBe(1)
+        expect(surface.blurIntensity).toBe(0)
       }
+      expect(alphaOf(chrome.dock.fill)).toBeGreaterThanOrEqual(0.94)
+      expect(chrome.active).toEqual({ fill: colorSchemes[scheme].role.action, icon: colorSchemes[scheme].role.onAction })
     }
-    expect(darkGlass.dock.blurIntensity).toBe(lightGlass.dock.blurIntensity)
   })
 })

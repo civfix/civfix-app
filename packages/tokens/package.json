@@ -35,6 +35,16 @@
         "default": "./dist/chip-contrast.cjs"
       }
     },
+    "./css": {
+      "import": {
+        "types": "./dist/css.d.ts",
+        "default": "./dist/css.js"
+      },
+      "require": {
+        "types": "./dist/css.d.cts",
+        "default": "./dist/css.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

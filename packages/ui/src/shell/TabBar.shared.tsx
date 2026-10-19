@@ -2,7 +2,7 @@ import React, { useCallback } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Icon, iconMap, type LucideIcon } from "../typography"
-import { BlurSurface } from "../surface"
+import { ChromeSurface } from "../surface"
 import { searchModeFor, useNavStore, type View as NavView } from "../nav"
 import { discardSearchInput } from "../bodies/search/searchRecentStore"
 import { openReportFlow } from "../bodies/composerCreateFlow"
@@ -10,8 +10,7 @@ import { useT } from "../i18n"
 import { useHaptics } from "../capabilities"
 import { DOCK_ORB } from "./expandedFramePlan"
 import {
-  DOCK_ORB_GLYPH_SIZE,
-  DOCK_TAB_GLYPH_SIZE,
+  TAB_ICON,
   TAB_BAR_HEIGHT,
   TAB_SPECS,
   activeTabIndex,
@@ -108,7 +107,7 @@ export function TabButton({
   const th = useTheme()
   const { t } = useT("nav")
   const label = t(tab.labelKey)
-  const color = th.colors.textMuted
+  const color = th.colors.text2
   return (
     <Pressable
       onPress={onPress}
@@ -118,7 +117,7 @@ export function TabButton({
       accessibilityLabel={label}
       style={({ pressed }) => [styles.tab, pressed ? styles.pressed : null]}
     >
-      <Icon icon={tab.icon} size={DOCK_TAB_GLYPH_SIZE} color={color} />
+      <Icon icon={tab.icon} size={TAB_ICON} color={color} />
     </Pressable>
   )
 }
@@ -134,11 +133,11 @@ export function SearchOrb({ active, onPress }: { active: boolean; onPress: () =>
       accessibilityState={{ selected: active }}
       {...({ "aria-pressed": active } as object)}
       accessibilityLabel={t("tab.search")}
-      style={({ pressed }) => [styles.orb, th.shadows.s3, pressed ? styles.pressed : null]}
+      style={({ pressed }) => [styles.orb, th.shadows.overlay, pressed ? styles.pressed : null]}
     >
-      <BlurSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+      <ChromeSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
       <View style={styles.orbIcon}>
-        <Icon icon={iconMap.Search} size={DOCK_ORB_GLYPH_SIZE} color={active ? th.colors.accent : th.colors.textMuted} />
+        <Icon icon={iconMap.Search} size={TAB_ICON} color={active ? th.colors.action : th.colors.text2} />
       </View>
     </Pressable>
   )
@@ -162,7 +161,7 @@ export const useTabBarStyles = makeThemedStyles((t) => ({
     height: BAR_HEIGHT,
     borderRadius: BAR_HEIGHT / 2,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.button.border,
+    borderColor: t.chrome.button.border,
     overflow: "hidden",
     justifyContent: "center",
   },
@@ -182,14 +181,14 @@ export const useTabBarStyles = makeThemedStyles((t) => ({
     top: PILL_INSET,
     height: BAR_HEIGHT - PILL_INSET * 2,
     borderRadius: (BAR_HEIGHT - PILL_INSET * 2) / 2,
-    backgroundColor: t.glass.button.fill,
+    backgroundColor: t.chrome.button.fill,
   },
   orb: {
     width: DOCK_ORB,
     height: DOCK_ORB,
     borderRadius: DOCK_ORB / 2,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.glass.button.border,
+    borderColor: t.chrome.button.border,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -209,6 +208,6 @@ export const useTabBarStyles = makeThemedStyles((t) => ({
 
 export function BarGlass() {
   const styles = useTabBarStyles()
-  return <BlurSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+  return <ChromeSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
 }
 

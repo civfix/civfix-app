@@ -9,7 +9,7 @@ import { Pressable, View } from "react-native"
 import { useRouter } from "expo-router"
 import { ScrollView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { PrimaryButton, Text, useNavStore } from "@civfix/ui"
+import { Button, Text, useNavStore } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 import { makeThemedStyles, useReducedMotion, useTheme } from "@/theme"
 import { Wordmark } from "@/components/Wordmark"
@@ -27,7 +27,7 @@ const STAGES: Record<NotFoundVariant, React.ComponentType<{ live: boolean }>> = 
 
 // The phone geometry of community-web's not-found.css.
 const STAGE_HEIGHT = 240
-const EYEBROW_TRACKING = 0.08
+const HOME_WORDMARK_SIZE = 24
 
 export default function NotFoundScreen() {
   const { t } = useT("not-found")
@@ -57,7 +57,7 @@ export default function NotFoundScreen() {
           hitSlop={theme.space["2"]}
           style={styles.homeLink}
         >
-          <Wordmark size={theme.fontSize["24"]} />
+          <Wordmark size={HOME_WORDMARK_SIZE} />
         </Pressable>
       </View>
       {/* The stage mounts once the motion preference is known, so it starts in the right mode. */}
@@ -66,16 +66,16 @@ export default function NotFoundScreen() {
           {reduced === null ? null : <Stage live={!reduced} />}
         </View>
         <View style={styles.copy}>
-          <Text style={styles.eyebrow} color={theme.colors.textSubtle}>
+          <Text variant="footnoteStrong" style={styles.eyebrow} color={theme.colors.text3}>
             {t("eyebrow")}
           </Text>
-          <Text variant="display" accessibilityRole="header" textBreakStrategy="balanced" style={styles.headline}>
+          <Text variant="title1" accessibilityRole="header" textBreakStrategy="balanced" style={styles.headline}>
             {t(`variants.${variant}.headline`)}
           </Text>
-          <Text style={styles.supporting} color={theme.colors.textMuted}>
+          <Text variant="body" style={styles.supporting} color={theme.colors.text2}>
             {t(`variants.${variant}.supporting`)}
           </Text>
-          <PrimaryButton label={t("cta")} onPress={home} style={styles.cta} />
+          <Button label={t("cta")} onPress={home} style={styles.cta} />
         </View>
       </View>
     </ScrollView>
@@ -118,19 +118,13 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
   },
   eyebrow: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["12"],
-    letterSpacing: t.fontSize["12"] * EYEBROW_TRACKING,
-    textTransform: "uppercase",
+    color: t.colors.text,
     textAlign: "center",
   },
   headline: {
-    lineHeight: t.fontSize["30"] * t.lineHeight.snug,
     textAlign: "center",
   },
   supporting: {
-    fontSize: t.fontSize["16"],
-    lineHeight: t.fontSize["16"] * t.lineHeight.base,
     textAlign: "center",
   },
   cta: {

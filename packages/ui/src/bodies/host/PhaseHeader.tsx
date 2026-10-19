@@ -4,8 +4,7 @@ import type { EventPhase } from "@civfix/contract"
 import { makeThemedStyles, useReducedMotion, useTheme, type Theme } from "../../theme"
 import { useT } from "../../i18n"
 import { MetaDot } from "../../primitives/MetaDot"
-import { PrimaryButton } from "../../primitives/PrimaryButton"
-import { SecondaryButton } from "../../primitives/SecondaryButton"
+import { Button } from "../../primitives/Button"
 import { Text, type LucideIcon } from "../../typography"
 
 const DOT_SIZE = 8
@@ -74,10 +73,10 @@ export function PhaseDot({ phase }: PhaseDotProps) {
 
 function phaseDotColor(t: Theme, phase: EventPhase): string {
   const byPhase: Record<EventPhase, string> = {
-    live: t.colors.successInk,
-    upcoming: t.colors.sky["500"],
-    cancelled: t.colors.dangerInk,
-    ended: t.colors.textSubtle,
+    live: t.colors.success,
+    upcoming: t.colors.text2,
+    cancelled: t.colors.danger,
+    ended: t.colors.text3,
   }
   return byPhase[phase]
 }
@@ -97,7 +96,7 @@ export function PhaseHeader({
     <View style={styles.root}>
       <View style={styles.phaseRow}>
         <PhaseDot phase={phase} />
-        <Text variant="label">{t(`phase.${phase}`)}</Text>
+        <Text variant="footnoteStrong">{t(`phase.${phase}`)}</Text>
         {relative !== null ? (
           <>
             <MetaDot />
@@ -107,7 +106,7 @@ export function PhaseHeader({
           </>
         ) : null}
       </View>
-      <Text variant="title" numberOfLines={2}>
+      <Text variant="title2" numberOfLines={2}>
         {title}
       </Text>
       <Text variant="caption" numberOfLines={2}>
@@ -116,7 +115,7 @@ export function PhaseHeader({
       {cta || secondary ? (
         <View style={[styles.actions, wide ? styles.actionsWide : null]}>
           {cta ? (
-            <PrimaryButton
+            <Button
               label={cta.label}
               icon={cta.icon}
               loading={cta.loading}
@@ -125,7 +124,7 @@ export function PhaseHeader({
             />
           ) : null}
           {secondary ? (
-            <SecondaryButton
+            <Button variant="secondary"
               label={secondary.label}
               icon={secondary.icon}
               onPress={secondary.onPress}

@@ -153,21 +153,21 @@ export function RichTextEditor({
           aria-describedby={describedBy ? `${describedBy} ${counterId}` : counterId}
           onKeyDown={onKeyDown}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full resize-y bg-console-surface px-token-3 py-token-2 font-mono text-token-13 leading-base text-console-ink placeholder:text-console-ink-3 focus-visible:outline-none focus-visible:shadow-console-ring"
+          className="w-full resize-y bg-console-surface px-token-3 py-token-2 font-mono text-footnote leading-normal text-console-ink placeholder:text-console-ink-3 focus-visible:outline-none focus-visible:shadow-console-ring"
         />
       </div>
       {linkError ? (
-        <p role="alert" className="text-token-12 font-medium text-console-bloom-strong">
+        <p role="alert" className="text-caption font-normal text-console-bloom-strong">
           {linkError}
         </p>
       ) : null}
       <div className="flex items-baseline justify-between gap-token-2">
-        <p className="text-token-12 font-semibold uppercase tracking-wider text-console-ink-3">
+        <p className="text-caption font-semibold text-console-ink-3">
           {t("editor.preview")}
         </p>
         <span
           aria-hidden
-          className="text-token-12 text-console-ink-3 [font-feature-settings:'tnum']"
+          className="text-caption text-console-ink-3 [font-feature-settings:'tnum']"
         >
           {remaining}
         </span>
@@ -177,7 +177,7 @@ export function RichTextEditor({
       </div>
       <div className="rounded-xs border border-console-line bg-console-tint px-token-3 py-token-3">
         {value.trim().length === 0 ? (
-          <p className="text-token-13 text-console-ink-3">{t("editor.preview_empty")}</p>
+          <p className="text-footnote text-console-ink-3">{t("editor.preview_empty")}</p>
         ) : (
           <MarkdownPreview source={value} maxChars={maxChars} />
         )}

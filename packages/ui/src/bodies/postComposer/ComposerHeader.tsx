@@ -32,10 +32,10 @@ export function ComposerHeader({
         {...focusRingProps}
         style={({ pressed }) => [styles.closeButton, pressed ? styles.buttonPressed : null]}
       >
-        <Icon icon={iconMap.Close} size={17} color={th.colors.text} strokeWidth={2} />
+        <Icon icon={iconMap.Close} size="md" color={th.colors.text} />
       </Pressable>
       <View pointerEvents="none" style={styles.headerTitleWrap}>
-        <Text accessibilityRole="header" style={styles.headerTitle}>{presentation.title}</Text>
+        <Text variant="title3" accessibilityRole="header" style={styles.headerTitle}>{presentation.title}</Text>
       </View>
       <View style={styles.headerSpacer} />
       <Pressable

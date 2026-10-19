@@ -1,14 +1,13 @@
 import React, { memo, useCallback, useMemo, useState } from "react"
 import { View, StyleSheet } from "react-native"
 import type { EventTeamInviteDTO, EventTeamMemberDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, headingLevel } from "../../theme"
+import { makeThemedStyles, headingLevel } from "../../theme"
 import { Text, iconMap } from "../../typography"
 import type { IconName } from "../../typography"
 import {
   LoadingState,
   ModalCardSheet,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
   useToast,
 } from "../../primitives"
 import { joinParts } from "../../primitives/joinParts"
@@ -113,14 +112,13 @@ const TeamMemberRow = memo(function TeamMemberRow({
       onOpenPerson={onOpenPerson}
       openA11yLabel={tMembers("row.viewProfileA11y", { name: person.name })}
       nameSuffix={
-        <RoleChip
+        <RoleChip tone={member.role === "organizer" ? "lead" : "neutral"}
           label={tEnums(`cleanupMemberRole.${member.role}`)}
-          tone={member.role === "organizer" ? "lead" : "neutral"}
         />
       }
       trailing={
         joined ? (
-          <Text style={styles.joined} numberOfLines={1}>
+          <Text variant="caption" style={styles.joined} numberOfLines={1}>
             {t("members.joined", { when: joined })}
           </Text>
         ) : null
@@ -156,26 +154,26 @@ function InviteRow({
     <View style={styles.inviteRow}>
       <View style={styles.inviteMeta}>
         <View style={styles.inviteNameLine}>
-          <Text style={styles.inviteName} numberOfLines={1}>
+          <Text variant="headline" style={styles.inviteName} numberOfLines={1}>
             {inviteDisplayName(invite, t("invites.unknown"))}
           </Text>
           <RoleChip label={tEnums(`cleanupMemberRole.${invite.role}`)} />
         </View>
         {sub ? (
-          <Text style={styles.inviteSub} numberOfLines={1}>
+          <Text variant="caption" style={styles.inviteSub} numberOfLines={1}>
             {sub}
           </Text>
         ) : null}
       </View>
       {invite.status === "pending" ? (
-        <SecondaryButton
+        <Button variant="secondary"
           label={t("invites.revoke")}
-          size="sm"
+          size="compact"
           disabled={revokePending}
           onPress={() => onRevoke(invite.id)}
         />
       ) : (
-        <Text style={styles.inviteStatus}>{t(`invites.status_${invite.status}`)}</Text>
+        <Text variant="captionStrong" style={styles.inviteStatus}>{t(`invites.status_${invite.status}`)}</Text>
       )}
     </View>
   )
@@ -183,7 +181,6 @@ function InviteRow({
 
 export function HostTeamBody({ id }: { id: string }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("host-team")
   const { locale } = useLocale()
   const { ScrollView } = useScrollHost()
@@ -268,33 +265,33 @@ export function HostTeamBody({ id }: { id: string }) {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title} numberOfLines={2}>
+      <Text variant="title2" style={styles.title} numberOfLines={2}>
         {cleanup.data.title}
       </Text>
 
       <View style={styles.section}>
         <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
+          <Text variant="captionStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
             {t("members.title")}
           </Text>
-          <PrimaryButton
+          <Button
             label={t("invite.action")}
             icon={iconMap.UserPlus}
-            variant="outline"
+            variant="secondary"
             disabled={quotaReached}
             onPress={() => setInviteOpen(true)}
           />
         </View>
-        {quotaReached ? <Text style={styles.muted}>{t("invite.limit_reached")}</Text> : null}
+        {quotaReached ? <Text variant="footnote" style={styles.muted}>{t("invite.limit_reached")}</Text> : null}
 
         {team.isLoading ? (
           <LoadingState skeleton="person" rows={4} />
         ) : team.isError ? (
-          <Text style={styles.muted} accessibilityRole="alert">
+          <Text variant="footnote" style={styles.muted} accessibilityRole="alert">
             {t("state.error_body")}
           </Text>
         ) : members.length === 0 ? (
-          <Text style={styles.muted}>{t("members.empty_body")}</Text>
+          <Text variant="footnote" style={styles.muted}>{t("members.empty_body")}</Text>
         ) : (
           members.map((member) => (
             <TeamMemberRow
@@ -314,7 +311,7 @@ export function HostTeamBody({ id }: { id: string }) {
 
       {invites.length > 0 ? (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
+          <Text variant="captionStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
             {t("invites.title")}
           </Text>
           {invites.map((invite) => (
@@ -339,20 +336,18 @@ export function HostTeamBody({ id }: { id: string }) {
         visible={pendingRevoke !== null}
         onClose={() => setPendingRevoke(null)}
         onCommit={onConfirmRevoke}
-        headerIcon="Clock"
-        headerIconColor={th.colors.bloom["600"]}
         title={t("invites.revoke_title")}
         dismissLabel={t("common:dismiss")}
         backdropDismissDisabled={revokeInvite.isPending}
         actions={
           <>
-            <SecondaryButton
+            <Button variant="secondary"
               label={t("common:cancel")}
-              size="sm"
+              size="compact"
               disabled={revokeInvite.isPending}
               onPress={() => setPendingRevoke(null)}
             />
-            <PrimaryButton
+            <Button
               label={t("invites.revoke")}
               variant="destructive"
               onPress={onConfirmRevoke}
@@ -362,7 +357,7 @@ export function HostTeamBody({ id }: { id: string }) {
           </>
         }
       >
-        <Text style={styles.muted}>{t("invites.revoke_body")}</Text>
+        <Text variant="footnote" style={styles.muted}>{t("invites.revoke_body")}</Text>
       </ModalCardSheet>
     </ScrollView>
   )
@@ -379,14 +374,10 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["4"],
   },
   title: {
-    fontFamily: t.fontFamily.displayBold,
-    fontSize: t.fontSize["20"],
     color: t.colors.text,
   },
   muted: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   section: {
     gap: t.space["2"],
@@ -398,11 +389,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
   },
   sectionTitle: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   inviteRow: {
     flexDirection: "row",
@@ -410,7 +397,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   inviteMeta: {
     flex: 1,
@@ -419,30 +406,22 @@ const useStyles = makeThemedStyles((t) => ({
   inviteNameLine: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
   },
   inviteName: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   inviteSub: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
-    marginTop: 2,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   inviteStatus: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   joined: {
     flexShrink: 0,
     maxWidth: 120,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

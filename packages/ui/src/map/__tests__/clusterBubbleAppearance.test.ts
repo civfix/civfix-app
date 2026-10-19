@@ -33,7 +33,7 @@ describe("clusterBubbleAppearance", () => {
         const { fill, label } = clusterBubbleAppearance(
           tone,
           scheme,
-          makeThemeColors(scheme).onAccent,
+          makeThemeColors(scheme).onAction,
         )
         expect(contrast(label, fill), `${tone}/${scheme}`).toBeGreaterThanOrEqual(4.5)
       }
@@ -42,12 +42,12 @@ describe("clusterBubbleAppearance", () => {
 
   it("gives the events tone the cleanup colour so it reads apart from a reports bubble", () => {
     for (const scheme of SCHEMES) {
-      const onAccent = makeThemeColors(scheme).onAccent
-      expect(clusterBubbleAppearance("events", scheme, onAccent).fill).toBe(
+      const onAction = makeThemeColors(scheme).onAction
+      expect(clusterBubbleAppearance("events", scheme, onAction).fill).toBe(
         colorSchemes[scheme].cleanup,
       )
-      expect(clusterBubbleAppearance("reports", scheme, onAccent).fill).toBe(
-        colorSchemes[scheme].brand.bloom,
+      expect(clusterBubbleAppearance("reports", scheme, onAction).fill).toBe(
+        colorSchemes[scheme].role.action,
       )
     }
   })

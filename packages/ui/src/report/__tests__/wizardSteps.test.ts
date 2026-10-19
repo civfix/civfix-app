@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { colorSchemes } from "@civfix/tokens"
 import { sliceBetween } from "../../__tests__/sourceGuards"
 import { reportFlowPart, reportFlowSource } from "../../bodies/reportFlow/__tests__/reportFlowSource"
 import {
@@ -442,16 +443,13 @@ describe("the report root's chrome", () => {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
     return (hi + 0.05) / (lo + 0.05)
   }
-  const CARD = "#FFFDF8"
-  const BLOOM_500 = "#F0685C"
-  const BLOOM_700 = "#C74537"
-
-  it("keeps the capture card's copy above the 4.5:1 AA floor", () => {
-    expect(contrast(CARD, BLOOM_500)).toBeLessThan(4.5)
-    expect(contrast(CARD, BLOOM_700)).toBeGreaterThanOrEqual(4.5)
-    expect(wizardSource).toContain('backgroundColor: t.colors.bloom["700"]')
+  it("keeps the capture card's copy above the 4.5:1 AA floor in both schemes", () => {
+    for (const scheme of [colorSchemes.light, colorSchemes.dark]) {
+      expect(contrast(scheme.role.surface, scheme.role.action)).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(wizardSource).toMatch(/photoDrop: \{[^}]*backgroundColor: t\.colors\.action,/)
     const sub = /photoDropSub: \{[^}]*\}/.exec(wizardSource)?.[0] ?? ""
-    expect(sub).toContain("t.colors.neutral.card")
+    expect(sub).toContain("t.colors.surface")
     expect(sub).not.toContain("opacity")
   })
 
@@ -674,7 +672,7 @@ describe("the capture review shows no location banner", () => {
   it("leaves the location surfaces that DO belong to the flow untouched", () => {
     expect(wizardCode).toContain("function CompactLocationField(")
     expect(wizardCode).toContain("const label = useReverseLabel(point)")
-    expect(wizardSource).toContain('<Text style={flowStyles.fieldLabel}>{t("review.where_label")}</Text>')
+    expect(wizardSource).toMatch(/<Text(?: variant="\w+")? style=\{flowStyles\.fieldLabel\}>\{t\("review\.where_label"\)\}<\/Text>/)
   })
 
   it("stops CaptureStep reading the draft's coordinate at all", () => {

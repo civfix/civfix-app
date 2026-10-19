@@ -18,7 +18,6 @@ import { IosKeyboardAvoidingView } from "../shell/IosKeyboardAvoidingView"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useKeyboardVisible } from "../shell/useKeyboardVisible"
 import { useKeyboardReserve } from "../shell/useKeyboardReserve"
-import { DETAIL_BACK_ICON_SIZE } from "../shell/detailHeader"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { clearThreadJumpParam } from "../nav/verbs"
 import { todayKey, withinEditWindow, type DayLabelOptions } from "./relativeTime"
@@ -44,6 +43,7 @@ import { useConvoHeaderStyles } from "./conversation/convoHeaderStyles"
 import { ChatEmbedScopeProvider, useOwnChatEmbedScope } from "./conversation/chatEmbedScope"
 import { viewportWindowKeys } from "./conversation/embedScheduler"
 import { normalizeHandle } from "./mentionText"
+import { BackButton } from "../shell/ScreenHeader"
 
 export interface ConversationBodyProps {
   id: string
@@ -63,22 +63,12 @@ export interface ConversationBodyProps {
 
 function PinnedOnlyHeader({ mode, onBack }: { mode: LayoutMode; onBack: () => void }) {
   const styles = useConvoHeaderStyles()
-  const th = useTheme()
   const { t } = useT("conversation")
   return (
     <View style={styles.convoBar}>
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("header.back")}
-        hitSlop={8}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.back, pressed ? styles.backPressed : null]}
-      >
-        <Icon icon={iconMap.ArrowLeft} size={DETAIL_BACK_ICON_SIZE} color={th.colors.text} />
-      </Pressable>
+      <BackButton onPress={onBack} accessibilityLabel={t("header.back")} />
       <View style={styles.convoTitles}>
-        <Text
+        <Text variant="body"
           style={[styles.convoTitle, mode === "expanded" ? styles.convoTitleExpanded : null]}
           numberOfLines={1}
           accessibilityRole="header"
@@ -110,9 +100,9 @@ function TranscriptEmpty({
     return (
       <View style={[styles.center, style]} onLayout={onLayout}>
         <View style={[styles.emptyIcon, styles.emptyIconMoss]}>
-          <Icon icon={iconMap.Pin} size={28} color={th.colors.brand.moss} />
+          <Icon icon={iconMap.Pin} size="lg" color={th.colors.action} />
         </View>
-        <Text variant="title" style={styles.emptyTitle}>
+        <Text variant="title2" style={styles.emptyTitle}>
           {t("pins.empty")}
         </Text>
       </View>
@@ -121,12 +111,12 @@ function TranscriptEmpty({
   return (
     <View style={[styles.center, style]} onLayout={onLayout}>
       <View style={[styles.emptyIcon, styles.emptyIconMoss]}>
-        <Icon icon={iconMap.MessageCircle} size={28} color={th.colors.brand.moss} />
+        <Icon icon={iconMap.MessageCircle} size="lg" color={th.colors.action} />
       </View>
-      <Text variant="title" style={styles.emptyTitle}>
+      <Text variant="title2" style={styles.emptyTitle}>
         {t("list.empty_title")}
       </Text>
-      <Text variant="body" color={th.colors.textMuted} style={styles.emptyBody}>
+      <Text variant="body" color={th.colors.text2} style={styles.emptyBody}>
         {isGroup ? t("list.empty_body_group") : t("list.empty_body_dm")}
       </Text>
     </View>
@@ -146,8 +136,8 @@ function ConversationStatusRows({
   if (errorBanner) {
     return (
       <View style={styles.errorRow} accessibilityRole="alert">
-        <Icon icon={iconMap.AlertCircle} size={15} color={th.colors.bloom["600"]} />
-        <Text variant="caption" color={th.colors.bloom["600"]} style={styles.errorText} numberOfLines={2}>
+        <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
+        <Text variant="caption" color={th.colors.danger} style={styles.errorText} numberOfLines={2}>
           {errorBanner}
         </Text>
       </View>
@@ -156,8 +146,8 @@ function ConversationStatusRows({
   if (connection === "open") return null
   return (
     <View style={styles.offlineRow} accessibilityLiveRegion="polite">
-      <Icon icon={iconMap.WifiOff} size={13} color={th.colors.textSubtle} />
-      <Text variant="caption" color={th.colors.textSubtle} style={styles.offlineText} numberOfLines={2}>
+      <Icon icon={iconMap.WifiOff} size="sm" color={th.colors.text3} />
+      <Text variant="caption" color={th.colors.text3} style={styles.offlineText} numberOfLines={2}>
         {connection === "connecting" ? t("connection.reconnecting") : t("connection.offline")}
       </Text>
     </View>
@@ -542,19 +532,19 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
     <ChatEmbedScopeProvider value={embedScope}>
       {chat.isLoading && chat.items.length === 0 ? (
         <View style={styles.center}>
-          <Text variant="body" color={th.colors.textMuted}>
+          <Text variant="body" color={th.colors.text2}>
             {t("list.loading")}
           </Text>
         </View>
       ) : chat.isError && chat.items.length === 0 && !errorBanner ? (
         <View style={styles.center}>
           <View style={styles.emptyIcon}>
-            <Icon icon={iconMap.CloudOff} size={28} color={th.colors.textSubtle} />
+            <Icon icon={iconMap.CloudOff} size="lg" color={th.colors.text3} />
           </View>
-          <Text variant="title" style={styles.emptyTitle}>
+          <Text variant="title2" style={styles.emptyTitle}>
             {t("list.error_title")}
           </Text>
-          <Text variant="body" color={th.colors.textMuted} style={styles.emptyBody}>
+          <Text variant="body" color={th.colors.text2} style={styles.emptyBody}>
             {t("list.error_body")}
           </Text>
         </View>
@@ -592,8 +582,8 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
               {...focusRingProps}
               style={({ pressed }) => [styles.newPill, pressed ? styles.pressed : null]}
             >
-              <Icon icon={iconMap.ArrowDown} size={14} color={th.colors.onAccent} />
-              <Text style={styles.newPillText}>{t("jump.back_to_latest")}</Text>
+              <Icon icon={iconMap.ArrowDown} size="sm" color={th.colors.onAction} />
+              <Text variant="captionStrong" style={styles.newPillText}>{t("jump.back_to_latest")}</Text>
             </Pressable>
           ) : hasNewBelow ? (
             <Pressable
@@ -603,8 +593,8 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
               {...focusRingProps}
               style={({ pressed }) => [styles.newPill, pressed ? styles.pressed : null]}
             >
-              <Icon icon={iconMap.ChevronDown} size={14} color={th.colors.onAccent} />
-              <Text style={styles.newPillText}>{t("list.new_messages")}</Text>
+              <Icon icon={iconMap.ChevronDown} size="sm" color={th.colors.onAction} />
+              <Text variant="captionStrong" style={styles.newPillText}>{t("list.new_messages")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -615,7 +605,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
       {showJoinBanner && !pinnedOnly ? (
         <View style={styles.joinBanner}>
           <View style={styles.joinBannerText}>
-            <Icon icon={iconMap.MessageCircle} size={16} color={th.colors.brand.moss} />
+            <Icon icon={iconMap.MessageCircle} size="sm" color={th.colors.action} />
             <Text variant="caption" color={th.colors.text} style={styles.joinBannerLabel} numberOfLines={2}>
               {t("join.prompt")}
             </Text>
@@ -628,7 +618,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
             {...focusRingProps}
             style={({ pressed }) => [styles.joinBannerBtn, pressed || joinChat.isPending ? styles.pressed : null]}
           >
-            <Text style={styles.joinBannerBtnText}>{t("join.action")}</Text>
+            <Text variant="footnoteStrong" style={styles.joinBannerBtnText}>{t("join.action")}</Text>
           </Pressable>
         </View>
       ) : null}

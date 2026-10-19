@@ -73,7 +73,7 @@ function PanelBars({
   const rows = visibleRows(panel)
   return (
     <div>
-      <h3 className="mb-token-2 text-token-12 font-bold uppercase tracking-wider text-console-ink-3">
+      <h3 className="mb-token-2 text-caption font-bold text-console-ink-3">
         {title}
       </h3>
       {panelIsBlank(panel) ? (
@@ -96,7 +96,7 @@ function PanelBars({
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-      <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">{title}</h2>
+      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">{title}</h2>
       {children}
     </section>
   )
@@ -268,7 +268,7 @@ export function AnalyticsScreen() {
               options={RANGES.map((value) => ({ value, label: t(`range.${value}`) }))}
             />
           ) : (
-            <p className="text-token-12 text-console-ink-3">{t("range.whole_event")}</p>
+            <p className="text-caption text-console-ink-3">{t("range.whole_event")}</p>
           )}
           <ConsoleButton
             variant="outline"
@@ -417,7 +417,7 @@ function AttendanceTab({
       {(data) => (
         <div className="flex flex-col gap-token-4">
           <Card title={t("attendance.arrivals")}>
-            <p className="mb-token-2 text-token-12 text-console-ink-3">
+            <p className="mb-token-2 text-caption text-console-ink-3">
               {t("attendance.arrivals_hint")}
             </p>
             <Histogram
@@ -435,14 +435,14 @@ function AttendanceTab({
           <Card title={t("attendance.rates")}>
             <dl className="grid grid-cols-2 gap-token-4">
               <div>
-                <dt className="text-token-12 text-console-ink-3">{t("attendance.check_in_rate")}</dt>
-                <dd className="text-token-20 font-bold text-console-ink">
+                <dt className="text-caption text-console-ink-3">{t("attendance.check_in_rate")}</dt>
+                <dd className="text-title2 font-bold text-console-ink">
                   <AnalyticsValue value={data.checkInRate.value} kind="rate" k={k} />
                 </dd>
               </div>
               <div>
-                <dt className="text-token-12 text-console-ink-3">{t("attendance.no_show_rate")}</dt>
-                <dd className="text-token-20 font-bold text-console-ink">
+                <dt className="text-caption text-console-ink-3">{t("attendance.no_show_rate")}</dt>
+                <dd className="text-title2 font-bold text-console-ink">
                   <AnalyticsValue value={data.noShowRate.value} kind="rate" k={k} />
                 </dd>
               </div>
@@ -488,27 +488,27 @@ function MessagingTab({
           <Card title={t("messaging.totals")}>
             <dl className="grid grid-cols-3 gap-token-4">
               <div>
-                <dt className="text-token-12 text-console-ink-3">
+                <dt className="text-caption text-console-ink-3">
                   {t("messaging.broadcasts_sent")}
                 </dt>
-                <dd className="text-token-20 font-bold text-console-ink">
+                <dd className="text-title2 font-bold text-console-ink">
                   <AnalyticsValue value={data.broadcastsSent} k={k} />
                 </dd>
               </div>
               <div>
-                <dt className="text-token-12 text-console-ink-3">{t("messaging.recipients")}</dt>
-                <dd className="text-token-20 font-bold text-console-ink">
+                <dt className="text-caption text-console-ink-3">{t("messaging.recipients")}</dt>
+                <dd className="text-title2 font-bold text-console-ink">
                   <AnalyticsValue value={data.recipients} k={k} />
                 </dd>
               </div>
               <div>
-                <dt className="text-token-12 text-console-ink-3">{t("messaging.unsubscribes")}</dt>
-                <dd className="text-token-20 font-bold text-console-ink">
+                <dt className="text-caption text-console-ink-3">{t("messaging.unsubscribes")}</dt>
+                <dd className="text-title2 font-bold text-console-ink">
                   <AnalyticsValue value={data.unsubscribes} k={k} />
                 </dd>
               </div>
             </dl>
-            <p className="mt-token-2 text-token-12 text-console-ink-3">
+            <p className="mt-token-2 text-caption text-console-ink-3">
               {t("messaging.no_tracking")}
             </p>
           </Card>

@@ -1,7 +1,7 @@
 import React, { useCallback } from "react"
 import { View } from "react-native"
 import type { NotificationPrefsDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme } from "../theme"
+import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import {
   Toggle,
@@ -21,20 +21,19 @@ import {
 import { usePush } from "../capabilities"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
-import { SectionEyebrow } from "./profile/SectionHeadings"
+import { ProfileSectionHeader } from "./profile/SectionHeadings"
 
 function SectionLabel({ children }: { children: string }) {
   const styles = useStyles()
   return (
     <View style={styles.sectionLabelRow}>
-      <SectionEyebrow inline>{children}</SectionEyebrow>
+      <ProfileSectionHeader inline>{children}</ProfileSectionHeader>
     </View>
   )
 }
 
 export function NotificationPrefsBody() {
   const styles = useStyles()
-  const th = useTheme()
   const { ScrollView } = useScrollHost()
   const { t } = useT("notifications-prefs")
   const { isAuthenticated, isPending } = useAuthState()
@@ -71,7 +70,6 @@ export function NotificationPrefsBody() {
       <View style={styles.stateFill}>
         <SignInPrompt
           icon={iconMap.Bell}
-          iconSize={32}
           variant="detail"
           title={t("signedOut.title")}
           body={t("signedOut.body")}
@@ -101,12 +99,9 @@ export function NotificationPrefsBody() {
   if (query.isError || !prefs) {
     return (
       <View style={styles.stateFill}>
-        <EmptyState
+        <EmptyState kind="error"
           variant="detail"
-          tone="neutral"
           icon={iconMap.CloudOff}
-          iconColor={th.colors.textSubtle}
-          iconSize={30}
           title={t("error.title")}
           body={t("error.body")}
         />
@@ -164,6 +159,7 @@ export function NotificationPrefsBody() {
 const useStyles = makeThemedStyles((t) => ({
   scroll: {
     flex: 1,
+    backgroundColor: t.colors.bgGrouped,
   },
   content: {
     paddingHorizontal: t.space["4"],
@@ -177,7 +173,7 @@ const useStyles = makeThemedStyles((t) => ({
   sectionLabelRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     marginBottom: t.space["3"],
   },
   sectionGap: {

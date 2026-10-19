@@ -4,7 +4,7 @@ import type { Theme } from "../../theme"
 export function applyPinElementTheme(el: HTMLElement, t: Theme, fill: string): void {
   el.style.background = fill
   el.style.boxShadow = shadowSchemes[t.scheme].pin
-  el.style.border = `2px solid ${t.colors.onAccent}`
+  el.style.border = `2px solid ${t.colors.onAction}`
 }
 
 export function makePinElement(t: Theme, fill: string): HTMLDivElement {

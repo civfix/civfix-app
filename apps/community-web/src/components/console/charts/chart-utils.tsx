@@ -115,11 +115,11 @@ export function ChartTooltip({ tip }: { tip: TooltipState | null }) {
       className="pointer-events-none absolute z-console-raised -translate-x-1/2 -translate-y-full rounded-sm border border-console-line bg-console-surface px-token-3 py-token-2 shadow-console-2"
       style={{ left: tip.x, top: tip.y - TOOLTIP_LIFT }}
     >
-      <p className="whitespace-nowrap text-token-12 font-semibold text-console-ink">{tip.title}</p>
+      <p className="whitespace-nowrap text-caption font-semibold text-console-ink">{tip.title}</p>
       {tip.rows.map((row) => (
         <p
           key={row.label}
-          className="flex items-center gap-token-2 whitespace-nowrap text-token-12 text-console-ink-2"
+          className="flex items-center gap-token-2 whitespace-nowrap text-caption text-console-ink-2"
         >
           {row.color ? (
             <span
@@ -150,7 +150,7 @@ export function ChartLegend({ items, className }: { items: LegendItem[]; classNa
       {items.map((item) => (
         <span
           key={item.label}
-          className="flex items-center gap-token-1 text-token-12 text-console-ink-2"
+          className="flex items-center gap-token-1 text-caption text-console-ink-2"
         >
           <span aria-hidden className="h-2 w-2 rounded-pill" style={{ background: item.color }} />
           {item.label}

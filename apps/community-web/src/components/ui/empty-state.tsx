@@ -5,11 +5,11 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const PANEL_CLASSES =
-  "text-center rounded-lg border border-dashed border-ink-5 bg-paper2/50 px-6 py-12"
+  "text-center rounded-lg border border-dashed border-separator bg-fill/50 px-6 py-12"
 const ICON_BUBBLE_CLASSES =
-  "mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-pill bg-paper2 text-ink-3"
-const TITLE_CLASSES = "font-display font-bold text-ink text-token-20"
-const BODY_CLASSES = "mx-auto max-w-sm text-ink-3 mt-1.5 text-token-14"
+  "mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-pill bg-fill text-text-3"
+const TITLE_CLASSES = "font-display font-bold text-text text-title2"
+const BODY_CLASSES = "mx-auto max-w-sm text-text-3 mt-1.5 text-body"
 
 interface EmptyStateProps {
   /** A fully formed Lucide icon element, so each call site keeps its exact icon sizing. */

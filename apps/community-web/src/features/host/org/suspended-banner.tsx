@@ -13,10 +13,10 @@ export function SuspendedBanner() {
     >
       <ShieldAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-console-sun-strong" />
       <div className="min-w-0 flex-1">
-        <p className="text-token-13 font-bold text-console-ink">
+        <p className="text-footnote font-bold text-console-ink">
           {t("suspended.title", { defaultValue: "This organization is suspended by civfix." })}
         </p>
-        <p className="text-token-12 text-console-ink-2">
+        <p className="text-caption text-console-ink-2">
           {t("suspended.body", {
             defaultValue:
               "Members can view but not change it. Events, invites, verification and settings are read-only until the suspension is lifted.",

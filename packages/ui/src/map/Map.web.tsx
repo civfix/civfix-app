@@ -203,7 +203,7 @@ export const Map = React.forwardRef<MapHandle, MapProps>(function Map(props, ref
               signature: `${node.count}|${tone}`,
               anchor: "center",
               lngLat: [node.lng, node.lat],
-              node: <ClusterBubble count={node.count} tone={tone} />,
+              node: <ClusterBubble tone={tone} count={node.count} />,
               label: markerA11yLabel(node, t),
               onClick: () => pressCluster(node),
             })

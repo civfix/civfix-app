@@ -26,13 +26,13 @@ export function reportPinTarget(category: string | null | undefined): PinTarget 
 
 export function pinAppearanceFor(target: PinTarget, scheme: ColorSchemeName): PinAppearance {
   if (target.kind === "event") {
-    if (target.eventKind === "other_volunteer") {
-      return { fill: colorSchemes[scheme].brand.lilac, glyph: PIN_GLYPHS.other_volunteer! }
-    }
-    return { fill: cleanupColorFor(scheme), glyph: PIN_GLYPHS.cleanup! }
+    // Every event pin shares the one event hue; the glyph tells a cleanup from other volunteering, so
+    // no second event hue competes with the eight report categories.
+    const glyph = target.eventKind === "other_volunteer" ? PIN_GLYPHS.other_volunteer! : PIN_GLYPHS.cleanup!
+    return { fill: cleanupColorFor(scheme), glyph }
   }
   if (!target.category) {
-    return { fill: colorSchemes[scheme].brand.bloom, glyph: DROP_PIN_GLYPH }
+    return { fill: colorSchemes[scheme].role.action, glyph: DROP_PIN_GLYPH }
   }
   return { fill: categoryColor(target.category, scheme), glyph: glyphForCategory(target.category) }
 }
@@ -48,13 +48,13 @@ export function clusterToneFor(reportCount: number, eventCount: number): Cluster
   return reportCount <= 0 && eventCount > 0 ? "events" : "reports"
 }
 
-/** Whichever of the scheme's ink or `onAccent` reads better on `fill`, for a glyph, count or check. */
-export function inkOnFill(fill: string, scheme: ColorSchemeName, onAccent: string): string {
-  const key = `${scheme}|${onAccent}|${fill}`
+/** Whichever of the scheme's text ink or `onAction` reads better on `fill`, for a glyph, count or check. */
+export function inkOnFill(fill: string, scheme: ColorSchemeName, onAction: string): string {
+  const key = `${scheme}|${onAction}|${fill}`
   const known = inkByFill.get(key)
   if (known !== undefined) return known
-  const ink = colorSchemes[scheme].neutral.ink
-  const chosen = contrastRatio(ink, fill) >= contrastRatio(onAccent, fill) ? ink : onAccent
+  const ink = colorSchemes[scheme].role.text
+  const chosen = contrastRatio(ink, fill) >= contrastRatio(onAction, fill) ? ink : onAction
   inkByFill.set(key, chosen)
   return chosen
 }
@@ -64,13 +64,8 @@ const inkByFill = new Map<string, string>()
 const outlineByScheme = new Map<ColorSchemeName, string | null>()
 
 function pinFillsOf(scheme: ColorSchemeName): string[] {
-  const { brand, category } = colorSchemes[scheme]
-  return [
-    ...Object.keys(category).map((key) => categoryColor(key, scheme)),
-    cleanupColorFor(scheme),
-    brand.bloom,
-    brand.lilac,
-  ]
+  const { role, category } = colorSchemes[scheme]
+  return [...Object.keys(category).map((key) => categoryColor(key, scheme)), cleanupColorFor(scheme), role.action]
 }
 
 /**
@@ -87,18 +82,18 @@ export function pinOutlineFor(scheme: ColorSchemeName): string | null {
 function scoreOutline(scheme: ColorSchemeName): string | null {
   const ground = basemapPaper(scheme)
   if (pinFillsOf(scheme).every((fill) => contrastRatio(fill, ground) >= PIN_NON_TEXT_CONTRAST)) return null
-  const { ink, paper } = colorSchemes[scheme].neutral
-  return contrastRatio(ink, ground) >= contrastRatio(paper, ground) ? ink : paper
+  const { text, bg } = colorSchemes[scheme].role
+  return contrastRatio(text, ground) >= contrastRatio(bg, ground) ? text : bg
 }
 
 export function clusterBubbleAppearance(
   tone: ClusterTone,
   scheme: ColorSchemeName,
-  onAccent: string,
+  onAction: string,
 ): ClusterBubbleAppearance {
   const fill =
     tone === "events"
       ? pinAppearanceFor(eventPinTarget("cleanup"), scheme).fill
-      : colorSchemes[scheme].brand.bloom
-  return { fill, label: inkOnFill(fill, scheme, onAccent) }
+      : colorSchemes[scheme].role.action
+  return { fill, label: inkOnFill(fill, scheme, onAction) }
 }

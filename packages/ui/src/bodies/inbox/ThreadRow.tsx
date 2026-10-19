@@ -13,7 +13,6 @@ import {
   makeThemedStyles,
   hitSlopToTarget,
   space,
-  wash,
   useTheme,
   webHover,
   webTransition,
@@ -32,13 +31,11 @@ import { threadRoomId } from "../../data/threadRoom"
 
 type TFn = ReturnType<typeof useT>["t"]
 
-const ROW_PADDING_V = space["3"] + 2
+const ROW_PADDING_V = space["3"]
 const ROW_MIN_HEIGHT = 80
 const ROW_MENU_CHIP = 28
-const ROW_MENU_GLYPH = 16
 const ROW_MENU_SLOT = ROW_MENU_CHIP + space["2"]
 const ROW_MENU_HIT_SLOP = hitSlopToTarget(ROW_MENU_CHIP)
-const SWIPE_ACTION_GLYPH = 18
 
 /**
  * The row "More" chip is always mounted on web, because hover alone left keyboard, screen-reader and
@@ -91,8 +88,8 @@ function ThreadRowAction({
         pressed ? styles.swipeActionPressed : null,
       ]}
     >
-      <Icon icon={iconMap[icon]} size={SWIPE_ACTION_GLYPH} color={th.colors.neutral.card} />
-      <Text style={styles.swipeActionLabel} numberOfLines={1}>
+      <Icon icon={iconMap[icon]} size="md" color={th.colors.surface} />
+      <Text variant="captionStrong" style={styles.swipeActionLabel} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -231,31 +228,31 @@ export const ThreadRow = React.memo(function ThreadRow({
         <View style={styles.topRow}>
           {isChannel ? (
             <View accessible accessibilityLabel={t("row.a11y_channel")}>
-              <Icon icon={iconMap.Megaphone} size={13} color={th.colors.textMuted} />
+              <Icon icon={iconMap.Megaphone} size="sm" color={th.colors.text2} />
             </View>
           ) : null}
-          <Text style={[styles.title, unread ? styles.titleUnread : null]} numberOfLines={1}>
+          <Text variant="headline" style={[styles.title, unread ? styles.titleUnread : null]} numberOfLines={1}>
             {thread.title}
           </Text>
           {muted ? (
             <View accessible accessibilityLabel={t("row.a11y_muted")}>
-              <Icon icon={iconMap.BellOff} size={13} color={th.colors.textSubtle} />
+              <Icon icon={iconMap.BellOff} size="sm" color={th.colors.text3} />
             </View>
           ) : null}
-          {stamp ? <Text style={styles.ago}>{stamp}</Text> : null}
+          {stamp ? <Text variant="captionStrong" style={styles.ago}>{stamp}</Text> : null}
         </View>
         <View style={styles.lastRow}>
-          <Text style={[styles.last, unread ? styles.lastUnread : null]} numberOfLines={1}>
+          <Text variant="caption" style={[styles.last, unread ? styles.lastUnread : null]} numberOfLines={1}>
             {previewText(thread, t)}
           </Text>
           {unread ? (
             <View style={styles.unread}>
-              <Text style={styles.unreadText}>{unreadBadgeLabel(thread.unread)}</Text>
+              <Text variant="captionStrong" style={styles.unreadText}>{unreadBadgeLabel(thread.unread)}</Text>
             </View>
           ) : null}
         </View>
         {isGroup && thread.members > 0 ? (
-          <Text style={styles.sub}>
+          <Text variant="captionStrong" style={styles.sub}>
             {isChannel
               ? t("row.subscribers", { count: thread.members })
               : t("row.members", { count: thread.members })}
@@ -275,12 +272,11 @@ export const ThreadRow = React.memo(function ThreadRow({
             style={[styles.actionsLayer, { width: swipe.width, opacity: swipe.progress }]}
           >
             {rowActions.map((action) => (
-              <ThreadRowAction
+              <ThreadRowAction tone={action.tone}
                 key={action.key}
                 icon={action.icon}
                 label={action.label}
                 a11yLabel={action.a11yLabel}
-                tone={action.tone}
                 onPress={actionHandlers[action.key]}
               />
             ))}
@@ -316,7 +312,7 @@ export const ThreadRow = React.memo(function ThreadRow({
               state.pressed ? styles.menuChipPressed : null,
             ]}
           >
-            <Icon icon={iconMap.Ellipsis} size={ROW_MENU_GLYPH} color={th.colors.textMuted} />
+            <Icon icon={iconMap.Ellipsis} size="sm" color={th.colors.text2} />
           </Pressable>
         </View>
       ) : null}
@@ -351,10 +347,10 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.bg,
   },
   rowHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   rowPressed: {
-    backgroundColor: wash(t.colors.borderStrong, 0.35, t),
+    backgroundColor: t.colors.fillPressed,
   },
   actionsLayer: {
     position: "absolute",
@@ -371,21 +367,19 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["1"],
   },
   swipeActionMute: {
-    backgroundColor: t.colors.textMuted,
+    backgroundColor: t.colors.text2,
   },
   swipeActionRead: {
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.action,
   },
   swipeActionDelete: {
-    backgroundColor: t.colors.bloom["600"],
+    backgroundColor: t.colors.danger,
   },
   swipeActionPressed: {
     opacity: 0.85,
   },
   swipeActionLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 10.5,
-    color: t.colors.neutral.card,
+    color: t.colors.surface,
   },
   menuSlot: {
     width: ROW_MENU_SLOT,
@@ -406,16 +400,16 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     backgroundColor: t.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   menuChipConcealed: {
     opacity: 0,
   },
   menuChipHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   menuChipPressed: {
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
   meta: {
     flex: 1,
@@ -429,8 +423,6 @@ const useStyles = makeThemedStyles((t) => ({
   title: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 14.5,
     color: t.colors.text,
   },
   titleUnread: {
@@ -438,23 +430,18 @@ const useStyles = makeThemedStyles((t) => ({
   },
   ago: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   lastRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-    marginTop: 2,
+    marginTop: t.space.hair,
   },
   last: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   lastUnread: {
     fontFamily: t.fontFamily.bodySemiBold,
@@ -464,22 +451,18 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 0,
     minWidth: 18,
     height: 18,
-    paddingHorizontal: 5,
+    paddingHorizontal: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 2,
+    marginTop: t.space.hair,
   },
   unreadText: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 10,
-    color: t.colors.onAccent,
+    color: t.colors.onAction,
   },
   sub: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11,
-    color: t.colors.textSubtle,
-    marginTop: 3,
+    color: t.colors.text3,
+    marginTop: t.space["1"],
   },
 }))

@@ -228,7 +228,7 @@ function FirstRunForm() {
             <button
               type="button"
               onClick={() => void logout()}
-              style={{ color: "var(--bloom)", fontWeight: 700, background: "none", border: "none", cursor: "pointer", padding: 0 }}
+              style={{ color: "var(--text)", fontWeight: 600, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", padding: 0 }}
             >
               {t("sign_out")}
             </button>
@@ -254,9 +254,9 @@ function HandleHint({
 }) {
   const { t } = useT("web-registration")
   if (!handle) return <>{t("handle.rule")}</>
-  if (!valid) return <span style={{ color: "var(--bloom)" }}>{t("handle.invalid")}</span>
+  if (!valid) return <span style={{ color: "var(--danger)" }}>{t("handle.invalid")}</span>
   if (checking) return (<><Loader2 width={13} height={13} className="cf-spin" aria-hidden="true" /> {t("handle.checking")}</>)
-  if (available) return (<span style={{ color: "var(--moss-700)", display: "inline-flex", alignItems: "center", gap: 6 }}><Check width={13} height={13} aria-hidden="true" /> {t("handle.available", { handle })}</span>)
-  if (taken) return (<span style={{ color: "var(--bloom)", display: "inline-flex", alignItems: "center", gap: 6 }}><X width={13} height={13} aria-hidden="true" /> {t("handle.taken", { handle })}</span>)
+  if (available) return (<span style={{ color: "var(--success)", display: "inline-flex", alignItems: "center", gap: 6 }}><Check width={13} height={13} aria-hidden="true" /> {t("handle.available", { handle })}</span>)
+  if (taken) return (<span style={{ color: "var(--danger)", display: "inline-flex", alignItems: "center", gap: 6 }}><X width={13} height={13} aria-hidden="true" /> {t("handle.taken", { handle })}</span>)
   return <>{t("handle.rule")}</>
 }

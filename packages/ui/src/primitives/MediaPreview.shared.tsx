@@ -53,8 +53,8 @@ export function MediaPreviewFallback({
   return (
     <View style={frameStyle}>
       <View style={styles.fallback}>
-        <Icon icon={iconMap.ImageOff} size={22} color={th.colors.textSubtle} />
-        <Text variant="caption" color={th.colors.textSubtle} style={styles.fallbackText}>
+        <Icon icon={iconMap.ImageOff} size="md" color={th.colors.text3} />
+        <Text variant="caption" color={th.colors.text3} style={styles.fallbackText}>
           {kind === "video" ? t("media.video_unavailable") : t("media.image_unavailable")}
         </Text>
       </View>
@@ -68,8 +68,8 @@ export function MediaPreviewVideoTag() {
   const { t } = useT("common")
   return (
     <View style={styles.videoTag}>
-      <Icon icon={iconMap.Video} size={13} color={th.colors.onScrim} />
-      <Text variant="caption" color={th.colors.onScrim} style={styles.videoTagText}>
+      <Icon icon={iconMap.Video} size="sm" color={th.colors.onMedia} />
+      <Text variant="caption" color={th.colors.onMedia} style={styles.videoTagText}>
         {t("media.video")}
       </Text>
     </View>

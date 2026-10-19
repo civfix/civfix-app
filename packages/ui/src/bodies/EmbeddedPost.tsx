@@ -53,7 +53,7 @@ export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: E
             decorative
           />
         ) : null}
-        <Text variant="bodyStrong" numberOfLines={1} style={styles.author}>
+        <Text variant="headline" numberOfLines={1} style={styles.author}>
           {identity.name}
         </Text>
         {identity.official ? <VerifiedBadge size="sm" /> : null}
@@ -61,21 +61,21 @@ export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: E
           <OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />
         ) : null}
         {identity.handleLabel ? (
-          <Text numberOfLines={1} style={styles.handle}>
+          <Text variant="footnote" numberOfLines={1} style={styles.handle}>
             {identity.handleLabel}
           </Text>
         ) : null}
         {identity.viaLabel ? (
-          <Text numberOfLines={1} style={styles.handle}>
+          <Text variant="footnote" numberOfLines={1} style={styles.handle}>
             {identity.viaLabel}
           </Text>
         ) : null}
-        <Text style={styles.time}>{`· ${timeAgo(post.createdAt)}`}</Text>
+        <Text variant="footnote" style={styles.time}>{`· ${timeAgo(post.createdAt)}`}</Text>
       </View>
       <Text
         variant="body"
         {...(prominent ? {} : { numberOfLines: EMBEDDED_POST_BODY_CLAMP_LINES })}
-        color={post.deleted ? th.colors.textMuted : th.colors.text}
+        color={post.deleted ? th.colors.text2 : th.colors.text}
         style={prominent ? styles.bodyProminent : styles.body}
       >
         {post.deleted ? t("post_card.unavailable") : post.excerpt}
@@ -124,18 +124,18 @@ const useStyles = makeThemedStyles((t) => ({
   card: {
     gap: t.space["1"],
     padding: t.space["3"],
-    borderRadius: 16,
+    borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   cardHovered: {
-    borderColor: t.colors.borderStrong,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.outline,
+    backgroundColor: t.colors.fill,
   },
   prominent: {
     gap: t.space["2"],
-    paddingHorizontal: 2,
+    paddingHorizontal: t.space.hair,
     paddingVertical: 0,
     borderWidth: 0,
     backgroundColor: "transparent",
@@ -153,28 +153,19 @@ const useStyles = makeThemedStyles((t) => ({
   },
   author: {
     flexShrink: 1,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    ...t.type.body,
   },
   handle: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   time: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   body: {
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    ...t.type.body,
   },
   bodyProminent: {
-    fontSize: 14.5,
-    lineHeight: 21,
+    ...t.type.body,
   },
 }))

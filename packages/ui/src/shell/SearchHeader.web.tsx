@@ -28,23 +28,23 @@ function SearchPill({
   const th = useTheme()
   const field = (
     <>
-      <Icon icon={iconMap.Search} size={17} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Search} size="md" color={th.colors.text3} />
       <TextInput
         value={value}
         placeholder={placeholder}
-        placeholderTextColor={th.colors.textSubtle}
+        placeholderTextColor={th.colors.text3}
         style={styles.input}
         returnKeyType="search"
         onChangeText={onChangeText}
         onFocus={onFocus}
         onBlur={onBlur}
       />
-      {mode === "people" ? <Icon icon={iconMap.Users} size={17} color={th.colors.textSubtle} /> : null}
+      {mode === "people" ? <Icon icon={iconMap.Users} size="md" color={th.colors.text3} /> : null}
     </>
   )
   if (!docked) return <View style={styles.search}>{field}</View>
   return (
-    <View style={[styles.dockedSearch, th.shadows.s3]}>
+    <View style={[styles.dockedSearch, th.shadows.overlay]}>
       <BarGlass />
       <View style={styles.dockedSearchContent}>{field}</View>
     </View>
@@ -63,7 +63,7 @@ function DockButton({ icon, label, onPress }: { icon: LucideIcon; label: string;
       {...focusRingProps}
       style={(state) => [
         styles.dockButton,
-        th.shadows.s3,
+        th.shadows.overlay,
         webCursor(),
         webTransition,
         webHover(state) ? styles.buttonHovered : null,
@@ -72,7 +72,7 @@ function DockButton({ icon, label, onPress }: { icon: LucideIcon; label: string;
     >
       <BarGlass />
       <View style={styles.dockIcon}>
-        <Icon icon={icon} size={18} color={th.colors.textMuted} />
+        <Icon icon={icon} size="md" color={th.colors.text2} />
       </View>
     </Pressable>
   )
@@ -134,7 +134,7 @@ export function SearchHeader(props: SearchHeaderProps) {
             state.pressed ? styles.buttonPressed : null,
           ]}
         >
-          <Icon icon={iconMap.LogIn} size={18} color={th.colors.text} />
+          <Icon icon={iconMap.LogIn} size="md" color={th.colors.text} />
         </Pressable>
       ) : userName ? (
         <Pressable

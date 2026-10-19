@@ -53,7 +53,7 @@ function ClusterEventRow({ event }: { event: CleanupDTO }) {
   })
   const subtitle = event.address ?? when
   const tint =
-    event.eventKind === "other_volunteer" ? th.colors.brand.lilac : cleanupColorFor(th.scheme)
+    event.eventKind === "other_volunteer" ? th.colors.text2 : cleanupColorFor(th.scheme)
   return (
     <Pressable
       onPress={onPress}
@@ -62,13 +62,13 @@ function ClusterEventRow({ event }: { event: CleanupDTO }) {
       style={({ pressed }) => [styles.eventRow, pressed ? styles.eventRowPressed : null]}
     >
       <View style={[styles.eventIcon, { backgroundColor: tint }]}>
-        <Icon icon={iconMap.Calendar} size={18} color={th.colors.onAccent} />
+        <Icon icon={iconMap.Calendar} size="md" color={th.colors.onAction} />
       </View>
       <View style={styles.eventMeta}>
-        <Text style={styles.eventTitle} numberOfLines={1}>
+        <Text variant="headline" style={styles.eventTitle} numberOfLines={1}>
           {event.title}
         </Text>
-        <Text style={styles.eventSubtitle} numberOfLines={1}>
+        <Text variant="caption" style={styles.eventSubtitle} numberOfLines={1}>
           {subtitle}
         </Text>
       </View>
@@ -122,17 +122,17 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: t.space["3"] + 1,
+    paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   eventRowPressed: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   eventIcon: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: t.radius.lg,
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
@@ -142,14 +142,10 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   eventTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
     color: t.colors.text,
   },
   eventSubtitle: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 3,
+    color: t.colors.text2,
+    marginTop: t.space["1"],
   },
 }))

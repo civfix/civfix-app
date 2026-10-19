@@ -33,23 +33,24 @@ export const NODE_GLYPH: Record<NodeKind, IconName> = {
 export function nodeColor(kind: NodeKind, scheme: ColorSchemeName): string {
   const colors = themeFor(scheme).colors
   switch (kind) {
-    case "submitted":
     case "resolved":
+      return colors.success
+    case "submitted":
     case "linked":
-      return colors.brand.moss
+      return colors.action
     case "forwarded":
     case "reopened":
     case "hidden":
     case "unhidden":
     case "note":
-      return colors.textSubtle
+      return colors.text3
     case "pending":
-      return colors.brand.sun
+      return colors.warning
     case "rejected":
-      return colors.brand.bloom
+      return colors.danger
     case "progress":
     default:
-      return colors.brand.sky
+      return colors.action
   }
 }
 

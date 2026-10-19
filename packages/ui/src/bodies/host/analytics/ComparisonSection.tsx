@@ -53,7 +53,7 @@ export function ComparisonSection({ data }: { data: GetEventAnalyticsResponse })
             <Text variant="caption" numberOfLines={1} style={styles.comparisonLabel}>
               {t(`page.comparison_${row.key}`)}
             </Text>
-            <Text variant="label">{row.text}</Text>
+            <Text variant="footnoteStrong">{row.text}</Text>
             <Text variant="caption" numberOfLines={1}>
               {t(`page.verdict_${comparisonVerdict(row.value, row.median)}`)}
             </Text>

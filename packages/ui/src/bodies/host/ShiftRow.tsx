@@ -31,13 +31,13 @@ export function ShiftRow({ slot, current = false, timeZone }: ShiftRowProps) {
     <View style={styles.root}>
       <View style={styles.line}>
         <Text
-          variant="label"
+          variant="footnoteStrong"
           style={[styles.title, current ? styles.titleCurrent : null]}
           numberOfLines={1}
         >
           {headline}
         </Text>
-        <Text style={styles.value} numberOfLines={1}>
+        <Text variant="footnoteStrong" style={styles.value} numberOfLines={1}>
           {count}
         </Text>
       </View>
@@ -69,16 +69,12 @@ const useStyles = makeThemedStyles((t) => ({
   title: {
     flex: 1,
     minWidth: 0,
-    lineHeight: 18,
   },
   titleCurrent: {
     color: t.colors.text,
   },
   value: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
     color: t.colors.text,
   },
 }))

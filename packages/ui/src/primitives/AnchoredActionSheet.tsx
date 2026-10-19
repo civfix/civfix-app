@@ -129,7 +129,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   card: menuSurfaceStyle(t),
   cardCentered: {
@@ -144,7 +144,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderTopRightRadius: t.radius.xl,
     backgroundColor: t.colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s3,
+    borderColor: t.colors.separator,
+    ...t.shadows.overlay,
   },
 }))

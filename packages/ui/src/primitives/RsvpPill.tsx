@@ -16,6 +16,8 @@ import {
   webNoSelect,
   focusRingProps,
   useLayoutMode,
+  HOVERED_OPACITY,
+  PRESSED_OPACITY_SUBTLE,
   type Theme,
 } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
@@ -39,11 +41,11 @@ export interface RsvpPillProps {
 function pillForeground(pillState: RsvpPillState, th: Theme): string {
   switch (pillState) {
     case "ended":
-      return th.colors.textMuted
+      return th.colors.text2
     case "going":
-      return th.colors.moss["700"]
+      return th.colors.onAction
     case "rsvp":
-      return th.colors.onAccent
+      return th.colors.text
   }
 }
 
@@ -64,7 +66,7 @@ export function RsvpPill({
   const { isAuthenticated, isPending } = useAuthState()
   const { t } = useT("event-rsvp")
   const compact = size === "sm"
-  const layout = buildRsvpPillLayoutPlan(size)
+  const layout = buildRsvpPillLayoutPlan()
   const stretchToCell = useLayoutMode() === "expanded"
   const fillCell = stretchToCell && fill
 
@@ -103,7 +105,7 @@ export function RsvpPill({
             styles.ended,
           ]}
         >
-          <Text color={fg} style={[styles.label, compact ? styles.labelSm : null, webNoSelect]}>
+          <Text variant="footnoteStrong" color={th.colors.text3} style={[styles.label, webNoSelect]}>
             {t("label.ended")}
           </Text>
         </View>
@@ -139,13 +141,13 @@ export function RsvpPill({
               <ActivityIndicator size="small" color={fg} />
             ) : going ? (
               <>
-                <Icon icon={iconMap.Check} size={14} color={fg} />
-                <Text color={fg} style={[styles.label, compact ? styles.labelSm : null, webNoSelect]}>
+                <Icon icon={iconMap.Check} size="sm" color={fg} />
+                <Text variant="footnoteStrong" color={fg} style={[styles.label, webNoSelect]}>
                   {t("label.going")}
                 </Text>
               </>
             ) : (
-              <Text color={fg} style={[styles.label, compact ? styles.labelSm : null, webNoSelect]}>
+              <Text variant="footnoteStrong" color={fg} style={[styles.label, webNoSelect]}>
                 {t("label.rsvp")}
               </Text>
             )}
@@ -182,38 +184,31 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
+    gap: t.space["1"],
     borderRadius: t.radius.pill,
   },
   md: {
-    paddingHorizontal: t.space["5"],
+    paddingHorizontal: t.space["4"],
   },
   sm: {
     paddingHorizontal: t.space["4"],
   },
   idle: {
-    backgroundColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.fill,
   },
   going: {
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.action,
   },
   ended: {
-    backgroundColor: t.colors.surfaceTint,
-    borderWidth: 1,
-    borderColor: t.colors.border,
+    backgroundColor: t.colors.fill,
   },
   label: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-  },
-  labelSm: {
-    fontSize: t.fontSize["12"],
+    color: t.colors.text,
   },
   hovered: {
-    opacity: 0.92,
+    opacity: HOVERED_OPACITY,
   },
   pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.96 }],
+    opacity: PRESSED_OPACITY_SUBTLE,
   },
 }))

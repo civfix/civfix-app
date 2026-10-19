@@ -27,14 +27,13 @@ export interface ShareActionTileProps {
 }
 
 const CIRCLE = 52
-const ICON_SIZE = 22
 
 function toneColor(tone: ShareTileTone, t: Theme): string {
   switch (tone) {
     case "success":
-      return t.colors.brand.moss
+      return t.colors.success
     case "danger":
-      return t.colors.dangerInk
+      return t.colors.danger
     default:
       return t.colors.text
   }
@@ -81,7 +80,7 @@ export function ShareActionTile({
       ]}
     >
       <View style={[styles.circle, tone === "default" ? null : { borderColor: color }]}>
-        <Icon icon={iconMap[icon]} size={ICON_SIZE} color={color} />
+        <Icon icon={iconMap[icon]} size="md" color={color} />
       </View>
       <Text variant="caption" color={color} numberOfLines={2} style={styles.label}>
         {label}
@@ -102,9 +101,9 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: CIRCLE / 2,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   label: {
     textAlign: "center",

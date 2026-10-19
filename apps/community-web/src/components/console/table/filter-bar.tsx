@@ -73,7 +73,7 @@ function multiSummary(facet: MultiFacet): string {
 }
 
 const CHIP_BUTTON_BASE =
-  "inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill border px-token-3 text-token-13 font-semibold transition-colors duration-d1 focus-visible:outline-none focus-visible:shadow-console-ring"
+  "inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill border px-token-3 text-footnote font-semibold transition-colors duration-d1 focus-visible:outline-none focus-visible:shadow-console-ring"
 
 const CHIP_ACTIVE = "border-console-ink-2 bg-console-surface text-console-ink shadow-console-1"
 const CHIP_IDLE =
@@ -117,7 +117,7 @@ function MultiFacetPopover({
           const checked = facet.values.includes(option.value)
           return (
             <li key={option.value}>
-              <label className="flex min-h-9 cursor-pointer items-center gap-token-2 rounded-xs px-token-2 py-1 text-token-13 text-console-ink-2 transition-colors duration-d1 hover:bg-console-surface-alt">
+              <label className="flex min-h-9 cursor-pointer items-center gap-token-2 rounded-xs px-token-2 py-1 text-footnote text-console-ink-2 transition-colors duration-d1 hover:bg-console-surface-alt">
                 <input
                   type="checkbox"
                   checked={checked}
@@ -153,7 +153,7 @@ function ActiveChipRow({
       {chips.map((chip) => (
         <span
           key={chip.key}
-          className="inline-flex h-7 items-center gap-1 rounded-pill border border-console-ink-2 bg-console-surface py-0 pl-token-3 pr-1 text-token-12 font-semibold text-console-ink shadow-console-1"
+          className="inline-flex h-7 items-center gap-1 rounded-pill border border-console-ink-2 bg-console-surface py-0 pl-token-3 pr-1 text-caption font-semibold text-console-ink shadow-console-1"
         >
           {chip.label}
           <button
@@ -170,7 +170,7 @@ function ActiveChipRow({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex h-7 shrink-0 items-center rounded-pill px-token-2 text-token-12 font-semibold text-console-ink-3 hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
+          className="inline-flex h-7 shrink-0 items-center rounded-pill px-token-2 text-caption font-semibold text-console-ink-3 hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
         >
           {t("filter.clear_all")}
         </button>
@@ -227,7 +227,7 @@ export function FilterBar({ facets, onReset, className }: FilterBarProps) {
             type="button"
             onClick={onReset}
             disabled={!anyActive}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-pill px-token-2 text-token-13 font-semibold text-console-ink-3 transition-colors duration-d1 hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-pill px-token-2 text-footnote font-semibold text-console-ink-3 transition-colors duration-d1 hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RotateCcw aria-hidden className="h-3.5 w-3.5" />
             {t("filter.reset")}

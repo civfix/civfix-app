@@ -51,7 +51,7 @@ export function TrendSparkline({
                 <Polyline
                   points={geometry.polyline}
                   fill="none"
-                  stroke={t.colors.chartInk}
+                  stroke={t.colors.text}
                   strokeWidth={SPARK_LINE_WIDTH}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -61,7 +61,7 @@ export function TrendSparkline({
                     cx={geometry.end.x}
                     cy={geometry.end.y}
                     r={SPARK_END_DOT_RADIUS}
-                    fill={t.colors.chartInk}
+                    fill={t.colors.text}
                     stroke={t.colors.surface}
                     strokeWidth={SPARK_LINE_WIDTH}
                   />
@@ -75,8 +75,8 @@ export function TrendSparkline({
                     d={bar.path}
                     fill={
                       bar.muted || suppressedKeys?.has(bar.key)
-                        ? t.colors.chartInkMuted
-                        : t.colors.chartInk
+                        ? t.colors.outline
+                        : t.colors.text
                     }
                   />
                 ) : null,

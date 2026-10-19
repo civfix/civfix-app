@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { space } from "@civfix/tokens"
+import { space, tokens } from "@civfix/tokens"
 import { GLASS_CONTROL_SIZE } from "../../map/mapControlMetrics"
 import {
   EXPANDED_CLUSTER_BREATHING,
@@ -219,7 +219,7 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
         MAP_ACTION_GAP * (MAP_ACTION_COUNT - 1) +
         MAP_PROFILE_EXTRA,
     )
-    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(368)
+    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(336)
     expect(GLASS_CONTROL_SIZE).toBe(MAP_ACTION_SIZE)
     expect(mapControls).toContain('import { GLASS_CONTROL_SIZE } from "./mapControlMetrics"')
     const plan = readFileSync(new URL("../expandedFramePlan.ts", import.meta.url), "utf8")
@@ -230,13 +230,15 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
     )
   })
 
-  it("budgets for the row's WIDEST state - the signed-out pill, not the 52pt avatar", () => {
+  it("budgets for the row's WIDEST state - the signed-out pill, not the avatar", () => {
     expect(MAP_SIGN_IN_PAD_H).toBe(space["4"])
     expect(MAP_SIGN_IN_W).toBe(Math.ceil(MAP_SIGN_IN_PAD_H * 2 + MAP_SIGN_IN_FONT * MAP_SIGN_IN_LABEL_EM))
     expect(MAP_SIGN_IN_W).toBeGreaterThan(MAP_ACTION_SIZE)
     expect(MAP_PROFILE_EXTRA).toBe(MAP_SIGN_IN_W - MAP_ACTION_SIZE)
     expect(mapControls).toContain("paddingHorizontal: t.space[\"4\"]")
-    expect(mapControls).toMatch(/signInText: \{[^}]*fontSize: 14/)
+    // The budget must measure the label the pill actually renders: the headline style.
+    expect(mapControls).toContain('<Text variant="headline" style={styles.signInText}>')
+    expect(MAP_SIGN_IN_FONT).toBe(tokens.type.headline.size)
   })
 
   it("is the two clusters plus breathing room - wider than the width at which they collide", () => {
@@ -244,7 +246,7 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
     expect(EXPANDED_MIN_WIDTH).toBe(
       EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W + EXPANDED_CLUSTER_BREATHING,
     )
-    expect(EXPANDED_MIN_WIDTH).toBe(873)
+    expect(EXPANDED_MIN_WIDTH).toBe(841)
     expect(EXPANDED_MIN_WIDTH).toBeGreaterThanOrEqual(
       EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W,
     )

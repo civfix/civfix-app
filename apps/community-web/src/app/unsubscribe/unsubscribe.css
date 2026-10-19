@@ -35,5 +35,6 @@
 }
 
 .unsub-shell a {
-  color: var(--bloom-600);
+  color: var(--text);
+  text-decoration: underline;
 }

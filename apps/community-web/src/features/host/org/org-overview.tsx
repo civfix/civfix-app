@@ -22,7 +22,7 @@ import { publicOrgPath, publicOrgUrlLabel } from "./org-slug"
 import { useOrgVerification } from "./use-org-verification"
 
 const QUICK_LINK_CLASS =
-  "inline-flex h-8 items-center gap-1.5 rounded-sm border border-console-line bg-console-surface px-token-3 text-token-13 font-semibold text-console-ink transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring"
+  "inline-flex h-8 items-center gap-1.5 rounded-sm border border-console-line bg-console-surface px-token-3 text-footnote font-semibold text-console-ink transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring"
 
 function hostnameOf(url: string): string {
   try {
@@ -125,7 +125,7 @@ export function OrgOverview() {
         >
           <div className="mb-token-3 flex flex-wrap items-start justify-between gap-token-2">
             <div>
-              <h2 id="org-next-steps" className="font-display text-token-16 font-bold text-console-ink">
+              <h2 id="org-next-steps" className="font-display text-title3 font-bold text-console-ink">
                 {welcome
                   ? t("next.welcome_title", {
                       name: org.name,
@@ -133,7 +133,7 @@ export function OrgOverview() {
                     })
                   : t("next.title", { defaultValue: "Next steps" })}
               </h2>
-              <p className="text-token-12 text-console-ink-3">
+              <p className="text-caption text-console-ink-3">
                 {t("next.progress", {
                   done: doneCount,
                   total: steps.length,
@@ -172,11 +172,11 @@ export function OrgOverview() {
                       )}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-token-2 text-token-14 font-semibold text-console-ink">
+                      <span className="flex items-center gap-token-2 text-body font-semibold text-console-ink">
                         <step.icon aria-hidden className="h-4 w-4 text-console-ink-3" />
                         {step.title}
                       </span>
-                      <span className="mt-0.5 block text-token-12 text-console-ink-3">{step.body}</span>
+                      <span className="mt-0.5 block text-caption text-console-ink-3">{step.body}</span>
                     </span>
                     {step.done ? (
                       <span className="sr-only">{t("next.done", { defaultValue: "Done" })}</span>
@@ -210,7 +210,7 @@ export function OrgOverview() {
             label={t("overview.donation_link")}
             value={
               donationLink === null ? (
-                <span className="text-token-14 text-console-ink-3">
+                <span className="text-body text-console-ink-3">
                   {t("overview.no_donation_link")}
                 </span>
               ) : (
@@ -218,7 +218,7 @@ export function OrgOverview() {
                   href={donationLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xs text-token-14 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+                  className="inline-flex items-center gap-1 rounded-xs text-body font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
                 >
                   {donationHost}
                   <ExternalLink aria-hidden className="h-3.5 w-3.5" />
@@ -244,13 +244,13 @@ export function OrgOverview() {
       <section className="grid gap-token-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
           <div className="mb-token-3 flex flex-wrap items-center justify-between gap-token-2">
-            <h2 className="font-display text-token-16 font-bold text-console-ink">
+            <h2 className="font-display text-title3 font-bold text-console-ink">
               {t("overview.about", { defaultValue: "About" })}
             </h2>
             {canManage ? (
               <ConsoleLink
                 href={hrefForRoute({ kind: "org", orgId, section: "settings" })}
-                className="rounded-xs text-token-13 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+                className="rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
               >
                 {t("overview.edit", { defaultValue: "Edit profile" })}
               </ConsoleLink>
@@ -269,9 +269,9 @@ export function OrgOverview() {
             ) : null}
             <div className="min-w-0 flex-1">
               {org.description ? (
-                <p className="whitespace-pre-line text-token-13 text-console-ink-2">{org.description}</p>
+                <p className="whitespace-pre-line text-footnote text-console-ink-2">{org.description}</p>
               ) : (
-                <p className="text-token-13 text-console-ink-3">
+                <p className="text-footnote text-console-ink-3">
                   {t("overview.no_description", {
                     defaultValue: "No description yet. Tell people what this organization does.",
                   })}
@@ -282,7 +282,7 @@ export function OrgOverview() {
                   href={website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-token-2 inline-flex max-w-full items-center gap-1 rounded-xs text-token-13 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+                  className="mt-token-2 inline-flex max-w-full items-center gap-1 rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
                 >
                   <span className="truncate">{org.websiteUrl}</span>
                   <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
@@ -293,10 +293,10 @@ export function OrgOverview() {
         </div>
 
         <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-          <h2 className="mb-token-3 font-display text-token-16 font-bold text-console-ink">
+          <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
             {t("overview.public_title", { defaultValue: "Public page" })}
           </h2>
-          <p className="text-token-13 text-console-ink-2">
+          <p className="text-footnote text-console-ink-2">
             {t("overview.public_body", {
               defaultValue:
                 "Anyone with the link sees your logo, description, links and verification badge.",
@@ -306,12 +306,12 @@ export function OrgOverview() {
             href={publicOrgPath(org.slug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-token-3 inline-flex items-center gap-1 rounded-xs text-token-13 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+            className="mt-token-3 inline-flex items-center gap-1 rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
           >
             {publicOrgUrlLabel(org.slug)}
             <ExternalLink aria-hidden className="h-3.5 w-3.5" />
           </a>
-          <dl className="mt-token-4 grid grid-cols-2 gap-token-3 text-token-12">
+          <dl className="mt-token-4 grid grid-cols-2 gap-token-3 text-caption">
             <div>
               <dt className="text-console-ink-3">{t("overview.created")}</dt>
               <dd className="font-semibold text-console-ink-2">{format.date(org.createdAt)}</dd>

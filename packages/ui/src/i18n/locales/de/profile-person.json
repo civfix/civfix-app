@@ -14,13 +14,13 @@
     "report": "Melden"
   },
   "events": {
-    "label": "EVENTS",
+    "label": "Events",
     "empty": "Noch keine Events.",
     "role_hosting": "Veranstalter",
     "role_going": "Teilnehmer",
     "row_a11y": "{{title}}, {{role}}",
-    "group_upcoming": "DEMNÄCHST",
-    "group_past": "VERGANGEN",
+    "group_upcoming": "Demnächst",
+    "group_past": "Vergangen",
     "load_more": "Mehr laden",
     "loading_more": "Wird geladen...",
     "load_more_a11y": "Mehr vergangene Events laden",

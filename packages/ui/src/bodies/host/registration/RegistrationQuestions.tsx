@@ -58,9 +58,9 @@ function CheckRow({
       ]}
     >
       <View style={[styles.box, checked ? styles.boxChecked : null]}>
-        {checked ? <Icon icon={iconMap.Check} size={13} color={th.colors.onAccent} /> : null}
+        {checked ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
       </View>
-      <Text style={styles.checkLabel}>{label}</Text>
+      <Text variant="body" style={styles.checkLabel}>{label}</Text>
     </Pressable>
   )
 }
@@ -90,12 +90,12 @@ export function RegistrationQuestions({
         return (
           <View key={question.id} style={styles.field}>
             {question.kind === "consent" ? null : (
-              <Text style={styles.prompt}>
+              <Text variant="headline" style={styles.prompt}>
                 {question.prompt}
                 {question.required ? <Text style={styles.required}> *</Text> : null}
               </Text>
             )}
-            {question.helpText ? <Text style={styles.help}>{question.helpText}</Text> : null}
+            {question.helpText ? <Text variant="caption" style={styles.help}>{question.helpText}</Text> : null}
 
             {question.kind === "short_text" || question.kind === "long_text" ? (
               <TextInput
@@ -107,7 +107,7 @@ export function RegistrationQuestions({
                   question.kind === "long_text" ? MAX_LONG_TEXT_ANSWER : MAX_SHORT_TEXT_ANSWER
                 }
                 placeholder={t("questions.text_placeholder")}
-                placeholderTextColor={th.colors.textSubtle}
+                placeholderTextColor={th.colors.text3}
                 accessibilityLabel={promptA11y}
                 onFocus={() => setFocusedId(question.id)}
                 onBlur={() => setFocusedId((prev) => (prev === question.id ? null : prev))}
@@ -148,10 +148,10 @@ export function RegistrationQuestions({
                     >
                       <Icon
                         icon={selected ? iconMap.CircleDot : iconMap.Circle}
-                        size={16}
-                        color={selected ? th.colors.brand.bloom : th.colors.textSubtle}
+                        size="sm"
+                        color={selected ? th.colors.action : th.colors.text3}
                       />
-                      <Text style={styles.optionLabel}>{option.label}</Text>
+                      <Text variant="body" style={styles.optionLabel}>{option.label}</Text>
                     </Pressable>
                   )
                 })}
@@ -184,7 +184,7 @@ export function RegistrationQuestions({
             ) : null}
 
             {isInvalid ? (
-              <Text style={styles.error} accessibilityRole="alert">
+              <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
                 {t("questions.required_error")}
               </Text>
             ) : null}
@@ -203,17 +203,13 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   prompt: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   required: {
-    color: t.colors.bloom["700"],
+    color: t.colors.action,
   },
   help: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   input: {
     minHeight: INPUT_MIN_HEIGHT,
@@ -221,10 +217,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
+    ...t.type.body,
     color: t.colors.text,
   },
   inputMultiline: {
@@ -232,7 +227,7 @@ const useStyles = makeThemedStyles((t) => ({
     textAlignVertical: "top",
   },
   inputInvalid: {
-    borderColor: t.colors.bloom["700"],
+    borderColor: t.colors.danger,
   },
   options: {
     gap: t.space["1"],
@@ -246,15 +241,13 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   optionSelected: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   optionHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   optionLabel: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
     color: t.colors.text,
   },
   checkRow: {
@@ -267,33 +260,28 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   checkRowHovered: {
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   box: {
     width: 20,
     height: 20,
-    marginTop: 1,
+    marginTop: t.space.hair,
     borderRadius: t.radius.xs,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.bg,
     alignItems: "center",
     justifyContent: "center",
   },
   boxChecked: {
-    backgroundColor: t.colors.brand.bloom,
-    borderColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
+    borderColor: t.colors.action,
   },
   checkLabel: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
     color: t.colors.text,
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.bloom["700"],
+    color: t.colors.danger,
   },
 }))

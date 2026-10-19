@@ -15,8 +15,7 @@ import {
 } from "@civfix/contract/host"
 import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../../../theme"
 import { Text, Icon, iconMap } from "../../../typography"
-import { PrimaryButton } from "../../../primitives/PrimaryButton"
-import { SecondaryButton } from "../../../primitives/SecondaryButton"
+import { Button } from "../../../primitives/Button"
 import {
   ModalCardSheet,
 } from "../../../primitives/ModalCardSheet"
@@ -226,14 +225,14 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
         <View style={styles.head}>
           <Icon
             icon={waitlisted ? iconMap.Hourglass : iconMap.TicketCheck}
-            size={18}
-            color={waitlisted ? th.colors.sun["700"] : th.colors.moss["700"]}
+            size="md"
+            color={waitlisted ? th.colors.warning : th.colors.action}
           />
-          <Text style={styles.headText}>
+          <Text variant="headline" style={styles.headText}>
             {waitlisted ? t("mine.waitlisted_title") : t("mine.title")}
           </Text>
         </View>
-        <Text style={styles.mineMeta}>
+        <Text variant="footnote" style={styles.mineMeta}>
           {joinParts([
             mine?.ticketTypeName ?? null,
             mine ? t("mine.seats", { count: mine.seatCount }) : null,
@@ -243,19 +242,19 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
           ])}
         </Text>
         {errorText ? (
-          <Text style={styles.error} accessibilityRole="alert">
+          <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
             {errorText}
           </Text>
         ) : null}
         <View style={styles.actions}>
           {waitlisted ? null : (
-            <PrimaryButton label={t("mine.view_ticket")} onPress={openTicket} icon={iconMap.QrCode} />
+            <Button label={t("mine.view_ticket")} onPress={openTicket} icon={iconMap.QrCode} />
           )}
           {mine?.canCancel === false ? null : (
-            <SecondaryButton
+            <Button variant="secondary"
               label={t("mine.cancel")}
               onPress={() => setConfirmingCancel(true)}
-              size="sm"
+              size="compact"
               disabled={cancel.isPending}
             />
           )}
@@ -274,10 +273,10 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
   if (surface === "closed" || surface === "not_yet_open") {
     return (
       <View style={styles.card}>
-        <Text style={styles.headText}>
+        <Text variant="headline" style={styles.headText}>
           {surface === "closed" ? t("state.closed_title") : t("state.not_yet_open_title")}
         </Text>
-        <Text style={styles.mineMeta}>
+        <Text variant="footnote" style={styles.mineMeta}>
           {surface === "closed" ? t("state.closed_body") : t("state.not_yet_open_body")}
         </Text>
       </View>
@@ -310,11 +309,11 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
 
   return (
     <View style={styles.card}>
-      <Text style={styles.headText}>
+      <Text variant="headline" style={styles.headText}>
         {surface === "cancelled" ? t("mine.cancelled_title") : t("form.heading")}
       </Text>
       {surface === "cancelled" ? (
-        <Text style={styles.mineMeta}>{t("mine.cancelled_body")}</Text>
+        <Text variant="footnote" style={styles.mineMeta}>{t("mine.cancelled_body")}</Text>
       ) : null}
 
       <TicketTypePicker
@@ -326,7 +325,7 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
 
       {selectedType && selectedType.visibility === "access_code" ? (
         <View style={styles.field}>
-          <Text style={styles.fieldLabel}>{t("form.access_code_label")}</Text>
+          <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("form.access_code_label")}</Text>
           <TextInput
             value={accessCode}
             onChangeText={setAccessCode}
@@ -335,7 +334,7 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
             autoCapitalize="characters"
             autoCorrect={false}
             placeholder={t("form.access_code_placeholder")}
-            placeholderTextColor={th.colors.textSubtle}
+            placeholderTextColor={th.colors.text3}
             accessibilityLabel={t("form.access_code_label")}
             onFocus={() => setCodeFocused(true)}
             onBlur={() => setCodeFocused(false)}
@@ -354,9 +353,9 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
       ) : null}
 
       {questions.isLoading ? (
-        <Text style={styles.mineMeta}>{t("questions.loading")}</Text>
+        <Text variant="footnote" style={styles.mineMeta}>{t("questions.loading")}</Text>
       ) : questions.isError ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
           {t("questions.error")}
         </Text>
       ) : (
@@ -372,12 +371,12 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
       <ConsentChecks value={consent} onChange={setConsent} disabled={register.isPending} />
 
       {errorText ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
           {errorText}
         </Text>
       ) : null}
 
-      <PrimaryButton
+      <Button
         label={t("form.submit")}
         onPress={onPressRegister}
         loading={register.isPending}
@@ -403,7 +402,6 @@ export function CancelRegistrationSheet({
   onClose,
 }: CancelRegistrationSheetProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("host-ticket")
 
   const dismiss = useCallback(() => {
@@ -419,20 +417,18 @@ export function CancelRegistrationSheet({
       visible={visible}
       onClose={dismiss}
       onCommit={confirm}
-      headerIcon="Ticket"
-      headerIconColor={th.colors.dangerInk}
       title={waitlisted ? t("mine.cancel_waitlist_title") : t("mine.cancel_title")}
       dismissLabel={t("common:dismiss")}
       backdropDismissDisabled={pending}
       actions={
         <>
-          <SecondaryButton
+          <Button variant="secondary"
             label={t("mine.cancel_keep")}
-            size="sm"
+            size="compact"
             disabled={pending}
             onPress={dismiss}
           />
-          <PrimaryButton
+          <Button
             label={t("mine.cancel")}
             variant="destructive"
             onPress={confirm}
@@ -442,7 +438,7 @@ export function CancelRegistrationSheet({
         </>
       }
     >
-      <Text style={styles.mineMeta}>
+      <Text variant="footnote" style={styles.mineMeta}>
         {waitlisted ? t("mine.cancel_waitlist_body") : t("mine.cancel_body")}
       </Text>
     </ModalCardSheet>
@@ -455,7 +451,7 @@ const useStyles = makeThemedStyles((t) => ({
     padding: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   head: {
@@ -464,14 +460,10 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   headText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   mineMeta: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   actions: {
     flexDirection: "row",
@@ -483,8 +475,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   fieldLabel: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   input: {
@@ -492,15 +482,12 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.bg,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
+    ...t.type.body,
     color: t.colors.text,
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.bloom["700"],
+    color: t.colors.danger,
   },
 }))

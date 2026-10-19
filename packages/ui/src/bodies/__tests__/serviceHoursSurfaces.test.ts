@@ -7,7 +7,7 @@
  *      scroller, which on compact is the gorhom bottom sheet. A nested vertical scroller there swallows
  *      the sheet's own pan (the ScrollHostProvider handoff bug) and a `Modal` inside a sheet is the
  *      banned pattern outright.
- *   2. Coral as INK is `theme.colors.accentText`. `theme.colors.accent` is the FILL token and measures
+ *   2. Coral as INK is `theme.colors.text`. `theme.colors.action` is the FILL token and measures
  *      under the 4.5:1 AA floor on all three civfix surfaces, so it must never colour text.
  *   3. The transcript stays TWO-PHASE. `mutateAsync` + an awaited open is precisely the shape the web
  *      popup blocker kills: `window.open` in a promise continuation has lost its user-activation token.
@@ -49,7 +49,7 @@ describe("service-hours profile surfaces", () => {
       expect(code(source)).not.toMatch(/\b(?:theme|t|th)\.colors\.accent\b(?!Text)/)
     }
     // The ledger's hours column and the visibility indicator are the coral-ink call sites.
-    expect(section).toContain("t.colors.accentText")
+    expect(section).toContain("t.colors.text")
   })
 
   it("issues the transcript in two phases so the open press keeps its user-activation token", () => {

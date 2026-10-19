@@ -7,7 +7,7 @@ import {
 } from "react-native"
 import { makeThemedStyles, space, motion, focusRingProps } from "../theme"
 import { useT } from "../i18n"
-import { BlurSurface } from "../surface"
+import { ChromeSurface } from "../surface"
 import { lerp } from "../surface/liquidGlass/liquidGlassModel"
 import { useNavStore, type DetailEntry, type Snap, type View as NavView } from "../nav"
 import { SearchHeader } from "./SearchHeader.web"
@@ -205,7 +205,7 @@ export function CompactShell({ renderBody = defaultRenderBody, closing = false, 
 
   return (
     <View style={[styles.anchor, anchorStyle]}>
-      <BlurSurface kind="sheet" style={[styles.card, cardStyle]}>
+      <ChromeSurface kind="sheet" style={[styles.card, cardStyle]}>
         <View
           style={styles.handleArea}
           {...panResponder.panHandlers}
@@ -238,7 +238,7 @@ export function CompactShell({ renderBody = defaultRenderBody, closing = false, 
             </View>
           </BodyTransition>
         </View>
-      </BlurSurface>
+      </ChromeSurface>
     </View>
   )
 }
@@ -256,7 +256,7 @@ const useStyles = makeThemedStyles((t) => ({
     position: "absolute",
     top: 0,
     overflow: "hidden",
-    ...t.shadows.s4,
+    ...t.shadows.overlay,
   },
   handleArea: {
     height: SHEET_HANDLE_HEIGHT,
@@ -267,7 +267,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   handleBar: {
     ...SHEET_HANDLE_BAR,
-    backgroundColor: t.glass.grabHandle,
+    backgroundColor: t.chrome.grabHandle,
   },
   contentHost: {
     flex: 1,

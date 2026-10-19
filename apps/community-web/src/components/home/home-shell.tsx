@@ -17,7 +17,7 @@ import { useTeamInviteAccept } from "@/components/home/use-team-invite-accept"
  */
 const MapView = dynamic(() => import("@/features/map/home-map").then((m) => m.HomeMap), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 bg-paper" aria-hidden="true" />,
+  loading: () => <div className="absolute inset-0 bg-background" aria-hidden="true" />,
 })
 
 /**
@@ -27,7 +27,7 @@ const MapView = dynamic(() => import("@/features/map/home-map").then((m) => m.Ho
  */
 const AppShell = dynamic(() => import("@civfix/ui").then((m) => m.AppShell), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 bg-paper" aria-hidden="true" />,
+  loading: () => <div className="absolute inset-0 bg-background" aria-hidden="true" />,
 })
 
 /**

@@ -48,7 +48,7 @@ const ConnectionRow = memo(function ConnectionRow({
         />
         <View style={styles.meta}>
           <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text variant="headline" style={styles.name} numberOfLines={1}>
               {person.name}
             </Text>
             {person.official ? <VerifiedBadge size="sm" /> : null}
@@ -57,7 +57,7 @@ const ConnectionRow = memo(function ConnectionRow({
             ) : null}
           </View>
           {person.handle ? (
-            <Text style={styles.handle} numberOfLines={1}>
+            <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
               @{person.handle}
             </Text>
           ) : null}
@@ -187,14 +187,14 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
             style={({ pressed }) => [styles.searchMore, pressed ? styles.rowPressed : null]}
           >
             {isFetchingNextPage ? (
-              <ActivityIndicator size="small" color={th.colors.textSubtle} />
+              <ActivityIndicator size="small" color={th.colors.text3} />
             ) : (
-              <Text style={styles.searchMoreText}>{t("search.more")}</Text>
+              <Text variant="footnoteStrong" style={styles.searchMoreText}>{t("search.more")}</Text>
             )}
           </Pressable>
         ) : !filtering && filtered.length > 0 && query.isFetchingNextPage ? (
           <View style={listStyles.footer}>
-            <ActivityIndicator size="small" color={th.colors.textSubtle} />
+            <ActivityIndicator size="small" color={th.colors.text3} />
           </View>
         ) : null
       }
@@ -207,9 +207,9 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: 14,
+    paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   rowTap: {
     flex: 1,
@@ -228,19 +228,15 @@ const useStyles = makeThemedStyles((t) => ({
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
   },
   name: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   handle: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
-    marginTop: 1,
+    color: t.colors.text3,
+    marginTop: t.space.hair,
   },
   searchMore: {
     alignSelf: "center",
@@ -250,12 +246,10 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   searchMoreText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 }))

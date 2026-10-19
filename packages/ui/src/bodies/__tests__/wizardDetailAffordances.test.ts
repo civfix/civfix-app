@@ -78,15 +78,17 @@ describe("the composer's two attach lists speak one web vocabulary", () => {
 
   it("LinkedReportCard hovers with a FILL, because an opacity dim is invisible on a white card", () => {
     const hovered = linkedReport.match(/\n {2}hovered: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    expect(hovered).toContain("t.colors.surfaceTint")
-    expect(hovered).toContain("t.colors.borderStrong")
+    expect(hovered).toContain("t.colors.fill")
+    expect(hovered).toContain("t.colors.outline")
     expect(hovered).not.toContain("opacity")
   })
 
-  it("hovering a SELECTED picker card deepens its coral instead of repainting it tan", () => {
+  it("hovering a SELECTED picker card keeps its selection border instead of the plain hover outline", () => {
     expect(linkedReport).toMatch(/selectable && selected\s*\?\s*styles\.hoveredSelected/)
     const hoveredSelected = linkedReport.match(/\n {2}hoveredSelected: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    expect(hoveredSelected).toContain('t.colors.bloom["100"]')
+    expect(hoveredSelected).toContain("t.colors.fill")
+    expect(hoveredSelected).not.toContain("borderColor")
+    expect(linkedReport).toMatch(/cardSelected: \{[\s\S]*?borderColor: t\.colors\.action/)
   })
 
   it("the remove (x) sibling is ring-tagged on both cards", () => {
@@ -105,10 +107,12 @@ describe("NotificationsBody rows answer the pointer like every other list root",
     expect(row).toContain("focusRingProps")
   })
 
-  it("an unread row keeps its coral wash on hover rather than being repainted tan", () => {
+  it("an unread row keeps its wash on hover rather than being repainted", () => {
     expect(notifications).toMatch(/item\.read \? styles\.rowHovered : styles\.rowUnreadHovered/)
+    const unread = notifications.match(/\n {2}rowUnread: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
     const unreadHover = notifications.match(/\n {2}rowUnreadHovered: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    expect(unreadHover).toContain('t.colors.bloom["100"]')
+    const fill = (block: string) => /backgroundColor: ([^,\n]+)/.exec(block)?.[1]
+    expect(fill(unreadHover)).toBe(fill(unread))
   })
 })
 

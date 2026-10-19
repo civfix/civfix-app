@@ -592,12 +592,12 @@ function FormSection({
   return (
     <section className={SECTION_CLASSES}>
       <h2
-        className={`${intro === undefined ? "mb-token-4" : "mb-token-1"} font-display text-token-16 font-bold text-console-ink`}
+        className={`${intro === undefined ? "mb-token-4" : "mb-token-1"} font-display text-title3 font-bold text-console-ink`}
       >
         {title}
       </h2>
       {intro === undefined ? null : (
-        <p className="mb-token-4 text-token-13 text-console-ink-3">{intro}</p>
+        <p className="mb-token-4 text-footnote text-console-ink-3">{intro}</p>
       )}
       {children}
     </section>
@@ -617,7 +617,7 @@ function InputPrefix({
   return (
     <span className="flex w-full items-stretch">
       <span
-        className={`${PREFIX_BOX_CLASSES} ${compact ? "px-token-2 text-token-12" : "px-token-3 text-token-13"} text-console-ink-3`}
+        className={`${PREFIX_BOX_CLASSES} ${compact ? "px-token-2 text-caption" : "px-token-3 text-footnote"} text-console-ink-3`}
       >
         {prefix}
       </span>
@@ -688,7 +688,7 @@ function LockedSlugField({ slug }: { slug: string }) {
           href={publicOrgPath(slug)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-xs text-token-13 font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+          className="inline-flex items-center gap-1 rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
         >
           {publicOrgUrlLabel(slug)}
           <ExternalLink aria-hidden className="h-3.5 w-3.5" />

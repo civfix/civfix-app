@@ -90,7 +90,7 @@ export function MapStill({
           accessible={false}
         />
         <View pointerEvents="none" style={[styles.attribution, { bottom: inset }]}>
-          <Text variant="caption" color={th.colors.textSubtle} numberOfLines={1}>
+          <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
             {DEFAULT_ATTRIBUTION}
           </Text>
         </View>
@@ -110,7 +110,7 @@ const useStyles = makeThemedStyles((t) => ({
     position: "absolute",
     right: t.space["2"],
     paddingHorizontal: t.space["2"],
-    paddingVertical: 2,
+    paddingVertical: t.space.hair,
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.surface,
     opacity: 0.88,

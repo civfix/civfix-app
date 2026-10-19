@@ -63,7 +63,7 @@ export function GroupIdentityFields({
           ) : fallbackAvatarUrl ? (
             <Image source={{ uri: fallbackAvatarUrl }} style={styles.avatarImage} resizeMode="cover" />
           ) : (
-            <Icon icon={iconMap.Camera} size={isSheet ? 24 : 26} color={th.colors.onAccent} />
+            <Icon icon={iconMap.Camera} size="lg" color={th.colors.onAction} />
           )}
         </Pressable>
         {showClear ? (
@@ -75,12 +75,12 @@ export function GroupIdentityFields({
             {...focusRingProps}
             style={({ pressed }) => [styles.avatarClear, pressed ? styles.clearPressed : null]}
           >
-            <Icon icon={iconMap.Close} size={14} color={th.colors.textMuted} />
+            <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
           </Pressable>
         ) : null}
       </View>
       {avatar.attachError ? (
-        <Text style={styles.errorText} accessibilityRole="alert">
+        <Text variant="captionStrong" style={styles.errorText} accessibilityRole="alert">
           {avatar.attachError}
         </Text>
       ) : null}
@@ -122,17 +122,17 @@ const useStyles = makeThemedStyles((t) => ({
   avatarCircle: {
     width: 84,
     height: 84,
-    borderRadius: 42,
+    borderRadius: t.radius.pill,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.brand.moss,
+    backgroundColor: t.colors.action,
   },
   avatarCircleFramed: t.imageFrame,
   avatarCircleSheet: {
     width: 72,
     height: 72,
-    borderRadius: 36,
+    borderRadius: t.radius.pill,
   },
   avatarPressed: {
     opacity: 0.8,
@@ -144,16 +144,16 @@ const useStyles = makeThemedStyles((t) => ({
   avatarClear: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: t.radius.md,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   clearPressed: {
     opacity: 0.6,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   field: {
     marginBottom: t.space["3"],
@@ -162,9 +162,7 @@ const useStyles = makeThemedStyles((t) => ({
     marginBottom: t.space["1"],
   },
   errorText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.bloom["600"],
+    color: t.colors.danger,
     textAlign: "center",
     marginBottom: t.space["2"],
   },

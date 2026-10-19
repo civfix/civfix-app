@@ -7,8 +7,7 @@ import type { IconName } from "../typography"
 import {
   EmptyState,
   LoadingState,
-  PrimaryButton,
-  SecondaryButton,
+  Button,
   useToast,
 } from "../primitives"
 import {
@@ -157,13 +156,13 @@ const MemberRow = memo(function MemberRow({
 
   const roleChip =
     targetRole === "organizer" ? (
-      <RoleChip label={t("role.host")} tone="lead" />
+      <RoleChip tone="lead" label={t("role.host")} />
     ) : targetRole != null && targetRole !== "member" ? (
       <RoleChip label={tEnums(`cleanupMemberRole.${targetRole}`)} />
     ) : null
 
   const slotTitle = showSlotChip ? person.slot?.title : undefined
-  const slotChip = slotTitle ? <RoleChip label={slotTitle} tone="slot" /> : null
+  const slotChip = slotTitle ? <RoleChip tone="slot" label={slotTitle} /> : null
 
   return (
     <RosterRow
@@ -205,12 +204,12 @@ function LinkedEntityRow({
       style={({ pressed }) => [styles.linkedRow, pressed ? styles.linkedRowPressed : null]}
     >
       <View style={styles.linkedIcon}>
-        <Icon icon={iconMap[icon]} size={17} color={th.colors.brand.moss} />
+        <Icon icon={iconMap[icon]} size="md" color={th.colors.action} />
       </View>
-      <Text style={styles.linkedLabel} numberOfLines={1}>
+      <Text variant="headline" style={styles.linkedLabel} numberOfLines={1}>
         {label}
       </Text>
-      <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -391,7 +390,7 @@ export function MembersBody({
           )
         }
         if (item.kind === "slot-empty") {
-          return <Text style={styles.slotEmpty}>{item.title}</Text>
+          return <Text variant="footnote" style={styles.slotEmpty}>{item.title}</Text>
         }
       }
       const person = "kind" in item ? item.person : item
@@ -486,7 +485,7 @@ export function MembersBody({
       {roster.showRestrictedNotice ? (
         <FeedNotice icon="Lock" title={t("restricted.title")} body={t("restricted.body")} />
       ) : null}
-      <Text style={styles.sectionLabel}>{t("section.members")}</Text>
+      <Text variant="footnoteStrong" style={styles.sectionLabel}>{t("section.members")}</Text>
     </View>
   ) : (
     linkedRow
@@ -515,22 +514,16 @@ export function MembersBody({
         query.isLoading ? (
           <LoadingState skeleton="person" rows={8} />
         ) : query.isError ? (
-          <EmptyState
+          <EmptyState kind="error"
             variant="detail"
-            tone="neutral"
             icon={iconMap.CloudOff}
-            iconColor={th.colors.textSubtle}
-            iconSize={30}
             title={t("error.title")}
             body={t("error.body")}
           />
         ) : roster.access === "followed-only" ? (
           <EmptyState
             variant="detail"
-            tone="neutral"
             icon={iconMap.Lock}
-            iconColor={th.colors.textSubtle}
-            iconSize={30}
             title={t("restricted.title")}
             body={t("restricted.empty_body")}
           />
@@ -560,17 +553,17 @@ export function MembersBody({
         />
         <View style={styles.modalCenter} pointerEvents="box-none">
           <View style={styles.card}>
-            <Text variant="bodyStrong" color={th.colors.text}>
+            <Text variant="headline" color={th.colors.text}>
               {t("action.leave")}
             </Text>
-            <Text style={styles.confirmBody}>{t("leave.confirm")}</Text>
+            <Text variant="body" style={styles.confirmBody}>{t("leave.confirm")}</Text>
             <View style={styles.cardActions}>
-              <SecondaryButton
+              <Button variant="secondary"
                 label={t("leave.cancel")}
                 onPress={() => setLeaveOpen(false)}
-                size="sm"
+                size="compact"
               />
-              <PrimaryButton
+              <Button
                 label={t("leave.action")}
                 variant="destructive"
                 onPress={onConfirmLeave}
@@ -599,7 +592,7 @@ const useStyles = makeThemedStyles((t) => ({
     marginBottom: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
   },
   linkedRowPressed: {
@@ -607,20 +600,16 @@ const useStyles = makeThemedStyles((t) => ({
   },
   actions: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     paddingVertical: t.space["1"],
     marginBottom: t.space["3"],
   },
   sectionLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
+    color: t.colors.text3,
     marginTop: t.space["2"],
     paddingTop: t.space["3"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     marginBottom: t.space["2"],
   },
   modalRoot: {
@@ -628,7 +617,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrimModal,
+    backgroundColor: t.colors.scrim,
   },
   modalCenter: {
     flex: 1,
@@ -644,7 +633,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.xl,
     backgroundColor: t.colors.bg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   cardActions: {
     flexDirection: "row",
@@ -653,22 +642,18 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   confirmBody: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 14.5,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
   linkedIcon: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
   linkedLabel: {
     flex: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["15"],
     color: t.colors.text,
   },
   listContent: {
@@ -688,8 +673,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   slotEmpty: {
     paddingVertical: t.space["2"],
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

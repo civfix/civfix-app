@@ -25,9 +25,9 @@ const VARIANT_CLASSES: Record<ConsoleButtonVariant, string> = {
 }
 
 const SIZE_CLASSES: Record<ConsoleButtonSize, string> = {
-  sm: "h-8 rounded-sm px-token-3 text-token-13",
-  md: "h-10 rounded-sm px-token-4 text-token-14",
-  lg: "h-11 rounded-md px-token-5 text-token-14",
+  sm: "h-8 rounded-sm px-token-3 text-footnote",
+  md: "h-10 rounded-sm px-token-4 text-body",
+  lg: "h-11 rounded-md px-token-5 text-body",
   icon: "h-8 w-8 rounded-sm",
 }
 

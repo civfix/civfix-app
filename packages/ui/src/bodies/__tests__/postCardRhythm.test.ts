@@ -5,6 +5,7 @@
  */
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { ICON_SIZE } from "../../typography/Icon"
 import { POST_CARD_RHYTHM, postCardGeometry } from "../../primitives/postCardRhythm"
 import {
   postActionGlyphInset,
@@ -95,7 +96,7 @@ describe("PostCard row rhythm", () => {
     // The absolute disc may overhang; the glyph may not, or on Android a tap on it dispatches to the row
     // Pressable and opens the thread instead of the menu.
     expect(r.overflowHaloTop).toBeLessThan(0)
-    expect(r.overflowGlyph).toBeLessThanOrEqual(r.overflowBoxHeight)
+    expect(ICON_SIZE[r.overflowGlyph]).toBeLessThanOrEqual(r.overflowBoxHeight)
     expect(r.overflowHaloLeft).toBe((r.overflowTarget - r.overflowHalo) / 2)
     expect(r.overflowHaloTop).toBe((r.overflowBoxHeight - r.overflowHalo) / 2)
   })
@@ -140,7 +141,7 @@ describe("PostCard row rhythm", () => {
   // The avatar sits at `rowPaddingH` on the left; the overflow glyph must sit at the same inset on the
   // right, which means the 44pt box hangs out by exactly its own internal padding.
   it("hangs the overflow button out by its own glyph padding, so both insets agree", () => {
-    expect(r.overflowOverhang).toBe((r.overflowTarget - r.overflowGlyph) / 2)
+    expect(r.overflowOverhang).toBe((r.overflowTarget - ICON_SIZE[r.overflowGlyph]) / 2)
     expect(r.overflowOverhang).toBeLessThan(r.rowPaddingH)
     expect(r.overflowTarget).toBeGreaterThanOrEqual(44)
   })
@@ -150,7 +151,7 @@ describe("PostCard row rhythm", () => {
   it("gives the overflow button the same halo the action glyphs get, inside a bigger target", () => {
     expect(r.overflowHalo).toBe(postActionLayout("timeline").haloSize)
     expect(r.overflowHalo).toBeLessThan(r.overflowTarget)
-    expect(r.overflowHalo).toBeGreaterThan(r.overflowGlyph)
+    expect(r.overflowHalo).toBeGreaterThan(ICON_SIZE[r.overflowGlyph])
   })
 
   it("lands the repost strip's LABEL on the content column while its glyph hangs into the gutter", () => {

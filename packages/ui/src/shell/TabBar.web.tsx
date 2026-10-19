@@ -59,7 +59,7 @@ export function TabBar() {
       style={containerStyle}
       onLayout={(e) => setTabBarHeight(e.nativeEvent.layout.height)}
     >
-      <View style={[styles.bar, th.shadows.s3]} onLayout={(e) => setBarW(e.nativeEvent.layout.width)}>
+      <View style={[styles.bar, th.shadows.overlay]} onLayout={(e) => setBarW(e.nativeEvent.layout.width)}>
         <BarGlass />
         {barW > 0 ? <View style={[styles.pill, pillStyle]} /> : null}
         <View

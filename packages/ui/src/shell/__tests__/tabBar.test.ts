@@ -38,8 +38,8 @@ import {
   TAB_PILL_INSET_X,
   TAB_PILL_LOCK_COUNT,
   TAB_ICON_CENTER_Y,
+  TAB_ICON,
   TAB_ICON_SIZE,
-  TAB_ICON_STROKE_WIDTH,
   TAB_PILL_INSET_Y,
 } from "../tabBarLogic"
 import { DOCK_H } from "../../surface/liquidGlass/liquidGlassModel"
@@ -93,15 +93,16 @@ describe("map-first tab bar model", () => {
     )
   })
 
-  it("renders ICONS-ONLY tab cells (no text labels) with bolder band-centered glyphs", () => {
+  it("renders ICONS-ONLY tab cells (no text labels) with band-centered lg glyphs at the one stroke", () => {
     const native = readFileSync(new URL("../TabBar.native.tsx", import.meta.url), "utf8")
     expect(native).not.toMatch(/tabLabel/)
     expect(native).not.toMatch(/LABEL_TOP/)
     expect(native).toMatch(/accessibilityLabel=\{label\}/)
-    expect(TAB_ICON_SIZE).toBe(25)
-    expect(TAB_ICON_STROKE_WIDTH).toBeCloseTo(2.4)
+    expect(TAB_ICON).toBe("lg")
+    expect(TAB_ICON_SIZE).toBe(24)
     expect(TAB_ICON_CENTER_Y).toBe(DOCK_H / 2)
-    expect(native).toMatch(/strokeWidth=\{ICON_STROKE\}/)
+    expect(native).toMatch(/<Icon icon=\{icon\} size=\{TAB_ICON\}/)
+    expect(native).not.toMatch(/strokeWidth=/)
     const shared = readFileSync(new URL("../TabBar.shared.tsx", import.meta.url), "utf8")
     expect(shared).not.toMatch(/tabLabel/)
   })
@@ -151,7 +152,7 @@ describe("map-first tab bar model", () => {
   it("no longer draws a separate docked-search glass set (one morph owns the shapes)", () => {
     const header = readFileSync(new URL("../SearchHeader.native.tsx", import.meta.url), "utf8")
     expect(header).not.toMatch(/function DockedSearchBar/)
-    expect(header).not.toMatch(/BlurSurface/)
+    expect(header).not.toMatch(/ChromeSurface/)
     expect(header).toMatch(/export function useDockedSearchRise/)
   })
 
@@ -788,7 +789,7 @@ describe("the pinned wizard footers reserve for the Android keyboard nothing els
   ])("%s lifts every pinned footer", (rel, footers) => {
     const text = read(rel)
     expect(text).toMatch(
-      /import \{ KeyboardPinnedFooter, KeyboardPinnedSurface, PrimaryButton \} from "\.\.\/primitives"/,
+      /import \{ KeyboardPinnedFooter, KeyboardPinnedSurface, Button \} from "\.\.\/primitives"/,
     )
     expect(text).not.toMatch(/useKeyboardReserve/)
     expect(text.match(/<KeyboardPinnedFooter style=\{styles\.footer\}>/g)).toHaveLength(footers)

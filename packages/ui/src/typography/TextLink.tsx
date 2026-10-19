@@ -87,7 +87,7 @@ const LINK_CURSOR = webCursor() as TextStyle
 const useStyles = makeThemedStyles((t) => ({
   link: {
     fontFamily: t.fontFamily.bodySemiBold,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
     textDecorationLine: "underline",
   },
   standalone: {

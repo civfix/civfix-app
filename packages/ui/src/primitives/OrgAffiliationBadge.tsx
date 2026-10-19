@@ -56,7 +56,7 @@ export function OrgAffiliationBadge({
         />
       </View>
       {showName ? (
-        <Text numberOfLines={1} style={styles.name}>
+        <Text variant="footnoteStrong" numberOfLines={1} style={styles.name}>
           {organization.name}
         </Text>
       ) : null}
@@ -101,7 +101,7 @@ const useStyles = makeThemedStyles((t) => ({
   wrap: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: t.space["1"],
     flexShrink: 1,
     minWidth: 0,
     borderRadius: t.radius.xs,
@@ -116,12 +116,10 @@ const useStyles = makeThemedStyles((t) => ({
   logoShape: {
     borderRadius: t.radius.xs,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
   },
   name: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textMuted,
+    color: t.colors.text2,
   },
 }))

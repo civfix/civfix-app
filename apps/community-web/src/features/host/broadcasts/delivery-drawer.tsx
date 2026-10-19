@@ -74,7 +74,7 @@ export function DeliveryDrawer({
       }
     >
       <div className="flex flex-col gap-token-3 p-token-4">
-        <p className="text-token-12 text-console-ink-3">{t("deliveries.privacy_note")}</p>
+        <p className="text-caption text-console-ink-3">{t("deliveries.privacy_note")}</p>
         <StateGate
           {...gate}
           onRetry={() => void deliveries.refetch()}
@@ -87,10 +87,10 @@ export function DeliveryDrawer({
             {rows.map((row) => (
               <li key={row.id} className="flex items-center gap-token-2 py-token-2">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-token-13 text-console-ink">
+                  <span className="block truncate text-footnote text-console-ink">
                     {row.recipientLabel}
                   </span>
-                  <span className="block text-token-12 text-console-ink-3">
+                  <span className="block text-caption text-console-ink-3">
                     {row.sentAt ? format.dateTime(row.sentAt) : t("deliveries.not_sent")}
                     {row.attempts > 1 ? ` · ${t("deliveries.attempts", { n: row.attempts })}` : ""}
                   </span>

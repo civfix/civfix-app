@@ -56,10 +56,10 @@ export function FeedNotice({
   if (plain) {
     return (
       <View style={styles.plainNotice}>
-        <Text variant="title" style={styles.plainTitle}>
+        <Text variant="title2" style={styles.plainTitle}>
           {title}
         </Text>
-        <Text variant="body" color={t.colors.textMuted} style={styles.plainBody}>
+        <Text variant="body" color={t.colors.text2} style={styles.plainBody}>
           <NoticeCopy body={body} link={link} />
         </Text>
         {actionLabel && onAction ? (
@@ -69,7 +69,7 @@ export function FeedNotice({
             {...focusRingProps}
             style={({ pressed }) => [styles.plainAction, pressed ? styles.actionPressed : null]}
           >
-            <Text style={styles.noticeActionText}>{actionLabel}</Text>
+            <Text variant="captionStrong" style={styles.noticeActionText}>{actionLabel}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -78,11 +78,11 @@ export function FeedNotice({
   return (
     <View style={styles.notice}>
       <View style={styles.noticeIcon}>
-        <Icon icon={iconMap[icon]} size={18} color={t.colors.textMuted} />
+        <Icon icon={iconMap[icon]} size="md" color={t.colors.text2} />
       </View>
       <View style={styles.noticeCopy}>
-        <Text style={styles.noticeTitle}>{title}</Text>
-        <Text style={styles.noticeBody}>
+        <Text variant="headline" style={styles.noticeTitle}>{title}</Text>
+        <Text variant="caption" style={styles.noticeBody}>
           <NoticeCopy body={body} link={link} linkStyle={styles.noticeLinkSize} />
         </Text>
         {actionLabel && onAction ? (
@@ -92,7 +92,7 @@ export function FeedNotice({
             {...focusRingProps}
             style={({ pressed }) => [styles.noticeAction, pressed ? styles.actionPressed : null]}
           >
-            <Text style={styles.noticeActionText}>{actionLabel}</Text>
+            <Text variant="captionStrong" style={styles.noticeActionText}>{actionLabel}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -104,16 +104,16 @@ const NOTICE_TILE = 40
 
 const useStyles = makeThemedStyles((t) => ({
   actionPressed: { opacity: 0.82, transform: [{ scale: 0.93 }] },
-  notice: { flexDirection: "row", gap: t.space["3"], borderRadius: t.radius.lg, backgroundColor: t.colors.neutral.card, padding: t.space["3"], borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border, ...t.shadows.s1 },
-  noticeIcon: { width: NOTICE_TILE, height: NOTICE_TILE, borderRadius: t.radius.md, alignItems: "center", justifyContent: "center", backgroundColor: t.colors.bgAlt },
+  notice: { flexDirection: "row", gap: t.space["3"], borderRadius: t.radius.lg, backgroundColor: t.colors.surface, padding: t.space["3"], borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.separator, },
+  noticeIcon: { width: NOTICE_TILE, height: NOTICE_TILE, borderRadius: t.radius.md, alignItems: "center", justifyContent: "center", backgroundColor: t.colors.fill },
   noticeCopy: { flex: 1, gap: t.space["1"] },
-  noticeTitle: { fontFamily: t.fontFamily.bodyBold, fontSize: t.fontSize["14"], lineHeight: 20, color: t.colors.text },
-  noticeBody: { fontFamily: t.fontFamily.bodyRegular, fontSize: t.fontSize["12"], lineHeight: 16, color: t.colors.textMuted },
-  noticeLinkSize: { fontSize: t.fontSize["12"], lineHeight: 16 },
+  noticeTitle: { color: t.colors.text },
+  noticeBody: { color: t.colors.text2 },
+  noticeLinkSize: { ...t.type.caption },
   plainNotice: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: t.space["8"], paddingVertical: t.space["10"], gap: t.space["2"] },
   plainTitle: { textAlign: "center" },
-  plainBody: { textAlign: "center", lineHeight: 20, maxWidth: 300 },
-  plainAction: { alignSelf: "center", minHeight: MIN_TOUCH_TARGET, justifyContent: "center", paddingHorizontal: t.space["3"], marginTop: t.space["2"], borderRadius: t.radius.pill, backgroundColor: t.colors.surfaceTint },
-  noticeAction: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET, justifyContent: "center", paddingHorizontal: t.space["3"], marginTop: t.space["2"], borderRadius: t.radius.pill, backgroundColor: t.colors.surfaceTint },
-  noticeActionText: { fontFamily: t.fontFamily.bodyBold, fontSize: t.fontSize["12"], lineHeight: 16, color: t.colors.accentText },
+  plainBody: { textAlign: "center", maxWidth: 300 },
+  plainAction: { alignSelf: "center", minHeight: MIN_TOUCH_TARGET, justifyContent: "center", paddingHorizontal: t.space["3"], marginTop: t.space["2"], borderRadius: t.radius.pill, backgroundColor: t.colors.fill },
+  noticeAction: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET, justifyContent: "center", paddingHorizontal: t.space["3"], marginTop: t.space["2"], borderRadius: t.radius.pill, backgroundColor: t.colors.fill },
+  noticeActionText: { color: t.colors.text },
 }))

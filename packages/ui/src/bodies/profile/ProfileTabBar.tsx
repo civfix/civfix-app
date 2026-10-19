@@ -55,7 +55,7 @@ export function ProfileTabBar({ model, onSelect }: ProfileTabBarProps) {
             pressed && !tab.selected ? styles.tabPressed : null,
           ]}
         >
-          <Text style={[styles.text, tab.selected ? styles.textOn : null]} numberOfLines={1}>
+          <Text variant="footnoteStrong" style={[styles.text, tab.selected ? styles.textOn : null]} numberOfLines={1}>
             {t(LABEL_KEY[tab.id])}
           </Text>
         </Pressable>
@@ -69,7 +69,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     padding: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     marginTop: t.space["5"],
     marginBottom: t.space["4"],
   },
@@ -85,16 +85,13 @@ const useStyles = makeThemedStyles((t) => ({
   },
   tabOn: {
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
+    ...t.shadows.raised,
   },
   tabPressed: {
     opacity: 0.7,
   },
   text: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 17,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   textOn: {
     color: t.colors.text,

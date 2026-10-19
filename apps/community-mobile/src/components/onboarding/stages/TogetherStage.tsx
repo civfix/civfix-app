@@ -240,7 +240,7 @@ export function TogetherStage({ active, reduceMotion }: StageProps) {
             </Animated.View>
             {typingVisible ? (
               <Animated.View style={[StyleSheet.absoluteFill, typingStyle]}>
-                <TypingBubble name={DEMO_NEIGHBOR.name} color={th.colors.textMuted} />
+                <TypingBubble name={DEMO_NEIGHBOR.name} color={th.colors.text2} />
               </Animated.View>
             ) : null}
           </View>
@@ -253,7 +253,7 @@ export function TogetherStage({ active, reduceMotion }: StageProps) {
             size={PROFILE_AVATAR_SIZE}
             decorative
           />
-          <Text variant="bodyStrong" numberOfLines={1} style={styles.handle}>
+          <Text variant="headline" numberOfLines={1} style={styles.handle}>
             {`@${DEMO_ORGANIZER.handle}`}
           </Text>
           <VerifiedBadge size="sm" />
@@ -261,8 +261,8 @@ export function TogetherStage({ active, reduceMotion }: StageProps) {
             {t("together.stage.organizer")}
           </Text>
           <Animated.View style={[styles.hoursChip, hoursStyle]}>
-            <Icon icon={iconMap.Clock} size={11} color={th.colors.moss["700"]} />
-            <Text variant="caption" color={th.colors.moss["700"]}>
+            <Icon icon={iconMap.Clock} size="sm" color={th.colors.success} />
+            <Text variant="caption" color={th.colors.success}>
               {t("together.stage.hours", {
                 hours: formatHoursDisplay(DEMO_HOURS_CREDITED, locale),
               })}
@@ -315,7 +315,7 @@ const useStyles = makeThemedStyles((t) => ({
   profileRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["1"],
     marginTop: t.space["2"],
   },
   handle: {
@@ -328,10 +328,10 @@ const useStyles = makeThemedStyles((t) => ({
   hoursChip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: t.space["1"],
     paddingHorizontal: t.space["2"],
-    paddingVertical: 3,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.moss["50"],
+    backgroundColor: t.colors.fill,
   },
 }))

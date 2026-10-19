@@ -22,11 +22,11 @@ export function ConsoleTopbar({
       {breadcrumbs}
       <div className="flex flex-wrap items-center gap-token-3">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-token-20 font-bold tracking-snugger text-console-ink">
+          <h1 className="truncate font-display text-title2 font-bold text-console-ink">
             {title}
           </h1>
           {subtitle ? (
-            <div className="mt-0.5 flex flex-wrap items-center gap-token-2 text-token-13 text-console-ink-3">
+            <div className="mt-0.5 flex flex-wrap items-center gap-token-2 text-footnote text-console-ink-3">
               {subtitle}
             </div>
           ) : null}

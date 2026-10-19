@@ -14,8 +14,8 @@ describe("useRefreshControlProps is the one pull-to-refresh palette", () => {
   })
 
   it("avoids the low-contrast accent and textMuted pair", () => {
-    expect(hook).not.toContain("th.colors.accent")
-    expect(hook).not.toContain("th.colors.textMuted")
+    expect(hook).not.toContain("th.colors.action")
+    expect(hook).not.toContain("th.colors.text2")
   })
 
   it("backs Android's indicator bubble with the themed surface, so light ink is never lost on it", () => {

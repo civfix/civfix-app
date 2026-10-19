@@ -1,7 +1,7 @@
 import React from "react"
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
-import { headingLevel, makeThemedStyles } from "../theme"
-import { Text } from "../typography"
+import { makeThemedStyles } from "../theme"
+import { SectionHeader } from "./SectionHeader"
 
 export type SectionCardVariant = "padded" | "list"
 
@@ -32,23 +32,7 @@ export function SectionCard({
   const rowDivider = dividerInset ? [styles.divider, { marginLeft: dividerInset }] : styles.divider
   return (
     <View style={style} testID={testID}>
-      {label || trailing ? (
-        <View style={styles.header}>
-          {label ? (
-            <Text
-              style={styles.eyebrow}
-              numberOfLines={1}
-              accessibilityRole="header"
-              {...headingLevel(2)}
-            >
-              {label}
-            </Text>
-          ) : (
-            <View style={styles.headerSpacer} />
-          )}
-          {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
-        </View>
-      ) : null}
+      {label ? <SectionHeader title={label} trailing={trailing} /> : trailing ? <View style={styles.trailingOnly}>{trailing}</View> : null}
       <View style={[styles.card, list ? styles.cardList : null]}>
         {rows ? (
           <>
@@ -73,48 +57,27 @@ export function SectionCard({
   )
 }
 
+// The one card type: a surface with a hairline, no shadow. One separation device per surface, so it
+// reads as a container on the white ground without floating above it.
 const useStyles = makeThemedStyles((t) => ({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: t.space["2"],
-    minHeight: 16,
-    marginBottom: t.space["2"],
-  },
-  headerSpacer: {
-    flex: 1,
-  },
-  eyebrow: {
-    flexShrink: 1,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["12"],
-    lineHeight: 16,
-    letterSpacing: 0.6,
-    color: t.colors.textSubtle,
-    textTransform: "uppercase",
-    marginLeft: t.space["1"],
-  },
-  trailing: {
-    flexShrink: 0,
+  trailingOnly: {
     alignItems: "flex-end",
+    marginBottom: t.space["2"],
   },
   card: {
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    paddingVertical: t.space["4"],
-    paddingHorizontal: t.space["4"],
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
+    padding: t.space["4"],
   },
   cardList: {
-    paddingVertical: t.space["2"],
+    paddingVertical: 0,
     paddingHorizontal: 0,
     overflow: "hidden",
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
 }))

@@ -189,7 +189,7 @@ export function DataTable<T>({
                         : undefined
                     }
                     className={cn(
-                      "whitespace-nowrap px-token-3 py-token-2 text-token-12 font-bold uppercase tracking-wider text-console-ink-3",
+                      "whitespace-nowrap px-token-3 py-token-2 text-caption font-bold text-console-ink-3",
                       column.align === "right" && "text-right",
                     )}
                   >
@@ -204,7 +204,7 @@ export function DataTable<T>({
                         }
                         title={t("table.sort_by", { column: column.label })}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-xs uppercase tracking-wider hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring",
+                          "inline-flex items-center gap-1 rounded-xs hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring",
                           active && "text-console-ink",
                         )}
                       >
@@ -274,7 +274,7 @@ export function DataTable<T>({
                             key={column.id}
                             className={cn(
                               CELL_PAD,
-                              "text-token-13 text-console-ink-2 [font-feature-settings:'tnum']",
+                              "text-footnote text-console-ink-2 [font-feature-settings:'tnum']",
                               column.align === "right" && "text-right",
                             )}
                           >

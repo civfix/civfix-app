@@ -195,7 +195,7 @@ const useStyles = makeThemedStyles((t) => ({
     height: HORIZONTAL_BAR_HEIGHT,
     width: "100%",
     overflow: "hidden",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   xLabels: {
     height: AXIS_LABEL_HEIGHT,

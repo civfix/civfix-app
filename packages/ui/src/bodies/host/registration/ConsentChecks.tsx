@@ -57,9 +57,9 @@ function Row({
       ]}
     >
       <View style={[styles.box, checked ? styles.boxChecked : null]}>
-        {checked ? <Icon icon={iconMap.Check} size={13} color={th.colors.onAccent} /> : null}
+        {checked ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
       </View>
-      <Text style={styles.label}>{children}</Text>
+      <Text variant="footnote" style={styles.label}>{children}</Text>
     </Pressable>
   )
 }
@@ -131,7 +131,7 @@ export function ConsentChecks({
         </Row>
       ) : null}
 
-      <Text style={styles.version}>{t("consent.version", { version: termsVersion })}</Text>
+      <Text variant="caption" style={styles.version}>{t("consent.version", { version: termsVersion })}</Text>
     </View>
   )
 }
@@ -153,23 +153,20 @@ const useStyles = makeThemedStyles((t) => ({
   box: {
     width: CHECKBOX_SIZE,
     height: CHECKBOX_SIZE,
-    marginTop: 1,
+    marginTop: t.space.hair,
     borderRadius: t.radius.xs,
     borderWidth: 1.5,
-    borderColor: t.colors.borderStrong,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.bg,
     alignItems: "center",
     justifyContent: "center",
   },
   boxChecked: {
-    backgroundColor: t.colors.brand.bloom,
-    borderColor: t.colors.brand.bloom,
+    backgroundColor: t.colors.action,
+    borderColor: t.colors.action,
   },
   label: {
     flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
     color: t.colors.text,
   },
   links: {
@@ -179,8 +176,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingLeft: CHECKBOX_SIZE + t.space["3"],
   },
   version: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
 }))

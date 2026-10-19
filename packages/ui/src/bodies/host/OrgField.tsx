@@ -46,13 +46,13 @@ export function OrgField({
   return (
     <View style={styles.field}>
       <View style={styles.labelRow}>
-        <Text style={styles.label}>{label}</Text>
+        <Text variant="footnoteStrong" style={styles.label}>{label}</Text>
         {counterVisible(value.length, max) ? (
           <Text variant="caption">{t("manage.counter", { used: value.length, max })}</Text>
         ) : null}
       </View>
       <View style={styles.inputRow}>
-        {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
+        {prefix ? <Text variant="caption" style={styles.prefix}>{prefix}</Text> : null}
         <TextInput
           value={value}
           onChangeText={(next) => onChange(next.slice(0, max))}
@@ -63,7 +63,7 @@ export function OrgField({
           autoCorrect={!prefix}
           accessibilityLabel={label}
           {...(placeholder ? { placeholder } : {})}
-          placeholderTextColor={th.colors.textSubtle}
+          placeholderTextColor={th.colors.text3}
           onFocus={() => onFocusChange(id)}
           onBlur={() => onFocusChange(null)}
           style={[
@@ -76,7 +76,7 @@ export function OrgField({
         />
       </View>
       {error ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
           {error}
         </Text>
       ) : hint ? (
@@ -97,8 +97,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   label: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   inputRow: {
@@ -107,9 +105,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   prefix: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   input: {
     flex: 1,
@@ -118,10 +114,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
     borderWidth: 1.5,
-    borderColor: t.colors.border,
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
+    ...t.type.body,
     color: t.colors.text,
   },
   inputMultiline: {
@@ -129,11 +124,9 @@ const useStyles = makeThemedStyles((t) => ({
     textAlignVertical: "top",
   },
   inputInvalid: {
-    borderColor: t.colors.dangerInk,
+    borderColor: t.colors.danger,
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

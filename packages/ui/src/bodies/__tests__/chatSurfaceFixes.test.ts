@@ -162,7 +162,7 @@ describe("status and errors are announced", () => {
   })
 
   it("marks every inline create, attach and send error as an alert", () => {
-    expect(NEW_GROUP).toMatch(/<Text style=\{styles\.errorText\} accessibilityRole="alert">\s*\{t\("create_error"\)\}/)
+    expect(NEW_GROUP).toMatch(/<Text(?: variant="\w+")? style=\{styles\.errorText\} accessibilityRole="alert">\s*\{t\("create_error"\)\}/)
     expect(NEW_CHANNEL).toMatch(/accessibilityRole="alert">\s*\{t\("create_error"\)\}/)
     expect(IDENTITY).toMatch(/accessibilityRole="alert">\s*\{avatar\.attachError\}/)
     expect(REPLY_COMPOSER).toMatch(/accessibilityRole="alert">\s*\{attachments\.attachError\}/)
@@ -203,9 +203,9 @@ describe("the native bubble offers its long-press menu to screen readers", () =>
 })
 
 describe("role chip text sits on the type scale", () => {
-  it("uses the 12 token instead of 9.5px", () => {
-    expect(ROLE_CHIP).not.toContain("fontSize: 9.5")
-    expect(ROLE_CHIP).toContain('fontSize: t.fontSize["12"]')
+  it("uses the caption 600 style instead of 9.5px", () => {
+    expect(ROLE_CHIP).not.toMatch(/fontSize:/)
+    expect(ROLE_CHIP).toMatch(/<Text variant="captionStrong"|\.\.\.t\.type\.captionStrong/)
   })
 })
 

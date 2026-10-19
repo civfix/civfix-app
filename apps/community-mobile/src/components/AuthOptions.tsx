@@ -12,7 +12,7 @@ import {
 } from "@react-native-google-signin/google-signin"
 import type { OAuthProvider } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "@/theme"
-import { KeyboardRevealGroup, Text, PrimaryButton, TextField, announce } from "@civfix/ui"
+import { KeyboardRevealGroup, Text, Button, TextField, announce } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 import { signInWithApple, signInWithGoogle, requestEmailOtp } from "@/auth/signIn"
 import { friendlyError, oauthError } from "@/lib/errors"
@@ -174,9 +174,8 @@ export function AuthOptions({
   return (
     <View style={styles.actions}>
       {showApple ? (
-        <PrimaryButton
+        <Button
           label={t("button.apple")}
-          variant="dark"
           icon={Apple}
           loading={busy === "apple"}
           disabled={busy !== null && busy !== "apple"}
@@ -185,9 +184,9 @@ export function AuthOptions({
       ) : null}
 
       {showGoogle ? (
-        <PrimaryButton
+        <Button
           label={t("button.google")}
-          variant="outline"
+          variant="secondary"
           icon={Globe}
           loading={busy === "google"}
           disabled={busy !== null && busy !== "google"}
@@ -196,9 +195,9 @@ export function AuthOptions({
       ) : null}
 
       {showEmail && !emailMode ? (
-        <PrimaryButton
+        <Button
           label={t("button.email")}
-          variant="outline"
+          variant="secondary"
           icon={Mail}
           disabled={busy !== null}
           onPress={() => {
@@ -222,7 +221,7 @@ export function AuthOptions({
             autoFocus
             onSubmitEditing={() => void onEmail()}
           />
-          <PrimaryButton
+          <Button
             label={t("email.send_code")}
             loading={busy === "email"}
             onPress={() => void onEmail()}
@@ -233,15 +232,15 @@ export function AuthOptions({
 
       {error ? (
         <View style={styles.errorRow}>
-          <Ionicons name="alert-circle" size={16} color={th.colors.dangerInk} />
-          <Text variant="caption" color={th.colors.dangerInk} style={styles.errorText}>
+          <Ionicons name="alert-circle" size={16} color={th.colors.danger} />
+          <Text variant="caption" color={th.colors.danger} style={styles.errorText}>
             {error}
           </Text>
         </View>
       ) : null}
 
       <View style={styles.privacyRow}>
-        <Ionicons name="lock-closed-outline" size={13} color={th.colors.textSubtle} />
+        <Ionicons name="lock-closed-outline" size={13} color={th.colors.text3} />
         <Text variant="caption" style={styles.privacy}>
           {t("privacy.disclaimer")}
         </Text>
@@ -268,13 +267,12 @@ const useStyles = makeThemedStyles((t) => ({
   },
   errorText: {
     flex: 1,
-    lineHeight: 17,
   },
   privacyRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: t.space["2"],
     marginTop: t.space["2"],
   },
   privacy: {

@@ -3,7 +3,7 @@ import type { CleanupDTO } from "@civfix/contract"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTheme } from "../../theme"
 import { Text } from "../../typography"
-import { ModalCardSheet, PrimaryButton, useToast } from "../../primitives"
+import { ModalCardSheet, Button, useToast } from "../../primitives"
 import { useUpdateCleanup } from "../../data"
 import { queryKeys } from "../../data/keys"
 import { useT } from "../../i18n"
@@ -103,13 +103,12 @@ export function LinkedReportsSheet({ visible, mode, cleanup, onClose }: LinkedRe
       visible={visible}
       onClose={onClose}
       onCommit={onClose}
-      headerIcon="MapPin"
       title={t("linked_reports_sheet.title")}
       dismissLabel={t("linked_reports_sheet.dismiss_a11y")}
       bodyLayout="scroll"
-      actions={<PrimaryButton label={t("linked_reports_sheet.close")} onPress={onClose} />}
+      actions={<Button label={t("linked_reports_sheet.close")} onPress={onClose} />}
     >
-      <Text variant="caption" color={th.colors.textSubtle}>
+      <Text variant="caption" color={th.colors.text3}>
         {t(readonly ? "linked_reports_sheet.caption_readonly" : "linked_reports_sheet.caption_pin_first")}
       </Text>
 

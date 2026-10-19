@@ -92,7 +92,7 @@ function Letter({
 
   return (
     <Animated.Text
-      style={[styles.letter, { color, fontSize, letterSpacing: -fontSize * 0.05 }, style]}
+      style={[styles.letter, { color, fontSize }, style]}
       accessibilityElementsHidden
       importantForAccessibility="no"
     >
@@ -216,12 +216,9 @@ const styles = makeThemedStyles((t) => ({
   } as TextStyle,
   tag: {
     marginTop: t.space["6"],
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["13"],
-    letterSpacing: t.fontSize["13"] * 0.12,
-    textTransform: "uppercase",
+    ...t.type.footnoteStrong,
     textAlign: "center",
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   pressed: { opacity: 0.82, transform: [{ scale: 0.97 }] },
   connecting: {
@@ -232,22 +229,19 @@ const styles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["8"],
   },
   connectingText: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
+    ...t.type.footnote,
     textAlign: "center",
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   connectingAction: {
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: t.space["4"],
     borderRadius: t.radius.pill,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   connectingActionLabel: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["13"],
-    color: t.colors.accentText,
+    ...t.type.footnoteStrong,
+    color: t.colors.text,
   },
 })).for(LAUNCH_SCHEME)

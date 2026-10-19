@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
-import { makeThemedStyles, motion, useTheme, useLayoutMode, focusRingProps } from "../theme"
+import { makeThemedStyles, motion, space, useTheme, useLayoutMode, focusRingProps } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { KeyboardPinnedFooter, KeyboardPinnedSurface, useToast } from "../primitives"
 import { PortraitMapPickStep } from "../map"
@@ -9,11 +9,9 @@ import { useScrollHost } from "../shell/ScrollHost"
 import {
   DETAIL_BACK_SIZE,
   DETAIL_BACK_RADIUS,
-  DETAIL_BACK_ICON_SIZE,
-  detailTitleStyle,
-  tabRootTitleStyle,
-} from "../shell/detailHeader"
-import { showBackAffordance } from "../shell/backAffordance"
+  } from "../shell/detailHeader"
+import { showBackAffordance,
+} from "../shell/backAffordance"
 import { StepTransition } from "../shell/StepTransition"
 import { WizardStepHeader } from "../shell/WizardStepHeader"
 import { useStackDirection } from "../shell/useStackDirection"
@@ -48,6 +46,7 @@ import { useFlowStyles } from "./reportFlow/flowStyles"
 import { usePickLayer } from "./reportFlow/usePickLayer"
 import { useReportRunClaim } from "./reportFlow/useReportRunClaim"
 import { useReportSubmitFlow } from "./reportFlow/useReportSubmitFlow"
+import { BackButton } from "../shell/ScreenHeader"
 
 const VIEWFINDER_MOUNT_DELAY_MS = motion.pagePush.duration
 
@@ -224,7 +223,7 @@ export function ReportFlowBody() {
     <KeyboardPinnedSurface style={styles.root}>
       {wizardHeaderMode(mode, showBack, atViewRoot) === "tab-root" ? (
         <View style={[styles.headerRootRow, mode === "expanded" ? styles.headerRootRowExpanded : null]}>
-          <Text style={styles.headerTitleRoot} numberOfLines={1} accessibilityRole="header">
+          <Text variant="title1" style={styles.headerTitleRoot} numberOfLines={1} accessibilityRole="header">
             {t("header.title")}
           </Text>
           <HeaderProfileButton />
@@ -232,22 +231,10 @@ export function ReportFlowBody() {
       ) : (
         <View style={[styles.headerBase, mode === "expanded" ? styles.headerExpanded : styles.headerCompact]}>
           {showBack ? (
-            <Pressable
-              onPress={onBack}
-              accessibilityRole="button"
-              accessibilityLabel={t("header.back")}
-              hitSlop={8}
-              {...focusRingProps}
-              style={({ pressed }) => [
-                styles.backBase,
-                mode === "expanded" ? styles.backExpanded : styles.backCompact,
-                pressed ? flowStyles.pressed : null,
-              ]}
-            >
-              <Icon icon={iconMap.ArrowLeft} size={DETAIL_BACK_ICON_SIZE} color={th.colors.text} />
-            </Pressable>
+            <BackButton onPress={onBack} accessibilityLabel={t("header.back")} />
           ) : null}
           <Text
+            variant="title3"
             style={mode === "expanded" ? styles.headerTitleExpanded : styles.headerTitleCompact}
             numberOfLines={1}
             accessibilityRole="header"
@@ -326,14 +313,14 @@ export function ReportFlowBody() {
               pressed && canAdvance ? flowStyles.pressed : null,
             ]}
           >
-            <Text style={[styles.nextText, { color: canAdvance ? th.colors.onAccent : th.colors.textSubtle }]}>
+            <Text variant="headline" style={[styles.nextText, { color: canAdvance ? th.colors.onAction : th.colors.text3 }]}>
               {isLast ? t("footer.drop_pin") : t("footer.continue")}
             </Text>
             <View style={styles.nextIcon}>
               <Icon
                 icon={isLast ? iconMap.MapPin : iconMap.ChevronRight}
-                size={16}
-                color={canAdvance ? th.colors.onAccent : th.colors.textSubtle}
+                size="sm"
+                color={canAdvance ? th.colors.onAction : th.colors.text3}
               />
             </View>
           </Pressable>
@@ -355,8 +342,8 @@ export function ReportFlowBody() {
   )
 }
 
-const HEADER_PAD_COMPACT = { top: 6, bottom: 12 } as const
-const HEADER_PAD_EXPANDED = { top: 14, bottom: 12 } as const
+const HEADER_PAD_COMPACT = { top: space["2"], bottom: space["3"] } as const
+const HEADER_PAD_EXPANDED = { top: space["4"], bottom: space["3"] } as const
 const ROOT_ROW_CONTENT_HEIGHT_EXPANDED = 44
 
 const useStyles = makeThemedStyles((t) => ({
@@ -373,13 +360,13 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: HEADER_PAD_COMPACT.top + DETAIL_BACK_SIZE + HEADER_PAD_COMPACT.bottom,
   },
   headerExpanded: {
-    gap: 10,
+    gap: t.space["2"],
     paddingTop: HEADER_PAD_EXPANDED.top,
-    paddingHorizontal: 18,
+    paddingHorizontal: t.space["4"],
     paddingBottom: HEADER_PAD_EXPANDED.bottom,
     minHeight: HEADER_PAD_EXPANDED.top + DETAIL_BACK_SIZE + HEADER_PAD_EXPANDED.bottom,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
   },
   backBase: {
     width: DETAIL_BACK_SIZE,
@@ -393,11 +380,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   backExpanded: {
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceTint,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
   },
-  headerTitleCompact: { ...detailTitleStyle(t.fontSize["16"], t), flex: 1 },
-  headerTitleExpanded: { ...detailTitleStyle(t.fontSize["18"], t), flex: 1 },
+  headerTitleCompact: { flex: 1 },
+  headerTitleExpanded: { flex: 1 },
   headerRootRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -411,7 +398,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: HEADER_PAD_EXPANDED.top,
     minHeight: HEADER_PAD_EXPANDED.top + ROOT_ROW_CONTENT_HEIGHT_EXPANDED + t.space["1"],
   },
-  headerTitleRoot: { ...tabRootTitleStyle(t), flex: 1 },
+  headerTitleRoot: { flex: 1 },
   scroll: { flex: 1 },
   wizardHead: {
     paddingHorizontal: t.space["4"],
@@ -433,12 +420,12 @@ const useStyles = makeThemedStyles((t) => ({
   stepHostFill: { flexGrow: 1 },
   footer: {
     flexDirection: "row",
-    gap: 10,
+    gap: t.space["2"],
     paddingHorizontal: t.space["4"],
     paddingTop: t.space["3"],
     paddingBottom: t.space["4"],
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
     backgroundColor: t.colors.bg,
   },
   nextBtn: {
@@ -449,11 +436,9 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  nextActive: { backgroundColor: t.colors.brand.bloom },
-  nextDisabled: { backgroundColor: t.colors.neutral.ink5 },
+  nextActive: { backgroundColor: t.colors.action },
+  nextDisabled: { backgroundColor: t.colors.separator },
   nextText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
   },
-  nextIcon: { marginLeft: 6 },
+  nextIcon: { marginLeft: t.space["2"] },
 }))

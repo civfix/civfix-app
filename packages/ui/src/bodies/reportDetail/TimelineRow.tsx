@@ -16,14 +16,14 @@ export function TimelineRow({ node, last }: { node: TimelineNode; last: boolean 
     <View style={styles.tlRow}>
       <View style={styles.tlRail}>
         <View style={[styles.tlDot, { backgroundColor: color }]}>
-          <Icon icon={iconMap[NODE_GLYPH[node.kind]]} size={13} color={th.colors.onAccent} />
+          <Icon icon={iconMap[NODE_GLYPH[node.kind]]} size="sm" color={th.colors.onAction} />
         </View>
         {!last ? <View style={styles.tlLine} /> : null}
       </View>
       <View style={styles.tlBody}>
-        <Text style={styles.tlWhen}>{node.when}</Text>
+        <Text variant="caption" style={styles.tlWhen}>{node.when}</Text>
         <View style={styles.tlHeadRow}>
-          <Text style={styles.tlHead}>{node.text}</Text>
+          <Text variant="headline" style={styles.tlHead}>{node.text}</Text>
           {node.pending ? (
             <Pressable
               onPress={() => setOpen((o) => !o)}
@@ -34,13 +34,13 @@ export function TimelineRow({ node, last }: { node: TimelineNode; last: boolean 
               {...focusRingProps}
               style={styles.tlInfoBtn}
             >
-              <Icon icon={iconMap.Info} size={15} color={th.colors.textSubtle} />
+              <Icon icon={iconMap.Info} size="sm" color={th.colors.text3} />
             </Pressable>
           ) : null}
         </View>
-        {node.detail ? <Text style={styles.tlDetail}>{node.detail}</Text> : null}
+        {node.detail ? <Text variant="footnote" style={styles.tlDetail}>{node.detail}</Text> : null}
         {node.pending && open ? (
-          <Text style={styles.tlNote}>{node.note ?? t("timeline.pending_note")}</Text>
+          <Text variant="caption" style={styles.tlNote}>{node.note ?? t("timeline.pending_note")}</Text>
         ) : null}
         {node.body ? (
           <>
@@ -57,14 +57,14 @@ export function TimelineRow({ node, last }: { node: TimelineNode; last: boolean 
             >
               <Icon
                 icon={iconMap[open ? "ChevronUp" : "ChevronDown"]}
-                size={14}
-                color={th.colors.textSubtle}
+                size="sm"
+                color={th.colors.text3}
               />
-              <Text style={styles.tlReplyToggleText}>
+              <Text variant="captionStrong" style={styles.tlReplyToggleText}>
                 {open ? t("timeline.hide_message") : t("timeline.show_full_message")}
               </Text>
             </Pressable>
-            {open ? <Text style={styles.tlReplyBody}>{node.body}</Text> : null}
+            {open ? <Text variant="footnote" style={styles.tlReplyBody}>{node.body}</Text> : null}
           </>
         ) : null}
       </View>
@@ -83,15 +83,15 @@ const useStyles = makeThemedStyles((t) => ({
   tlDot: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
   },
   tlLine: {
     flex: 1,
     width: 2,
-    backgroundColor: t.colors.borderStrong,
-    marginVertical: 1,
+    backgroundColor: t.colors.outline,
+    marginVertical: t.space.hair,
     minHeight: 28,
   },
   tlBody: {
@@ -100,38 +100,28 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["4"],
   },
   tlWhen: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   tlHeadRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginTop: 2,
+    gap: t.space["2"],
+    marginTop: t.space.hair,
   },
   tlHead: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
     color: t.colors.text,
   },
   tlDetail: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 19,
-    color: t.colors.textMuted,
-    marginTop: 3,
+    color: t.colors.text2,
+    marginTop: t.space["1"],
   },
   tlNote: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    lineHeight: 18,
-    color: t.colors.textSubtle,
-    backgroundColor: t.colors.bgAlt,
+    color: t.colors.text3,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.sm,
     padding: t.space["3"],
-    marginTop: 6,
+    marginTop: t.space["2"],
   },
   tlInfoBtn: {
     borderRadius: t.radius.pill,
@@ -140,22 +130,17 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["1"],
-    marginTop: 6,
+    marginTop: t.space["2"],
     alignSelf: "flex-start",
   },
   tlReplyToggleText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 12.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   tlReplyBody: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    lineHeight: 19,
-    color: t.colors.textMuted,
-    backgroundColor: t.colors.bgAlt,
+    color: t.colors.text2,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.sm,
     padding: t.space["3"],
-    marginTop: 6,
+    marginTop: t.space["2"],
   },
 }))

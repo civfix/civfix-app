@@ -4,7 +4,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context"
 import { MAX_LINKED_REPORTS } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../../theme"
 import { Text, TextLink } from "../../typography"
-import { PrimaryButton } from "../../primitives"
+import { Button } from "../../primitives"
 import { useT } from "../../i18n"
 import { footerRemovedKey, type PickerAction, type PickerMode, type SelectionDiff } from "./reportPickerModel"
 
@@ -41,23 +41,23 @@ export function PickerFooter({
   return (
     <View style={[styles.footer, { paddingBottom: (expanded ? 0 : (insets?.bottom ?? 0)) + th.space["3"] }]}>
       {error ? (
-        <Text variant="caption" color={th.colors.bloom["600"]} numberOfLines={2} style={styles.footerError}>
+        <Text variant="caption" color={th.colors.danger} numberOfLines={2} style={styles.footerError}>
           {error}
         </Text>
       ) : null}
       <View style={styles.footerRow}>
         <View style={styles.footerMeta}>
-          <Text style={styles.footerSummary} numberOfLines={1}>
+          <Text variant="footnoteStrong" style={styles.footerSummary} numberOfLines={1}>
             {summary}
             {removedText ? ` · ${removedText}` : ""}
           </Text>
           {atLimit ? (
-            <Text style={styles.footerLimit} numberOfLines={2}>
+            <Text variant="captionStrong" style={styles.footerLimit} numberOfLines={2}>
               {t("limit_reached", { max: MAX_LINKED_REPORTS })}
             </Text>
           ) : diff.selected > 0 ? (
             <TextLink
-              variant="label"
+              variant="footnoteStrong"
               standalone
               accessibilityLabel={t("footer_clear_a11y")}
               onPress={onClear}
@@ -66,7 +66,7 @@ export function PickerFooter({
             </TextLink>
           ) : null}
         </View>
-        <PrimaryButton
+        <Button
           label={t(action.key, { count: action.count })}
           onPress={onCommit}
           loading={busy}
@@ -84,7 +84,7 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     backgroundColor: t.colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.border,
+    borderTopColor: t.colors.separator,
   },
   footerRow: {
     flexDirection: "row",
@@ -97,16 +97,12 @@ const useStyles = makeThemedStyles((t) => ({
   footerMeta: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: t.space.hair,
   },
   footerSummary: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
   footerLimit: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.accentText,
+    color: t.colors.text,
   },
 }))

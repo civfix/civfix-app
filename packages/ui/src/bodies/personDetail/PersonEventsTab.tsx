@@ -4,7 +4,7 @@ import type { CleanupDTO } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
 import { useTheme, focusRingProps } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { MetaDot } from "../../primitives"
+import { MetaDot, SectionHeader } from "../../primitives"
 import { DateTile } from "../../primitives/DateBadge"
 import type { useProfilePastEvents } from "../../data"
 import { useT, useEventWhen, useLocale } from "../../i18n"
@@ -35,22 +35,22 @@ function MiniEventRow({
       {...focusRingProps}
       style={({ pressed }) => [styles.mini, pressed ? styles.miniPressed : null]}
     >
-      <DateTile variant="personEvent" day={day} month={month} />
+      <DateTile day={day} month={month} />
       <View style={styles.miniMeta}>
-        <Text style={styles.miniTitle} numberOfLines={1}>
+        <Text variant="footnoteStrong" style={styles.miniTitle} numberOfLines={1}>
           {event.title}
         </Text>
         <View style={styles.miniSubRow}>
-          <Text style={styles.miniSub} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.miniSub} numberOfLines={1}>
             {role}
           </Text>
-          <MetaDot color={th.colors.textSubtle} style={styles.miniSubDot} />
-          <Text style={[styles.miniSub, styles.miniSubWhen]} numberOfLines={1}>
+          <MetaDot color={th.colors.text3} style={styles.miniSubDot} />
+          <Text variant="captionStrong" style={[styles.miniSub, styles.miniSubWhen]} numberOfLines={1}>
             {when.dow} {when.timeWithZone}
           </Text>
         </View>
       </View>
-      <Icon icon={iconMap.ChevronRight} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
     </Pressable>
   )
 }
@@ -82,10 +82,10 @@ export function PersonEventsTab({
 
   return (
     <View style={styles.events}>
-      <Text style={[sectionStyles.eyebrowText, styles.eventsLabel]}>{t("events.label")}</Text>
+      <SectionHeader title={t("events.label")} />
       {hasUpcoming ? (
         <>
-          <Text style={styles.eventsGroupLabel}>{t("events.group_upcoming")}</Text>
+          <SectionHeader title={t("events.group_upcoming")} level={3} style={styles.eventsGroupLabel} />
           {eventSplit.upcomingHosting.map((ev) => (
             <MiniEventRow
               key={`uh-${ev.id}`}
@@ -105,7 +105,7 @@ export function PersonEventsTab({
         </>
       ) : null}
       {hosting.length > 0 || going.length > 0 ? (
-        <Text style={styles.eventsGroupLabel}>{t("events.group_past")}</Text>
+        <SectionHeader title={t("events.group_past")} level={3} style={styles.eventsGroupLabel} />
       ) : null}
       {hosting.map((ev) => (
         <MiniEventRow
@@ -124,7 +124,7 @@ export function PersonEventsTab({
         />
       ))}
       {pastEvents.isError ? (
-        <Text style={styles.postsState}>{t("events.load_more_error")}</Text>
+        <Text variant="footnote" style={styles.postsState}>{t("events.load_more_error")}</Text>
       ) : null}
       {pastEvents.canLoadMore ? (
         <Pressable
@@ -142,7 +142,7 @@ export function PersonEventsTab({
             pressed ? sectionStyles.loadMorePressed : null,
           ]}
         >
-          <Text style={sectionStyles.loadMoreText}>
+          <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
             {pastEvents.isLoadingMore
               ? t("events.loading_more")
               : pastEvents.isRetry

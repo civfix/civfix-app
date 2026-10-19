@@ -46,7 +46,7 @@ describe("the row's timestamp is client-rendered and ticks", () => {
   it("formats lastMessageAt through the localized seam, falling back to the server string", () => {
     expect(inbox).toContain("const timeAgo = useTickingListTimeAgo()")
     expect(inbox).toContain("const stamp = thread.lastMessageAt ? timeAgo(thread.lastMessageAt) : thread.ago")
-    expect(inbox).toContain("{stamp ? <Text style={styles.ago}>{stamp}</Text> : null}")
+    expect(inbox).toMatch(/\{stamp \? <Text(?: variant="\w+")? style=\{styles\.ago\}>\{stamp\}<\/Text> : null\}/)
     // The frozen server string must not render directly.
     expect(inbox).not.toContain("{thread.ago ? <Text")
   })
@@ -174,7 +174,7 @@ describe("the destructive third action", () => {
   })
 
   it("reads destructive from the token scale and is reachable without a gesture", () => {
-    expect(inbox).toContain("backgroundColor: t.colors.bloom[\"600\"]")
+    expect(inbox).toMatch(/swipeActionDelete: \{\s*backgroundColor: t\.colors\.danger,/)
     const del = threadRowActions({ unread: false, muted: false, labels: ROW_ACTION_LABELS }).at(-1)
     expect(del).toMatchObject({ key: "delete", icon: "Trash2", destructive: true, a11yLabel: "Delete conversation" })
     expect(inbox).toContain("icon={action.icon}")

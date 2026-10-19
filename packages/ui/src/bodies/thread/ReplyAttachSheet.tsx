@@ -20,6 +20,7 @@ import { AnchoredActionSheet, type RunAfterDismiss } from "../../primitives/Anch
 import { LinkedEventCard } from "../LinkedEventCard"
 import { LinkedReportCard } from "../LinkedReportCard"
 import { buildComposerEventRef } from "../postComposerModel"
+import { BackButton } from "../../shell/ScreenHeader"
 
 type AttachLevel = "menu" | "events" | "reports"
 
@@ -34,7 +35,6 @@ const ROW_ICON: Record<MenuRowKey, IconName> = {
 
 const CARD_WIDTH = 264
 const CARD_MAX_WIDTH = 360
-const ROW_ICON_SIZE = 20
 const PICKER_MAX_HEIGHT_FRACTION = 0.5
 
 export interface ReplyAttachSheetProps {
@@ -112,7 +112,7 @@ export function ReplyAttachSheet({
           disabled ? styles.rowDisabled : null,
         ]}
       >
-        <Icon icon={iconMap[ROW_ICON[key]]} size={ROW_ICON_SIZE} color={th.colors.accent} />
+        <Icon icon={iconMap[ROW_ICON[key]]} size="md" color={th.colors.action} />
         <Text variant="body" numberOfLines={1} style={[styles.rowLabel, webNoSelect]}>
           {label}
         </Text>
@@ -168,21 +168,11 @@ interface PickerHeaderProps {
 
 function PickerHeader({ title, onBack }: PickerHeaderProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("post-composer")
   return (
     <View style={styles.pickerHeader}>
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("attach.back")}
-        hitSlop={8}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.backButton, pressed ? styles.rowPressed : null]}
-      >
-        <Icon icon={iconMap.ChevronLeft} size={20} color={th.colors.text} />
-      </Pressable>
-      <Text style={styles.pickerTitle} numberOfLines={1}>
+      <BackButton onPress={onBack} accessibilityLabel={t("attach.back")} />
+      <Text variant="headline" style={styles.pickerTitle} numberOfLines={1}>
         {title}
       </Text>
     </View>
@@ -217,7 +207,7 @@ function EventsPicker({ maxHeight, attachedEventId, onBack, onSelect }: EventsPi
           />
         ) : null}
         {!events.isLoading && eventItems.length === 0 ? (
-          <Text style={styles.empty}>{t("empty_events")}</Text>
+          <Text variant="footnote" style={styles.empty}>{t("empty_events")}</Text>
         ) : null}
         {eventItems.map((event) => (
           <LinkedEventCard
@@ -267,7 +257,7 @@ function ReportsPicker({ maxHeight, attachedReportId, onBack, onSelect }: Report
           />
         ) : null}
         {!reports.isLoading && reportItems.length === 0 ? (
-          <Text style={styles.empty}>{t("empty_reports")}</Text>
+          <Text variant="footnote" style={styles.empty}>{t("empty_reports")}</Text>
         ) : null}
         {reportItems.map((report) => (
           <LinkedReportCard
@@ -290,7 +280,7 @@ function ReportsPicker({ maxHeight, attachedReportId, onBack, onSelect }: Report
             {...focusRingProps}
             style={({ pressed }) => [styles.listAction, pressed ? styles.rowPressed : null]}
           >
-            <Text style={styles.listActionText}>{t("section.show_more")}</Text>
+            <Text variant="footnoteStrong" style={styles.listActionText}>{t("section.show_more")}</Text>
           </Pressable>
         ) : null}
       </ScrollView>
@@ -308,10 +298,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
   },
   rowHovered: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
   },
   rowPressed: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.fill,
     opacity: 0.85,
   },
   rowDisabled: {
@@ -320,9 +310,7 @@ const useStyles = makeThemedStyles((t) => ({
   rowLabel: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
+    ...t.type.body,
   },
   pickerHeader: {
     height: 44,
@@ -341,40 +329,31 @@ const useStyles = makeThemedStyles((t) => ({
   pickerTitle: {
     flex: 1,
     minWidth: 0,
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
     color: t.colors.text,
   },
   pickerContent: {
-    gap: 9,
-    padding: 1,
+    gap: t.space["2"],
+    padding: t.space.hair,
     paddingBottom: t.space["2"],
   },
   placeholder: {
     height: 72,
-    borderRadius: 16,
-    backgroundColor: t.colors.surfaceTint,
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.fill,
   },
   empty: {
-    padding: 14,
-    borderRadius: 16,
-    backgroundColor: t.colors.surfaceTint,
-    fontFamily: t.fontFamily.bodyMedium,
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: t.colors.textMuted,
+    padding: t.space["4"],
+    borderRadius: t.radius.lg,
+    backgroundColor: t.colors.fill,
+    color: t.colors.text2,
   },
   listAction: {
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
-    paddingHorizontal: 10,
+    paddingHorizontal: t.space["2"],
     borderRadius: t.radius.pill,
   },
   listActionText: {
-    color: t.colors.accentText,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 13.5,
-    lineHeight: 18,
+    color: t.colors.text,
   },
 }))

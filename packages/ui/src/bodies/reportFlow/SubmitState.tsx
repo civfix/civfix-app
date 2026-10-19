@@ -2,7 +2,7 @@ import React, { useEffect } from "react"
 import { View, ActivityIndicator } from "react-native"
 import { makeThemedStyles, useTheme } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { PrimaryButton, SuccessCheck } from "../../primitives"
+import { Button, SuccessCheck } from "../../primitives"
 import { useAuthState } from "../../data"
 import { useNavStore } from "../../nav"
 import { announce } from "../../announce"
@@ -51,11 +51,11 @@ export function SubmitState({
   if (phase === "submitting") {
     return (
       <View style={styles.stateFill}>
-        <ActivityIndicator size="large" color={th.colors.brand.bloom} />
-        <Text variant="title" style={styles.stateTitle}>
+        <ActivityIndicator size="large" color={th.colors.action} />
+        <Text variant="title2" style={styles.stateTitle}>
           {t("submit.submitting_title")}
         </Text>
-        <Text variant="body" color={th.colors.textMuted} style={styles.stateBody}>
+        <Text variant="body" color={th.colors.text2} style={styles.stateBody}>
           {t("submit.submitting_body")}
         </Text>
       </View>
@@ -66,21 +66,21 @@ export function SubmitState({
     return (
       <View style={styles.stateFill}>
         <View style={styles.errorIcon}>
-          <Icon icon={iconMap.CloudOff} size={30} color={th.colors.bloom["600"]} />
+          <Icon icon={iconMap.CloudOff} size="lg" color={th.colors.danger} />
         </View>
-        <Text variant="title" style={styles.stateTitle}>
+        <Text variant="title2" style={styles.stateTitle}>
           {t("submit.error_title")}
         </Text>
-        <Text variant="body" color={th.colors.textMuted} style={styles.stateBody}>
+        <Text variant="body" color={th.colors.text2} style={styles.stateBody}>
           {error}
         </Text>
         <View style={styles.errorActions}>
           {retryable ? (
-            <PrimaryButton label={t("submit.try_again")} icon={iconMap.RefreshCw} onPress={onRetry} />
+            <Button label={t("submit.try_again")} icon={iconMap.RefreshCw} onPress={onRetry} />
           ) : null}
-          <PrimaryButton
+          <Button
             label={t("submit.edit_report")}
-            variant={retryable ? "outline" : undefined}
+            variant={retryable ? "secondary" : "primary"}
             onPress={onEdit}
           />
         </View>
@@ -93,7 +93,7 @@ export function SubmitState({
       <View style={styles.successCheck}>
         <SuccessCheck announce={t("submit.success_title")} />
       </View>
-      <Text variant="body" color={th.colors.textMuted} style={styles.stateBody}>
+      <Text variant="body" color={th.colors.text2} style={styles.stateBody}>
         {result?.status === "held"
           ? t("submit.success_body_held")
           : t("submit.success_body_live")}
@@ -102,15 +102,15 @@ export function SubmitState({
         <FeedShareOutcomeRow key={result.reportId} outcome={result.feedShare} share={share} />
       ) : null}
       {!isAuthenticated ? (
-        <Text variant="caption" color={th.colors.textSubtle} style={styles.signedOutHint}>
+        <Text variant="caption" color={th.colors.text3} style={styles.signedOutHint}>
           {t("share.signed_out_hint")}
         </Text>
       ) : null}
       <View style={styles.successActions}>
         {result ? (
-          <PrimaryButton
+          <Button
             label={t("submit.view_report")}
-            variant="outline"
+            variant="secondary"
             onPress={() => {
               useNavStore.getState().finishReportFlow({
                 kind: "pin",
@@ -121,7 +121,7 @@ export function SubmitState({
             }}
           />
         ) : null}
-        <PrimaryButton label={t("submit.done")} onPress={() => useNavStore.getState().leaveReportFlow()} />
+        <Button label={t("submit.done")} onPress={() => useNavStore.getState().leaveReportFlow()} />
       </View>
     </View>
   )
@@ -138,7 +138,6 @@ const useStyles = makeThemedStyles((t) => ({
   stateBody: {
     marginTop: t.space["2"],
     textAlign: "center",
-    lineHeight: 20,
     maxWidth: 300,
   },
   errorActions: {
@@ -151,7 +150,7 @@ const useStyles = makeThemedStyles((t) => ({
     width: ERROR_ICON_SIZE,
     height: ERROR_ICON_SIZE,
     borderRadius: ERROR_ICON_SIZE / 2,
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: t.colors.dangerWash,
     alignItems: "center",
     justifyContent: "center",
   },

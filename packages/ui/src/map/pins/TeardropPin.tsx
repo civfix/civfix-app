@@ -1,6 +1,6 @@
 import React from "react"
 import { View } from "react-native"
-import { pinGlow, useTheme, type CategoryColorKey } from "../../theme"
+import { pinShadow, useTheme, type CategoryColorKey } from "../../theme"
 import { PinSvg, PinBadge, type PinBadge as PinBadgeValue } from "./PinSvg"
 import { pinAppearanceFor, reportPinTarget } from "./appearance"
 
@@ -19,7 +19,7 @@ export const TeardropPin = React.memo(function TeardropPin({
   const { fill, glyph } = pinAppearanceFor(reportPinTarget(category), t.scheme)
   const w = active ? 50 : size
   return (
-    <View style={active ? pinGlow(fill, 6, 7, 0.4, 8) : undefined}>
+    <View style={pinShadow(t)}>
       <PinSvg fill={fill} glyph={glyph} size={w} />
       <PinBadge badge={badge} />
     </View>

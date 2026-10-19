@@ -32,7 +32,6 @@ function Harness({ sheetOpen }: { sheetOpen: boolean }) {
     <ModalCardSheet
       visible={sheetOpen}
       onClose={() => {}}
-      headerIcon="Share"
       title="Share post"
       dismissLabel="Close"
       actions={null}

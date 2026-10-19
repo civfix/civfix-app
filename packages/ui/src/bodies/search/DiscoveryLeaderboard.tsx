@@ -48,7 +48,7 @@ export function DiscoveryLeaderboard({
   return (
     <>
       <View style={[styles.sectionHeader, precededBySection ? styles.laterTitle : null]}>
-        <Text accessibilityRole="header" {...headingLevel(2)} style={styles.sectionTitle}>
+        <Text variant="title2" accessibilityRole="header" {...headingLevel(2)} style={styles.sectionTitle}>
           {t("search_page.leaderboard")}
         </Text>
         <LinkAction
@@ -58,7 +58,7 @@ export function DiscoveryLeaderboard({
         />
       </View>
       {name && !isEmpty ? (
-        <Text style={styles.leaderboardSub}>{t("search_page.leaderboard_in", { name })}</Text>
+        <Text variant="footnote" style={styles.leaderboardSub}>{t("search_page.leaderboard_in", { name })}</Text>
       ) : null}
       {isEmpty ? (
         <View style={styles.leaderboardEmpty}>

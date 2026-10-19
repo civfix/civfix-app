@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native"
 import type { EventPhase, EventSlotDTO, HostedEventDTO } from "@civfix/contract"
 import { deriveCleanupStatus } from "@civfix/contract/host"
 import {
+  MIN_TOUCH_TARGET,
   focusRingProps,
   makeThemedStyles,
   useTheme,
@@ -12,12 +13,10 @@ import {
 import { Text, TextLink, iconMap } from "../../../typography"
 import {
   DateBadge,
-  ICON_ACTION_SIZE,
-  IconActionButton,
-  LIST_TILE,
+  IconButton,
   MetaDot,
   Meter,
-  PrimaryButton,
+  Button,
   SectionCard,
 } from "../../../primitives"
 import { joinParts } from "../../../primitives/joinParts"
@@ -112,15 +111,15 @@ export function NextUpCard({
           ]}
         >
           <View style={styles.head}>
-            <DateBadge iso={event.startsAt} size={LIST_TILE} timeZone={when.timeZone} />
+            <DateBadge iso={event.startsAt} timeZone={when.timeZone} />
             <View style={styles.meta}>
-              <Text style={styles.title} numberOfLines={2}>
+              <Text variant="headline" style={styles.title} numberOfLines={2}>
                 {event.title}
               </Text>
               <View style={styles.whenLine}>
                 {live ? <PhaseDot phase={phase} /> : null}
                 {whenLine !== null ? (
-                  <Text variant="label" numberOfLines={1} style={styles.when}>
+                  <Text variant="footnoteStrong" numberOfLines={1} style={styles.when}>
                     {whenLine}
                   </Text>
                 ) : null}
@@ -145,7 +144,7 @@ export function NextUpCard({
               </Text>
               {event.waitlistCount > 0 ? (
                 <>
-                  <MetaDot color={th.colors.textSubtle} />
+                  <MetaDot color={th.colors.text3} />
                   <Text variant="caption" numberOfLines={1} style={styles.counts}>
                     {t("next_up.waiting", { count: event.waitlistCount })}
                   </Text>
@@ -153,7 +152,7 @@ export function NextUpCard({
               ) : null}
               <View style={styles.spacer} />
               {live && liveCheckedIn !== null ? (
-                <Text style={styles.checkedIn} numberOfLines={1}>
+                <Text variant="footnoteStrong" style={styles.checkedIn} numberOfLines={1}>
                   {t("next_up.checked_in", { count: liveCheckedIn })}
                 </Text>
               ) : null}
@@ -171,7 +170,7 @@ export function NextUpCard({
 
         {strip.length > 0 && hidden > 0 ? (
           <TextLink
-            variant="label"
+            variant="footnoteStrong"
             standalone
             numberOfLines={1}
             accessibilityLabel={t("next_up.more_shifts_a11y", {
@@ -184,16 +183,16 @@ export function NextUpCard({
           </TextLink>
         ) : null}
 
-        <PrimaryButton
+        <Button
           label={t("next_up.host_tools")}
           icon={iconMap.Building}
           accessibilityLabel={t("next_up.host_tools_a11y", { title: event.title })}
           onPress={hostTools}
         />
 
-        <IconActionButton
+        <IconButton
           icon={iconMap.Share}
-          iconColor={th.colors.textMuted}
+          color={th.colors.text2}
           onPress={share}
           accessibilityLabel={t("next_up.share_a11y", { title: event.title })}
           style={styles.share}
@@ -214,7 +213,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    paddingRight: ICON_ACTION_SIZE + t.space["2"],
+    paddingRight: MIN_TOUCH_TARGET + t.space["2"],
   },
   pressed: {
     opacity: 0.92,
@@ -231,9 +230,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   title: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: t.fontSize["15"],
-    lineHeight: 20,
     color: t.colors.text,
   },
   whenLine: {
@@ -260,10 +256,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   checkedIn: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["13"],
-    lineHeight: 18,
-    color: t.colors.successInk,
+    color: t.colors.success,
   },
   shifts: {
     gap: t.space["3"],

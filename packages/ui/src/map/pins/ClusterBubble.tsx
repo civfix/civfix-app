@@ -15,12 +15,12 @@ export const ClusterBubble = React.memo(function ClusterBubble({
 }) {
   const styles = useStyles()
   const t = useTheme()
-  const { fill, label } = clusterBubbleAppearance(tone, t.scheme, t.colors.onAccent)
+  const { fill, label } = clusterBubbleAppearance(tone, t.scheme, t.colors.onAction)
   return (
     <View
       style={[
         styles.cluster,
-        t.shadows.s2,
+        t.shadows.raised,
         {
           width: size,
           height: size,
@@ -29,7 +29,7 @@ export const ClusterBubble = React.memo(function ClusterBubble({
         },
       ]}
     >
-      <Text variant="bodyStrong" color={label}>
+      <Text variant="headline" color={label}>
         {count > 999 ? "999+" : String(count)}
       </Text>
     </View>
@@ -39,7 +39,7 @@ export const ClusterBubble = React.memo(function ClusterBubble({
 const useStyles = makeThemedStyles((t) => ({
   cluster: {
     borderWidth: 2,
-    borderColor: t.colors.onAccent,
+    borderColor: t.colors.onAction,
     alignItems: "center",
     justifyContent: "center",
   },

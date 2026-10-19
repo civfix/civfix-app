@@ -8,7 +8,7 @@ import { Text } from "../../typography"
 import { MetaDot } from "../../primitives"
 import { DateTile } from "../../primitives/DateBadge"
 import { useEventWhen, useLocale, useT } from "../../i18n"
-import { SectionEyebrow, SubHead } from "./SectionHeadings"
+import { ProfileSectionHeader, SubHead } from "./SectionHeadings"
 import { useSectionStyles } from "./sectionStyles"
 import type { ProfileEventSplit, ProfileEventTab } from "./profileEventSplit"
 
@@ -45,16 +45,16 @@ function EventRow({
       {...focusRingProps}
       style={({ pressed }) => [styles.erow, pressed && onPress ? styles.erowPressed : null]}
     >
-      <DateTile variant="profileEvent" day={day} month={month} color={badgeColor} />
+      <DateTile day={day} month={month} />
       <View style={styles.erowMeta}>
-        <Text style={styles.erowTitle} numberOfLines={1}>
+        <Text variant="headline" style={styles.erowTitle} numberOfLines={1}>
           {event.title}
         </Text>
         <View style={styles.erowSubRow}>
           {subParts.map((part, i) => (
             <React.Fragment key={i}>
-              {i > 0 ? <MetaDot color={th.colors.textSubtle} style={styles.erowSubDot} /> : null}
-              <Text
+              {i > 0 ? <MetaDot color={th.colors.text3} style={styles.erowSubDot} /> : null}
+              <Text variant="caption"
                 style={[styles.erowSub, i === subParts.length - 1 ? styles.erowSubLast : null]}
                 numberOfLines={1}
               >
@@ -65,7 +65,7 @@ function EventRow({
         </View>
       </View>
       <View style={[styles.erowTag, { backgroundColor: tint }]}>
-        <Text style={[styles.erowTagText, { color: badgeColor }]}>{badge}</Text>
+        <Text variant="captionStrong" style={[styles.erowTagText, { color: badgeColor }]}>{badge}</Text>
       </View>
     </Pressable>
   )
@@ -95,7 +95,7 @@ function EventBucket({
       <SubHead label={label} count={count} />
       <View style={styles.eventsList}>
         {events.length === 0 ? (
-          <Text style={sectionStyles.empty}>{emptyText}</Text>
+          <Text variant="footnote" style={sectionStyles.empty}>{emptyText}</Text>
         ) : (
           events.map((ev) => (
             <EventRow
@@ -143,12 +143,12 @@ export function ProfileEventsSection({
   const sectionStyles = useSectionStyles()
   const th = useTheme()
   const { t } = useT("profile-view")
-  const sun700 = th.colors.sun["700"]
-  const moss600 = th.colors.moss["600"]
+  const sun700 = th.colors.warning
+  const moss600 = th.colors.action
 
   return (
     <>
-      <SectionEyebrow>{t("events.section")}</SectionEyebrow>
+      <ProfileSectionHeader>{t("events.section")}</ProfileSectionHeader>
       <View style={styles.seg} accessibilityRole="tablist" accessibilityLabel={t("events.section")}>
         {EVENT_TABS.map((id) => {
           const selected = id === tab
@@ -169,7 +169,7 @@ export function ProfileEventsSection({
                 pressed && !selected ? styles.segBtnPressed : null,
               ]}
             >
-              <Text style={[styles.segText, selected ? styles.segTextOn : null]}>
+              <Text variant="footnoteStrong" style={[styles.segText, selected ? styles.segTextOn : null]}>
                 {id === "upcoming" ? t("events.tab_upcoming") : t("events.tab_past")}
               </Text>
             </Pressable>
@@ -219,7 +219,7 @@ export function ProfileEventsSection({
             onOpenEvent={onOpenEvent}
           />
           {more?.isError ? (
-            <Text style={sectionStyles.loadMoreError}>{t("events.load_more_error")}</Text>
+            <Text variant="footnote" style={sectionStyles.loadMoreError}>{t("events.load_more_error")}</Text>
           ) : null}
           {more?.canLoadMore ? (
             <Pressable
@@ -234,7 +234,7 @@ export function ProfileEventsSection({
                 pressed ? sectionStyles.loadMorePressed : null,
               ]}
             >
-              <Text
+              <Text variant="footnoteStrong"
                 style={more.isRetry ? sectionStyles.loadMoreAccentText : sectionStyles.loadMoreText}
               >
                 {more.isLoadingMore
@@ -256,7 +256,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     gap: t.space["1"],
     padding: t.space["1"],
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.pill,
   },
   segBtn: {
@@ -268,15 +268,13 @@ const useStyles = makeThemedStyles((t) => ({
   },
   segBtnOn: {
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
+    ...t.shadows.raised,
   },
   segBtnPressed: {
     opacity: 0.7,
   },
   segText: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 13.5,
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   segTextOn: {
     color: t.colors.text,
@@ -292,10 +290,9 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    paddingVertical: 11,
-    paddingHorizontal: 13,
-    ...t.shadows.s1,
+    borderColor: t.colors.separator,
+    paddingVertical: t.space["3"],
+    paddingHorizontal: t.space["3"],
   },
   erowPressed: {
     opacity: 0.92,
@@ -306,37 +303,30 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   erowTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
     color: t.colors.text,
   },
   erowSubRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 2,
+    marginTop: t.space.hair,
   },
   erowSub: {
     flexShrink: 0,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   erowSubLast: {
     flexShrink: 1,
   },
   erowSubDot: {
-    marginHorizontal: 5,
+    marginHorizontal: t.space["1"],
   },
   erowTag: {
     flexShrink: 0,
-    paddingHorizontal: 9,
+    paddingHorizontal: t.space["2"],
     paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
   },
   erowTagText: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 10.5,
-    letterSpacing: 0.3,
-    textTransform: "uppercase",
+    color: t.colors.text,
   },
 }))

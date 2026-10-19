@@ -67,11 +67,11 @@ export function GuestCancelView() {
     <DetailShell>
       {phase === "done" ? (
         <div className="text-center">
-          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-moss-100 text-moss-600">
+          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-success">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="font-display text-token-30 font-extrabold text-ink">{t("done.title")}</h1>
-          <p className="mx-auto mt-2 max-w-md text-token-15 text-ink-2">{t("done.body")}</p>
+          <h1 className="font-display text-title1 font-bold text-text">{t("done.title")}</h1>
+          <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("done.body")}</p>
           <div className="mt-6 flex justify-center">
             <Button onClick={goHome}>{t("done.action")}</Button>
           </div>
@@ -83,7 +83,7 @@ export function GuestCancelView() {
           className="flex flex-col items-center justify-center py-16 text-center"
         >
           <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-          <p className="mt-3 text-token-15 text-ink-2">{t("cancelling")}</p>
+          <p className="mt-3 text-body text-text-2">{t("cancelling")}</p>
         </div>
       ) : phase === "error" ? (
         <EmptyState
@@ -98,11 +98,11 @@ export function GuestCancelView() {
         />
       ) : (
         <div className="text-center">
-          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-bloom-50 text-primary">
+          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-primary">
             <CalendarX2 className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="font-display text-token-30 font-extrabold text-ink">{t("confirm.title")}</h1>
-          <p className="mx-auto mt-2 max-w-md text-token-15 text-ink-2">{t("confirm.body")}</p>
+          <h1 className="font-display text-title1 font-bold text-text">{t("confirm.title")}</h1>
+          <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("confirm.body")}</p>
           <div className="mt-6 flex flex-col gap-2.5">
             <Button variant="destructive" onClick={() => void cancelRsvp()}>
               {t("confirm.cancel")}

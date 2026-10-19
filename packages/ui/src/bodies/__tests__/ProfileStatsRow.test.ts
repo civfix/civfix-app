@@ -82,7 +82,7 @@ describe("the profile's five numbers", () => {
     expect(SOURCE).not.toContain("labelPressable")
     const linkStyle = /link: \{[^}]*\}/.exec(LINK)?.[0] ?? ""
     expect(linkStyle).toContain('textDecorationLine: "underline"')
-    expect(linkStyle).toContain("t.colors.textMuted")
+    expect(linkStyle).toContain("t.colors.text2")
     expect(linkStyle).toContain("t.fontFamily.bodySemiBold")
     const plainLabel = /\n {2}label: \{[^}]*\}/.exec(SOURCE)?.[0] ?? ""
     expect(plainLabel).not.toContain("textDecorationLine")

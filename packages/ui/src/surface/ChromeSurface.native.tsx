@@ -2,17 +2,22 @@ import React from "react"
 import { View, StyleSheet, type ViewStyle } from "react-native"
 import { BlurView } from "expo-blur"
 import { useTheme, supportsBlur } from "../theme"
-import type { BlurSurfaceProps } from "./types"
+import type { ChromeSurfaceProps } from "./types"
 
-export function BlurSurface({ kind, children, style, pointerEvents }: BlurSurfaceProps) {
+/**
+ * Opaque everywhere except the iOS dock, which keeps the platform material behind a >= 0.94 fill so the
+ * tab labels stay legible over the busiest map tiles.
+ */
+export function ChromeSurface({ kind, children, style, pointerEvents }: ChromeSurfaceProps) {
   const t = useTheme()
-  const spec = t.glass[kind]
-  const sheen = "sheen" in spec ? spec.sheen : undefined
+  const spec = t.chrome[kind]
+  const material = supportsBlur && spec.blurIntensity > 0
+  const fallback = "fillFallback" in spec ? spec.fillFallback : spec.fill
   const peStyle: ViewStyle | null = pointerEvents ? { pointerEvents } : null
 
   return (
     <View style={[style, peStyle]}>
-      {supportsBlur ? (
+      {material ? (
         <BlurView
           intensity={spec.blurIntensity}
           tint={t.scheme === "dark" ? "dark" : "light"}
@@ -20,15 +25,8 @@ export function BlurSurface({ kind, children, style, pointerEvents }: BlurSurfac
         />
       ) : null}
       <View
-        style={[
-          StyleSheet.absoluteFill,
-          styles.noPointer,
-          { backgroundColor: supportsBlur ? spec.fill : spec.fillFallback },
-        ]}
+        style={[StyleSheet.absoluteFill, styles.noPointer, { backgroundColor: material ? spec.fill : fallback }]}
       />
-      {sheen ? (
-        <View style={[styles.sheen, styles.noPointer, { backgroundColor: sheen }]} />
-      ) : null}
       {children}
     </View>
   )
@@ -37,12 +35,5 @@ export function BlurSurface({ kind, children, style, pointerEvents }: BlurSurfac
 const styles = StyleSheet.create({
   noPointer: {
     pointerEvents: "none",
-  },
-  sheen: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
   },
 })

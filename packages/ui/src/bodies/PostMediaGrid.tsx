@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native"
 import type { TFunction } from "i18next"
 import type { PostDTO } from "@civfix/contract"
 import { MediaPreview } from "../primitives/MediaPreview"
-import { focusRingProps, stopPress, webCursor } from "../theme"
+import { focusRingProps, stopPress, webCursor, space } from "../theme"
 import { useT } from "../i18n"
 import { postMediaA11yLabel } from "./postCardModel"
 
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   mediaGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
+    gap: space["2"],
   },
   mediaCellFull: {
     width: "100%",

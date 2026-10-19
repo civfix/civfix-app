@@ -55,10 +55,10 @@ export function PinnedBar({ pins, activeIndex, onTap, onOpenList }: PinnedBarPro
           ))}
         </View>
         <View style={styles.textCol}>
-          <Text style={styles.kicker} numberOfLines={1}>
+          <Text variant="captionStrong" style={styles.kicker} numberOfLines={1}>
             {t("pins.bar_label")}
           </Text>
-          <Text style={styles.excerpt} numberOfLines={1}>
+          <Text variant="caption" style={styles.excerpt} numberOfLines={1}>
             {excerpt}
           </Text>
         </View>
@@ -78,7 +78,7 @@ export function PinnedBar({ pins, activeIndex, onTap, onOpenList }: PinnedBarPro
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.List} size={18} color={th.colors.textMuted} />
+          <Icon icon={iconMap.List} size="md" color={th.colors.text2} />
         </Pressable>
       ) : null}
     </View>
@@ -92,7 +92,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     backgroundColor: t.colors.bg,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
+    borderBottomColor: t.colors.separator,
     paddingHorizontal: t.space["3"],
     gap: t.space["2"],
   },
@@ -110,18 +110,18 @@ const useStyles = makeThemedStyles((t) => ({
   segments: {
     width: 3,
     alignSelf: "stretch",
-    marginVertical: 7,
+    marginVertical: t.space["2"],
     justifyContent: "center",
-    gap: 2,
+    gap: t.space.hair,
   },
   segment: {
     flex: 1,
     width: 3,
-    borderRadius: 1.5,
-    backgroundColor: t.colors.moss["100"],
+    borderRadius: t.radius.xs,
+    backgroundColor: t.colors.fill,
   },
   segmentActive: {
-    backgroundColor: t.colors.brand.moss,
+    backgroundColor: t.colors.action,
   },
   textCol: {
     flex: 1,
@@ -129,20 +129,16 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
   },
   kicker: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 11.5,
-    color: t.colors.brand.moss,
+    color: t.colors.action,
   },
   excerpt: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 1,
+    color: t.colors.text2,
+    marginTop: t.space.hair,
   },
   listBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
   },

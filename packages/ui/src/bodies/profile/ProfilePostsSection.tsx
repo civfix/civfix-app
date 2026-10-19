@@ -5,7 +5,7 @@ import { makeThemedStyles, focusRingProps, webCursorPointer, webTransition, MIN_
 import { Text } from "../../typography"
 import { useT } from "../../i18n"
 import { PostCard } from "../PostCard"
-import { SectionEyebrow } from "./SectionHeadings"
+import { ProfileSectionHeader } from "./SectionHeadings"
 import { useSectionStyles } from "./sectionStyles"
 import { PROFILE_TIMELINE_BLEED, ProfileTimelineLane } from "./ProfileTimelineLane"
 
@@ -30,7 +30,7 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
   return (
     <>
       <View style={styles.headRow}>
-        <SectionEyebrow>{t("posts.section")}</SectionEyebrow>
+        <ProfileSectionHeader>{t("posts.section")}</ProfileSectionHeader>
         {onOpenSaved ? (
           <Pressable
             onPress={onOpenSaved}
@@ -44,16 +44,16 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
               pressed ? styles.savedPressed : null,
             ]}
           >
-            <Text style={styles.savedText}>{t("posts.saved")}</Text>
+            <Text variant="captionStrong" style={styles.savedText}>{t("posts.saved")}</Text>
           </Pressable>
         ) : null}
       </View>
       {posts.isLoading ? (
-        <Text style={sectionStyles.empty}>{t("posts.loading")}</Text>
+        <Text variant="footnote" style={sectionStyles.empty}>{t("posts.loading")}</Text>
       ) : posts.isError ? (
-        <Text style={sectionStyles.empty}>{t("posts.error")}</Text>
+        <Text variant="footnote" style={sectionStyles.empty}>{t("posts.error")}</Text>
       ) : posts.items.length === 0 ? (
-        <Text style={sectionStyles.empty}>{t("posts.empty")}</Text>
+        <Text variant="footnote" style={sectionStyles.empty}>{t("posts.empty")}</Text>
       ) : (
         <>
           <View style={styles.lane}>
@@ -75,7 +75,7 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
                 pressed ? sectionStyles.loadMorePressed : null,
               ]}
             >
-              <Text style={sectionStyles.loadMoreText}>
+              <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
                 {posts.isLoadingMore ? t("posts.loading_more") : t("posts.load_more")}
               </Text>
             </Pressable>
@@ -108,10 +108,7 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.7,
   },
   savedText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11.5,
-    lineHeight: 14,
-    color: t.colors.textMuted,
+    color: t.colors.text2,
     textDecorationLine: "underline",
   },
 }))

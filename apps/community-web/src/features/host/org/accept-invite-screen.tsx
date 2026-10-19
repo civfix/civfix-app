@@ -151,11 +151,11 @@ export function AcceptInviteScreen({ token: routeToken }: AcceptInviteScreenProp
             </span>
             <h2
               id="org-invite-accept-title"
-              className="font-display text-token-18 font-bold text-console-ink"
+              className="font-display text-title3 font-bold text-console-ink"
             >
               {t("accept.heading", { defaultValue: "You've been invited to join an organization" })}
             </h2>
-            <p className="max-w-sm text-token-13 text-console-ink-3">
+            <p className="max-w-sm text-footnote text-console-ink-3">
               {t("accept.body", {
                 defaultValue:
                   "Accepting adds you to its team: you'll see the organization's events and console, and you can host events under its name.",
@@ -232,8 +232,8 @@ function InviteProblem({
       <span className="flex h-12 w-12 items-center justify-center rounded-pill bg-console-bloom-soft text-console-bloom-strong">
         <CircleAlert aria-hidden className="h-6 w-6" />
       </span>
-      <p className="font-display text-token-16 font-bold text-console-ink">{title}</p>
-      <p className="max-w-sm text-token-13 text-console-ink-3">{body}</p>
+      <p className="font-display text-title3 font-bold text-console-ink">{title}</p>
+      <p className="max-w-sm text-footnote text-console-ink-3">{body}</p>
       <div className="mt-token-2 flex flex-wrap items-center justify-center gap-token-2">
         <ConsoleButton variant="outline" size="sm" onClick={onExit}>
           {tc("action.back_to_events")}

@@ -23,8 +23,8 @@ export async function openInAppBrowser(url: string): Promise<void> {
       presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN,
       dismissButtonStyle: "close",
       toolbarColor: t.colors.bg,
-      controlsColor: t.colors.accentText,
-      secondaryToolbarColor: t.colors.bgAlt,
+      controlsColor: t.colors.text,
+      secondaryToolbarColor: t.colors.fill,
       enableBarCollapsing: false,
       showTitle: true,
     })

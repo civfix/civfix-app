@@ -3,7 +3,7 @@ import { View } from "react-native"
 import type { EventSlotDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../../theme"
 import { Text, iconMap } from "../../typography"
-import { PrimaryButton } from "../../primitives"
+import { Button } from "../../primitives"
 import { useScannerAvailable } from "../../primitives/useScannerAvailable"
 import { useAuthState, useCleanup } from "../../data"
 import { cleanupHostStanding, hasHostCapability, useHostCounters } from "../../data/hooks/host"
@@ -94,14 +94,14 @@ export function HostCheckinBody({ id }: { id: string }) {
           ) : null}
 
           {canScan ? (
-            <PrimaryButton
+            <Button
               label={t("action.scan")}
               icon={iconMap.ScanLine}
               onPress={desk.onScan}
               loading={desk.scan.isPending}
             />
           ) : (
-            <Text style={styles.muted}>{t("action.scan_unavailable")}</Text>
+            <Text variant="footnote" style={styles.muted}>{t("action.scan_unavailable")}</Text>
           )}
 
           <ManualCodeEntry
@@ -114,7 +114,7 @@ export function HostCheckinBody({ id }: { id: string }) {
           />
 
           {desk.errorText ? (
-            <Text style={styles.error} accessibilityRole="alert">
+            <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
               {desk.errorText}
             </Text>
           ) : null}
@@ -150,13 +150,9 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["2"],
   },
   muted: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
   },
   error: {
-    fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: t.fontSize["12"],
-    color: t.colors.dangerInk,
+    color: t.colors.danger,
   },
 }))

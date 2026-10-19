@@ -10,7 +10,7 @@
 import { Platform, type ViewStyle, type TextStyle, type PressableStateCallbackType } from "react-native"
 import { tokens } from "@civfix/tokens"
 import { EASE_STANDARD_CSS } from "./motion"
-import { ACCENT_TEXT } from "./schemes"
+import { ACTION_INK } from "./schemes"
 import type { Theme } from "./themes"
 
 const isWeb = Platform.OS === "web"
@@ -119,20 +119,16 @@ const RING_SPEC = /^0 0 0 (\d+(?:\.\d+)?)px\s+(.+)$/.exec(tokens.shadow.ring)
 export const FOCUS_RING_FOOTPRINT = RING_SPEC ? Number(RING_SPEC[1]) : 3
 
 /**
- * The ring is opaque `theme.colors.accentText`, not the token's `rgba(240,104,92,0.30)` fill coral, which
- * composites to 1.32:1 on sand and 1.38:1 on a card against the WCAG 2.4.11 floor of 3:1. Opaque #B03A2C
- * measures 5.26:1 on sand (#F4EFE6) and 5.92:1 on a card (#FFFDF8); `focusRing.test.ts` pins it equal to
- * accentText and recomputes both ratios.
- *
- * The 1px offset keeps the ring legible against the control too (accentText is only 2.83:1 on the ink
- * Search orb and 1.96:1 on the coral New post pill) by spending part of the footprint on the page behind
- * it, and leaves a 2px stroke, the WCAG 2.4.13 minimum thickness.
+ * The ring is the opaque action ink, so focus and the primary action agree; `focusRing.test.ts` recomputes
+ * its contrast on the ground and the surface against the WCAG 2.4.11 floor of 3:1. The 1px offset keeps
+ * the ring legible against an ink-filled control by spending part of the footprint on the page behind it,
+ * and leaves a 2px stroke, the WCAG 2.4.13 minimum thickness.
  */
-export const FOCUS_RING_COLOR = ACCENT_TEXT.light
+export const FOCUS_RING_COLOR = ACTION_INK.light
 export const FOCUS_RING_OFFSET = 1
 export const FOCUS_RING_WIDTH = FOCUS_RING_FOOTPRINT - FOCUS_RING_OFFSET
 export const FOCUS_RING_OUTLINE = `${FOCUS_RING_WIDTH}px solid ${FOCUS_RING_COLOR}`
-export const FOCUS_RING_COLOR_DARK = ACCENT_TEXT.dark
+export const FOCUS_RING_COLOR_DARK = ACTION_INK.dark
 export const FOCUS_RING_OUTLINE_DARK = `${FOCUS_RING_WIDTH}px solid ${FOCUS_RING_COLOR_DARK}`
 const DARK_ROOT = ":root.dark"
 
@@ -170,8 +166,8 @@ export const focusRingProps: { dataSet?: Record<string, string> } = isWeb
  * on every platform, plus the ring token on web. A field whose native focus is shown some other way passes
  * its own native style.
  */
-export function inputFocusedStyle(t: Theme, native: ViewStyle = { borderColor: t.colors.accent }): ViewStyle {
-  return isWeb ? ({ boxShadow: tokens.shadow.ring, borderColor: t.colors.accent } as ViewStyle) : native
+export function inputFocusedStyle(t: Theme, native: ViewStyle = { borderColor: t.colors.action }): ViewStyle {
+  return isWeb ? ({ boxShadow: tokens.shadow.ring, borderColor: t.colors.action } as ViewStyle) : native
 }
 
 /**

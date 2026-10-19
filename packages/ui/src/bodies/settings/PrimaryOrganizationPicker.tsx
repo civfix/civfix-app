@@ -40,7 +40,7 @@ function PlaceholderLogo() {
   const th = useTheme()
   return (
     <View style={styles.logoPlaceholder}>
-      <Icon icon={iconMap.Building2} size={16} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Building2} size="sm" color={th.colors.text3} />
     </View>
   )
 }
@@ -70,7 +70,7 @@ export function PrimaryOrganizationPicker({ style }: { style?: StyleProp<ViewSty
 
   return (
     <SettingsSection label={t("section.affiliation")} style={style}>
-      <Text style={styles.helper}>{t("affiliation.helper")}</Text>
+      <Text variant="footnote" style={styles.helper}>{t("affiliation.helper")}</Text>
       <View accessibilityRole="radiogroup" aria-label={t("affiliation.label")}>
         <RadioOptionRow
           layout="inset"
@@ -107,9 +107,7 @@ export function PrimaryOrganizationPicker({ style }: { style?: StyleProp<ViewSty
 
 const useStyles = makeThemedStyles((t) => ({
   helper: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
-    color: t.colors.textSubtle,
+    color: t.colors.text3,
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["3"],
   },
@@ -122,10 +120,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.xs,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.bgAlt,
+    backgroundColor: t.colors.fill,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.border,
+    backgroundColor: t.colors.separator,
   },
 }))
