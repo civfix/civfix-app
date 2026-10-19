@@ -27,5 +27,11 @@
     "title": "Couldn't load your reports",
     "body": "Check your connection, then try again."
   },
-  "back_to_profile": "Back to your profile"
+  "back_to_profile": "Back to your profile",
+  "groups": {
+    "open_one": "{{count}} open",
+    "open_other": "{{count}} open",
+    "closed_one": "{{count}} closed",
+    "closed_other": "{{count}} closed"
+  }
 }

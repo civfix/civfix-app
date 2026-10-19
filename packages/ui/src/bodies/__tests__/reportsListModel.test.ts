@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { ReportDTO } from "@civfix/contract"
-import { firstReportPhoto, reportThumbUrl } from "../reportsListModel"
+import { firstReportPhoto, groupReportsByState, reportThumbUrl } from "../reportsListModel"
 
 type Media = ReportDTO["media"][number]
 const media = (id: string, status: Media["status"], kind: Media["kind"] = "image"): Media =>
@@ -35,4 +35,32 @@ describe("report list helpers", () => {
     expect(reportThumbUrl(report({ media: [media("p", "validating")] }))).toBeNull()
   })
 
+})
+
+describe("the list grouped by state", () => {
+  const r = (id: string, status: ReportDTO["status"]) => ({ id, status }) as unknown as ReportDTO
+
+  it("puts open reports under one header and closed ones under another, in their own order", () => {
+    const entries = groupReportsByState([r("a", "resolved"), r("b", "in_progress"), r("c", "published")])
+    expect(entries.map((e) => (e.kind === "header" ? `${e.group}:${e.count}` : e.id))).toEqual([
+      "open:2",
+      "b",
+      "c",
+      "closed:1",
+      "a",
+    ])
+  })
+
+  it("drops the status word only where the header already says it", () => {
+    const entries = groupReportsByState([r("a", "resolved"), r("d", "rejected"), r("b", "in_progress")])
+    const shown = Object.fromEntries(
+      entries.flatMap((e) => (e.kind === "report" ? [[e.id, e.showStatus] as const] : [])),
+    )
+    expect(shown).toEqual({ b: true, a: false, d: true })
+  })
+
+  it("draws no header for an empty group", () => {
+    expect(groupReportsByState([r("b", "published")]).filter((e) => e.kind === "header")).toHaveLength(1)
+    expect(groupReportsByState([])).toEqual([])
+  })
 })

@@ -50,3 +50,30 @@ export function reportThumbUrl(report: ReportDTO): string | null {
   const photo = firstReportPhoto(report)
   return photo ? (photo.thumbUrl ?? photo.url) : null
 }
+
+export type ReportListEntry =
+  | { kind: "header"; id: string; group: "open" | "closed"; count: number }
+  | { kind: "report"; id: string; report: ReportDTO; showStatus: boolean }
+
+const CLOSED: ReadonlySet<ReportDTO["status"]> = new Set(["resolved", "rejected"])
+
+/**
+ * The list grouped by what the reporter still waits on: open reports first (their status says how far
+ * each got), then the closed ones, whose shared state the group header already says.
+ */
+export function groupReportsByState(reports: readonly ReportDTO[]): ReportListEntry[] {
+  const open = reports.filter((r) => !CLOSED.has(r.status))
+  const closed = reports.filter((r) => CLOSED.has(r.status))
+  const entries: ReportListEntry[] = []
+  if (open.length > 0) {
+    entries.push({ kind: "header", id: "header-open", group: "open", count: open.length })
+    for (const report of open) entries.push({ kind: "report", id: report.id, report, showStatus: true })
+  }
+  if (closed.length > 0) {
+    entries.push({ kind: "header", id: "header-closed", group: "closed", count: closed.length })
+    for (const report of closed) {
+      entries.push({ kind: "report", id: report.id, report, showStatus: report.status !== "resolved" })
+    }
+  }
+  return entries
+}

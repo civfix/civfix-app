@@ -27,5 +27,11 @@
     "title": "Deine Meldungen konnten nicht geladen werden",
     "body": "Prüfe deine Verbindung und versuche es erneut."
   },
-  "back_to_profile": "Zurück zu deinem Profil"
+  "back_to_profile": "Zurück zu deinem Profil",
+  "groups": {
+    "open_one": "{{count}} offen",
+    "open_other": "{{count}} offen",
+    "closed_one": "{{count}} abgeschlossen",
+    "closed_other": "{{count}} abgeschlossen"
+  }
 }

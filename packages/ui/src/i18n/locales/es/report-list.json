@@ -27,5 +27,11 @@
     "title": "No se pudieron cargar tus reportes",
     "body": "Revisa tu conexión e inténtalo de nuevo."
   },
-  "back_to_profile": "Volver a tu perfil"
+  "back_to_profile": "Volver a tu perfil",
+  "groups": {
+    "open_one": "{{count}} abierto",
+    "open_other": "{{count}} abiertos",
+    "closed_one": "{{count}} cerrado",
+    "closed_other": "{{count}} cerrados"
+  }
 }

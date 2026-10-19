@@ -5,6 +5,7 @@ import { makeThemedStyles, useTheme, useLayoutMode, headingLevel, MIN_TOUCH_TARG
 import { Text, iconMap } from "../typography"
 import {
   ListBodyEmpty,
+  SectionHeader,
   ListSearchField,
   SignInPrompt,
   useListBodyStyles,
@@ -18,7 +19,13 @@ import { ScreenHeader } from "../shell/ScreenHeader"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { ReportRowView } from "./ReportRow"
 import { useListTimeAgo } from "./useListTimeAgo"
-import { matchesReportQuery, reportThumbUrl, searchBackfill } from "./reportsListModel"
+import {
+  groupReportsByState,
+  matchesReportQuery,
+  reportThumbUrl,
+  searchBackfill,
+  type ReportListEntry,
+} from "./reportsListModel"
 import { useT } from "../i18n"
 import { reportKindLabelKey } from "../report/categoryLabel"
 import { openReportFlow } from "./composerCreateFlow"
@@ -70,22 +77,34 @@ export function ReportsBody() {
   const showTitle = atViewRoot
 
   const timeAgo = useListTimeAgo()
+  const entries = useMemo(() => groupReportsByState(reports), [reports])
   const renderItem = useCallback(
-    ({ item }: { item: ReportDTO }) => (
-      <ReportRowView
-        id={item.id}
-        category={item.category}
-        type={item.type}
-        status={item.status}
-        title={item.title?.trim() || t(reportKindLabelKey(item.category, item.type))}
-        lat={item.lat}
-        lng={item.lng}
-        thumbUrl={reportThumbUrl(item)}
-        subtitle={item.addr ?? null}
-        when={timeAgo(item.createdAt)}
-      />
-    ),
-    [t, timeAgo],
+    ({ item }: { item: ReportListEntry }) => {
+      if (item.kind === "header") {
+        return (
+          <SectionHeader
+            title={t(`groups.${item.group}`, { count: item.count })}
+            style={styles.groupHeader}
+          />
+        )
+      }
+      const report: ReportDTO = item.report
+      return (
+        <ReportRowView
+          id={report.id}
+          category={report.category}
+          type={report.type}
+          status={item.showStatus ? report.status : null}
+          title={report.title?.trim() || t(reportKindLabelKey(report.category, report.type))}
+          lat={report.lat}
+          lng={report.lng}
+          thumbUrl={reportThumbUrl(report)}
+          subtitle={report.addr ?? null}
+          when={timeAgo(report.createdAt)}
+        />
+      )
+    },
+    [t, timeAgo, styles.groupHeader],
   )
 
   const signedOut = !isAuthenticated && !isPending
@@ -96,7 +115,7 @@ export function ReportsBody() {
 
   return (
     <FlatList
-      data={signedOut ? [] : reports}
+      data={signedOut ? [] : entries}
       keyExtractor={idKeyExtractor}
       style={listStyles.list}
       contentContainerStyle={
@@ -194,6 +213,9 @@ function ReportsHeader({ compact }: { compact: boolean }) {
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  groupHeader: {
+    marginTop: t.space["5"],
+  },
   partialHint: {
     textAlign: "center",
     paddingVertical: t.space["4"],
