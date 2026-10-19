@@ -18,7 +18,7 @@ test("the drop-pin camera takes the expanded frame plan's occlusion, read after 
   assert.match(cameraCall, /occlusionLeft: shellOcclusionLeft\(windowWidth\),/)
   assert.match(occlusion, /return expandedFramePlan\(\{/)
   assert.match(occlusion, /view: useNavStore\.getState\(\)\.view,/)
-  assert.match(occlusion, /stackLength: useNavStore\.getState\(\)\.stack\.length,/)
+  assert.match(occlusion, /stackLength: cardStackOf\(useNavStore\.getState\(\)\.stack\)\.length,/)
   assert.match(occlusion, /sidebarWidth: clampSidebarWidth\(useSidebarStore\.getState\(\)\.width, windowWidth\),/)
   assert.match(occlusion, /\}\)\.occlusionLeft/)
 })
