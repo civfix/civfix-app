@@ -1,83 +1,43 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { colorSchemes, shadowSchemes } from "@civfix/tokens"
-import type { ColorSchemeName } from "@civfix/tokens"
 import { describe, expect, it } from "vitest"
 
-const CSS = readFileSync(
-  fileURLToPath(new URL("../../app/globals.css", import.meta.url)),
+const GLOBALS = readFileSync(fileURLToPath(new URL("../../app/globals.css", import.meta.url)), "utf8")
+const GENERATED = readFileSync(
+  fileURLToPath(new URL("../../styles/tokens.generated.css", import.meta.url)),
   "utf8",
 )
 
-function blockFor(scheme: ColorSchemeName): string {
-  const start = CSS.indexOf(scheme === "light" ? "  :root {" : "  .dark {")
-  expect(start, `${scheme} block`).toBeGreaterThan(-1)
-  const end = CSS.indexOf("\n  }", start)
-  return CSS.slice(start, end)
+function consoleVars(): Map<string, string> {
+  return new Map(
+    [...GLOBALS.matchAll(/(--console-[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1] as string, (m[2] as string).trim()]),
+  )
 }
 
-function readVar(block: string, name: string): string {
-  const match = block.match(new RegExp(`--${name}:\\s*([^;]+);`))
-  expect(match, name).not.toBeNull()
-  return (match?.[1] ?? "").trim()
-}
+const ROLE_NAMES = new Set([...GENERATED.matchAll(/(--[a-z0-9-]+):/g)].map((m) => m[1] as string))
 
-const HUES = ["bloom", "moss", "sun", "sky", "lilac"] as const
+describe("--console-* variables are names over the shared roles", () => {
+  it("defines every console variable once, as a var() of a generated role, so both schemes follow", () => {
+    const vars = consoleVars()
+    expect(vars.size).toBeGreaterThan(20)
+    for (const [name, value] of vars) {
+      const ref = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1]
+      expect(ref, `${name}: ${value}`).toBeDefined()
+      expect(ROLE_NAMES.has(ref ?? ""), `${name} -> ${ref}`).toBe(true)
+    }
+  })
 
-describe("--console-* variables track @civfix/tokens", () => {
-  for (const scheme of ["light", "dark"] as const) {
-    it(`${scheme} surfaces, ink ramp and hue pairs match colorSchemes`, () => {
-      const block = blockFor(scheme)
-      const c = colorSchemes[scheme]
-      expect(readVar(block, "console-canvas").toUpperCase()).toBe(c.neutral.paper.toUpperCase())
-      expect(readVar(block, "console-surface").toUpperCase()).toBe(c.neutral.card.toUpperCase())
-      expect(readVar(block, "console-surface-alt").toUpperCase()).toBe(
-        c.neutral.paper2.toUpperCase(),
-      )
-      expect(readVar(block, "console-tint").toUpperCase()).toBe(c.neutral.cardTint.toUpperCase())
-      expect(readVar(block, "console-line").toUpperCase()).toBe(c.neutral.ink5.toUpperCase())
-      expect(readVar(block, "console-line-strong").toUpperCase()).toBe(
-        c.neutral.ink4.toUpperCase(),
-      )
-      expect(readVar(block, "console-ink").toUpperCase()).toBe(c.neutral.ink.toUpperCase())
-      expect(readVar(block, "console-ink-2").toUpperCase()).toBe(c.neutral.ink2.toUpperCase())
-      expect(readVar(block, "console-ink-3").toUpperCase()).toBe(c.neutral.ink3.toUpperCase())
-      expect(readVar(block, "console-accent").toUpperCase()).toBe(c.bloom["500"].toUpperCase())
-      expect(readVar(block, "console-toast-surface").toUpperCase()).toBe(
-        (scheme === "light" ? c.neutral.ink : c.neutral.cardTint).toUpperCase(),
-      )
-      expect(readVar(block, "console-toast-ink").toUpperCase()).toBe(
-        (scheme === "light" ? c.neutral.paper : c.neutral.ink).toUpperCase(),
-      )
-      expect(readVar(block, "console-toast-ink-dim").toUpperCase()).toBe(
-        (scheme === "light" ? c.neutral.ink3 : c.neutral.ink2).toUpperCase(),
-      )
-      for (const hue of HUES) {
-        expect(readVar(block, `console-hue-${hue}-soft`).toUpperCase()).toBe(
-          c[hue]["50"].toUpperCase(),
-        )
-        expect(readVar(block, `console-hue-${hue}-strong`).toUpperCase()).toBe(
-          c.chipInk[hue].toUpperCase(),
-        )
-      }
-    })
+  it("puts status ink on the neutral fill instead of pastel washes", () => {
+    const vars = consoleVars()
+    expect(vars.get("--console-hue-bloom-strong")).toBe("var(--danger)")
+    expect(vars.get("--console-hue-moss-strong")).toBe("var(--success)")
+    expect(vars.get("--console-hue-sun-strong")).toBe("var(--warning)")
+    for (const hue of ["moss", "sun", "sky", "lilac"]) {
+      expect(vars.get(`--console-hue-${hue}-soft`)).toBe("var(--fill)")
+    }
+  })
 
-    it(`${scheme} scrim is a translucent overlay, never an opaque colour`, () => {
-      const scrim = readVar(blockFor(scheme), "console-scrim")
-      expect(scrim).toMatch(/^rgba\(/)
-      const alpha = Number(scrim.replace(/^.*,\s*([0-9.]+)\)$/, "$1"))
-      expect(alpha).toBeGreaterThan(0)
-      expect(alpha).toBeLessThan(1)
-    })
-
-    it(`${scheme} elevation matches shadowSchemes`, () => {
-      const block = blockFor(scheme)
-      const s = shadowSchemes[scheme]
-      expect(readVar(block, "console-shadow-1")).toBe(s.s1)
-      expect(readVar(block, "console-shadow-2")).toBe(s.s2)
-      expect(readVar(block, "console-shadow-3")).toBe(s.s3)
-      expect(readVar(block, "console-shadow-4")).toBe(s.s4)
-      expect(readVar(block, "console-shadow-ring")).toBe(s.ring)
-    })
-  }
+  it("keeps the console scrim the one translucent scrim token", () => {
+    expect(consoleVars().get("--console-scrim")).toBe("var(--scrim)")
+  })
 })

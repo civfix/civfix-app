@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { colorSchemes, tokens } from "@civfix/tokens"
-import type { ColorSchemeName } from "@civfix/tokens"
+import { tokenStylesheet } from "@civfix/tokens/css"
 import { describe, expect, it } from "vitest"
 import config from "../../tailwind.config"
 import type { SchemeColor } from "../../tailwind.config"
@@ -8,44 +8,55 @@ import type { SchemeColor } from "../../tailwind.config"
 const CSS = readFileSync(new URL("./design.css", import.meta.url), "utf8")
 const GLOBALS = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8")
 
-function blockFor(scheme: ColorSchemeName): string {
-  const start = CSS.indexOf(scheme === "light" ? "\n:root {" : "\n:root.dark {")
-  expect(start, `${scheme} block`).toBeGreaterThan(-1)
-  const end = CSS.indexOf("\n}", start)
-  return CSS.slice(start, end)
+const GENERATED = readFileSync(new URL("./tokens.generated.css", import.meta.url), "utf8")
+
+function rootBlock(source: string, selector: string): string {
+  const start = source.indexOf(`${selector} {`)
+  expect(start, selector).toBeGreaterThan(-1)
+  return source.slice(start, source.indexOf("\n}", start))
 }
 
-function readVar(block: string, name: string): string {
-  const match = block.match(new RegExp(`--${name}:\\s*([^;]+);`))
-  expect(match, name).not.toBeNull()
-  return (match?.[1] ?? "").trim().toUpperCase()
+function declarations(block: string): Map<string, string> {
+  return new Map([...block.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1] as string, (m[2] as string).trim()]))
 }
 
-const NEUTRALS = [
-  ["paper", "paper"],
-  ["paper-2", "paper2"],
-  ["card", "card"],
-  ["card-tint", "cardTint"],
-  ["ink", "ink"],
-  ["ink-2", "ink2"],
-  ["ink-3", "ink3"],
-  ["ink-4", "ink4"],
-  ["ink-5", "ink5"],
-] as const
+const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|rgba?\(/
 
-describe("design.css neutrals mirror @civfix/tokens", () => {
-  for (const scheme of ["light", "dark"] as const) {
-    it(`${scheme} surfaces and ink ramp match colorSchemes`, () => {
-      const block = blockFor(scheme)
-      const neutral = colorSchemes[scheme].neutral
-      for (const [cssName, tokenName] of NEUTRALS) {
-        expect(readVar(block, cssName), cssName).toBe(neutral[tokenName].toUpperCase())
-      }
-    })
-  }
+describe("tokens.generated.css is the token sheet, generated, never hand-edited", () => {
+  it("matches what @civfix/tokens generates today (run `pnpm --filter community-web tokens:css`)", () => {
+    expect(GENERATED).toBe(tokenStylesheet())
+  })
 
-  it("paints the shell and the boot splash from the same variable", () => {
-    expect(CSS).toMatch(/\.cf-shell\s*\{[^}]*background:\s*var\(--paper\)/)
+  it("defines every colour role in both schemes", () => {
+    const light = declarations(rootBlock(GENERATED, ":root"))
+    const dark = declarations(rootBlock(GENERATED, ":root.dark"))
+    for (const [name, value] of Object.entries(colorSchemes.light.role)) {
+      const css = `--${name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()}`
+      expect(light.get(css), css).toBe(value)
+      expect(dark.get(css), css).toBe(colorSchemes.dark.role[name as keyof typeof colorSchemes.dark.role])
+    }
+    expect(light.get("--cat-hazard")).toBe(colorSchemes.light.category.hazard)
+    expect(dark.get("--cat-cleanup")).toBe(colorSchemes.dark.cleanup)
+  })
+})
+
+describe("design.css re-types no token", () => {
+  it("maps every legacy name the DOM pages read onto a role variable, in one :root block", () => {
+    const names = declarations(rootBlock(CSS, "\n:root"))
+    expect(names.size).toBeGreaterThan(0)
+    for (const [name, value] of names) {
+      expect(value, name).not.toMatch(COLOR_LITERAL)
+    }
+    expect(CSS).not.toContain(":root.dark {")
+  })
+
+  it("keeps hex literals out of every rule but Apple's vendor-mandated sign-in pill", () => {
+    const literals = [...CSS.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0])
+    expect(new Set(literals)).toEqual(new Set(["#000", "#fff", "#1a1a1a"]))
+  })
+
+  it("paints the shell from the ground role", () => {
+    expect(CSS).toMatch(/\.cf-shell\s*\{[^}]*background:\s*var\(--bg\)/)
   })
 
   it("pads every page outside the shell by all four safe areas once, at the body", () => {
@@ -66,61 +77,6 @@ describe("design.css neutrals mirror @civfix/tokens", () => {
   })
 })
 
-const HUES = [
-  ["bloom", ["50", "100", "300", "500", "600", "700"]],
-  ["moss", ["50", "100", "300", "500", "600", "700"]],
-  ["sun", ["50", "100", "300", "500", "600", "700"]],
-  ["sky", ["50", "100", "300", "500", "600", "700"]],
-  ["lilac", ["50", "500", "600", "700"]],
-] as const
-
-function tokenValue(source: Record<string, string>, key: string): string {
-  const value = source[key]
-  expect(value, key).toBeDefined()
-  return (value ?? "").toUpperCase()
-}
-
-describe("design.css hue ramps mirror @civfix/tokens", () => {
-  for (const scheme of ["light", "dark"] as const) {
-    it(`${scheme} hue ramps match colorSchemes`, () => {
-      const block = blockFor(scheme)
-      for (const [hue, steps] of HUES) {
-        const ramp = colorSchemes[scheme][hue] as Record<string, string>
-        for (const step of steps) {
-          const cssName = step === "500" ? hue : `${hue}-${step}`
-          expect(readVar(block, cssName), cssName).toBe(tokenValue(ramp, step))
-        }
-      }
-    })
-  }
-
-  it(`category vars match colorSchemes in both schemes`, () => {
-    for (const scheme of ["light", "dark"] as const) {
-      const block = blockFor(scheme)
-      const category = colorSchemes[scheme].category as Record<string, string>
-      const resolveVar = (raw: string): string => {
-        const ref = /^VAR\(--([A-Z0-9-]+)\)$/.exec(raw)?.[1]
-        if (!ref) return raw
-        return readVar(block, ref.toLowerCase())
-      }
-      for (const name of [
-        "trash",
-        "recycling",
-        "graffiti",
-        "hazard",
-        "encampment",
-        "water",
-        "other",
-      ]) {
-        expect(resolveVar(readVar(block, `cat-${name}`)), name).toBe(tokenValue(category, name))
-      }
-      expect(resolveVar(readVar(block, "cat-cleanup"))).toBe(
-        colorSchemes[scheme].cleanup.toUpperCase(),
-      )
-    }
-  })
-})
-
 describe("tailwind neutral colours stay legal without an opacity modifier", () => {
   const colors = (config.theme?.extend?.colors ?? {}) as Record<string, unknown>
 
@@ -134,22 +90,20 @@ describe("tailwind neutral colours stay legal without an opacity modifier", () =
   const NEUTRAL_UTILITIES = [
     [["paper"], "--paper"],
     [["paper2"], "--paper-2"],
-    [["cardflat"], "--card"],
-    [["cardTint"], "--card-tint"],
-    [["ink", "DEFAULT"], "--ink"],
-    [["ink", "2"], "--ink-2"],
-    [["ink", "3"], "--ink-3"],
-    [["ink", "4"], "--ink-4"],
-    [["ink", "5"], "--ink-5"],
+    [["surface"], "--surface"],
+    [["fill"], "--fill"],
+    [["separator"], "--separator"],
+    [["text", "DEFAULT"], "--text"],
+    [["text", "2"], "--text2"],
+    [["text", "3"], "--text3"],
+    [["action", "DEFAULT"], "--action"],
+    [["danger", "DEFAULT"], "--danger"],
+    [["primary", "DEFAULT"], "--primary"],
   ] as const
 
   const HUE_UTILITIES = [
     [["bloom", "500"], "--bloom"],
-    [["bloom", "50"], "--bloom-50"],
-    [["moss", "100"], "--moss-100"],
     [["sun", "700"], "--sun-700"],
-    [["sky", "300"], "--sky-300"],
-    [["lilac", "600"], "--lilac-600"],
     [["cat", "hazard"], "--cat-hazard"],
     [["cleanup"], "--cat-cleanup"],
   ] as const
@@ -217,82 +171,43 @@ describe("tailwind neutral colours stay legal without an opacity modifier", () =
 
   it("carries a time unit on every duration step, so the utility is legal CSS", () => {
     const durations = (config.theme?.extend?.transitionDuration ?? {}) as Record<string, string>
-    expect(Object.keys(durations)).toEqual(["d1", "d2", "d3", "d4"])
+    expect(Object.keys(durations)).toEqual(["d1", "d2", "d3"])
     for (const [step, value] of Object.entries(durations)) {
       expect(value, step).toMatch(/^\d+ms$/)
     }
     expect(durations.d1).toBe(`${tokens.motion.dur.d1}ms`)
-    expect(durations.d4).toBe(`${tokens.motion.dur.d4}ms`)
+    expect(durations.d3).toBe(`${tokens.motion.dur.d3}ms`)
+  })
+
+  it("sets text through the seven named styles, each with its fixed line height", () => {
+    const sizes = (config.theme?.extend?.fontSize ?? {}) as Record<string, [string, { lineHeight: string }]>
+    expect(Object.keys(sizes)).toEqual(Object.keys(tokens.type))
+    for (const [name, [size, rest]] of Object.entries(sizes)) {
+      const spec = tokens.type[name as keyof typeof tokens.type]
+      expect(size).toBe(`${spec.size}px`)
+      expect(rest.lineHeight).toBe(`${spec.line}px`)
+    }
   })
 })
 
-function hslToHex(triplet: string): string {
-  const [h, s, l] = triplet.split(/\s+/).map((part) => Number.parseFloat(part))
-  const sat = (s ?? 0) / 100
-  const lig = (l ?? 0) / 100
-  const k = (n: number): number => (n + (h ?? 0) / 30) % 12
-  const a = sat * Math.min(lig, 1 - lig)
-  const f = (n: number): number => lig - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
-  const channel = (x: number): string =>
-    Math.round(255 * x)
-      .toString(16)
-      .padStart(2, "0")
-      .toUpperCase()
-  return `#${channel(f(0))}${channel(f(8))}${channel(f(4))}`
-}
-
-function shadcnBlock(scheme: ColorSchemeName): string {
-  const marker = scheme === "light" ? "\n  :root {" : "\n  .dark {"
-  const start = GLOBALS.indexOf(marker)
-  expect(start, `globals.css ${scheme} block`).toBeGreaterThan(-1)
-  const end = GLOBALS.indexOf("\n  }", start)
-  return GLOBALS.slice(start, end)
-}
-
-function readTriplet(block: string, name: string): string {
-  const match = block.match(new RegExp(`--${name}:\\s*([^;]+);`))
-  expect(match, name).not.toBeNull()
-  return (match?.[1] ?? "").trim()
-}
-
-describe("globals.css shadcn surfaces mirror @civfix/tokens in BOTH schemes", () => {
-  for (const scheme of ["light", "dark"] as const) {
-    it(`${scheme} fills match colorSchemes`, () => {
-      const block = shadcnBlock(scheme)
-      const c = colorSchemes[scheme]
-      const expected: ReadonlyArray<readonly [string, string]> = [
-        ["background", c.neutral.paper],
-        ["foreground", c.neutral.ink],
-        ["shadcn-card", c.neutral.card],
-        ["shadcn-card-foreground", c.neutral.ink],
-        ["popover", c.neutral.card],
-        ["popover-foreground", c.neutral.ink],
-        ["primary", c.bloom["500"]],
-        ["secondary", c.neutral.paper2],
-        ["secondary-foreground", c.neutral.ink],
-        ["muted", c.neutral.paper2],
-        ["muted-foreground", c.neutral.ink3],
-        ["shadcn-accent", c.sun["500"]],
-        ["destructive", c.bloom["600"]],
-        ["shadcn-border", c.neutral.ink5],
-        ["input", c.neutral.ink5],
-      ]
-      for (const [name, hex] of expected) {
-        expect(hslToHex(readTriplet(block, name)), name).toBe(hex.toUpperCase())
-      }
-    })
-  }
-
-  it("paints the light focus ring and the light primary in the SAME coral", () => {
-    const block = shadcnBlock("light")
-    const coral = colorSchemes.light.bloom["500"].toUpperCase()
-    expect(hslToHex(readTriplet(block, "primary"))).toBe(coral)
-    expect(hslToHex(readTriplet(block, "ring"))).toBe(coral)
+describe("globals.css shadcn layer is names over the colour roles", () => {
+  it("re-types no colour: every shadcn and console colour is a var() of a generated role", () => {
+    const block = rootBlock(GLOBALS, "\n  :root")
+    const generated = declarations(rootBlock(GENERATED, ":root"))
+    for (const [name, value] of declarations(block)) {
+      if (!/^--(background|foreground|shadcn-|popover|primary|secondary|muted|destructive|input|ring|console-)/.test(name)) continue
+      const ref = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1]
+      expect(ref, `${name}: ${value}`).toBeDefined()
+      expect(generated.has(ref ?? ""), `${name} -> ${ref}`).toBe(true)
+    }
+    expect(GLOBALS).not.toMatch(/\n  \.dark \{/)
   })
 
-  it("paints the dark focus ring in the dark ring token", () => {
-    const block = shadcnBlock("dark")
-    expect(hslToHex(readTriplet(block, "ring"))).toBe(colorSchemes.dark.bloom["600"].toUpperCase())
+  it("puts the primary, the ring and the action on one ink", () => {
+    const block = declarations(rootBlock(GLOBALS, "\n  :root"))
+    expect(block.get("--primary")).toBe("var(--action)")
+    expect(block.get("--ring")).toBe("var(--action)")
+    expect(block.get("--destructive")).toBe("var(--danger)")
   })
 })
 

@@ -15,7 +15,7 @@ test("the wordmark is one focusable header, not six letters", () => {
 
 test("screen titles are exposed as headers", () => {
   const routeHeader = read("../src/components/ui/RouteHeader.tsx")
-  assert.match(routeHeader, /<Text accessibilityRole="header" style=\{styles\.title\}>\s*\{title\}/)
+  assert.match(routeHeader, /<ScreenHeader title=\{title\}/)
 
   const groupInfo = read("../app/groups/[id]/info.tsx")
   assert.match(groupInfo, /<RouteHeader title=\{t\("title\.group_info"\)\}/)
@@ -24,8 +24,9 @@ test("screen titles are exposed as headers", () => {
   assert.match(members, /<RouteHeader\s+title=\{t\(roomKind/)
 
   const header = read("../src/components/ui/ScreenHeader.tsx")
-  const title = header.slice(header.indexOf("{title ? ("), header.indexOf("{title}"))
-  assert.match(title, /accessibilityRole="header"/)
+  assert.match(header, /<SharedScreenHeader\s+title=/)
+  const shared = read("../../../packages/ui/src/shell/ScreenHeader.tsx")
+  assert.match(shared, /accessibilityRole: "header"/)
 })
 
 test("the welcome options appear without the spring when the user asked for reduced motion", () => {

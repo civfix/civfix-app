@@ -26,11 +26,14 @@ describe("dark color scheme", () => {
     expect(leafPaths(darkShadow).sort()).toEqual(leafPaths(tokens.shadow).sort())
   })
 
-  it("keeps every color a 6-digit hex", () => {
-    const hexes = leafPaths(darkColor).map((path) =>
-      path.split(".").reduce<unknown>((acc, key) => (acc as Record<string, unknown>)[key], darkColor),
-    )
-    for (const hex of hexes) expect(hex).toMatch(/^#[0-9A-F]{6}$/)
+  it("keeps every colour a 6-digit hex, except the named translucent roles", () => {
+    const TRANSLUCENT = new Set(["scrim", "scrimLightbox", "overlayOnMedia", "pressed", "onActionFill", "onActionLine"])
+    for (const path of leafPaths(darkColor)) {
+      const value = path.split(".").reduce<unknown>((acc, key) => (acc as Record<string, unknown>)[key], darkColor)
+      const leaf = path.split(".").pop() ?? ""
+      if (path.startsWith("role.") && TRANSLUCENT.has(leaf)) expect(value).toMatch(/^rgba\(/)
+      else expect(value).toMatch(/^#[0-9A-F]{6}$/)
+    }
   })
 
   it("exposes both schemes under one lookup", () => {
@@ -49,14 +52,12 @@ describe("dark color scheme", () => {
     }
   })
 
-  it("clears WCAG AA body-text contrast on the LIGHT surfaces (ink3 on paper2 is a known 2.86 exception)", () => {
+  it("clears WCAG AA body-text contrast on every LIGHT surface, tertiary ink included", () => {
     const { neutral } = tokens.color
     for (const surface of [neutral.paper, neutral.paper2, neutral.card, neutral.cardTint]) {
       expect(contrastRatio(neutral.ink, surface)).toBeGreaterThanOrEqual(7)
       expect(contrastRatio(neutral.ink2, surface)).toBeGreaterThanOrEqual(4.5)
-    }
-    for (const surface of [neutral.paper, neutral.card, neutral.cardTint]) {
-      expect(contrastRatio(neutral.ink3, surface)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(neutral.ink3, surface)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
@@ -66,11 +67,11 @@ describe("dark color scheme", () => {
     expect(contrastRatio(neutral.ink5, neutral.card)).toBeGreaterThanOrEqual(1.25)
   })
 
-  it("keeps the light surface ramp ordered from paper2 up to card", () => {
+  it("keeps one neutral step between the white ground and the fill", () => {
     const { neutral } = tokens.color
+    expect(neutral.card).toBe(neutral.paper)
+    expect(neutral.cardTint).toBe(neutral.paper2)
     expect(relativeLuminance(neutral.paper2)).toBeLessThan(relativeLuminance(neutral.paper))
-    expect(relativeLuminance(neutral.paper)).toBeLessThan(relativeLuminance(neutral.cardTint))
-    expect(relativeLuminance(neutral.cardTint)).toBeLessThan(relativeLuminance(neutral.card))
   })
 
   it("keeps every category pin distinguishable from the dark paper (3:1 non-text floor)", () => {
@@ -78,22 +79,19 @@ describe("dark color scheme", () => {
       expect(contrastRatio(hex, darkColor.neutral.paper)).toBeGreaterThanOrEqual(3)
     }
     expect(contrastRatio(darkColor.cleanup, darkColor.neutral.paper)).toBeGreaterThanOrEqual(3)
-    expect(contrastRatio(darkColor.brand.bloom, darkColor.neutral.paper)).toBeGreaterThanOrEqual(3)
   })
 
-  it("keeps the on-accent foreground legible on the accent fill in the dark scheme", () => {
-    expect(contrastRatio(darkColor.neutral.paper, darkColor.brand.bloom)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(darkColor.neutral.paper, darkColor.brand.moss)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(darkColor.neutral.paper, darkColor.brand.sun)).toBeGreaterThanOrEqual(4.5)
+  it("keeps the dark ground legible as a glyph or count on every dark pin fill", () => {
     for (const hex of Object.values(darkColor.category)) {
       expect(contrastRatio(darkColor.neutral.paper, hex)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it("keeps the accent text legible on every dark surface", () => {
-    const { neutral } = darkColor
+  it("keeps the dark action and danger legible on every dark surface", () => {
+    const { neutral, role } = darkColor
     for (const surface of [neutral.paper, neutral.paper2, neutral.card, neutral.cardTint]) {
-      expect(contrastRatio(darkColor.bloom["600"], surface)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(role.action, surface)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(role.danger, surface)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
@@ -103,7 +101,6 @@ describe("dark color scheme", () => {
         expect(contrastRatio(hex, surface)).toBeGreaterThanOrEqual(3)
       }
       expect(contrastRatio(darkColor.cleanup, surface)).toBeGreaterThanOrEqual(3)
-      expect(contrastRatio(darkColor.brand.bloom, surface)).toBeGreaterThanOrEqual(3)
     }
   })
 
