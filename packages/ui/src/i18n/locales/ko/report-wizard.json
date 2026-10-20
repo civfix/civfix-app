@@ -26,7 +26,8 @@
     "address_edit": "주소 수정",
     "address_label": "신고에 표시되는 주소",
     "photos_label": "사진",
-    "photos_hint": "필수입니다. 사진 또는 10초 이하의 동영상. 신고와 사진, 위치는 공개됩니다."
+    "photos_hint": "필수입니다. 사진 또는 10초 이하의 동영상. 신고와 사진, 위치는 공개됩니다.",
+    "emergency": "civfix는 긴급 상황용이 아닙니다. 누군가 위험하다면 911에 전화하세요."
   },
   "details": {
     "title_label": "제목",

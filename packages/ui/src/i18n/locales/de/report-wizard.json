@@ -26,7 +26,8 @@
     "address_edit": "Adresse bearbeiten",
     "address_label": "Adresse auf der Meldung",
     "photos_label": "Fotos",
-    "photos_hint": "Pflichtangabe. Ein Foto oder ein Video bis 10 Sekunden. Meldungen, ihre Fotos und ihr Standort sind öffentlich."
+    "photos_hint": "Pflichtangabe. Ein Foto oder ein Video bis 10 Sekunden. Meldungen, ihre Fotos und ihr Standort sind öffentlich.",
+    "emergency": "civfix ist nicht für Notfälle. Wenn jemand in Gefahr ist, ruf 911 an."
   },
   "details": {
     "title_label": "Titel",

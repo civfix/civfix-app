@@ -26,7 +26,8 @@
     "address_edit": "Edit the address",
     "address_label": "Address shown on the report",
     "photos_label": "Photos",
-    "photos_hint": "Required. A photo, or a video up to 10 seconds. Reports, their photos and their location are public."
+    "photos_hint": "Required. A photo, or a video up to 10 seconds. Reports, their photos and their location are public.",
+    "emergency": "civfix isn't for emergencies. If someone is in danger, call 911."
   },
   "details": {
     "title_label": "Title",

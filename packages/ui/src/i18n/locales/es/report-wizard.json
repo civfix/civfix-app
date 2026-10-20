@@ -26,7 +26,8 @@
     "address_edit": "Editar la dirección",
     "address_label": "Dirección que muestra el reporte",
     "photos_label": "Fotos",
-    "photos_hint": "Obligatorio. Una foto o un video de hasta 10 segundos. Los reportes, sus fotos y su ubicación son públicos."
+    "photos_hint": "Obligatorio. Una foto o un video de hasta 10 segundos. Los reportes, sus fotos y su ubicación son públicos.",
+    "emergency": "civfix no es para emergencias. Si alguien está en peligro, llama al 911."
   },
   "details": {
     "title_label": "Título",

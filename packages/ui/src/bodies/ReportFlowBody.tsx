@@ -132,6 +132,9 @@ export function ReportFlowBody() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* The one place every reporter passes before sending, so the safety line lives here and not only
+              in a first-run hint that can be closed for good. */}
+          <Text variant="footnoteStrong">{t("compose.emergency")}</Text>
           <PhotoStrip />
           <CategorySection />
           <LocationSection onOpenPicker={openPicker} />
