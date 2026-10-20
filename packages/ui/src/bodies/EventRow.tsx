@@ -105,7 +105,7 @@ export const EventRowView = React.memo(function EventRowView({
             ) : null}
             {distance ? (
               <Text variant="footnote" numeric color={th.colors.text2} numberOfLines={1} style={styles.distance}>
-                {place ? ` · ${distance}` : distance}
+                {place ? `\u00a0· ${distance}` : distance}
               </Text>
             ) : null}
           </View>

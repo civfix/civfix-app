@@ -14,6 +14,7 @@ import { BlockRouter } from "./block-router"
 import { RegistrationWidget } from "./registration-widget"
 import { accessCodeFromSearch, signupSlugFromPath } from "./signup-slug"
 import { formatEventWhen } from "./event-when"
+import { registrationWindowState } from "./registration-state"
 
 type ViewState =
   | { readonly kind: "loading" }
@@ -202,7 +203,7 @@ function EventFacts({
         </p>
       ) : null}
       <div className="signup-actions">
-        {jumpToForm && page.event.status !== "cancelled" ? (
+        {jumpToForm && registrationWindowState(page, Date.now()) === "open" ? (
           <a className="signup-button" data-variant="primary" href="#register">
             {t("jump")}
           </a>

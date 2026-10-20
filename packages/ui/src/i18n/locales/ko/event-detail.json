@@ -11,7 +11,8 @@
     "waitlist_position": "{{position}}번째",
     "now": "진행 중",
     "you_held": "{{slot}} 역할로 참여했어요",
-    "spots_other": "{{count}}자리"
+    "spots_other": "{{count}}자리",
+    "spots_as_other": "{{type}}, {{count}}자리"
   },
   "going": {
     "you": "나"

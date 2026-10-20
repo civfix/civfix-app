@@ -33,13 +33,24 @@ describe("eventStatusLine", () => {
     expect(eventStatusLine({ ...base, going: true })?.detail).toEqual({ key: "status.no_slot" })
     expect(eventStatusLine({ ...base, going: true, hasSlots: false })?.detail).toBeNull()
     expect(
-      eventStatusLine({ ...base, going: true, hasSlots: false, registration: { seats: 2, waitlistPosition: null } })
-        ?.detail,
+      eventStatusLine({
+        ...base,
+        going: true,
+        hasSlots: false,
+        registration: { seats: 2, waitlistPosition: null, type: null },
+      })?.detail,
     ).toEqual({ key: "status.spots", vars: { count: 2 } })
+    expect(
+      eventStatusLine({
+        ...base,
+        going: true,
+        registration: { seats: 2, waitlistPosition: null, type: "Volunteer" },
+      })?.detail,
+    ).toEqual({ key: "status.spots_as", vars: { count: 2, type: "Volunteer" } })
   })
 
   it("puts a waitlisted registration in line instead of going", () => {
-    const line = eventStatusLine({ ...base, registration: { seats: 1, waitlistPosition: 3 } })
+    const line = eventStatusLine({ ...base, registration: { seats: 1, waitlistPosition: 3, type: null } })
     expect(line?.key).toBe("status.waitlisted")
     expect(line?.going).toBe(false)
     expect(line?.detail).toEqual({ key: "status.waitlist_position", vars: { position: 3 } })

@@ -12,7 +12,9 @@
     "now": "Läuft gerade",
     "you_held": "du warst bei {{slot}}",
     "spots_one": "{{count}} Platz",
-    "spots_other": "{{count}} Plätze"
+    "spots_other": "{{count}} Plätze",
+    "spots_as_one": "{{type}}, {{count}} Platz",
+    "spots_as_other": "{{type}}, {{count}} Plätze"
   },
   "going": {
     "you": "Du"

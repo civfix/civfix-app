@@ -364,7 +364,9 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
     going,
     slotTitle: heldSlot?.title ?? null,
     hasSlots: cleanup.slots.length > 0,
-    registration: ticketed ? { seats: registration?.seatCount ?? 1, waitlistPosition } : null,
+    registration: ticketed
+      ? { seats: registration?.seatCount ?? 1, waitlistPosition, type: registration?.ticketTypeName ?? null }
+      : null,
   })
 
   const onOpenMyTicket = useCallback(() => {

@@ -12,7 +12,9 @@
     "now": "En curso",
     "you_held": "te inscribiste en {{slot}}",
     "spots_one": "{{count}} lugar",
-    "spots_other": "{{count}} lugares"
+    "spots_other": "{{count}} lugares",
+    "spots_as_one": "{{type}}, {{count}} lugar",
+    "spots_as_other": "{{type}}, {{count}} lugares"
   },
   "going": {
     "you": "Tú"

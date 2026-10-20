@@ -386,10 +386,15 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "flex-start",
     gap: t.space["3"],
   },
+  // The hover and press fill reaches 8 past the text on both sides, so the text keeps the list's edge.
   disclosure: {
     flex: 1,
     minWidth: 0,
     gap: t.space.hair,
+    marginHorizontal: -t.space["2"],
+    paddingHorizontal: t.space["2"],
+    paddingVertical: t.space["1"],
+    marginVertical: -t.space["1"],
     borderRadius: t.radius.sm,
   },
   disclosureActive: {

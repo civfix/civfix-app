@@ -27,7 +27,7 @@ export interface EventStatusInput {
   /** The event has slots, so a member without one has something left to do. */
   hasSlots: boolean
   /** A ticketed registration: how many spots it holds, and its place on the waitlist when it waits. */
-  registration: { seats: number; waitlistPosition: number | null } | null
+  registration: { seats: number; waitlistPosition: number | null; type: string | null } | null
 }
 
 /**
@@ -52,7 +52,7 @@ export function eventStatusLine(input: EventStatusInput): EventStatusLine | null
       : input.going
         ? { key: "status.going" }
         : null
-    return { key: "status.now", tone: "live", going: input.going && !hosting, detail: viewer }
+    return { key: "status.now", tone: "live", going: false, detail: viewer }
   }
   if (hosting) return { key: hosting, tone: "live", going: false, detail: null }
   const waitlistPosition = input.registration?.waitlistPosition ?? null
@@ -68,7 +68,9 @@ export function eventStatusLine(input: EventStatusInput): EventStatusLine | null
   const detail: EventStatusPart | null = input.slotTitle
     ? { key: "status.slot", vars: { slot: input.slotTitle } }
     : input.registration
-      ? { key: "status.spots", vars: { count: input.registration.seats } }
+      ? input.registration.type
+        ? { key: "status.spots_as", vars: { count: input.registration.seats, type: input.registration.type } }
+        : { key: "status.spots", vars: { count: input.registration.seats } }
       : input.hasSlots
         ? { key: "status.no_slot" }
         : null
