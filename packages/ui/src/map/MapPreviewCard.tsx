@@ -116,7 +116,7 @@ function ReportPreview({ pin }: { pin: ReportPinDTO }) {
 function EventPreview({ event }: { event: CleanupDTO }) {
   const styles = useStyles()
   const th = useTheme()
-  const { t } = useT("event-list")
+  const { t } = useT("event-card")
   const { locale } = useLocale()
   const when = useEventWhen(event)
   const { day, month } = eventChip(event.scheduledAt, locale, when.timeZone)
@@ -131,7 +131,7 @@ function EventPreview({ event }: { event: CleanupDTO }) {
         <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
           {when.dow}, {when.timeWithZone}
           {" · "}
-          {t("card.going", { count: event.going })}
+          {t("going", { count: event.going })}
         </Text>
         {address ? (
           <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
