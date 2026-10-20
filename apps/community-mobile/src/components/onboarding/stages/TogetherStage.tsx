@@ -5,7 +5,7 @@ import type { ChatItem } from "@civfix/ui/helpers"
 import {
   Avatar,
   Bubble,
-  EventCard,
+  EventRowView,
   EventPin,
   Icon,
   RsvpPill,
@@ -202,7 +202,7 @@ export function TogetherStage({ active, reduceMotion }: StageProps) {
         </MapStill>
 
         <Animated.View style={[styles.card, cardStyle]}>
-          <EventCard cleanup={cleanup} onPress={noop} />
+          <EventRowView event={cleanup} onPress={noop} showGoing divider={false} />
         </Animated.View>
 
         <Animated.View style={[styles.goingRow, goingStyle]}>
