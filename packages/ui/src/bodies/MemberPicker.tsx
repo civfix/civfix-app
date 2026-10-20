@@ -180,7 +180,7 @@ export function MemberPicker({
             variant="detail"
             icon={iconMap.AtSign}
             title={t("empty.prompt.title")}
-            body={emptyPromptBody ?? t("empty.prompt.body")}
+            body={emptyPromptBody}
           />
         ) : searchPending ? (
           <View
