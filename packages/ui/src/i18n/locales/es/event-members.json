@@ -35,7 +35,7 @@
   },
   "error": {
     "title": "No se pudieron cargar los miembros",
-    "body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "empty": {
     "title": "Aún no hay miembros",

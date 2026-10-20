@@ -35,7 +35,7 @@
   },
   "error": {
     "title": "Mitglieder konnten nicht geladen werden",
-    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "empty": {
     "title": "Noch keine Mitglieder",

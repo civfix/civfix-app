@@ -87,7 +87,7 @@
     "load_earlier_a11y": "Load earlier comments",
     "loading": "Loading...",
     "edit_title": "Edit comment",
-    "edit_error": "Could not save your edit. Please try again.",
+    "edit_error": "Couldn't save your edit. Try again.",
     "sign_in_cta": "Sign in to join the discussion",
     "sign_in_cta_a11y": "Sign in to join the discussion"
   },

@@ -31,7 +31,7 @@
   },
   "error": {
     "title": "Gruppeninfo konnte nicht geladen werden",
-    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "subscribers_one": "{{count}} Abonnent",
   "subscribers_other": "{{count}} Abonnenten",

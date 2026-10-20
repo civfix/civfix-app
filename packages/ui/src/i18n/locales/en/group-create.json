@@ -21,7 +21,7 @@
     },
     "error": {
       "title": "Couldn't search people",
-      "body": "Couldn't reach civfix. Check your connection and try again."
+      "body": "Check your connection and try again."
     },
     "no_results": {
       "title": "No one found",

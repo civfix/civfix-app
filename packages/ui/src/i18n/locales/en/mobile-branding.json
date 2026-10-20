@@ -6,7 +6,7 @@
     "still_connecting": "Still connecting…",
     "retry": "Try again",
     "offline_title": "Can't reach civfix",
-    "offline_body": "Check your connection, then try again.",
+    "offline_body": "Check your connection and try again.",
     "sign_out": "Sign out"
   }
 }

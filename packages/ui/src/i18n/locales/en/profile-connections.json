@@ -14,8 +14,8 @@
     "body_partial": "No one loaded so far matches \"{{query}}\"."
   },
   "error": {
-    "title": "Could not load",
-    "body": "We could not reach civfix. Check your connection and try again."
+    "title": "Couldn't load this list",
+    "body": "Check your connection and try again."
   },
   "empty": {
     "followers": {

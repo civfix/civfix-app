@@ -330,6 +330,6 @@
     "not_found_body": "Sie wurde vielleicht umbenannt oder entfernt.",
     "back_to_map": "Zur Karte",
     "error_title": "Diese Organisation konnte nicht geladen werden",
-    "error_body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "error_body": "Prüfe deine Verbindung und versuche es erneut."
   }
 }

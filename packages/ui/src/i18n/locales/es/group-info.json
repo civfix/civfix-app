@@ -31,7 +31,7 @@
   },
   "error": {
     "title": "No se pudo cargar la información del grupo",
-    "body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "subscribers_one": "{{count}} suscriptor",
   "subscribers_other": "{{count}} suscriptores",

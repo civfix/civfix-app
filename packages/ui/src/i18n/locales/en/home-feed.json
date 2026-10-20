@@ -2,7 +2,7 @@
   "feed": {
     "title": "Feed",
     "error_title": "Couldn't load the feed",
-    "error_body": "Check your connection, then try again.",
+    "error_body": "Check your connection and try again.",
     "retry": "Try again",
     "empty_ready_title": "No posts yet",
     "empty_ready_body": "Posts from people you follow show up here.",
@@ -33,7 +33,7 @@
     "signed_out_title": "Sign in to see replies",
     "signed_out_body": "Replies are visible to people with a civfix account.",
     "sign_in": "Sign in",
-    "post_error_body": "Check your connection, then try again.",
+    "post_error_body": "Check your connection and try again.",
     "post_gone": "This post isn't available",
     "post_gone_body": "It was deleted or made private.",
     "back_to_feed": "Back to feed"

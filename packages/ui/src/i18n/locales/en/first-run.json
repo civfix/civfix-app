@@ -24,7 +24,7 @@
   "saving": "Saving…",
   "sign_out": "Not you? Sign out",
   "errors": {
-    "validation": "Check your name and handle, then try again.",
+    "validation": "Check your name and handle and try again.",
     "conflict": "That handle was just taken. Try another.",
     "fallback": "Couldn't save your profile. Try again."
   }

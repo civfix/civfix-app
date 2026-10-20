@@ -11,7 +11,7 @@
   },
   "empty": {
     "error": {
-      "title": "Events didn't load",
+      "title": "Couldn't load events",
       "body": "Check your connection and try again."
     },
     "search": {

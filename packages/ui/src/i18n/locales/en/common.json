@@ -48,15 +48,15 @@
     "busy": "Wait for the current attachment to finish uploading.",
     "limit_one": "You can attach only {{count}} at a time.",
     "limit_other": "You can attach up to {{count}} at a time.",
-    "library": "Could not open the photo library.",
-    "camera": "Could not open the camera.",
-    "rejected": "That file could not be used. Try a different photo or video.",
+    "library": "Couldn't open the photo library.",
+    "camera": "Couldn't open the camera.",
+    "rejected": "That file couldn't be used. Try a different photo or video.",
     "rate_limited": "Too many uploads. Wait a moment and try again.",
-    "upload": "That attachment could not be uploaded."
+    "upload": "That attachment couldn't be uploaded."
   },
   "stat_unknown": "Not available",
   "qr_ticket": {
-    "unavailable": "The QR code could not be drawn. Show the code below instead."
+    "unavailable": "The QR code couldn't be drawn. Show the code below instead."
   },
   "caption_remaining_a11y_one": "{{count}} character left",
   "caption_remaining_a11y_other": "{{count}} characters left"

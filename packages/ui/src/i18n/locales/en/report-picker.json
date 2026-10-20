@@ -36,7 +36,7 @@
   "empty_view": "No reports in this view. Pan or zoom the map.",
   "empty_layers": "Turn on a report type to see its pins.",
   "zoom_in": "Zoom in to load reports here.",
-  "load_error": "Could not load reports. Try again.",
+  "load_error": "Couldn't load reports. Try again.",
   "retry": "Retry",
   "footer_selected_one": "{{count}} selected",
   "footer_selected_other": "{{count}} selected",

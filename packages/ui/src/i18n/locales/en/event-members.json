@@ -35,7 +35,7 @@
   },
   "error": {
     "title": "Couldn't load members",
-    "body": "Couldn't reach civfix. Check your connection and try again."
+    "body": "Check your connection and try again."
   },
   "empty": {
     "title": "No members yet",

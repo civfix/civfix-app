@@ -68,7 +68,7 @@
     "success_toast": "Sent to moderators"
   },
   "cancel_sheet": {
-    "error": "Could not cancel the event. Try again."
+    "error": "Couldn't cancel the event. Try again."
   },
   "resources_sheet": {
     "error": "Couldn't send your request. Try again.",
@@ -78,7 +78,7 @@
     "unavailable_title": "This event isn't available",
     "unavailable_body": "It may have been removed.",
     "unavailable_cta": "See all events",
-    "error_title": "This event didn't load",
+    "error_title": "Couldn't load this event",
     "error_body": "Check your connection and try again."
   },
   "receipt": {
@@ -103,7 +103,7 @@
     "cancel_a11y": "Cancel logging hours",
     "success_toast_one": "Logged hours for {{count}} attendee",
     "success_toast_other": "Logged hours for {{count}} attendees",
-    "error_toast": "Couldn't log hours. Please try again.",
+    "error_toast": "Couldn't log hours. Try again.",
     "default_label": "Hours for everyone",
     "default_a11y": "Default volunteer hours to apply to every attendee",
     "apply_all": "Apply to all",

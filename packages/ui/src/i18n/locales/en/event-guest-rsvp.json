@@ -38,7 +38,7 @@
   "error": {
     "rate_limited": "Too many requests. Wait a moment and try again.",
     "turnstile": "Couldn't complete the human check. Try again.",
-    "invalid_contact": "Check your name and email or phone number, then try again.",
+    "invalid_contact": "Check your name and email or phone number and try again.",
     "event_gone": "This event is no longer available.",
     "closed": "This event isn't taking new sign-ups.",
     "ended": "This event has already ended.",

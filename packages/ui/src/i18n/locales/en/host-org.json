@@ -330,6 +330,6 @@
     "not_found_body": "It may have been renamed or removed.",
     "back_to_map": "Go to the map",
     "error_title": "Couldn't load this organization",
-    "error_body": "Couldn't reach civfix. Check your connection and try again."
+    "error_body": "Check your connection and try again."
   }
 }

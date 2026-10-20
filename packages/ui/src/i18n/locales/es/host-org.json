@@ -330,6 +330,6 @@
     "not_found_body": "Puede que se haya renombrado o eliminado.",
     "back_to_map": "Ir al mapa",
     "error_title": "No se pudo cargar esta organización",
-    "error_body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+    "error_body": "Revisa tu conexión e inténtalo de nuevo."
   }
 }

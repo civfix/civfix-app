@@ -8,9 +8,9 @@
   "create": "Create poll",
   "cancel": "Cancel",
   "dismiss": "Dismiss",
-  "create_error": "Could not create the poll. Please try again.",
+  "create_error": "Couldn't create the poll. Try again.",
   "vote": "Vote",
-  "vote_error": "Could not record your vote. Please try again.",
+  "vote_error": "Couldn't record your vote. Try again.",
   "votes_one": "{{count}} vote",
   "votes_other": "{{count}} votes",
   "anonymous_poll": "Anonymous poll",
@@ -20,5 +20,5 @@
   "retract": "Retract vote",
   "stop": "Stop poll",
   "stop_confirm": "Stop this poll",
-  "stop_error": "Could not stop the poll. Please try again."
+  "stop_error": "Couldn't stop the poll. Try again."
 }

@@ -21,7 +21,7 @@
     },
     "error": {
       "title": "No se pudo buscar personas",
-      "body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+      "body": "Revisa tu conexión e inténtalo de nuevo."
     },
     "no_results": {
       "title": "No se encontró a nadie",
