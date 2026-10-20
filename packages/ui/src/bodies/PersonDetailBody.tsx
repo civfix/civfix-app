@@ -165,7 +165,7 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
     ? [reportMenuItem]
     : profile.official
       ? [reportMenuItem]
-      : [blockMenuItem, reportMenuItem]
+      : [reportMenuItem, blockMenuItem]
 
   const tabsModel = buildProfileTabsModel(requestedTab, {
     posts: true,

@@ -78,7 +78,7 @@ describe("block is never offered against the official account", () => {
   it("the profile menu drops Block for the official account and keeps Flag; Unblock is an inline button", () => {
     const src = code(surfaceSource("personDetail"))
     expect(src).toMatch(
-      /profile\.blockedByMe\s*\?\s*\[reportMenuItem\]\s*:\s*profile\.official\s*\?\s*\[reportMenuItem\]\s*:\s*\[blockMenuItem, reportMenuItem\]/,
+      /profile\.blockedByMe\s*\?\s*\[reportMenuItem\]\s*:\s*profile\.official\s*\?\s*\[reportMenuItem\]\s*:\s*\[reportMenuItem, blockMenuItem\]/,
     )
     expect(src).toMatch(/onUnblock=\{onUnblock\}/)
   })
