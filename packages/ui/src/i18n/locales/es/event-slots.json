@@ -2,10 +2,10 @@
   "block": {
     "heading": "Puestos de inscripción",
     "filled": "{{claimed}} de {{capacity}} lugares ocupados",
-    "signed_up_one": "{{count}} inscrito",
-    "signed_up_other": "{{count}} inscritos",
-    "none_signed_up": "Nadie se ha inscrito todavía",
-    "none_yet": "El anfitrión aún no ha añadido puestos de inscripción."
+    "none_signed_up": "Aún nadie eligió puesto",
+    "none_yet": "El anfitrión aún no ha añadido puestos de inscripción.",
+    "signed_up_one": "{{count}} en un puesto",
+    "signed_up_other": "{{count}} en puestos"
   },
   "row": {
     "open": "Disponible",

@@ -21,7 +21,7 @@
     },
     "none": {
       "title": "No upcoming events",
-      "body": "Events neighbors post show up here.",
+      "body": "When someone near you posts an event, it shows up here.",
       "host": "Host an event"
     }
   }

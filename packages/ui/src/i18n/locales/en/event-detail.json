@@ -14,7 +14,8 @@
     "spots_one": "{{count}} spot",
     "spots_other": "{{count}} spots",
     "spots_as_one": "{{type}}, {{count}} spot",
-    "spots_as_other": "{{type}}, {{count}} spots"
+    "spots_as_other": "{{type}}, {{count}} spots",
+    "as_guest": "as a guest, {{name}}"
   },
   "going": {
     "you": "You"
@@ -75,8 +76,10 @@
   },
   "state": {
     "unavailable_title": "This event isn't available",
-    "unavailable_body": "It may have been removed, or you may be offline.",
-    "unavailable_cta": "See all events"
+    "unavailable_body": "It may have been removed.",
+    "unavailable_cta": "See all events",
+    "error_title": "This event didn't load",
+    "error_body": "Check your connection and try again."
   },
   "receipt": {
     "pending": "The host hasn't logged hours yet.",
@@ -141,5 +144,8 @@
   "about": {
     "heading": "About"
   },
-  "code_line": "Event code {{code}}"
+  "code_line": "Event code {{code}}",
+  "going_line_one": "{{count}} going",
+  "going_line_other": "{{count}} going",
+  "going_line_none": "No one's going yet"
 }
