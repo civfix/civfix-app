@@ -1,13 +1,14 @@
-import React, { useCallback } from "react"
+import React, { useCallback, useMemo } from "react"
 import { View, ActivityIndicator } from "react-native"
 import type { LeaderboardEntryDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text, iconMap } from "../typography"
 import { EmptyState, LoadingState } from "../primitives"
 import { useAuthState, useJurisdictionLeaderboard } from "../data"
+import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
-import { LeaderboardRow } from "./LeaderboardRow"
+import { LeaderboardRow, sharedRanks } from "./LeaderboardRow"
 
 const keyExtractor = (item: LeaderboardEntryDTO) => item.userId
 
@@ -23,9 +24,10 @@ export function LeaderboardBody({ geoid }: LeaderboardBodyProps) {
   const query = useJurisdictionLeaderboard(geoid)
   const viewerId = useAuthState().user?.id ?? null
 
-  const pages = query.data?.pages ?? []
-  const entries = pages.flatMap((p) => p.entries)
-  const jurisdictionName = pages[0]?.jurisdictionName
+  const pages = query.data?.pages
+  const entries = useMemo(() => (pages ?? []).flatMap((p) => p.entries), [pages])
+  const jurisdictionName = pages?.[0]?.jurisdictionName
+  const ranks = useMemo(() => sharedRanks(entries), [entries])
 
   const scope = jurisdictionName ? t("scope", { name: jurisdictionName }) : null
 
@@ -34,10 +36,10 @@ export function LeaderboardBody({ geoid }: LeaderboardBodyProps) {
   }, [query])
 
   const renderItem = useCallback(
-    ({ item }: { item: LeaderboardEntryDTO }) => (
-      <LeaderboardRow entry={item} emphasis="ink" you={item.userId === viewerId} />
+    ({ item, index }: { item: LeaderboardEntryDTO; index: number }) => (
+      <LeaderboardRow entry={item} rank={ranks[index]} emphasis="ink" you={item.userId === viewerId} />
     ),
-    [viewerId],
+    [viewerId, ranks],
   )
 
   return (
@@ -75,6 +77,7 @@ export function LeaderboardBody({ geoid }: LeaderboardBodyProps) {
             icon={iconMap.Award}
             title={t("empty.title")}
             body={t("empty.body")}
+            cta={{ label: t("empty.action"), onPress: () => useNavStore.getState().selectView("events") }}
           />
         )
       }

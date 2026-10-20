@@ -3,7 +3,7 @@
   "preview": {
     "caption": "Así te ven otras personas en civfix.",
     "name_placeholder": "Tu nombre",
-    "handle_placeholder": "@usuario",
+    "handle_placeholder": "@…",
     "a11y": "Vista previa: {{name}}, {{handle}}"
   },
   "name": {
@@ -12,7 +12,6 @@
   },
   "handle": {
     "label": "Usuario",
-    "placeholder": "usuario",
     "rule": "De 3 a 20 letras, números o guiones bajos. Puedes cambiarlo una vez cada 30 días.",
     "invalid": "Usa de 3 a 20 letras, números o guiones bajos.",
     "checking": "Comprobando…",

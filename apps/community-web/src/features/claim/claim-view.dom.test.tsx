@@ -17,7 +17,8 @@ vi.mock("@civfix/ui/i18n", async () => {
   return makeI18nMock()
 })
 vi.mock("@civfix/ui", () => ({
-  StatusBadge: () => null,
+  ReportRowView: () => null,
+  reportThumbUrl: () => null,
   reportKindLabelKey: (category: string) => `enums:reportType.${category}`,
   Button: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => (
     <button type="button" disabled={disabled} onClick={onPress}>

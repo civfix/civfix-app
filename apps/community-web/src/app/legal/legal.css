@@ -8,7 +8,7 @@
 }
 
 .legal-shell {
-  max-width: 720px;
+  max-width: 42rem; /* the DetailShell page column */
   margin: 0 auto;
   padding: 0 var(--space-4) var(--space-16);
 }
@@ -79,6 +79,13 @@
   font-size: var(--fs-16);
   line-height: var(--lh-loose);
   color: var(--fg-1);
+}
+/* Long-form reading on a wide screen gets the larger reading size; the app's 15pt body is set for short UI
+   text, and a 640 column of it runs past 90 characters a line. */
+@media (min-width: 640px) {
+  .legal-prose {
+    font-size: var(--type-title3-size);
+  }
 }
 .legal-prose > section + section {
   margin-top: var(--space-8);
@@ -176,6 +183,45 @@
 .legal-prose tbody tr:nth-child(even) td,
 .legal-prose tbody tr:nth-child(even) th {
   background: var(--card-tint);
+}
+
+/* On a phone a four-column table clips; each row becomes a block of labelled lines instead. */
+@media (max-width: 639px) {
+  .legal-prose .legal-table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .legal-prose .legal-table-stack,
+  .legal-prose .legal-table-stack tbody,
+  .legal-prose .legal-table-stack tr,
+  .legal-prose .legal-table-stack th,
+  .legal-prose .legal-table-stack td {
+    display: block;
+  }
+  .legal-prose .legal-table-stack tr {
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border-soft);
+  }
+  .legal-prose .legal-table-stack tbody tr:first-child {
+    border-top: none;
+  }
+  .legal-prose .legal-table-stack tbody th,
+  .legal-prose .legal-table-stack tbody td {
+    padding: 0;
+    border-top: none;
+    background: none;
+  }
+  .legal-prose .legal-table-stack td::before {
+    content: attr(data-label);
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--type-footnote-size);
+    font-weight: 600;
+    color: var(--fg-2);
+  }
 }
 
 .legal-foot {

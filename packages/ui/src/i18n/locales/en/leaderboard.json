@@ -7,10 +7,11 @@
   },
   "empty": {
     "title": "No volunteer hours here yet",
-    "body": "Hours appear here after an event host credits volunteers."
+    "body": "Hours appear here after an event host credits volunteers.",
+    "action": "Find an event"
   },
   "error": {
     "title": "Couldn't load the leaderboard",
-    "body": "Couldn't reach civfix. Check your connection and try again."
+    "body": "Check your connection and try again."
   }
 }

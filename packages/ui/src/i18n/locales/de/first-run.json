@@ -3,7 +3,7 @@
   "preview": {
     "caption": "So sehen andere dich auf civfix.",
     "name_placeholder": "Dein Name",
-    "handle_placeholder": "@handle",
+    "handle_placeholder": "@…",
     "a11y": "Vorschau: {{name}}, {{handle}}"
   },
   "name": {
@@ -12,7 +12,6 @@
   },
   "handle": {
     "label": "Handle",
-    "placeholder": "handle",
     "rule": "3–20 Buchstaben, Ziffern oder Unterstriche. Du kannst ihn alle 30 Tage einmal ändern.",
     "invalid": "Verwende 3–20 Buchstaben, Ziffern oder Unterstriche.",
     "checking": "Wird geprüft…",

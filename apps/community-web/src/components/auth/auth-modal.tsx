@@ -16,6 +16,7 @@ import {
   type SignInStep,
 } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
+import { ErrorCode, toAppError } from "@civfix/contract"
 
 import { api, API_BASE_URL } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
@@ -60,6 +61,7 @@ export function AuthModal({ oauthReturnPath = null }: AuthModalProps = {}) {
   const [submitting, setSubmitting] = React.useState(false)
   const [resending, setResending] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [rateLimited, setRateLimited] = React.useState(false)
   const [resendAfter, setResendAfter] = React.useState(0)
   const [attempts, setAttempts] = React.useState<OtpAttemptState>(OTP_ATTEMPTS_START)
   const codeRef = React.useRef<SegmentedCodeInputHandle>(null)
@@ -88,6 +90,7 @@ export function AuthModal({ oauthReturnPath = null }: AuthModalProps = {}) {
     const resend = step === "code"
     const setBusy = resend ? setResending : setSubmitting
     setError(null)
+    setRateLimited(false)
     setBusy(true)
     try {
       const res = await api.otpRequest({ email: email.trim() })
@@ -97,6 +100,7 @@ export function AuthModal({ oauthReturnPath = null }: AuthModalProps = {}) {
       setStep("code")
     } catch (err) {
       setError(errorMessage(err, { RATE_LIMITED: t("errors.rate_limited") }))
+      setRateLimited(toAppError(err).code === ErrorCode.RATE_LIMITED)
     } finally {
       setBusy(false)
     }
@@ -157,6 +161,7 @@ export function AuthModal({ oauthReturnPath = null }: AuthModalProps = {}) {
       onBack={goBack}
       backLabel={t("back")}
       closeButton
+      dialogAnchor="top"
       actions={null}
     >
       {step === "choices" ? (
@@ -175,6 +180,7 @@ export function AuthModal({ oauthReturnPath = null }: AuthModalProps = {}) {
           onSubmit={() => void requestCode()}
           submitting={submitting}
           error={error}
+          rateLimited={rateLimited}
         />
       ) : (
         <SignInCodeStep

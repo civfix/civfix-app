@@ -100,7 +100,9 @@ export function FirstRunFields({ form }: { form: FirstRunForm }) {
   const { t } = useT("first-run")
   const { view, user } = form
   const previewName = view.displayName || t("preview.name_placeholder")
-  const previewHandle = view.trimmedHandle ? `@${view.trimmedHandle}` : t("preview.handle_placeholder")
+  // The preview only shows a handle the person can actually have.
+  const handleShown = view.available && view.trimmedHandle
+  const previewHandle = handleShown ? `@${view.trimmedHandle}` : t("preview.handle_placeholder")
   return (
     <View style={styles.stack}>
       <View style={styles.preview} accessible accessibilityLabel={t("preview.a11y", { name: previewName, handle: previewHandle })}>
@@ -109,7 +111,7 @@ export function FirstRunFields({ form }: { form: FirstRunForm }) {
           <Text variant="headline" numberOfLines={1}>
             {previewName}
           </Text>
-          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+          <Text variant="footnote" color={handleShown ? th.colors.text2 : th.colors.text3} numberOfLines={1}>
             {previewHandle}
           </Text>
         </View>
@@ -129,8 +131,8 @@ export function FirstRunFields({ form }: { form: FirstRunForm }) {
       <View style={styles.field}>
         <TextField
           label={t("handle.label")}
-          placeholder={t("handle.placeholder")}
           value={form.handle}
+          invalid={Boolean(view.trimmedHandle) && (!view.handleValid || view.taken)}
           onChangeText={form.setHandle}
           maxLength={HANDLE_MAX_LENGTH}
           autoCapitalize="none"

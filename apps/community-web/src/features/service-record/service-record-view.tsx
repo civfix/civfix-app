@@ -131,7 +131,7 @@ export function ServiceRecordView() {
 
   return (
     <div className="sr-page">
-      <DetailShell maxWidth="max-w-2xl">
+      <DetailShell>
         {phase.kind === "record" ? (
           <RecordVerdict record={phase.record} locale={locale} onReset={reset} />
         ) : (
@@ -235,7 +235,7 @@ function RecordVerdict({
   return (
     <section aria-live="polite">
       <h1 className="flex items-center gap-2 text-title1 font-bold text-text">
-        <VerdictGlyph className={`h-7 w-7 shrink-0 ${revoked ? "text-text-3" : "text-success"}`} aria-hidden="true" />
+        <VerdictGlyph className={`h-7 w-7 shrink-0 ${revoked ? "text-danger" : "text-success"}`} aria-hidden="true" />
         {revoked ? t("revoked_title") : t("valid_title")}
       </h1>
       {revoked ? (
@@ -247,14 +247,24 @@ function RecordVerdict({
       ) : null}
       {revoked ? null : <p className="sr-only">{t("valid_a11y")}</p>}
 
-      <p className="sr-code mt-4 font-mono text-title3 font-semibold text-text">{formatCertificateCode(record.code)}</p>
+      {/* The withdrawal sits on the code line in words, so a black-and-white printout still says it. */}
+      <p className="sr-code mt-4 flex flex-wrap items-baseline gap-x-3 font-mono text-title3 font-semibold text-text">
+        {formatCertificateCode(record.code)}
+        {revoked ? (
+          <span className="font-sans text-headline text-danger">
+            {t("withdrawn_on", { date: formatDate(record.revokedAt, locale) })}
+          </span>
+        ) : null}
+      </p>
 
-      <dl className="sr-facts mt-6 border-t border-separator">
-        <Field label={t("issued")} value={formatDate(record.issuedAt, locale)} />
-        <Field label={t("hours")} value={formatCertificateHours(record.totalHours, locale)} />
-        <Field label={t("activities")} value={formatCount(record.entryCount, locale)} />
+      {revoked ? <h2 className="mt-6 text-footnote font-semibold text-text-2">{t("issued_heading")}</h2> : null}
+      <dl className={`sr-facts border-t border-separator ${revoked ? "mt-2" : "mt-6"}`}>
+        <Field muted={revoked} label={t("issued")} value={formatDate(record.issuedAt, locale)} />
+        <Field muted={revoked} label={t("hours")} value={formatCertificateHours(record.totalHours, locale)} />
+        <Field muted={revoked} label={t("activities")} value={formatCount(record.entryCount, locale)} />
         {record.periodStart && record.periodEnd && (
           <Field
+            muted={revoked}
             label={t("period")}
             value={t("period_value", {
               start: formatDate(record.periodStart, locale),
@@ -263,7 +273,7 @@ function RecordVerdict({
           />
         )}
         {record.jurisdictionNames && record.jurisdictionNames.length > 0 && (
-          <Field label={t("communities")} value={record.jurisdictionNames.join(", ")} />
+          <Field muted={revoked} label={t("communities")} value={record.jurisdictionNames.join(", ")} />
         )}
         {record.documentSha256 && <Fingerprint sha256={record.documentSha256} />}
       </dl>
@@ -278,11 +288,11 @@ function RecordVerdict({
   )
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Field({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-separator py-3">
       <dt className="text-footnote text-text-2">{label}</dt>
-      <dd className="text-right text-body tabular-nums text-text">{value}</dd>
+      <dd className={`text-right text-body tabular-nums ${muted ? "text-text-2" : "text-text"}`}>{value}</dd>
     </div>
   )
 }

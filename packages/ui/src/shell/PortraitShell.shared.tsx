@@ -13,6 +13,7 @@ import { SearchBodyReveal } from "./SearchBodyReveal"
 import { TabBar } from "./TabBar"
 import { MapReportButton } from "./MapReportButton"
 import { MapFirstRunHint } from "./MapFirstRunHint"
+import { useRetireMapHintOnUse } from "./useRetireMapHint"
 import { BUTTON_HEIGHT } from "../primitives/Button"
 import { DOCK_RIDER_GAP, DOCK_SIDE_PAD } from "./tabBarLogic"
 import { portraitDockVisible, portraitFramePlan, reportDraftStartsFresh, type PortraitShellPlan } from "./bodyLayout"
@@ -93,6 +94,7 @@ export function PortraitShellFrame({
 }: PortraitShellFrameProps) {
   const styles = useStyles()
   const tabBarHeight = useTabBarStore((state) => state.tabBarHeight)
+  useRetireMapHintOnUse()
   const liveStack = useNavStore((state) => state.stack)
   const stack = ownedStack ?? liveStack
   const direction = useStackDirection(stack.length)

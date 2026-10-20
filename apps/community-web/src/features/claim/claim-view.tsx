@@ -8,7 +8,7 @@ import { useT } from "@civfix/ui/i18n"
 
 import { DetailShell } from "@/components/detail-shell"
 import { PageState } from "@/components/standalone/page-state"
-import { StatusBadge, reportKindLabelKey } from "@civfix/ui"
+import { ReportRowView, reportKindLabelKey, reportThumbUrl } from "@civfix/ui"
 import { PageButton } from "@/components/standalone/page-button"
 import { api } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
@@ -230,29 +230,34 @@ function Intro({
   )
 }
 
+/**
+ * The linked report is drawn with the app's one report row, so it reads exactly as it will in Your reports;
+ * the row opens the report, which leaves Your reports as the one action.
+ */
 function ClaimedReport({ report }: { report: ReportDTO }) {
   const { t } = useT("web-claims")
   const router = useRouter()
   const title = report.title?.trim() || t(reportKindLabelKey(report.category, report.type))
-  const place = report.addr?.trim()
 
   return (
     <PageState
       title={t("linked.title")}
       body={t("linked.body")}
-      actions={
-        <>
-          <PageButton label={t("linked.viewReport")} onPress={() => router.push(`/pin/${report.id}`)} />
-          <PageButton label={t("linked.yourReports")} variant="secondary" onPress={() => router.push("/reports")} />
-        </>
-      }
+      actions={<PageButton label={t("linked.yourReports")} variant="secondary" onPress={() => router.push("/reports")} />}
     >
-      <div className="mt-6 rounded-lg border border-separator px-4 py-3">
-        <p className="truncate text-headline font-semibold text-text">{title}</p>
-        {place ? <p className="mt-0.5 truncate text-footnote text-text-2">{place}</p> : null}
-        <div className="mt-2">
-          <StatusBadge status={report.status} />
-        </div>
+      <div className="mt-6">
+        <ReportRowView
+          id={report.id}
+          category={report.category}
+          status={report.status}
+          title={title}
+          lat={report.lat}
+          lng={report.lng}
+          thumbUrl={reportThumbUrl(report)}
+          subtitle={report.addr?.trim() || null}
+          card
+          onPress={() => router.push(`/pin/${report.id}`)}
+        />
       </div>
     </PageState>
   )

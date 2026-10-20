@@ -8,7 +8,7 @@ import {
   isErrorWithCode,
   statusCodes,
 } from "@react-native-google-signin/google-signin"
-import type { OAuthProvider } from "@civfix/contract"
+import { ErrorCode, toAppError, type OAuthProvider } from "@civfix/contract"
 import {
   SignInChoices,
   SignInEmailStep,
@@ -61,6 +61,7 @@ export function AuthOptions({
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState<Busy>(null)
   const [error, setError] = useState<string | null>(null)
+  const [rateLimited, setRateLimited] = useState(false)
 
   const goNext = useCallback(() => {
     if (!shouldReplaceOnSignIn(pathname, next)) return
@@ -145,6 +146,7 @@ export function AuthOptions({
 
   const onEmail = useCallback(async () => {
     setError(null)
+    setRateLimited(false)
     const trimmed = email.trim().toLowerCase()
     if (!isPlausibleEmail(trimmed)) {
       setError(t("email.invalid"))
@@ -160,6 +162,7 @@ export function AuthOptions({
       })
     } catch (err) {
       setError(friendlyError(t, err))
+      setRateLimited(toAppError(err).code === ErrorCode.RATE_LIMITED)
     } finally {
       setBusy(null)
     }
@@ -179,6 +182,7 @@ export function AuthOptions({
         onSubmit={() => void onEmail()}
         submitting={busy === "email"}
         error={error}
+        rateLimited={rateLimited}
       />
     )
   }

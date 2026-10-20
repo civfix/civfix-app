@@ -13,7 +13,6 @@
   "linked": {
     "title": "신고 연결 완료",
     "body": "이 신고가 내 계정에 추가됐어요. 새로운 소식을 알려드릴게요.",
-    "viewReport": "신고 보기",
     "yourReports": "내 신고 목록으로"
   },
   "error": {

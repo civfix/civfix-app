@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 const unsubscribeBroadcasts = vi.fn<(...args: unknown[]) => unknown>()
 const push = vi.fn<(href: string) => void>()
 
+const auth = vi.hoisted(() => ({ signedIn: true }))
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))
+vi.mock("@/hooks/use-auth", () => ({ useIsAuthenticated: () => auth.signedIn }))
 vi.mock("@civfix/ui", () => ({
   Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
     <button type="button" onClick={onPress}>
@@ -37,6 +40,7 @@ function renderAt(search: string, { strict = false } = {}) {
 }
 
 beforeEach(() => {
+  auth.signedIn = true
   unsubscribeBroadcasts.mockReset().mockResolvedValue({ ok: true })
 })
 
@@ -93,5 +97,13 @@ describe("UnsubscribeView", () => {
     renderAt(`?t=${TOKEN}`)
     fireEvent.click(await screen.findByRole("button", { name: "settings_action" }))
     expect(push).toHaveBeenCalledWith("/notifications/prefs")
+  })
+
+  it("does not send a guest to settings that need an account", async () => {
+    auth.signedIn = false
+    unsubscribeBroadcasts.mockRejectedValue(new Error("offline"))
+    renderAt(`?t=${TOKEN}`)
+    expect(await screen.findByText("unusable.body_guest")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "settings_action" })).toBe(null)
   })
 })

@@ -25,6 +25,7 @@ import { detailTrailingActionFor, type DetailTrailingAction } from "./detailTrai
 import { DetailTrailingButton } from "./DetailTrailingButton"
 import { expandedFramePlan, NAV_FOOTPRINT, NAV_LEFT, NAV_TOP } from "./expandedFramePlan"
 import { MapFirstRunHint } from "./MapFirstRunHint"
+import { useRetireMapHintOnUse } from "./useRetireMapHint"
 import { cssTransition } from "./motionCss"
 import { surfaceKey } from "./bodyLayout"
 import { clearOcclusionLeft, writeOcclusionLeft } from "./occlusionVar"
@@ -89,6 +90,7 @@ export function ExpandedShell({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("nav")
+  useRetireMapHintOnUse()
   const { width } = useWindowDimensions()
   const liveStack = useNavStore((s) => s.stack)
   const liveActive = useNavStore((s) => s.active)

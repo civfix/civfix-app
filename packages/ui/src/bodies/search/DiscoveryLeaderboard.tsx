@@ -7,7 +7,7 @@ import { EmptyState } from "../../primitives"
 import { useAuthState } from "../../data"
 import { useNavStore } from "../../nav"
 import { useT } from "../../i18n"
-import { LeaderboardRow } from "../LeaderboardRow"
+import { LeaderboardRow, sharedRanks } from "../LeaderboardRow"
 import { LEADERBOARD_PREVIEW_LIMIT } from "../searchSuggestModel"
 import { LinkAction } from "./LinkAction"
 import { useSearchStyles } from "./searchStyles"
@@ -33,6 +33,7 @@ export function DiscoveryLeaderboard({
   const { t } = useT("home-sidebar")
   const { user } = useAuthState()
   const isEmpty = entries.length === 0
+  const ranks = sharedRanks(entries)
   const youEntry: LeaderboardEntryDTO | null =
     user && typeof viewerRank === "number" && typeof viewerHours === "number" && viewerRank > LEADERBOARD_PREVIEW_LIMIT
       ? {
@@ -71,8 +72,8 @@ export function DiscoveryLeaderboard({
         </View>
       ) : (
         <View style={styles.suggestGroup}>
-          {entries.map((entry) => (
-            <LeaderboardRow key={entry.userId} entry={entry} />
+          {entries.map((entry, i) => (
+            <LeaderboardRow key={entry.userId} entry={entry} rank={ranks[i]} />
           ))}
           {youEntry ? <LeaderboardRow key={youEntry.userId} entry={youEntry} you /> : null}
         </View>

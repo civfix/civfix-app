@@ -216,9 +216,9 @@ describe("the Discovery leaderboard draws the shared row", () => {
   const source = surfaceSource("search")
 
   it("imports LeaderboardRow from its own module and renders it for both the list and the you-row", () => {
-    expect(source).toContain('import { LeaderboardRow } from "../LeaderboardRow"')
+    expect(source).toContain('import { LeaderboardRow, sharedRanks } from "../LeaderboardRow"')
     expect(source).not.toMatch(/LeaderboardHitRow/)
-    expect(source).toContain("<LeaderboardRow key={entry.userId} entry={entry} />")
+    expect(source).toContain("<LeaderboardRow key={entry.userId} entry={entry} rank={ranks[i]} />")
     expect(source).toContain("<LeaderboardRow key={youEntry.userId} entry={youEntry} you />")
   })
 })

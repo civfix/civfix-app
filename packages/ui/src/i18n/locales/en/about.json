@@ -13,7 +13,7 @@
   },
   "dialog_a11y": "About civfix",
   "facts": {
-    "nonprofit": "Built by Reach Out Los Angeles, a registered 501({{zwnj}}c)(3) nonprofit.",
+    "nonprofit": "Run by Reach Out Los Angeles, a registered 501({{zwnj}}c)(3) nonprofit.",
     "tracking": "No ads, no analytics, no trackers.",
     "photos": "Photos are stored without their GPS and camera data."
   },

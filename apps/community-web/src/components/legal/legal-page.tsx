@@ -37,6 +37,11 @@ function formatEffectiveDate(effectiveAt: string): string {
   return Number.isNaN(at.getTime()) ? effectiveAt : EFFECTIVE_DATE_FORMAT.format(at)
 }
 
+/** Versions are usually the effective date itself; repeating it in another format says nothing new. */
+function versionIsDate(document: LegalDocumentVersion): boolean {
+  return document.effectiveAt.startsWith(document.version)
+}
+
 interface LegalPageProps {
   active: LegalDocId
   title: string
@@ -71,7 +76,8 @@ export function LegalPage({ active, title, intro, children }: LegalPageProps) {
 
         <h1 className="legal-title">{title}</h1>
         <p className="legal-meta">
-          Effective {formatEffectiveDate(document.effectiveAt)} (version {document.version})
+          Effective {formatEffectiveDate(document.effectiveAt)}
+          {versionIsDate(document) ? null : ` (version ${document.version})`}
         </p>
         {intro ? <p className="legal-intro">{intro}</p> : null}
 

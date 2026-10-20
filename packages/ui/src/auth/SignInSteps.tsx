@@ -77,11 +77,26 @@ export interface SignInEmailStepProps {
   onSubmit: () => void
   submitting: boolean
   error?: string | null
+  /** The server refused the request for sending too often; the button waits out the minute the copy names. */
+  rateLimited?: boolean
 }
 
-export function SignInEmailStep({ email, onEmailChange, onSubmit, submitting, error }: SignInEmailStepProps) {
+/** "Wait a minute" in the rate-limit copy, counted on the button so the next tap is one that can work. */
+export const EMAIL_RATE_LIMIT_WAIT_SECONDS = 60
+
+export function SignInEmailStep({ email, onEmailChange, onSubmit, submitting, error, rateLimited = false }: SignInEmailStepProps) {
   const styles = useStyles()
   const { t } = useT("auth")
+  const [wait, setWait] = React.useState(0)
+  React.useEffect(() => {
+    if (rateLimited) setWait(EMAIL_RATE_LIMIT_WAIT_SECONDS)
+  }, [rateLimited])
+  const waiting = wait > 0
+  React.useEffect(() => {
+    if (!waiting) return
+    const timer = setInterval(() => setWait((s) => Math.max(0, s - 1)), 1000)
+    return () => clearInterval(timer)
+  }, [waiting])
   return (
     <KeyboardRevealGroup style={styles.stack}>
       <TextField
@@ -101,7 +116,12 @@ export function SignInEmailStep({ email, onEmailChange, onSubmit, submitting, er
         onSubmitEditing={onSubmit}
       />
       {error ? <ErrorLine message={error} /> : null}
-      <Button label={t("email.send")} loading={submitting} disabled={!isPlausibleEmail(email)} onPress={onSubmit} />
+      <Button
+        label={waiting ? t("email.send_in", { count: wait }) : t("email.send")}
+        loading={submitting}
+        disabled={waiting || !isPlausibleEmail(email)}
+        onPress={onSubmit}
+      />
     </KeyboardRevealGroup>
   )
 }

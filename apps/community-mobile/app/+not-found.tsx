@@ -12,5 +12,5 @@ export default function NotFoundScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const home = useCallback(() => goToMap(router, useNavStore.getState()), [router])
-  return <NotFoundBody onHome={home} topInset={insets.top} />
+  return <NotFoundBody onHome={home} onBack={router.canGoBack() ? router.back : undefined} topInset={insets.top} />
 }

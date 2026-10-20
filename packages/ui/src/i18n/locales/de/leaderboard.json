@@ -7,10 +7,11 @@
   },
   "empty": {
     "title": "Noch keine Stunden erfasst",
-    "body": "Wenn Nachbarn hier Freiwilligenstunden erfassen, füllt sich die Bestenliste."
+    "body": "Wenn Nachbarn hier Freiwilligenstunden erfassen, füllt sich die Bestenliste.",
+    "action": "Event finden"
   },
   "error": {
     "title": "Konnte nicht geladen werden",
-    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "body": "Prüfe deine Verbindung und versuche es noch einmal."
   }
 }

@@ -83,6 +83,11 @@ export interface ModalCardSheetProps {
   backLabel?: string
   /** The close cross: shown by default only full-bleed, where there is no backdrop to tap. */
   closeButton?: boolean
+  /**
+   * Where the desktop dialog sits. A multi-step flow passes "top" so its title stays put while the steps
+   * change height; a centred dialog would move it on every step.
+   */
+  dialogAnchor?: "center" | "top"
   children: React.ReactNode
 }
 
@@ -103,6 +108,7 @@ export function ModalCardSheet({
   onBack,
   backLabel,
   closeButton = fullBleed,
+  dialogAnchor = "center",
   children,
 }: ModalCardSheetProps) {
   const styles = useStyles()
@@ -144,7 +150,7 @@ export function ModalCardSheet({
         <IosKeyboardAvoidingView
           style={[
             styles.avoider,
-            asSheet ? styles.avoiderSheet : null,
+            asSheet ? styles.avoiderSheet : dialogAnchor === "top" ? styles.avoiderTop : null,
             fullBleed ? styles.avoiderFull : null,
             kbReserve > 0 ? { paddingBottom: (fullBleed ? 0 : t.space["4"]) + kbReserve } : null,
           ]}
@@ -277,6 +283,10 @@ const useStyles = makeThemedStyles((t) => ({
   avoiderSheet: {
     padding: 0,
     justifyContent: "flex-end",
+  },
+  avoiderTop: {
+    justifyContent: "flex-start",
+    paddingTop: t.space["16"] + t.space["8"],
   },
   cardSheet: {
     maxWidth: "100%",

@@ -8,7 +8,8 @@
   },
   "unusable": {
     "title": "Dieser Link ließ sich nicht verwenden",
-    "body": "Du bist vielleicht noch angemeldet. Manche Mail-Apps brechen lange Links um. Öffne den Link noch einmal aus der ursprünglichen E-Mail oder schalte Event-Nachrichten in deinen Benachrichtigungseinstellungen aus."
+    "body": "Du bist vielleicht noch angemeldet. Manche Mail-Apps brechen lange Links um. Öffne den Link noch einmal aus der ursprünglichen E-Mail oder schalte Event-Nachrichten in deinen Benachrichtigungseinstellungen aus.",
+    "body_guest": "Du bist vielleicht noch angemeldet. Manche Mail-Apps brechen lange Links um. Öffne den Link noch einmal aus der ursprünglichen E-Mail."
   },
   "settings_action": "Benachrichtigungseinstellungen"
 }

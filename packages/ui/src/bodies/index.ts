@@ -33,6 +33,7 @@ export type { MembersBodyProps } from "./MembersBody"
 
 export { ReportsBody } from "./ReportsBody"
 export { ReportRowView } from "./ReportRow"
+export { reportThumbUrl } from "./reportsListModel"
 export type { ReportRowViewProps } from "./ReportRow"
 export { ReportDetailBody } from "./ReportDetailBody"
 export { FeedBody } from "./FeedBody"

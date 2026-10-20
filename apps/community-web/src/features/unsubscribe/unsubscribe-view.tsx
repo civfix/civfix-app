@@ -10,6 +10,7 @@ import { DetailShell } from "@/components/detail-shell"
 import { PageButton } from "@/components/standalone/page-button"
 import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
+import { useIsAuthenticated } from "@/hooks/use-auth"
 
 export function unsubscribeTokenFromSearch(search: string | null | undefined): string | null {
   const value = new URLSearchParams(search ?? "").get("t")
@@ -25,6 +26,9 @@ type Phase = "working" | "done" | "unusable"
 export function UnsubscribeView() {
   const { t } = useT("web-unsubscribe")
   const router = useRouter()
+  // Notification settings sit behind sign-in, and many people unsubscribing here are guests without an
+  // account, so the way to settings is offered only to someone who can open it.
+  const signedIn = useIsAuthenticated()
   const [phase, setPhase] = React.useState<Phase>("working")
   const started = React.useRef(false)
 
@@ -47,9 +51,9 @@ export function UnsubscribeView() {
       .catch(() => setPhase("unusable"))
   }, [])
 
-  const settings = (
+  const settings = signedIn ? (
     <PageButton label={t("settings_action")} variant="secondary" onPress={() => router.push("/notifications/prefs")} />
-  )
+  ) : null
 
   return (
     <DetailShell>
@@ -58,7 +62,12 @@ export function UnsubscribeView() {
       ) : phase === "done" ? (
         <PageState title={t("done.title")} body={t("done.body")} actions={settings} live />
       ) : (
-        <PageState title={t("unusable.title")} body={t("unusable.body")} actions={settings} live />
+        <PageState
+          title={t("unusable.title")}
+          body={t(signedIn ? "unusable.body" : "unusable.body_guest")}
+          actions={settings}
+          live
+        />
       )}
     </DetailShell>
   )

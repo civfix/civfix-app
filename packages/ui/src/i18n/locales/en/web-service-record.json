@@ -24,5 +24,7 @@
   "period": "Period",
   "period_value": "{{start}} to {{end}}",
   "communities": "Communities",
-  "print": "Print this page"
+  "print": "Print this page",
+  "withdrawn_on": "Withdrawn on {{date}}",
+  "issued_heading": "Record as issued"
 }
