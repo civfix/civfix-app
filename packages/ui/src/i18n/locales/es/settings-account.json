@@ -43,7 +43,7 @@
   },
   "links": {
     "placeholder_handle": "usuario",
-    "placeholder_phone": "código de país y número",
+    "placeholder_phone": "34 600 123 456",
     "invalid": "Solo el nombre de usuario, sin enlace ni espacios."
   },
   "donation": {

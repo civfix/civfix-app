@@ -50,6 +50,7 @@ export function TextField({
           focused ? styles.fieldFocused : null,
           invalid ? styles.fieldInvalid : null,
           prefix ? styles.fieldPrefixed : null,
+          rest.editable === false ? styles.fieldReadOnly : null,
         ]}
       >
         {prefix ? (
@@ -115,6 +116,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   fieldInvalid: {
     borderColor: t.colors.danger,
+  },
+  // Read-only (locked or saving): the value stays readable, the box steps back so it does not invite typing.
+  fieldReadOnly: {
+    backgroundColor: t.colors.fill,
+    borderColor: t.colors.separator,
   },
   fieldPrefixed: {
     flexDirection: "row",

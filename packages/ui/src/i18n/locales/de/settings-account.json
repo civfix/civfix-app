@@ -43,7 +43,7 @@
   },
   "links": {
     "placeholder_handle": "Benutzername",
-    "placeholder_phone": "Ländervorwahl und Nummer",
+    "placeholder_phone": "49 30 1234567",
     "invalid": "Nur den Benutzernamen, ohne Link oder Leerzeichen."
   },
   "donation": {

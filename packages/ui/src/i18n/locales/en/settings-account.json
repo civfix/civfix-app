@@ -43,7 +43,7 @@
   },
   "links": {
     "placeholder_handle": "username",
-    "placeholder_phone": "country code and number",
+    "placeholder_phone": "1 213 555 0100",
     "invalid": "Enter only the username, with no link or spaces."
   },
   "donation": {

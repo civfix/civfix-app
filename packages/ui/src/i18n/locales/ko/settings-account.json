@@ -43,7 +43,7 @@
   },
   "links": {
     "placeholder_handle": "사용자 이름",
-    "placeholder_phone": "국가 번호와 전화번호",
+    "placeholder_phone": "82 10 1234 5678",
     "invalid": "링크나 공백 없이 사용자 이름만 입력해 주세요."
   },
   "donation": {
