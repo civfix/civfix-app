@@ -103,7 +103,9 @@ export function SubmitState({
           {t("share.signed_out_hint")}
         </Text>
       ) : null}
+      {/* Stacked full-width pair: the primary first, the secondary under it (DECISIONS "Stacked pairs"). */}
       <View style={styles.successActions}>
+        <Button label={t("submit.done")} onPress={() => useNavStore.getState().leaveReportFlow()} />
         {result ? (
           <Button
             label={t("submit.view_report")}
@@ -118,7 +120,6 @@ export function SubmitState({
             }}
           />
         ) : null}
-        <Button label={t("submit.done")} onPress={() => useNavStore.getState().leaveReportFlow()} />
       </View>
     </View>
   )
