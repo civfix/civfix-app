@@ -95,10 +95,10 @@
   },
   "walkup": {
     "open": "Spontan dazu",
-    "title": "Person vor Ort hinzufügen",
-    "notice": "Das legt eine Anmeldung an der Tür an und checkt die Person direkt ein. civfix speichert dabei keine Kontaktdaten.",
+    "title": "Spontane Teilnahme hinzufügen",
+    "notice": "Für alle, die ohne Anmeldung kommen. Sie werden sofort eingecheckt; E-Mail oder Telefon werden nicht gespeichert.",
     "name": "Name",
-    "party": "Plätze",
+    "party": "Personen",
     "ticket_type": "Ticketart",
     "ticket_placeholder": "Ticketart wählen",
     "submit": "Hinzufügen und einchecken",

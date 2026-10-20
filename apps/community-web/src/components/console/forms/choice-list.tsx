@@ -17,6 +17,8 @@ export interface ChoiceListProps<V extends string> {
   onChange: (value: V) => void
   options: readonly ChoiceListOption<V>[]
   disabled?: boolean
+  /** The section heading above already names the choice; the legend stays for screen readers only. */
+  hideLabel?: boolean
   className?: string
 }
 
@@ -31,12 +33,15 @@ export function ChoiceList<V extends string>({
   onChange,
   options,
   disabled,
+  hideLabel = false,
   className,
 }: ChoiceListProps<V>) {
   const name = useId()
   return (
     <fieldset className={cn("flex flex-col gap-token-2", className)} disabled={disabled}>
-      <legend className="mb-token-2 text-footnote font-semibold text-console-ink">{label}</legend>
+      <legend className={hideLabel ? "sr-only" : "mb-token-2 text-footnote font-semibold text-console-ink"}>
+        {label}
+      </legend>
       <div className="overflow-hidden rounded-xs border border-console-line bg-console-surface">
         {options.map((option) => {
           const selected = option.value === value

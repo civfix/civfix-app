@@ -95,10 +95,10 @@
   },
   "walkup": {
     "open": "Add walk-up",
-    "title": "Add a walk-up attendee",
-    "notice": "This creates a registration at the door and checks them in. civfix records no contact details for a walk-up.",
+    "title": "Add a walk-up",
+    "notice": "For someone who shows up without signing up. They're checked in at once; no email or phone is stored.",
     "name": "Name",
-    "party": "Seats",
+    "party": "People",
     "ticket_type": "Ticket type",
     "ticket_placeholder": "Choose a ticket type",
     "submit": "Add and check in",

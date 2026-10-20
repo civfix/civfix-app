@@ -26,7 +26,7 @@ import { LoadingState, StateGate } from "@/components/console/states"
 import { QRow } from "@/components/console/qrow"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, Select } from "@/components/console/forms/inputs"
-import { GuidedSheet } from "@/components/console/overlay/guided-sheet"
+import { Drawer } from "@/components/console/overlay/drawer"
 import { useConsoleToast } from "@/components/console/overlay/toast"
 import { Donut, Histogram } from "@/components/console/charts"
 
@@ -360,6 +360,7 @@ export function WalkupSheet({
   ticketTypes: readonly { id: string; name: string }[]
 }) {
   const { t } = useT("host-checkin")
+  const { t: tc } = useT("host-common")
   const api = useApi()
   const qc = useQueryClient()
   const toast = useConsoleToast()
@@ -393,16 +394,28 @@ export function WalkupSheet({
   })
 
   return (
-    <GuidedSheet
+    // A drawer, as every other "add" in the console is (ticket type, invite), not a centred modal.
+    <Drawer
       open={open}
       onClose={onClose}
       title={t("walkup.title")}
-      primaryLabel={t("walkup.submit")}
-      primaryDisabled={name.trim().length === 0 || walkup.isPending}
-      onPrimary={() => walkup.mutate()}
-      notice={<p className="text-footnote text-console-ink-3">{t("walkup.notice")}</p>}
+      footer={
+        <div className="flex items-center justify-end gap-token-2">
+          <ConsoleButton variant="ghost" size="sm" onClick={onClose}>
+            {tc("action.cancel")}
+          </ConsoleButton>
+          <ConsoleButton
+            size="sm"
+            disabled={name.trim().length === 0 || walkup.isPending}
+            onClick={() => walkup.mutate()}
+          >
+            {t("walkup.submit")}
+          </ConsoleButton>
+        </div>
+      }
     >
-      <div className="flex flex-col gap-token-3">
+      <div className="flex flex-col gap-token-4 p-token-4">
+        <p className="text-footnote text-console-ink-2">{t("walkup.notice")}</p>
         <Field label={t("walkup.name")}>
           {({ id }) => (
             <TextInput
@@ -446,6 +459,6 @@ export function WalkupSheet({
           </Field>
         ) : null}
       </div>
-    </GuidedSheet>
+    </Drawer>
   )
 }

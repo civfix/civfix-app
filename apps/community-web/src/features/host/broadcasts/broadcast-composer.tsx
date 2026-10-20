@@ -20,7 +20,7 @@ import { ConsoleButton } from "@/components/console/button"
 import { Chip } from "@/components/console/chips/chip"
 import { Field } from "@/components/console/forms/field"
 import { TextInput } from "@/components/console/forms/inputs"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { ChoiceList } from "@/components/console/forms/choice-list"
 import { ChipMultiSelect } from "@/components/console/forms/chip-multi-select"
 import { ErrorSummary } from "@/components/console/forms/error-summary"
 import { DraftRestoredBar } from "@/components/console/forms/draft-restored-bar"
@@ -620,14 +620,16 @@ function AudienceSection({
   slots: readonly { id: string; title: string }[]
 }) {
   const { t } = useT("host-broadcasts")
+  const { t: tEnums } = useT("enums")
   return (
     <section id="broadcast-audience" className={SECTION_CLASS}>
       <h2 className="mb-token-3 text-headline font-semibold text-console-ink">
         {t("composer.audience")}
       </h2>
-      <SegmentedControl
-        size="sm"
-        className="flex-wrap"
+      {/* The app's audience choice: every option shown whole, in the app's words, instead of a six-way
+          segmented control that wrapped onto two lines. */}
+      <ChoiceList
+        hideLabel
         label={t("composer.audience")}
         value={draft.audienceKind}
         onChange={(value) => patch({ audienceKind: value })}
@@ -635,7 +637,7 @@ function AudienceSection({
           (kind) =>
             (kind !== "ticket_types" || ticketTypes.length > 0) &&
             (kind !== "slots" || slots.length > 0),
-        ).map((kind) => ({ value: kind, label: t(`audience.${kind}`) }))}
+        ).map((kind) => ({ value: kind, label: tEnums(`broadcastSegment.${kind}`) }))}
       />
       {draft.audienceKind === "ticket_types" ? (
         <ChipMultiSelect

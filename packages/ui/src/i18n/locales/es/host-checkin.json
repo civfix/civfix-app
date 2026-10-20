@@ -95,10 +95,10 @@
   },
   "walkup": {
     "open": "Añadir sin registro",
-    "title": "Añadir a alguien que llega sin inscripción",
-    "notice": "Esto crea una inscripción en la puerta y la registra al momento. civfix no guarda ningún dato de contacto de estas personas.",
+    "title": "Añadir a alguien sin inscripción",
+    "notice": "Para quien llega sin inscribirse. Se registra su llegada al momento; no se guarda correo ni teléfono.",
     "name": "Nombre",
-    "party": "Plazas",
+    "party": "Personas",
     "ticket_type": "Tipo de entrada",
     "ticket_placeholder": "Elige un tipo de entrada",
     "submit": "Añadir y registrar",
