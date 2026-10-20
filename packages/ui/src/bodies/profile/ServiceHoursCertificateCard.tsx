@@ -27,11 +27,11 @@
  * Coral as ink is always `th.colors.text`; `th.colors.action` is a FILL token (WCAG).
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { View, Pressable, ActivityIndicator } from "react-native"
+import { View } from "react-native"
 import { formatCertificateCode } from "@civfix/contract"
-import { useTheme, focusRingProps } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import { shareLink, useToast } from "../../primitives"
+import { useTheme } from "../../theme"
+import { Text, iconMap } from "../../typography"
+import { Button, SectionHeader, shareLink, useToast } from "../../primitives"
 import { useClipboard, useOpenExternal } from "../../capabilities"
 import { useIssueServiceHoursCertificate, useRevokeServiceHoursCertificate } from "../../data"
 import { useLocale, useT } from "../../i18n"
@@ -167,25 +167,37 @@ export function ServiceHoursCertificateCard({ totalHours }: ServiceHoursCertific
   const disabled = state === "disabled"
   const preparing = state === "preparing"
   // Once a document is held, every subsequent press is a REFRESH: the server returns the same code with
-  // a new link, so "Prepare transcript" would misdescribe it - including after a failed refresh.
+  // a new link, so "Create transcript" would misdescribe it - including after a failed refresh.
   const holdsCertificate = certificate != null
-  const pillLabel = holdsCertificate ? t("transcript.refresh_link") : t("transcript.prepare")
   const pillA11y = holdsCertificate
     ? t("transcript.refresh_link_a11y")
     : t("transcript.prepare_a11y")
 
+  const primaryLabel = preparing
+    ? t("transcript.preparing")
+    : holdsCertificate
+      ? t("transcript.refresh_link")
+      : t("transcript.prepare")
+
   return (
-    <View style={styles.wrap}>
-      <View style={styles.headRow}>
-        <Icon icon={iconMap.FileText} size="sm" color={th.colors.text2} />
-        <Text variant="headline">{t("transcript.eyebrow")}</Text>
-      </View>
-      <Text variant="caption" style={styles.blurb}>{t("transcript.blurb")}</Text>
+    <View>
+      <SectionHeader title={t("transcript.eyebrow")} />
+      <Text variant="footnote" color={th.colors.text2}>
+        {t("transcript.blurb")}
+      </Text>
+
+      {certificate ? (
+        <CertificateCode code={certificate.code} canCopy={clipboard != null} onCopy={onCopy} />
+      ) : null}
+      {summaryParts.length > 0 ? (
+        <Text variant="footnote" color={th.colors.text2} style={styles.summary}>
+          {summaryParts.join(", ")}
+        </Text>
+      ) : null}
 
       {state === "ready" && certificate ? (
         <CertificateIssuedPanel
           certificate={certificate}
-          summaryParts={summaryParts}
           urlExpiresAt={urlExpiresAt}
           now={now}
           canCopy={clipboard != null}
@@ -195,51 +207,30 @@ export function ServiceHoursCertificateCard({ totalHours }: ServiceHoursCertific
           onShare={onShare}
         />
       ) : (
-        <>
-          <Pressable
-            onPress={onPrepare}
-            disabled={disabled || preparing}
-            accessibilityRole="button"
+        <View style={styles.actions}>
+          <Button
+            label={primaryLabel}
             accessibilityLabel={pillA11y}
-            accessibilityState={{ disabled, busy: preparing }}
-            {...focusRingProps}
-            style={({ pressed }) => [
-              styles.pill,
-              disabled ? styles.pillDisabled : null,
-              pressed && !disabled && !preparing ? styles.pressedDim : null,
-            ]}
-          >
-            {preparing ? (
-              <ActivityIndicator size="small" color={th.colors.text2} />
-            ) : (
-              <Icon icon={iconMap.FileText} size="sm" color={th.colors.text} />
-            )}
-            <Text variant="headline" style={styles.pillText}>{preparing ? t("transcript.preparing") : pillLabel}</Text>
-          </Pressable>
-
-          {disabled ? <Text variant="caption" style={styles.hint}>{t("transcript.disabled_hint")}</Text> : null}
-          {state === "expired" ? <Text variant="caption" style={styles.hint}>{t("transcript.expired")}</Text> : null}
-          {/* The CODE outlives the link, so it is shown here too - a document seeded from the list (or
-              whose link has lapsed) is still the one printed on the paper a registrar is holding, and
-              reading it back should not cost a refresh. */}
-          {certificate ? (
-            <CertificateCode
-              code={certificate.code}
-              canCopy={clipboard != null}
-              onCopy={onCopy}
-              copyColor={th.colors.text2}
-            />
-          ) : null}
-          {state === "error" ? (
-            <Text variant="captionStrong" style={styles.errorLine}>
-              {certificateErrorKey(issue.error) === "rate_limited"
-                ? t("transcript.error_rate_limited")
-                : t("transcript.error_generic")}
-            </Text>
-          ) : null}
-          {revokedNotice ? <Text variant="caption" style={styles.hint}>{t("transcript.revoked")}</Text> : null}
-        </>
+            icon={iconMap.FileText}
+            variant="secondary"
+            size="compact"
+            loading={preparing}
+            disabled={disabled}
+            onPress={onPrepare}
+          />
+        </View>
       )}
+
+      {disabled ? <Text variant="footnote" color={th.colors.text2} style={styles.hint}>{t("transcript.disabled_hint")}</Text> : null}
+      {state === "expired" ? <Text variant="footnote" color={th.colors.text2} style={styles.hint}>{t("transcript.expired")}</Text> : null}
+      {state === "error" ? (
+        <Text variant="footnote" color={th.colors.danger} style={styles.hint}>
+          {certificateErrorKey(issue.error) === "rate_limited"
+            ? t("transcript.error_rate_limited")
+            : t("transcript.error_generic")}
+        </Text>
+      ) : null}
+      {revokedNotice ? <Text variant="footnote" color={th.colors.text2} style={styles.hint}>{t("transcript.revoked")}</Text> : null}
 
       {/* Offered whenever a document is held, live link or not. */}
       {certificate ? (

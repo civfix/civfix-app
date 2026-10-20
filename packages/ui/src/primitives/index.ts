@@ -275,6 +275,8 @@ export type { SectionCardProps, SectionCardVariant } from "./SectionCard"
 
 export { ListRow, RowIcon, LIST_LEADING, LIST_ROW_MIN_HEIGHT, LIST_ROW_META_MIN_HEIGHT, LIST_DIVIDER_INSET } from "./ListRow"
 export type { ListRowProps, RowIconProps, RowIconTone } from "./ListRow"
+export { PersonRow, PersonRowSkeleton, AVATAR_SIZE } from "./PersonRow"
+export type { PersonRowProps, PersonRowPerson } from "./PersonRow"
 
 export { ListSearchField } from "./ListSearchField"
 export type { ListSearchFieldProps, ListSearchClearTarget } from "./ListSearchField"

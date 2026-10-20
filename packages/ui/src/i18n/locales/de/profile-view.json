@@ -1,32 +1,19 @@
 {
-  "stats": {
-    "following": "Gefolgt",
-    "followers_one": "Follower",
-    "followers_other": "Follower",
-    "reports": "Meldungen",
-    "fixed": "Behoben",
-    "cleanups": "Einsätze"
-  },
   "events": {
-    "section": "Events",
     "tab_upcoming": "Demnächst",
     "tab_past": "Vergangen",
-    "subhead_hosting": "Organisiert",
-    "subhead_attending": "Nimmt teil",
-    "subhead_hosted": "Organisiert",
-    "subhead_attended": "Teilgenommen",
-    "badge_host": "Gastgeber",
-    "badge_going": "Dabei",
-    "badge_hosted": "Veranstaltet",
-    "badge_went": "War dabei",
-    "empty_upcoming": "Noch keine bevorstehenden Events.",
-    "empty_none": "Noch nichts.",
-    "row_a11y": "{{title}}, {{badge}}",
-    "load_more": "Mehr laden",
-    "loading_more": "Wird geladen...",
+    "empty_upcoming": "Nichts geplant.",
+    "load_more": "Mehr anzeigen",
     "load_more_a11y": "Mehr vergangene Events laden",
     "load_more_error": "Weitere Events konnten nicht geladen werden.",
-    "load_more_retry": "Erneut versuchen"
+    "load_more_retry": "Erneut versuchen",
+    "role_hosting": "Veranstaltet",
+    "role_going": "Dabei",
+    "role_hosted": "Veranstaltet",
+    "role_went": "Dabei gewesen",
+    "empty_owner_title": "Noch keine Veranstaltungen",
+    "empty_owner_body": "Veranstaltungen, die du ausrichtest oder besuchst, erscheinen hier.",
+    "empty_public_title": "Noch keine Veranstaltungen"
   },
   "tabs": {
     "posts": "Beiträge",
@@ -40,27 +27,39 @@
     "link_failed": "Link konnte nicht geöffnet werden"
   },
   "reports": {
-    "section": "Deine Meldungen",
-    "loading": "Meldungen werden geladen…",
-    "error": "Meldungen konnten nicht geladen werden.",
-    "empty": "Noch keine Meldungen.",
+    "error": "Deine Meldungen konnten nicht geladen werden",
+    "empty": "Noch keine Meldungen",
     "see_all": "Alle {{count}} Meldungen ansehen",
     "row_untitled": "Meldung aus der Nachbarschaft",
-    "row_location_pending": "Ort noch offen"
+    "row_location_pending": "Ort noch offen",
+    "empty_body": "Probleme, die du meldest, erscheinen hier mit ihrem Status."
   },
   "posts": {
-    "section": "Beiträge",
-    "loading": "Beiträge werden geladen…",
-    "error": "Beiträge konnten nicht geladen werden.",
-    "empty": "Noch keine Beiträge.",
-    "load_more": "Mehr laden",
-    "loading_more": "Wird geladen…",
+    "error": "Beiträge konnten nicht geladen werden",
+    "empty": "Noch keine Beiträge",
+    "load_more": "Mehr anzeigen",
     "load_more_a11y": "Mehr Beiträge laden",
     "saved": "Gespeicherte Beiträge",
     "saved_a11y": "Gespeicherte Beiträge öffnen"
   },
-  "affiliation": {
-    "label": "Zugehörigkeit",
-    "open_a11y": "{{name}} öffnen"
+  "bio": {
+    "more": "Mehr anzeigen",
+    "less": "Weniger anzeigen"
+  },
+  "facts": {
+    "followers_one": "Follower",
+    "followers_other": "Follower",
+    "following": "folgt",
+    "reports_one": "Meldung",
+    "reports_other": "Meldungen",
+    "reports_fixed_one": "Meldung, {{fixed}} behoben",
+    "reports_fixed_other": "Meldungen, {{fixed}} behoben",
+    "followers_a11y_one": "{{count}} Follower",
+    "followers_a11y_other": "{{count}} Follower",
+    "following_a11y": "Folgt {{count}}",
+    "reports_a11y_one": "{{count}} Meldung eingereicht",
+    "reports_a11y_other": "{{count}} Meldungen eingereicht",
+    "reports_fixed_a11y_one": "{{count}} Meldung eingereicht, {{fixed}} behoben",
+    "reports_fixed_a11y_other": "{{count}} Meldungen eingereicht, {{fixed}} behoben"
   }
 }

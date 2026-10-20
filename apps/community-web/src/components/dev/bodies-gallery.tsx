@@ -56,7 +56,6 @@ import {
   ReportFlowBody,
   BodyRouter,
   LeaderboardBody,
-  DiscoveryLeaderboard,
   MembersBody,
   ServiceHoursSection,
   ServiceHoursCertificateCard,
@@ -1188,18 +1187,6 @@ export default function BodiesGallery() {
 
             <BodyFrame title="LeaderboardBody (jurisdiction leaderboard)" height={620}>
               <LeaderboardBody geoid="0644000" />
-            </BodyFrame>
-
-            <BodyFrame title="DiscoveryLeaderboard (search page section, isolated)" height={360}>
-              <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
-                <DiscoveryLeaderboard
-                  geoid={LEADERBOARD.geoid}
-                  name={LEADERBOARD.jurisdictionName ?? null}
-                  entries={LEADERBOARD.entries.slice(0, 3)}
-                  viewerRank={LEADERBOARD.viewerRank}
-                  viewerHours={LEADERBOARD.viewerHours}
-                />
-              </div>
             </BodyFrame>
 
             <BodyFrame title="ServiceHoursSection (variant='own': ledger + transcript card)" height={720}>

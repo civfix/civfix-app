@@ -1,6 +1,5 @@
 {
-  "title": "{{name}} 리더보드",
-  "title_generic": "리더보드",
+  "scope": "{{name}} 행사에서 인정된 봉사 시간",
   "hours_unit": "{{hours}}시간",
   "row": {
     "a11y": "{{rank}}위: {{name}}, 봉사 시간 {{hours}}시간",

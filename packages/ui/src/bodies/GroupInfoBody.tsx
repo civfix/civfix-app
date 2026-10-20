@@ -56,7 +56,6 @@ const GroupMemberRow = memo(function GroupMemberRow({
   onAction: (action: GroupMemberActionKey, userId: string) => void
   actionPending: boolean
 }) {
-  const styles = useStyles()
   const { t } = useT("group-info")
 
   const person: PersonDTO = member.user
@@ -118,13 +117,7 @@ const GroupMemberRow = memo(function GroupMemberRow({
       person={person}
       onOpenPerson={onOpenPerson}
       openA11yLabel={t("row.view_profile_a11y", { name: person.name })}
-      trailing={
-        roleLabel ? (
-          <Text variant="captionStrong" style={styles.roleLabel} numberOfLines={1}>
-            {roleLabel}
-          </Text>
-        ) : null
-      }
+      meta={roleLabel}
       menu={menu}
     />
   )
@@ -704,10 +697,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["3"],
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: t.colors.separator,
-  },
-  roleLabel: {
-    color: t.colors.text3,
-    marginLeft: t.space["2"],
   },
   pressed: {
     opacity: 0.55,

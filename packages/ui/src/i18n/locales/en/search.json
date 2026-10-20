@@ -13,9 +13,8 @@
     "a11y": "Open the volunteer leaderboard"
   },
   "results": {
-    "title": "Search results",
-    "count_one": "{{count}} match",
-    "count_other": "{{count}} matches"
+    "count_one": "{{count}} person",
+    "count_other": "{{count}} people"
   },
   "row": {
     "view_profile_a11y": "{{name}}, view profile",
@@ -24,15 +23,15 @@
   "empty": {
     "prompt": {
       "title": "No suggestions yet",
-      "body": "Search for people by name or @handle."
+      "body": "Search for someone by their @handle."
     },
     "error": {
-      "title": "Could not search",
-      "body": "We could not reach civfix. Check your connection and try again."
+      "title": "Couldn't search people",
+      "body": "Check your connection and try again."
     },
     "no_results": {
       "title": "No one found",
-      "body": "No accounts match \"@{{handle}}\". Check the spelling or try a different handle."
+      "body": "No one has a handle starting with \"@{{handle}}\". Check the spelling."
     },
     "signed_out": {
       "title": "Sign in to search people",

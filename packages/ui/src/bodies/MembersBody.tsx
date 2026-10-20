@@ -29,7 +29,6 @@ import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { RosterRow, type RosterRowMenu } from "./RosterRow"
 import { ChatInfoActionRow, ChatInfoHero } from "./ChatInfoParts"
-import { RoleChip } from "./RoleChip"
 import { canLeaveChat, chatMemberCount, isChatInfoRoomKind } from "./chatInfoSurface"
 import { chatInfoRosterView } from "./chatInfoVisibility"
 import { FeedNotice } from "./FeedNotice"
@@ -77,7 +76,6 @@ const MemberRow = memo(function MemberRow({
   managePending: boolean
   showSlotChip: boolean
 }) {
-  const styles = useStyles()
   const { t } = useT("event-members")
   const { t: tEnums } = useT("enums")
 
@@ -154,29 +152,21 @@ const MemberRow = memo(function MemberRow({
       }
     : null
 
-  const roleChip =
-    targetRole === "organizer" ? (
-      <RoleChip tone="lead" label={t("role.host")} />
-    ) : targetRole != null && targetRole !== "member" ? (
-      <RoleChip label={tEnums(`cleanupMemberRole.${targetRole}`)} />
-    ) : null
+  const roleWord =
+    targetRole === "organizer"
+      ? t("role.host")
+      : targetRole != null && targetRole !== "member"
+        ? tEnums(`cleanupMemberRole.${targetRole}`)
+        : null
 
   const slotTitle = showSlotChip ? person.slot?.title : undefined
-  const slotChip = slotTitle ? <RoleChip tone="slot" label={slotTitle} /> : null
 
   return (
     <RosterRow
       person={person}
       onOpenPerson={onOpenPerson}
       openA11yLabel={t("row.viewProfileA11y", { name: person.name })}
-      nameSuffix={
-        roleChip || slotChip ? (
-          <View style={styles.chipRow}>
-            {roleChip}
-            {slotChip}
-          </View>
-        ) : null
-      }
+      meta={[roleWord, slotTitle].filter(Boolean).join(", ")}
       menu={menu}
     />
   )
@@ -666,12 +656,6 @@ const useStyles = makeThemedStyles((t) => ({
   listEmpty: {
     flexGrow: 1,
     paddingHorizontal: t.space["4"],
-  },
-  chipRow: {
-    flexDirection: "row",
-    gap: t.space["1"],
-    flexShrink: 1,
-    minWidth: 0,
   },
   slotEmpty: {
     paddingVertical: t.space["2"],

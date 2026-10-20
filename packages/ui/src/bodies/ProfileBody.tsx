@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo } from "react"
-import { View, StyleSheet } from "react-native"
 import type { CleanupDTO, ReportDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
@@ -27,19 +26,17 @@ import { pushCleanup } from "../nav/verbs"
 const REPORTS_PREVIEW_LIMIT = 3
 
 function DashboardRow({ onOpen }: { onOpen: () => void }) {
-  const styles = useStyles()
   const { t } = useT("profile")
   return (
-    <View style={styles.dashboardCard}>
-      <ListRow
-        leading={<RowIcon icon="Calendar" />}
-        title={t("dashboard.title")}
-        titleLines={1}
-        sub={t("dashboard.sub")}
-        onPress={onOpen}
-        chevron
-      />
-    </View>
+    <ListRow
+      inset="none"
+      leading={<RowIcon icon="ClipboardList" />}
+      title={t("dashboard.title")}
+      titleLines={1}
+      sub={t("dashboard.sub")}
+      onPress={onOpen}
+      chevron
+    />
   )
 }
 
@@ -89,8 +86,9 @@ export function ProfileBody() {
       isError: reportsQuery.isError,
       onOpen: onOpenReport,
       onSeeAll: () => pushKind("myreports"),
+      onRetry: () => void reportsQuery.refetch(),
     }),
-    [onOpenReport, pushKind, reportsQuery.data, reportsQuery.isError, reportsQuery.isLoading],
+    [onOpenReport, pushKind, reportsQuery],
   )
 
   if (isPending || query.isLoading) {
@@ -149,6 +147,7 @@ export function ProfileBody() {
     hasMore: Boolean(postsQuery.hasNextPage),
     isLoadingMore: postsQuery.isFetchingNextPage,
     onLoadMore: postsQuery.hasNextPage ? () => void postsQuery.fetchNextPage() : undefined,
+    onRetry: () => void postsQuery.refetch(),
   }
 
   return (
@@ -161,12 +160,8 @@ export function ProfileBody() {
         onOpenSaved={onOpenSaved}
         reports={profileReports}
         hours={<ServiceHoursSection variant="own" totalHours={profile.volunteerHours} />}
-        dashboardSlot={
-          <View style={styles.dashboardStack}>
-            <InvitationsSection />
-            <DashboardRow onOpen={onOpenDashboard} />
-          </View>
-        }
+        beforeTabs={<InvitationsSection />}
+        eventsLead={<DashboardRow onOpen={onOpenDashboard} />}
       />
     </ScrollView>
   )
@@ -185,15 +180,5 @@ const useStyles = makeThemedStyles((t) => ({
   stateContent: {
     flexGrow: 1,
     justifyContent: "center",
-  },
-  dashboardStack: {
-    gap: t.space["4"],
-  },
-  dashboardCard: {
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-    overflow: "hidden",
   },
 }))

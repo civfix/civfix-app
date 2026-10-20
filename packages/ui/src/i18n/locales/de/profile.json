@@ -1,15 +1,15 @@
 {
   "signin": {
-    "title": "Bei civfix anmelden",
-    "body": "Meldungen verfolgen, Events zusagen und Nachbarn folgen – alles an einem Ort."
+    "title": "Melde dich an, um dein Profil zu sehen",
+    "body": "Hier findest du deine Meldungen, Veranstaltungen und Ehrenamtsstunden."
   },
   "error": {
-    "title": "Profil konnte nicht geladen werden",
-    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "title": "Dein Profil konnte nicht geladen werden",
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "dashboard": {
     "title": "Event-Dashboard",
-    "sub": "Deine Events, Auswertungen und Werkzeuge"
+    "sub": "Deine Veranstaltungen, Auswertungen und Werkzeuge"
   },
   "invites": {
     "section": "Einladungen",
@@ -20,9 +20,9 @@
     "decline": "Ablehnen",
     "accept_a11y": "Einladung zu {{title}} annehmen",
     "decline_a11y": "Einladung zu {{title}} ablehnen",
-    "error": "Das hat nicht geklappt. Versuche es erneut.",
-    "error_title": "Einladungen konnten nicht geladen werden",
-    "error_body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+    "error": "Die Einladung konnte nicht beantwortet werden. Versuche es erneut.",
+    "error_title": "Deine Einladungen konnten nicht geladen werden",
+    "error_body": "Prüfe deine Verbindung und versuche es erneut.",
     "retry": "Erneut versuchen"
   }
 }

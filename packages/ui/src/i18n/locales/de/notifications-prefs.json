@@ -1,22 +1,21 @@
 {
   "signedOut": {
-    "title": "Anmelden, um Benachrichtigungen zu verwalten",
-    "body": "Lege fest, worüber civfix dich informiert, und stelle deine Datenschutzeinstellungen nach der Anmeldung ein."
+    "title": "Melde dich an, um deine Benachrichtigungen zu wählen",
+    "body": "Wähle, worüber civfix dich informiert: Meldungen, Chats, Erwähnungen und neue Follower."
   },
   "error": {
-    "title": "Einstellungen konnten nicht geladen werden",
-    "body": "Verbindung zu civfix fehlgeschlagen. Überprüfe deine Verbindung und versuche es erneut."
+    "title": "Deine Benachrichtigungseinstellungen konnten nicht geladen werden",
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "push": {
-    "section": "Push",
     "label": "Push-Benachrichtigungen",
-    "helper": "Erlaube civfix, Benachrichtigungen an dieses Gerät zu senden."
+    "helper": "Mitteilungen auf diesem Gerät für alles, was du unten einschaltest."
   },
   "categories": {
-    "section": "Worüber du informiert wirst",
+    "section": "Benachrichtige mich über",
     "reportUpdates": {
       "label": "Meldungs-Updates",
-      "helper": "Statusänderungen bei Meldungen, die du erstellt oder abonniert hast."
+      "helper": "Statusänderungen bei Meldungen, die du eingereicht hast oder verfolgst."
     },
     "eventChat": {
       "label": "Gruppenchats",
@@ -24,7 +23,7 @@
     },
     "mentions": {
       "label": "Erwähnungen",
-      "helper": "Wenn jemand dich in einem Kommentar oder Chat @-erwähnt."
+      "helper": "Wenn dich jemand in einem Beitrag, einer Antwort oder einem Chat erwähnt."
     },
     "follows": {
       "label": "Neue Follower",

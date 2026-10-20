@@ -37,7 +37,6 @@ export type { ReportRowViewProps } from "./ReportRow"
 export { ReportDetailBody } from "./ReportDetailBody"
 export { FeedBody } from "./FeedBody"
 export { SearchBody } from "./SearchBody"
-export { DiscoveryLeaderboard } from "./search/DiscoveryLeaderboard"
 export { PostComposer } from "./PostComposer"
 export { openReportFlow } from "./composerCreateFlow"
 export { PostThreadBody } from "./PostThreadBody"
@@ -59,7 +58,7 @@ export type {
 
 export { PostDetailBody } from "./PostDetailBody"
 export { SavedPostsBody } from "./SavedPostsBody"
-export type { ProfileStatItem, ProfileStatsRowProps, ProfileConnectionKey } from "./ProfileStatsRow"
+export type { ProfileConnectionKey } from "./profile/ProfileHeader"
 
 export type { ProfileTabBarProps } from "./profile/ProfileTabBar"
 export type { ProfileTimelineLaneProps } from "./profile/ProfileTimelineLane"

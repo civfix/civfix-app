@@ -1,8 +1,11 @@
 /**
+ * Drawn like the app's own tab bar: the selected tab is the one in full ink on a fill lozenge, the others
+ * secondary ink, no track. A black selected segment read as the screen's primary button (S33).
+ *
  * No tab-swap motion: the swap is a content replace, and a slide here would fight `BodyTransition`.
  *
- * `minHeight`, not `height`: "Publicaciones" is not the only label that needs a second line of headroom
- * on a 4-up track at 375pt, and a fixed height clips it instead of growing.
+ * The tabs size to their labels and the track scrolls sideways when a locale's four labels outgrow a
+ * phone ("Publicaciones" alone is 13 letters), instead of squeezing every label into a quarter.
  *
  * The track is labelled because it is not the only tablist on screen: with `events` active,
  * `ProfileEventsSection` opens its own tablist (Upcoming / Past) directly underneath, labelled
@@ -12,8 +15,8 @@
  * what lets a web screen reader announce which tab is selected.
  */
 import React from "react"
-import { View, Pressable } from "react-native"
-import { makeThemedStyles, webCursorPointer, webTransition, focusRingProps } from "../../theme"
+import { ScrollView, View, Pressable } from "react-native"
+import { makeThemedStyles, webCursorPointer, webTransition, focusRingProps, MIN_TOUCH_TARGET } from "../../theme"
 import { Text } from "../../typography"
 import { useT } from "../../i18n"
 import type { ProfileTabId, ProfileTabsModel } from "../profileTabsModel"
@@ -35,64 +38,71 @@ export function ProfileTabBar({ model, onSelect }: ProfileTabBarProps) {
   const styles = useStyles()
   const { t } = useT("profile-view")
   return (
-    <View style={styles.track} accessibilityRole={model.role} accessibilityLabel={t("tabs.a11y")}>
-      {model.tabs.map((tab) => (
-        <Pressable
-          key={tab.id}
-          onPress={() => onSelect(tab.id)}
-          accessibilityRole={tab.role}
-          accessibilityState={{ selected: tab.selected }}
-          {...({ "aria-selected": tab.selected } as object)}
-          {...focusRingProps}
-          // 34pt of pill + 5pt top/bottom reaches the 44pt floor without growing the track. Vertical only:
-          // the tabs are `flex: 1` neighbours, so horizontal slop would overlap the next tab's region.
-          hitSlop={{ top: 5, bottom: 5 }}
-          style={({ pressed }) => [
-            styles.tab,
-            webCursorPointer,
-            webTransition,
-            tab.selected ? styles.tabOn : null,
-            pressed && !tab.selected ? styles.tabPressed : null,
-          ]}
-        >
-          <Text variant="footnoteStrong" style={[styles.text, tab.selected ? styles.textOn : null]} numberOfLines={1}>
-            {t(LABEL_KEY[tab.id])}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroller}
+      contentContainerStyle={styles.track}
+    >
+      <View style={styles.tabs} accessibilityRole={model.role} accessibilityLabel={t("tabs.a11y")}>
+        {model.tabs.map((tab) => (
+          <Pressable
+            key={tab.id}
+            onPress={() => onSelect(tab.id)}
+            accessibilityRole={tab.role}
+            accessibilityState={{ selected: tab.selected }}
+            {...({ "aria-selected": tab.selected } as object)}
+            {...focusRingProps}
+            style={({ pressed }) => [
+              styles.tab,
+              webCursorPointer,
+              webTransition,
+              tab.selected ? styles.tabOn : null,
+              pressed && !tab.selected ? styles.tabPressed : null,
+            ]}
+          >
+            <Text variant="headline" style={[styles.text, tab.selected ? styles.textOn : null]} numberOfLines={1}>
+              {t(LABEL_KEY[tab.id])}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </ScrollView>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  track: {
-    flexDirection: "row",
-    padding: t.space["1"],
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.fill,
+  scroller: {
+    flexGrow: 0,
     marginTop: t.space["5"],
-    marginBottom: t.space["4"],
+    marginBottom: t.space["2"],
+    marginHorizontal: -t.space["4"],
+  },
+  track: {
+    paddingHorizontal: t.space["1"],
+  },
+  tabs: {
+    flexDirection: "row",
+    gap: t.space["1"],
   },
   tab: {
-    flex: 1,
     minWidth: 0,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 36,
-    paddingVertical: t.space["2"],
-    paddingHorizontal: t.space["1"],
-    borderRadius: t.radius.sm,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: t.space["3"],
+    borderRadius: t.radius.pill,
   },
   tabOn: {
-    backgroundColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   tabPressed: {
-    opacity: 0.7,
+    backgroundColor: t.colors.fill,
   },
   text: {
     color: t.colors.text2,
   },
   textOn: {
-    color: t.colors.onAction,
+    color: t.colors.text,
   },
 }))

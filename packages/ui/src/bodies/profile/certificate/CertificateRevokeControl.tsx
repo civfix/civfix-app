@@ -1,13 +1,10 @@
 import React from "react"
-import { View, Pressable } from "react-native"
-import { focusRingProps } from "../../../theme"
+import { View } from "react-native"
+import { useTheme } from "../../../theme"
 import { Text } from "../../../typography"
+import { Button } from "../../../primitives"
 import { useT } from "../../../i18n"
-import {
-  CONFIRM_BTN_HIT_SLOP,
-  REVOKE_LINK_HIT_SLOP,
-  useCertificateCardStyles,
-} from "./certificateCardStyles"
+import { useCertificateCardStyles } from "./certificateCardStyles"
 
 /**
  * Revoke is the ONLY control over a code that has already been handed to a registrar, so it is a
@@ -28,49 +25,37 @@ export function CertificateRevokeControl({
   onConfirm: () => void
 }) {
   const styles = useCertificateCardStyles()
+  const th = useTheme()
   const { t } = useT("volunteer-hours")
 
   if (!confirming) {
     return (
-      <Pressable
-        onPress={onAskConfirm}
-        accessibilityRole="button"
-        accessibilityLabel={t("transcript.revoke_a11y")}
-        hitSlop={REVOKE_LINK_HIT_SLOP}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.revokeLink, pressed ? styles.pressedDim : null]}
-      >
-        <Text variant="captionStrong" style={styles.revokeLinkText}>{t("transcript.revoke")}</Text>
-      </Pressable>
+      <View style={styles.revoke}>
+        <Button
+          label={t("transcript.revoke")}
+          accessibilityLabel={t("transcript.revoke_a11y")}
+          variant="tertiary"
+          size="compact"
+          onPress={onAskConfirm}
+        />
+      </View>
     )
   }
 
   return (
     <View style={styles.confirm}>
-      <Text variant="caption" style={styles.confirmBody}>{t("transcript.revoke_confirm")}</Text>
-      <View style={styles.confirmActions}>
-        <Pressable
-          onPress={onCancel}
-          accessibilityRole="button"
-          accessibilityLabel={t("transcript.revoke_cancel")}
-          hitSlop={CONFIRM_BTN_HIT_SLOP}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.confirmKeep, pressed ? styles.pressedDim : null]}
-        >
-          <Text variant="footnoteStrong" style={styles.confirmKeepText}>{t("transcript.revoke_cancel")}</Text>
-        </Pressable>
-        <Pressable
+      <Text variant="footnote" color={th.colors.text}>
+        {t("transcript.revoke_confirm")}
+      </Text>
+      <View style={styles.actions}>
+        <Button
+          label={t("transcript.revoke_ok")}
+          variant="destructive"
+          size="compact"
+          loading={pending}
           onPress={onConfirm}
-          disabled={pending}
-          accessibilityRole="button"
-          accessibilityLabel={t("transcript.revoke_ok")}
-          accessibilityState={{ busy: pending }}
-          hitSlop={CONFIRM_BTN_HIT_SLOP}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.confirmRevoke, pressed ? styles.pressedDim : null]}
-        >
-          <Text variant="footnoteStrong" style={styles.confirmRevokeText}>{t("transcript.revoke_ok")}</Text>
-        </Pressable>
+        />
+        <Button label={t("transcript.revoke_cancel")} variant="secondary" size="compact" onPress={onCancel} />
       </View>
     </View>
   )

@@ -29,6 +29,8 @@ export interface SettingsRowProps {
 export interface SettingsSectionProps {
   label?: string
   children: React.ReactNode
+  /** `text` when the rows carry no leading icon, so the divider starts where the labels do. */
+  dividerInset?: "icon" | "text"
   style?: StyleProp<ViewStyle>
 }
 
@@ -36,7 +38,7 @@ export interface SettingsSectionProps {
  * A grouped-list section: the quiet section header, then the rows on one surface. The surface is a fill
  * step on the grouped ground (no border, no shadow), the platform settings idiom.
  */
-export function SettingsSection({ label, children, style }: SettingsSectionProps) {
+export function SettingsSection({ label, children, dividerInset = "icon", style }: SettingsSectionProps) {
   const styles = useStyles()
   const rows = React.Children.toArray(children).filter(Boolean)
   return (
@@ -45,7 +47,7 @@ export function SettingsSection({ label, children, style }: SettingsSectionProps
       <View style={styles.card}>
         {rows.map((row, index) => (
           <React.Fragment key={React.isValidElement(row) && row.key != null ? row.key : index}>
-            {index > 0 ? <View style={styles.divider} /> : null}
+            {index > 0 ? <View style={[styles.divider, dividerInset === "text" ? styles.dividerText : null]} /> : null}
             {row}
           </React.Fragment>
         ))}
@@ -124,6 +126,9 @@ const useStyles = makeThemedStyles((t) => ({
     height: StyleSheet.hairlineWidth,
     backgroundColor: t.colors.separator,
     marginLeft: LIST_DIVIDER_INSET,
+  },
+  dividerText: {
+    marginLeft: t.space["4"],
   },
   toggleRow: {
     flexDirection: "row",

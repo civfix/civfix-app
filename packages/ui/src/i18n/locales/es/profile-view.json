@@ -1,32 +1,19 @@
 {
-  "stats": {
-    "following": "Siguiendo",
-    "followers_one": "Seguidor",
-    "followers_other": "Seguidores",
-    "reports": "Reportes",
-    "fixed": "Resueltos",
-    "cleanups": "Limpiezas"
-  },
   "events": {
-    "section": "Eventos",
     "tab_upcoming": "Próximos",
     "tab_past": "Pasados",
-    "subhead_hosting": "Organizando",
-    "subhead_attending": "Asistiendo",
-    "subhead_hosted": "Organizados",
-    "subhead_attended": "Asistidos",
-    "badge_host": "Organizador",
-    "badge_going": "Asistiré",
-    "badge_hosted": "Organizó",
-    "badge_went": "Asistió",
-    "empty_upcoming": "Sin próximos eventos.",
-    "empty_none": "Nada aún.",
-    "row_a11y": "{{title}}, {{badge}}",
-    "load_more": "Cargar más",
-    "loading_more": "Cargando...",
+    "empty_upcoming": "Nada próximamente.",
+    "load_more": "Ver más",
     "load_more_a11y": "Cargar más eventos pasados",
     "load_more_error": "No se pudieron cargar más eventos.",
-    "load_more_retry": "Reintentar"
+    "load_more_retry": "Reintentar",
+    "role_hosting": "Organiza",
+    "role_going": "Asistirá",
+    "role_hosted": "Organizó",
+    "role_went": "Asistió",
+    "empty_owner_title": "Aún no hay eventos",
+    "empty_owner_body": "Los eventos que organizas o a los que te unes aparecen aquí.",
+    "empty_public_title": "Aún no hay eventos"
   },
   "tabs": {
     "posts": "Posts",
@@ -40,27 +27,39 @@
     "link_failed": "No se pudo abrir ese enlace"
   },
   "reports": {
-    "section": "Tus reportes",
-    "loading": "Cargando reportes...",
-    "error": "No se pudieron cargar los reportes.",
-    "empty": "Sin reportes todavía.",
+    "error": "No se pudieron cargar tus reportes",
+    "empty": "Aún no hay reportes",
     "see_all": "Ver los {{count}} reportes",
     "row_untitled": "Reporte comunitario",
-    "row_location_pending": "Ubicación pendiente"
+    "row_location_pending": "Ubicación pendiente",
+    "empty_body": "Los problemas que reportas aparecen aquí con su estado."
   },
   "posts": {
-    "section": "Publicaciones",
-    "loading": "Cargando publicaciones...",
-    "error": "No se pudieron cargar las publicaciones.",
-    "empty": "Sin publicaciones todavía.",
-    "load_more": "Cargar más",
-    "loading_more": "Cargando...",
+    "error": "No se pudieron cargar las publicaciones",
+    "empty": "Aún no hay publicaciones",
+    "load_more": "Ver más",
     "load_more_a11y": "Cargar más publicaciones",
     "saved": "Publicaciones guardadas",
     "saved_a11y": "Abrir publicaciones guardadas"
   },
-  "affiliation": {
-    "label": "Afiliación",
-    "open_a11y": "Abrir {{name}}"
+  "bio": {
+    "more": "Ver más",
+    "less": "Ver menos"
+  },
+  "facts": {
+    "followers_one": "seguidor",
+    "followers_other": "seguidores",
+    "following": "siguiendo",
+    "reports_one": "reporte",
+    "reports_other": "reportes",
+    "reports_fixed_one": "reporte, {{fixed}} resuelto",
+    "reports_fixed_other": "reportes, {{fixed}} resueltos",
+    "followers_a11y_one": "{{count}} seguidor",
+    "followers_a11y_other": "{{count}} seguidores",
+    "following_a11y": "Siguiendo a {{count}}",
+    "reports_a11y_one": "{{count}} reporte enviado",
+    "reports_a11y_other": "{{count}} reportes enviados",
+    "reports_fixed_a11y_one": "{{count}} reporte enviado, {{fixed}} resuelto",
+    "reports_fixed_a11y_other": "{{count}} reportes enviados, {{fixed}} resueltos"
   }
 }

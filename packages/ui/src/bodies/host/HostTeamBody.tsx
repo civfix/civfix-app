@@ -57,7 +57,6 @@ const TeamMemberRow = memo(function TeamMemberRow({
   onSetRole: (userId: string, role: SettableEventMemberRole) => void
   onRemove: (userId: string) => void
 }) {
-  const styles = useStyles()
   const { t } = useT("host-team")
   const { t: tMembers } = useT("event-members")
   const { t: tEnums } = useT("enums")
@@ -111,19 +110,9 @@ const TeamMemberRow = memo(function TeamMemberRow({
       person={person}
       onOpenPerson={onOpenPerson}
       openA11yLabel={tMembers("row.viewProfileA11y", { name: person.name })}
-      nameSuffix={
-        <RoleChip
-          label={tEnums(`cleanupMemberRole.${member.role}`)}
-          tone={member.role === "organizer" ? "lead" : "neutral"}
-        />
-      }
-      trailing={
-        joined ? (
-          <Text variant="caption" style={styles.joined} numberOfLines={1}>
-            {t("members.joined", { when: joined })}
-          </Text>
-        ) : null
-      }
+      meta={[tEnums(`cleanupMemberRole.${member.role}`), joined ? t("members.joined", { when: joined }) : null]
+        .filter(Boolean)
+        .join(", ")}
       menu={menu}
     />
   )
@@ -417,11 +406,6 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space.hair,
   },
   inviteStatus: {
-    color: t.colors.text3,
-  },
-  joined: {
-    flexShrink: 0,
-    maxWidth: 120,
     color: t.colors.text3,
   },
 }))

@@ -1,106 +1,84 @@
-import React, { memo, useCallback, useMemo } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
-import type { NotificationDTO, NotificationType } from "@civfix/contract"
-import { focusRingProps, makeThemedStyles, useLayoutMode, useTheme, webHover, webTransition, type Theme } from "../theme"
-import { Text, Icon, iconMap, type IconName } from "../typography"
-import { EmptyState, LoadingState, SignInPrompt } from "../primitives"
+import React, { memo, useCallback, useMemo, useState } from "react"
+import { View, Pressable, RefreshControl, StyleSheet } from "react-native"
+import type { NotificationDTO } from "@civfix/contract"
+import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../theme"
+import { Text, iconMap } from "../typography"
+import { Button, EmptyState, LoadingState, RowIcon, SectionHeader, SignInPrompt } from "../primitives"
+import { useRefreshControlProps } from "../primitives/useRefreshControlProps"
 import { useNotifications, useMarkNotificationsRead, useAuthState, useRequireAuth } from "../data"
 import { useNavStore, entryFromPath, isRootLink } from "../nav"
 import { useOpenInternalHref } from "../capabilities"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
-import { idKeyExtractor } from "../primitives/listKeys"
-import { useListTimeAgo } from "./useListTimeAgo"
+import { useTickingListTimeAgo } from "./useListTimeAgo"
+import {
+  notificationGlyph,
+  notificationLines,
+  notificationListItems,
+  type NotificationListItem,
+} from "./notificationsModel"
 
-function typeMeta(type: NotificationType, t: Theme): { glyph: IconName; color: string; tint: string } {
-  switch (type) {
-    case "report_update":
-      return { glyph: "MapPin", color: t.colors.text2, tint: t.colors.fill }
-    case "cleanup_chat":
-      return { glyph: "MessageCircle", color: t.colors.text2, tint: t.colors.fill }
-    case "report_chat":
-      return { glyph: "MessageCircle", color: t.colors.text2, tint: t.colors.fill }
-    case "cleanup_reminder":
-      return { glyph: "Calendar", color: t.colors.text2, tint: t.colors.fill }
-    case "cleanup_role":
-      return { glyph: "Megaphone", color: t.colors.text2, tint: t.colors.fill }
-    case "new_follower":
-      return { glyph: "UserPlus", color: t.colors.text2, tint: t.colors.fill }
-    case "claim_available":
-      return { glyph: "Award", color: t.colors.text2, tint: t.colors.fill }
-    case "hours_logged":
-      return { glyph: "Award", color: t.colors.text2, tint: t.colors.fill }
-    case "event_team_invite":
-      return { glyph: "ClipboardList", color: t.colors.text2, tint: t.colors.fill }
-    case "cleanup_slot":
-      return {
-        glyph: "ClipboardList",
-        color: t.colors.text2,
-        tint: t.colors.fill,
-      }
-    case "system":
-    default:
-      return { glyph: "Bell", color: t.colors.text2, tint: t.colors.fill }
-  }
-}
-
+/**
+ * The one notification row: the type as a bare glyph in the leading slot (no tinted tile, S43), the
+ * sentence that says what happened, a detail line when the notification has one, and the age at the
+ * trailing edge. Unread is carried by the section it sits in ("New") and by the sentence's weight, not by
+ * a dot and a filled card on every row.
+ */
 const NotificationRow = memo(function NotificationRow({
   item,
+  divider,
   timeAgo,
   onPress,
 }: {
   item: NotificationDTO
+  divider: boolean
   timeAgo: (iso: string) => string
   onPress: (item: NotificationDTO) => void
 }) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("notifications")
-  const meta = typeMeta(item.type, th)
   const press = useCallback(() => onPress(item), [onPress, item])
-  const a11yDetails = [item.body, timeAgo(item.createdAt)].filter(Boolean)
+  const { headline, detail } = notificationLines(item)
+  const age = timeAgo(item.createdAt)
+  const label = [item.read ? headline : t("row.unreadSuffix", { title: headline }), detail, age]
+    .filter(Boolean)
+    .join(", ")
   return (
     <Pressable
       onPress={press}
       accessibilityRole="button"
-      accessibilityLabel={item.read
-        ? [item.title, ...a11yDetails].join(", ")
-        : [t("row.unreadSuffix", { title: item.title }), ...a11yDetails].join(", ")}
+      accessibilityLabel={label}
       {...focusRingProps}
       style={(state) => [
         styles.row,
+        divider ? styles.divider : null,
         webTransition,
-        item.read ? null : styles.rowUnread,
-        webHover(state) ? (item.read ? styles.rowHovered : styles.rowUnreadHovered) : null,
-        state.pressed ? styles.rowPressed : null,
+        webCursor(false),
+        webHover(state) || state.pressed ? styles.active : null,
       ]}
     >
-      <View style={[styles.thumb, { backgroundColor: meta.tint }]}>
-        <Icon icon={iconMap[meta.glyph]} size="md" color={meta.color} />
-      </View>
-      <View style={styles.rowBody}>
-        <View style={styles.rowTitleRow}>
-          {item.read ? null : <View style={styles.unreadDot} />}
-          <Text variant="footnoteStrong" style={styles.rowTitle} numberOfLines={2}>
-            {item.title}
-          </Text>
-        </View>
-        {item.body ? (
-          <Text variant="caption" style={styles.rowSub} numberOfLines={2}>
-            {item.body}
+      <RowIcon icon={notificationGlyph(item.type)} />
+      <View style={styles.copy}>
+        <Text variant={item.read ? "body" : "headline"} numberOfLines={2}>
+          {headline}
+        </Text>
+        {detail ? (
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={2}>
+            {detail}
           </Text>
         ) : null}
       </View>
-      <Text variant="captionStrong" style={styles.rowTime}>{timeAgo(item.createdAt)}</Text>
+      <Text variant="footnote" numeric color={th.colors.text2} style={styles.age}>
+        {age}
+      </Text>
     </Pressable>
   )
 })
 
 export function NotificationsBody() {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("notifications")
-  const { t: tNav } = useT("nav")
   const { FlatList } = useScrollHost()
   const { isAuthenticated, isPending } = useAuthState()
   const requireAuth = useRequireAuth()
@@ -108,13 +86,11 @@ export function NotificationsBody() {
   const { refetch: refetchNotifications } = query
   const markRead = useMarkNotificationsRead()
   const notifications = query.data ?? NO_NOTIFICATIONS
-  const unreadCount = query.unreadCount
-  const timeAgo = useListTimeAgo()
+  const timeAgo = useTickingListTimeAgo()
+  const refreshSpinner = useRefreshControlProps()
+  const [refreshing, setRefreshing] = useState(false)
 
-  const showPrefsGear = useLayoutMode() === "expanded"
-  const openPrefs = useCallback(() => {
-    useNavStore.getState().push({ kind: "notification-prefs" })
-  }, [])
+  const items = useMemo(() => notificationListItems(notifications), [notifications])
 
   const mutateRead = markRead.mutate
   const markAll = useCallback(() => {
@@ -133,11 +109,33 @@ export function NotificationsBody() {
     [entryForHref, mutateRead],
   )
 
+  const onRefresh = useCallback(() => {
+    setRefreshing(true)
+    void refetchNotifications().finally(() => setRefreshing(false))
+  }, [refetchNotifications])
+
   const renderItem = useCallback(
-    ({ item }: { item: NotificationDTO }) => (
-      <NotificationRow item={item} timeAgo={timeAgo} onPress={onPressItem} />
-    ),
-    [timeAgo, onPressItem],
+    ({ item }: { item: NotificationListItem }) =>
+      item.kind === "header" ? (
+        <SectionHeader
+          title={item.section === "new" ? t("section.new") : t("section.earlier")}
+          style={item.first ? styles.firstHeader : styles.laterHeader}
+          trailing={
+            item.section === "new" ? (
+              <Button
+                label={t("actions.markAllRead")}
+                variant="tertiary"
+                size="compact"
+                disabled={markRead.isPending}
+                onPress={markAll}
+              />
+            ) : null
+          }
+        />
+      ) : (
+        <NotificationRow item={item.notification} divider={!item.last} timeAgo={timeAgo} onPress={onPressItem} />
+      ),
+    [t, styles, markRead.isPending, markAll, timeAgo, onPressItem],
   )
 
   const emptyContent = useMemo(() => {
@@ -173,59 +171,22 @@ export function NotificationsBody() {
     }
     return (
       <View style={styles.emptyFill}>
-        <EmptyState
-          variant="detail"
-          icon={iconMap.BellOff}
-          title={t("empty.title")}
-          body={t("empty.body")}
-        />
+        <EmptyState variant="detail" icon={iconMap.Bell} title={t("empty.title")} body={t("empty.body")} />
       </View>
     )
   }, [isAuthenticated, isPending, query.isLoading, query.isError, refetchNotifications, requireAuth, t, styles])
 
   return (
     <FlatList
-      data={notifications}
-      keyExtractor={idKeyExtractor}
+      data={items}
+      keyExtractor={notificationItemKey}
       style={styles.scroll}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
-      ListHeaderComponent={
-        unreadCount > 0 || showPrefsGear ? (
-          <View style={styles.head}>
-            {unreadCount > 0 ? (
-              <Pressable
-                onPress={markAll}
-                disabled={markRead.isPending}
-                accessibilityRole="button"
-                accessibilityLabel={t("actions.markAllRead")}
-                accessibilityState={{ disabled: markRead.isPending, busy: markRead.isPending }}
-                hitSlop={8}
-                {...focusRingProps}
-                style={({ pressed }) => [
-                  styles.markAll,
-                  markRead.isPending ? styles.disabled : null,
-                  pressed ? styles.pressed : null,
-                ]}
-              >
-                <Icon icon={iconMap.CheckCheck} size="sm" color={th.colors.action} />
-                <Text variant="captionStrong" style={styles.markAllText}>{t("actions.markAllRead")}</Text>
-              </Pressable>
-            ) : null}
-            {showPrefsGear ? (
-              <Pressable
-                onPress={openPrefs}
-                accessibilityRole="button"
-                accessibilityLabel={tNav("title.notification_prefs")}
-                hitSlop={8}
-                {...focusRingProps}
-                style={({ pressed }) => [styles.prefsGear, pressed ? styles.pressed : null]}
-              >
-                <Icon icon={iconMap.Settings} size="sm" color={th.colors.text2} />
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null
+      refreshControl={
+        isAuthenticated ? (
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} {...refreshSpinner} />
+        ) : undefined
       }
       ListEmptyComponent={emptyContent}
       renderItem={renderItem}
@@ -234,6 +195,8 @@ export function NotificationsBody() {
 }
 
 const NO_NOTIFICATIONS: readonly NotificationDTO[] = []
+
+const notificationItemKey = (item: NotificationListItem) => item.key
 
 const useStyles = makeThemedStyles((t) => ({
   scroll: {
@@ -249,92 +212,39 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["8"],
     justifyContent: "center",
   },
-
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["2"],
+  firstHeader: {
+    minHeight: 44,
+    marginTop: t.space["1"],
+    marginBottom: 0,
   },
-  markAll: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space["2"],
+  laterHeader: {
+    minHeight: 44,
+    marginTop: t.space["5"],
+    marginBottom: 0,
   },
-  markAllText: {
-    color: t.colors.text,
-  },
-  prefsGear: {
-    width: 32,
-    height: 32,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
   row: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: t.space["3"],
+    minHeight: 64,
     paddingVertical: t.space["3"],
-    paddingHorizontal: t.space["1"],
+  },
+  divider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.separator,
   },
-  rowUnread: {
-    backgroundColor: t.colors.fill,
-    borderRadius: t.radius.md,
-    borderBottomColor: "transparent",
-  },
-  rowHovered: {
-    backgroundColor: t.colors.fill,
-    borderRadius: t.radius.md,
-    borderBottomColor: "transparent",
-  },
-  rowUnreadHovered: {
+  active: {
     backgroundColor: t.colors.fill,
   },
-  rowPressed: {
-    backgroundColor: t.colors.fill,
-  },
-  thumb: {
-    width: 44,
-    height: 44,
-    borderRadius: t.radius.md,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  rowBody: {
+  copy: {
     flex: 1,
     minWidth: 0,
+    gap: t.space.hair,
+    // Centres the first line of text on the 40pt glyph box beside it.
+    paddingTop: t.space["2"] + t.space.hair,
   },
-  rowTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
-  rowTitle: {
-    flex: 1,
-    color: t.colors.text,
-  },
-  rowSub: {
-    color: t.colors.text3,
-    marginTop: t.space.hair,
-  },
-  rowTime: {
+  age: {
     flexShrink: 0,
-    color: t.colors.text3,
+    paddingTop: t.space["2"] + t.space.hair,
   },
-  unreadDot: {
-    width: 7,
-    height: 7,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.action,
-    flexShrink: 0,
-  },
-  pressed: { opacity: 0.6 },
-  disabled: { opacity: 0.5 },
 }))

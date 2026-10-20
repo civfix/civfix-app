@@ -1,6 +1,5 @@
 {
-  "title": "Clasificación de {{name}}",
-  "title_generic": "Clasificación",
+  "scope": "Horas de voluntariado acreditadas en eventos en {{name}}",
   "hours_unit": "{{hours}} h",
   "row": {
     "a11y": "Puesto {{rank}}: {{name}}, {{hours}} horas de voluntariado",

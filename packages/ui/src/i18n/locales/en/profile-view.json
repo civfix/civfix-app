@@ -1,32 +1,19 @@
 {
-  "stats": {
-    "following": "Following",
-    "followers_one": "Follower",
-    "followers_other": "Followers",
-    "reports": "Reports",
-    "fixed": "Fixed",
-    "cleanups": "Cleanups"
-  },
   "events": {
-    "section": "Events",
     "tab_upcoming": "Upcoming",
     "tab_past": "Past",
-    "subhead_hosting": "Hosting",
-    "subhead_attending": "Attending",
-    "subhead_hosted": "Hosted",
-    "subhead_attended": "Attended",
-    "badge_host": "Host",
-    "badge_going": "Going",
-    "badge_hosted": "Hosted",
-    "badge_went": "Went",
-    "empty_upcoming": "No upcoming events yet.",
-    "empty_none": "Nothing yet.",
-    "row_a11y": "{{title}}, {{badge}}",
-    "load_more": "Load more",
-    "loading_more": "Loading...",
+    "empty_upcoming": "Nothing coming up.",
+    "load_more": "Show more",
     "load_more_a11y": "Load more past events",
     "load_more_error": "Couldn't load more events.",
-    "load_more_retry": "Try again"
+    "load_more_retry": "Try again",
+    "role_hosting": "Hosting",
+    "role_going": "Going",
+    "role_hosted": "Hosted",
+    "role_went": "Went",
+    "empty_owner_title": "No events yet",
+    "empty_owner_body": "Events you host or join show up here.",
+    "empty_public_title": "No events yet"
   },
   "tabs": {
     "posts": "Posts",
@@ -40,27 +27,39 @@
     "link_failed": "Couldn't open that link"
   },
   "reports": {
-    "section": "Your reports",
-    "loading": "Loading reports...",
-    "error": "Reports could not be loaded.",
-    "empty": "No reports yet.",
+    "error": "Couldn't load your reports",
+    "empty": "No reports yet",
     "see_all": "See all {{count}} reports",
     "row_untitled": "Community report",
-    "row_location_pending": "Location pending"
+    "row_location_pending": "Location pending",
+    "empty_body": "Problems you report show up here with their status."
   },
   "posts": {
-    "section": "Posts",
-    "loading": "Loading posts...",
-    "error": "Posts could not be loaded.",
-    "empty": "No posts yet.",
-    "load_more": "Load more",
-    "loading_more": "Loading...",
+    "error": "Couldn't load posts",
+    "empty": "No posts yet",
+    "load_more": "Show more",
     "load_more_a11y": "Load more posts",
     "saved": "Saved posts",
     "saved_a11y": "Open saved posts"
   },
-  "affiliation": {
-    "label": "Affiliation",
-    "open_a11y": "Open {{name}}"
+  "bio": {
+    "more": "Show more",
+    "less": "Show less"
+  },
+  "facts": {
+    "followers_one": "follower",
+    "followers_other": "followers",
+    "following": "following",
+    "reports_one": "report",
+    "reports_other": "reports",
+    "reports_fixed_one": "report, {{fixed}} fixed",
+    "reports_fixed_other": "reports, {{fixed}} fixed",
+    "followers_a11y_one": "{{count}} follower",
+    "followers_a11y_other": "{{count}} followers",
+    "following_a11y": "Following {{count}}",
+    "reports_a11y_one": "{{count}} report filed",
+    "reports_a11y_other": "{{count}} reports filed",
+    "reports_fixed_a11y_one": "{{count}} report filed, {{fixed}} fixed",
+    "reports_fixed_a11y_other": "{{count}} reports filed, {{fixed}} fixed"
   }
 }

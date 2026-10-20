@@ -1,15 +1,15 @@
 {
   "signin": {
-    "title": "Inicia sesión en civfix",
-    "body": "Sigue tus reportes, confirma tu asistencia a eventos y conecta con tus vecinos, todo en un solo lugar."
+    "title": "Inicia sesión para ver tu perfil",
+    "body": "Aquí se guardan tus reportes, eventos y horas de voluntariado."
   },
   "error": {
     "title": "No se pudo cargar tu perfil",
-    "body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "dashboard": {
     "title": "Panel de eventos",
-    "sub": "Tus eventos, estadísticas y herramientas"
+    "sub": "Tus eventos, sus estadísticas y herramientas"
   },
   "invites": {
     "section": "Invitaciones",
@@ -20,9 +20,9 @@
     "decline": "Rechazar",
     "accept_a11y": "Aceptar la invitación a {{title}}",
     "decline_a11y": "Rechazar la invitación a {{title}}",
-    "error": "No funcionó. Inténtalo de nuevo.",
+    "error": "No se pudo responder a la invitación. Inténtalo de nuevo.",
     "error_title": "No se pudieron cargar tus invitaciones",
-    "error_body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo.",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar"
   }
 }

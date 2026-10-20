@@ -6,15 +6,19 @@
     "markAllRead": "Mark all read"
   },
   "signedOut": {
-    "title": "Sign in for notifications",
-    "body": "Get updates on the reports you follow, event reminders, and new followers - all in one place."
+    "title": "Sign in to see notifications",
+    "body": "Replies, likes, new followers and updates on your reports show up here."
   },
   "error": {
-    "title": "Could not load notifications",
-    "body": "We could not reach civfix. Check your connection and try again."
+    "title": "Couldn't load notifications",
+    "body": "Check your connection and try again."
   },
   "empty": {
-    "title": "You are all caught up",
-    "body": "Updates on your reports, events, and followers will show up here."
+    "title": "No notifications yet",
+    "body": "Replies, likes, new followers and updates on your reports show up here."
+  },
+  "section": {
+    "new": "New",
+    "earlier": "Earlier"
   }
 }

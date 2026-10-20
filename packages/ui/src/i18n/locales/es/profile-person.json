@@ -1,7 +1,7 @@
 {
   "error": {
-    "title": "Perfil no disponible",
-    "body": "Es posible que esta persona ya no esté en civfix o que no tengas conexión."
+    "title": "No se pudo cargar este perfil",
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "actions": {
     "message": "Mensaje",
@@ -11,21 +11,7 @@
   "menu": {
     "block": "Bloquear",
     "unblock": "Desbloquear",
-    "report": "Reportar"
-  },
-  "events": {
-    "label": "Eventos",
-    "empty": "Aún no hay eventos.",
-    "role_hosting": "Organizando",
-    "role_going": "Asistiendo",
-    "row_a11y": "{{title}}, {{role}}",
-    "group_upcoming": "Próximos",
-    "group_past": "Pasados",
-    "load_more": "Cargar más",
-    "loading_more": "Cargando...",
-    "load_more_a11y": "Cargar más eventos pasados",
-    "load_more_error": "No se pudieron cargar más eventos.",
-    "load_more_retry": "Reintentar"
+    "flag": "Denunciar perfil"
   },
   "block": {
     "confirm_message": "¿Bloquear a {{name}}? No podrá enviarte mensajes y su perfil quedará oculto.",
@@ -40,17 +26,16 @@
   "report": {
     "subject_label": "este perfil",
     "error": "No se pudo enviar tu reporte. Inténtalo de nuevo.",
-    "toast_submitted": "Reporte enviado - gracias"
-  },
-  "hours": {
-    "eyebrow": "Horas de voluntariado"
+    "toast_submitted": "Enviado a los moderadores"
   },
   "posts": {
-    "loading": "Cargando publicaciones...",
-    "error": "No se pudieron cargar las publicaciones.",
-    "empty": "Sin publicaciones todavía.",
-    "load_more": "Cargar más",
-    "loading_more": "Cargando...",
+    "error": "No se pudieron cargar las publicaciones",
+    "empty": "Aún no hay publicaciones",
+    "load_more": "Ver más",
     "load_more_a11y": "Cargar más publicaciones"
+  },
+  "gone": {
+    "title": "Este perfil no está disponible",
+    "body": "Puede que la cuenta se haya eliminado o que el enlace sea incorrecto."
   }
 }

@@ -1,17 +1,16 @@
 {
-  "title": "{{name}} leaderboard",
-  "title_generic": "Leaderboard",
+  "scope": "Volunteer hours credited at events in {{name}}",
   "hours_unit": "{{hours}} hrs",
   "row": {
-    "a11y": "Rank {{rank}}: {{name}}, {{hours}} volunteer hours",
+    "a11y": "{{rank}}. {{name}}, {{hours}} volunteer hours",
     "you": "You"
   },
   "empty": {
-    "title": "No hours logged yet",
-    "body": "When neighbors log volunteer hours here, the leaderboard will fill up."
+    "title": "No volunteer hours here yet",
+    "body": "Hours appear here after an event host credits volunteers."
   },
   "error": {
-    "title": "Could not load",
-    "body": "We could not reach civfix. Check your connection and try again."
+    "title": "Couldn't load the leaderboard",
+    "body": "Couldn't reach civfix. Check your connection and try again."
   }
 }
