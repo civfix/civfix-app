@@ -7,6 +7,7 @@ import { pinToCardData, useLinkedReportCards } from "../linkedReportCards"
 import { localReportThumb } from "../localReportThumbs"
 import { reportHitRowModel } from "../reportHitRowModel"
 import { isChosen, reportShortCode, rowTagKey, type PickerMode, type PickerRow } from "./reportPickerModel"
+import { reportKindLabelKey } from "../../report/categoryLabel"
 
 const FOCUS_BORDER_WIDTH = 2
 
@@ -40,7 +41,7 @@ export const PickerReportRow = memo(function PickerReportRow({
   const chosen = isChosen(row.state)
 
   const view = useMemo(() => {
-    const categoryLabel = tEnums(`category.${card.category}`)
+    const categoryLabel = tEnums(reportKindLabelKey(card.category, "type" in card ? card.type : undefined))
     const tagKey = rowTagKey(row.state, mode)
     const { title, distance, subtitle } = reportHitRowModel({
       report: card,

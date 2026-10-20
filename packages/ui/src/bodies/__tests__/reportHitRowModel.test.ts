@@ -20,12 +20,13 @@ const FULL = {
 }
 
 describe("reportHitRowModel", () => {
-  it("joins distance and address into the location subtitle", () => {
+  it("joins address and distance into the location subtitle, distance last", () => {
     const row = reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE })
     expect(row).toEqual({
       title: "Broken swing",
       distance: "0.4 mi",
-      subtitle: "0.4 mi · 1200 S Hope St",
+      subtitle: "1200 S Hope St · 0.4 mi",
+      place: "1200 S Hope St",
       thumbUrl: "https://cdn.civfix.org/thumb.jpg",
     })
   })
@@ -123,20 +124,20 @@ describe("reportHitRowModel", () => {
       distanceM: 0.4 * METERS_PER_MILE,
     })
     expect(row.distance).toBe("0.4 mi")
-    expect(row.subtitle).toBe("0.4 mi · 1200 S Hope St")
+    expect(row.subtitle).toBe("1200 S Hope St · 0.4 mi")
     expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", distanceM: 0 }).distance).toBe("50 ft")
   })
 
   it("leads the location line with the tag, and a tag alone still beats the description", () => {
     expect(
       reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE, leadingTag: "Linked" }).subtitle,
-    ).toBe("Linked · 0.4 mi · 1200 S Hope St")
+    ).toBe("Linked · 1200 S Hope St · 0.4 mi")
     expect(
       reportHitRowModel({ report: { ...FULL, addr: null }, categoryLabel: "Parks", leadingTag: "Linked" })
         .subtitle,
     ).toBe("Linked")
     expect(
       reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE, leadingTag: null }).subtitle,
-    ).toBe("0.4 mi · 1200 S Hope St")
+    ).toBe("1200 S Hope St · 0.4 mi")
   })
 })

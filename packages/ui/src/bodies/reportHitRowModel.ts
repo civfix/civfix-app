@@ -22,8 +22,14 @@ export interface ReportHitRowModel {
   title: string
   /** The formatted distance from the viewer, or "" when there is no viewer point and no measured distance. */
   distance: string
-  /** "{tag} · {distance} · {address}" with the absent parts dropped, else the description, else null. */
+  /**
+   * "{tag} · {address} · {distance}" with the absent parts dropped, else the description, else null. The
+   * distance ends the place line, as on every event row (DECISIONS "Place line").
+   */
   subtitle: string | null
+  /** The place part of the line alone (the address, else the description when there is no distance), for a
+   * row that sets the distance apart so a long address cannot truncate it away. */
+  place: string | null
   /** The presigned first-photo thumb, or null so the row draws the category pin dot instead. */
   thumbUrl: string | null
 }
@@ -36,7 +42,7 @@ export function reportHitRowModel({
   leadingTag = null,
 }: {
   report: ReportHitLike
-  /** Already localized by the caller, e.g. `t(\`enums:category.${report.category}\`)`. */
+  /** Already localized by the caller through `reportKindLabelKey`. */
   categoryLabel: string
   /** The viewer's resolved point, or null (location denied / still resolving / unavailable). */
   viewer?: LatLng | null
@@ -52,7 +58,8 @@ export function reportHitRowModel({
     distanceM ?? (viewer ? haversineMeters(viewer, { lat: report.lat, lng: report.lng }) : null)
   // "" without a distance, which drops out of the join below rather than leaving a dangling separator.
   const distance = meters == null ? "" : distanceLabel(meters / METERS_PER_MILE)
-  const location = [leadingTag, distance, addr].filter(Boolean).join(" · ")
+  const location = [leadingTag, addr, distance].filter(Boolean).join(" · ")
   const subtitle = location || report.description?.trim() || null
-  return { title, distance, subtitle, thumbUrl }
+  const place = addr ?? (distance ? null : report.description?.trim() || null)
+  return { title, distance, subtitle, place, thumbUrl }
 }

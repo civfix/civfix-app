@@ -21,6 +21,8 @@ export interface ReportRowViewProps {
   thumbUrl?: string | null
   /** The place line: the report's address, or a distance and street from a nearby query. */
   subtitle?: string | null
+  /** Ends the place line and stays whole while the place truncates (DECISIONS "Place line"). */
+  distance?: string | null
   when?: string | null
   divider?: boolean
   /** The embedded face (post, chat, composer, picker): the same anatomy inside one bordered surface. */
@@ -48,6 +50,7 @@ export const ReportRowView = React.memo(function ReportRowView({
   lng,
   thumbUrl,
   subtitle,
+  distance,
   when,
   divider = true,
   card = false,
@@ -77,10 +80,19 @@ export const ReportRowView = React.memo(function ReportRowView({
           {title}
         </Text>
         <ReportMetaLine status={status} kind={t(reportKindLabelKey(category, type))} when={when} />
-        {subtitle ? (
-          <Text variant="footnote" style={styles.place} numberOfLines={1}>
-            {subtitle}
-          </Text>
+        {subtitle || distance ? (
+          <View style={styles.placeLine}>
+            {subtitle ? (
+              <Text variant="footnote" style={[styles.place, styles.placeShrink]} numberOfLines={1}>
+                {subtitle}
+              </Text>
+            ) : null}
+            {distance ? (
+              <Text variant="footnote" numeric style={[styles.place, styles.distance]} numberOfLines={1}>
+                {subtitle ? `\u00a0· ${distance}` : distance}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
       </View>
       {selectable ? <CheckboxBox checked={selected} /> : null}
@@ -157,5 +169,16 @@ const useStyles = makeThemedStyles((t) => ({
   },
   place: {
     color: t.colors.text2,
+  },
+  placeLine: {
+    flexDirection: "row",
+    minWidth: 0,
+  },
+  placeShrink: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  distance: {
+    flexShrink: 0,
   },
 }))

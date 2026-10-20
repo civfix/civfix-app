@@ -28,6 +28,7 @@ import { useT } from "../../i18n"
 import { EventRowView, useEventRole } from "../EventRow"
 import { ReportRowView } from "../ReportRow"
 import { reportHitRowModel } from "../reportHitRowModel"
+import { reportKindLabelKey } from "../../report/categoryLabel"
 import {
   SEARCH_EVENT_POOL_LIMIT,
   filterEventHits,
@@ -71,17 +72,11 @@ export function ReportHitRow({
   divider?: boolean
 }) {
   const { t } = useT("home-sidebar")
-  const model = reportHitRowModel({
+  const { title, thumbUrl, distance, place } = reportHitRowModel({
     report,
-    categoryLabel: t(`enums:category.${report.category}`),
+    categoryLabel: t(reportKindLabelKey(report.category, report.type)),
     viewer,
   })
-  const { title, thumbUrl } = model
-  // A pin with no address leaves the place line as a bare distance; "1.5 mi away" reads as the place it is.
-  const subtitle =
-    model.distance && model.subtitle === model.distance
-      ? t("search_page.distance_away", { distance: model.distance })
-      : model.subtitle
   return (
     <ReportRowView
       id={report.id}
@@ -92,7 +87,8 @@ export function ReportHitRow({
       lat={report.lat}
       lng={report.lng}
       thumbUrl={thumbUrl}
-      subtitle={subtitle}
+      subtitle={place}
+      distance={distance || null}
       divider={divider}
     />
   )
