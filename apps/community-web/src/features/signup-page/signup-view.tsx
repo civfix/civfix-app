@@ -23,6 +23,7 @@ type ViewState =
   | { readonly kind: "ready"; readonly page: PublicEventPageDTO }
 
 type HeroBlockData = Extract<EventPageBlock, { kind: "hero" }>
+type RegistrationBlockData = Extract<EventPageBlock, { kind: "registration" }>
 
 export function SignupView() {
   const { t } = useT("web-signup")
@@ -117,38 +118,40 @@ export function SignupView() {
 function SignupDocument({ page, initialAccessCode }: { page: PublicEventPageDTO; initialAccessCode: string | null }) {
   const { t } = useT("web-signup")
   const hero = page.blocks.find((block): block is HeroBlockData => block.kind === "hero") ?? null
-  const blocks = page.blocks.filter((block) => block.kind !== "hero")
-  const hasRegistration = blocks.some((block) => block.kind === "registration")
-  // The form sits wherever the host put it; when other sections come first, the facts carry a way straight
-  // to it, so "when, where, sign me up" is answered in the first screen either way.
-  const formLeads = !hasRegistration || blocks[0]?.kind === "registration"
+  const registration =
+    page.blocks.find((block): block is RegistrationBlockData => block.kind === "registration") ?? null
+  const blocks = page.blocks.filter((block) => block.kind !== "hero" && block.kind !== "registration")
 
+  // Two columns from a laptop up: what the event is on the left, and the form on the right, where it stays
+  // in view while the visitor reads. On a phone the form comes straight after the facts, whatever order
+  // the host gave the blocks.
   return (
-    <>
-      <EventFacts page={page} hero={hero} jumpToForm={!formLeads} />
-
-      {hasRegistration ? null : (
-        <div className="signup-block" id="register">
-          <RegistrationWidget page={page} initialAccessCode={initialAccessCode} />
-        </div>
-      )}
-
-      {blocks.map((block) => (
-        <BlockRouter key={block.id} block={block} page={page} initialAccessCode={initialAccessCode} />
-      ))}
-
-      <footer className="signup-foot">
-        <Trans
-          t={t}
-          i18nKey="footer"
-          components={[
-            <Link key="home" href="/" />,
-            <a key="terms" href="/legal/terms" />,
-            <a key="privacy" href="/legal/privacy" />,
-          ]}
-        />
-      </footer>
-    </>
+    <div className="signup-split">
+      <div className="signup-split-facts">
+        <EventFacts page={page} hero={hero} jumpToForm={false} />
+      </div>
+      <aside className="signup-split-side" id="register">
+        {registration?.title ? <h2 className="signup-block-title">{registration.title}</h2> : null}
+        {registration?.note ? <p className="signup-lede">{registration.note}</p> : null}
+        <RegistrationWidget page={page} initialAccessCode={initialAccessCode} />
+      </aside>
+      <div className="signup-split-rest">
+        {blocks.map((block) => (
+          <BlockRouter key={block.id} block={block} page={page} initialAccessCode={initialAccessCode} />
+        ))}
+        <footer className="signup-foot">
+          <Trans
+            t={t}
+            i18nKey="footer"
+            components={[
+              <Link key="home" href="/" />,
+              <a key="terms" href="/legal/terms" />,
+              <a key="privacy" href="/legal/privacy" />,
+            ]}
+          />
+        </footer>
+      </div>
+    </div>
   )
 }
 

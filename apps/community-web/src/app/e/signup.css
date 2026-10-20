@@ -458,3 +458,43 @@
     gap: var(--space-1);
   }
 }
+
+/* Two columns from a laptop up: the form in a sticky side column beside what the event is. */
+.signup-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.signup-split-rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+@media (min-width: 960px) {
+  .signup-top,
+  .signup-shell {
+    max-width: 1040px;
+  }
+  .signup-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      "facts side"
+      "rest side";
+    column-gap: var(--space-12);
+    row-gap: var(--space-8);
+    align-items: start;
+  }
+  .signup-split-facts {
+    grid-area: facts;
+  }
+  .signup-split-rest {
+    grid-area: rest;
+  }
+  .signup-split-side {
+    grid-area: side;
+    position: sticky;
+    top: var(--space-6);
+  }
+}
