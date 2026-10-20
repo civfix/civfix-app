@@ -13,6 +13,11 @@ export const SHEET_HANDLE_HEIGHT = 20
 export const SHEET_HANDLE_BAR = { width: 38, height: 5, borderRadius: radius.pill } as const
 
 export const SHEET_HEADER_SIDE_PAD = 14
+/**
+ * The compact sheet's own header pad, measured so the header title lands on the same left edge as the
+ * sheet body's text and buttons.
+ */
+export const SHEET_TITLE_SIDE_PAD = space["2"]
 
 // The top pad stays constant across snaps: a peek-aware top pad made the search bar jump while dragging.
 export function sheetHeaderPad(snap: Snap): { paddingTop: number; paddingBottom: number } {

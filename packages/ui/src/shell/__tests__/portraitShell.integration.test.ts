@@ -68,7 +68,7 @@ describe("portrait frame wiring", () => {
     expect(frame.overlay.zIndex).toBeGreaterThan(50)
   })
 
-  it("renders the Report tab as a full-screen base body with the dock above it", () => {
+  it("renders the report flow as a full-screen base body with no dock and no dock reserve", () => {
     const shell = portraitShellPlan("report", null)
     const frame = renderPlan("report", null)
 
@@ -76,10 +76,9 @@ describe("portrait frame wiring", () => {
     expect(shell.mountMapControls).toBe(false)
     expect(shell.renderBaseBody).toBe(true)
     expect(frame.base.bodyMounted).toBe(true)
-    expect(frame.base.bottomInset).toBe(80)
+    expect(frame.base.bottomInset).toBe(0)
     expect(frame.overlay.bodyMounted).toBe(false)
-    expect(frame.bottomChrome.visible).toBe(true)
-    expect(frame.bottomChrome.zIndex).toBeGreaterThan(frame.overlay.zIndex)
+    expect(frame.bottomChrome.visible).toBe(false)
   })
 
   it("presents a scroll detail as a sheet ABOVE a retained composer overlay (no detour through Home)", () => {

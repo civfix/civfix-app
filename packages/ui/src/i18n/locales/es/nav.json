@@ -47,11 +47,15 @@
     "host_analytics": "Analíticas"
   },
   "tab": {
-    "home": "Inicio",
+    "home": "Novedades",
     "map": "Mapa",
+    "events": "Eventos",
     "messages": "Mensajes",
     "report": "Reportar",
     "search": "Buscar"
+  },
+  "action": {
+    "report_problem": "Reportar un problema"
   },
   "placeholder": {
     "people": "Buscar personas",

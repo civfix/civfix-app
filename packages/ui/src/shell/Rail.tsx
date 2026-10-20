@@ -17,19 +17,25 @@ import {
   type Theme,
 } from "../theme"
 import { Icon, iconMap } from "../typography"
+import { Button } from "../primitives/Button"
+import { openReportFlow } from "../bodies/composerCreateFlow"
 import { ChromeSurface } from "../surface"
 import { Brand, openBrandAbout } from "../primitives"
 import { useT } from "../i18n"
 import { useNavStore } from "../nav"
 import {
   TABS,
+  TabGlyphLabel,
   useTabBarModel,
   type TabDef,
 } from "./TabBar.shared"
+import { AccountCluster } from "./AccountCluster"
 import { useSearchBarStore } from "./searchBarStore"
 import { searchPressOpensSearch } from "./shellKeyModel"
 import {
   TAB_ICON,
+  TAB_PILL_INSET_X,
+  TAB_PILL_INSET_Y,
   activeTabIndex,
   tabPillTransition,
 } from "./tabBarLogic"
@@ -55,7 +61,8 @@ import { prefersReducedMotion } from "./webMedia"
 
 const BRAND_SIZE = RAIL_BRAND_SIZE
 const RAIL_BORDER = StyleSheet.hairlineWidth
-const LOZENGE_TOP = (RAIL_CAPSULE_H - RAIL_BORDER * 2 - RAIL_ITEM) / 2
+const LOZENGE_H = RAIL_CAPSULE_H - RAIL_BORDER * 2 - TAB_PILL_INSET_Y * 2
+const LOZENGE_W = RAIL_ITEM - TAB_PILL_INSET_X * 2
 const railShadow = (t: Theme): ViewStyle => t.shadows.raised
 const MOUNT_TRANSITION = cssTransition(["opacity", "transform"], motion.glassIn)
 const MOUNT_SCALE_FROM = motion.glassIn.scaleFrom
@@ -90,7 +97,7 @@ export function Rail() {
 
   const lozengeStyle: ViewStyle = {
     opacity: lozengeVisible ? 1 : 0,
-    transform: [{ translateX: railItemLeft(lozengeVisible ? index : 0) }],
+    transform: [{ translateX: railItemLeft(lozengeVisible ? index : 0) + TAB_PILL_INSET_X }],
     ...(isWeb ? ({ transition: tabPillTransition(reduceMotion) } as unknown as ViewStyle) : null),
   }
 
@@ -166,11 +173,32 @@ export function Rail() {
                 <View style={[styles.hoverLozenge, styles.orbHoverLozenge, styles.noPointer]} />
               ) : null}
               <View style={styles.noPointer}>
-                <Icon icon={iconMap.Search} size={TAB_ICON} color={th.colors.text2} />
+                <Icon icon={iconMap.Search} size={TAB_ICON} color={searchActive ? th.colors.text : th.colors.text2} />
               </View>
             </>
           )}
         </Pressable>
+      </View>
+
+      <View
+        style={[
+          styles.cluster,
+          { opacity: mounted ? 1 : 0 },
+          isWeb && !reduceMotion ? ({ transition: MOUNT_TRANSITION } as unknown as ViewStyle) : null,
+        ]}
+      >
+        {/* Worded in full here: the expanded card titles a report page "Report", and the bar has the room
+            the phone's map button does not. Hidden while the flow is open, as the phone hides its dock: the
+            flow's own Continue is then the one primary. */}
+        {view === "report" ? null : (
+        <Button
+          label={t("action.report_problem")}
+          icon={iconMap.Camera}
+          onPress={openReportFlow}
+          style={shadow}
+        />
+        )}
+        <AccountCluster />
       </View>
     </View>
   )
@@ -186,7 +214,6 @@ function RailTab({
   onPress: () => void
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("nav")
   return (
     <Pressable
@@ -206,11 +233,7 @@ function RailTab({
       {(state) => (
         <>
           {webHover(state) && !selected ? <View style={[styles.hoverLozenge, styles.noPointer]} /> : null}
-          <Icon
-            icon={tab.icon}
-            size={TAB_ICON}
-            color={th.colors.text2}
-          />
+          <TabGlyphLabel icon={tab.icon} label={t(tab.labelKey)} active={selected} />
         </>
       )}
     </Pressable>
@@ -222,10 +245,10 @@ const useStyles = makeThemedStyles((t) => ({
     position: "absolute",
     left: NAV_LEFT,
     top: NAV_TOP,
-    right: 0,
+    right: NAV_LEFT,
     height: NAV_H,
     flexDirection: "row",
-    justifyContent: "flex-start",
+    justifyContent: "space-between",
     alignItems: "center",
     zIndex: 65,
     pointerEvents: "box-none",
@@ -261,22 +284,25 @@ const useStyles = makeThemedStyles((t) => ({
   lozenge: {
     position: "absolute",
     left: 0,
-    top: LOZENGE_TOP,
-    width: RAIL_ITEM,
-    height: RAIL_ITEM,
-    borderRadius: RAIL_ITEM / 2,
+    top: TAB_PILL_INSET_Y,
+    width: LOZENGE_W,
+    height: LOZENGE_H,
+    borderRadius: LOZENGE_H / 2,
     backgroundColor: t.chrome.dock.selected,
   },
   tab: {
     width: RAIL_ITEM,
-    height: RAIL_ITEM,
-    borderRadius: RAIL_ITEM / 2,
+    height: "100%",
     alignItems: "center",
     justifyContent: "center",
   },
   hoverLozenge: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: RAIL_ITEM / 2,
+    position: "absolute",
+    top: TAB_PILL_INSET_Y,
+    bottom: TAB_PILL_INSET_Y,
+    left: TAB_PILL_INSET_X,
+    right: TAB_PILL_INSET_X,
+    borderRadius: LOZENGE_H / 2,
     backgroundColor: t.chrome.dock.selected,
     opacity: 0.6,
   },
@@ -296,6 +322,10 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.chrome.dock.selected,
   },
   orbHoverLozenge: {
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
     borderRadius: DOCK_ORB / 2,
   },
   pressed: {

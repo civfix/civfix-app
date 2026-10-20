@@ -33,7 +33,7 @@
     "messages": "Messages",
     "social": "Discover people",
     "reports": "My reports",
-    "report": "Report an issue"
+    "report": "Report a problem"
   },
   "profile": {
     "signIn": "Sign in",
@@ -73,7 +73,7 @@
   "dropPin": {
     "locationA11y": "Selected location",
     "report": {
-      "title": "Report an issue here",
+      "title": "Report a problem here",
       "sub": "Start a report at this spot"
     },
     "cancel": "Cancel",

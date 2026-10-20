@@ -8,7 +8,6 @@ import { eventEndsAtMs } from "@civfix/contract/host"
 import {
   focusRingProps,
   makeThemedStyles,
-  MIN_TOUCH_TARGET,
   space,
   useLayoutMode,
   useTheme,
@@ -36,6 +35,8 @@ import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useEventWhen, useLocale, useT } from "../i18n"
 import { pushCleanup } from "../nav/verbs"
+import { HeaderProfileButton } from "./HeaderProfileButton"
+import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
 import { useRowHover } from "./rowHover"
 import { eventDistanceLabel } from "./eventDistance"
 import { hasEventEnded } from "./eventLifecycle"
@@ -190,7 +191,6 @@ export function EventsBody() {
   const attendingQuery = useAttendingCleanups()
   const location = useUserLocation().data ?? null
   const now = useMemo(() => new Date(), [])
-  const layout = useLayoutMode()
   const atViewRoot = useNavStore((s) => s.stack.length === 0)
   const [search, setSearch] = useState("")
   const q = search.trim().toLowerCase()
@@ -266,8 +266,8 @@ export function EventsBody() {
         <EventsHeader
           query={search}
           onChangeQuery={setSearch}
-          showSearch={layout === "expanded" && all.length > 0}
-          showTitle={layout === "expanded" && atViewRoot}
+          showSearch={all.length > 0}
+          showTitle={atViewRoot}
         />
       }
       renderItem={renderItem}
@@ -317,13 +317,15 @@ function EventsHeader({
   const styles = useStyles()
   const { t } = useT("event-list")
   const { t: tNav } = useT("nav")
+  const expanded = useLayoutMode() === "expanded"
   return (
     <View>
       {showTitle ? (
-        <View style={styles.rootTitleRow}>
-          <Text variant="title1" accessibilityRole="header">
+        <View style={[styles.rootTitleRow, expanded ? styles.rootTitleRowExpanded : null]}>
+          <Text variant="title1" accessibilityRole="header" style={styles.rootTitle}>
             {tNav("title.cleanups")}
           </Text>
+          <HeaderProfileButton />
         </View>
       ) : null}
       {showSearch ? (
@@ -340,12 +342,20 @@ function EventsHeader({
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  rootTitle: {
+    flex: 1,
+  },
   rootTitleRow: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: MIN_TOUCH_TARGET,
-    marginTop: t.space["4"],
+    minHeight: HEADER_CONTROL_SIZE,
+    marginTop: t.space["2"],
     marginBottom: t.space["1"],
+  },
+  // Feed and Messages start their title one 8pt step down on the phone and 16 in the expanded card;
+  // Events is now a tab beside them, so its title sits on the same line.
+  rootTitleRowExpanded: {
+    marginTop: t.space["4"],
   },
 
   sectionHeader: {

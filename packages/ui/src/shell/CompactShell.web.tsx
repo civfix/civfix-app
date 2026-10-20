@@ -32,7 +32,7 @@ import {
   SHEET_FLOAT_SIDE,
   SHEET_HANDLE_BAR,
   SHEET_HANDLE_HEIGHT,
-  SHEET_HEADER_SIDE_PAD,
+  SHEET_TITLE_SIDE_PAD,
   sheetHeaderPad,
 } from "./sheetChrome"
 import { BodyTransition } from "./BodyTransition.web"
@@ -276,7 +276,7 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
   },
   headerHost: {
-    paddingHorizontal: SHEET_HEADER_SIDE_PAD,
+    paddingHorizontal: SHEET_TITLE_SIDE_PAD,
   },
   bodyHost: {
     flex: 1,

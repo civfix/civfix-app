@@ -84,10 +84,12 @@ describe("the ring's geometry", () => {
 })
 
 describe("the shell chrome opts in", () => {
-  it("MapControls tags the brand pill and BOTH ProfileEntry arms", () => {
-    // Locate / Layers / Activity inherit the ring from GlassButton; these three are raw Pressables.
+  it("MapControls tags the brand pill; the account cluster tags BOTH profile arms", () => {
+    // Locate / Layers / Activity inherit the ring from GlassButton; these are raw Pressables.
     expect(mapControls).toMatch(/import \{[^}]*\bfocusRingProps\b[^}]*\} from "\.\.\/theme"/)
-    expect((mapControls.match(/\{\.\.\.focusRingProps\}/g) ?? []).length).toBe(3)
+    expect((mapControls.match(/\{\.\.\.focusRingProps\}/g) ?? []).length).toBe(1)
+    const account = readFileSync(new URL("../../shell/AccountCluster.tsx", import.meta.url), "utf8")
+    expect((account.match(/\{\.\.\.focusRingProps\}/g) ?? []).length).toBe(2)
   })
 
   it("ExpandedShell tags the resize handle; the panel header's Back comes from the shared IconButton", () => {

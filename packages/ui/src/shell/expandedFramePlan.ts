@@ -22,9 +22,10 @@ export const NAV_FOOTPRINT = NAV_TOP + NAV_H + NAV_GAP
 /** The card is user-resizable, so on an 840px tablet an unbounded drag could bury the map entirely. */
 export const MAP_MIN_CLEAR = 280
 
-export const RAIL_ITEM = 56
-export const RAIL_ITEM_GAP = 10
-export const RAIL_PAD_H = 10
+/** A labelled tab: wide enough for the longest shipped tab label under its glyph, the dock's own anatomy. */
+export const RAIL_ITEM = 76
+export const RAIL_ITEM_GAP = 0
+export const RAIL_PAD_H = 4
 /**
  * `TAB_SPECS.length`, stated as a literal to keep this module free of the tabBarLogic -> theme/motion
  * import chain; the test pins the two together.
@@ -34,8 +35,8 @@ export const RAIL_CAPSULE_W =
   RAIL_PAD_H * 2 + RAIL_ITEM * RAIL_TAB_COUNT + RAIL_ITEM_GAP * (RAIL_TAB_COUNT - 1)
 export const RAIL_CAPSULE_H = NAV_H
 export const RAIL_CAPSULE_RADIUS = RAIL_CAPSULE_H / 2
-/** One orb for the portrait dock and the rail. */
-export const DOCK_ORB = 58
+/** One orb for the portrait dock and the rail, as tall as the dock it sits beside. */
+export const DOCK_ORB = DOCK_H
 
 export const RAIL_BRAND_SIZE = 27
 export const RAIL_BRAND_PAD_H = space["5"]
@@ -44,21 +45,24 @@ export const RAIL_BRAND_W = Math.ceil(RAIL_BRAND_PAD_H * 2 + RAIL_BRAND_SIZE * R
 
 export const MAP_ACTION_SIZE = HEADER_CONTROL_SIZE
 export const MAP_ACTION_GAP = space["2"]
-export const MAP_ACTION_COUNT = 5
-export const MAP_ACTIONS_RIGHT = space["3"]
+/** The map's own controls (locate, layers) stack down the right edge under the nav strip. */
+export const MAP_ACTIONS_RIGHT = NAV_LEFT
 export const MAP_SIGN_IN_PAD_H = space["4"]
 export const MAP_SIGN_IN_FONT = tokens.type.headline.size
 export const MAP_SIGN_IN_LABEL_EM = 6
 export const MAP_SIGN_IN_W = Math.ceil(MAP_SIGN_IN_PAD_H * 2 + MAP_SIGN_IN_FONT * MAP_SIGN_IN_LABEL_EM)
-export const MAP_PROFILE_EXTRA = Math.max(MAP_SIGN_IN_W - MAP_ACTION_SIZE, 0)
+
+/** The Report button: the regular Button's padding and leading glyph around "Report a problem". */
+export const RAIL_REPORT_LABEL_EM = 8.5
+export const RAIL_REPORT_W = Math.ceil(
+  space["5"] * 2 + 20 + space["2"] + tokens.type.headline.size * RAIL_REPORT_LABEL_EM,
+)
+/** Notifications bell plus the avatar, or the wider Sign in pill when signed out. */
+export const RAIL_ACCOUNT_W = MAP_ACTION_SIZE + MAP_ACTION_GAP + Math.max(MAP_ACTION_SIZE, MAP_SIGN_IN_W)
 
 export const EXPANDED_LEFT_CLUSTER_W =
   NAV_LEFT + RAIL_BRAND_W + NAV_GAP + RAIL_CAPSULE_W + NAV_GAP + DOCK_ORB
-export const EXPANDED_RIGHT_ACTIONS_W =
-  MAP_ACTIONS_RIGHT +
-  MAP_ACTION_SIZE * MAP_ACTION_COUNT +
-  MAP_ACTION_GAP * (MAP_ACTION_COUNT - 1) +
-  MAP_PROFILE_EXTRA
+export const EXPANDED_RIGHT_ACTIONS_W = NAV_LEFT + RAIL_REPORT_W + NAV_GAP + RAIL_ACCOUNT_W
 export const EXPANDED_CLUSTER_BREATHING = NAV_GAP * 2
 export const EXPANDED_MIN_WIDTH =
   EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W + EXPANDED_CLUSTER_BREATHING

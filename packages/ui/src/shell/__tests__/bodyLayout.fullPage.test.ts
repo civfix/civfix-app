@@ -107,13 +107,15 @@ describe("portraitShellPlan in PAGE mode", () => {
   })
 
   it("RESTORES the dock the moment there is no detail (the gate is about details, not about pages)", () => {
-    for (const view of ["home", "map", "messaging", "report", "search", "social"] as const) {
-      // Asserted as a whole plan so a future field cannot drift the two modes apart. The Report tab
-      // must keep its dock.
+    for (const view of ["home", "map", "messaging", "events", "search", "social"] as const) {
+      // Asserted as a whole plan so a future field cannot drift the two modes apart.
       expect(page(view, null), view).toEqual(portraitShellPlan(view, null))
       expect(page(view, null).bottomChromeVisible, view).toBe(true)
       expect(page(view, null).detailPresentation, view).toBe("none")
     }
+    // The report flow is a task, not a place: no dock under it in either mode.
+    expect(page("report", null)).toEqual(portraitShellPlan("report", null))
+    expect(page("report", null).bottomChromeVisible).toBe(false)
   })
 
   it("presents every converted kind as a FULL page and every exempt one as a sheet", () => {
