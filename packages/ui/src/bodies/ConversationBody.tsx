@@ -47,6 +47,7 @@ import { ChatEmbedScopeProvider, useOwnChatEmbedScope } from "./conversation/cha
 import { viewportWindowKeys } from "./conversation/embedScheduler"
 import { normalizeHandle } from "./mentionText"
 import { BackButton } from "../shell/ScreenHeader"
+import { DetailHeaderFrame } from "../shell/DetailHeaderFrame"
 
 export interface ConversationBodyProps {
   id: string
@@ -731,13 +732,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
 
   return (
     <View style={styles.root}>
-      <View
-        style={[
-          styles.headerHost,
-          mode === "expanded" ? styles.headerHostExpanded : styles.headerHostCompact,
-          fullScreen ? { paddingTop: insets.top + space["1"] } : null,
-        ]}
-      >
+      <DetailHeaderFrame style={fullScreen ? { paddingTop: insets.top + space["1"] } : null}>
         {pinnedOnly ? (
           <PinnedOnlyHeader mode={mode} onBack={onBack} />
         ) : (
@@ -755,7 +750,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
             photoUrl={roomKind === "group" ? groupInfo.data?.avatar?.url ?? null : null}
           />
         )}
-      </View>
+      </DetailHeaderFrame>
 
       {pinnedOnly ? null : (
         <PinnedBar

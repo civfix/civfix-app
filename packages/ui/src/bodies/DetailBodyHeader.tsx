@@ -1,6 +1,5 @@
 import React from "react"
-import { StyleSheet, View } from "react-native"
-import { makeThemedStyles } from "../theme"
+import { DetailHeaderFrame } from "../shell/DetailHeaderFrame"
 import { ScreenHeader } from "../shell/ScreenHeader"
 
 /**
@@ -18,21 +17,9 @@ export interface DetailBodyHeaderProps {
 
 /** A body that owns its header (thread, person) renders the shared detail toolbar, in every layout. */
 export function DetailBodyHeader({ title, backLabel, onBack, compactTitle }: DetailBodyHeaderProps) {
-  const styles = useStyles()
   return (
-    <View style={styles.header}>
+    <DetailHeaderFrame>
       <ScreenHeader title={title} onBack={onBack} backLabel={backLabel} titleRole={compactTitle} />
-    </View>
+    </DetailHeaderFrame>
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  header: {
-    flexShrink: 0,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["1"],
-    backgroundColor: t.colors.bg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-}))

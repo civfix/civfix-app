@@ -17,20 +17,6 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
       justifyContent: "center",
     },
 
-    headerHost: {
-      backgroundColor: t.colors.bg,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: t.colors.separator,
-      paddingHorizontal: t.space["4"],
-    },
-    headerHostCompact: {
-      paddingTop: t.space["1"],
-      paddingBottom: t.space["1"],
-    },
-    headerHostExpanded: {
-      paddingTop: t.space["3"],
-      paddingBottom: t.space["2"],
-    },
 
     listHost: {
       flex: 1,

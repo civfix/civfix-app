@@ -2,7 +2,6 @@ import { MIN_TOUCH_TARGET, makeThemedStyles } from "../../theme"
 
 export const usePostComposerStyles = makeThemedStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.bg },
-  header: { paddingHorizontal: t.space["4"] },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: t.space["4"], paddingTop: t.space["2"], paddingBottom: t.space["10"] },
   fields: { gap: t.space["4"] },

@@ -84,14 +84,12 @@ describe("section actions are the shared tertiary Button", () => {
 })
 
 describe("the hoisted head's scroll edge", () => {
-  it("SearchBody's head and the conversation bar both draw the separator rule", () => {
+  it("SearchBody's head draws the separator rule; the conversation bar sits in the one detail header frame", () => {
     expect(searchBody).toMatch(
       /expandedHead: \{[\s\S]{0,400}?borderBottomWidth: 1, borderBottomColor: t\.colors\.separator/,
     )
-    // The conversation bar draws the hairline on every layout: its header sits over a transcript, not over map.
-    expect(convoStyles).toMatch(
-      /headerHost: \{[\s\S]{0,200}?borderBottomWidth: StyleSheet\.hairlineWidth,\s*borderBottomColor: t\.colors\.separator/,
-    )
+    expect(convoStyles).not.toMatch(/headerHost/)
+    expect(read("../ConversationBody.tsx")).toContain("<DetailHeaderFrame")
   })
 })
 

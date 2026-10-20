@@ -1,11 +1,10 @@
 import React from "react"
-import { View } from "react-native"
 import type { TFunction } from "i18next"
 import { makeThemedStyles } from "../../theme"
 import { ScreenHeader } from "../../shell/ScreenHeader"
+import { DetailHeaderFrame } from "../../shell/DetailHeaderFrame"
 import { Button } from "../../primitives/Button"
 import type { PostComposerModel } from "../postComposerModel"
-import { usePostComposerStyles } from "./postComposerStyles"
 
 /**
  * The composer's toolbar is the shared detail header used as a form header: close at the start, the task
@@ -27,10 +26,9 @@ export function ComposerHeader({
   submitDisabled: boolean
   posting: boolean
 }) {
-  const styles = usePostComposerStyles()
   const own = useStyles()
   return (
-    <View style={styles.header}>
+    <DetailHeaderFrame>
       <ScreenHeader
         title={presentation.title}
         leading="close"
@@ -49,7 +47,7 @@ export function ComposerHeader({
           ) : undefined
         }
       />
-    </View>
+    </DetailHeaderFrame>
   )
 }
 

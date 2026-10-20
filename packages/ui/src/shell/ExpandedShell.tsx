@@ -24,6 +24,7 @@ import { showBackAffordance } from "./backAffordance"
 import { hasDetailHeader } from "./SheetHeader.shared"
 import { detailTrailingActionFor, type DetailTrailingAction } from "./detailTrailingAction"
 import { DetailTrailingButton } from "./DetailTrailingButton"
+import { DetailHeaderFrame } from "./DetailHeaderFrame"
 import { cardStackOf, expandedFramePlan, NAV_FOOTPRINT, NAV_LEFT, NAV_TOP } from "./expandedFramePlan"
 import { DROP_PIN_CLEARANCE, DropPinPopover } from "./DropPinPopover"
 import { MapFirstRunHint } from "./MapFirstRunHint"
@@ -313,7 +314,7 @@ function PanelHeader({
   const styles = useStyles()
   const { t } = useT("nav")
   return (
-    <View style={styles.header}>
+    <DetailHeaderFrame>
       <ScreenHeader
         title={title}
         onBack={showBack ? () => useNavStore.getState().back() : undefined}
@@ -322,7 +323,7 @@ function PanelHeader({
         titleRole="label"
         titleProps={{ accessibilityRole: "header", "data-civfix-panel-heading": "", tabIndex: -1 }}
       />
-    </View>
+    </DetailHeaderFrame>
   )
 }
 
@@ -350,13 +351,6 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.bg,
     overflow: "hidden",
     zIndex: 60,
-  },
-  header: {
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["2"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-    backgroundColor: t.colors.bg,
   },
   fill: { flex: 1 },
   panelContent: { flex: 1 },

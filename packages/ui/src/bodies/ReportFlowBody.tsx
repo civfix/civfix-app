@@ -7,6 +7,7 @@ import { PortraitMapPickStep } from "../map"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
 import { ScreenHeader } from "../shell/ScreenHeader"
+import { DetailHeaderFrame } from "../shell/DetailHeaderFrame"
 import { announce } from "../announce"
 import { useCamera } from "../capabilities"
 import type { CapturedMedia } from "../capabilities"
@@ -114,9 +115,9 @@ export function ReportFlowBody() {
 
   return (
     <KeyboardPinnedSurface style={styles.root}>
-      <View style={styles.header}>
+      <DetailHeaderFrame>
         <ScreenHeader title={t("header.title")} leading="close" onBack={leave} backLabel={t("header.close")} />
-      </View>
+      </DetailHeaderFrame>
 
       {viewfinderVisible ? (
         <View style={styles.viewfinderLayer}>
@@ -171,13 +172,6 @@ export function ReportFlowBody() {
 
 const useStyles = makeThemedStyles((t) => ({
   root: { flex: 1 },
-  header: {
-    flexShrink: 0,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["1"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
   scroll: { flex: 1 },
   viewfinderLayer: {
     flex: 1,
