@@ -44,19 +44,14 @@
     "placeholder_named": "Write a reply…",
     "context": "Replying to {{handle}}",
     "signed_out": "Sign in to reply",
-    "attach_a11y": "Add to your reply",
     "expand_a11y": "Write a reply",
     "chars_left": "{{count}} left",
     "remove_event_a11y": "Remove the attached event",
     "remove_report_a11y": "Remove the attached report"
   },
   "attach": {
-    "title": "Add to your reply",
-    "photo": "Photo or video",
     "camera": "Camera",
-    "event": "Attach an event",
     "report": "Attach a report",
-    "back": "Back",
     "dismiss": "Dismiss"
   },
   "post_as": {

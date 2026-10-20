@@ -48,7 +48,7 @@ describe("a posted reply", () => {
   })
 
   it("closes an open attach sheet and scrolls the thread before the dock inset drops", () => {
-    expect(success).toContain("setAttachOpen(false)")
+    expect(success).toContain("setAttachKind(null)")
     expect(success.indexOf("grow.ref.current?.blur()")).toBeGreaterThan(
       success.indexOf("onPosted?.(post)"),
     )
@@ -72,10 +72,11 @@ describe("the reply attach sheet on iOS", () => {
   const sheetShell = sliceBetween(sheet, "export function ReplyAttachSheet(", "function PickerHeader(")
   const actionSheet = readFileSync(new URL("../../../primitives/AnchoredActionSheet.tsx", import.meta.url), "utf8")
 
-  it("stays mounted when it closes, so RN Modal can fire the onDismiss that runs Photo and Camera", () => {
-    expect(composer).not.toMatch(/\{attachOpen \? \(\s*<ReplyAttachSheet/)
-    expect(composer).toMatch(/<ReplyAttachSheet\s+visible=\{attachOpen\}/)
-    expect(sheetShell).toMatch(/<AnchoredActionSheet\s+visible=\{visible\}/)
+  it("stays mounted when it closes, so RN Modal can finish its dismiss before the list unmounts", () => {
+    expect(composer).not.toMatch(/\{attachKind \? \(\s*<ReplyAttachSheet/)
+    expect(composer).toMatch(/<ReplyAttachSheet\s+kind=\{attachKind\}/)
+    expect(sheetShell).toMatch(/<AnchoredActionSheet\s+visible=\{kind != null\}/)
+    expect(composer).toMatch(/icon=\{iconMap\.Image\}[\s\S]*icon=\{iconMap\.Calendar\}[\s\S]*icon=\{iconMap\.MapPin\}/)
     expect(actionSheet).toContain("onDismiss={onModalDismiss}")
   })
 

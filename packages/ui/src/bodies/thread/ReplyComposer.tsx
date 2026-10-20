@@ -1,7 +1,8 @@
 /**
  * The thread's docked reply bar. `useReplyDockInset()` lifts it by exactly the keyboard overlap (see that
  * file for why it cannot double-apply), the field is capped by `buildReplyComposerHeightPlan` and scrolls
- * internally past that, and attaching lives in the `ReplyAttachSheet` modal so it costs the bar nothing.
+ * internally past that, and the author's events and reports open in `ReplyAttachSheet` from the tools row, so
+ * a list never takes the bar's height.
  *
  * THREE INDEPENDENT LAYERS keep the Reply pill on screen, and none of them depends on a constant being
  * right: (a) the chrome around the field is MEASURED by two `onLayout` probes, so `REPLY_CHROME_FALLBACK`
@@ -62,7 +63,7 @@ import { resolvePostSubmit } from "../postComposerSubmit"
 import { normalizeHandle } from "../mentionText"
 import type { PostComposerMedia } from "../postComposerStore"
 import { ComposerAttachChip } from "./ComposerAttachChip"
-import { ReplyAttachSheet } from "./ReplyAttachSheet"
+import { ReplyAttachSheet, type ReplyAttachKind } from "./ReplyAttachSheet"
 import { useReplyDockInset } from "./useReplyDockInset"
 import { useReplyDraftStore, EMPTY_REPLY_DRAFT } from "./replyDraftStore"
 import {
@@ -142,11 +143,12 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
    * hairline; they stay expanded-only because the identical bar ships in the portrait thread.
    */
   const inCard = useLayoutMode() === "expanded"
-  const [attachOpen, setAttachOpen] = React.useState(false)
+  const [attachKind, setAttachKind] = React.useState<ReplyAttachKind | null>(null)
   const [attachAnchor, setAttachAnchor] = React.useState<AnchorRect | null>(null)
   const [chromeTop, setChromeTop] = React.useState<number | null>(null)
   const [chromeBottom, setChromeBottom] = React.useState<number | null>(null)
-  const plusRef = React.useRef<NativeView | null>(null)
+  const eventButtonRef = React.useRef<NativeView | null>(null)
+  const reportButtonRef = React.useRef<NativeView | null>(null)
   /** Set SYNCHRONOUSLY at the top of `send`: React state is async and a fast double-tap outruns it. */
   const submittingRef = React.useRef(false)
 
@@ -289,7 +291,7 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
           clearDraft(targetId)
           attachments.reset()
           setCarried([])
-          setAttachOpen(false)
+          setAttachKind(null)
           onPosted?.(post)
           if (REPLY_FOCUS_AFTER_SEND === "release") {
             grow.ref.current?.blur()
@@ -312,21 +314,20 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
     if (isComposerCancelKey(event)) grow.ref.current?.blur()
   }
 
-  const openAttachSheet = () => {
-    const trigger = plusRef.current
+  const openAttachList = (kind: ReplyAttachKind) => {
+    const trigger = (kind === "events" ? eventButtonRef : reportButtonRef).current
     if (trigger && typeof trigger.measureInWindow === "function") {
       trigger.measureInWindow((x, y, width, height) => {
         setAttachAnchor({ x, y, width, height })
-        setAttachOpen(true)
+        setAttachKind(kind)
       })
       return
     }
     setAttachAnchor(null)
-    setAttachOpen(true)
+    setAttachKind(kind)
   }
 
   const canAttachMedia = attachments.canAttach && media.length < POST_COMPOSER_MEDIA_CAP
-  const canAttachAnything = canAttachMedia || draft.attachedEventId == null || draft.attachedReportId == null
 
   // Signed out, the whole surface is one sign-in pill: both thread queries are auth-gated, so a
   // signed-out reader would otherwise get a permanently disabled grey Reply button on a dead screen.
@@ -455,9 +456,14 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
             ) : null}
 
             <ReplyToolsRow
-              plusRef={plusRef}
-              canAttach={canAttachAnything}
-              onAttach={openAttachSheet}
+              eventButtonRef={eventButtonRef}
+              reportButtonRef={reportButtonRef}
+              canAttachMedia={canAttachMedia}
+              onPhoto={() => void attachments.onAttach()}
+              onCamera={() => void attachments.onCapture()}
+              onEvent={() => openAttachList("events")}
+              onReport={() => openAttachList("reports")}
+              listOpen={attachKind}
               remaining={remaining}
               submitDisabled={submitDisabled}
               pending={create.isPending}
@@ -468,12 +474,9 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
       </View>
 
       <ReplyAttachSheet
-        visible={attachOpen}
-        onClose={() => setAttachOpen(false)}
+        kind={attachKind}
+        onClose={() => setAttachKind(null)}
         anchor={attachAnchor}
-        canAttachMedia={canAttachMedia}
-        onPhoto={() => void attachments.onAttach()}
-        onCamera={() => void attachments.onCapture()}
         attachedEventId={draft.attachedEventId}
         attachedReportId={draft.attachedReportId}
         onSelectEvent={(event: LinkedEventRef, _cleanup: CleanupDTO) =>
@@ -509,34 +512,76 @@ function SignedOutReplyPill({ restPad, onSignIn }: { restPad: number; onSignIn: 
   )
 }
 
+/**
+ * What a reply can carry, as the composer's toolbar glyphs (photo, camera on native, event, report), one tap
+ * each. The full composer names them in words; the bar has room only for the glyphs, which that toolbar
+ * teaches, and each keeps its name for assistive tech.
+ */
 function ReplyToolsRow({
-  plusRef,
-  canAttach,
-  onAttach,
+  eventButtonRef,
+  reportButtonRef,
+  canAttachMedia,
+  onPhoto,
+  onCamera,
+  onEvent,
+  onReport,
+  listOpen,
   remaining,
   submitDisabled,
   pending,
   onSend,
 }: {
-  plusRef: React.RefObject<NativeView | null>
-  canAttach: boolean
-  onAttach: () => void
+  eventButtonRef: React.RefObject<NativeView | null>
+  reportButtonRef: React.RefObject<NativeView | null>
+  canAttachMedia: boolean
+  onPhoto: () => void
+  onCamera: () => void
+  onEvent: () => void
+  onReport: () => void
+  listOpen: ReplyAttachKind | null
   remaining: number
   submitDisabled: boolean
   pending: boolean
   onSend: () => void
 }) {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("post-composer")
+  const tool = th.colors.text2
   return (
-    <View style={styles.toolsRow}>
+    <View style={styles.toolsRow} accessibilityRole="toolbar">
       <IconButton
-        ref={plusRef}
-        icon={iconMap.Plus}
-        accessibilityLabel={t("reply.attach_a11y")}
-        disabled={!canAttach}
-        onPress={onAttach}
-        style={styles.plus}
+        icon={iconMap.Image}
+        accessibilityLabel={t("add_media_a11y")}
+        color={tool}
+        disabled={!canAttachMedia}
+        onPress={onPhoto}
+        style={styles.firstTool}
+      />
+      {Platform.OS === "web" ? null : (
+        <IconButton
+          icon={iconMap.Camera}
+          accessibilityLabel={t("attach.camera")}
+          color={tool}
+          disabled={!canAttachMedia}
+          onPress={onCamera}
+        />
+      )}
+      <IconButton
+        ref={eventButtonRef}
+        icon={iconMap.Calendar}
+        accessibilityLabel={t("pills.event_a11y")}
+        color={tool}
+        expanded={listOpen === "events"}
+        onPress={onEvent}
+      />
+      <IconButton
+        ref={reportButtonRef}
+        icon={iconMap.MapPin}
+        accessibilityLabel={t("pills.report_a11y")}
+        color={tool}
+        expanded={listOpen === "reports"}
+        onPress={onReport}
       />
       <View style={styles.toolsSpacer} />
       {remaining <= COUNTER_VISIBLE_AT ? (
@@ -638,7 +683,7 @@ const useStyles = makeThemedStyles((t) => ({
   toolsSpacer: {
     flex: 1,
   },
-  plus: {
+  firstTool: {
     marginLeft: -t.space["3"],
   },
   counter: {

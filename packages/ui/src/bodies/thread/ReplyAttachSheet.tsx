@@ -1,193 +1,104 @@
 import React from "react"
-import { Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native"
+import { ScrollView, View, useWindowDimensions } from "react-native"
 import type { CleanupDTO, LinkedEventRef, ReportDTO } from "@civfix/contract"
-import {
-  focusRingProps,
-  makeThemedStyles,
-  useTheme,
-  webCursorPointer,
-  webHover,
-  webNoSelect,
-  webTransition,
-  MIN_TOUCH_TARGET,
-} from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import type { IconName } from "../../typography"
+import { makeThemedStyles } from "../../theme"
+import { Text } from "../../typography"
 import { useT } from "../../i18n"
 import { useAttendingCleanups, useMyReports } from "../../data"
 import type { AnchorRect } from "../../primitives/PopoverMenu"
-import { AnchoredActionSheet, type RunAfterDismiss } from "../../primitives/AnchoredActionSheet"
+import { AnchoredActionSheet } from "../../primitives/AnchoredActionSheet"
 import { LinkedEventCard } from "../LinkedEventCard"
 import { LinkedReportCard } from "../LinkedReportCard"
 import { buildComposerEventRef } from "../postComposerModel"
-import { BackButton } from "../../shell/ScreenHeader"
+import { ListActionButton } from "../postComposer/ListActionButton"
 
-type AttachLevel = "menu" | "events" | "reports"
+export type ReplyAttachKind = "events" | "reports"
 
-type MenuRowKey = "photo" | "camera" | "event" | "report"
-
-const ROW_ICON: Record<MenuRowKey, IconName> = {
-  photo: "Image",
-  camera: "Camera",
-  event: "Calendar",
-  report: "MapPin",
-}
-
-const CARD_WIDTH = 264
+const CARD_WIDTH = 300
 const CARD_MAX_WIDTH = 360
 const PICKER_MAX_HEIGHT_FRACTION = 0.5
 
 export interface ReplyAttachSheetProps {
-  visible: boolean
+  kind: ReplyAttachKind | null
   onClose: () => void
   anchor?: AnchorRect | null
-  canAttachMedia: boolean
-  onPhoto: () => void
-  onCamera: () => void
   attachedEventId: string | null
   attachedReportId: string | null
   onSelectEvent: (event: LinkedEventRef, cleanup: CleanupDTO) => void
   onSelectReport: (report: ReportDTO) => void
 }
 
+/**
+ * The author's events or reports, opened straight from the reply bar's Event or Report button: one level,
+ * the same selectable cards as the composer's list, and a pick attaches and closes.
+ */
 export function ReplyAttachSheet({
-  visible,
+  kind,
   onClose,
   anchor,
-  canAttachMedia,
-  onPhoto,
-  onCamera,
   attachedEventId,
   attachedReportId,
   onSelectEvent,
   onSelectReport,
 }: ReplyAttachSheetProps) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("post-composer")
   const { height: winH } = useWindowDimensions()
-  const [level, setLevel] = React.useState<AttachLevel>("menu")
-  // Reset while rendering, not in an effect, so a reopened sheet never paints the last picker for a frame.
-  const [shownVisible, setShownVisible] = React.useState(visible)
-  if (visible !== shownVisible) {
-    setShownVisible(visible)
-    if (visible) setLevel("menu")
-  }
-
-  const rows: readonly MenuRowKey[] =
-    Platform.OS === "web"
-      ? (["photo", "event", "report"] as const)
-      : (["photo", "camera", "event", "report"] as const)
-
-  const chooseRow = (key: MenuRowKey, runAfterDismiss: RunAfterDismiss) => {
-    if (key === "event") {
-      setLevel("events")
-      return
-    }
-    if (key === "report") {
-      setLevel("reports")
-      return
-    }
-    runAfterDismiss(key === "photo" ? onPhoto : onCamera)
-  }
-
-  const renderMenuRow = (key: MenuRowKey, runAfterDismiss: RunAfterDismiss) => {
-    const label = t(`attach.${key}`)
-    const disabled = (key === "photo" || key === "camera") && !canAttachMedia
-    return (
-      <Pressable
-        key={key}
-        onPress={() => chooseRow(key, runAfterDismiss)}
-        disabled={disabled}
-        accessibilityRole="menuitem"
-        accessibilityLabel={label}
-        accessibilityState={{ disabled }}
-        {...focusRingProps}
-        style={(state) => [
-          styles.row,
-          webTransition,
-          webCursorPointer,
-          webHover(state) ? styles.rowHovered : null,
-          state.pressed ? styles.rowPressed : null,
-          disabled ? styles.rowDisabled : null,
-        ]}
-      >
-        <Icon icon={iconMap[ROW_ICON[key]]} size="md" color={th.colors.action} />
-        <Text variant="body" numberOfLines={1} style={[styles.rowLabel, webNoSelect]}>
-          {label}
-        </Text>
-      </Pressable>
-    )
-  }
-
+  // The sheet animates out after `kind` clears, so the last list stays mounted until it has gone.
+  const [shownKind, setShownKind] = React.useState<ReplyAttachKind>(kind ?? "events")
+  if (kind && kind !== shownKind) setShownKind(kind)
   const maxHeight = Math.round(winH * PICKER_MAX_HEIGHT_FRACTION)
-  const backToMenu = () => setLevel("menu")
-  const pickerBody = () =>
-    level === "events" ? (
-      <EventsPicker
-        maxHeight={maxHeight}
-        attachedEventId={attachedEventId}
-        onBack={backToMenu}
-        onSelect={(event, cleanup) => {
-          onSelectEvent(event, cleanup)
-          onClose()
-        }}
-      />
-    ) : (
-      <ReportsPicker
-        maxHeight={maxHeight}
-        attachedReportId={attachedReportId}
-        onBack={backToMenu}
-        onSelect={(report) => {
-          onSelectReport(report)
-          onClose()
-        }}
-      />
-    )
 
   return (
     <AnchoredActionSheet
-      visible={visible}
+      visible={kind != null}
       onClose={onClose}
       anchor={anchor}
       cardWidth={CARD_WIDTH}
       cardMaxWidth={CARD_MAX_WIDTH}
       dismissLabel={t("attach.dismiss")}
     >
-      {(runAfterDismiss) =>
-        level === "menu" ? <>{rows.map((key) => renderMenuRow(key, runAfterDismiss))}</> : pickerBody()
+      {() =>
+        shownKind === "events" ? (
+          <EventsPicker
+            maxHeight={maxHeight}
+            attachedEventId={attachedEventId}
+            onSelect={(event, cleanup) => {
+              onSelectEvent(event, cleanup)
+              onClose()
+            }}
+          />
+        ) : (
+          <ReportsPicker
+            maxHeight={maxHeight}
+            attachedReportId={attachedReportId}
+            onSelect={(report) => {
+              onSelectReport(report)
+              onClose()
+            }}
+          />
+        )
       }
     </AnchoredActionSheet>
   )
 }
 
-interface PickerHeaderProps {
-  title: string
-  onBack: () => void
-}
-
-function PickerHeader({ title, onBack }: PickerHeaderProps) {
+function PickerHeader({ title }: { title: string }) {
   const styles = useStyles()
-  const { t } = useT("post-composer")
   return (
-    <View style={styles.pickerHeader}>
-      <BackButton onPress={onBack} accessibilityLabel={t("attach.back")} />
-      <Text variant="headline" style={styles.pickerTitle} numberOfLines={1}>
-        {title}
-      </Text>
-    </View>
+    <Text variant="headline" accessibilityRole="header" style={styles.pickerTitle} numberOfLines={1}>
+      {title}
+    </Text>
   )
 }
 
 interface EventsPickerProps {
   maxHeight: number
   attachedEventId: string | null
-  onBack: () => void
   onSelect: (event: LinkedEventRef, cleanup: CleanupDTO) => void
 }
 
 /** Its own component so the candidate query runs only once this level opens, not for every thread read. */
-function EventsPicker({ maxHeight, attachedEventId, onBack, onSelect }: EventsPickerProps) {
+function EventsPicker({ maxHeight, attachedEventId, onSelect }: EventsPickerProps) {
   const styles = useStyles()
   const { t } = useT("post-composer")
   const { t: tCommon } = useT("common")
@@ -195,7 +106,7 @@ function EventsPicker({ maxHeight, attachedEventId, onBack, onSelect }: EventsPi
   const eventItems = events.data ?? []
   return (
     <>
-      <PickerHeader title={t("attach.event")} onBack={onBack} />
+      <PickerHeader title={t("section.events")} />
       <ScrollView style={{ maxHeight }} contentContainerStyle={styles.pickerContent}>
         {events.isLoading ? (
           <View
@@ -229,12 +140,11 @@ function EventsPicker({ maxHeight, attachedEventId, onBack, onSelect }: EventsPi
 interface ReportsPickerProps {
   maxHeight: number
   attachedReportId: string | null
-  onBack: () => void
   onSelect: (report: ReportDTO) => void
 }
 
 /** Its own component so the candidate query runs only once this level opens, not for every thread read. */
-function ReportsPicker({ maxHeight, attachedReportId, onBack, onSelect }: ReportsPickerProps) {
+function ReportsPicker({ maxHeight, attachedReportId, onSelect }: ReportsPickerProps) {
   const styles = useStyles()
   const { t } = useT("post-composer")
   const { t: tCommon } = useT("common")
@@ -245,7 +155,7 @@ function ReportsPicker({ maxHeight, attachedReportId, onBack, onSelect }: Report
   )
   return (
     <>
-      <PickerHeader title={t("attach.report")} onBack={onBack} />
+      <PickerHeader title={t("section.reports")} />
       <ScrollView style={{ maxHeight }} contentContainerStyle={styles.pickerContent}>
         {reports.isLoading ? (
           <View
@@ -264,24 +174,21 @@ function ReportsPicker({ maxHeight, attachedReportId, onBack, onSelect }: Report
             key={report.id}
             report={report}
             layout="list"
+            headline="title"
             selectable
             selected={report.id === attachedReportId}
             onPress={() => onSelect(report)}
           />
         ))}
         {reports.hasNextPage ? (
-          <Pressable
-            accessibilityRole="button"
+          <ListActionButton
+            label={t("section.show_more")}
             accessibilityState={{ disabled: reports.isFetchingNextPage }}
             disabled={reports.isFetchingNextPage}
             onPress={() => {
               if (reports.hasNextPage && !reports.isFetchingNextPage) void reports.fetchNextPage()
             }}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.listAction, pressed ? styles.rowPressed : null]}
-          >
-            <Text variant="footnoteStrong" style={styles.listActionText}>{t("section.show_more")}</Text>
-          </Pressable>
+          />
         ) : null}
       </ScrollView>
     </>
@@ -289,46 +196,10 @@ function ReportsPicker({ maxHeight, attachedReportId, onBack, onSelect }: Report
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  row: {
-    minHeight: 52,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.md,
-  },
-  rowHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  rowPressed: {
-    backgroundColor: t.colors.fill,
-    opacity: 0.85,
-  },
-  rowDisabled: {
-    opacity: 0.45,
-  },
-  rowLabel: {
-    flex: 1,
-    minWidth: 0,
-    ...t.type.body,
-  },
-  pickerHeader: {
-    height: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    paddingRight: t.space["3"],
-  },
-  backButton: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: t.radius.md,
-  },
   pickerTitle: {
-    flex: 1,
-    minWidth: 0,
+    paddingHorizontal: t.space["3"],
+    paddingTop: t.space["2"],
+    paddingBottom: t.space["2"],
     color: t.colors.text,
   },
   pickerContent: {
@@ -337,23 +208,13 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["2"],
   },
   placeholder: {
-    height: 72,
-    borderRadius: t.radius.lg,
+    height: 64,
+    borderRadius: t.radius.md,
     backgroundColor: t.colors.fill,
   },
   empty: {
-    padding: t.space["4"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
+    paddingHorizontal: t.space["3"],
+    paddingVertical: t.space["2"],
     color: t.colors.text2,
-  },
-  listAction: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    paddingHorizontal: t.space["2"],
-    borderRadius: t.radius.pill,
-  },
-  listActionText: {
-    color: t.colors.text,
   },
 }))

@@ -44,19 +44,14 @@
     "placeholder_named": "Escribe una respuesta…",
     "context": "Respondiendo a {{handle}}",
     "signed_out": "Inicia sesion para responder",
-    "attach_a11y": "Anadir a tu respuesta",
     "expand_a11y": "Escribir una respuesta",
     "chars_left": "Quedan {{count}}",
     "remove_event_a11y": "Quitar el evento adjunto",
     "remove_report_a11y": "Quitar la denuncia adjunta"
   },
   "attach": {
-    "title": "Anadir a tu respuesta",
-    "photo": "Foto o video",
     "camera": "Camara",
-    "event": "Adjuntar un evento",
     "report": "Adjuntar una denuncia",
-    "back": "Atras",
     "dismiss": "Cerrar"
   },
   "post_as": {

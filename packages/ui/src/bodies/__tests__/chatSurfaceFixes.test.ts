@@ -129,9 +129,9 @@ describe("room switch resets the pin cycle without a stale frame", () => {
     expect(PIN_CYCLE).toMatch(/if \(cycleRoom !== roomKey\) \{\s*setCycleRoom\(roomKey\)\s*setPinActiveIndex\(0\)/)
   })
 
-  it("resets the reply attach sheet to its menu the same way", () => {
-    expect(REPLY_SHEET).not.toMatch(/useEffect\(\(\) => \{\s*if \(visible\) setLevel\("menu"\)/)
-    expect(REPLY_SHEET).toMatch(/if \(visible !== shownVisible\) \{\s*setShownVisible\(visible\)\s*if \(visible\) setLevel\("menu"\)/)
+  it("switches the reply attach sheet's list while rendering, so a reopened sheet never paints the last list", () => {
+    expect(REPLY_SHEET).not.toContain("useEffect(")
+    expect(REPLY_SHEET).toMatch(/if \(kind && kind !== shownKind\) setShownKind\(kind\)/)
   })
 })
 

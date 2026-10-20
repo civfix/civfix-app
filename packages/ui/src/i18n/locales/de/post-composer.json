@@ -44,19 +44,14 @@
     "placeholder_named": "Antwort schreiben…",
     "context": "Antwort an {{handle}}",
     "signed_out": "Zum Antworten anmelden",
-    "attach_a11y": "Zu deiner Antwort hinzufuegen",
     "expand_a11y": "Antwort schreiben",
     "chars_left": "Noch {{count}}",
     "remove_event_a11y": "Angehaengte Veranstaltung entfernen",
     "remove_report_a11y": "Angehaengte Meldung entfernen"
   },
   "attach": {
-    "title": "Zu deiner Antwort hinzufuegen",
-    "photo": "Foto oder Video",
     "camera": "Kamera",
-    "event": "Veranstaltung anhaengen",
     "report": "Meldung anhaengen",
-    "back": "Zurueck",
     "dismiss": "Schliessen"
   },
   "post_as": {

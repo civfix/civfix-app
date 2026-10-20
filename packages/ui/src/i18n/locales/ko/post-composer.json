@@ -44,19 +44,14 @@
     "placeholder_named": "답글 쓰기…",
     "context": "{{handle}}님에게 답글",
     "signed_out": "답글을 남기려면 로그인하세요",
-    "attach_a11y": "답글에 추가",
     "expand_a11y": "답글 작성",
     "chars_left": "{{count}}자 남음",
     "remove_event_a11y": "첨부한 이벤트 제거",
     "remove_report_a11y": "첨부한 신고 제거"
   },
   "attach": {
-    "title": "답글에 추가",
-    "photo": "사진 또는 동영상",
     "camera": "카메라",
-    "event": "이벤트 첨부",
     "report": "신고 첨부",
-    "back": "뒤로",
     "dismiss": "닫기"
   },
   "post_as": {
