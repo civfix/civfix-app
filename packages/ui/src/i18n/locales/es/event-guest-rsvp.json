@@ -16,7 +16,8 @@
     "cancel": "Cancelar",
     "ticket_label": "Tipo de entrada",
     "name_helper": "El anfitrión verá este nombre.",
-    "email_helper": "El código y tu confirmación llegarán aquí."
+    "email_helper": "El código y tu confirmación llegarán aquí.",
+    "slot_note": "Los invitados quedan inscritos en el evento, no en un puesto; el anfitrión te dirá dónde ayudar."
   },
   "code": {
     "caption_email": "Escribe el código de 6 dígitos enviado a {{contact}}.",

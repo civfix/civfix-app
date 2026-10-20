@@ -8,6 +8,7 @@ import { Trans, useT } from "@civfix/ui/i18n"
 import type { Translate } from "@civfix/ui/i18n"
 
 import { TURNSTILE_SITEKEY } from "@/lib/turnstile"
+import { useUiStore } from "@/store/ui-store"
 
 import { QuestionField } from "./registration-question-field"
 import { useRegistrationFlow, type RegistrationFlow } from "./use-registration-flow"
@@ -28,14 +29,16 @@ export function RegistrationWidget({ page, initialAccessCode }: RegistrationWidg
   const { t } = useT("web-signup")
   const flow = useRegistrationFlow(page, initialAccessCode)
 
+  // The page's facts already state a closed window in their status line; this section keeps its own name
+  // and says only what follows from it, so the state is not announced twice.
   if (flow.windowState === "cancelled") {
-    return <WidgetNotice title={t("widget.cancelled_title")}>{t("widget.cancelled_body")}</WidgetNotice>
+    return <WidgetNotice title={t("form.title_register")}>{t("widget.cancelled_body")}</WidgetNotice>
   }
   if (flow.windowState === "closed") {
-    return <WidgetNotice title={t("widget.closed_title")}>{t("widget.closed_body")}</WidgetNotice>
+    return <WidgetNotice title={t("form.title_register")}>{t("widget.closed_body")}</WidgetNotice>
   }
   if (flow.windowState === "not_yet_open") {
-    return <WidgetNotice title={t("widget.not_yet_open_title")}>{t("widget.not_yet_open_body")}</WidgetNotice>
+    return <WidgetNotice title={t("form.title_register")}>{t("widget.not_yet_open_body")}</WidgetNotice>
   }
 
   if (flow.step.kind === "registered") {
@@ -131,6 +134,8 @@ function GuestCodeStep({ flow, t, errorMessage }: StepProps) {
 
 /** A full event: no form to fill in, only the waitlist for a member, or the reason a guest cannot join it. */
 function FullNotice({ flow, t, errorMessage }: StepProps) {
+  // Signing in on this page turns the same section into Join the waitlist, so the way on stays here.
+  const openAuthModal = useUiStore((store) => store.openAuthModal)
   const body = !flow.waitlistOffered
     ? t("form.full_none")
     : flow.guestWaitlistBlocked
@@ -138,7 +143,7 @@ function FullNotice({ flow, t, errorMessage }: StepProps) {
       : t("form.full_waitlist")
   return (
     <section className="signup-widget" aria-labelledby="signup-widget-heading">
-      <h2 id="signup-widget-heading">{t("form.title_full")}</h2>
+      <h2 id="signup-widget-heading">{t("form.title_register")}</h2>
       <p className="signup-lede">{body}</p>
       {errorMessage}
       {flow.canWaitlist ? (
@@ -154,6 +159,10 @@ function FullNotice({ flow, t, errorMessage }: StepProps) {
         >
           <BusySpinner busy={flow.busy} />
           {t("form.join_waitlist")}
+        </button>
+      ) : flow.guestWaitlistBlocked ? (
+        <button type="button" className="signup-button" data-variant="secondary" onClick={openAuthModal}>
+          {t("form.sign_in_to_waitlist")}
         </button>
       ) : null}
     </section>

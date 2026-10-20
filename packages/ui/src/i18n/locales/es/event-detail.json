@@ -11,6 +11,7 @@
     "waitlist_position": "puesto {{position}}",
     "now": "En curso",
     "you_held": "te inscribiste en {{slot}}",
+    "as_guest": "como invitado, {{name}}",
     "spots_one": "{{count}} lugar",
     "spots_other": "{{count}} lugares",
     "spots_as_one": "{{type}}, {{count}} lugar",
@@ -75,8 +76,10 @@
   },
   "state": {
     "unavailable_title": "Este evento no está disponible",
-    "unavailable_body": "Puede que lo hayan eliminado o que estés sin conexión.",
-    "unavailable_cta": "Ver todos los eventos"
+    "unavailable_body": "Puede que lo hayan eliminado.",
+    "unavailable_cta": "Ver todos los eventos",
+    "error_title": "Este evento no se cargó",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "receipt": {
     "pending": "El anfitrión aún no registró las horas.",
@@ -135,5 +138,8 @@
   "about": {
     "heading": "Información"
   },
-  "code_line": "Código del evento {{code}}"
+  "code_line": "Código del evento {{code}}",
+  "going_line_none": "Nadie va todavía",
+  "going_line_one": "{{count}} van",
+  "going_line_other": "{{count}} van"
 }

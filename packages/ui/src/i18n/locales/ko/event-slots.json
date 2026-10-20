@@ -1,10 +1,10 @@
 {
   "block": {
     "heading": "신청 역할",
-    "filled": "{{capacity}}자리 중 {{claimed}}자리 신청",
-    "signed_up_other": "{{count}}명 신청",
-    "none_signed_up": "아직 신청한 사람이 없습니다",
-    "none_yet": "주최자가 아직 신청 역할을 추가하지 않았습니다."
+    "filled": "{{capacity}}자리 중 {{claimed}}자리 찼어요",
+    "none_signed_up": "아직 고른 역할이 없어요",
+    "none_yet": "주최자가 아직 신청 역할을 추가하지 않았습니다.",
+    "signed_up_other": "{{count}}명 역할 선택"
   },
   "row": {
     "open": "모집 중",

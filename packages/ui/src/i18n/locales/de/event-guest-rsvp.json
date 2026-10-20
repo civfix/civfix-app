@@ -1,5 +1,5 @@
 {
-  "title": "Als Gast anmelden",
+  "title": "Als Gast eintragen",
   "dismiss_a11y": "Schließen",
   "form": {
     "caption": "Kein Konto nötig. Du bekommst einen Einmalcode, um zu bestätigen, dass du es bist.",
@@ -16,7 +16,8 @@
     "cancel": "Abbrechen",
     "ticket_label": "Ticketart",
     "name_helper": "Der Gastgeber sieht diesen Namen.",
-    "email_helper": "Code und Bestätigung gehen an diese Adresse."
+    "email_helper": "Code und Bestätigung gehen an diese Adresse.",
+    "slot_note": "Gäste sind für das Event eingetragen, nicht für eine Aufgabe; der Gastgeber sagt dir, wo du hilfst."
   },
   "code": {
     "caption_email": "Gib den 6-stelligen Code ein, der an {{contact}} ging.",

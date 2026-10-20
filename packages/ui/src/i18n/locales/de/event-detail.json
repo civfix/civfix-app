@@ -11,6 +11,7 @@
     "waitlist_position": "Platz {{position}}",
     "now": "Läuft gerade",
     "you_held": "du warst bei {{slot}}",
+    "as_guest": "als Gast, {{name}}",
     "spots_one": "{{count}} Platz",
     "spots_other": "{{count}} Plätze",
     "spots_as_one": "{{type}}, {{count}} Platz",
@@ -75,8 +76,10 @@
   },
   "state": {
     "unavailable_title": "Dieses Event ist nicht verfügbar",
-    "unavailable_body": "Es wurde vielleicht entfernt, oder du bist offline.",
-    "unavailable_cta": "Alle Events ansehen"
+    "unavailable_body": "Es wurde vielleicht entfernt.",
+    "unavailable_cta": "Alle Events ansehen",
+    "error_title": "Dieses Event wurde nicht geladen",
+    "error_body": "Prüf deine Verbindung und versuch es nochmal."
   },
   "receipt": {
     "pending": "Der Gastgeber hat noch keine Stunden eingetragen.",
@@ -135,5 +138,8 @@
   "about": {
     "heading": "Infos"
   },
-  "code_line": "Event-Code {{code}}"
+  "code_line": "Event-Code {{code}}",
+  "going_line_none": "Noch niemand dabei",
+  "going_line_one": "{{count}} Teilnehmer",
+  "going_line_other": "{{count}} Teilnehmer"
 }

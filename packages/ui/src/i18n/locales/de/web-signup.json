@@ -67,7 +67,7 @@
     "title_register": "Anmelden",
     "title_full": "Diese Veranstaltung ist ausgebucht",
     "full_none": "Es sind keine Plätze mehr frei.",
-    "full_guest": "Für die Warteliste brauchst du ein civfix-Konto, damit wir dir bei einem freien Platz schreiben können. Melde dich bei civfix an.",
+    "full_guest": "Für die Warteliste brauchst du ein civfix-Konto, damit wir dir bei einem freien Platz schreiben können.",
     "full_waitlist": "Trag dich auf die Warteliste ein, um eine E-Mail zu bekommen, wenn ein Platz frei wird.",
     "ticket_legend": "Wähl einen Platz",
     "ticket_sold_out": "Voll",
@@ -85,7 +85,8 @@
     "access_code_hint": "Der Gastgeber gibt diesen Code an eingeladene Personen.",
     "name_hint": "Der Gastgeber sieht diesen Namen.",
     "party_hint_one": "Bis zu {{count}} Person, du eingeschlossen",
-    "party_hint_other": "Bis zu {{count}} Personen, du eingeschlossen"
+    "party_hint_other": "Bis zu {{count}} Personen, du eingeschlossen",
+    "sign_in_to_waitlist": "Anmelden für die Warteliste"
   },
   "home_a11y": "civfix-Karte",
   "jump": "Anmelden"

@@ -16,7 +16,8 @@
     "cancel": "Cancel",
     "ticket_label": "Ticket type",
     "name_helper": "The host sees this name.",
-    "email_helper": "The code and your confirmation go here."
+    "email_helper": "The code and your confirmation go here.",
+    "slot_note": "Guests are signed up for the event, not a slot; the host tells you where to help."
   },
   "code": {
     "caption_email": "Enter the 6-digit code sent to {{contact}}.",

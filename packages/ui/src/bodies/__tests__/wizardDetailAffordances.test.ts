@@ -141,13 +141,15 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
     expect(eventDetail.match(/<EventSlotsBlock/g) ?? []).toHaveLength(1)
   })
 
-  it("keeps Share, Repost, Flag and Leave in one title menu, so nothing competes with the board", () => {
+  it("keeps Share in reach as a button and Repost, Flag and Leave in one title menu", () => {
     const titleRow = eventDetail.match(/<View style=\{styles\.titleRow\}>[\s\S]*?\n {6}<\/View>/)?.[0] ?? ""
     expect(titleRow).toContain("iconMap.Ellipsis")
     expect(titleRow).toContain("<PopoverMenu")
-    for (const key of ['key: "share"', 'key: "repost"', 'key: "flag"', 'key: "leave"']) {
+    for (const key of ['key: "repost"', 'key: "flag"', 'key: "leave"']) {
       expect(eventDetail).toContain(key)
     }
+    expect(eventDetail).not.toContain('key: "share"')
+    expect(eventDetail).toContain('label={t("actions.share")}')
   })
 
   it("gives a member an explicit, destructive way out that asks first", () => {

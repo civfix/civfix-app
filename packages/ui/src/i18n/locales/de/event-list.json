@@ -21,7 +21,7 @@
     },
     "none": {
       "title": "Keine anstehenden Events",
-      "body": "Hier erscheinen Events aus deiner Nachbarschaft.",
+      "body": "Wenn jemand in deiner Nähe ein Event erstellt, erscheint es hier.",
       "host": "Event veranstalten"
     }
   }
