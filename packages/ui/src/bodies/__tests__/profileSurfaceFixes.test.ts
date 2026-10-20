@@ -18,10 +18,10 @@ describe("another person's profile", () => {
   it("confirms a block in the house danger dialog with a destructive confirm and a busy state", () => {
     expect(src).not.toMatch(/import \{[^}]*\bModal\b[^}]*\} from "react-native"/)
     expect(src).not.toContain('accessibilityRole="alert"')
-    expect(src).toMatch(/<ModalCardSheet\s*visible=\{confirmingBlock\}[\s\S]{0,400}variant="destructive"/)
-    expect(src).toMatch(
-      /<Button\s*label=\{t\("block\.confirm"\)\}\s*variant="destructive"\s*onPress=\{confirmBlock\}\s*loading=\{blockUser\.isPending\}/,
-    )
+    expect(src).toMatch(/<ConfirmSheet\s*visible=\{confirmingBlock\}/)
+    expect(src).toContain('confirmLabel={t("block.confirm")}')
+    expect(src).toContain("onConfirm={confirmBlock}")
+    expect(src).toContain("pending={blockUser.isPending}")
   })
 })
 

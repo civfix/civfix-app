@@ -67,12 +67,13 @@ describe("PostOverflowMenu mounts on demand", () => {
     }
   })
 
-  it("confirms the delete IN the menu, never in an Alert that outlives it", () => {
+  it("confirms the delete in the shared ConfirmSheet this menu owns, never in an Alert that outlives it", () => {
     // A native Alert fired from a PopoverMenu row outlives the popover (it closes before running onPress),
-    // so it could sit over an unmounted row; a second menu step cannot outlive the surface that owns it.
+    // so it could sit over an unmounted row; a sheet owned by the same subtree cannot outlive it.
     expect(source).not.toMatch(/\bAlert\b/)
     expect(source).toMatch(/onPress: \(\) => onConfirmingDeleteChange\(true\)/)
-    expect(source).toMatch(/key: "confirm-delete"/)
+    expect(source).toContain("<ConfirmSheet")
+    expect(source).toContain('title={t("post_card.menu.delete_title")}')
     expect(source).toMatch(/visible=\{visible && !confirmingDelete\}/)
     expect(source).toMatch(/visible=\{confirmingDelete\}/)
   })

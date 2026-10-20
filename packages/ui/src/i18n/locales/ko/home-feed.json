@@ -74,6 +74,8 @@
       "view_profile": "프로필 보기",
       "delete": "게시물 삭제",
       "delete_confirm": "게시물 삭제",
+      "delete_title": "이 게시물을 삭제할까요?",
+      "delete_body": "피드와 대화에서 사라집니다. 되돌릴 수 없습니다.",
       "cancel": "취소",
       "delete_failed": "게시물을 삭제하지 못했어요. 다시 시도해 주세요.",
       "report": "게시물 신고",

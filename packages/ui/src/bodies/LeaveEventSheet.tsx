@@ -1,8 +1,5 @@
-import React, { useCallback } from "react"
-import { Button } from "../primitives/Button"
-import { ModalCardSheet } from "../primitives/ModalCardSheet"
-import { Text } from "../typography"
-import { useTheme } from "../theme"
+import React from "react"
+import { ConfirmSheet } from "../primitives/ConfirmSheet"
 import { useT } from "../i18n"
 
 export type LeaveEventKind = "member" | "registration" | "waitlist"
@@ -26,17 +23,8 @@ export interface LeaveEventSheetProps {
  * and the destructive button repeats the question's verb (DECISIONS: destructive confirms).
  */
 export function LeaveEventSheet({ visible, kind, slotTitle, spots = 1, pending, error, onConfirm, onClose }: LeaveEventSheetProps) {
-  const th = useTheme()
   const { t } = useT("event-detail")
   const waitlist = kind === "waitlist"
-
-  const dismiss = useCallback(() => {
-    if (!pending) onClose()
-  }, [onClose, pending])
-  const confirm = useCallback(() => {
-    if (!pending) onConfirm()
-  }, [onConfirm, pending])
-
   const body =
     kind === "waitlist"
       ? t("leave.body_waitlist")
@@ -47,30 +35,16 @@ export function LeaveEventSheet({ visible, kind, slotTitle, spots = 1, pending, 
           : t("leave.body_member")
 
   return (
-    <ModalCardSheet
+    <ConfirmSheet
       visible={visible}
-      onClose={dismiss}
-      onCommit={confirm}
       title={waitlist ? t("leave.title_waitlist") : t("leave.title")}
-      dismissLabel={t("common:dismiss")}
-      backdropDismissDisabled={pending}
+      body={body}
+      cancelLabel={t("common:cancel")}
+      confirmLabel={waitlist ? t("leave.confirm_waitlist") : t("leave.confirm")}
+      pending={pending}
       error={error ?? null}
-      actions={
-        <>
-          <Button variant="secondary" label={t("common:cancel")} disabled={pending} onPress={dismiss} />
-          <Button
-            variant="destructive"
-            label={waitlist ? t("leave.confirm_waitlist") : t("leave.confirm")}
-            onPress={confirm}
-            loading={pending}
-            disabled={pending}
-          />
-        </>
-      }
-    >
-      <Text variant="body" color={th.colors.text2}>
-        {body}
-      </Text>
-    </ModalCardSheet>
+      onCancel={onClose}
+      onConfirm={onConfirm}
+    />
   )
 }

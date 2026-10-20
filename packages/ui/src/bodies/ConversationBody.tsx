@@ -22,7 +22,7 @@ import { idKeyExtractor } from "../primitives/listKeys"
 import { clearThreadJumpParam } from "../nav/verbs"
 import { clockTime, todayKey, withinEditWindow, type DayLabelOptions } from "./relativeTime"
 import { ConvoBar, ConvoOverflowMenu, CONVO_MARK_SIZE, type ConvoMenuSpec } from "./conversation/ConvoBar"
-import { ChatConfirmSheet } from "./conversation/ChatConfirmSheet"
+import { ConfirmSheet } from "../primitives/ConfirmSheet"
 import { ReportMark } from "../map/ReportMark"
 import { reportKindLabelKey } from "../report/categoryLabel"
 import { Bubble, DaySeparator } from "./conversation/MessageBubble"
@@ -773,7 +773,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
         <ConvoOverflowMenu visible={menuOpen} anchorRect={menuRect} onClose={() => setMenuOpen(false)} spec={menuSpec} />
       )}
 
-      <ChatConfirmSheet
+      <ConfirmSheet
         visible={blockTarget !== null}
         title={t("block_confirm.title", { name: blockTarget?.name ?? "" })}
         body={blockTarget?.isDm ? t("block_confirm.body_dm") : t("block_confirm.body_group")}
@@ -783,7 +783,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
         onCancel={cancelBlock}
         onConfirm={confirmBlock}
       />
-      <ChatConfirmSheet
+      <ConfirmSheet
         visible={leaveOpen}
         title={t("leave_confirm.title")}
         body={t("leave_confirm.body")}

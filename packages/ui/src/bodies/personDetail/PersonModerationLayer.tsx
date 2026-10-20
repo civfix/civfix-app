@@ -1,15 +1,8 @@
 import React from "react"
-import { Text } from "../../typography"
-import {
-  ModalCardSheet,
-  PopoverMenu,
-  Button,
-  ReportContentSheet,
-} from "../../primitives"
+import { ConfirmSheet, PopoverMenu, ReportContentSheet } from "../../primitives"
 import type { PopoverMenuItem } from "../../primitives"
 import { useT } from "../../i18n"
 import type { PersonModeration } from "./usePersonModeration"
-import { usePersonDetailStyles } from "./personDetailStyles"
 
 export function PersonModerationLayer({
   name,
@@ -20,7 +13,6 @@ export function PersonModerationLayer({
   menuItems: PopoverMenuItem[]
   moderation: PersonModeration
 }) {
-  const styles = usePersonDetailStyles()
   const { t } = useT("profile-person")
   const {
     menuOpen,
@@ -45,27 +37,16 @@ export function PersonModerationLayer({
         items={menuItems}
       />
 
-      <ModalCardSheet
+      <ConfirmSheet
         visible={confirmingBlock}
-        onClose={closeBlockConfirm}
         title={t("block.title", { name })}
-        dismissLabel={t("block.cancel")}
-        actions={
-          <>
-            <Button variant="secondary" label={t("block.cancel")} onPress={closeBlockConfirm} />
-            <Button
-              label={t("block.confirm")}
-              variant="destructive"
-              onPress={confirmBlock}
-              loading={blockUser.isPending}
-            />
-          </>
-        }
-      >
-        <Text variant="footnote" style={styles.confirmText}>
-          {t("block.body")}
-        </Text>
-      </ModalCardSheet>
+        body={t("block.body")}
+        cancelLabel={t("block.cancel")}
+        confirmLabel={t("block.confirm")}
+        pending={blockUser.isPending}
+        onCancel={closeBlockConfirm}
+        onConfirm={confirmBlock}
+      />
 
       <ReportContentSheet
         visible={reporting}

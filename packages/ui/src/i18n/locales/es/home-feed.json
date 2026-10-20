@@ -75,6 +75,8 @@
       "view_profile": "Ver perfil",
       "delete": "Eliminar publicación",
       "delete_confirm": "Eliminar publicación",
+      "delete_title": "¿Eliminar esta publicación?",
+      "delete_body": "Se quita de los feeds y las conversaciones. No se puede deshacer.",
       "cancel": "Cancelar",
       "delete_failed": "No se pudo eliminar la publicación. Vuelve a intentarlo.",
       "report": "Denunciar publicación",

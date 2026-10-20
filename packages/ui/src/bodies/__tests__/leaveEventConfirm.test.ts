@@ -8,6 +8,7 @@ const read = (rel: string): string => code(readFileSync(new URL(rel, import.meta
 const detail = read("../EventDetailBody.tsx")
 const ticket = read("../host/MyTicketBody.tsx")
 const sheet = read("../LeaveEventSheet.tsx")
+const confirmSheet = read("../../primitives/ConfirmSheet.tsx")
 
 describe("leaving an event asks first, the same way from the event page and the ticket", () => {
   it.each([
@@ -32,18 +33,21 @@ describe("leaving an event asks first, the same way from the event page and the 
 })
 
 describe("LeaveEventSheet", () => {
-  it("cannot be dismissed or confirmed twice while leaving is in flight", () => {
-    expect(sheet).toContain("if (!pending) onClose()")
-    expect(sheet).toContain("if (!pending) onConfirm()")
-    expect(sheet).toContain("backdropDismissDisabled={pending}")
-    expect(sheet).toContain("loading={pending}")
+  it("is the shared ConfirmSheet, which cannot be dismissed or confirmed twice while leaving is in flight", () => {
+    expect(sheet).toContain("<ConfirmSheet")
+    expect(sheet).toContain("pending={pending}")
+    expect(confirmSheet).toContain("if (!pending) onCancel()")
+    expect(confirmSheet).toContain("if (!pending) onConfirm()")
+    expect(confirmSheet).toContain("backdropDismissDisabled={pending}")
+    expect(confirmSheet).toContain("loading={pending}")
   })
 
   it("puts Cancel first and repeats the question's verb on the destructive button", () => {
-    const cancel = sheet.indexOf('label={t("common:cancel")}')
-    const destructive = sheet.indexOf('variant="destructive"')
+    const cancel = confirmSheet.indexOf("label={cancelLabel}")
+    const confirm = confirmSheet.indexOf("label={confirmLabel}")
     expect(cancel).toBeGreaterThan(-1)
-    expect(cancel).toBeLessThan(destructive)
+    expect(cancel).toBeLessThan(confirm)
+    expect(sheet).toContain('cancelLabel={t("common:cancel")}')
     expect(sheet).toContain('waitlist ? t("leave.confirm_waitlist") : t("leave.confirm")')
   })
 

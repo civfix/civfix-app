@@ -3,6 +3,7 @@ import { View } from "react-native"
 import { makeThemedStyles, space, useLayoutMode, useTheme } from "../theme"
 import { Text, iconMap } from "../typography"
 import { Button } from "../primitives/Button"
+import { ConfirmSheet } from "../primitives/ConfirmSheet"
 import { useSheetContentHeight } from "../shell/sheetContentStore"
 import { useReverseLabel, reverseLabelText } from "../data"
 import { useNavStore } from "../nav"
@@ -59,6 +60,12 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
     seedReport(point)
   }, [point, seedReport])
 
+  const onKeepEditing = useCallback(() => {
+    setConfirmReset(false)
+    openReportFlow()
+  }, [])
+  const onDismissConfirm = useCallback(() => setConfirmReset(false), [])
+
   const onCancel = useCallback(() => {
     const nav = useNavStore.getState()
     nav.back()
@@ -73,22 +80,10 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
         {display}
       </Text>
 
-      {confirmReset ? (
-        <View style={styles.confirm} accessibilityLiveRegion="polite">
-          <View style={styles.confirmText}>
-            <Text variant="title3">{t("dropPin.confirm.title")}</Text>
-            <Text variant="footnote" color={th.colors.text2}>{t("dropPin.confirm.body")}</Text>
-          </View>
-          {/* Two outcomes, the safe one first: a third "Cancel" here only restated "Keep editing". */}
-          <Button variant="secondary" label={t("dropPin.confirm.keep")} onPress={openReportFlow} />
-          <Button variant="destructive" label={t("dropPin.confirm.discard")} onPress={onConfirmReset} />
-        </View>
-      ) : (
-        <Button label={t("dropPin.report.title")} icon={iconMap.Camera} onPress={onReport} />
-      )}
+      <Button label={t("dropPin.report.title")} icon={iconMap.Camera} onPress={onReport} />
 
       {/* The expanded popover dismisses from its own close button, so Cancel is the phone sheet's only. */}
-      {confirmReset || layout === "expanded" ? null : (
+      {layout === "expanded" ? null : (
         <Button
           variant="tertiary"
           label={t("dropPin.cancel")}
@@ -96,6 +91,17 @@ export function DropPinBody({ lat, lng }: DropPinBodyProps) {
           onPress={onCancel}
         />
       )}
+
+      <ConfirmSheet
+        visible={confirmReset}
+        title={t("dropPin.confirm.title")}
+        body={t("dropPin.confirm.body")}
+        cancelLabel={t("dropPin.confirm.keep")}
+        confirmLabel={t("dropPin.confirm.discard")}
+        onCancel={onKeepEditing}
+        onDismiss={onDismissConfirm}
+        onConfirm={onConfirmReset}
+      />
     </>
   )
   // The expanded popover sizes to its content; the phone sheet scrolls inside its detent.
@@ -127,11 +133,5 @@ const useStyles = makeThemedStyles((t) => ({
   popoverContent: {
     paddingTop: t.space["1"],
     paddingBottom: t.space["4"],
-  },
-  confirm: {
-    gap: t.space["3"],
-  },
-  confirmText: {
-    gap: t.space["1"],
   },
 }))

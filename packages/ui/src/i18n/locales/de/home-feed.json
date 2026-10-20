@@ -75,6 +75,8 @@
       "view_profile": "Profil ansehen",
       "delete": "Beitrag löschen",
       "delete_confirm": "Beitrag löschen",
+      "delete_title": "Diesen Beitrag löschen?",
+      "delete_body": "Er verschwindet aus Feeds und Unterhaltungen. Das lässt sich nicht rückgängig machen.",
       "cancel": "Abbrechen",
       "delete_failed": "Der Beitrag konnte nicht gelöscht werden. Versuche es erneut.",
       "report": "Beitrag melden",

@@ -24,7 +24,7 @@ import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { RosterRow, type RosterRowMenu } from "./RosterRow"
 import { ChatInfoActionRow, ChatInfoActions, ChatInfoPeopleHeader } from "./ChatInfoParts"
-import { ChatConfirmSheet } from "./conversation/ChatConfirmSheet"
+import { ConfirmSheet } from "../primitives/ConfirmSheet"
 import { EventRowView } from "./EventRow"
 import { ReportRowView } from "./ReportRow"
 import { canLeaveChat, chatMemberCount, isChatInfoRoomKind } from "./chatInfoSurface"
@@ -447,7 +447,7 @@ export function MembersBody({
         )
       }
     />
-    <ChatConfirmSheet
+    <ConfirmSheet
       visible={leaveOpen}
       title={t("leave.title")}
       body={t("leave.confirm")}

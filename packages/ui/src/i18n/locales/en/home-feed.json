@@ -75,6 +75,8 @@
       "view_profile": "View profile",
       "delete": "Delete post",
       "delete_confirm": "Delete post",
+      "delete_title": "Delete this post?",
+      "delete_body": "It's removed from feeds and threads. This can't be undone.",
       "cancel": "Cancel",
       "delete_failed": "Couldn't delete the post. Try again.",
       "report": "Flag post",

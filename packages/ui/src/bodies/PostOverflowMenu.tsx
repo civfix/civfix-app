@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { ContentReportReason } from "@civfix/contract"
 import { PopoverMenu, type AnchorRect, type PopoverMenuItem } from "../primitives/PopoverMenu"
+import { ConfirmSheet } from "../primitives/ConfirmSheet"
 import { ReportContentSheet } from "../primitives/ReportContentSheet"
 import { useToast } from "../primitives/Toast"
 import { useNavStore } from "../nav/useNavStore"
@@ -21,7 +22,6 @@ export interface PostOverflowMenuProps {
   onDeleted?: () => void
 }
 
-const noop = () => {}
 
 export function PostOverflowMenu(props: PostOverflowMenuProps) {
   const [reportOpen, setReportOpen] = useState(false)
@@ -169,17 +169,10 @@ function PostOverflowMenuContent({
     [onConfirmingDeleteChange],
   )
 
-  const confirmDeleteItems: PopoverMenuItem[] = [
-    { key: "cancel", label: t("post_card.menu.cancel"), onPress: noop },
-    {
-      key: "confirm-delete",
-      label: t("post_card.menu.delete_confirm"),
-      icon: "Trash2",
-      destructive: true,
-      disabled: del.isPending,
-      onPress: runDelete,
-    },
-  ]
+  const confirmDelete = useCallback(() => {
+    onConfirmingDeleteChange(false)
+    runDelete()
+  }, [onConfirmingDeleteChange, runDelete])
 
   const authorId = subject.authorId
   const items: PopoverMenuItem[] = useMemo(
@@ -278,12 +271,15 @@ function PostOverflowMenuContent({
         anchorRect={anchorRect}
         items={items}
       />
-      <PopoverMenu
+      <ConfirmSheet
         visible={confirmingDelete}
-        onClose={closeConfirmDelete}
+        title={t("post_card.menu.delete_title")}
+        body={t("post_card.menu.delete_body")}
+        cancelLabel={t("post_card.menu.cancel")}
+        confirmLabel={t("post_card.menu.delete_confirm")}
+        onCancel={closeConfirmDelete}
+        onConfirm={confirmDelete}
         onClosed={onSurfaceClosed}
-        anchorRect={anchorRect}
-        items={confirmDeleteItems}
       />
       <ReportContentSheet
         visible={reportOpen}

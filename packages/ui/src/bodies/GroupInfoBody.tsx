@@ -32,7 +32,7 @@ import { useT } from "../i18n"
 import { MemberPicker } from "./MemberPicker"
 import { RadioOptionRow } from "../primitives/RadioOptionRow"
 import { ChatInfoActionRow, ChatInfoActions, ChatInfoIdentity, ChatInfoPeopleHeader } from "./ChatInfoParts"
-import { ChatConfirmSheet } from "./conversation/ChatConfirmSheet"
+import { ConfirmSheet } from "../primitives/ConfirmSheet"
 import { RosterRow, type RosterRowMenu } from "./RosterRow"
 import { GroupIdentityFields } from "./GroupIdentityFields"
 import { groupMemberActions, type GroupMemberActionKey } from "./groupMemberActions"
@@ -378,7 +378,7 @@ function LeaveGroupSheet({
 }) {
   const { t } = useT("group-info")
   return (
-    <ChatConfirmSheet
+    <ConfirmSheet
       visible={sheet.open}
       title={t(isChannel ? "leave_channel_title" : "leave_title", { name: groupName })}
       body={t(isChannel ? "leave_channel_body" : "leave_body")}

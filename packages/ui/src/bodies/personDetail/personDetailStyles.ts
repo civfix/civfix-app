@@ -16,10 +16,6 @@ export const usePersonDetailStyles = makeThemedStyles((t) => ({
   stateFill: {
     flex: 1,
   },
-  confirmText: {
-    ...t.type.footnote,
-    color: t.colors.text,
-  },
   listContent: {
     paddingBottom: t.space["10"],
   },

@@ -331,3 +331,6 @@ export { sparklinePoints, suppressedSparkKeys } from "./trendSparklineModel"
 export type { SparkBar, SparkPoint, SparkVertex, SparklineGeometry } from "./trendSparklineModel"
 export { FacePile } from "./FacePile"
 export type { FacePilePerson } from "./FacePile"
+
+export { ConfirmSheet } from "./ConfirmSheet"
+export type { ConfirmSheetProps } from "./ConfirmSheet"

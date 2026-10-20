@@ -159,9 +159,10 @@ describe("Toast over an open sheet", () => {
     expect(read("../SlideUpSheet.tsx")).toMatch(
       /\{visible \? <ToastOutlet \/> : null\}\s*<\/View>\s*<\/Modal>/,
     )
-    // The block confirmation is a ModalCardSheet, so it carries the outlet above.
+    // Every confirm is a ConfirmSheet, which is a ModalCardSheet, so it carries the outlet above.
+    expect(read("../ConfirmSheet.tsx")).toContain("<ModalCardSheet")
     expect(read("../../bodies/personDetail/PersonModerationLayer.tsx")).toMatch(
-      /<ModalCardSheet\s+visible=\{confirmingBlock\}/,
+      /<ConfirmSheet\s+visible=\{confirmingBlock\}/,
     )
   })
 })
