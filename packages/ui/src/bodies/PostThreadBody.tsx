@@ -7,7 +7,7 @@ import {
   type LayoutChangeEvent,
   type ListRenderItemInfo,
 } from "react-native"
-import type { PostDTO } from "@civfix/contract"
+import { ErrorCode, appErrorCode, type PostDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import { usePost, usePostReplies } from "../data/hooks/posts"
@@ -88,6 +88,7 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
   const styles = useStyles()
   const { t } = useT("home-feed")
   const back = useNavStore((state) => state.back)
+  const collapseToParent = useNavStore((state) => state.collapseToParent)
   const { isAuthenticated } = useAuthState()
   const requireAuth = useRequireAuth()
   const post = usePost(id)
@@ -229,6 +230,21 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
       compactTitle="heading"
     />
   )
+
+  if (post.isError && appErrorCode(post.error) === ErrorCode.NOT_FOUND) {
+    // A retry cannot bring back a deleted post, so the way out is the feed, not "Try again".
+    return (
+      <View style={styles.root}>
+        {header}
+        <EmptyState
+          variant="detail"
+          title={t("thread.post_gone")}
+          body={t("thread.post_gone_body")}
+          cta={{ label: t("thread.back_to_feed"), onPress: collapseToParent }}
+        />
+      </View>
+    )
+  }
 
   if (post.isError) {
     return (

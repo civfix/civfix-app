@@ -30,7 +30,8 @@ export interface LinkedEventCardProps {
   event: LinkedEventRef
   cleanup?: CleanupDTO
   onPress?: () => void
-  layout?: "strip" | "list"
+  /** `row` is the flat face for pickers: no frame, the list draws the rules between rows. */
+  layout?: "strip" | "list" | "row"
   selectable?: boolean
   selected?: boolean
   onRemove?: () => void
@@ -169,14 +170,14 @@ export function LinkedEventCard({
       }),
     [event, t, locale, timeZone, viewerTimeZone, address, liveGoing, joined, attendees, showControls],
   )
-  const isList = layout === "list"
+  const isList = layout !== "strip"
 
   const card = (
     <View
       style={[
-        styles.card,
+        layout === "row" ? styles.row : styles.card,
         isList ? styles.cardList : styles.cardStrip,
-        selectable && selected ? styles.selected : null,
+        selectable && selected && layout !== "row" ? styles.selected : null,
         onRemove ? styles.cardRemovable : null,
       ]}
     >
@@ -249,6 +250,9 @@ const useStyles = makeThemedStyles((t) => ({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.colors.separator,
     backgroundColor: t.colors.surface,
+  },
+  row: {
+    paddingVertical: t.space["3"],
   },
   cardStrip: {
     width: 292,

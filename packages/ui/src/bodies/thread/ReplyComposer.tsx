@@ -25,7 +25,6 @@ import {
   Pressable,
   StyleSheet,
   View,
-  type View as NativeView,
   type LayoutChangeEvent,
   type NativeSyntheticEvent,
   type TextInputKeyPressEventData,
@@ -46,7 +45,6 @@ import { MentionAutocomplete, type MentionCandidate } from "../../primitives/Men
 import { isComposerCancelKey, isComposerSendKey } from "../../primitives/composerKeyPress"
 import { useAutoGrowInput } from "../../primitives/useAutoGrowInput"
 import { useComposerAttachments } from "../../primitives/useComposerAttachments"
-import type { AnchorRect } from "../../primitives/PopoverMenu"
 import { queryKeys, useAuthState, useMyProfile, useReport, useRequireAuth } from "../../data"
 import { personFromAuthUser } from "../feedShare"
 import { useCreatePost } from "../../data/hooks/posts"
@@ -144,11 +142,8 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
    */
   const inCard = useLayoutMode() === "expanded"
   const [attachKind, setAttachKind] = React.useState<ReplyAttachKind | null>(null)
-  const [attachAnchor, setAttachAnchor] = React.useState<AnchorRect | null>(null)
   const [chromeTop, setChromeTop] = React.useState<number | null>(null)
   const [chromeBottom, setChromeBottom] = React.useState<number | null>(null)
-  const eventButtonRef = React.useRef<NativeView | null>(null)
-  const reportButtonRef = React.useRef<NativeView | null>(null)
   /** Set SYNCHRONOUSLY at the top of `send`: React state is async and a fast double-tap outruns it. */
   const submittingRef = React.useRef(false)
 
@@ -314,18 +309,7 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
     if (isComposerCancelKey(event)) grow.ref.current?.blur()
   }
 
-  const openAttachList = (kind: ReplyAttachKind) => {
-    const trigger = (kind === "events" ? eventButtonRef : reportButtonRef).current
-    if (trigger && typeof trigger.measureInWindow === "function") {
-      trigger.measureInWindow((x, y, width, height) => {
-        setAttachAnchor({ x, y, width, height })
-        setAttachKind(kind)
-      })
-      return
-    }
-    setAttachAnchor(null)
-    setAttachKind(kind)
-  }
+  const openAttachList = (kind: ReplyAttachKind) => setAttachKind(kind)
 
   const canAttachMedia = attachments.canAttach && media.length < POST_COMPOSER_MEDIA_CAP
 
@@ -378,9 +362,9 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
           <View onLayout={onChromeTop} style={[styles.chrome, inCard ? styles.chromeInCard : null]}>
             <ComposerModeBar
               mode="reply"
+              appearance="line"
               title={replyingTo}
               excerpt={threadFocalExcerpt(focalPost, tFeed)}
-              accentColor={th.colors.action}
               onCancel={() => grow.ref.current?.blur()}
             />
           </View>
@@ -456,8 +440,6 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
             ) : null}
 
             <ReplyToolsRow
-              eventButtonRef={eventButtonRef}
-              reportButtonRef={reportButtonRef}
               canAttachMedia={canAttachMedia}
               onPhoto={() => void attachments.onAttach()}
               onCamera={() => void attachments.onCapture()}
@@ -476,7 +458,6 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
       <ReplyAttachSheet
         kind={attachKind}
         onClose={() => setAttachKind(null)}
-        anchor={attachAnchor}
         attachedEventId={draft.attachedEventId}
         attachedReportId={draft.attachedReportId}
         onSelectEvent={(event: LinkedEventRef, _cleanup: CleanupDTO) =>
@@ -518,8 +499,6 @@ function SignedOutReplyPill({ restPad, onSignIn }: { restPad: number; onSignIn: 
  * teaches, and each keeps its name for assistive tech.
  */
 function ReplyToolsRow({
-  eventButtonRef,
-  reportButtonRef,
   canAttachMedia,
   onPhoto,
   onCamera,
@@ -531,8 +510,6 @@ function ReplyToolsRow({
   pending,
   onSend,
 }: {
-  eventButtonRef: React.RefObject<NativeView | null>
-  reportButtonRef: React.RefObject<NativeView | null>
   canAttachMedia: boolean
   onPhoto: () => void
   onCamera: () => void
@@ -568,7 +545,6 @@ function ReplyToolsRow({
         />
       )}
       <IconButton
-        ref={eventButtonRef}
         icon={iconMap.Calendar}
         accessibilityLabel={t("pills.event_a11y")}
         color={tool}
@@ -576,7 +552,6 @@ function ReplyToolsRow({
         onPress={onEvent}
       />
       <IconButton
-        ref={reportButtonRef}
         icon={iconMap.MapPin}
         accessibilityLabel={t("pills.report_a11y")}
         color={tool}

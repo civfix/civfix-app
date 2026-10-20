@@ -31,6 +31,8 @@ export interface PostBylineProps {
   /** The age links to the post, as on every social timeline; absent where the post is already open. */
   onOpenPost?: () => void
   menu?: PostBylineMenu
+  /** A control that belongs to this list's reason for showing the post (unsave on Saved), before the ⋯. */
+  accessory?: React.ReactNode
   style?: StyleProp<ViewStyle>
 }
 
@@ -50,6 +52,7 @@ export function PostByline({
   onOpenActingPerson,
   onOpenPost,
   menu,
+  accessory,
   style,
 }: PostBylineProps) {
   const styles = useStyles()
@@ -144,6 +147,7 @@ export function PostByline({
         {name}
         {meta}
         <View style={styles.spacer} />
+        {accessory}
         {overflow}
       </View>
     )
@@ -178,6 +182,7 @@ export function PostByline({
         {name}
         {meta}
       </View>
+      {accessory}
       {overflow}
     </View>
   )

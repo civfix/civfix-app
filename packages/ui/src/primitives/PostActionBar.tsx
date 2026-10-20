@@ -57,8 +57,6 @@ const REPOST_MENU_ICONS: Record<"repost" | "quote", IconName> = {
 }
 
 const ACTION_GLYPH_STROKE = 2
-/** Repost has no filled form, so a repost you made is drawn heavier, the way a Like you made fills. */
-const ACTIVE_OUTLINE_STROKE = 3
 
 const ACTION_LABEL_KEYS: Record<PostActionKey, string> = {
   like: "post_actions.like",
@@ -127,7 +125,7 @@ function ActionGlyph({ action, color, size }: { action: PostActionModel; color: 
     case "like":
       return <Heart {...common} fill={action.active ? color : "none"} />
     case "repost":
-      return <Repeat2 {...common} strokeWidth={action.active ? ACTIVE_OUTLINE_STROKE : ACTION_GLYPH_STROKE} />
+      return <Repeat2 {...common} />
     case "comment":
       return <MessageCircle {...common} />
     case "share":
@@ -155,6 +153,9 @@ const PostActionButton = React.memo(function PostActionButton({
   const color = actionColor(action, t)
   const box = BOX_STYLES.get(layout) ?? buildBoxStyles(layout)
   const unavailable = disabled || !action.onPress
+  // Repost has no filled form, so a repost you made sits on the fill halo (the selected-tab treatment) at the
+  // one stroke weight, where a Like you made fills its glyph.
+  const outlineOnly = action.key === "repost"
   const onPress = useCallback(() => {
     if (!unavailable) action.onPress?.()
   }, [action, unavailable])
@@ -184,7 +185,13 @@ const PostActionButton = React.memo(function PostActionButton({
             style={[
               box.halo,
               HALO_TRANSITION,
-              state.pressed ? styles.haloPressed : webHover(state) ? styles.haloHovered : null,
+              state.pressed
+                ? styles.haloPressed
+                : webHover(state)
+                  ? styles.haloHovered
+                  : outlineOnly && action.active
+                    ? styles.haloActive
+                    : null,
             ]}
           />
           <ActionGlyph action={action} color={unavailable ? t.colors.text3 : color} size={layout.glyphSize} />
@@ -359,6 +366,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   haloHovered: { backgroundColor: t.colors.fill },
   haloPressed: { backgroundColor: t.colors.fillPressed },
+  haloActive: { backgroundColor: t.colors.fill },
   count: {
     minWidth: t.space["2"],
     flexShrink: 1,

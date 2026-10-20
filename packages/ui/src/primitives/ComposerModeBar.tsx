@@ -10,14 +10,48 @@ export interface ComposerModeBarProps {
   title: string
   excerpt: string
   accentColor?: string
+  /**
+   * `bar`: a filled strip with the mode glyph and two lines. `line`: one quiet line of context and the
+   * dismiss, no box, stripe or glyph, for a composer whose field already sits under the thing it answers.
+   */
+  appearance?: "bar" | "line"
   onCancel: () => void
 }
 
-export function ComposerModeBar({ mode, title, excerpt, accentColor, onCancel }: ComposerModeBarProps) {
+export function ComposerModeBar({
+  mode,
+  title,
+  excerpt,
+  accentColor,
+  appearance = "bar",
+  onCancel,
+}: ComposerModeBarProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("conversation")
   const accent = accentColor ?? th.colors.action
+  const cancel = (
+    <Pressable
+      onPress={onCancel}
+      accessibilityRole="button"
+      accessibilityLabel={t(mode === "edit" ? "composer.cancel_edit" : "composer.cancel_reply")}
+      hitSlop={8}
+      {...focusRingProps}
+      style={({ pressed }) => [styles.cancelBtn, pressed ? styles.cancelBtnPressed : null]}
+    >
+      <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
+    </Pressable>
+  )
+  if (appearance === "line") {
+    return (
+      <View style={styles.line}>
+        <Text variant="footnote" numberOfLines={1} style={styles.lineText}>
+          {excerpt ? `${title} · ${excerpt}` : title}
+        </Text>
+        {cancel}
+      </View>
+    )
+  }
   return (
     <View style={styles.root}>
       <View style={[styles.accentLine, { backgroundColor: accent }]} />
@@ -30,16 +64,7 @@ export function ComposerModeBar({ mode, title, excerpt, accentColor, onCancel }:
           {excerpt}
         </Text>
       </View>
-      <Pressable
-        onPress={onCancel}
-        accessibilityRole="button"
-        accessibilityLabel={t(mode === "edit" ? "composer.cancel_edit" : "composer.cancel_reply")}
-        hitSlop={8}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.cancelBtn, pressed ? styles.cancelBtnPressed : null]}
-      >
-        <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
-      </Pressable>
+      {cancel}
     </View>
   )
 }
@@ -56,6 +81,16 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   accentLine: QUOTE_ACCENT_LINE,
+  line: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+    marginBottom: t.space["1"],
+  },
+  lineText: {
+    flex: 1,
+    minWidth: 0,
+  },
   textCol: {
     flex: 1,
     minWidth: 0,

@@ -6,14 +6,12 @@
     "retry": "다시 시도",
     "empty_ready_title": "아직 게시물이 없어요",
     "empty_ready_body": "팔로우한 사람들의 게시물이 여기에 표시돼요.",
-    "empty_title": "표시할 게시물이 없어요",
-    "empty_body_link": "로그인",
     "caught_up": "이전 게시물이 없어요",
     "new_posts_other": "새 게시물 {{count}}개",
     "loading": "게시물을 불러오는 중",
     "load_more_error": "게시물을 더 불러오지 못했어요",
     "empty_ready_cta": "팔로우할 사람 찾기",
-    "empty_body": "로그인하면 사람들을 팔로우하고 게시물을 쓸 수 있어요."
+    "empty_guest_body": "이웃의 게시물이 여기에 표시돼요."
   },
   "thread": {
     "title": "게시물",
@@ -34,12 +32,15 @@
     "signed_out_title": "로그인하면 답글을 볼 수 있어요",
     "signed_out_body": "답글은 civfix 계정이 있는 사람에게만 보여요.",
     "sign_in": "로그인",
-    "post_error_body": "삭제되었거나 연결이 끊겼을 수 있어요. 다시 시도해 주세요."
+    "post_error_body": "연결을 확인한 뒤 다시 시도해 주세요.",
+    "post_gone": "이 게시물을 볼 수 없어요",
+    "post_gone_body": "삭제되었거나 비공개로 바뀌었어요.",
+    "back_to_feed": "피드로 돌아가기"
   },
   "saved": {
     "loading": "저장한 게시물을 불러오는 중",
     "error": "저장한 게시물을 불러오지 못했어요",
-    "empty": "게시물의 ⋯ 메뉴에서 저장하면 여기에 모여요.",
+    "empty": "⋯ 메뉴에서 저장한 게시물이 여기에 표시돼요.",
     "empty_title": "저장한 게시물이 없어요",
     "load_more_error": "저장한 게시물을 더 불러오지 못했어요"
   },
@@ -80,12 +81,17 @@
       "report_failed": "게시물을 신고하지 못했어요. 다시 시도해 주세요.",
       "reported": "운영진에게 보냈어요",
       "save": "게시물 저장",
-      "unsave": "저장 취소"
+      "unsave": "저장 취소",
+      "saved": "저장됨",
+      "unsaved": "저장에서 삭제됨",
+      "view_saved": "보기",
+      "save_failed": "게시물을 저장하지 못했어요. 다시 시도해 주세요."
     },
     "replying_to": "{{handle}}님에게 답글",
     "via": "{{author}} 작성",
     "org_a11y": "{{name}} 열기",
     "media_photo_position_a11y": "사진 {{count}}장 중 {{index}}번째",
-    "media_video_position_a11y": "동영상 {{count}}개 중 {{index}}번째"
+    "media_video_position_a11y": "동영상 {{count}}개 중 {{index}}번째",
+    "unsave_a11y": "저장에서 삭제"
   }
 }

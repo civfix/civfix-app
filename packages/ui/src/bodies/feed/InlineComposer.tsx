@@ -1,6 +1,6 @@
 import React, { useCallback } from "react"
 import { Pressable, View } from "react-native"
-import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../../theme"
+import { MIN_TOUCH_TARGET, focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../../theme"
 import { Avatar } from "../../primitives"
 import { Text } from "../../typography"
 import { useMyProfile } from "../../data"
@@ -69,10 +69,10 @@ const useStyles = makeThemedStyles((t) => ({
   prompt: {
     flex: 1,
     minWidth: 0,
-    minHeight: 40,
+    minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
+    paddingHorizontal: t.space["3"],
+    borderRadius: t.radius.md,
     backgroundColor: t.colors.fill,
   },
 }))

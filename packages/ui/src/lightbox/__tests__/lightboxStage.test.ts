@@ -35,7 +35,7 @@ describe("lightboxMediaWidth", () => {
 
   it("spends the full stage width on a landscape item", () => {
     const width = lightboxMediaWidth({ ratio: 16 / 9, ...phone })
-    expect(width).toBe(390 - LIGHTBOX_STAGE_PADDING_X * 2)
+    expect(width).toBe(390)
   })
 
   it("bounds a tall item by the available height, not the width", () => {
@@ -51,7 +51,7 @@ describe("lightboxMediaWidth", () => {
   it("keeps a portrait photo inside a phone screen", () => {
     const ratio = 3 / 4
     const width = lightboxMediaWidth({ ratio, ...phone })
-    expect(width).toBe(phone.windowWidth - LIGHTBOX_STAGE_PADDING_X * 2)
+    expect(width).toBe(phone.windowWidth)
     expect(width / ratio).toBeLessThanOrEqual(phone.windowHeight - LIGHTBOX_STAGE_PADDING_Y * 2)
   })
 

@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native"
+import { Platform, StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../theme"
 
 export const useBubbleStyles = makeThemedStyles((t) => {
@@ -114,6 +114,9 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     },
     bubbleBody: {
       ...t.type.body,
+      // A pasted URL has no break opportunity; without this one long link sets the transcript's width and every
+      // bubble beside it is clipped at the screen edge.
+      ...(Platform.OS === "web" ? ({ overflowWrap: "anywhere", wordBreak: "break-word" } as object) : null),
     },
     bubbleBodyMine: {
       color: t.colors.onAction,

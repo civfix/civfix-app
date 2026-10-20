@@ -5,7 +5,7 @@ import type { PostDTO } from "@civfix/contract"
 import { makeThemedStyles, useLayoutMode, type Theme } from "../theme"
 import { Text } from "../typography"
 import { iconMap } from "../typography"
-import { useAuthState, useRequireAuth } from "../data"
+import { useAuthState } from "../data"
 import { useT } from "../i18n"
 import { useHomeFeed } from "../data/hooks/posts"
 import { useFeedRealtime } from "../data/hooks/feedRealtime"
@@ -23,7 +23,7 @@ import { useFeedLiveStore } from "../data/feedLiveStore"
 import { clearsPendingAtOffset } from "../data/feedLiveModel"
 import { dedupeById } from "../primitives/listKeys"
 import { NewPostsPill } from "./feed/NewPostsPill"
-import { PostRowSkeleton } from "./post/PostRowSkeleton"
+import { PostListSkeleton, PostRowSkeleton } from "./post/PostRowSkeleton"
 import {
   POST_LIST_END_REACHED_THRESHOLD,
   buildFeedHeaderModel,
@@ -55,8 +55,6 @@ export function FeedBody() {
   })
 
   const findPeople = useCallback(() => useNavStore.getState().push({ kind: "people" }), [])
-  const requireAuth = useRequireAuth()
-  const signIn = useCallback(() => requireAuth(() => undefined), [requireAuth])
   const refetch = feed.refetch
   const [refreshing, setRefreshing] = useState(false)
   const onRefresh = useCallback(() => {
@@ -131,12 +129,10 @@ export function FeedBody() {
             accessibilityLabel={t("feed.loading")}
             accessibilityState={{ busy: true }}
           >
-            <PostRowSkeleton />
-            <PostRowSkeleton />
-            <PostRowSkeleton />
+            <PostListSkeleton />
           </View>
         ) : null}
-        {state === "error" && isAuthenticated ? (
+        {state === "error" ? (
           <EmptyState
             kind="error"
             icon={iconMap.CloudOff}
@@ -152,16 +148,12 @@ export function FeedBody() {
             cta={{ label: t("feed.empty_ready_cta"), onPress: findPeople }}
           />
         ) : null}
-        {!isAuthenticated && (state === "empty" || state === "error") ? (
-          <EmptyState
-            title={t("feed.empty_title")}
-            body={t("feed.empty_body")}
-            cta={{ label: t("feed.empty_body_link"), onPress: signIn }}
-          />
+        {state === "empty" && !isAuthenticated ? (
+          <EmptyState title={t("feed.empty_ready_title")} body={t("feed.empty_guest_body")} />
         ) : null}
       </View>
     ),
-    [state, isAuthenticated, t, refetch, signIn, findPeople, styles],
+    [state, isAuthenticated, t, refetch, findPeople, styles],
   )
 
   const footer = useMemo(

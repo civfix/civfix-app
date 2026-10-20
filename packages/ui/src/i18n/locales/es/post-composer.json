@@ -7,9 +7,9 @@
   },
   "pills": {
     "event": "Evento",
-    "report": "Denuncia",
-    "event_a11y": "Adjuntar un evento",
-    "report_a11y": "Adjuntar una denuncia",
+    "report": "Tu reporte",
+    "event_a11y": "Adjuntar uno de tus eventos",
+    "report_a11y": "Adjuntar uno de tus reportes",
     "photo": "Foto"
   },
   "empty_events": "Los eventos a los que asistes u organizas aparecerán aquí.",

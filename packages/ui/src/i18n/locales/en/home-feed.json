@@ -6,15 +6,13 @@
     "retry": "Try again",
     "empty_ready_title": "No posts yet",
     "empty_ready_body": "Posts from people you follow show up here.",
-    "empty_title": "No posts to show",
-    "empty_body_link": "Sign in",
     "caught_up": "No older posts",
     "new_posts_one": "{{count}} new post",
     "new_posts_other": "{{count}} new posts",
     "loading": "Loading posts",
     "load_more_error": "Couldn't load more posts",
     "empty_ready_cta": "Find people to follow",
-    "empty_body": "Sign in to follow people and post."
+    "empty_guest_body": "Posts from neighbors show up here."
   },
   "thread": {
     "title": "Post",
@@ -35,12 +33,15 @@
     "signed_out_title": "Sign in to see replies",
     "signed_out_body": "Replies are visible to people with a civfix account.",
     "sign_in": "Sign in",
-    "post_error_body": "It may have been deleted, or the connection dropped. Try again."
+    "post_error_body": "Check your connection, then try again.",
+    "post_gone": "This post isn't available",
+    "post_gone_body": "It was deleted or made private.",
+    "back_to_feed": "Back to feed"
   },
   "saved": {
     "loading": "Loading saved posts",
     "error": "Couldn't load your saved posts",
-    "empty": "Save a post from its ⋯ menu to keep it here.",
+    "empty": "Posts you save from their ⋯ menu show up here.",
     "empty_title": "No saved posts",
     "load_more_error": "Couldn't load more saved posts"
   },
@@ -81,12 +82,17 @@
       "report_failed": "Couldn't flag this post. Try again.",
       "reported": "Sent to moderators",
       "save": "Save post",
-      "unsave": "Remove from saved"
+      "unsave": "Remove from saved",
+      "saved": "Saved",
+      "unsaved": "Removed from saved",
+      "view_saved": "View",
+      "save_failed": "Couldn't save the post. Try again."
     },
     "replying_to": "Replying to {{handle}}",
     "via": "via {{author}}",
     "org_a11y": "Open {{name}}",
     "media_photo_position_a11y": "Photo {{index}} of {{count}}",
-    "media_video_position_a11y": "Video {{index}} of {{count}}"
+    "media_video_position_a11y": "Video {{index}} of {{count}}",
+    "unsave_a11y": "Remove from saved"
   }
 }

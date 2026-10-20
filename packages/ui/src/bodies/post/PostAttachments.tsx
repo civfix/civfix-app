@@ -10,6 +10,8 @@ import { LinkedEventCard, type LinkedEventCardVariant } from "../LinkedEventCard
 import { LinkedReportCard } from "../LinkedReportCard"
 import { localReportThumb } from "../localReportThumbs"
 import { PostMediaGrid } from "../PostMediaGrid"
+import { LinkedReportPreview } from "./LinkedReportPreview"
+import { LINKED_REPORT_FACE } from "./postLayout"
 import type { PostFixLayout } from "../postCardModel"
 
 export type PostAttachmentsDensity = "row" | "focal" | "reply"
@@ -140,14 +142,26 @@ export function PostAttachments({
   }
 
   if (report) {
+    const reportThumb = report.thumbUrl ?? localReportThumb(report.id)
+    const preview = LINKED_REPORT_FACE === "preview" && media.length === 0 && density !== "reply" && reportThumb
     blocks.push(
-      <LinkedReportCard
-        key="report"
-        report={{ ...report, thumbUrl: report.thumbUrl ?? localReportThumb(report.id) }}
-        layout="list"
-        headline="title"
-        onPress={() => onOpenReport(report.id)}
-      />,
+      preview ? (
+        <LinkedReportPreview
+          key="report"
+          report={report}
+          thumbUrl={reportThumb}
+          maxPhotoHeight={MEDIA_MAX_HEIGHT[density]}
+          onPress={() => onOpenReport(report.id)}
+        />
+      ) : (
+        <LinkedReportCard
+          key="report"
+          report={{ ...report, thumbUrl: media.length > 0 ? null : reportThumb }}
+          layout="list"
+          headline="title"
+          onPress={() => onOpenReport(report.id)}
+        />
+      ),
     )
   }
 

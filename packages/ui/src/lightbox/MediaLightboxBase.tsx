@@ -20,6 +20,7 @@ import {
   LIGHTBOX_STAGE_MAX_WIDTH,
   LIGHTBOX_STAGE_PADDING_X,
   lightboxAspectRatio,
+  lightboxEdgeToEdge,
   lightboxControlOffsets,
   lightboxMediaHeight,
   lightboxMediaWidth,
@@ -83,7 +84,7 @@ export function MediaLightboxBase({
       posterUri={current.thumbUrl}
       aspectRatio={aspectRatio}
       framed={false}
-      style={[styles.media, { width: mediaWidth }]}
+      style={[styles.media, { width: mediaWidth }, lightboxEdgeToEdge(windowWidth) ? styles.mediaEdge : null]}
     />
   ) : null
 
@@ -193,6 +194,9 @@ const useStyles = makeThemedStyles((t) => ({
   },
   media: {
     backgroundColor: "transparent",
+  },
+  mediaEdge: {
+    borderRadius: 0,
   },
   controlBase: {
     position: "absolute",

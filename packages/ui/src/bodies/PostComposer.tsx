@@ -313,6 +313,12 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
             onMention={onMention}
             thumbs={composerThumbs}
             onRemoveMedia={removeMedia}
+            compact={
+              composerThumbs.length > 0 ||
+              draft.attachedEventId != null ||
+              draft.attachedReportId != null ||
+              quoteTargetId != null
+            }
           />
           {quoteTargetId ? (
             <QuotedPreview quotedRef={quotedRef} failed={quotedPost.isError} t={t} tf={tf} timeAgo={timeAgo} />

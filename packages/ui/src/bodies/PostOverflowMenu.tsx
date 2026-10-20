@@ -3,6 +3,7 @@ import type { ContentReportReason } from "@civfix/contract"
 import { PopoverMenu, type AnchorRect, type PopoverMenuItem } from "../primitives/PopoverMenu"
 import { ReportContentSheet } from "../primitives/ReportContentSheet"
 import { useToast } from "../primitives/Toast"
+import { useNavStore } from "../nav/useNavStore"
 import { absoluteUrl } from "../primitives/share"
 import { useAuthState, useMyProfile, useReportContent, useRequireAuth } from "../data"
 import { useDeletePost, useRepost, useSavePost } from "../data/hooks/posts"
@@ -95,9 +96,23 @@ function PostOverflowMenuContent({
   const save = useSavePost(subject.save.id)
   const saved = subject.save.saved
   const saveMutate = save.mutate
+  const push = useNavStore((state) => state.push)
+  // Saving changes nothing on the row, so the result is said once, with the way to the list it went to.
   const toggleSave = useCallback(
-    () => requireAuth(() => saveMutate(saved), { next: subjectPath }),
-    [requireAuth, saveMutate, saved, subjectPath],
+    () =>
+      requireAuth(
+        () =>
+          saveMutate(saved, {
+            onSuccess: () =>
+              toast.show(
+                saved ? t("post_card.menu.unsaved") : t("post_card.menu.saved"),
+                saved ? undefined : { action: { label: t("post_card.menu.view_saved"), onPress: () => push({ kind: "saves" }) } },
+              ),
+            onError: () => toast.show(t("post_card.menu.save_failed"), { variant: "error" }),
+          }),
+        { next: subjectPath },
+      ),
+    [requireAuth, saveMutate, saved, subjectPath, toast, t, push],
   )
 
   const submitReport = useCallback(

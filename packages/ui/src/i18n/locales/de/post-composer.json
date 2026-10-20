@@ -7,9 +7,9 @@
   },
   "pills": {
     "event": "Veranstaltung",
-    "report": "Meldung",
-    "event_a11y": "Veranstaltung anhängen",
-    "report_a11y": "Meldung anhängen",
+    "report": "Deine Meldung",
+    "event_a11y": "Eine deiner Veranstaltungen anhängen",
+    "report_a11y": "Eine deiner Meldungen anhängen",
     "photo": "Foto"
   },
   "empty_events": "Veranstaltungen, an denen du teilnimmst oder die du organisierst, erscheinen hier.",

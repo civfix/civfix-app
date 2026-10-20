@@ -6,15 +6,13 @@
     "retry": "Erneut versuchen",
     "empty_ready_title": "Noch keine Beiträge",
     "empty_ready_body": "Hier erscheinen Beiträge von Leuten, denen du folgst.",
-    "empty_title": "Keine Beiträge",
-    "empty_body_link": "Melde dich an",
     "caught_up": "Keine älteren Beiträge",
     "new_posts_one": "{{count}} neuer Beitrag",
     "new_posts_other": "{{count}} neue Beiträge",
     "loading": "Beiträge werden geladen",
     "load_more_error": "Weitere Beiträge konnten nicht geladen werden",
     "empty_ready_cta": "Leute zum Folgen finden",
-    "empty_body": "Melde dich an, um Leuten zu folgen und zu posten."
+    "empty_guest_body": "Beiträge aus deiner Nachbarschaft erscheinen hier."
   },
   "thread": {
     "title": "Beitrag",
@@ -35,12 +33,15 @@
     "signed_out_title": "Melde dich an, um Antworten zu sehen",
     "signed_out_body": "Antworten sind für Leute mit einem civfix-Konto sichtbar.",
     "sign_in": "Anmelden",
-    "post_error_body": "Er wurde vielleicht gelöscht, oder die Verbindung ist abgebrochen. Versuche es erneut."
+    "post_error_body": "Prüfe deine Verbindung und versuche es erneut.",
+    "post_gone": "Dieser Beitrag ist nicht verfügbar",
+    "post_gone_body": "Er wurde gelöscht oder auf privat gestellt.",
+    "back_to_feed": "Zurück zum Feed"
   },
   "saved": {
     "loading": "Gespeicherte Beiträge werden geladen",
     "error": "Deine gespeicherten Beiträge konnten nicht geladen werden",
-    "empty": "Speichere einen Beitrag über sein ⋯-Menü, um ihn hier zu behalten.",
+    "empty": "Beiträge, die du über ihr ⋯-Menü speicherst, erscheinen hier.",
     "empty_title": "Keine gespeicherten Beiträge",
     "load_more_error": "Weitere gespeicherte Beiträge konnten nicht geladen werden"
   },
@@ -81,12 +82,17 @@
       "report_failed": "Der Beitrag konnte nicht gemeldet werden. Versuche es erneut.",
       "reported": "An die Moderation gesendet",
       "save": "Beitrag speichern",
-      "unsave": "Aus Gespeicherten entfernen"
+      "unsave": "Aus Gespeicherten entfernen",
+      "saved": "Gespeichert",
+      "unsaved": "Aus Gespeichert entfernt",
+      "view_saved": "Ansehen",
+      "save_failed": "Beitrag konnte nicht gespeichert werden. Versuche es erneut."
     },
     "replying_to": "Antwort an {{handle}}",
     "via": "von {{author}}",
     "org_a11y": "{{name}} öffnen",
     "media_photo_position_a11y": "Foto {{index}} von {{count}}",
-    "media_video_position_a11y": "Video {{index}} von {{count}}"
+    "media_video_position_a11y": "Video {{index}} von {{count}}",
+    "unsave_a11y": "Aus Gespeichert entfernen"
   }
 }

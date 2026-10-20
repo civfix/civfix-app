@@ -25,6 +25,7 @@ import { useRowHover } from "./rowHover"
 import { PostAttachments } from "./post/PostAttachments"
 import { PostByline } from "./post/PostByline"
 import { PostText } from "./post/PostText"
+import { UnsaveButton } from "./post/UnsaveButton"
 import { FEED_POST_LAYOUT, POST_AVATAR, type PostRowLayout } from "./post/postLayout"
 import {
   buildPostCardModel,
@@ -43,6 +44,8 @@ export interface PostCardProps {
   onOpenPerson?: (personId: string) => void
   onOpenEvent?: (eventId: string) => void
   onOpenReport?: (reportId: string) => void
+  /** On the Saved list: an unsave control in the byline. */
+  unsavable?: boolean
   style?: StyleProp<ViewStyle>
 }
 
@@ -60,6 +63,7 @@ export const PostCard = React.memo(function PostCard({
   onOpenPerson,
   onOpenEvent,
   onOpenReport,
+  unsavable = false,
   style,
 }: PostCardProps) {
   const styles = useStyles()
@@ -134,6 +138,7 @@ export const PostCard = React.memo(function PostCard({
       onOpenActingPerson={openActingPerson}
       onOpenPost={() => openPost(rowPostId)}
       menu={{ label: t("post_card.more_a11y"), onPress: openMenu, buttonRef: menuTrigger.ref, open: menuOpen }}
+      accessory={unsavable ? <UnsaveButton postId={post.id} /> : undefined}
     />
   )
 

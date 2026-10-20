@@ -69,15 +69,13 @@ describe("attached-report chip", () => {
 
 describe("the reply attach sheet on iOS", () => {
   const sheet = readFileSync(new URL("../ReplyAttachSheet.tsx", import.meta.url), "utf8")
-  const sheetShell = sliceBetween(sheet, "export function ReplyAttachSheet(", "function PickerHeader(")
-  const actionSheet = readFileSync(new URL("../../../primitives/AnchoredActionSheet.tsx", import.meta.url), "utf8")
+  const sheetShell = sliceBetween(sheet, "export function ReplyAttachSheet(", "function Loading(")
 
   it("stays mounted when it closes, so RN Modal can finish its dismiss before the list unmounts", () => {
     expect(composer).not.toMatch(/\{attachKind \? \(\s*<ReplyAttachSheet/)
     expect(composer).toMatch(/<ReplyAttachSheet\s+kind=\{attachKind\}/)
-    expect(sheetShell).toMatch(/<AnchoredActionSheet\s+visible=\{kind != null\}/)
+    expect(sheetShell).toMatch(/<ModalCardSheet\s+visible=\{kind != null\}/)
     expect(composer).toMatch(/icon=\{iconMap\.Image\}[\s\S]*icon=\{iconMap\.Calendar\}[\s\S]*icon=\{iconMap\.MapPin\}/)
-    expect(actionSheet).toContain("onDismiss={onModalDismiss}")
   })
 
   it("keeps the candidate queries out of the always-mounted shell", () => {

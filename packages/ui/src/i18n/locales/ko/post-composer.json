@@ -7,9 +7,9 @@
   },
   "pills": {
     "event": "이벤트",
-    "report": "신고",
-    "event_a11y": "이벤트 첨부",
-    "report_a11y": "신고 첨부",
+    "report": "내 신고",
+    "event_a11y": "내 이벤트 첨부",
+    "report_a11y": "내 신고 첨부",
     "photo": "사진"
   },
   "empty_events": "참가하거나 주최하는 이벤트가 여기에 표시됩니다.",

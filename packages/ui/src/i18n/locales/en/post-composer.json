@@ -7,9 +7,9 @@
   },
   "pills": {
     "event": "Event",
-    "report": "Report",
-    "event_a11y": "Attach an event",
-    "report_a11y": "Attach a report",
+    "report": "Your report",
+    "event_a11y": "Attach one of your events",
+    "report_a11y": "Attach one of your reports",
     "photo": "Photo"
   },
   "empty_events": "Events you attend or host will appear here.",

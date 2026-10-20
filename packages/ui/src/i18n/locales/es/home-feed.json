@@ -6,15 +6,13 @@
     "retry": "Intentar de nuevo",
     "empty_ready_title": "Todavía no hay publicaciones",
     "empty_ready_body": "Aquí aparecen las publicaciones de las personas que sigues.",
-    "empty_title": "No hay publicaciones",
-    "empty_body_link": "Inicia sesión",
     "caught_up": "No hay publicaciones anteriores",
     "new_posts_one": "{{count}} publicación nueva",
     "new_posts_other": "{{count}} publicaciones nuevas",
     "loading": "Cargando publicaciones",
     "load_more_error": "No se pudieron cargar más publicaciones",
     "empty_ready_cta": "Buscar personas a quien seguir",
-    "empty_body": "Inicia sesión para seguir a personas y publicar."
+    "empty_guest_body": "Las publicaciones de tus vecinos aparecen aquí."
   },
   "thread": {
     "title": "Publicación",
@@ -35,12 +33,15 @@
     "signed_out_title": "Inicia sesión para ver las respuestas",
     "signed_out_body": "Las respuestas son visibles para quienes tienen una cuenta de civfix.",
     "sign_in": "Iniciar sesion",
-    "post_error_body": "Puede que se haya eliminado o que se haya cortado la conexión. Vuelve a intentarlo."
+    "post_error_body": "Revisa tu conexión e inténtalo de nuevo.",
+    "post_gone": "Esta publicación no está disponible",
+    "post_gone_body": "Se eliminó o se hizo privada.",
+    "back_to_feed": "Volver al feed"
   },
   "saved": {
     "loading": "Cargando publicaciones guardadas",
     "error": "No se pudieron cargar tus publicaciones guardadas",
-    "empty": "Guarda una publicación desde su menú ⋯ para tenerla aquí.",
+    "empty": "Las publicaciones que guardes desde su menú ⋯ aparecen aquí.",
     "empty_title": "No hay publicaciones guardadas",
     "load_more_error": "No se pudieron cargar más publicaciones guardadas"
   },
@@ -81,12 +82,17 @@
       "report_failed": "No se pudo denunciar la publicación. Vuelve a intentarlo.",
       "reported": "Enviado a moderación",
       "save": "Guardar publicación",
-      "unsave": "Quitar de guardados"
+      "unsave": "Quitar de guardados",
+      "saved": "Guardada",
+      "unsaved": "Quitada de guardadas",
+      "view_saved": "Ver",
+      "save_failed": "No se pudo guardar la publicación. Inténtalo de nuevo."
     },
     "replying_to": "En respuesta a {{handle}}",
     "via": "vía {{author}}",
     "org_a11y": "Abrir {{name}}",
     "media_photo_position_a11y": "Foto {{index}} de {{count}}",
-    "media_video_position_a11y": "Video {{index}} de {{count}}"
+    "media_video_position_a11y": "Video {{index}} de {{count}}",
+    "unsave_a11y": "Quitar de guardadas"
   }
 }

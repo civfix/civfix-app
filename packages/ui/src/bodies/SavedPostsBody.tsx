@@ -9,7 +9,7 @@ import { useScrollHost } from "../shell/ScrollHost"
 import { EmptyState } from "../primitives/StateView"
 import { PostCard } from "./PostCard"
 import { POST_LIST_END_REACHED_THRESHOLD } from "./feedModel"
-import { PostRowSkeleton } from "./post/PostRowSkeleton"
+import { PostListSkeleton, PostRowSkeleton } from "./post/PostRowSkeleton"
 import { ProfileTimelineLane } from "./profile/ProfileTimelineLane"
 
 /** The reader's saved posts, drawn with the feed's own row; more load as the list nears its end. */
@@ -27,13 +27,12 @@ export function SavedPostsBody() {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
   }, [fetchNextPage, hasNextPage, isFetchingNextPage])
 
-  const renderItem = React.useCallback(({ item }: { item: PostDTO }) => <PostCard post={item} />, [])
+  const renderItem = React.useCallback(({ item }: { item: PostDTO }) => <PostCard post={item} unsavable />, [])
   const keyExtractor = React.useCallback((item: PostDTO) => item.id, [])
 
   const empty = query.isLoading ? (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={t("saved.loading")}>
-      <PostRowSkeleton />
-      <PostRowSkeleton />
+      <PostListSkeleton />
     </View>
   ) : query.isError ? (
     <EmptyState

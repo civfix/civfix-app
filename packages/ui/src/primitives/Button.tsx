@@ -30,6 +30,8 @@ export interface ButtonProps {
   icon?: LucideIcon
   /** A popup button: a trailing chevron says the press opens a menu of choices, the platform convention. */
   menu?: boolean
+  /** With `menu`: the list it opens is showing, so the chevron points up. */
+  expanded?: boolean
   loading?: boolean
   disabled?: boolean
   /**
@@ -75,6 +77,7 @@ export function Button({
   size = "regular",
   icon,
   menu = false,
+  expanded,
   loading = false,
   disabled = false,
   selected,
@@ -96,7 +99,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: inert, busy: loading, selected }}
+      accessibilityState={{ disabled: inert, busy: loading, selected, ...(menu ? { expanded: expanded === true } : null) }}
       hitSlop={compact ? COMPACT_HIT_SLOP : undefined}
       testID={testID}
       {...focusRingProps}
@@ -130,7 +133,7 @@ export function Button({
             >
               {label}
             </Text>
-            {menu ? <Icon icon={iconMap.ChevronDown} size="sm" color={ink.label} /> : null}
+            {menu ? <Icon icon={expanded ? iconMap.ChevronUp : iconMap.ChevronDown} size="sm" color={ink.label} /> : null}
           </View>
           {loading ? <ActivityIndicator style={styles.spinner} color={ink.label} /> : null}
         </>

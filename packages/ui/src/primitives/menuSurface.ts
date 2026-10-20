@@ -1,5 +1,5 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native"
-import { PRESSED_OPACITY_SUBTLE, type Theme } from "../theme"
+import { MIN_TOUCH_TARGET, PRESSED_OPACITY_SUBTLE, type Theme } from "../theme"
 
 export function menuSurfaceStyle(t: Theme): ViewStyle {
   return {
@@ -23,6 +23,7 @@ export interface MenuRowStyles {
 export function menuRowStyles(t: Theme, inset: number): MenuRowStyles {
   return {
     row: {
+      minHeight: MIN_TOUCH_TARGET,
       flexDirection: "row",
       alignItems: "center",
       gap: inset,

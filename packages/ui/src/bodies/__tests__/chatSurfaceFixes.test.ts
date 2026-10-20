@@ -210,10 +210,10 @@ describe("role chip text sits on the type scale", () => {
 
 describe("loading states are announced", () => {
   it("labels the attach sheet placeholders as busy progress", () => {
-    const placeholders = REPLY_SHEET.match(
-      /style=\{styles\.placeholder\}\s*accessible\s*accessibilityRole="progressbar"\s*accessibilityLabel=\{tCommon\("loading"\)\}\s*accessibilityState=\{\{ busy: true \}\}/g,
+    expect(REPLY_SHEET).toMatch(
+      /style=\{styles\.placeholder\}\s*accessible\s*accessibilityRole="progressbar"\s*accessibilityLabel=\{t\("loading"\)\}\s*accessibilityState=\{\{ busy: true \}\}/,
     )
-    expect(placeholders).toHaveLength(2)
+    expect(REPLY_SHEET.match(/if \((events|reports)\.isLoading\) return <Loading \/>/g)).toHaveLength(2)
   })
 
   it("shows a labelled loading row while a member search is pending", () => {

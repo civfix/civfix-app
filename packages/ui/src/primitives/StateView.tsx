@@ -106,9 +106,9 @@ export function EmptyState({ kind = "empty", icon, title, body, cta, onRetry, va
           <View style={styles.inlineCopy}>
             <Text variant="headline">{title}</Text>
             {body ? <Text variant="footnote">{body}</Text> : null}
+            {button}
           </View>
         </View>
-        {button}
       </CenterBox>
     )
   }
