@@ -336,13 +336,18 @@ export function AnalyticsScreen() {
       </StateGate>
 
       {tab === "registration" ? (
-        <RegistrationTab query={registrations} k={k} />
+        <RegistrationTab
+          query={registrations}
+          k={k}
+          none={overview.data?.kpis.registered === 0}
+          noCancellations={overview.data?.kpis.cancelled === 0}
+        />
       ) : tab === "attendance" ? (
-        <AttendanceTab query={checkins} k={k} />
+        <AttendanceTab query={checkins} k={k} none={overview.data?.kpis.checkedIn === 0} />
       ) : tab === "messaging" ? (
         <MessagingTab query={broadcasts} />
       ) : (
-        <PageTab query={sources} k={k} />
+        <PageTab query={sources} k={k} none={overview.data?.kpis.pageViews === 0} />
       )}
     </div>
   )
@@ -351,9 +356,14 @@ export function AnalyticsScreen() {
 function RegistrationTab({
   query,
   k,
+  none,
+  noCancellations,
 }: {
   query: UseQueryResult<EventAnalyticsRegistrationsResponse>
   k: number
+  noCancellations: boolean
+  /** The overview's exact zero: the series alone cannot tell it apart, small counts (zero included) come back hidden. */
+  none: boolean
 }) {
   const { t } = useT("host-analytics")
   const format = useConsoleFormat()
@@ -362,10 +372,8 @@ function RegistrationTab({
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          {!seriesHasData(data.series) && !seriesHasData(data.cancellations) ? (
-            <EmptyLine>{t("registration.empty")}</EmptyLine>
-          ) : null}
-          {seriesHasData(data.series) ? (
+          {none ? <EmptyLine>{t("registration.empty")}</EmptyLine> : null}
+          {!none && seriesHasData(data.series) ? (
             <Card title={t("registration.over_time")}>
               <LineArea
                 area
@@ -384,7 +392,7 @@ function RegistrationTab({
               {seriesHasSuppressedPoints(data.series) ? <SuppressionNote k={k} /> : null}
             </Card>
           ) : null}
-          {seriesHasData(data.cancellations) ? (
+          {!none && !noCancellations && seriesHasData(data.cancellations) ? (
             <Card title={t("registration.cancellations")}>
               <StackedBars
                 suppressedLabel={t("suppressed.point")}
@@ -400,7 +408,7 @@ function RegistrationTab({
               />
             </Card>
           ) : null}
-          {panelIsBlank(data.byTicketType) && panelIsBlank(data.byAudience) ? null : (
+          {none || (panelIsBlank(data.byTicketType) && panelIsBlank(data.byAudience)) ? null : (
             <Card title={t("registration.breakdowns")}>
               <div className="grid gap-token-4 lg:grid-cols-2">
                 <PanelBars
@@ -427,9 +435,12 @@ function RegistrationTab({
 function AttendanceTab({
   query,
   k,
+  none,
 }: {
   query: UseQueryResult<EventAnalyticsCheckinsResponse>
   k: number
+  /** The overview's exact zero: the series alone cannot tell it apart, small counts (zero included) come back hidden. */
+  none: boolean
 }) {
   const { t } = useT("host-analytics")
   const format = useConsoleFormat()
@@ -437,8 +448,8 @@ function AttendanceTab({
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          {!seriesHasData(data.arrivals) ? <EmptyLine>{t("attendance.empty")}</EmptyLine> : null}
-          {seriesHasData(data.arrivals) ? (
+          {none ? <EmptyLine>{t("attendance.empty")}</EmptyLine> : null}
+          {!none && seriesHasData(data.arrivals) ? (
             <Card title={t("attendance.arrivals")}>
               <p className="mb-token-2 text-caption text-console-ink-3">
                 {t("attendance.arrivals_hint")}
@@ -470,7 +481,7 @@ function AttendanceTab({
               ) : null}
             </Card>
           ) : null}
-          {panelIsBlank(data.byTicketType) && panelIsBlank(data.bySlot) ? null : (
+          {none || (panelIsBlank(data.byTicketType) && panelIsBlank(data.bySlot)) ? null : (
             <Card title={t("attendance.breakdowns")}>
               <div className="grid gap-token-4 lg:grid-cols-2">
                 <PanelBars
@@ -566,9 +577,12 @@ function MessagingTab({ query }: { query: UseQueryResult<EventAnalyticsBroadcast
 function PageTab({
   query,
   k,
+  none,
 }: {
   query: UseQueryResult<EventAnalyticsSourcesResponse>
   k: number
+  /** The overview's exact zero: the series alone cannot tell it apart, small counts (zero included) come back hidden. */
+  none: boolean
 }) {
   const { t } = useT("host-analytics")
   const format = useConsoleFormat()
@@ -577,8 +591,8 @@ function PageTab({
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          {!seriesHasData(data.pageViews) ? <EmptyLine>{t("page.views_empty")}</EmptyLine> : null}
-          {seriesHasData(data.pageViews) ? (
+          {none ? <EmptyLine>{t("page.views_empty")}</EmptyLine> : null}
+          {!none && seriesHasData(data.pageViews) ? (
             <Card title={t("page.views")}>
               <LineArea
                 area
@@ -591,7 +605,7 @@ function PageTab({
               />
             </Card>
           ) : null}
-          {panelIsBlank(data.bySource) ? null : (
+          {none || panelIsBlank(data.bySource) ? null : (
             <Card title={t("page.by_source")}>
               <PanelBars
                 panel={data.bySource}

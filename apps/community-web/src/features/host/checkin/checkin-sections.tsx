@@ -213,6 +213,9 @@ export function DoorRoster({
     onError: (err) => toast.toast({ title: errors.message(err), tone: "danger" }),
   })
 
+  // With nobody signed up the count line above says so; an empty "Not checked in (0)" box adds nothing.
+  if (registered === 0 && !rosterGate.loading && !rosterGate.error) return null
+
   return (
     <section
       aria-labelledby="checkin-roster"
@@ -222,7 +225,7 @@ export function DoorRoster({
         <h2 id="checkin-roster" className="text-footnote font-semibold text-console-ink">
           {t("roster.title_count", { count: rows.length })}
         </h2>
-        {registered === 0 ? null : <TextInput
+        <TextInput
           leadingIcon="search"
           type="search"
           className="w-56"
@@ -230,7 +233,7 @@ export function DoorRoster({
           placeholder={t("roster.search")}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-        />}
+        />
       </div>
       <StateGate
         {...rosterGate}

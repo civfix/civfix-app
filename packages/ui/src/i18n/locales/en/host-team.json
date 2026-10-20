@@ -11,15 +11,16 @@
     "error_unavailable": "That invitation can no longer be accepted. Ask the host to send a new one.",
     "error_removed": "A host removed you from this event, so you can't rejoin it.",
     "error_generic": "Couldn't accept the invitation. Open the link again.",
-    "title": "Join this event's team?",
-    "title_named": "Join the team for {{title}}?",
+    "title": "Join the team?",
     "body": "A host invited you to help run this event. You'll get its host tools; what you can do depends on the role they chose.",
     "join": "Join team",
     "not_now": "Not now",
     "close": "Close",
     "sign_in": "Sign in",
     "signed_out_title": "Sign in to join the team",
-    "dismiss_a11y": "Close the team invitation"
+    "dismiss_a11y": "Close the team invitation",
+    "body_named": "A host invited you to help run {{title}}. You'll get its host tools; what you can do depends on the role they chose.",
+    "title_named": "Join the team for {{title}}?"
   },
   "members": {
     "title": "Team",

@@ -87,11 +87,7 @@ export function TeamInviteSheet() {
       onClose={close}
       onCommit={isAuthenticated && !problem?.terminal ? join : openAuthModal}
       title={
-        !isAuthenticated
-          ? t("accept.signed_out_title")
-          : title
-            ? t("accept.title_named", { title })
-            : t("accept.title")
+        !isAuthenticated ? t("accept.signed_out_title") : t("accept.title")
       }
       dismissLabel={t("accept.dismiss_a11y")}
       backdropDismissDisabled={accept.isPending}
@@ -108,7 +104,7 @@ export function TeamInviteSheet() {
       }
     >
       <Text variant="body" color={th.colors.text2}>
-        {t("accept.body")}
+        {title ? t("accept.body_named", { title }) : t("accept.body")}
       </Text>
     </ModalCardSheet>
   )

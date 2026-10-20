@@ -1,5 +1,5 @@
 import React, { memo, useMemo } from "react"
-import { View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { makeThemedStyles } from "../../theme"
 import { useT } from "../../i18n"
 import { LinkedReportCard } from "../LinkedReportCard"
@@ -83,6 +83,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderWidth: FOCUS_BORDER_WIDTH,
     borderColor: "transparent",
     borderBottomColor: t.colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   focused: {
     borderColor: t.colors.action,

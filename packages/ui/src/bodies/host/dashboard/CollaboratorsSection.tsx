@@ -7,13 +7,14 @@ import { Text, TextLink, iconMap } from "../../../typography"
 import type { IconName } from "../../../typography"
 import {
   Avatar,
+  Button,
+  EmptyState,
   IconButton,
   RowIcon,
-  LIST_DIVIDER_INSET,
   LIST_LEADING,
   ListRow,
   PopoverMenu,
-  SectionCard,
+  SectionHeader,
   useToast,
   usePopoverAnchor,
 } from "../../../primitives"
@@ -29,7 +30,6 @@ import {
 } from "../../../data/hooks/orgs"
 import { useT } from "../../../i18n"
 import { useNavStore } from "../../../nav"
-import { FeedNotice } from "../../FeedNotice"
 import { RowsSkeleton } from "../HostSkeletons"
 import { lastAdminSeat } from "../orgManageModel"
 import { OrgInviteSheet } from "./OrgInviteSheet"
@@ -89,6 +89,7 @@ function MemberRow({
         title={DELETED_USER_LABEL}
         titleLines={1}
         sub={roleLabel}
+        inset="none"
       />
     )
   }
@@ -130,6 +131,7 @@ function MemberRow({
         title={person.name}
         titleLines={1}
         sub={roleLabel}
+        inset="none"
         accessibilityLabel={t("team.open_person_a11y", { name: person.name })}
         onPress={() => onOpenPerson(person.handle ?? person.id)}
         trailing={
@@ -199,6 +201,7 @@ function PendingInviteRow({
       leading={<RowIcon icon="Mail" />}
       title={name}
       titleLines={1}
+      inset="none"
       sub={t("team.invite_row_sub", {
         role: tEnums(`organizationMemberRole.${invite.role}`),
       })}
@@ -274,15 +277,10 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
 
   const onRevoke = useCallback(
     (inviteId: string) => {
-      revokeInvite.mutate(
-        { inviteId },
-        {
-          onSuccess: () => toast.show(t("team.invite_revoked"), { variant: "success" }),
-          onError,
-        },
-      )
+      // The row leaving the list says it was revoked.
+      revokeInvite.mutate({ inviteId }, { onError })
     },
-    [onError, revokeInvite, t, toast],
+    [onError, revokeInvite],
   )
 
   if (!canManage) return null
@@ -290,52 +288,46 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
   if (membersQuery.isPending) return <RowsSkeleton rows={3} />
 
   const invite = (
-    <TextLink
-      variant="footnoteStrong"
-      standalone
+    <Button
+      label={t("team.invite")}
+      variant="secondary"
+      size="compact"
       disabled={quotaReached}
-      accessibilityLabel={t("team.invite")}
       onPress={() => setInviteOpen(true)}
-    >
-      {t("team.invite")}
-    </TextLink>
+    />
   )
 
   if (membersQuery.isError) {
     return (
-      <SectionCard label={t("team.section")} trailing={invite}>
-        <FeedNotice
-          icon="CloudOff"
+      <View>
+        <SectionHeader title={t("team.section")} trailing={invite} />
+        <EmptyState
+          kind="error"
+          variant="inline"
           title={t("team.error_title")}
           body={t("team.error_body")}
-          actionLabel={t("team.retry")}
-          onAction={() => void membersQuery.refetch()}
+          onRetry={() => void membersQuery.refetch()}
         />
         <OrgInviteSheet visible={inviteOpen} orgId={org.id} onClose={() => setInviteOpen(false)} />
-      </SectionCard>
+      </View>
     )
   }
 
   const notes = invitesQuery.isError ? [t("team.invites_error")] : []
 
   return (
+    // The event team's anatomy (Host tools > Team): a section header with Invite, then flat person rows.
     <View>
-      <SectionCard
-        label={t("team.section")}
-        trailing={invite}
-        variant="list"
-        dividerInset={LIST_DIVIDER_INSET}
-        listHeader={
-          quotaReached ? (
-            <View style={styles.noteRow}>
-              <Text variant="caption">{t("team.invite_quota")}</Text>
-            </View>
-          ) : undefined
-        }
-      >
+      <SectionHeader title={t("team.section_count", { count: members.length })} trailing={invite} />
+      <View>
+        {quotaReached ? (
+          <View style={styles.noteRow}>
+            <Text variant="footnote">{t("team.invite_quota")}</Text>
+          </View>
+        ) : null}
         {members.length === 0 && invites.length === 0 ? (
           <View style={styles.noteRow}>
-            <Text variant="footnoteStrong">{t("team.empty")}</Text>
+            <Text variant="footnote">{t("team.empty")}</Text>
           </View>
         ) : null}
         {members.map((member) => (
@@ -378,13 +370,13 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
         {notes.length > 0 ? (
           <View style={styles.noteRow}>
             {notes.map((note) => (
-              <Text key={note} variant="caption">
+              <Text key={note} variant="footnote">
                 {note}
               </Text>
             ))}
           </View>
         ) : null}
-      </SectionCard>
+      </View>
 
       <OrgInviteSheet visible={inviteOpen} orgId={org.id} onClose={() => setInviteOpen(false)} />
     </View>
@@ -394,13 +386,11 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
 const useStyles = makeThemedStyles((t) => ({
   noteRow: {
     gap: t.space["1"],
-    paddingHorizontal: t.space["4"],
     paddingVertical: t.space["2"],
   },
   moreRow: {
     alignItems: "center",
     justifyContent: "center",
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["4"],
   },
 }))

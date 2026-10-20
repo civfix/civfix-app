@@ -42,6 +42,7 @@ interface PendingRoleChange {
 export function TeamScreen() {
   const { t } = useT("host-team")
   const { t: tc } = useT("host-common")
+  const { t: te } = useT("enums")
   const qc = useQueryClient()
   const toast = useConsoleToast()
   const errors = useConsoleErrors()
@@ -157,10 +158,10 @@ export function TeamScreen() {
               sub={
                 member.joinedAt
                   ? t("members.role_joined", {
-                      role: t(`role.${member.role}`),
+                      role: te(`cleanupMemberRole.${member.role}`),
                       when: format.date(member.joinedAt),
                     })
-                  : t(`role.${member.role}`)
+                  : te(`cleanupMemberRole.${member.role}`)
               }
               trailing={
                 member.canChangeRole && member.role !== "organizer" ? (

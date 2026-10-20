@@ -147,7 +147,8 @@
     "loading_more": "Wird geladen…",
     "show_more_a11y": "Mehr Mitwirkende anzeigen",
     "invites_error": "Offene Einladungen konnten nicht geladen werden.",
-    "invite_row_sub": "Eingeladen als {{role}}"
+    "invite_row_sub": "Eingeladen als {{role}}",
+    "section_count": "Team ({{count}})"
   },
   "state": {
     "signin_title": "Melde dich an, um deine Events zu sehen",

@@ -196,13 +196,16 @@ export function LogHoursEditor({
         <Text variant="footnote" style={styles.error} accessibilityRole="alert">{t("log_hours.error_toast")}</Text>
       ) : null}
       <View style={styles.actions}>
-        <Button
-          variant="secondary"
-          label={t("log_hours.cancel")}
-          accessibilityLabel={t("log_hours.cancel_a11y")}
-          onPress={onCancel}
-          disabled={logHours.isPending}
-        />
+        {/* Only an editor opened over saved hours has somewhere to go back to; the first log is the section itself. */}
+        {onClose ? (
+          <Button
+            variant="secondary"
+            label={t("log_hours.cancel")}
+            accessibilityLabel={t("log_hours.cancel_a11y")}
+            onPress={onCancel}
+            disabled={logHours.isPending}
+          />
+        ) : null}
         <Button
           label={t("log_hours.save")}
           accessibilityLabel={t("log_hours.save_a11y")}

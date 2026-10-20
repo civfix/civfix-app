@@ -147,7 +147,8 @@
     "loading_more": "Cargando…",
     "show_more_a11y": "Mostrar más colaboradores",
     "invites_error": "No se pudieron cargar las invitaciones pendientes.",
-    "invite_row_sub": "Invitado como {{role}}"
+    "invite_row_sub": "Invitado como {{role}}",
+    "section_count": "Equipo ({{count}})"
   },
   "state": {
     "signin_title": "Inicia sesión para ver tus eventos",

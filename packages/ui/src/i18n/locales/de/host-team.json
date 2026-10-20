@@ -11,15 +11,16 @@
     "error_unavailable": "Diese Einladung kann nicht mehr angenommen werden. Bitte den Host um eine neue.",
     "error_removed": "Ein Host hat dich aus diesem Event entfernt, daher kannst du ihm nicht erneut beitreten.",
     "error_generic": "Einladung konnte nicht angenommen werden. Öffne den Link erneut.",
-    "title": "Dem Team dieses Events beitreten?",
-    "title_named": "Dem Team von {{title}} beitreten?",
+    "title": "Dem Team beitreten?",
     "body": "Ein Gastgeber hat dich eingeladen, bei diesem Event mitzuhelfen. Du bekommst die Gastgeber-Tools; was du tun kannst, hängt von der Rolle ab.",
     "join": "Team beitreten",
     "not_now": "Nicht jetzt",
     "close": "Schließen",
     "sign_in": "Anmelden",
     "signed_out_title": "Melde dich an, um dem Team beizutreten",
-    "dismiss_a11y": "Teameinladung schließen"
+    "dismiss_a11y": "Teameinladung schließen",
+    "body_named": "Ein Gastgeber hat dich eingeladen, bei {{title}} mitzuhelfen. Du bekommst die Gastgeber-Tools; was du tun kannst, hängt von der Rolle ab.",
+    "title_named": "Dem Team von {{title}} beitreten?"
   },
   "members": {
     "title": "Team",

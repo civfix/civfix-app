@@ -11,15 +11,16 @@
     "error_unavailable": "Esa invitación ya no se puede aceptar. Pide al anfitrión que te envíe otra.",
     "error_removed": "Un anfitrión te expulsó de este evento, así que no puedes volver a unirte.",
     "error_generic": "No se pudo aceptar la invitación. Abre el enlace de nuevo.",
-    "title": "¿Unirte al equipo de este evento?",
-    "title_named": "¿Unirte al equipo de {{title}}?",
+    "title": "¿Unirte al equipo?",
     "body": "Un anfitrión te invitó a ayudar con este evento. Tendrás sus herramientas; lo que puedas hacer depende del rol elegido.",
     "join": "Unirme al equipo",
     "not_now": "Ahora no",
     "close": "Cerrar",
     "sign_in": "Iniciar sesión",
     "signed_out_title": "Inicia sesión para unirte al equipo",
-    "dismiss_a11y": "Cerrar la invitación al equipo"
+    "dismiss_a11y": "Cerrar la invitación al equipo",
+    "body_named": "Un anfitrión te invitó a ayudar con {{title}}. Tendrás sus herramientas; lo que puedas hacer depende del rol elegido.",
+    "title_named": "¿Unirte al equipo de {{title}}?"
   },
   "members": {
     "title": "Equipo",
