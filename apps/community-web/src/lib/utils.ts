@@ -1,18 +1,18 @@
 import { clsx, type ClassValue } from "clsx"
 import { extendTailwindMerge } from "tailwind-merge"
-
-/** The named type styles the Tailwind config generates from the token type scale (`text-body`, …). */
-const TYPE_STYLES = new Set(["title1", "title2", "title3", "headline", "body", "footnote", "caption"])
+import { tokens } from "@civfix/tokens"
 
 /**
- * tailwind-merge only knows Tailwind's stock font-size names, so without this it reads `text-token-<n>` and
- * the named type styles as colours, and drops a `text-console-*` colour that shares the string (every
- * primary console button rendered its label in the fill colour).
+ * tailwind-merge only knows Tailwind's stock font-size names and radii, so without this it reads a type-scale
+ * size (`text-body`, `text-footnote`, `text-token-<n>`) as a colour and drops a `text-console-*` colour that
+ * shares the string (the console's primary button lost its label that way), and it keeps a
+ * variant's `rounded-sm` beside a caller's `rounded-pill` instead of letting the later one win.
  */
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      "font-size": [{ text: [(value: string) => /^token-\d+$/.test(value) || TYPE_STYLES.has(value)] }],
+      "font-size": [{ text: [(value: string) => /^token-\d+$/.test(value), ...Object.keys(tokens.type)] }],
+      rounded: [{ rounded: ["pill"] }],
     },
   },
 })

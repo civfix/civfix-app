@@ -10,6 +10,13 @@ describe("cn", () => {
     )
   })
 
+  it("keeps a console colour next to a type-scale size (the console button's label)", () => {
+    expect(cn("bg-console-ink text-console-surface", "h-10 text-body")).toBe(
+      "bg-console-ink text-console-surface h-10 text-body",
+    )
+    expect(cn("text-footnote", "text-body")).toBe("text-body")
+  })
+
   it("still lets a later size or colour win over an earlier one", () => {
     expect(cn("text-token-13", "text-token-16")).toBe("text-token-16")
     expect(cn("text-console-ink-2", "text-console-ink")).toBe("text-console-ink")
