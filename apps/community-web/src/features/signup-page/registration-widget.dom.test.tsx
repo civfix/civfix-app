@@ -73,7 +73,7 @@ afterEach(() => {
 describe("terminal event states never show a form", () => {
   it("says a cancelled event is cancelled", () => {
     renderWidget(page({ event: { ...page().event, status: "cancelled" } }))
-    expect(screen.getByText("widget.cancelled_title")).toBeTruthy()
+    expect(screen.getByText("widget.cancelled_body")).toBeTruthy()
     expect(screen.queryByRole("button", { name: /form\.register$/ })).toBe(null)
   })
 
@@ -81,14 +81,14 @@ describe("terminal event states never show a form", () => {
     renderWidget(
       page({ event: { ...page().event, registrationClosesAt: "2020-01-01T00:00:00.000Z" } }),
     )
-    expect(screen.getByText("widget.closed_title")).toBeTruthy()
+    expect(screen.getByText("widget.closed_body")).toBeTruthy()
   })
 
   it("says registration has not opened yet", () => {
     renderWidget(
       page({ event: { ...page().event, registrationOpensAt: "2099-01-01T00:00:00.000Z" } }),
     )
-    expect(screen.getByText("widget.not_yet_open_title")).toBeTruthy()
+    expect(screen.getByText("widget.not_yet_open_body")).toBeTruthy()
   })
 })
 
