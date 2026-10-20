@@ -7,7 +7,7 @@
   "add": "Agregar",
   "add_error": "No se pudieron añadir miembros. Inténtalo de nuevo.",
   "edit_info": "Editar información",
-  "save": "Guardar",
+  "save": "Guardar cambios",
   "edit_error": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
   "name_label": "Nombre del grupo",
   "name_placeholder": "p. ej., Voluntarios de Highland Park",

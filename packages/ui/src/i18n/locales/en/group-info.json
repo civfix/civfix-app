@@ -7,7 +7,7 @@
   "add": "Add",
   "add_error": "Couldn't add members. Try again.",
   "edit_info": "Edit info",
-  "save": "Save",
+  "save": "Save changes",
   "edit_error": "Couldn't save the changes. Try again.",
   "name_label": "Group name",
   "name_placeholder": "e.g. Highland Park volunteers",
