@@ -22,7 +22,8 @@ export function ComposerHeader({
   presentation: PostComposerModel
   t: TFunction
   onClose: () => void
-  onSubmit: () => void
+  /** Absent when posting is impossible (a guest), so the header offers no action that cannot work. */
+  onSubmit?: () => void
   submitDisabled: boolean
   posting: boolean
 }) {
@@ -36,14 +37,16 @@ export function ComposerHeader({
         onBack={onClose}
         backLabel={t("close_a11y")}
         trailing={
-          <Button
-            label={presentation.submitLabel}
-            onPress={onSubmit}
-            size="compact"
-            loading={posting}
-            disabled={submitDisabled && !posting}
-            style={own.submit}
-          />
+          onSubmit ? (
+            <Button
+              label={presentation.submitLabel}
+              onPress={onSubmit}
+              size="compact"
+              loading={posting}
+              disabled={submitDisabled && !posting}
+              style={own.submit}
+            />
+          ) : undefined
         }
       />
     </View>

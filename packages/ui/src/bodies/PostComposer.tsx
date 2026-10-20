@@ -259,7 +259,6 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
           presentation={presentation}
           t={t}
           onClose={closeComposer}
-          onSubmit={submit}
           submitDisabled
           posting={false}
         />
