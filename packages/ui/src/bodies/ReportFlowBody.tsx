@@ -16,12 +16,11 @@ import {
   stepFor,
   missingForSend,
   readinessOf,
-  rendersEmbeddedViewfinder,
   viewfinderResumeGraceEligible,
   viewfinderSessionActive,
 } from "../report/wizardSteps"
 import { useT } from "../i18n"
-import { CaptureStart, PhotoStrip } from "./reportFlow/CaptureStep"
+import { PhotoStrip } from "./reportFlow/CaptureStep"
 import { CategorySection } from "./reportFlow/CategoryStep"
 import { DetailsSection, ShareSection } from "./reportFlow/DetailsStep"
 import { LocationSection } from "./reportFlow/LocationStep"
@@ -52,7 +51,8 @@ export function ReportFlowBody() {
 
   useReportRunClaim(runActive)
 
-  const step = useDraftReportStore((s) => stepFor(s.draft))
+  const viewfinderStart = Viewfinder != null && mode === "compact"
+  const step = useDraftReportStore((s) => stepFor(s.draft, viewfinderStart))
   const hasMedia = useDraftReportStore((s) => s.draft.media.length > 0)
   const missing = useDraftReportStore((s) => missingForSend(readinessOf(s.draft)))
   const { submitPhase, submitError, submitRecovery, result, shareSnapshot, runSubmit, editAfterFailure } =
@@ -63,14 +63,14 @@ export function ReportFlowBody() {
     const handle = setTimeout(() => setViewfinderMountable(true), VIEWFINDER_MOUNT_DELAY_MS)
     return () => clearTimeout(handle)
   }, [])
-  const viewfinderVisible = rendersEmbeddedViewfinder(step, Viewfinder != null, mode)
+  const viewfinderVisible = step === "capture"
   const viewfinderMounted = viewfinderVisible && viewfinderMountable
   const sessionActive = viewfinderSessionActive(step, viewfinderMounted, stackNonEmpty, runActive)
   const sessionResumeGrace = viewfinderResumeGraceEligible(step, viewfinderMounted, stackNonEmpty, runActive)
 
   useEffect(() => {
-    announce(step === "capture" ? t("capture.start_title") : t("header.title"))
-  }, [step, t])
+    announce(t("header.title"))
+  }, [t])
 
   const leave = useCallback(() => useNavStore.getState().leaveReportFlow(), [])
   const scrollRef = useRef<{ scrollToEnd?: (opts: { animated?: boolean }) => void } | null>(null)
@@ -123,10 +123,6 @@ export function ReportFlowBody() {
           {viewfinderMounted && Viewfinder ? (
             <Viewfinder active={sessionActive} resumeGrace={sessionResumeGrace} onCaptured={onViewfinderCaptured} />
           ) : null}
-        </View>
-      ) : step === "capture" ? (
-        <View style={styles.captureBody}>
-          <CaptureStart mode={mode} />
         </View>
       ) : (
         <ScrollView
@@ -184,12 +180,6 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
     marginTop: t.space["2"],
     backgroundColor: t.colors.bg,
-  },
-  captureBody: {
-    flex: 1,
-    paddingHorizontal: t.space["4"],
-    paddingTop: t.space["4"],
-    paddingBottom: t.space["4"],
   },
   content: {
     paddingHorizontal: t.space["4"],

@@ -5,12 +5,6 @@
     "close": "Schließen"
   },
   "capture": {
-    "start_title": "Beginne mit einem Foto",
-    "start_body": "Ein Foto oder ein Video bis 10 Sekunden. Weiß das Foto, wo es aufgenommen wurde, wird der Pin für dich gesetzt.",
-    "take": "Foto aufnehmen",
-    "choose_library": "Aus Mediathek wählen",
-    "drag_hint": "Oder ein Foto oder Video hierher ziehen",
-    "privacy": "Meldungen, ihre Fotos und ihr Standort sind öffentlich.",
     "remove_item_a11y": "Dieses Foto entfernen",
     "add_camera_a11y": "Foto mit der Kamera hinzufügen",
     "add_library_a11y": "Foto aus der Mediathek hinzufügen",
@@ -30,7 +24,9 @@
     "location_hint_expanded": "Klicke auf der Karte auf die Stelle des Problems oder suche eine Adresse.",
     "location_clear": "Standort entfernen",
     "address_edit": "Adresse bearbeiten",
-    "address_label": "Adresse auf der Meldung"
+    "address_label": "Adresse auf der Meldung",
+    "photos_label": "Fotos",
+    "photos_hint": "Pflichtangabe. Ein Foto oder ein Video bis 10 Sekunden. Meldungen, ihre Fotos und ihr Standort sind öffentlich."
   },
   "details": {
     "title_label": "Titel",

@@ -5,12 +5,6 @@
     "close": "닫기"
   },
   "capture": {
-    "start_title": "사진으로 시작하세요",
-    "start_body": "사진 또는 10초 이하의 동영상. 사진에 촬영 위치가 있으면 핀이 자동으로 놓입니다.",
-    "take": "사진 찍기",
-    "choose_library": "보관함에서 선택",
-    "drag_hint": "또는 사진이나 동영상을 여기로 끌어오세요",
-    "privacy": "신고와 사진, 위치는 공개됩니다.",
     "remove_item_a11y": "이 사진 삭제",
     "add_camera_a11y": "카메라로 사진 추가",
     "add_library_a11y": "보관함에서 사진 추가",
@@ -30,7 +24,9 @@
     "location_hint_expanded": "문제가 있는 곳을 지도에서 클릭하거나 주소를 검색하세요.",
     "location_clear": "위치 지우기",
     "address_edit": "주소 수정",
-    "address_label": "신고에 표시되는 주소"
+    "address_label": "신고에 표시되는 주소",
+    "photos_label": "사진",
+    "photos_hint": "필수입니다. 사진 또는 10초 이하의 동영상. 신고와 사진, 위치는 공개됩니다."
   },
   "details": {
     "title_label": "제목",

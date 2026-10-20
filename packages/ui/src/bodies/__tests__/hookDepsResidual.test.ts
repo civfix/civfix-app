@@ -69,7 +69,7 @@ describe("memo inputs keep their identity between renders", () => {
 describe("report flow step", () => {
   it("is read from the draft store, so it follows every draft field stepFor reads", () => {
     const body = read("../ReportFlowBody.tsx")
-    expect(body).toContain("const step = useDraftReportStore((s) => stepFor(s.draft))")
+    expect(body).toContain("const step = useDraftReportStore((s) => stepFor(s.draft, viewfinderStart))")
     expect(body).not.toMatch(/useState<Step>/)
   })
 })

@@ -8,7 +8,6 @@ const toggle = strip(read("../../primitives/Toggle.tsx"))
 const toggleRow = strip(read("../../primitives/ToggleRowContent.tsx"))
 const settingsToggle = strip(read("../../primitives/SettingsToggle.web.tsx"))
 const locationPicker = strip(read("../../map/LocationPicker.web.tsx"))
-const captureStep = strip(read("../reportFlow/CaptureStep.tsx"))
 const addressSearch = strip(read("../AddressSearch.tsx"))
 const linkedEvent = strip(read("../LinkedEventCard.tsx"))
 const linkedReport = strip(read("../LinkedReportCard.tsx")) + strip(read("../ReportRow.tsx"))
@@ -52,14 +51,6 @@ describe("controls that are not RNW Pressables still get the house ring", () => 
     expect(addressSearch).toMatch(/onFocus=\{\(\) => \{\s*setFocused\(true\)/)
     expect(addressSearch).toMatch(/onBlur=\{\(\) => setFocused\(false\)\}/)
     expect(addressSearch).toMatch(/fieldFocused: inputFocusedStyle\(t\),\n {2}input: \{/)
-  })
-})
-
-describe("the report capture start uses the shared buttons", () => {
-  it("draws both capture actions with Button, so their focus rings hug the controls", () => {
-    expect(captureStep).toMatch(/<Button label=\{t\("capture\.take"\)\}/)
-    expect(captureStep).toMatch(/<Button\s+label=\{t\("capture\.choose_library"\)\}/)
-    expect(captureStep).not.toContain("libraryLink")
   })
 })
 

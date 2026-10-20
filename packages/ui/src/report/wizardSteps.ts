@@ -1,17 +1,18 @@
 import { ErrorCode } from "@civfix/contract"
-import type { LayoutMode } from "../theme"
 import { captureSeedsNewReport, type DraftReport } from "./draftStore"
 
 /**
- * Two screens: the capture start (only while the draft is empty) and one compose screen that holds
- * everything else and sends. A third step would only re-ask what the compose screen already shows.
+ * Where the platform has a camera to show (native, compact), an empty report opens on that live viewfinder,
+ * because one tap on the shutter is the fastest start there is. Everywhere else (web, wide screens) the
+ * report opens straight on the compose screen, whose first row adds the photo: a start screen there would
+ * only hold the same two buttons the row already has.
  */
 export type Step = "capture" | "compose"
 
 export type DraftShape = Parameters<typeof captureSeedsNewReport>[0]
 
-export function stepFor(draft: DraftShape): Step {
-  return draft.media.length === 0 && captureSeedsNewReport(draft) ? "capture" : "compose"
+export function stepFor(draft: DraftShape, viewfinderStart: boolean): Step {
+  return viewfinderStart && draft.media.length === 0 && captureSeedsNewReport(draft) ? "capture" : "compose"
 }
 
 export interface SendReadiness {
@@ -41,10 +42,6 @@ export function readinessOf(
     hasReportType: draft.reportTypeId !== null,
     hasTitle: draft.title.trim().length > 0,
   }
-}
-
-export function rendersEmbeddedViewfinder(step: Step, hasViewfinder: boolean, mode: LayoutMode): boolean {
-  return mode === "compact" && hasViewfinder && step === "capture"
 }
 
 export function viewfinderSessionActive(

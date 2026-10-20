@@ -4,7 +4,6 @@ import {
   stepFor,
   missingForSend,
   readinessOf,
-  rendersEmbeddedViewfinder,
   viewfinderResumeGraceEligible,
   viewfinderSessionActive,
   pickLayerVisible,
@@ -30,26 +29,27 @@ function draft(over: Partial<DraftShape> = {}): DraftShape {
 }
 const photo = { id: "m1", uri: "x", kind: "image" as const, mime: "image/jpeg" }
 
-describe("two screens: the capture start, then one compose screen", () => {
-  it("starts on capture only while the draft is empty", () => {
-    expect(stepFor(draft())).toBe("capture")
+describe("a camera start on native, the compose screen everywhere else", () => {
+  it("starts on the viewfinder only where the host has one and the draft is empty", () => {
+    expect(stepFor(draft(), true)).toBe("capture")
+    expect(stepFor(draft(), false)).toBe("compose")
   })
 
   it("moves to compose the moment a photo lands", () => {
-    expect(stepFor(draft({ media: [photo] }))).toBe("compose")
+    expect(stepFor(draft({ media: [photo] }), true)).toBe("compose")
   })
 
   it("stays on compose when every photo is removed after something was written", () => {
-    expect(stepFor(draft({ title: "Dumped couch" }))).toBe("compose")
-    expect(stepFor(draft({ reportTypeId: "dump", category: "trash" }))).toBe("compose")
+    expect(stepFor(draft({ title: "Dumped couch" }), true)).toBe("compose")
+    expect(stepFor(draft({ reportTypeId: "dump", category: "trash" }), true)).toBe("compose")
   })
 
-  it("keeps a point prefilled from the map on the capture start, so the drop-pin entry still opens on the camera", () => {
-    expect(stepFor(draft({ lat: 34, locationPrefilled: true }))).toBe("capture")
+  it("keeps a point prefilled from the map on the camera start, so the drop-pin entry still opens on it", () => {
+    expect(stepFor(draft({ lat: 34, locationPrefilled: true }), true)).toBe("capture")
   })
 
   it("stays on compose for a hand-placed pin with no photo yet", () => {
-    expect(stepFor(draft({ lat: 34, locationPrefilled: false }))).toBe("compose")
+    expect(stepFor(draft({ lat: 34, locationPrefilled: false }), true)).toBe("compose")
   })
 })
 
@@ -80,11 +80,10 @@ describe("what still blocks Send", () => {
 })
 
 describe("the embedded viewfinder", () => {
-  it("mounts only on the compact capture start of a host that injected one", () => {
-    expect(rendersEmbeddedViewfinder("capture", true, "compact")).toBe(true)
-    expect(rendersEmbeddedViewfinder("capture", false, "compact")).toBe(false)
-    expect(rendersEmbeddedViewfinder("capture", true, "expanded")).toBe(false)
-    expect(rendersEmbeddedViewfinder("compose", true, "compact")).toBe(false)
+  it("is the capture step's only face, and only a compact host with a viewfinder gets that step", () => {
+    const body = reportFlowPart("../ReportFlowBody.tsx")
+    expect(body).toContain('const viewfinderStart = Viewfinder != null && mode === "compact"')
+    expect(body).toContain('const viewfinderVisible = step === "capture"')
   })
 
   it("runs the session only while it is up, uncovered and on the Report view", () => {

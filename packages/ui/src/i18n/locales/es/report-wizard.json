@@ -5,12 +5,6 @@
     "close": "Cerrar"
   },
   "capture": {
-    "start_title": "Empieza con una foto",
-    "start_body": "Una foto o un video de hasta 10 segundos. Si la foto sabe dónde se tomó, el pin se coloca por ti.",
-    "take": "Tomar una foto",
-    "choose_library": "Elegir de la galería",
-    "drag_hint": "O arrastra una foto o un video aquí",
-    "privacy": "Los reportes, sus fotos y su ubicación son públicos.",
     "remove_item_a11y": "Quitar esta foto",
     "add_camera_a11y": "Añadir una foto con la cámara",
     "add_library_a11y": "Añadir una foto de la galería",
@@ -30,7 +24,9 @@
     "location_hint_expanded": "Haz clic en el mapa donde está el problema o busca una dirección.",
     "location_clear": "Quitar la ubicación",
     "address_edit": "Editar la dirección",
-    "address_label": "Dirección que muestra el reporte"
+    "address_label": "Dirección que muestra el reporte",
+    "photos_label": "Fotos",
+    "photos_hint": "Obligatorio. Una foto o un video de hasta 10 segundos. Los reportes, sus fotos y su ubicación son públicos."
   },
   "details": {
     "title_label": "Título",

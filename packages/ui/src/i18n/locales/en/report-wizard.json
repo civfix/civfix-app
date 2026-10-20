@@ -5,12 +5,6 @@
     "close": "Close"
   },
   "capture": {
-    "start_title": "Start with a photo",
-    "start_body": "A photo, or a video up to 10 seconds. If the photo knows where it was taken, the pin is placed for you.",
-    "take": "Take a photo",
-    "choose_library": "Choose from library",
-    "drag_hint": "Or drag a photo or video here",
-    "privacy": "Reports, their photos and their location are public.",
     "remove_item_a11y": "Remove this photo",
     "add_camera_a11y": "Add a photo from the camera",
     "add_library_a11y": "Add a photo from the library",
@@ -30,7 +24,9 @@
     "location_hint_expanded": "Click the map where the problem is, or search an address.",
     "location_clear": "Clear location",
     "address_edit": "Edit the address",
-    "address_label": "Address shown on the report"
+    "address_label": "Address shown on the report",
+    "photos_label": "Photos",
+    "photos_hint": "Required. A photo, or a video up to 10 seconds. Reports, their photos and their location are public."
   },
   "details": {
     "title_label": "Title",

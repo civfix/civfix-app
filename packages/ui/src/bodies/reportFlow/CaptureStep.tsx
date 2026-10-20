@@ -1,9 +1,9 @@
 import React, { useCallback, useRef, useState } from "react"
 import { View, Pressable, ScrollView } from "react-native"
 import { MAX_REPORT_MEDIA } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps, webCursor, type LayoutMode } from "../../theme"
+import { makeThemedStyles, useTheme, useLayoutMode, focusRingProps, webCursor } from "../../theme"
 import { Text, Icon, iconMap, type LucideIcon } from "../../typography"
-import { Button, MediaPreview } from "../../primitives"
+import { MediaPreview, SectionHeader } from "../../primitives"
 import { useCamera } from "../../capabilities"
 import type { CapturedMedia } from "../../capabilities"
 import { useDraftReportStore, captureSeedsNewReport } from "../../report/draftStore"
@@ -75,52 +75,6 @@ function useCaptureLand() {
   return { busy, error, run, onDropFiles, canAcceptFiles: acceptFile != null }
 }
 
-/**
- * The empty report: what the reporter needs to start and nothing else. The two actions sit at the bottom,
- * where a thumb reaches them; on a wide screen the panel is also where a dragged photo lands.
- */
-export function CaptureStart({ mode }: { mode: LayoutMode }) {
-  const styles = useStyles()
-  const th = useTheme()
-  const { t } = useT("report-wizard")
-  const { busy, error, run, onDropFiles, canAcceptFiles } = useCaptureLand()
-  const drop = useCaptureDropTarget(mode === "expanded" && canAcceptFiles, onDropFiles)
-
-  return (
-    <View style={styles.start}>
-      <View
-        ref={drop.ref}
-        style={[
-          mode === "expanded" ? styles.panel : styles.intro,
-          drop.active ? captureDropTargetStyle : null,
-          drop.dragging ? captureDropActiveStyleFor(th) : null,
-        ]}
-      >
-        <Icon icon={iconMap.Camera} size="lg" color={th.colors.text2} />
-        <Text variant="title3" style={styles.panelTitle}>{t("capture.start_title")}</Text>
-        <Text variant="footnote" color={th.colors.text2}>{t("capture.start_body")}</Text>
-        {drop.active ? (
-          <Text variant="footnote" color={th.colors.text3}>{t("capture.drag_hint")}</Text>
-        ) : null}
-      </View>
-      <View style={styles.actions}>
-        {error ? (
-          <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert">{error}</Text>
-        ) : null}
-        <Button label={t("capture.take")} icon={iconMap.Camera} onPress={() => run("capture")} loading={busy} />
-        <Button
-          label={t("capture.choose_library")}
-          icon={iconMap.Image}
-          variant="secondary"
-          onPress={() => run("library")}
-          disabled={busy}
-        />
-        <Text variant="caption" color={th.colors.text3} style={styles.privacy}>{t("capture.privacy")}</Text>
-      </View>
-    </View>
-  )
-}
-
 function AddTile({ icon, label, a11y, disabled, onPress }: { icon: LucideIcon; label: string; a11y: string; disabled: boolean; onPress: () => void }) {
   const styles = useStyles()
   const th = useTheme()
@@ -146,11 +100,20 @@ export function PhotoStrip() {
   const { t } = useT("report-wizard")
   const media = useDraftReportStore((s) => s.draft.media)
   const removeMedia = useDraftReportStore((s) => s.removeMedia)
-  const { busy, error, run } = useCaptureLand()
+  const { busy, error, run, onDropFiles, canAcceptFiles } = useCaptureLand()
   const atCap = media.length >= MAX_REPORT_MEDIA
+  const drop = useCaptureDropTarget(useLayoutMode() === "expanded" && canAcceptFiles && !atCap, onDropFiles)
 
   return (
-    <View style={styles.stripBlock}>
+    <View
+      ref={drop.ref}
+      style={[
+        styles.stripBlock,
+        drop.active ? captureDropTargetStyle : null,
+        drop.dragging ? captureDropActiveStyleFor(th) : null,
+      ]}
+    >
+      <SectionHeader title={t("compose.photos_label")} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
         {media.map((m) => (
           <View key={m.id} style={styles.tile}>
@@ -187,6 +150,9 @@ export function PhotoStrip() {
           </>
         )}
       </ScrollView>
+      {media.length === 0 ? (
+        <Text variant="footnote" color={th.colors.text2}>{t("compose.photos_hint")}</Text>
+      ) : null}
       {atCap ? (
         <Text variant="footnote" color={th.colors.text2}>{t("capture.hint_at_cap", { max: MAX_REPORT_MEDIA })}</Text>
       ) : null}
@@ -198,33 +164,6 @@ export function PhotoStrip() {
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  start: {
-    flex: 1,
-    justifyContent: "space-between",
-    gap: t.space["4"],
-  },
-  intro: {
-    gap: t.space["2"],
-  },
-  panel: {
-    flex: 1,
-    minHeight: 200,
-    maxHeight: 420,
-    justifyContent: "flex-end",
-    gap: t.space["2"],
-    padding: t.space["5"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
-  },
-  panelTitle: {
-    marginTop: t.space["2"],
-  },
-  actions: {
-    gap: t.space["3"],
-  },
-  privacy: {
-    textAlign: "center",
-  },
   stripBlock: {
     gap: t.space["2"],
   },
