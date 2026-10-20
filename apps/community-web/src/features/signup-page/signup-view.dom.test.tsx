@@ -9,6 +9,7 @@ const getPublicEventPage = vi.fn<(...args: unknown[]) => unknown>()
 vi.mock("@civfix/ui/i18n", () => ({
   useT: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
   Trans: ({ i18nKey }: { i18nKey: string }) => <>{i18nKey}</>,
+  useRelativeTime: () => ({ weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] }),
 }))
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof ApiModule>()),
