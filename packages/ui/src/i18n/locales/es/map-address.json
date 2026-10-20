@@ -1,6 +1,6 @@
 {
   "input": {
-    "placeholder": "Busca una dirección o pega lat, lng",
+    "placeholder": "Buscar una dirección",
     "clear": "Borrar",
     "a11y": "Buscar una dirección"
   },

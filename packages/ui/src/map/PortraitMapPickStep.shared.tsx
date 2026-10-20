@@ -7,7 +7,9 @@ import { View, type StyleProp, type ViewStyle } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
 import { Button } from "../primitives/Button"
-import { useReverseLabel, reverseLabelText } from "../data"
+import { coordsLabel, isLocatedPrecision } from "@civfix/contract"
+import { useResolveAddress, resolvedAddressValue } from "../data"
+import { applyNearPrefix } from "../bodies/addressRowModel"
 import { useT } from "../i18n"
 import { useNavStore, type Snap } from "../nav"
 import type { LatLng } from "./LocationPicker.types"
@@ -52,18 +54,26 @@ export function PickStepBottomBar({ point, onConfirm, onCancel, style }: PickSte
   const th = useTheme()
   const { t } = useT("map-ui")
   const hasPoint = point != null
-  const label = useReverseLabel(point)
+  const { t: tAddress } = useT("address")
+  const resolution = resolvedAddressValue(useResolveAddress(point))
+  // The bar must name the spot as exactly as the report will: a street address when one resolves, never a
+  // bare city, and the coordinates (in the reading face) when nothing street-level comes back.
+  const street =
+    resolution?.address && isLocatedPrecision(resolution.precision)
+      ? applyNearPrefix(resolution.address, resolution.precision, (line) => tAddress("row.near", { address: line }))
+      : null
 
   return (
     <View style={[pickStepStyles.bar, style]}>
-      <Text
-        variant={hasPoint ? "headline" : "footnote"}
-        color={hasPoint ? th.colors.text : th.colors.text2}
-        style={pickStepStyles.echo}
-        numberOfLines={1}
-      >
-        {hasPoint ? reverseLabelText(label.data, point) : t("pickStep.needPin")}
-      </Text>
+      {hasPoint && street ? (
+        <Text variant="headline" style={pickStepStyles.echo} numberOfLines={2}>
+          {street}
+        </Text>
+      ) : (
+        <Text variant="footnote" color={th.colors.text2} style={pickStepStyles.echo} numberOfLines={1}>
+          {hasPoint ? coordsLabel(point) : t("pickStep.needPin")}
+        </Text>
+      )}
       <View style={pickStepStyles.actions}>
         <Button
           label={t("pickStep.cancel")}

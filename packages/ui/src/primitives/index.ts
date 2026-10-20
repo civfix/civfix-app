@@ -52,8 +52,8 @@ export { CountBadge } from "./CountBadge"
 export type { CountBadgeProps } from "./CountBadge"
 
 export { StatusBadge, statusTone } from "./StatusBadge"
-export { StatusLabel } from "./StatusLabel"
-export type { StatusLabelProps } from "./StatusLabel"
+export { ReportMetaLine } from "./ReportMetaLine"
+export type { ReportMetaLineProps } from "./ReportMetaLine"
 
 export { SocialGlyph } from "./SocialGlyph"
 export type { SocialGlyphProps } from "./SocialGlyph"

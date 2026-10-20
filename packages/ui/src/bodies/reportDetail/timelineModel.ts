@@ -3,10 +3,18 @@ import type { TFunction } from "i18next"
 import { type NodeKind, kindForStatus, citizenStatusLabel } from "../../primitives/reportTimelineLabels"
 import { timelineEntryRender } from "../../primitives/reportTimelineModel"
 
-const OPEN_FOR_FORWARDING: ReadonlySet<ReportStatus> = new Set(["submitted", "held", "published"])
+const WAITING_FOR_CITY: ReadonlySet<ReportStatus> = new Set(["submitted", "published"])
+
+// The server writes these for every operator status change (admin-report-status.ts `statusChangeNote`); they
+// only restate the status line they sit under.
+function isAutoStatusNote(note: string | null | undefined): boolean {
+  return !!note && (/^Status set to /.test(note) || note === "Report removed")
+}
 
 export interface TimelineNode {
   kind: NodeKind
+  /** The report status the entry records, which decides its dot colour; absent for non-status entries. */
+  status?: ReportStatus
   when: string
   text: string
   detail?: string
@@ -31,13 +39,23 @@ export function buildTimeline(
       when: rel(report.publishedAt ?? report.createdAt),
       text: t("timeline.forwarded_to_city"),
     })
-  } else {
+  } else if (report.status === "held") {
     nodes.push({
       kind: "pending",
+      status: "held",
       when: rel(report.createdAt),
-      text: t("timeline.pending_submission"),
-      // Why it is waiting only matters while it still waits; a closed report keeps the bare fact.
-      ...(OPEN_FOR_FORWARDING.has(report.status) ? { detail: t("timeline.pending_note") } : {}),
+      text: citizenStatusLabel(t, "held"),
+      detail: t("timeline.held_note"),
+    })
+  } else {
+    // The wait is explained only while it lasts; once someone acted, the entry is the past fact.
+    const waiting = WAITING_FOR_CITY.has(report.status)
+    nodes.push({
+      kind: "pending",
+      status: "published",
+      when: rel(report.createdAt),
+      text: waiting ? citizenStatusLabel(t, "published") : t("timeline.pending_past"),
+      ...(waiting ? { detail: t("timeline.pending_note") } : {}),
     })
   }
 
@@ -83,9 +101,10 @@ export function buildTimeline(
       return
     }
     // A status change's note is the server's own "Status set to X", which repeats the line above it.
-    const note = entry.kind === "status" ? undefined : (entry.note ?? undefined)
+    const note = isAutoStatusNote(entry.note) ? undefined : (entry.note ?? undefined)
     nodes.push({
       kind: kindForStatus(entry.status),
+      status: entry.status,
       when: rel(entry.at),
       text: citizenStatusLabel(t, entry.status),
       detail: note,

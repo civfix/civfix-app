@@ -53,6 +53,7 @@ export function useReportTitleMenu(
       icon: "Megaphone",
       onPress: onHostEvent,
     },
+    // An owner hides or resolves their own report; flagging is for other people's.
     ...(report.mine
       ? [
           {
@@ -65,22 +66,23 @@ export function useReportTitleMenu(
             onPress: () => unlist.mutate(report.visibility !== "hidden"),
           },
         ]
-      : []),
-    {
-      key: "report",
-      label: t("title_menu.report_this"),
-      icon: "Flag",
-      onPress: () =>
-        requireAuth(
-          () =>
-            openReport({
-              subjectType: "report",
-              subjectId: report.id,
-              label: t("subject_label.report"),
-            }),
-          { next: pathForEntry({ kind: "pin", id: report.id }) },
-        ),
-    },
+      : [
+          {
+            key: "report",
+            label: t("title_menu.report_this"),
+            icon: "Flag" as IconName,
+            onPress: () =>
+              requireAuth(
+                () =>
+                  openReport({
+                    subjectType: "report",
+                    subjectId: report.id,
+                    label: t("subject_label.report"),
+                  }),
+                { next: pathForEntry({ kind: "pin", id: report.id }) },
+              ),
+          },
+        ]),
   ]
 
   const openTitleMenu = useCallback(() => {

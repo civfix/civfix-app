@@ -3,6 +3,7 @@ import { View, Pressable } from "react-native"
 import { makeThemedStyles, useTheme, focusRingProps, MIN_TOUCH_TARGET } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
 import { nodeColor } from "../../primitives/reportTimelineLabels"
+import { statusTone } from "../../primitives/StatusBadge"
 import { useT } from "../../i18n"
 import type { TimelineNode } from "./timelineModel"
 
@@ -20,7 +21,7 @@ export function TimelineRow({ node, last }: { node: TimelineNode; last: boolean 
   return (
     <View style={styles.row}>
       <View style={styles.rail}>
-        <View style={[styles.dot, { backgroundColor: nodeColor(node.kind, th.scheme) }]} />
+        <View style={[styles.dot, { backgroundColor: node.status ? statusTone(node.status, th).fg : nodeColor(node.kind, th.scheme) }]} />
         {!last ? <View style={styles.line} /> : null}
       </View>
       <View style={[styles.body, last ? null : styles.bodyGap]}>

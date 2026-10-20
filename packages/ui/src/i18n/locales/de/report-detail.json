@@ -49,7 +49,6 @@
     "reported_by_you": "Von dir gemeldet",
     "reported_by_neighbor": "Von einem Nachbarn gemeldet",
     "forwarded_to_city": "An die Stadtverwaltung weitergeleitet",
-    "pending_submission": "Noch nicht an die Stadt gesendet",
     "pending_note": "civfix hat den Kontakt dieser Stadt noch nicht eingetragen. Das dauert nach der ersten Meldung meist 1 bis 3 Werktage.",
     "reopened": "Wieder geöffnet",
     "hidden_from_map": "Von der Karte ausgeblendet",
@@ -63,12 +62,14 @@
     "linked_to_cleanup": "Verknüpft mit Aktion '{{title}}'",
     "linked_to_cleanup_detail": "{{organizer}} organisiert dafür eine Aufräumaktion.",
     "status": {
-      "not_forwarded": "Nicht an Stadt gesendet",
+      "not_forwarded": "Noch nicht bei der Stadt",
       "in_progress": "In Bearbeitung",
       "resolved": "Gelöst",
       "under_review": "In Prüfung",
       "removed": "Entfernt"
-    }
+    },
+    "pending_past": "Nicht an die Stadt weitergeleitet",
+    "held_note": "Ein Moderator prüft sie, bevor sie an die Stadt geht."
   },
   "updates_label": "Updates",
   "linked_events": {
@@ -110,9 +111,6 @@
     "view_chat_messages_one": "{{count}} Nachricht",
     "view_chat_messages_other": "{{count}} Nachrichten",
     "view_chat_a11y": "Chat zu dieser Meldung ansehen"
-  },
-  "meta": {
-    "type_age": "{{type}} · {{when}}"
   },
   "reference": "Referenz {{code}}"
 }

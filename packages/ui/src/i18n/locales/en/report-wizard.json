@@ -67,7 +67,9 @@
     "announce_error": "Couldn't send your report. {{detail}}",
     "announce_held": "Report sent for review.",
     "announce_live": "Report sent.",
-    "edit_report": "Edit report"
+    "edit_report": "Edit report",
+    "success_body_live_guest": "It goes to the city after review, usually within 1 to 3 business days. Its status shows on its page on the map.",
+    "success_body_held_guest": "A moderator checks it before it goes to the city. Its status shows on its page on the map."
   },
   "errors": {
     "no_category": "Choose what it is before sending.",

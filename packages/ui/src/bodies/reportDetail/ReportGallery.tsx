@@ -103,7 +103,7 @@ export function ReportGallery({
             style={styles.heroMedia}
           />
         </Pressable>
-        {active.kind === "image" ? (
+        {active.kind === "image" && !report.mine ? (
           <IconButton
             icon={iconMap.Flag}
             accessibilityLabel={t("gallery.report_photo_a11y")}

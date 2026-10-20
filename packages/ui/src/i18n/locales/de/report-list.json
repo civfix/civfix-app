@@ -26,5 +26,6 @@
   "error": {
     "title": "Deine Meldungen konnten nicht geladen werden",
     "body": "Prüfe deine Verbindung und versuche es erneut."
-  }
+  },
+  "back_to_profile": "Zurück zu deinem Profil"
 }

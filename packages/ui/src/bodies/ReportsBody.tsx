@@ -14,6 +14,7 @@ import { useMyReports, useAuthState, useRequireAuth } from "../data"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
 import { tabRootTitleStyle } from "../shell/detailHeader"
+import { ScreenHeader } from "../shell/ScreenHeader"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { ReportRowView } from "./ReportRow"
 import { useListTimeAgo } from "./useListTimeAgo"
@@ -65,7 +66,8 @@ export function ReportsBody() {
   }, [backfill, fetchNextPage])
   const onEndReached = useListEndReached(query, filtering)
   const showSearch = layout === "expanded" && all.length > 0
-  const showTitle = layout === "compact" || atViewRoot
+  // Pushed from the profile, the shell's own detail header already names this list.
+  const showTitle = atViewRoot
 
   const timeAgo = useListTimeAgo()
   const renderItem = useCallback(
@@ -73,6 +75,7 @@ export function ReportsBody() {
       <ReportRowView
         id={item.id}
         category={item.category}
+        type={item.type}
         status={item.status}
         title={item.title?.trim() || t(reportKindLabelKey(item.category, item.type))}
         lat={item.lat}
@@ -105,7 +108,7 @@ export function ReportsBody() {
       onEndReachedThreshold={0.4}
       ListHeaderComponent={
         <>
-          {showTitle ? <ReportsHeader /> : null}
+          {showTitle ? <ReportsHeader compact={layout === "compact"} /> : null}
           {showSearch ? (
             <ListSearchField
               value={search}
@@ -165,9 +168,22 @@ export function ReportsBody() {
   )
 }
 
-function ReportsHeader() {
+/**
+ * Your reports is not a tab: on a phone it opens from the profile, so it reads as a pushed page with a way
+ * back to the profile, never as a root place with nowhere to go.
+ */
+function ReportsHeader({ compact }: { compact: boolean }) {
   const styles = useStyles()
   const { t } = useT("report-list")
+  if (compact) {
+    return (
+      <ScreenHeader
+        title={t("section_title")}
+        onBack={() => useNavStore.getState().navigateTo({ kind: "profile" }, "compact")}
+        backLabel={t("back_to_profile")}
+      />
+    )
+  }
   return (
     <View style={styles.titleRow}>
       <Text variant="title1" style={styles.title} accessibilityRole="header" {...headingLevel(1)}>

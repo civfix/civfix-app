@@ -5,7 +5,7 @@ import { isVerifiedReportAddress } from "@civfix/contract"
 import { makeThemedStyles, radius, useTheme, headingLevel } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import {
-  StatusLabel,
+  ReportMetaLine,
   IconButton,
   SectionHeader,
   EmptyState,
@@ -96,12 +96,7 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
             />
           </View>
         </View>
-        <View style={styles.metaRow}>
-          <StatusLabel status={report.status} />
-          <Text variant="footnote" color={th.colors.text2} numberOfLines={1} style={styles.metaText}>
-            {t("meta.type_age", { type: typeLabel, when: relative(report.createdAt) })}
-          </Text>
-        </View>
+        <ReportMetaLine status={report.status} kind={typeLabel} when={relative(report.createdAt)} />
         {report.addr ? (
           <AddressRow
             address={report.addr}
@@ -110,7 +105,7 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
             precision={report.addrPrecision ?? null}
             verified={isVerifiedReportAddress(report.addrSource, report.addrPrecision, report.addr)}
             title={title}
-            numberOfLines={2}
+            numberOfLines={0}
           />
         ) : null}
         {report.mine && report.visibility === "hidden" ? (
@@ -253,14 +248,6 @@ const useStyles = makeThemedStyles((t) => ({
   titleMenu: {
     marginTop: -t.space["2"],
     marginRight: -t.space["3"],
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-  },
-  metaText: {
-    flexShrink: 1,
   },
   hiddenNote: {
     flexDirection: "row",

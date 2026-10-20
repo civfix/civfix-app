@@ -67,7 +67,9 @@
     "announce_error": "No se pudo enviar tu reporte. {{detail}}",
     "announce_held": "Reporte enviado a revisión.",
     "announce_live": "Reporte enviado.",
-    "edit_report": "Editar reporte"
+    "edit_report": "Editar reporte",
+    "success_body_live_guest": "Va a la ciudad tras la revisión, normalmente en 1 a 3 días hábiles. Su estado aparece en su página del mapa.",
+    "success_body_held_guest": "Un moderador lo revisa antes de enviarlo a la ciudad. Su estado aparece en su página del mapa."
   },
   "errors": {
     "no_category": "Elige qué es antes de enviar.",

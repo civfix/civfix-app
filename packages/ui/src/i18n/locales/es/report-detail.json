@@ -49,7 +49,6 @@
     "reported_by_you": "Tú reportaste esto",
     "reported_by_neighbor": "Reportado por un vecino",
     "forwarded_to_city": "Enviado a la agencia municipal",
-    "pending_submission": "Aún no enviado a la ciudad",
     "pending_note": "civfix aún no ha añadido el contacto de esta ciudad. Suele tardar de 1 a 3 días hábiles tras el primer reporte.",
     "reopened": "Reabierto",
     "hidden_from_map": "Oculto del mapa",
@@ -63,12 +62,14 @@
     "linked_to_cleanup": "Vinculado a la limpieza '{{title}}'",
     "linked_to_cleanup_detail": "{{organizer}} está organizando una limpieza para esto.",
     "status": {
-      "not_forwarded": "No enviado a la ciudad",
+      "not_forwarded": "La ciudad aún no lo tiene",
       "in_progress": "En proceso",
       "resolved": "Resuelto",
       "under_review": "En revisión",
       "removed": "Eliminado"
-    }
+    },
+    "pending_past": "No se reenvió a la ciudad",
+    "held_note": "Un moderador lo revisa antes de enviarlo a la ciudad."
   },
   "updates_label": "Actualizaciones",
   "linked_events": {
@@ -110,9 +111,6 @@
     "view_chat_messages_one": "{{count}} mensaje",
     "view_chat_messages_other": "{{count}} mensajes",
     "view_chat_a11y": "Ver el chat de este informe"
-  },
-  "meta": {
-    "type_age": "{{type}} · {{when}}"
   },
   "reference": "Referencia {{code}}"
 }

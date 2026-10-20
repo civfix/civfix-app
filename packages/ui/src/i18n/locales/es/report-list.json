@@ -26,5 +26,6 @@
   "error": {
     "title": "No se pudieron cargar tus reportes",
     "body": "Revisa tu conexión e inténtalo de nuevo."
-  }
+  },
+  "back_to_profile": "Volver a tu perfil"
 }

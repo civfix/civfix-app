@@ -26,5 +26,6 @@
   "error": {
     "title": "Couldn't load your reports",
     "body": "Check your connection, then try again."
-  }
+  },
+  "back_to_profile": "Back to your profile"
 }

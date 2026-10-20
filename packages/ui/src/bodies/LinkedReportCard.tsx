@@ -56,6 +56,7 @@ export function LinkedReportCard({
     <ReportRowView
       id={report.id}
       category={report.category}
+      type={report.type}
       status={report.status}
       title={title}
       thumbUrl={report.thumbUrl ?? null}

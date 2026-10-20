@@ -67,7 +67,9 @@
     "announce_error": "Deine Meldung konnte nicht gesendet werden. {{detail}}",
     "announce_held": "Meldung zur Prüfung gesendet.",
     "announce_live": "Meldung gesendet.",
-    "edit_report": "Meldung bearbeiten"
+    "edit_report": "Meldung bearbeiten",
+    "success_body_live_guest": "Sie geht nach Prüfung an die Stadt, meist innerhalb von 1 bis 3 Werktagen. Ihr Status steht auf ihrer Seite auf der Karte.",
+    "success_body_held_guest": "Ein Moderator prüft sie, bevor sie an die Stadt geht. Ihr Status steht auf ihrer Seite auf der Karte."
   },
   "errors": {
     "no_category": "Wähle vor dem Senden, was es ist.",

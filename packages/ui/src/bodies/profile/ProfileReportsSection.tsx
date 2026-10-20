@@ -28,6 +28,7 @@ function ProfileReportRow({ report, onPress }: { report: ReportDTO; onPress: () 
     <ReportRowView
       id={report.id}
       category={report.category}
+      type={report.type}
       status={report.status}
       title={title}
       thumbUrl={reportThumbUrl(report)}

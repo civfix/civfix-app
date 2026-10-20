@@ -1,13 +1,14 @@
 import React, { useCallback } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
-import type { ReportCategory, ReportStatus } from "@civfix/contract"
+import type { ReportCategory, ReportStatus, ReportType } from "@civfix/contract"
 import { makeThemedStyles, useTheme, categoryColor, focusRingProps, webCursor, webHover, webTransition } from "../theme"
 import { Text } from "../typography"
-import { StatusLabel, FramedImage, LIST_LEADING } from "../primitives"
+import { ReportMetaLine, FramedImage, LIST_LEADING } from "../primitives"
 import { CheckboxBox } from "../primitives/CheckboxBox"
 import { PinSvg, glyphForCategory } from "../map"
 import { useNavStore } from "../nav"
 import { useT } from "../i18n"
+import { reportKindLabelKey } from "../report/categoryLabel"
 
 /** The pin is taller than wide; this width keeps its head inside the 40pt leading box. */
 const MARK_PIN_SIZE = 28
@@ -39,6 +40,7 @@ export function ReportMark({ category, thumbUrl }: { category: ReportCategory; t
 export interface ReportRowViewProps {
   id: string
   category: ReportCategory
+  type?: ReportType | null
   status: ReportStatus | null
   title: string
   lat?: number
@@ -60,12 +62,13 @@ export interface ReportRowViewProps {
 
 /**
  * The one report row. Every list and embed draws a report with this anatomy: mark, a title of up to two
- * lines, then status and age, then the place. Status is a word on the meta line, never a pill beside the
- * title, so titles keep their width.
+ * lines, the info line (status, kind, age) and then the place. Status is a word on the info line, never a
+ * pill beside the title, so titles keep their width.
  */
 export const ReportRowView = React.memo(function ReportRowView({
   id,
   category,
+  type,
   status,
   title,
   lat,
@@ -100,16 +103,7 @@ export const ReportRowView = React.memo(function ReportRowView({
         <Text variant="headline" numberOfLines={2} style={styles.title}>
           {title}
         </Text>
-        {status || when ? (
-          <View style={styles.metaLine}>
-            {status ? <StatusLabel status={status} /> : null}
-            {when ? (
-              <Text variant="footnote" style={styles.when} numberOfLines={1}>
-                {status ? t("meta.age", { when }) : when}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
+        <ReportMetaLine status={status} kind={t(reportKindLabelKey(category, type))} when={when} />
         {subtitle ? (
           <Text variant="footnote" style={styles.place} numberOfLines={1}>
             {subtitle}
@@ -201,15 +195,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   title: {
     color: t.colors.text,
-  },
-  metaLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  when: {
-    flexShrink: 1,
-    color: t.colors.text2,
   },
   place: {
     color: t.colors.text2,

@@ -67,7 +67,9 @@
     "announce_error": "신고를 보내지 못했습니다. {{detail}}",
     "announce_held": "신고를 검토용으로 보냈습니다.",
     "announce_live": "신고를 보냈습니다.",
-    "edit_report": "신고 수정"
+    "edit_report": "신고 수정",
+    "success_body_live_guest": "검토 후 시에 전달되며 보통 영업일 기준 1~3일 걸립니다. 진행 상황은 지도의 신고 페이지에 표시됩니다.",
+    "success_body_held_guest": "시에 전달되기 전에 운영자가 확인합니다. 진행 상황은 지도의 신고 페이지에 표시됩니다."
   },
   "errors": {
     "no_category": "보내기 전에 종류를 고르세요.",

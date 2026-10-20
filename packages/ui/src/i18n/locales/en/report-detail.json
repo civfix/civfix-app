@@ -49,7 +49,6 @@
     "reported_by_you": "You reported this",
     "reported_by_neighbor": "Reported by a neighbor",
     "forwarded_to_city": "Forwarded to the city agency",
-    "pending_submission": "Not sent to the city yet",
     "pending_note": "civfix hasn't added this city's contact yet. That usually takes 1 to 3 business days after the first report.",
     "reopened": "Reopened",
     "hidden_from_map": "Hidden from the map",
@@ -63,12 +62,14 @@
     "linked_to_cleanup": "Linked to cleanup '{{title}}'",
     "linked_to_cleanup_detail": "{{organizer}} is organizing a cleanup for this.",
     "status": {
-      "not_forwarded": "Not sent to city",
+      "not_forwarded": "Not with the city yet",
       "in_progress": "In progress",
       "resolved": "Resolved",
       "under_review": "Under review",
       "removed": "Removed"
-    }
+    },
+    "pending_past": "Not forwarded to the city",
+    "held_note": "A moderator checks it before it goes to the city."
   },
   "updates_label": "Updates",
   "linked_events": {
@@ -110,9 +111,6 @@
     "view_chat_messages_one": "{{count}} message",
     "view_chat_messages_other": "{{count}} messages",
     "view_chat_a11y": "View the chat for this report"
-  },
-  "meta": {
-    "type_age": "{{type}} · {{when}}"
   },
   "reference": "Reference {{code}}"
 }

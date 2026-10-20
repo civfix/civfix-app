@@ -91,9 +91,9 @@ export function SubmitState({
         {t("submit.success_title")}
       </Text>
       <Text variant="body" color={th.colors.text2} style={styles.stateBody}>
-        {result?.status === "held"
-          ? t("submit.success_body_held")
-          : t("submit.success_body_live")}
+        {t(
+          `submit.success_body_${result?.status === "held" ? "held" : "live"}${isAuthenticated ? "" : "_guest"}`,
+        )}
       </Text>
       {result && share ? (
         <FeedShareOutcomeRow key={result.reportId} outcome={result.feedShare} share={share} />
