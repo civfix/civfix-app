@@ -45,8 +45,8 @@
   "delete_account": "Delete account",
   "delete_no_email": "No email on this account, so deletion is by request",
   "support_civfix": "Donate to civfix",
-  "terms": "Terms of service",
-  "privacy_policy": "Privacy policy",
+  "terms": "Terms of Service",
+  "privacy_policy": "Privacy Policy",
   "source_code": "Source code",
   "sign_out": "Sign out",
   "open_error": "Couldn't open that link. Try again."
