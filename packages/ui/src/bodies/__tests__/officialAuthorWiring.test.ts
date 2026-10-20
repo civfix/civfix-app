@@ -46,7 +46,7 @@ describe("the official account's check renders wherever a name renders with a ba
 
   it("the profile header badges the name from the server flag", () => {
     const src = code(read("../profile/ProfileHeader.tsx"))
-    expect(src).toMatch(/\{profile\.official \? \(\s*<View style=\{styles\.badge\}>\s*<VerifiedBadge size="md" \/>/)
+    expect(src).toMatch(/\{profile\.official \? \(\s*<>\s*\{"\\u00a0"\}\s*<View style=\{styles\.badge\}>\s*<VerifiedBadge size="md" \/>/)
     expect(code(surfaceSource("personDetail"))).toMatch(/<ProfileHeader\b/)
   })
 

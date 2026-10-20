@@ -57,22 +57,24 @@ export function ProfileHeader({ profile, onOpenConnections, onOpenReports, actio
           decorative
         />
         <View style={styles.who}>
-          <View style={styles.nameLine}>
-            <Text
-              variant="title2"
-              style={styles.name}
-              numberOfLines={3}
-              accessibilityRole="header"
-              {...headingLevel(2)}
-            >
-              {profile.name}
-            </Text>
+          {/* The mark rides inline after the last word, so a wrapped name keeps it on the name, not beside the block. */}
+          <Text
+            variant="title2"
+            style={styles.name}
+            numberOfLines={3}
+            accessibilityRole="header"
+            {...headingLevel(2)}
+          >
+            {profile.name}
             {profile.official ? (
-              <View style={styles.badge}>
-                <VerifiedBadge size="md" />
-              </View>
+              <>
+                {"\u00a0"}
+                <View style={styles.badge}>
+                  <VerifiedBadge size="md" />
+                </View>
+              </>
             ) : null}
-          </View>
+          </Text>
           {profile.handle ? (
             <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
               @{profile.handle}
@@ -224,15 +226,9 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
     gap: t.space.hair,
   },
-  // Top-aligned so the verified mark stays beside the name's first line when a long name wraps.
-  nameLine: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: t.space["2"],
-  },
-  // Centres the 20pt mark on title2's 25pt first line.
+  // Sits the 20pt mark on the text line rather than its baseline.
   badge: {
-    paddingTop: t.space.hair,
+    transform: [{ translateY: t.space.hair }],
   },
   name: {
     flexShrink: 1,
