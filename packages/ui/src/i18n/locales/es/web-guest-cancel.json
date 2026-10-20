@@ -5,24 +5,24 @@
     "action": "Ir al mapa"
   },
   "confirm": {
-    "title": "¿Cancelar tu asistencia?",
-    "body": "Esto te quita de la lista de invitados del evento de tu mensaje de confirmación y avisa al organizador. Dejarás de recibir novedades sobre el evento.",
-    "cancel": "Cancelar mi asistencia",
-    "keep": "Mantener mi asistencia"
+    "title": "¿Salir de este evento?",
+    "body": "Sales de la lista de invitados del evento de tu mensaje de confirmación, se avisa al organizador y dejas de recibir novedades sobre él.",
+    "cancel": "Salir del evento",
+    "keep": "Mantener mi lugar"
   },
-  "cancelling": "Cancelando tu asistencia...",
+  "cancelling": "Saliendo del evento…",
   "done": {
-    "title": "Tu asistencia está cancelada",
-    "body": "Ya no estás en la lista de invitados y se avisó al organizador. Puedes confirmar tu asistencia de nuevo cuando quieras desde la página del evento.",
+    "title": "Saliste del evento",
+    "body": "Ya no estás en la lista de invitados y se avisó al organizador. Puedes inscribirte de nuevo desde la página del evento.",
     "action": "Ir al mapa"
   },
   "error": {
-    "title": "No pudimos cancelar esa asistencia",
-    "fallback": "Algo salió mal. Por favor, inténtalo de nuevo.",
+    "title": "No pudimos quitarte de la lista",
+    "fallback": "No pudimos quitarte de la lista. Inténtalo de nuevo.",
     "retry": "Intentar de nuevo",
-    "notFound": "No encontramos esa confirmación de asistencia. Puede que el enlace haya expirado o que el evento ya haya terminado.",
+    "notFound": "Este enlace no coincide con ninguna inscripción. Puede que haya expirado o que el evento ya haya terminado.",
     "validation": "Este enlace de cancelación parece incorrecto o ha expirado.",
     "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-    "network": "No pudimos conectar con civfix para cancelar tu asistencia. Revisa tu conexión e inténtalo de nuevo."
+    "network": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
   }
 }

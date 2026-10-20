@@ -5,24 +5,24 @@
     "action": "Go to the map"
   },
   "confirm": {
-    "title": "Cancel your RSVP?",
-    "body": "This takes you off the guest list for the event in your confirmation message and lets the host know. You will stop getting updates about it.",
-    "cancel": "Cancel my RSVP",
-    "keep": "Keep my RSVP"
+    "title": "Leave this event?",
+    "body": "You come off the guest list for the event in your confirmation message, the host is told, and you stop getting updates about it.",
+    "cancel": "Leave event",
+    "keep": "Keep my spot"
   },
-  "cancelling": "Cancelling your RSVP…",
+  "cancelling": "Leaving the event…",
   "done": {
-    "title": "Your RSVP is cancelled",
-    "body": "You're off the guest list and the host has been told. You can RSVP again from the event page.",
+    "title": "You've left the event",
+    "body": "You're off the guest list and the host has been told. You can sign up again from the event page.",
     "action": "Go to the map"
   },
   "error": {
-    "title": "Couldn't cancel your RSVP",
-    "fallback": "Couldn't cancel your RSVP. Try again.",
+    "title": "Couldn't take you off the list",
+    "fallback": "Couldn't take you off the list. Try again.",
     "retry": "Try again",
-    "notFound": "No RSVP matches this link. It may have expired, or the event may be over.",
+    "notFound": "This link doesn't match a sign-up. It may have expired, or the event may be over.",
     "validation": "This cancellation link looks incorrect or has expired.",
     "rateLimited": "Too many attempts. Wait a moment and try again.",
-    "network": "Couldn't reach civfix to cancel this RSVP. Check your connection and try again."
+    "network": "Couldn't reach civfix. Check your connection and try again."
   }
 }

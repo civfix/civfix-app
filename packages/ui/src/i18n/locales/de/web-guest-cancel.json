@@ -5,24 +5,24 @@
     "action": "Zur Karte"
   },
   "confirm": {
-    "title": "Zusage zurückziehen?",
-    "body": "Damit wirst du von der Gästeliste des Events aus deiner Bestätigungsnachricht genommen und der Gastgeber wird informiert. Du bekommst keine Updates mehr dazu.",
-    "cancel": "Zusage zurückziehen",
-    "keep": "Zusage behalten"
+    "title": "Dieses Event verlassen?",
+    "body": "Du wirst von der Gästeliste des Events aus deiner Bestätigung genommen, der Gastgeber wird informiert und du bekommst keine Updates mehr dazu.",
+    "cancel": "Event verlassen",
+    "keep": "Platz behalten"
   },
-  "cancelling": "Deine Zusage wird zurückgezogen...",
+  "cancelling": "Du verlässt das Event…",
   "done": {
-    "title": "Deine Zusage ist zurückgezogen",
-    "body": "Du stehst nicht mehr auf der Gästeliste und der Gastgeber wurde informiert. Du kannst jederzeit über die Eventseite erneut zusagen.",
+    "title": "Du hast das Event verlassen",
+    "body": "Du stehst nicht mehr auf der Gästeliste und der Gastgeber wurde informiert. Über die Eventseite kannst du dich wieder anmelden.",
     "action": "Zur Karte"
   },
   "error": {
-    "title": "Die Zusage konnte nicht zurückgezogen werden",
-    "fallback": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "title": "Du konntest nicht von der Liste genommen werden",
+    "fallback": "Das hat nicht geklappt. Versuche es noch einmal.",
     "retry": "Erneut versuchen",
-    "notFound": "Wir konnten diese Zusage nicht finden. Der Link ist vielleicht abgelaufen oder das Event ist vorbei.",
+    "notFound": "Dieser Link passt zu keiner Anmeldung. Er ist vielleicht abgelaufen oder das Event ist vorbei.",
     "validation": "Dieser Absage-Link scheint falsch oder abgelaufen zu sein.",
     "rateLimited": "Zu viele Versuche. Warte einen Moment und versuche es erneut.",
-    "network": "Wir konnten civfix nicht erreichen, um die Zusage zurückzuziehen. Prüfe deine Verbindung und versuche es erneut."
+    "network": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal."
   }
 }

@@ -87,13 +87,13 @@ export function GuestCancelView() {
           live
           actions={
             <>
+              <PageButton label={t("confirm.keep")} variant="secondary" disabled={phase === "cancelling"} onPress={goHome} />
               <PageButton
                 label={phase === "cancelling" ? t("cancelling") : t("confirm.cancel")}
                 variant="destructive"
                 loading={phase === "cancelling"}
                 onPress={() => void cancelRsvp()}
               />
-              <PageButton label={t("confirm.keep")} variant="tertiary" disabled={phase === "cancelling"} onPress={goHome} />
             </>
           }
         />
