@@ -1,14 +1,15 @@
 import React from "react"
-import { Platform, Pressable, StyleSheet, View } from "react-native"
+import { Platform, StyleSheet, View } from "react-native"
 import type { TFunction } from "i18next"
 import type { PostDTO, PostRefDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps } from "../../theme"
+import { makeThemedStyles, useTheme } from "../../theme"
 import { Text, Icon, ICON_SIZE, iconMap } from "../../typography"
 import { useLocale, useT } from "../../i18n"
 import { PostActionBar } from "../../primitives/PostActionBar"
 import { SectionHeader } from "../../primitives/SectionHeader"
 import type { DetailEntry } from "../../nav/types"
 import { EmbeddedPost } from "../EmbeddedPost"
+import { buildComposerQuoteRef } from "../postComposerModel"
 import { buildPostCardModel, repostSubjectAuthorId } from "../postCardModel"
 import { PostOverflowMenu } from "../PostOverflowMenu"
 import { usePostRowActions } from "../postCardActions"
@@ -37,10 +38,12 @@ function parentDeleted(parent: NonNullable<ThreadFocalParent>): boolean {
 function ReplyToLine({
   parent,
   t,
+  timeAgo,
   openEntry,
 }: {
   parent: NonNullable<ThreadFocalParent>
   t: TFunction
+  timeAgo: (iso: string) => string
   openEntry: (entry: DetailEntry) => void
 }) {
   const styles = useStyles()
@@ -57,20 +60,22 @@ function ReplyToLine({
   const label = handle
     ? t("thread.replying_to", { handle: `@${handle}` })
     : t("thread.replying_to_name", { name: author?.name ?? t("post_card.deleted_account") })
+  const openParent = () => openEntry({ kind: "post-thread", id: parent.id })
   return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      hitSlop={12}
-      onPress={() => openEntry({ kind: "post-thread", id: parent.id })}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.replyTo, pressed ? styles.pressed : null]}
-    >
-      <Icon icon={iconMap.CornerUpLeft} size="sm" color={th.colors.text2} />
-      <Text variant="footnote" numberOfLines={1} style={styles.shrink}>
-        {label}
-      </Text>
-    </Pressable>
+    <View style={styles.parent}>
+      <View style={styles.replyTo}>
+        <Icon icon={iconMap.CornerUpLeft} size="sm" color={th.colors.text2} />
+        <Text variant="footnote" numberOfLines={1} style={styles.shrink}>
+          {label}
+        </Text>
+      </View>
+      <EmbeddedPost
+        post={"excerpt" in parent ? parent : buildComposerQuoteRef(parent)}
+        t={t}
+        timeAgo={timeAgo}
+        onPress={openParent}
+      />
+    </View>
   )
 }
 
@@ -103,7 +108,7 @@ export function ThreadFocalPost({ post, parent, onFocusComposer, onOpenEntry, on
 
   return (
     <View style={styles.root}>
-      {parent ? <ReplyToLine parent={parent} t={t} openEntry={openEntry} /> : null}
+      {parent ? <ReplyToLine parent={parent} t={t} timeAgo={timeAgo} openEntry={openEntry} /> : null}
 
       {model.repostAttribution ? (
         <View style={styles.repostAttribution}>
@@ -213,16 +218,15 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["2"],
     gap: t.space["3"],
   },
-  pressed: {
-    opacity: 0.62,
-  },
   shrink: {
     flexShrink: 1,
+  },
+  parent: {
+    gap: t.space["2"],
   },
   replyTo: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
     gap: t.space["2"],
   },
   repostAttribution: {

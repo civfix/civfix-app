@@ -133,8 +133,8 @@ const ROUTES = {
     { entry: { kind: "post-thread", id: "p1" }, path: "/post/p1/thread", title: " ", parentView: "home", view: null },
   ],
   composer: [
-    { entry: { kind: "composer" }, path: "/compose", title: " ", parentView: null, view: null },
-    { entry: { kind: "composer", composerMode: "quote", targetPostId: "p1" }, path: "/compose/quote/p1", title: " ", parentView: null, view: null },
+    { entry: { kind: "composer" }, path: "/compose", title: " ", parentView: "home", view: null },
+    { entry: { kind: "composer", composerMode: "quote", targetPostId: "p1" }, path: "/compose/quote/p1", title: " ", parentView: "home", view: null },
   ],
   saves: [
     { entry: { kind: "saves" }, path: "/saves", title: "title.saves", parentView: "home", view: null },

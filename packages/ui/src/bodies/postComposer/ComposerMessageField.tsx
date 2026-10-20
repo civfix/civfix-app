@@ -54,7 +54,7 @@ export function ComposerMessageField({
         style={[webInputReset, styles.input, { maxHeight: inputMaxHeight }]}
       />
       <MentionAutocomplete draft={body} onSelect={onMention} />
-      <ComposerThumbs attachments={thumbs} onRemove={onRemoveMedia} />
+      <ComposerThumbs attachments={thumbs} onRemove={onRemoveMedia} size="preview" />
     </View>
   )
 }

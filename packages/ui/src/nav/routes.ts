@@ -254,6 +254,7 @@ const KIND_ROUTES: Record<DetailKind, KindRoute> = {
     path: (entry) =>
       entry.composerMode === "quote" && entry.targetPostId ? `/compose/quote/${entry.targetPostId}` : "/compose",
     title: BODY_OWNS_HEADER,
+    parentView: "home",
   },
   saves: { path: "/saves", title: "title.saves", parentView: "home" },
   "drop-pin": { path: VIEW_PATHS.map, title: "title.drop_pin", parentView: "map" },

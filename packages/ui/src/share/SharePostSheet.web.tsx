@@ -64,6 +64,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             emptyPromptBody={t("recipients.empty_prompt")}
             suggested={session.suggested}
             suggestedLabel={t("recipients.recent")}
+            inset="none"
           />
           <ShareNoteInput
             value={session.note}

@@ -57,6 +57,8 @@ const REPOST_MENU_ICONS: Record<"repost" | "quote", IconName> = {
 }
 
 const ACTION_GLYPH_STROKE = 2
+/** Repost has no filled form, so a repost you made is drawn heavier, the way a Like you made fills. */
+const ACTIVE_OUTLINE_STROKE = 3
 
 const ACTION_LABEL_KEYS: Record<PostActionKey, string> = {
   like: "post_actions.like",
@@ -125,7 +127,7 @@ function ActionGlyph({ action, color, size }: { action: PostActionModel; color: 
     case "like":
       return <Heart {...common} fill={action.active ? color : "none"} />
     case "repost":
-      return <Repeat2 {...common} />
+      return <Repeat2 {...common} strokeWidth={action.active ? ACTIVE_OUTLINE_STROKE : ACTION_GLYPH_STROKE} />
     case "comment":
       return <MessageCircle {...common} />
     case "share":
