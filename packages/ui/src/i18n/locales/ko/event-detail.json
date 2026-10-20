@@ -11,9 +11,9 @@
     "waitlist_position": "{{position}}번째",
     "now": "진행 중",
     "you_held": "{{slot}} 역할로 참여했어요",
+    "as_guest": "게스트 {{name}}",
     "spots_other": "{{count}}자리",
-    "spots_as_other": "{{type}}, {{count}}자리",
-    "as_guest": "게스트 {{name}}"
+    "spots_as_other": "{{type}}, {{count}}자리"
   },
   "going": {
     "you": "나"
@@ -141,6 +141,6 @@
     "heading": "소개"
   },
   "code_line": "이벤트 코드 {{code}}",
-  "going_line_other": "{{count}}명 참석",
-  "going_line_none": "아직 참석자가 없어요"
+  "going_line_none": "아직 참석자가 없어요",
+  "going_line_other": "{{count}}명 참석"
 }

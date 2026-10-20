@@ -8,6 +8,7 @@ import { Trans, useT } from "@civfix/ui/i18n"
 import type { Translate } from "@civfix/ui/i18n"
 
 import { TURNSTILE_SITEKEY } from "@/lib/turnstile"
+import { useUiStore } from "@/store/ui-store"
 
 import { QuestionField } from "./registration-question-field"
 import { useRegistrationFlow, type RegistrationFlow } from "./use-registration-flow"
@@ -131,6 +132,8 @@ function GuestCodeStep({ flow, t, errorMessage }: StepProps) {
 
 /** A full event: no form to fill in, only the waitlist for a member, or the reason a guest cannot join it. */
 function FullNotice({ flow, t, errorMessage }: StepProps) {
+  // Signing in on this page turns the same section into Join the waitlist, so the way on stays here.
+  const openAuthModal = useUiStore((store) => store.openAuthModal)
   const body = !flow.waitlistOffered
     ? t("form.full_none")
     : flow.guestWaitlistBlocked
@@ -154,6 +157,10 @@ function FullNotice({ flow, t, errorMessage }: StepProps) {
         >
           <BusySpinner busy={flow.busy} />
           {t("form.join_waitlist")}
+        </button>
+      ) : flow.guestWaitlistBlocked ? (
+        <button type="button" className="signup-button" data-variant="secondary" onClick={openAuthModal}>
+          {t("form.sign_in_to_waitlist")}
         </button>
       ) : null}
     </section>

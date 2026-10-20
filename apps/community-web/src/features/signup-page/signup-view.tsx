@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { ErrorCode, type EventPageBlock, type PublicEventPageDTO, toAppError } from "@civfix/contract"
 import { buildIcs, eventIcsUid } from "@civfix/contract/ics"
-import { Trans, useT } from "@civfix/ui/i18n"
+import { Trans, useRelativeTime, useT } from "@civfix/ui/i18n"
 
 import { PAGE_WORDMARK_SIZE, Wordmark } from "@/components/brand"
 import { PageState } from "@/components/standalone/page-state"
@@ -13,7 +13,7 @@ import { downloadBlob } from "@/lib/download-blob"
 import { BlockRouter } from "./block-router"
 import { RegistrationWidget } from "./registration-widget"
 import { accessCodeFromSearch, signupSlugFromPath } from "./signup-slug"
-import { formatEventWhen } from "./event-when"
+import { eventWhenLabel } from "@civfix/contract/datetime"
 import { registrationWindowState } from "./registration-state"
 
 type ViewState =
@@ -128,7 +128,7 @@ function SignupDocument({ page, initialAccessCode }: { page: PublicEventPageDTO;
   return (
     <div className="signup-split">
       <div className="signup-split-facts">
-        <EventFacts page={page} hero={hero} jumpToForm={false} />
+        <EventFacts page={page} hero={hero} />
       </div>
       <aside className="signup-split-side" id="register">
         {registration?.title ? <h2 className="signup-block-title">{registration.title}</h2> : null}
@@ -163,15 +163,28 @@ function SignupDocument({ page, initialAccessCode }: { page: PublicEventPageDTO;
 function EventFacts({
   page,
   hero,
-  jumpToForm,
 }: {
   page: PublicEventPageDTO
   hero: HeroBlockData | null
-  jumpToForm: boolean
 }) {
   const { t, i18n } = useT("web-signup")
   const image = hero?.imageUrl ?? page.coverUrl
-  const when = formatEventWhen(page.event.startsAt, page.event.endsAt, page.event.timezone, i18n.language)
+  const { weekdays } = useRelativeTime()
+  const when = eventWhenLabel(
+    { scheduledAt: page.event.startsAt, endsAt: page.event.endsAt ?? null, timezone: page.event.timezone ?? null },
+    { locale: i18n.language, weekdays, viewerTimeZone: browserTimeZone() },
+  )
+  const windowState = registrationWindowState(page, Date.now())
+  const statusKey =
+    windowState === "cancelled"
+      ? "widget.cancelled_title"
+      : windowState === "sold_out"
+        ? "form.title_full"
+        : windowState === "closed"
+          ? "widget.closed_title"
+          : windowState === "not_yet_open"
+            ? "widget.not_yet_open_title"
+            : null
   const address = page.event.address?.trim() || null
   const mapsHref = mapsLink(page)
 
@@ -190,7 +203,11 @@ function EventFacts({
       ) : null}
       <h1>{hero?.headline ?? page.event.title}</h1>
       {hero?.subhead ? <p className="signup-subhead">{hero.subhead}</p> : null}
-      {page.event.status === "cancelled" ? <p className="signup-status">{t("widget.cancelled_title")}</p> : null}
+      {statusKey ? (
+        <p className="signup-status" data-tone={windowState === "cancelled" ? "danger" : undefined}>
+          {t(statusKey)}
+        </p>
+      ) : null}
       {when ? <p className="signup-when">{when}</p> : null}
       {address ? (
         <p className="signup-where">
@@ -206,11 +223,6 @@ function EventFacts({
         </p>
       ) : null}
       <div className="signup-actions">
-        {jumpToForm && registrationWindowState(page, Date.now()) === "open" ? (
-          <a className="signup-button" data-variant="primary" href="#register">
-            {t("jump")}
-          </a>
-        ) : null}
         <CalendarButton page={page} />
       </div>
     </header>
@@ -268,4 +280,13 @@ function pageViewSource(
     return "social"
   }
   return "referral"
+}
+
+/** The visitor's zone, so the when line names the event's zone only when it differs (the app's rule). */
+function browserTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone
+  } catch {
+    return undefined
+  }
 }

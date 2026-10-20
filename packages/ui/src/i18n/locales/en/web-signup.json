@@ -67,7 +67,7 @@
     "title_register": "Sign up",
     "title_full": "This event is full",
     "full_none": "There are no spots left.",
-    "full_guest": "The waitlist needs a civfix account, so it can email you when a spot opens. Sign in on civfix to join it.",
+    "full_guest": "The waitlist needs a civfix account, so it can email you when a spot opens.",
     "full_waitlist": "Join the waitlist to get an email if a spot opens.",
     "ticket_legend": "Choose a spot",
     "ticket_sold_out": "Full",
@@ -85,7 +85,8 @@
     "access_code_hint": "The host gives this code to the people they invite.",
     "name_hint": "The host sees this name.",
     "party_hint_one": "Up to {{count}} person, you included",
-    "party_hint_other": "Up to {{count}} people, you included"
+    "party_hint_other": "Up to {{count}} people, you included",
+    "sign_in_to_waitlist": "Sign in to join the waitlist"
   },
   "home_a11y": "civfix map",
   "jump": "Sign up"

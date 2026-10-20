@@ -11,11 +11,11 @@
     "waitlist_position": "puesto {{position}}",
     "now": "En curso",
     "you_held": "te inscribiste en {{slot}}",
+    "as_guest": "como invitado, {{name}}",
     "spots_one": "{{count}} lugar",
     "spots_other": "{{count}} lugares",
     "spots_as_one": "{{type}}, {{count}} lugar",
-    "spots_as_other": "{{type}}, {{count}} lugares",
-    "as_guest": "como invitado, {{name}}"
+    "spots_as_other": "{{type}}, {{count}} lugares"
   },
   "going": {
     "you": "Tú"
@@ -145,7 +145,7 @@
     "heading": "Información"
   },
   "code_line": "Código del evento {{code}}",
+  "going_line_none": "Nadie va todavía",
   "going_line_one": "{{count}} van",
-  "going_line_other": "{{count}} van",
-  "going_line_none": "Nadie va todavía"
+  "going_line_other": "{{count}} van"
 }

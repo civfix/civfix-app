@@ -214,8 +214,8 @@ describe("sold out and waitlist", () => {
     renderWidget(page({ ticketTypes: [ticket({ soldOut: true, waitlistEnabled: true })] }))
     expect(screen.getByText("form.full_guest")).toBeTruthy()
     expect(screen.queryByRole("button", { name: /form\.join_waitlist/ })).toBe(null)
-    // A full event shows no form to fill in and no dead button: only what happened and why.
-    expect(screen.queryByRole("button")).toBe(null)
+    // No form to fill in; the one way on is signing in, which turns this section into Join the waitlist.
+    expect(screen.getByRole("button", { name: /form\.sign_in_to_waitlist/ })).toBeTruthy()
     expect(guestRsvpRequest).not.toHaveBeenCalled()
   })
 })

@@ -11,11 +11,11 @@
     "waitlist_position": "Platz {{position}}",
     "now": "Läuft gerade",
     "you_held": "du warst bei {{slot}}",
+    "as_guest": "als Gast, {{name}}",
     "spots_one": "{{count}} Platz",
     "spots_other": "{{count}} Plätze",
     "spots_as_one": "{{type}}, {{count}} Platz",
-    "spots_as_other": "{{type}}, {{count}} Plätze",
-    "as_guest": "als Gast, {{name}}"
+    "spots_as_other": "{{type}}, {{count}} Plätze"
   },
   "going": {
     "you": "Du"
@@ -145,7 +145,7 @@
     "heading": "Infos"
   },
   "code_line": "Event-Code {{code}}",
+  "going_line_none": "Noch niemand dabei",
   "going_line_one": "{{count}} Teilnehmer",
-  "going_line_other": "{{count}} Teilnehmer",
-  "going_line_none": "Noch niemand dabei"
+  "going_line_other": "{{count}} Teilnehmer"
 }

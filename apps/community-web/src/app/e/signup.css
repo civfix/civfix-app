@@ -89,8 +89,13 @@
 }
 .signup-status {
   margin: 0;
-  color: var(--danger);
+  color: var(--text);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
   font-weight: 600;
+}
+.signup-status[data-tone="danger"] {
+  color: var(--danger);
 }
 .signup-when {
   margin: var(--space-2) 0 0;
