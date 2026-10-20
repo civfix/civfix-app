@@ -73,6 +73,7 @@ function ReplyToLine({
         post={"excerpt" in parent ? parent : buildComposerQuoteRef(parent)}
         t={t}
         timeAgo={timeAgo}
+        showMedia={false}
         onPress={openParent}
       />
     </View>

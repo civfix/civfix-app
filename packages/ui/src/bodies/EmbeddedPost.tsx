@@ -28,10 +28,12 @@ export interface EmbeddedPostProps {
   t: TFunction
   timeAgo: (iso: string) => string
   prominent?: boolean
+  /** Off where the embed is context for the post below it, so the words lead and the photo is a tap away. */
+  showMedia?: boolean
   onPress?: () => void
 }
 
-export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: EmbeddedPostProps) {
+export function EmbeddedPost({ post, t, timeAgo, prominent = false, showMedia = true, onPress }: EmbeddedPostProps) {
   const styles = useStyles()
   const th = useTheme()
   const identity = React.useMemo(
@@ -75,7 +77,7 @@ export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: E
       >
         {post.deleted ? t("post_card.unavailable") : post.excerpt}
       </Text>
-      {post.media.length > 0 && !post.deleted ? (
+      {showMedia && post.media.length > 0 && !post.deleted ? (
         <PostMediaGrid media={post.media} t={t} radius={th.radius.sm} maxHeight={MEDIA_MAX_HEIGHT} />
       ) : null}
     </>

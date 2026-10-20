@@ -14,8 +14,9 @@ import { ListActionButton } from "../postComposer/ListActionButton"
 
 export type ReplyAttachKind = "events" | "reports"
 
-const CARD_WIDTH = 300
 const CARD_MAX_WIDTH = 360
+/** The window edge the list card keeps clear of on each side when it is pinned to its button. */
+const CARD_EDGE = 16
 const PICKER_MAX_HEIGHT_FRACTION = 0.5
 
 export interface ReplyAttachSheetProps {
@@ -42,19 +43,22 @@ export function ReplyAttachSheet({
   onSelectReport,
 }: ReplyAttachSheetProps) {
   const { t } = useT("post-composer")
-  const { height: winH } = useWindowDimensions()
+  const { width: winW, height: winH } = useWindowDimensions()
   // The sheet animates out after `kind` clears, so the last list stays mounted until it has gone.
   const [shownKind, setShownKind] = React.useState<ReplyAttachKind>(kind ?? "events")
   if (kind && kind !== shownKind) setShownKind(kind)
   const maxHeight = Math.round(winH * PICKER_MAX_HEIGHT_FRACTION)
+  // One fixed width: the sheet places the card from its width, so a card that grew with a long title
+  // would run past the window edge.
+  const cardWidth = Math.min(CARD_MAX_WIDTH, winW - 2 * CARD_EDGE)
 
   return (
     <AnchoredActionSheet
       visible={kind != null}
       onClose={onClose}
       anchor={anchor}
-      cardWidth={CARD_WIDTH}
-      cardMaxWidth={CARD_MAX_WIDTH}
+      cardWidth={cardWidth}
+      cardMaxWidth={cardWidth}
       dismissLabel={t("attach.dismiss")}
     >
       {() =>
