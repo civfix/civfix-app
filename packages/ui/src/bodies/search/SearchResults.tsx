@@ -77,11 +77,17 @@ export function ReportHitRow({
   divider?: boolean
 }) {
   const { t } = useT("home-sidebar")
-  const { title, subtitle, thumbUrl } = reportHitRowModel({
+  const model = reportHitRowModel({
     report,
     categoryLabel: t(`enums:category.${report.category}`),
     viewer,
   })
+  const { title, thumbUrl } = model
+  // A pin with no address leaves the place line as a bare distance; "1.5 mi away" reads as the place it is.
+  const subtitle =
+    model.distance && model.subtitle === model.distance
+      ? t("search_page.distance_away", { distance: model.distance })
+      : model.subtitle
   return (
     <ReportRowView
       id={report.id}

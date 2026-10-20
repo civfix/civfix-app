@@ -10,7 +10,7 @@
 import { Platform, type ViewStyle, type TextStyle, type PressableStateCallbackType } from "react-native"
 import { tokens } from "@civfix/tokens"
 import { EASE_STANDARD_CSS } from "./motion"
-import { ACTION_INK } from "./schemes"
+import { ACTION_INK, shadowTokensFor } from "./schemes"
 import type { Theme } from "./themes"
 
 const isWeb = Platform.OS === "web"
@@ -162,12 +162,14 @@ export const focusRingProps: { dataSet?: Record<string, string> } = isWeb
   : {}
 
 /**
- * A text field strips the UA outline with `webInputReset`, so it draws its own focus state: the coral border
- * on every platform, plus the ring token on web. A field whose native focus is shown some other way passes
- * its own native style.
+ * A text field strips the UA outline with `webInputReset`, so it draws its own focus state: the action border
+ * on every platform, plus the ring token on web. The ring is the scheme's own: the light ring is ink, which on
+ * the dark ground is invisible. A field whose native focus is shown some other way passes its own native style.
  */
 export function inputFocusedStyle(t: Theme, native: ViewStyle = { borderColor: t.colors.action }): ViewStyle {
-  return isWeb ? ({ boxShadow: tokens.shadow.ring, borderColor: t.colors.action } as ViewStyle) : native
+  return isWeb
+    ? ({ boxShadow: shadowTokensFor(t.scheme).ring, borderColor: t.colors.action } as ViewStyle)
+    : native
 }
 
 /**

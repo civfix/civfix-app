@@ -37,15 +37,15 @@ export function RecentlySearched() {
       {recent.length > 0 ? (
         <View>
           {recent.map((item, index) => (
+            <React.Fragment key={item}>
+            {index > 0 ? <View style={styles.recentDivider} /> : null}
             <Pressable
-              key={item}
               accessibilityRole="button"
               accessibilityLabel={t("search_page.recent_a11y", { query: item })}
               onPress={() => setQuery(item)}
               {...focusRingProps}
               style={(state) => [
                 styles.recentRow,
-                index < recent.length - 1 ? styles.recentDivider : null,
                 webTransition,
                 state.pressed || webHover(state) ? styles.recentRowActive : null,
               ]}
@@ -55,6 +55,7 @@ export function RecentlySearched() {
                 {item}
               </Text>
             </Pressable>
+            </React.Fragment>
           ))}
         </View>
       ) : (

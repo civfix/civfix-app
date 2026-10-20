@@ -34,8 +34,8 @@
       "body": "Ningún @usuario empieza por \"@{{handle}}\". Revisa cómo se escribe."
     },
     "signed_out": {
-      "title": "Inicia sesión para buscar personas",
-      "body": "Para buscar personas por nombre o @usuario necesitas una cuenta."
+      "title": "Inicia sesión para encontrar personas",
+      "body": "Con una cuenta puedes encontrar personas por su @usuario y seguir sus reportes y eventos."
     }
   }
 }

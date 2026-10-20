@@ -96,3 +96,39 @@ describe("notificationListItems", () => {
     expect(notificationListItems([])).toEqual([])
   })
 })
+
+describe("folding likes and reposts of one post", () => {
+  const at = (id: string, type: NotificationDTO["type"], link: string | null, minute: number, read = false) =>
+    ({
+      id,
+      type,
+      title: "t",
+      body: "b",
+      link,
+      read,
+      createdAt: `2026-07-21T12:${String(minute).padStart(2, "0")}:00Z`,
+    }) as NotificationDTO
+
+  it("folds same-kind rows about one post into the newest, counting the rest and keeping every id", () => {
+    const rows = notificationListItems([
+      at("a", "post_like", "/post/1", 1),
+      at("b", "post_like", "/post/1", 3),
+      at("c", "post_like", "/post/2", 2),
+      at("d", "post_like", "/post/1", 0),
+    ]).filter((i) => i.kind === "row")
+    expect(rows.map((r) => (r.kind === "row" ? [r.notification.id, r.more, r.ids] : null))).toEqual([
+      ["b", 2, ["b", "a", "d"]],
+      ["c", 0, ["c"]],
+    ])
+  })
+
+  it("never folds replies or mentions, and never folds across New and Earlier", () => {
+    const rows = notificationListItems([
+      at("r1", "post_reply", "/post/1", 1),
+      at("r2", "post_reply", "/post/1", 2),
+      at("l1", "post_like", "/post/1", 3),
+      at("l2", "post_like", "/post/1", 4, true),
+    ]).filter((i) => i.kind === "row")
+    expect(rows).toHaveLength(4)
+  })
+})

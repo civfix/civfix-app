@@ -67,7 +67,11 @@ export function ProfileHeader({ profile, onOpenConnections, onOpenReports, actio
             >
               {profile.name}
             </Text>
-            {profile.official ? <VerifiedBadge size="md" /> : null}
+            {profile.official ? (
+              <View style={styles.badge}>
+                <VerifiedBadge size="md" />
+              </View>
+            ) : null}
           </View>
           {profile.handle ? (
             <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
@@ -111,12 +115,16 @@ export function ProfileHeader({ profile, onOpenConnections, onOpenReports, actio
 function FactLink({ count, label, onPress, a11y }: { count: string; label: string; onPress?: () => void; a11y: string }) {
   const styles = useStyles()
   const th = useTheme()
+  // A fact that leads somewhere carries the app's link mark (an underlined label); a plain fact does not,
+  // so "2 reports" on someone else's profile no longer looks like the two links beside it.
   const content = (
     <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
       <Text variant="footnoteStrong" numeric color={th.colors.text}>
         {count}
       </Text>{" "}
-      {label}
+      <Text variant="footnote" color={th.colors.text2} style={onPress ? styles.factLinkLabel : null}>
+        {label}
+      </Text>
     </Text>
   )
   if (!onPress) return <View style={styles.fact}>{content}</View>
@@ -169,10 +177,13 @@ export function ProfileFacts({
       {reports > 0 ? (
         <FactLink
           count={String(reports)}
-          label={fixed > 0 ? t("facts.reports_fixed", { count: reports, fixed }) : t("facts.reports", { count: reports })}
-          a11y={fixed > 0 ? t("facts.reports_fixed_a11y", { count: reports, fixed }) : t("facts.reports_a11y", { count: reports })}
+          label={t("facts.reports", { count: reports })}
+          a11y={t("facts.reports_a11y", { count: reports })}
           onPress={onOpenReports}
         />
+      ) : null}
+      {fixed > 0 ? (
+        <FactLink count={String(fixed)} label={t("facts.fixed")} a11y={t("facts.fixed_a11y", { count: fixed })} />
       ) : null}
     </View>
   )
@@ -213,10 +224,15 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
     gap: t.space.hair,
   },
+  // Top-aligned so the verified mark stays beside the name's first line when a long name wraps.
   nameLine: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: t.space["2"],
+  },
+  // Centres the 20pt mark on title2's 25pt first line.
+  badge: {
+    paddingTop: t.space.hair,
   },
   name: {
     flexShrink: 1,
@@ -244,6 +260,9 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
     borderRadius: t.radius.xs,
+  },
+  factLinkLabel: {
+    textDecorationLine: "underline",
   },
   factHovered: {
     opacity: 0.7,

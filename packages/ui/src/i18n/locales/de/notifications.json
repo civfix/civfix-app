@@ -1,6 +1,10 @@
 {
   "row": {
-    "unreadSuffix": "{{title}}, ungelesen"
+    "unreadSuffix": "{{title}}, ungelesen",
+    "more_likes_one": "{{count}} weitere Person gefällt das auch.",
+    "more_likes_other": "{{count}} weiteren Personen gefällt das auch.",
+    "more_reposts_one": "{{count}} weitere Person hat das auch geteilt.",
+    "more_reposts_other": "{{count}} weitere Personen haben das auch geteilt."
   },
   "actions": {
     "markAllRead": "Alle als gelesen markieren"

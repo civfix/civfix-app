@@ -52,14 +52,13 @@
     "following": "siguiendo",
     "reports_one": "reporte",
     "reports_other": "reportes",
-    "reports_fixed_one": "reporte, {{fixed}} resuelto",
-    "reports_fixed_other": "reportes, {{fixed}} resueltos",
     "followers_a11y_one": "{{count}} seguidor",
     "followers_a11y_other": "{{count}} seguidores",
     "following_a11y": "Siguiendo a {{count}}",
     "reports_a11y_one": "{{count}} reporte enviado",
     "reports_a11y_other": "{{count}} reportes enviados",
-    "reports_fixed_a11y_one": "{{count}} reporte enviado, {{fixed}} resuelto",
-    "reports_fixed_a11y_other": "{{count}} reportes enviados, {{fixed}} resueltos"
+    "fixed": "resueltos",
+    "fixed_a11y_one": "{{count}} reporte resuelto",
+    "fixed_a11y_other": "{{count}} reportes resueltos"
   }
 }

@@ -34,8 +34,8 @@
       "body": "Kein @Name beginnt mit \"@{{handle}}\". Prüfe die Schreibweise."
     },
     "signed_out": {
-      "title": "Melde dich an, um Personen zu suchen",
-      "body": "Für die Suche nach Personen per Name oder @handle brauchst du ein Konto."
+      "title": "Melde dich an, um Leute zu finden",
+      "body": "Mit einem Konto findest du Leute über ihren @Namen und folgst ihren Meldungen und Events."
     }
   }
 }

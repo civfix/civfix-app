@@ -41,7 +41,7 @@ export interface SearchSuggestions<C, P, R> {
 export function assembleSearchSuggestions<
   C extends SuggestEventLike,
   P extends { id: string },
-  R extends { id: string },
+  R extends { id: string; lat: number; lng: number },
 >({
   cleanups,
   pins,
@@ -69,6 +69,13 @@ export function assembleSearchSuggestions<
   return {
     people: signedIn ? people.slice(0, SUGGESTED_PEOPLE_LIMIT) : [],
     events,
-    reports: location ? pins.slice(0, NEARBY_REPORTS_LIMIT) : [],
+    // "Near you" is a promise about order: the server's pin order is not by distance.
+    reports: location
+      ? pins
+          .map((pin) => ({ pin, meters: haversineMeters(location, { lat: pin.lat, lng: pin.lng }) }))
+          .sort((a, b) => a.meters - b.meters)
+          .slice(0, NEARBY_REPORTS_LIMIT)
+          .map((x) => x.pin)
+      : [],
   }
 }

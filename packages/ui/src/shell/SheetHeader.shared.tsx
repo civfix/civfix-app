@@ -31,6 +31,7 @@ export function DetailHeader({ active, stack, dismissGesture }: DetailHeaderProp
   const back = useNavStore((s) => s.back)
   const liveStack = useNavStore((s) => s.stack)
   const { t } = useT("nav")
+  const { isAuthenticated } = useAuthState()
   const titleKey = titleForEntry(active)
   const leading = detailLeadingAffordance({ stack: stack ?? liveStack, mode: "compact", dismissGesture })
   return hasDetailHeader(active) ? (
@@ -39,7 +40,7 @@ export function DetailHeader({ active, stack, dismissGesture }: DetailHeaderProp
       onBack={back}
       showBack={leading !== "none"}
       leading={leading === "close" ? "close" : "back"}
-      trailingAction={detailTrailingActionFor(active)}
+      trailingAction={detailTrailingActionFor(active, isAuthenticated)}
     />
   ) : null
 }

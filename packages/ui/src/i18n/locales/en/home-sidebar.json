@@ -39,7 +39,8 @@
     "see_on_map": "See on map",
     "see_on_map_a11y": "See reports near you on the map",
     "empty_title": "Search reports, events and people",
-    "empty_body": "Type a street, a report title or an @handle."
+    "empty_body": "Type a street, a report title or an @handle.",
+    "distance_away": "{{distance}} away"
   },
   "reports": {
     "empty": "You haven't filed any reports yet. Tap “Report an issue” to start."

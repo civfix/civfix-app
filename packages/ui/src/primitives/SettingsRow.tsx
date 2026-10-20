@@ -1,6 +1,6 @@
 import React from "react"
 import { View, StyleSheet, type StyleProp, type ViewStyle } from "react-native"
-import { makeThemedStyles } from "../theme"
+import { makeThemedStyles, useTheme } from "../theme"
 import { Text, type IconName } from "../typography"
 import { ToggleRowContent } from "./ToggleRowContent"
 import { ListRow, RowIcon, LIST_DIVIDER_INSET, LIST_ROW_MIN_HEIGHT } from "./ListRow"
@@ -17,6 +17,8 @@ export interface SettingsRowProps {
   label: string
   icon?: IconName
   sub?: string
+  /** `danger` when the sub line reports a failure on this row (a save that didn't go through). */
+  subTone?: "default" | "danger"
   value?: string
   onPress?: () => void
   toggle?: SettingsToggleBinding
@@ -60,6 +62,7 @@ export function SettingsRow({
   label,
   icon,
   sub,
+  subTone = "default",
   value,
   onPress,
   toggle,
@@ -69,6 +72,7 @@ export function SettingsRow({
   accessibilityLabel,
 }: SettingsRowProps) {
   const styles = useStyles()
+  const th = useTheme()
   const destructive = variant === "destructive"
   const leading = icon ? <RowIcon icon={icon} tone={destructive ? "danger" : "neutral"} /> : undefined
 
@@ -88,7 +92,12 @@ export function SettingsRow({
               {label}
             </Text>
             {sub ? (
-              <Text variant="footnote" numberOfLines={2}>
+              <Text
+                variant="footnote"
+                numberOfLines={2}
+                color={subTone === "danger" ? th.colors.danger : undefined}
+                accessibilityLiveRegion={subTone === "danger" ? "polite" : undefined}
+              >
                 {sub}
               </Text>
             ) : null}

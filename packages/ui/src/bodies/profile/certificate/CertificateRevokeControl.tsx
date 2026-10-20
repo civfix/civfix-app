@@ -36,6 +36,7 @@ export function CertificateRevokeControl({
           accessibilityLabel={t("transcript.revoke_a11y")}
           variant="tertiary"
           edge="start"
+          danger
           size="compact"
           onPress={onAskConfirm}
         />
@@ -49,6 +50,7 @@ export function CertificateRevokeControl({
         {t("transcript.revoke_confirm")}
       </Text>
       <View style={styles.actions}>
+        <Button label={t("transcript.revoke_cancel")} variant="secondary" size="compact" onPress={onCancel} />
         <Button
           label={t("transcript.revoke_ok")}
           variant="destructive"
@@ -56,7 +58,6 @@ export function CertificateRevokeControl({
           loading={pending}
           onPress={onConfirm}
         />
-        <Button label={t("transcript.revoke_cancel")} variant="secondary" size="compact" onPress={onCancel} />
       </View>
     </View>
   )

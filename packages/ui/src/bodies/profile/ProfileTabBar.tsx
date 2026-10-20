@@ -16,7 +16,7 @@
  */
 import React from "react"
 import { ScrollView, View, Pressable } from "react-native"
-import { makeThemedStyles, webCursorPointer, webTransition, focusRingProps, MIN_TOUCH_TARGET } from "../../theme"
+import { makeThemedStyles, webCursorPointer, webHover, webTransition, focusRingProps, MIN_TOUCH_TARGET } from "../../theme"
 import { Text } from "../../typography"
 import { useT } from "../../i18n"
 import type { ProfileTabId, ProfileTabsModel } from "../profileTabsModel"
@@ -53,12 +53,13 @@ export function ProfileTabBar({ model, onSelect }: ProfileTabBarProps) {
             accessibilityState={{ selected: tab.selected }}
             {...({ "aria-selected": tab.selected } as object)}
             {...focusRingProps}
-            style={({ pressed }) => [
+            style={(state) => [
               styles.tab,
               webCursorPointer,
               webTransition,
               tab.selected ? styles.tabOn : null,
-              pressed && !tab.selected ? styles.tabPressed : null,
+              !tab.selected && webHover(state) ? styles.tabHovered : null,
+              state.pressed && !tab.selected ? styles.tabPressed : null,
             ]}
           >
             <Text variant="headline" style={[styles.text, tab.selected ? styles.textOn : null]} numberOfLines={1}>
@@ -93,11 +94,15 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.pill,
   },
+  // On the near-black ground the plain fill is too close to read, so dark takes the next fill step.
   tabOn: {
+    backgroundColor: t.scheme === "dark" ? t.colors.fillPressed : t.colors.fill,
+  },
+  tabHovered: {
     backgroundColor: t.colors.fill,
   },
   tabPressed: {
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.fillPressed,
   },
   text: {
     color: t.colors.text2,

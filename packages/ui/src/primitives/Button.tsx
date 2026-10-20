@@ -43,6 +43,11 @@ export interface ButtonProps {
    * the hover and press fill still has room.
    */
   edge?: "start" | "end"
+  /**
+   * A tertiary step that starts something destructive ("Revoke transcript", which opens its confirm): the
+   * label in `danger`, so it never reads as a heading or a neutral link. The confirm itself is `destructive`.
+   */
+  danger?: boolean
   accessibilityLabel?: string
   accessibilityHint?: string
   testID?: string
@@ -85,6 +90,7 @@ export function Button({
   disabled = false,
   selected,
   edge,
+  danger = false,
   accessibilityLabel,
   accessibilityHint,
   testID,
@@ -94,7 +100,8 @@ export function Button({
   const t = useTheme()
   const resolved: ButtonVariant = selected === undefined ? variant : selected ? "primary" : "secondary"
   const inert = disabled || loading
-  const ink = inkFor(resolved, disabled, t)
+  const base = inkFor(resolved, disabled, t)
+  const ink = danger && resolved === "tertiary" && !disabled ? { ...base, label: t.colors.danger } : base
   const compact = size === "compact"
   return (
     <Pressable

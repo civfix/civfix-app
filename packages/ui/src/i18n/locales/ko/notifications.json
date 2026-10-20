@@ -1,6 +1,10 @@
 {
   "row": {
-    "unreadSuffix": "{{title}}, 읽지 않음"
+    "unreadSuffix": "{{title}}, 읽지 않음",
+    "more_likes_one": "{{count}}명이 더 좋아했어요.",
+    "more_likes_other": "{{count}}명이 더 좋아했어요.",
+    "more_reposts_one": "{{count}}명이 더 리포스트했어요.",
+    "more_reposts_other": "{{count}}명이 더 리포스트했어요."
   },
   "actions": {
     "markAllRead": "모두 읽음으로 표시"

@@ -32,8 +32,9 @@ describe("followers / following list", () => {
 })
 
 describe("People search for a signed-out visitor", () => {
-  it("asks them to sign in instead of claiming no one matched", () => {
-    expect(social).toMatch(/\) : !isAuthenticated && !authPending \? \(\s*<SignInPrompt/)
+  it("asks them to sign in instead of claiming no one matched, or that suggestions are coming", () => {
+    expect(social).toMatch(/ListEmptyComponent=\{\s*!isAuthenticated && !authPending \? \([\s\S]{0,200}<SignInPrompt/)
+    expect(social).toMatch(/\{isAuthenticated \|\| authPending \? \(\s*<ListSearchField/)
     expect(social).toContain('t("empty.signed_out.title")')
     expect(social).toContain('onSignIn={() => requireAuth(() => {}, { next: "/people" })}')
   })

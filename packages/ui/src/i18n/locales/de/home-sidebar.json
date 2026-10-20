@@ -39,7 +39,8 @@
     "see_on_map": "Auf der Karte",
     "see_on_map_a11y": "Meldungen in deiner Nähe auf der Karte ansehen",
     "empty_title": "Meldungen, Veranstaltungen und Personen suchen",
-    "empty_body": "Gib eine Straße, einen Meldungstitel oder einen @Namen ein."
+    "empty_body": "Gib eine Straße, einen Meldungstitel oder einen @Namen ein.",
+    "distance_away": "{{distance}} entfernt"
   },
   "reports": {
     "empty": "Noch keine Meldungen. Tippe auf „Problem melden“, um zu starten."

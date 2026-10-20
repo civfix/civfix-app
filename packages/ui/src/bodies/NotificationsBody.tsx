@@ -16,6 +16,7 @@ import {
   notificationLines,
   notificationListItems,
   type NotificationListItem,
+  type NotificationRowItem,
 } from "./notificationsModel"
 
 /**
@@ -25,21 +26,28 @@ import {
  * a dot and a filled card on every row.
  */
 const NotificationRow = memo(function NotificationRow({
-  item,
+  row,
   divider,
   timeAgo,
   onPress,
 }: {
-  item: NotificationDTO
+  row: NotificationRowItem
   divider: boolean
   timeAgo: (iso: string) => string
-  onPress: (item: NotificationDTO) => void
+  onPress: (row: NotificationRowItem) => void
 }) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("notifications")
-  const press = useCallback(() => onPress(item), [onPress, item])
-  const { headline, detail } = notificationLines(item)
+  const item = row.notification
+  const press = useCallback(() => onPress(row), [onPress, row])
+  const lines = notificationLines(item)
+  const headline = lines.headline
+  // A fold says how many more, as its own sentence under the newest one.
+  const detail =
+    row.more > 0
+      ? t(item.type === "post_repost" ? "row.more_reposts" : "row.more_likes", { count: row.more })
+      : lines.detail
   const age = timeAgo(item.createdAt)
   const label = [item.read ? headline : t("row.unreadSuffix", { title: headline }), detail, age]
     .filter(Boolean)
@@ -100,8 +108,9 @@ export function NotificationsBody() {
 
   const entryForHref = useOpenInternalHref()?.entryFor ?? entryFromPath
   const onPressItem = useCallback(
-    (item: NotificationDTO) => {
-      if (!item.read) mutateRead([item.id])
+    (row: NotificationRowItem) => {
+      const item = row.notification
+      if (!item.read) mutateRead(row.ids)
       const entry = entryForHref(item.link)
       if (entry) useNavStore.getState().push(entry)
       else if (isRootLink(item.link)) useNavStore.getState().selectView("home")
@@ -134,7 +143,7 @@ export function NotificationsBody() {
           }
         />
       ) : (
-        <NotificationRow item={item.notification} divider={!item.last} timeAgo={timeAgo} onPress={onPressItem} />
+        <NotificationRow row={item} divider={!item.last} timeAgo={timeAgo} onPress={onPressItem} />
       ),
     [t, styles, markRead.isPending, markAll, timeAgo, onPressItem],
   )

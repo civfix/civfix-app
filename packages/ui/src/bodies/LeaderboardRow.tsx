@@ -48,7 +48,7 @@ export function LeaderboardRow({ entry, you = false, divider = true, inset = "gu
         </Text>
       }
       trailing={
-        <Text variant="footnoteStrong" numeric numberOfLines={1}>
+        <Text variant="footnoteStrong" numeric color={th.colors.text} numberOfLines={1}>
           {t("hours_unit", { hours })}
         </Text>
       }

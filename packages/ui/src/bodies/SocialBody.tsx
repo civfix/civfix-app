@@ -178,7 +178,9 @@ export function SocialBody() {
       ListHeaderComponent={
         <>
           {showTitle ? <PeopleHeader compact={layout !== "expanded"} /> : null}
-          {/* On every layout: at the phone view root there is no other way to search people. */}
+          {/* On every layout: at the phone view root there is no other way to search people. A visitor gets no
+              field: it would only lead to the sign-in wall below. */}
+          {isAuthenticated || authPending ? (
           <ListSearchField
             value={rawQuery}
             onChangeText={setQuery}
@@ -188,6 +190,7 @@ export function SocialBody() {
             autoCapitalize="none"
             clearTarget="slop"
           />
+          ) : null}
           {!hasQuery && viewerId && leaderboardGeoid ? (
             <LeaderboardEntry onPress={onOpenLeaderboard} />
           ) : null}
@@ -197,13 +200,8 @@ export function SocialBody() {
       }
       renderItem={renderItem}
       ListEmptyComponent={
-        !hasQuery ? (
-          suggestions.isLoading ? (
-            <PeopleSkeleton />
-          ) : (
-            <EmptyState icon={iconMap.AtSign} title={t("empty.prompt.title")} body={t("empty.prompt.body")} />
-          )
-        ) : !isAuthenticated && !authPending ? (
+        !isAuthenticated && !authPending ? (
+          // A visitor gets no suggestions and cannot search, so the page says that once, with the way in.
           <SignInPrompt
             icon={iconMap.AtSign}
             variant="detail"
@@ -211,11 +209,18 @@ export function SocialBody() {
             body={t("empty.signed_out.body")}
             onSignIn={() => requireAuth(() => {}, { next: "/people" })}
           />
+        ) : !hasQuery ? (
+          suggestions.isLoading ? (
+            <PeopleSkeleton />
+          ) : (
+            <EmptyState icon={iconMap.AtSign} title={t("empty.prompt.title")} body={t("empty.prompt.body")} />
+          )
         ) : searchPending ? (
           <PeopleSkeleton />
         ) : search.isError ? (
           <EmptyState
             kind="error"
+            variant="inline"
             icon={iconMap.CloudOff}
             title={t("empty.error.title")}
             body={t("empty.error.body")}
@@ -224,6 +229,7 @@ export function SocialBody() {
         ) : (
           <EmptyState
             kind="filtered"
+            variant="inline"
             icon={iconMap.Search}
             title={t("empty.no_results.title")}
             body={t("empty.no_results.body", { handle: typed })}

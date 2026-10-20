@@ -1,6 +1,10 @@
 {
   "row": {
-    "unreadSuffix": "{{title}}, unread"
+    "unreadSuffix": "{{title}}, unread",
+    "more_likes_one": "{{count}} more person liked it too.",
+    "more_likes_other": "{{count}} more people liked it too.",
+    "more_reposts_one": "{{count}} more person reposted it too.",
+    "more_reposts_other": "{{count}} more people reposted it too."
   },
   "actions": {
     "markAllRead": "Mark all read"

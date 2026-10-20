@@ -1,4 +1,5 @@
 import { Platform, StyleSheet } from "react-native"
+import { ICON_SIZE } from "../../typography"
 import { makeThemedStyles, hitSlopToTarget, MIN_TOUCH_TARGET, inputFocusedStyle } from "../../theme"
 import { HEADER_CONTROL_SIZE } from "../../primitives/headerControls"
 import { tabRootTitleStyle } from "../../shell/detailHeader"
@@ -85,9 +86,12 @@ export const useSearchStyles = makeThemedStyles((t) => ({
     marginHorizontal: -t.space["2"],
     borderRadius: t.radius.sm,
   },
+  // Its own hairline between rows, starting at the text edge and ending at the gutter, so the pressed fill
+  // can keep its radius without bending the divider.
   recentDivider: {
-    borderBottomColor: t.colors.separator,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: t.colors.separator,
+    marginLeft: ICON_SIZE.md + t.space["3"],
   },
   recentRowActive: { backgroundColor: t.colors.fill },
   recentLabel: {

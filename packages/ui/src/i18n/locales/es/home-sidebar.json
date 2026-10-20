@@ -39,7 +39,8 @@
     "see_on_map": "Ver en el mapa",
     "see_on_map_a11y": "Ver reportes cercanos en el mapa",
     "empty_title": "Busca reportes, eventos y personas",
-    "empty_body": "Escribe una calle, el título de un reporte o un @usuario."
+    "empty_body": "Escribe una calle, el título de un reporte o un @usuario.",
+    "distance_away": "a {{distance}}"
   },
   "reports": {
     "empty": "Aún no has enviado ningún reporte. Toca «Reportar un problema» para empezar."

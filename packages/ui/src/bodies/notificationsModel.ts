@@ -74,28 +74,60 @@ export function notificationLines(item: Pick<NotificationDTO, "type" | "title" |
 
 export type NotificationSection = "new" | "earlier"
 
+/**
+ * Kinds that pile up about one thing (three likes on one post). Replies and mentions are never folded:
+ * each carries its own words.
+ */
+const FOLDABLE: ReadonlySet<NotificationType> = new Set<NotificationType>(["post_like", "post_repost"])
+
+export interface NotificationRowItem {
+  /** The newest of the folded notifications: its sentence, link and age stand for the row. */
+  notification: NotificationDTO
+  /** How many more of the same kind about the same thing sit behind it. */
+  more: number
+  /** Every id the row stands for, so opening it marks them all read. */
+  ids: string[]
+}
+
 export type NotificationListItem =
   | { kind: "header"; key: string; section: NotificationSection; first: boolean }
-  | { kind: "row"; key: string; notification: NotificationDTO; last: boolean }
+  | ({ kind: "row"; key: string; last: boolean } & NotificationRowItem)
+
+function fold(list: readonly NotificationDTO[]): NotificationRowItem[] {
+  const rows: NotificationRowItem[] = []
+  const byThing = new Map<string, NotificationRowItem>()
+  for (const notification of list) {
+    const key = notification.link && FOLDABLE.has(notification.type) ? `${notification.type}|${notification.link}` : null
+    const existing = key ? byThing.get(key) : undefined
+    if (existing) {
+      existing.more += 1
+      existing.ids.push(notification.id)
+      continue
+    }
+    const row = { notification, more: 0, ids: [notification.id] }
+    if (key) byThing.set(key, row)
+    rows.push(row)
+  }
+  return rows
+}
 
 /**
- * Unread notifications first under "New", then the rest under "Earlier", each newest first. Splitting
- * by state rather than by day answers the question the screen is opened for (what haven't I seen?) and
- * lets the section carry unread instead of a dot on every row.
+ * Unread notifications first under "New", then the rest under "Earlier", each newest first, with likes and
+ * reposts of one post folded into one row. Splitting by state rather than by day answers the question the
+ * screen is opened for (what haven't I seen?) and lets the section carry unread instead of a dot on every row.
  */
 export function notificationListItems(items: readonly NotificationDTO[]): NotificationListItem[] {
   const byNewest = [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  const fresh = byNewest.filter((n) => !n.read)
-  const seen = byNewest.filter((n) => n.read)
   const out: NotificationListItem[] = []
   const push = (section: NotificationSection, list: NotificationDTO[]) => {
     if (list.length === 0) return
     out.push({ kind: "header", key: `header:${section}`, section, first: out.length === 0 })
-    list.forEach((notification, index) =>
-      out.push({ kind: "row", key: notification.id, notification, last: index === list.length - 1 }),
+    const rows = fold(list)
+    rows.forEach((row, index) =>
+      out.push({ kind: "row", key: row.notification.id, last: index === rows.length - 1, ...row }),
     )
   }
-  push("new", fresh)
-  push("earlier", seen)
+  push("new", byNewest.filter((n) => !n.read))
+  push("earlier", byNewest.filter((n) => n.read))
   return out
 }

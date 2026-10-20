@@ -34,8 +34,8 @@
       "body": "No one has a handle starting with \"@{{handle}}\". Check the spelling."
     },
     "signed_out": {
-      "title": "Sign in to search people",
-      "body": "Searching for people by name or @handle needs an account."
+      "title": "Sign in to find people",
+      "body": "With an account you can find people by their @handle and follow their reports and events."
     }
   }
 }

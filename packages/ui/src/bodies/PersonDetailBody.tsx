@@ -180,7 +180,9 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
     error: postsQuery.isError,
     postItems,
   }
-  const postsListed = postsTab && personPostsListed(postsState)
+  // Blocking hides the person's content from you (the confirm says so), whatever the server still returns.
+  const blocked = profile.blockedByMe === true
+  const postsListed = !blocked && postsTab && personPostsListed(postsState)
 
   return (
     <View style={styles.root}>
@@ -211,21 +213,25 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
               }
             />
 
-            <ProfileTabBar model={tabsModel} onSelect={setRequestedTab} />
+            {blocked ? null : (
+              <>
+                <ProfileTabBar model={tabsModel} onSelect={setRequestedTab} />
 
-            {postsTab ? <PersonPostsHead {...postsState} onRetry={() => void postsQuery.refetch()} /> : null}
+                {postsTab ? <PersonPostsHead {...postsState} onRetry={() => void postsQuery.refetch()} /> : null}
 
-            {tabsModel.active === "events" ? (
-              <ProfileEventsSection split={eventSplit} viewer="public" onOpenEvent={onOpenEvent} more={pastEvents} />
-            ) : null}
+                {tabsModel.active === "events" ? (
+                  <ProfileEventsSection split={eventSplit} viewer="public" onOpenEvent={onOpenEvent} more={pastEvents} />
+                ) : null}
 
-            {tabsModel.active === "hours" ? (
-              <ServiceHoursSection
-                variant="public"
-                userId={profile.id}
-                totalHours={profile.volunteerHours}
-              />
-            ) : null}
+                {tabsModel.active === "hours" ? (
+                  <ServiceHoursSection
+                    variant="public"
+                    userId={profile.id}
+                    totalHours={profile.volunteerHours}
+                  />
+                ) : null}
+              </>
+            )}
           </View>
         }
         ListFooterComponent={

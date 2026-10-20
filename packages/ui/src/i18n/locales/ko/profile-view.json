@@ -52,14 +52,13 @@
     "following": "팔로잉",
     "reports_one": "신고",
     "reports_other": "신고",
-    "reports_fixed_one": "신고, {{fixed}}건 해결",
-    "reports_fixed_other": "신고, {{fixed}}건 해결",
     "followers_a11y_one": "팔로워 {{count}}명",
     "followers_a11y_other": "팔로워 {{count}}명",
     "following_a11y": "팔로잉 {{count}}명",
     "reports_a11y_one": "신고 {{count}}건",
     "reports_a11y_other": "신고 {{count}}건",
-    "reports_fixed_a11y_one": "신고 {{count}}건, {{fixed}}건 해결",
-    "reports_fixed_a11y_other": "신고 {{count}}건, {{fixed}}건 해결"
+    "fixed": "해결됨",
+    "fixed_a11y_one": "신고 {{count}}건 해결됨",
+    "fixed_a11y_other": "신고 {{count}}건 해결됨"
   }
 }

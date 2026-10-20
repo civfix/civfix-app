@@ -1,8 +1,8 @@
-import React, { useCallback, useMemo, useState } from "react"
+import React, { useCallback, useState } from "react"
 import { View } from "react-native"
 import type { NotificationPrefsDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme } from "../theme"
-import { Text, iconMap } from "../typography"
+import { makeThemedStyles } from "../theme"
+import { iconMap } from "../typography"
 import {
   EmptyState,
   SettingsRow,
@@ -24,7 +24,6 @@ import { useT } from "../i18n"
 
 export function NotificationPrefsBody() {
   const styles = useStyles()
-  const th = useTheme()
   const { ScrollView } = useScrollHost()
   const { t } = useT("notifications-prefs")
   const { isAuthenticated, isPending } = useAuthState()
@@ -34,27 +33,30 @@ export function NotificationPrefsBody() {
   const query = useNotificationPrefs()
   const update = useUpdateNotificationPrefs()
   const prefs = query.data
-  // A failed save keeps its reason on screen until the next save succeeds (S36: no fading toast for an
-  // error the person has to act on); the switch itself snaps back through the optimistic rollback.
-  const [saveFailed, setSaveFailed] = useState(false)
-  const saveHandlers = useMemo(
-    () => ({ onError: () => setSaveFailed(true), onSuccess: () => setSaveFailed(false) }),
+  // A failed save keeps its reason under the switch that failed until the next save succeeds (S36: no fading
+  // toast for an error the person has to act on); the switch itself snaps back through the optimistic rollback.
+  type PrefKey = keyof NotificationPrefsDTO
+  const [failedKey, setFailedKey] = useState<PrefKey | null>(null)
+  const handlersFor = useCallback(
+    (key: PrefKey) => ({ onError: () => setFailedKey(key), onSuccess: () => setFailedKey(null) }),
     [],
   )
+  const subFor = (key: PrefKey, helper: string) =>
+    failedKey === key ? { sub: t("save_error"), subTone: "danger" as const } : { sub: helper }
 
   const onTogglePush = useCallback(
     (next: boolean) => {
-      update.mutate({ push: next }, saveHandlers)
+      update.mutate({ push: next }, handlersFor("push"))
       if (next && push.isAvailable()) void push.registerForToken()
     },
-    [update, push, saveHandlers],
+    [update, push, handlersFor],
   )
 
   const onToggle = useCallback(
     (key: keyof NotificationPrefsDTO, next: boolean) => {
-      update.mutate({ [key]: next }, saveHandlers)
+      update.mutate({ [key]: next }, handlersFor(key))
     },
-    [update, saveHandlers],
+    [update, handlersFor],
   )
 
   if (!isAuthenticated && !isPending) {
@@ -109,15 +111,10 @@ export function NotificationPrefsBody() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {saveFailed ? (
-        <Text variant="footnote" color={th.colors.danger} style={styles.saveError} accessibilityLiveRegion="polite">
-          {t("save_error")}
-        </Text>
-      ) : null}
       <SettingsSection>
         <SettingsRow
           label={t("push.label")}
-          sub={t("push.helper")}
+          {...subFor("push", t("push.helper"))}
           toggle={{ value: prefs.push, onValueChange: onTogglePush }}
         />
       </SettingsSection>
@@ -125,22 +122,22 @@ export function NotificationPrefsBody() {
       <SettingsSection label={t("categories.section")} dividerInset="text" style={styles.sectionGap}>
         <SettingsRow
           label={t("categories.reportUpdates.label")}
-          sub={t("categories.reportUpdates.helper")}
+          {...subFor("reportUpdates", t("categories.reportUpdates.helper"))}
           toggle={{ value: prefs.reportUpdates, onValueChange: (v) => onToggle("reportUpdates", v) }}
         />
         <SettingsRow
           label={t("categories.eventChat.label")}
-          sub={t("categories.eventChat.helper")}
+          {...subFor("cleanupChat", t("categories.eventChat.helper"))}
           toggle={{ value: prefs.cleanupChat, onValueChange: (v) => onToggle("cleanupChat", v) }}
         />
         <SettingsRow
           label={t("categories.mentions.label")}
-          sub={t("categories.mentions.helper")}
+          {...subFor("mentions", t("categories.mentions.helper"))}
           toggle={{ value: prefs.mentions ?? true, onValueChange: (v) => onToggle("mentions", v) }}
         />
         <SettingsRow
           label={t("categories.follows.label")}
-          sub={t("categories.follows.helper")}
+          {...subFor("follows", t("categories.follows.helper"))}
           toggle={{ value: prefs.follows, onValueChange: (v) => onToggle("follows", v) }}
         />
       </SettingsSection>
@@ -166,9 +163,5 @@ const useStyles = makeThemedStyles((t) => ({
   },
   skeletonLabel: {
     marginBottom: t.space["3"],
-  },
-  saveError: {
-    marginBottom: t.space["3"],
-    marginHorizontal: t.space["4"],
   },
 }))

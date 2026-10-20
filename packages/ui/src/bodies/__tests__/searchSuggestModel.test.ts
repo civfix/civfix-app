@@ -21,8 +21,9 @@ function event(id: string, hoursOut: number, lat = 34.05, lng = -118.24, dist?: 
 
 const HERE = { lat: 34.05, lng: -118.24 }
 
+/** `n` pins at the viewer's point, farther out the higher the index. */
 function pins(n: number) {
-  return Array.from({ length: n }, (_, i) => ({ id: `r${i}` }))
+  return Array.from({ length: n }, (_, i) => ({ id: `r${i}`, lat: HERE.lat + i * 0.001, lng: HERE.lng }))
 }
 
 function people(n: number) {
@@ -125,7 +126,20 @@ describe("assembleSearchSuggestions", () => {
     expect(out.events.map((e) => e.id)).toEqual(["e0", "e1", "e2"])
   })
 
-  it("caps nearby reports at the section limit and keeps their order", () => {
+  it("orders nearby reports by distance from the viewer, nearest first, whatever order the server sent", () => {
+    const at = (id: string, dLat: number) => ({ id, lat: HERE.lat + dLat, lng: HERE.lng })
+    const out = assembleSearchSuggestions({
+      cleanups: [],
+      pins: [at("far", 0.03), at("mid", 0.02), at("near", 0.001), at("farthest", 0.05)],
+      people: [],
+      location: HERE,
+      signedIn: false,
+      now: NOW,
+    })
+    expect(out.reports.map((r) => r.id)).toEqual(["near", "mid", "far"])
+  })
+
+  it("caps nearby reports at the section limit", () => {
     const out = assembleSearchSuggestions({
       cleanups: [],
       pins: pins(7),

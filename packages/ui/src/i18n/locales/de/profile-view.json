@@ -52,14 +52,13 @@
     "following": "folgt",
     "reports_one": "Meldung",
     "reports_other": "Meldungen",
-    "reports_fixed_one": "Meldung, {{fixed}} behoben",
-    "reports_fixed_other": "Meldungen, {{fixed}} behoben",
     "followers_a11y_one": "{{count}} Follower",
     "followers_a11y_other": "{{count}} Follower",
     "following_a11y": "Folgt {{count}}",
     "reports_a11y_one": "{{count}} Meldung eingereicht",
     "reports_a11y_other": "{{count}} Meldungen eingereicht",
-    "reports_fixed_a11y_one": "{{count}} Meldung eingereicht, {{fixed}} behoben",
-    "reports_fixed_a11y_other": "{{count}} Meldungen eingereicht, {{fixed}} behoben"
+    "fixed": "behoben",
+    "fixed_a11y_one": "{{count}} Meldung behoben",
+    "fixed_a11y_other": "{{count}} Meldungen behoben"
   }
 }
