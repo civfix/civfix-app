@@ -193,7 +193,7 @@ describe("EventSlotsBlock serialises claims across ALL rows", () => {
     // event that can take everyone - so those boards print the claim count, or say nobody has yet.
     expect(source).toContain("slotBoardSummary(slots)")
     expect(source).toContain('summary.kind === "capped" && summary.capacity !== null && summary.capacity > 0')
-    expect(source).toContain('t("block.filled"')
+    expect(source).toContain('t("row.remaining", { count: summary.capacity - summary.claimed })')
     expect(source).toContain('t("block.signed_up"')
     expect(source).toContain('t("block.none_signed_up")')
   })

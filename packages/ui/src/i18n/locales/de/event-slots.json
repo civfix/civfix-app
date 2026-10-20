@@ -1,7 +1,6 @@
 {
   "block": {
     "heading": "Aufgaben zum Eintragen",
-    "filled": "{{claimed}} von {{capacity}} Plätzen belegt",
     "none_signed_up": "Noch keine Aufgabe gewählt",
     "none_yet": "Der Gastgeber hat noch keine Aufgaben angelegt.",
     "signed_up_one": "{{count}} in einer Aufgabe",

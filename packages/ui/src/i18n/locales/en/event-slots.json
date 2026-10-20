@@ -1,7 +1,6 @@
 {
   "block": {
     "heading": "Sign-up slots",
-    "filled": "{{claimed}} of {{capacity}} spots taken",
     "none_signed_up": "No slots picked yet",
     "none_yet": "The host hasn't added sign-up slots yet.",
     "signed_up_one": "{{count}} in a slot",

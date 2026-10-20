@@ -224,8 +224,11 @@ export function EventSlotsBlock({
         title={t("block.heading")}
         trailing={
           <Text variant="footnote" numeric style={styles.filled} numberOfLines={1}>
+            {/* Spots left, the same count the rows give: what a person choosing acts on. */}
             {summary.kind === "capped" && summary.capacity !== null && summary.capacity > 0
-              ? t("block.filled", { claimed: summary.claimed, capacity: summary.capacity })
+              ? summary.capacity > summary.claimed
+                ? t("row.remaining", { count: summary.capacity - summary.claimed })
+                : t("row.full")
               : summary.claimed > 0
                 ? t("block.signed_up", { count: summary.claimed })
                 : t("block.none_signed_up")}
