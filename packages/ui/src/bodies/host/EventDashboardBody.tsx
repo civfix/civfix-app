@@ -16,7 +16,7 @@ import { DashboardHeader, ScopeMenu } from "./dashboard/DashboardHeader"
 import { useScopeMenu } from "./dashboard/useScopeMenu"
 import { DuplicateEventSheet } from "./dashboard/DuplicateEventSheet"
 import { FirstEventCard } from "./dashboard/FirstEventCard"
-import { HostedEventsSection, type EventWindow } from "./dashboard/HostedEventsSection"
+import { HostedEventsSection } from "./dashboard/HostedEventsSection"
 import { dashboardScope, firstEventState, hostedEventWindow, portfolioKpis } from "./dashboard/dashboardModel"
 import { useDashboardStore } from "./dashboard/dashboardStore"
 import { useHostedEventNav } from "./dashboard/useHostedEventNav"
@@ -39,7 +39,6 @@ export function EventDashboardBody() {
   const requestedOrgId = useDashboardStore((s) => s.orgId)
   const setOrgId = useDashboardStore((s) => s.setOrgId)
 
-  const [eventWindow, setEventWindow] = useState<EventWindow>("upcoming")
   const [duplicating, setDuplicating] = useState<HostedEventDTO | null>(null)
   const scopeMenu = useScopeMenu()
 
@@ -108,8 +107,6 @@ export function EventDashboardBody() {
         ) : (
           <>
             <HostedEventsSection
-              eventWindow={eventWindow}
-              onWindowChange={setEventWindow}
               upcoming={upcoming}
               past={past}
               now={now}
