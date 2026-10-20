@@ -21,7 +21,7 @@ describe("RsvpPill signed-out seam", () => {
 
 describe("EventDetailBody wiring", () => {
   it("offers the guest path only where the host can mint a Turnstile token", () => {
-    expect(detail).toContain("const onSignedOutRsvp = getTurnstileToken ? openGuestRsvp : undefined")
+    expect(detail).toContain("const onSignedOutRsvp = getTurnstileToken && !guestName ? openGuestRsvp : undefined")
     expect(detail).toContain("onGuestRsvp={onSignedOutRsvp}")
   })
 
