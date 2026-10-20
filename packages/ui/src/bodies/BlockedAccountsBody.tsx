@@ -14,15 +14,18 @@ const BlockedRow = memo(function BlockedRow({
   person,
   onUnblock,
   pending,
+  divider,
 }: {
   person: PersonDTO
   onUnblock: (id: string) => void
   pending: boolean
+  divider: boolean
 }) {
   const { t } = useT("account-blocked")
   return (
     <PersonRow
       person={person}
+      divider={divider}
       trailing={
         <Button
           label={pending ? t("row.unblocking") : t("row.unblock")}
@@ -62,10 +65,15 @@ export function BlockedAccountsBody() {
   )
 
   const renderItem = useCallback(
-    ({ item }: { item: PersonDTO }) => (
-      <BlockedRow person={item} onUnblock={onUnblock} pending={pendingIds.includes(item.id)} />
+    ({ item, index }: { item: PersonDTO; index: number }) => (
+      <BlockedRow
+        person={item}
+        onUnblock={onUnblock}
+        pending={pendingIds.includes(item.id)}
+        divider={index < items.length - 1}
+      />
     ),
-    [onUnblock, pendingIds],
+    [onUnblock, pendingIds, items.length],
   )
 
   return (

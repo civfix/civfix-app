@@ -97,7 +97,11 @@ export function ProfileView({
 
   return (
     <View>
-      <ProfileHeader profile={profile} onOpenConnections={onOpenConnections} />
+      <ProfileHeader
+        profile={profile}
+        onOpenConnections={onOpenConnections}
+        onOpenReports={reports ? () => setRequestedTab("reports") : undefined}
+      />
       {beforeTabs}
       <ProfileTabBar model={tabsModel} onSelect={setRequestedTab} />
       {renderTab(tabsModel.active)}

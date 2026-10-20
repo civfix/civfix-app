@@ -22,14 +22,17 @@ const ConnectionRow = memo(function ConnectionRow({
   person,
   showFollow,
   onOpenPerson,
+  divider,
 }: {
   person: PersonDTO
   showFollow: boolean
   onOpenPerson: (person: PersonDTO) => void
+  divider: boolean
 }) {
   const { t } = useT("profile-connections")
   return (
     <PersonRow
+      divider={divider}
       person={person}
       onPress={person.deleted ? undefined : () => onOpenPerson(person)}
       accessibilityLabel={t("row.open_a11y", { name: person.name })}
@@ -84,14 +87,15 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
   }, [])
 
   const renderItem = useCallback(
-    ({ item }: { item: PersonDTO }) => (
+    ({ item, index }: { item: PersonDTO; index: number }) => (
       <ConnectionRow
         person={item}
         showFollow={!item.deleted && item.id !== viewerId}
         onOpenPerson={onOpenPerson}
+        divider={index < filtered.length - 1}
       />
     ),
-    [onOpenPerson, viewerId],
+    [onOpenPerson, viewerId, filtered.length],
   )
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query

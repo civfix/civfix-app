@@ -35,6 +35,8 @@ export interface PersonRowPerson {
 
 export interface PersonRowProps {
   person: PersonRowPerson
+  /** What the name line says when it is not the person's name ("You" on a ranked list); the avatar keeps the name. */
+  nameLabel?: string
   /**
    * A fact the list exists to show, read after the handle ("Joined Oct 3", "Co-host"). The handle stays
    * first because it is what tells two people with one name apart.
@@ -71,6 +73,7 @@ export interface PersonRowProps {
  */
 export const PersonRow = React.memo(function PersonRow({
   person,
+  nameLabel,
   meta,
   nameSuffix,
   leading,
@@ -120,7 +123,7 @@ export const PersonRow = React.memo(function PersonRow({
       <View style={styles.copy}>
         <View style={styles.nameLine}>
           <Text variant="headline" numberOfLines={1} style={styles.name}>
-            {person.name}
+            {nameLabel ?? person.name}
           </Text>
           {person.official ? <VerifiedBadge size="sm" /> : null}
           {person.organization ? (
@@ -145,7 +148,7 @@ export const PersonRow = React.memo(function PersonRow({
           onPress={onPress}
           accessibilityRole={selectable ? "checkbox" : "button"}
           accessibilityState={selectable ? { checked: selected } : undefined}
-          accessibilityLabel={accessibilityLabel ?? person.name}
+          accessibilityLabel={accessibilityLabel ?? nameLabel ?? person.name}
           accessibilityHint={accessibilityHint}
           {...focusRingProps}
           style={(state) => [
@@ -187,8 +190,9 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     minHeight: 64,
   },
+  // Margin, not padding, so the hairline under the row starts at the text edge like every list divider.
   gutter: {
-    paddingHorizontal: t.space["4"],
+    marginHorizontal: t.space["4"],
   },
   divider: {
     borderBottomWidth: StyleSheet.hairlineWidth,

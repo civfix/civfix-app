@@ -36,14 +36,17 @@ const SearchPersonRow = memo(function SearchPersonRow({
   person,
   onOpenPerson,
   onMessage,
+  divider,
 }: {
   person: UserSearchResultDTO
   onOpenPerson: (person: UserSearchResultDTO) => void
   onMessage: (person: UserSearchResultDTO) => void
+  divider: boolean
 }) {
   const { t } = useT("search")
   return (
     <PersonRow
+      divider={divider}
       person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
       onPress={() => onOpenPerson(person)}
       accessibilityLabel={t("row.view_profile_a11y", { name: person.displayName })}
@@ -61,13 +64,16 @@ const SearchPersonRow = memo(function SearchPersonRow({
 const SuggestedPersonRow = memo(function SuggestedPersonRow({
   person,
   onOpenPerson,
+  divider,
 }: {
   person: PersonDTO
   onOpenPerson: (person: PersonDTO) => void
+  divider: boolean
 }) {
   const { t } = useT("search")
   return (
     <PersonRow
+      divider={divider}
       person={person}
       onPress={() => onOpenPerson(person)}
       accessibilityLabel={t("row.view_profile_a11y", { name: person.name })}
@@ -146,13 +152,18 @@ export function SocialBody() {
   )
 
   const renderItem = useCallback(
-    ({ item }: { item: UserSearchResultDTO | PersonDTO }) =>
+    ({ item, index }: { item: UserSearchResultDTO | PersonDTO; index: number }) =>
       "displayName" in item ? (
-        <SearchPersonRow person={item} onOpenPerson={onOpenPerson} onMessage={onMessage} />
+        <SearchPersonRow
+          person={item}
+          onOpenPerson={onOpenPerson}
+          onMessage={onMessage}
+          divider={index < listData.length - 1}
+        />
       ) : (
-        <SuggestedPersonRow person={item} onOpenPerson={onOpenPerson} />
+        <SuggestedPersonRow person={item} onOpenPerson={onOpenPerson} divider={index < listData.length - 1} />
       ),
-    [onOpenPerson, onMessage],
+    [onOpenPerson, onMessage, listData.length],
   )
 
   return (

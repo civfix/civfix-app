@@ -31,11 +31,12 @@ export function LeaderboardRow({ entry, you = false, divider = true, inset = "gu
     <PersonRow
       person={{
         id: entry.userId,
-        name,
+        name: entry.name,
         handle: entry.handle,
         avatarUrl: entry.avatarUrl ?? null,
         avatar: entry.avatar ?? null,
       }}
+      nameLabel={you ? name : undefined}
       inset={inset}
       divider={divider}
       onPress={() => useNavStore.getState().push({ kind: "person", id: entry.handle ?? entry.userId })}

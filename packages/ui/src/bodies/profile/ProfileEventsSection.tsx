@@ -81,7 +81,7 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
       ) : (
         <>
           {upcoming.length > 0 || viewer === "owner" ? (
-            <View style={styles.section}>
+            <View style={lead ? styles.section : styles.firstSection}>
               <SectionHeader title={t("events.tab_upcoming")} />
               {upcoming.length > 0 ? (
                 rows(upcoming)
@@ -94,7 +94,7 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
           ) : null}
 
           {past.length > 0 || more?.canLoadMore ? (
-            <View style={styles.section}>
+            <View style={upcoming.length > 0 || viewer === "owner" || lead ? styles.section : styles.firstSection}>
               <SectionHeader title={t("events.tab_past")} />
               {rows(past)}
               {more?.isError ? (
@@ -128,6 +128,9 @@ const useStyles = makeThemedStyles((t) => ({
   },
   section: {
     marginTop: t.space["5"],
+  },
+  firstSection: {
+    marginTop: t.space["2"],
   },
   none: {
     paddingVertical: t.space["2"],

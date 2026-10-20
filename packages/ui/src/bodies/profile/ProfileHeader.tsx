@@ -27,6 +27,8 @@ const FACT_HIT_SLOP = { top: space["3"], bottom: space["3"], left: space["1"], r
 export interface ProfileHeaderProps {
   profile: UserProfileDTO
   onOpenConnections?: (which: ProfileConnectionKey) => void
+  /** Your own profile: the reports fact opens the Reports tab. */
+  onOpenReports?: () => void
   /** Follow, Message and the overflow on someone else's profile; nothing on your own. */
   actions?: React.ReactNode
 }
@@ -37,7 +39,7 @@ export interface ProfileHeaderProps {
  * people links and their reporting record). No stat tiles: each fact is a phrase, and the two that lead
  * somewhere are links.
  */
-export function ProfileHeader({ profile, onOpenConnections, actions }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, onOpenConnections, onOpenReports, actions }: ProfileHeaderProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("profile-view")
@@ -95,7 +97,7 @@ export function ProfileHeader({ profile, onOpenConnections, actions }: ProfileHe
         <OrgAffiliationBadge organization={profile.organization} size="md" showName style={styles.org} />
       ) : null}
 
-      <ProfileFacts profile={profile} onOpenConnections={onOpenConnections} />
+      <ProfileFacts profile={profile} onOpenConnections={onOpenConnections} onOpenReports={onOpenReports} />
 
       {profile.donationUrl ? (
         <View style={styles.donate}>
@@ -141,9 +143,11 @@ function FactLink({ count, label, onPress, a11y }: { count: string; label: strin
 export function ProfileFacts({
   profile,
   onOpenConnections,
+  onOpenReports,
 }: {
   profile: Pick<UserProfileDTO, "followers" | "following" | "stats">
   onOpenConnections?: (which: ProfileConnectionKey) => void
+  onOpenReports?: () => void
 }) {
   const styles = useStyles()
   const { t } = useT("profile-view")
@@ -170,6 +174,7 @@ export function ProfileFacts({
           count={String(reports)}
           label={fixed > 0 ? t("facts.reports_fixed", { count: reports, fixed }) : t("facts.reports", { count: reports })}
           a11y={fixed > 0 ? t("facts.reports_fixed_a11y", { count: reports, fixed }) : t("facts.reports_a11y", { count: reports })}
+          onPress={onOpenReports}
         />
       ) : null}
     </View>
