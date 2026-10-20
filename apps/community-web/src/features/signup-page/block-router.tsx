@@ -8,7 +8,6 @@ import { AgendaBlock } from "./blocks/agenda-block"
 import { ContactBlock } from "./blocks/contact-block"
 import { DonateBlock } from "./blocks/donate-block"
 import { FaqBlock } from "./blocks/faq-block"
-import { HeroBlock } from "./blocks/hero-block"
 import { HostsBlock } from "./blocks/hosts-block"
 import { LocationBlock } from "./blocks/location-block"
 import { RegistrationBlock } from "./blocks/registration-block"
@@ -23,7 +22,8 @@ interface BlockRouterProps {
 export function BlockRouter({ block, page, initialAccessCode }: BlockRouterProps) {
   switch (block.kind) {
     case "hero":
-      return <HeroBlock block={block} page={page} />
+      // The page's facts header draws the hero's photo, headline and subhead above every block.
+      return null
     case "about":
       return <AboutBlock block={block} />
     case "agenda":

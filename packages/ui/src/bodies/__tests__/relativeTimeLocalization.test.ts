@@ -186,7 +186,7 @@ describe("clock, focal and distance labels follow the APP locale", () => {
     expect(read("../conversation/useMessageStamp.ts")).toContain("time: clockTime(iso, locale)")
     expect(read("../conversation/MessageBubble.tsx")).toContain("const stamp = useMessageStamp()")
     expect(read("../thread/ThreadFocalPost.tsx")).toContain("focalTimestamp(post.createdAt, locale)")
-    expect(read("../EventsBody.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")
+    expect(read("../EventRow.tsx")).toContain("eventDistanceLabel(distanceMeters ?? event.dist ?? null, locale)")
     expect(read("../EventDetailBody.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")
   })
 })

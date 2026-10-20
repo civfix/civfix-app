@@ -1,24 +1,25 @@
 {
   "picker": {
-    "heading": "Ticketart",
-    "sold_out": "Ausverkauft",
-    "closed": "Nicht im Verkauf",
-    "remaining_one": "Noch {{count}} frei",
-    "remaining_other": "Noch {{count}} frei"
+    "heading": "Wähl einen Platz",
+    "sold_out": "Voll",
+    "closed": "Nicht verfügbar",
+    "with_code": "{{name}} (Code nötig)",
+    "remaining_one": "Noch {{count}} Platz",
+    "remaining_other": "Noch {{count}} Plätze"
   },
   "party": {
-    "label": "Wie viele Personen?",
-    "hint_one": "Bis zu {{count}} Person pro Anmeldung",
-    "hint_other": "Bis zu {{count}} Personen pro Anmeldung",
+    "label": "Wie viele Personen",
     "decrement_a11y": "Eine Person weniger",
     "increment_a11y": "Eine Person mehr",
     "value_a11y_one": "{{count}} Person",
-    "value_a11y_other": "{{count}} Personen"
+    "value_a11y_other": "{{count}} Personen",
+    "hint_one": "Bis zu {{count}} Person, du eingeschlossen",
+    "hint_other": "Bis zu {{count}} Personen, du eingeschlossen"
   },
   "questions": {
     "text_placeholder": "Deine Antwort",
     "required_error": "Diese Antwort ist erforderlich.",
-    "required_summary": "Bitte beantworte die Pflichtfragen.",
+    "required_summary": "Beantworte die Pflichtfragen.",
     "loading": "Fragen werden geladen…",
     "error": "Die Fragen konnten nicht geladen werden.",
     "required_a11y": "{{prompt}}, Pflichtfeld"
@@ -34,49 +35,39 @@
     "host_contact_a11y": "Meinen Namen mit dem Host teilen",
     "sms": "Schickt mir Updates zu dieser Veranstaltung per SMS. Es können Nachrichten- und Datengebühren anfallen.",
     "sms_a11y": "SMS-Updates zu dieser Veranstaltung erhalten",
-    "version": "Nutzungsbedingungen Version {{version}}",
-    "required_error": "Bitte stimme den Nutzungsbedingungen und der Datenschutzerklärung zu, um dich anzumelden."
+    "required_error": "Stimm den Nutzungsbedingungen und der Datenschutzerklärung zu, um dich anzumelden."
   },
   "form": {
     "heading": "Anmelden",
     "access_code_label": "Zugangscode",
-    "access_code_placeholder": "Gib den erhaltenen Code ein",
-    "submit": "Anmelden"
+    "submit": "Anmelden",
+    "access_code_helper": "Der Gastgeber gibt diesen Code an eingeladene Personen."
   },
   "mine": {
-    "title": "Du bist dabei",
-    "waitlisted_title": "Du stehst auf der Warteliste",
-    "cancelled_title": "Anmeldung storniert",
-    "cancelled_body": "Du hast diese Anmeldung storniert. Solange Plätze frei sind, kannst du dich erneut anmelden.",
-    "seats_one": "{{count}} Platz",
-    "seats_other": "{{count}} Plätze",
-    "position": "Wartelistenplatz {{position}}",
+    "cancelled_title": "Du hast dieses Event verlassen",
+    "cancelled_body": "Solange Platz ist, kannst du dich wieder anmelden.",
+    "position": "Platz {{position}} auf der Warteliste",
     "view_ticket": "Ticket ansehen",
-    "cancel": "Anmeldung stornieren",
-    "cancel_title": "Anmeldung stornieren?",
-    "cancel_body": "Dein Platz wird sofort freigegeben. Ist die Veranstaltung danach voll, landest du bei einer erneuten Anmeldung auf der Warteliste.",
-    "cancel_waitlist_title": "Warteliste verlassen?",
-    "cancel_waitlist_body": "Du verlierst deinen Wartelistenplatz. Trägst du dich erneut ein, stehst du ganz hinten.",
-    "cancel_keep": "Platz behalten"
+    "seats_one": "{{count}} Platz",
+    "seats_other": "{{count}} Plätze"
   },
   "state": {
     "loading": "Dein Ticket wird geladen…",
-    "error_title": "Ticket nicht verfügbar",
-    "error_body": "Wir konnten dieses Ticket nicht laden. Prüfe deine Verbindung und versuche es erneut.",
+    "error_title": "Dein Ticket wurde nicht geladen",
+    "error_body": "Prüf deine Verbindung und versuch es nochmal.",
     "no_seats": "Diese Anmeldung hat noch keine Plätze.",
-    "closed_title": "Die Anmeldung ist geschlossen",
-    "closed_body": "Diese Veranstaltung nimmt keine Anmeldungen mehr an.",
-    "not_yet_open_title": "Die Anmeldung ist noch nicht offen",
-    "not_yet_open_body": "Schau wieder vorbei, sobald der Host die Anmeldung öffnet."
+    "closed_title": "Anmeldung geschlossen",
+    "closed_body": "Dieses Event nimmt keine Anmeldungen mehr an.",
+    "not_yet_open_title": "Anmeldung noch nicht offen",
+    "not_yet_open_body": "Schau wieder vorbei, wenn der Gastgeber die Anmeldung öffnet.",
+    "none_title": "Kein Ticket für dieses Event",
+    "none_body": "Ein Ticket bekommst du mit einer Anmeldung auf der Event-Seite.",
+    "open_event": "Event öffnen"
   },
   "waitlist": {
-    "title": "Auf die Warteliste",
-    "body": "Diese Veranstaltung ist ausgebucht. Setz dich auf die Warteliste - wir melden uns, wenn ein Platz frei wird.",
-    "joined_title": "Du stehst auf der Warteliste",
-    "joined_body": "Wir melden uns, wenn ein Platz frei wird.",
-    "joined_position": "Du bist Nummer {{position}} auf der Warteliste.",
-    "join": "Auf die Warteliste",
-    "leave": "Warteliste verlassen"
+    "title": "Dieses Event ist voll",
+    "body": "Trag dich auf die Warteliste ein, um zu erfahren, wenn ein Platz frei wird.",
+    "join": "Auf die Warteliste"
   },
   "qr": {
     "a11y": "Ticket-QR-Code {{index}} von {{total}}",
@@ -86,13 +77,12 @@
   },
   "calendar": {
     "add": "Zum Kalender hinzufügen",
-    "error": "Wir konnten keine Kalenderdatei für diese Veranstaltung erstellen.",
+    "error": "Kalenderdatei konnte nicht erstellt werden. Versuch es nochmal.",
     "unavailable": "Das Hinzufügen zum Kalender ist auf diesem Gerät nicht möglich."
   },
   "toast": {
-    "registered": "Du bist angemeldet.",
-    "waitlisted": "Du stehst auf der Warteliste.",
-    "cancelled": "Anmeldung storniert."
+    "registered": "Du bist dabei.",
+    "waitlisted": "Du stehst auf der Warteliste."
   },
   "outcome": {
     "already_registered": "Du bist für diese Veranstaltung bereits angemeldet.",
@@ -109,7 +99,7 @@
     "not_found": "Diese Veranstaltung ist nicht mehr verfügbar."
   },
   "error": {
-    "rate_limited": "Zu viele Versuche. Bitte warte einen Moment und versuche es erneut.",
-    "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    "rate_limited": "Zu viele Versuche. Warte kurz und versuch es nochmal.",
+    "generic": "Deine Anmeldung hat nicht geklappt. Versuch es nochmal."
   }
 }

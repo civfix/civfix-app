@@ -206,17 +206,14 @@ describe("a member of a NON-ticketed event can still open their ticket", () => {
     expect(detail).toContain(
       'useNavStore.getState().push({ kind: "my-ticket", id: cleanup.id, title: cleanup.title })',
     )
+    expect(detail).toContain("const holdsSeat = isRegistered && waitlistPosition === null")
     expect(detail).toContain(
-      "const holdsSeat = isRegistered && cleanup.myRegistration?.waitlistPosition == null",
-    )
-    expect(detail).toContain(
-      "const showTicket = going && holdsSeat && isLive && (!hasTicketTypes || actsAsHost)",
+      "const showTicket = going && holdsSeat && isLive && (!hasTicketTypes || actsAsHost || isRegistered)",
     )
   })
 
-  it("reuses the registration block's own copy rather than minting a second label", () => {
+  it("reuses the ticket's own copy rather than minting a second label", () => {
     expect(detail).toContain('label={t("host-ticket:mine.view_ticket")}')
-    expect(code(read("../registration/RegistrationBlock.tsx"))).toContain('t("mine.view_ticket")')
   })
 
   it("leaves the registration block hidden on an event with no ticket types", () => {
@@ -224,10 +221,10 @@ describe("a member of a NON-ticketed event can still open their ticket", () => {
   })
 
   it("leaves a registered viewer inert on the slot board of a non-ticketed event", () => {
-    expect(slotsBlock).toContain("const showPill = !ticketed || viewer.registered || viewer.actsAsHost")
+    expect(slotsBlock).toContain("const showButton = !ticketed || viewer.registered || viewer.actsAsHost")
     expect(slotsBlock).toContain('const ticketed = mode === "registration"')
     const registeredReads = slotsBlock.match(/viewer\.registered/g) ?? []
     expect(registeredReads).toHaveLength(2)
-    expect(slotsBlock).toContain('viewerState === "going_no_slot" && (!ticketed || viewer.registered)')
+    expect(slotsBlock).toContain('viewerState === "going_no_slot" && (!ticketed || registered)')
   })
 })

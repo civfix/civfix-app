@@ -227,11 +227,6 @@ describe("resend cooldown", () => {
 })
 
 describe("the web Cmd/Ctrl+Enter commit per step", () => {
-  it("does nothing on the choice step, which has two equal answers and no default", () => {
-    expect(guestRsvpCommitFor("choice", false)).toBeNull()
-    expect(guestRsvpCommitFor("choice", true)).toBeNull()
-  })
-
   it("submits the form, verifies the code, starts over once attempts run out, and closes on success", () => {
     expect(guestRsvpCommitFor("form", false)).toBe("submitForm")
     expect(guestRsvpCommitFor("code", false)).toBe("submitCode")

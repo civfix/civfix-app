@@ -103,16 +103,18 @@ describe("an ended event closes RSVP without closing check-in", () => {
   it("puts only the RSVP surfaces behind the end time", () => {
     const source = code(body)
     expect(source).toContain("const isEnded = hasEventEnded(cleanup, now)")
-    expect(source).toContain("const status = deriveCleanupStatus(cleanup, now)")
+    expect(source).toContain("const lifecycle = deriveCleanupStatus(cleanup, now)")
     expect(source).toContain("const isLive = !isCancelled && !isDone")
     expect(source).toContain("const isUpcoming = isLive && !isEnded")
-    expect(source).toContain("readonly={isDone || isCancelled || isEnded}")
+    expect(source).toContain("const boardClosed = isDone || isCancelled || isEnded")
+    expect(source).toContain("readonly={boardClosed}")
   })
 
-  it("still shows a registered attendee their ticket once the event has ended", () => {
+  it("still shows a registered attendee their ticket after the end time, until the host closes the event", () => {
     const source = code(body)
-    expect(source).toContain("(isUpcoming || isRegistered) ? (")
-    expect(source).toContain('const isRegistered = cleanup.myRegistration?.status === "registered"')
+    expect(source).toContain('const isRegistered = registration?.status === "registered"')
+    expect(source).toContain("const showTicket = going && holdsSeat && isLive &&")
+    expect(source).not.toMatch(/const showTicket = [^\n]*isEnded/)
   })
 })
 
@@ -127,24 +129,10 @@ describe("EventHoursBlock renders inside its host's scroller", () => {
     expect(hoursBlock).not.toMatch(/useScrollHost/)
   })
 
-  it("plays the shared fadeUp on transform + opacity only, so useNativeDriver is safe everywhere", () => {
-    expect(hoursBlock).toContain("motion.fadeUp")
-    expect(hoursBlock).toContain("useNativeDriver: true")
-    expect(hoursBlock).toContain("translateY")
-  })
-
-  it("honours reduce motion by dropping the rise and keeping the fade", () => {
-    // The package convention (BodyTransition.native.tsx, usePopScale): reduce-motion suppresses the
-    // POSITIONAL half only. This block wraps all four of its arms, so a missing path slid every one.
+  it("is present at once: no entrance animation on a receipt or a summary (S49)", () => {
     const source = code(hoursBlock)
-    expect(source).toContain('import { useReducedMotion } from "../theme/useReducedMotion"')
-    expect(source).toContain("const reduceMotion = useReducedMotion() === true")
-    expect(source).not.toContain("AccessibilityInfo")
-    expect(source).toMatch(/if \(reduceMotion\) \{\s*translateY\.stopAnimation\(\)\s*translateY\.setValue\(0\)/)
-    expect(source).toContain("}, [reduceMotion, translateY])")
-    // The fade still plays under reduce motion - it is only the offset that is settled outright.
-    expect(source).toMatch(/fadeUpTiming\(opacity, 1\)\.start\(\)/)
-    expect(source).toContain("}, [opacity])")
+    expect(source).not.toContain("Animated")
+    expect(source).not.toContain("fadeUp")
   })
 
   it("degrades an absent `anyLogged` to pending instead of accusing the host of skipping people", () => {

@@ -25,7 +25,7 @@ import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "../../data/hooks/useDebou
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
 import { useT } from "../../i18n"
-import { EventRowView } from "../EventRow"
+import { EventRowView, useEventRole } from "../EventRow"
 import { ReportRowView } from "../ReportRow"
 import { reportHitRowModel } from "../reportHitRowModel"
 import {
@@ -54,17 +54,11 @@ function PersonHitRow({ person, divider }: { person: UserSearchResultDTO; divide
   )
 }
 
-/** The viewer's part in an event, read first on its info line: hosting beats going. */
-export function useEventRole(cleanup: CleanupDTO): string | null {
-  const { t } = useT("profile-view")
-  const { user } = useAuthState()
-  if (user && cleanup.organizer.id === user.id) return t("events.role_hosting")
-  return cleanup.joined ? t("events.role_going") : null
-}
+export { useEventRole }
 
 export function EventHitRow({ cleanup, divider }: { cleanup: CleanupDTO; divider?: boolean }) {
   const role = useEventRole(cleanup)
-  return <EventRowView event={cleanup} role={role} divider={divider} />
+  return <EventRowView event={cleanup} role={role} showGoing divider={divider} />
 }
 
 export function ReportHitRow({

@@ -9,22 +9,21 @@ function rule(source: string, selector: string): string {
   return source.slice(start, source.indexOf("}", start))
 }
 
-function narrowBlock(): string {
-  const start = css.indexOf("@media (max-width: 380px)")
-  expect(start).toBeGreaterThan(-1)
-  return css.slice(start)
-}
+describe("signup page column", () => {
+  it("keeps the wordmark and the content on one 672 column with the 16 gutter every outside page uses", () => {
+    const column = rule(css, ".signup-top,\n.signup-shell")
+    expect(column).toContain("max-width: 672px")
+    expect(column).toContain("padding: 0 var(--space-4)")
+  })
 
-describe("signup page full-bleed hero", () => {
-  it("cancels exactly the shell gutter at every width (no sideways scroll on narrow phones)", () => {
-    const hero = rule(css, ".signup-hero")
-    const shell = rule(css, ".signup-shell")
-    expect(hero).toContain("margin: 0 calc(var(--signup-gutter) * -1)")
-    expect(shell).toContain("padding: 0 var(--signup-gutter)")
+  it("keeps the cover inside the column, so nothing can push the page sideways on a narrow phone", () => {
+    const cover = rule(css, ".signup-cover")
+    expect(cover).toContain("width: 100%")
+    expect(cover).not.toMatch(/margin[^;]*calc\(/)
+  })
 
-    const narrowShell = rule(narrowBlock(), ".signup-shell")
-    expect(narrowShell).not.toMatch(/padding(-left|-right)?\s*:/)
-    expect(narrowShell).toContain("--signup-gutter:")
-    expect(rule(narrowBlock(), ".signup-hero")).not.toMatch(/margin\s*:/)
+  it("draws every color from a role token, so the page follows the color scheme", () => {
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+    expect(css).not.toMatch(/--signup-accent|--fg-|--bg-1|--bg-card|--bloom/)
   })
 })

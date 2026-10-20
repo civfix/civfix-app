@@ -340,11 +340,11 @@ describe("host tools open the same picker in commit mode", () => {
   })
 })
 
-describe("the event page names the count once the strip runs long", () => {
-  it("switches to the counted heading past the visible tail", () => {
+describe("the event page lists its reports as report rows", () => {
+  it("draws every linked report with the canonical row, so no card strip hides the tail", () => {
     expect(LINKED_REPORTS_COUNT_AT).toBe(3)
-    expect(detail).toContain("reports.length > LINKED_REPORTS_COUNT_AT")
-    expect(detail).toContain('t("linked_reports.heading_count", { count: reports.length })')
+    expect(detail).toContain("<ReportRowView")
+    expect(detail).not.toContain("horizontal")
   })
 })
 

@@ -93,7 +93,12 @@ function OrgEventsSection({ slug, when }: { slug: string; when: OrganizationEven
     body = (
       <>
         {rows.map((cleanup, i) => (
-          <EventRowView key={cleanup.id} event={cleanup} divider={i < rows.length - 1 || query.hasNextPage} />
+          <EventRowView
+            key={cleanup.id}
+            event={cleanup}
+            showGoing
+            divider={i < rows.length - 1 || query.hasNextPage}
+          />
         ))}
         {query.hasNextPage ? (
           <Button

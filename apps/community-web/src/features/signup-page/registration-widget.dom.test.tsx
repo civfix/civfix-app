@@ -74,7 +74,7 @@ describe("terminal event states never show a form", () => {
   it("says a cancelled event is cancelled", () => {
     renderWidget(page({ event: { ...page().event, status: "cancelled" } }))
     expect(screen.getByText("widget.cancelled_title")).toBeTruthy()
-    expect(screen.queryByRole("button", { name: /form\.count_me_in/ })).toBe(null)
+    expect(screen.queryByRole("button", { name: /form\.register$/ })).toBe(null)
   })
 
   it("says registration is closed after the window", () => {
@@ -96,7 +96,7 @@ describe("member one-tap registration", () => {
   it("refuses to submit until the terms box is ticked", async () => {
     const user = userEvent.setup()
     renderWidget(page())
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     expect(registerForEvent).not.toHaveBeenCalled()
     expect(screen.getByRole("alert").textContent).toContain("errors.terms")
   })
@@ -105,7 +105,7 @@ describe("member one-tap registration", () => {
     const user = userEvent.setup()
     renderWidget(page())
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     const body = registerForEvent.mock.calls[0]?.[0]
     expect(body?.consent).toMatchObject({
@@ -122,7 +122,7 @@ describe("member one-tap registration", () => {
     registerForEvent.mockReturnValue(new Promise((resolve) => (settle = resolve)))
     renderWidget(page())
     await user.click(screen.getByLabelText("form.terms"))
-    const button = screen.getByRole("button", { name: /form\.count_me_in/ })
+    const button = screen.getByRole("button", { name: /form\.register$/ })
     // Both taps land before React re-renders the button as disabled.
     act(() => {
       button.click()
@@ -140,7 +140,7 @@ describe("member one-tap registration", () => {
     registerForEvent.mockResolvedValue({ outcome: "waitlisted", registration: null })
     renderWidget(page())
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     expect(await screen.findByText("widget.waitlisted_title")).toBeTruthy()
   })
 
@@ -149,7 +149,7 @@ describe("member one-tap registration", () => {
     registerForEvent.mockResolvedValue({ outcome: "access_code_invalid", registration: null })
     renderWidget(page())
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     expect((await screen.findByRole("alert")).textContent).toContain("host-ticket:outcome.access_code_invalid")
   })
 
@@ -158,9 +158,9 @@ describe("member one-tap registration", () => {
     registerForEvent.mockResolvedValueOnce({ outcome: "answers_invalid", registration: null })
     renderWidget(page())
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByRole("alert")
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.idempotencyKey).not.toBe(
       registerForEvent.mock.calls[1]?.[0]?.idempotencyKey,
@@ -173,7 +173,7 @@ describe("access-code and party-size tickets", () => {
     const user = userEvent.setup()
     renderWidget(page({ ticketTypes: [ticket({ requiresAccessCode: true })] }))
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     expect(registerForEvent).not.toHaveBeenCalled()
     expect(screen.getByRole("alert").textContent).toContain("errors.access_code")
   })
@@ -185,7 +185,7 @@ describe("access-code and party-size tickets", () => {
     await user.clear(party)
     await user.type(party, "9")
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.partySize).toBe(4)
   })
@@ -205,9 +205,8 @@ describe("sold out and waitlist", () => {
     renderWidget(page({ ticketTypes: [ticket({ soldOut: true, waitlistEnabled: false })] }))
     expect(screen.getByText("form.full_none")).toBeTruthy()
     expect(screen.queryByRole("button", { name: /join_waitlist/ })).toBe(null)
-    expect((screen.getByRole("button", { name: /form\.sold_out/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    )
+    // A full event shows no form to fill in and no dead button: only what happened and why.
+    expect(screen.queryByRole("button")).toBe(null)
   })
 
   it("tells an anonymous visitor to sign in rather than promising a waitlist the contract cannot give them", async () => {
@@ -215,9 +214,8 @@ describe("sold out and waitlist", () => {
     renderWidget(page({ ticketTypes: [ticket({ soldOut: true, waitlistEnabled: true })] }))
     expect(screen.getByText("form.full_guest")).toBeTruthy()
     expect(screen.queryByRole("button", { name: /form\.join_waitlist/ })).toBe(null)
-    expect((screen.getByRole("button", { name: /form\.sold_out/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    )
+    // A full event shows no form to fill in and no dead button: only what happened and why.
+    expect(screen.queryByRole("button")).toBe(null)
     expect(guestRsvpRequest).not.toHaveBeenCalled()
   })
 })
@@ -313,7 +311,7 @@ describe("custom registration questions", () => {
     expect(screen.queryByLabelText(/Which tools/i)).toBe(null)
     await user.click(screen.getByLabelText(/^No$/i))
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.answers).toEqual([
       { questionId: "q1", value: "no" },
@@ -325,10 +323,10 @@ describe("custom registration questions", () => {
     renderWidget(page({ questions: questions as never }))
     await user.click(screen.getByLabelText(/^Yes$/i))
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     expect(registerForEvent).not.toHaveBeenCalled()
     await user.type(screen.getByLabelText(/Which tools/i), "Rakes")
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.answers).toEqual([
       { questionId: "q1", value: "yes" },
@@ -360,7 +358,7 @@ describe("questions scoped to a ticket type", () => {
     renderWidget(page({ ticketTypes: twoTickets, questions: perTicket as never }))
     expect(screen.queryByLabelText(/What shift can you work/i)).toBe(null)
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.ticketTypeId).toBe("tA")
     expect(registerForEvent.mock.calls[0]?.[0]?.answers).toEqual([])
@@ -371,10 +369,10 @@ describe("questions scoped to a ticket type", () => {
     renderWidget(page({ ticketTypes: twoTickets, questions: perTicket as never }))
     await user.click(screen.getByLabelText(/Volunteer/i))
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     expect(registerForEvent).not.toHaveBeenCalled()
     await user.type(screen.getByLabelText(/What shift can you work/i), "Morning")
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.answers).toEqual([
       { questionId: "forB", value: "Morning" },
@@ -388,7 +386,7 @@ describe("questions scoped to a ticket type", () => {
     await user.type(screen.getByLabelText(/What shift can you work/i), "Morning")
     await user.click(screen.getByLabelText(/General/i))
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.answers).toEqual([])
   })
@@ -403,7 +401,7 @@ describe("party size entry", () => {
     await user.type(party, "3")
     expect(party.value).toBe("3")
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
     expect(registerForEvent.mock.calls[0]?.[0]?.partySize).toBe(3)
   })
@@ -516,7 +514,7 @@ describe("question accessibility", () => {
     expect(shirt.getAttribute("aria-required")).toBe("true")
 
     await user.click(screen.getByLabelText("form.terms"))
-    await user.click(screen.getByRole("button", { name: /form\.count_me_in/ }))
+    await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     const alert = screen.getByRole("alert")
     expect(diet.getAttribute("aria-invalid")).toBe("true")
     expect(diet.getAttribute("aria-describedby")).toContain(alert.id)

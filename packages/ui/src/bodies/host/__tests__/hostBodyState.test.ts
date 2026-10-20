@@ -23,7 +23,7 @@ const CALLERS: readonly { file: string; ns: string; states: readonly StateKind[]
   { file: "HostModeBody.tsx", ns: "host-mode", states: ["error", "denied"] },
   { file: "HostAnnounceBody.tsx", ns: "host-broadcasts", states: ["error", "denied"] },
   { file: "HostLogHoursBody.tsx", ns: "host-common", states: ["loading", "error"] },
-  { file: "MyTicketBody.tsx", ns: "host-ticket", states: ["loading", "error"] },
+  { file: "MyTicketBody.tsx", ns: "host-ticket", states: ["loading"] },
 ]
 
 describe("HostBodyState", () => {

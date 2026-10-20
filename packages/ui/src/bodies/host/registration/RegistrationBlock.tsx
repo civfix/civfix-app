@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { View, StyleSheet } from "react-native"
-import { TextInput } from "../../../primitives/TextInput"
+import { View } from "react-native"
+import { TextField } from "../../../primitives/TextField"
 import type { CleanupDTO, EventAnswerValue, EventQuestionDTO } from "@civfix/contract"
 import { ACCESS_CODE_MAX, appErrorCode } from "@civfix/contract"
 import {
@@ -13,24 +13,19 @@ import {
   visibleQuestions,
   type AnswerMap,
 } from "@civfix/contract/host"
-import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../../../theme"
-import { Text, Icon, iconMap } from "../../../typography"
+import { makeThemedStyles } from "../../../theme"
+import { Text } from "../../../typography"
 import { Button } from "../../../primitives/Button"
-import {
-  ModalCardSheet,
-} from "../../../primitives/ModalCardSheet"
 import { useToast } from "../../../primitives/toastContext"
-import { joinParts } from "../../../primitives/joinParts"
+import { SectionHeader } from "../../../primitives/SectionHeader"
 import { useAuthState, useNow, useRequireAuth } from "../../../data"
 import { randomId } from "../../../data/randomId"
 import {
-  useCancelEventRegistration,
   useEventQuestions,
   useJoinEventWaitlist,
   useRegisterForEvent,
 } from "../../../data/hooks/host"
 import { useT } from "../../../i18n"
-import { useNavStore } from "../../../nav"
 import { TicketTypePicker } from "./TicketTypePicker"
 import { PartySizeStepper } from "./PartySizeStepper"
 import { RegistrationQuestions } from "./RegistrationQuestions"
@@ -42,7 +37,6 @@ import {
   type ConsentState,
 } from "./consentModel"
 import { WaitlistJoinCard } from "./WaitlistJoinCard"
-import { INPUT_MIN_HEIGHT } from "../hostLayout"
 import { seedAnswers } from "./questionModel"
 import { registerErrorKey, registrationSurface, resolveTicketTypeId } from "./registrationModel"
 
@@ -55,7 +49,6 @@ export interface RegistrationBlockProps {
 
 export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBlockProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("host-ticket")
   const toast = useToast()
   const requireAuth = useRequireAuth()
@@ -79,8 +72,6 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
   const [invalidQuestions, setInvalidQuestions] = useState<ReadonlySet<string>>(() => new Set())
   const [idempotencyKey, setIdempotencyKey] = useState(() => randomId())
   const [errorText, setErrorText] = useState<string | null>(null)
-  const [codeFocused, setCodeFocused] = useState(false)
-  const [confirmingCancel, setConfirmingCancel] = useState(false)
 
   const ticketTypeId = resolveTicketTypeId(ticketTypes, pickedTypeId)
   const selectedType = useMemo(
@@ -97,7 +88,6 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
   )
 
   const register = useRegisterForEvent(cleanup.id)
-  const cancel = useCancelEventRegistration(cleanup.id)
   const joinWaitlist = useJoinEventWaitlist(cleanup.id)
 
   const onAnswerChange = useCallback((questionId: string, value: EventAnswerValue) => {
@@ -193,90 +183,17 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
     requireAuth(submit, { next: `/cleanups/${cleanup.id}` })
   }, [authPending, cleanup.id, isAuthenticated, onGuestRegister, requireAuth, submit])
 
-  const openTicket = useCallback(() => {
-    useNavStore.getState().push({ kind: "my-ticket", id: cleanup.id, title: cleanup.title })
-  }, [cleanup.id, cleanup.title])
-
-  const onCancelSeat = useCallback(() => {
-    const registrationId = cleanup.myRegistration?.id
-    if (!registrationId) return
-    cancel.mutate(
-      { registrationId },
-      {
-        onSuccess: () => {
-          setConfirmingCancel(false)
-          toast.show(t("toast.cancelled"), { variant: "success" })
-        },
-        onError: (err) => {
-          setConfirmingCancel(false)
-          setErrorText(t(registerErrorKey(appErrorCode(err))))
-        },
-      },
-    )
-  }, [cancel, cleanup.myRegistration?.id, t, toast])
-
   if (surface === "hidden") return null
 
-  if (surface === "registered" || surface === "waitlisted") {
-    const mine = cleanup.myRegistration
-    const waitlisted = surface === "waitlisted"
-    return (
-      <View style={styles.card}>
-        <View style={styles.head}>
-          <Icon
-            icon={waitlisted ? iconMap.Hourglass : iconMap.TicketCheck}
-            size="md"
-            color={waitlisted ? th.colors.warning : th.colors.action}
-          />
-          <Text variant="headline" style={styles.headText}>
-            {waitlisted ? t("mine.waitlisted_title") : t("mine.title")}
-          </Text>
-        </View>
-        <Text variant="footnote" style={styles.mineMeta}>
-          {joinParts([
-            mine?.ticketTypeName ?? null,
-            mine ? t("mine.seats", { count: mine.seatCount }) : null,
-            waitlisted && mine?.waitlistPosition != null
-              ? t("mine.position", { position: mine.waitlistPosition })
-              : null,
-          ])}
-        </Text>
-        {errorText ? (
-          <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
-            {errorText}
-          </Text>
-        ) : null}
-        <View style={styles.actions}>
-          {waitlisted ? null : (
-            <Button label={t("mine.view_ticket")} onPress={openTicket} icon={iconMap.QrCode} />
-          )}
-          {mine?.canCancel === false ? null : (
-            <Button variant="secondary"
-              label={t("mine.cancel")}
-              onPress={() => setConfirmingCancel(true)}
-              size="compact"
-              disabled={cancel.isPending}
-            />
-          )}
-        </View>
-        <CancelRegistrationSheet
-          visible={confirmingCancel}
-          waitlisted={waitlisted}
-          pending={cancel.isPending}
-          onConfirm={onCancelSeat}
-          onClose={() => setConfirmingCancel(false)}
-        />
-      </View>
-    )
-  }
+  // A registration that holds spots (or waits for them) is answered by the event page itself: the status
+  // under the title, View ticket beside the chat, and Leave event in the title menu.
+  if (surface === "registered" || surface === "waitlisted") return null
 
   if (surface === "closed" || surface === "not_yet_open") {
     return (
-      <View style={styles.card}>
-        <Text variant="headline" style={styles.headText}>
-          {surface === "closed" ? t("state.closed_title") : t("state.not_yet_open_title")}
-        </Text>
-        <Text variant="footnote" style={styles.mineMeta}>
+      <View style={styles.form}>
+        <SectionHeader title={surface === "closed" ? t("state.closed_title") : t("state.not_yet_open_title")} />
+        <Text variant="body" style={styles.mineMeta}>
           {surface === "closed" ? t("state.closed_body") : t("state.not_yet_open_body")}
         </Text>
       </View>
@@ -308,13 +225,15 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
   }
 
   return (
-    <View style={styles.card}>
-      <Text variant="headline" style={styles.headText}>
-        {surface === "cancelled" ? t("mine.cancelled_title") : t("form.heading")}
-      </Text>
+    <View style={styles.form}>
       {surface === "cancelled" ? (
-        <Text variant="footnote" style={styles.mineMeta}>{t("mine.cancelled_body")}</Text>
-      ) : null}
+        <View>
+          <SectionHeader title={t("mine.cancelled_title")} />
+          <Text variant="body" style={styles.mineMeta}>{t("mine.cancelled_body")}</Text>
+        </View>
+      ) : (
+        <SectionHeader title={t("form.heading")} style={styles.formHeader} />
+      )}
 
       <TicketTypePicker
         ticketTypes={ticketTypes}
@@ -324,23 +243,16 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
       />
 
       {selectedType && selectedType.visibility === "access_code" ? (
-        <View style={styles.field}>
-          <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("form.access_code_label")}</Text>
-          <TextInput
-            value={accessCode}
-            onChangeText={setAccessCode}
-            editable={!register.isPending}
-            maxLength={ACCESS_CODE_MAX}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            placeholder={t("form.access_code_placeholder")}
-            placeholderTextColor={th.colors.text3}
-            accessibilityLabel={t("form.access_code_label")}
-            onFocus={() => setCodeFocused(true)}
-            onBlur={() => setCodeFocused(false)}
-            style={[webInputReset, styles.input, codeFocused ? inputFocusedStyle(th) : null]}
-          />
-        </View>
+        <TextField
+          label={t("form.access_code_label")}
+          value={accessCode}
+          onChangeText={setAccessCode}
+          editable={!register.isPending}
+          maxLength={ACCESS_CODE_MAX}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          helper={t("form.access_code_helper")}
+        />
       ) : null}
 
       {selectedType ? (
@@ -355,7 +267,7 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
       {questions.isLoading ? (
         <Text variant="footnote" style={styles.mineMeta}>{t("questions.loading")}</Text>
       ) : questions.isError ? (
-        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
+        <Text variant="footnote" style={styles.error} accessibilityRole="alert">
           {t("questions.error")}
         </Text>
       ) : (
@@ -371,7 +283,7 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
       <ConsentChecks value={consent} onChange={setConsent} disabled={register.isPending} />
 
       {errorText ? (
-        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
+        <Text variant="footnote" style={styles.error} accessibilityRole="alert">
           {errorText}
         </Text>
       ) : null}
@@ -386,105 +298,16 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
   )
 }
 
-export interface CancelRegistrationSheetProps {
-  visible: boolean
-  waitlisted: boolean
-  pending: boolean
-  onConfirm: () => void
-  onClose: () => void
-}
-
-export function CancelRegistrationSheet({
-  visible,
-  waitlisted,
-  pending,
-  onConfirm,
-  onClose,
-}: CancelRegistrationSheetProps) {
-  const styles = useStyles()
-  const { t } = useT("host-ticket")
-
-  const dismiss = useCallback(() => {
-    if (!pending) onClose()
-  }, [onClose, pending])
-
-  const confirm = useCallback(() => {
-    if (!pending) onConfirm()
-  }, [onConfirm, pending])
-
-  return (
-    <ModalCardSheet
-      visible={visible}
-      onClose={dismiss}
-      onCommit={confirm}
-      title={waitlisted ? t("mine.cancel_waitlist_title") : t("mine.cancel_title")}
-      dismissLabel={t("common:dismiss")}
-      backdropDismissDisabled={pending}
-      actions={
-        <>
-          <Button variant="secondary"
-            label={t("mine.cancel_keep")}
-            disabled={pending}
-            onPress={dismiss}
-          />
-          <Button
-            label={t("mine.cancel")}
-            variant="destructive"
-            onPress={confirm}
-            loading={pending}
-            disabled={pending}
-          />
-        </>
-      }
-    >
-      <Text variant="footnote" style={styles.mineMeta}>
-        {waitlisted ? t("mine.cancel_waitlist_body") : t("mine.cancel_body")}
-      </Text>
-    </ModalCardSheet>
-  )
-}
-
 const useStyles = makeThemedStyles((t) => ({
-  card: {
-    gap: t.space["3"],
-    padding: t.space["3"],
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
+  form: {
+    gap: t.space["4"],
   },
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
-  headText: {
-    color: t.colors.text,
+  // The header's own 8 below plus the form's 16 gap would float it away from its first field.
+  formHeader: {
+    marginBottom: -t.space["2"],
   },
   mineMeta: {
     color: t.colors.text2,
-  },
-  actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    flexWrap: "wrap",
-  },
-  field: {
-    gap: t.space["1"],
-  },
-  fieldLabel: {
-    color: t.colors.text,
-  },
-  input: {
-    minHeight: INPUT_MIN_HEIGHT,
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.bg,
-    ...t.type.body,
-    color: t.colors.text,
   },
   error: {
     color: t.colors.danger,

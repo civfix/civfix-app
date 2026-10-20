@@ -164,7 +164,7 @@ describe("settings radio rows", () => {
 
   it("announces the radio row as checked on native and web", () => {
     const src = read("../../primitives/RadioOptionRow.tsx")
-    expect(src).toContain("accessibilityState={{ checked: selected, busy: pending }}")
+    expect(src).toContain("accessibilityState={{ checked: selected, busy: pending, disabled }}")
     expect(src).toContain("aria-checked={selected}")
   })
 })

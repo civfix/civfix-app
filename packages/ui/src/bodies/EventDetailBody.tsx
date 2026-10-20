@@ -1,22 +1,29 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { View, Image, Pressable, ScrollView, StyleSheet } from "react-native"
+import { View, Image } from "react-native"
 import type { CleanupDTO } from "@civfix/contract"
 import { isVerifiedEventAddress } from "@civfix/contract"
 import { eventWhenLabel } from "@civfix/contract/datetime"
 import { deriveCleanupStatus, nextEventBoundaryMs } from "@civfix/contract/host"
-import { radius, focusRingProps, headingLevel, makeThemedStyles, useTheme } from "../theme"
+import { radius, headingLevel, makeThemedStyles, useTheme } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import {
-  Avatar,
-  MetaDot,
+  Button,
+  EmptyState,
   FollowButton,
+  IconButton,
+  PersonRow,
+  PopoverMenu,
+  SectionHeader,
   SkeletonBlock,
   SkeletonGroup,
   SkeletonList,
   SkeletonText,
   ReportContentSheet,
   shareLink,
+  usePopoverAnchor,
   useToast,
+  type AnchorRect,
+  type PopoverMenuItem,
 } from "../primitives"
 import { DonateBlock } from "../primitives/DonateBlock"
 import { GuestRsvpSheet } from "./host/registration/GuestRsvpSheet"
@@ -35,6 +42,7 @@ import {
   cleanupHostStanding,
   hasHostCapability,
   managesEvent,
+  useCancelEventRegistration,
   useEventQuestions,
 } from "../data/hooks/host"
 import { donationLinkFor } from "./donationLink"
@@ -45,15 +53,12 @@ import { usePageIsActive } from "../shell/pageActive"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useMapFocus } from "../map"
 import { AddressRow } from "./AddressRow"
-import { FeedNotice } from "./FeedNotice"
-import { EventActionRow, EventActionRows } from "./EventActionRow"
-import { LinkedReportCard } from "./LinkedReportCard"
-import { LINKED_REPORTS_COUNT_AT } from "./linkReportsModel"
 import { EventHoursBlock } from "./EventHoursBlock"
 import { EventSlotsBlock } from "./EventSlotsBlock"
 import { openHostDashboard } from "./hostDashboardTarget"
 import { EventAnnouncementsBlock } from "./host/EventAnnouncementsBlock"
 import { RegistrationBlock } from "./host/registration/RegistrationBlock"
+import { ReportRowView } from "./ReportRow"
 import { eventDistanceLabel } from "./eventDistance"
 import { hasEventEnded } from "./eventLifecycle"
 import { generalSlotBoard } from "./eventSlotsModel"
@@ -61,10 +66,9 @@ import { useContentReportSheet } from "./useContentReportSheet"
 import { eventStatusLine, type EventStatusLine } from "./eventDetailModel"
 import { buildComposerEventRef } from "./postComposerModel"
 import { usePostComposerStore } from "./postComposerStore"
+import { LeaveEventSheet, type LeaveEventKind } from "./LeaveEventSheet"
 
 const HERO_COVER_RATIO = 16 / 9
-
-const HOST_AVATAR_SIZE = 40
 
 function EventHero({ cleanup }: { cleanup: CleanupDTO }) {
   const styles = useStyles()
@@ -77,85 +81,7 @@ function EventHero({ cleanup }: { cleanup: CleanupDTO }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Image
-        source={{ uri: cover }}
-        style={styles.heroImage}
-        resizeMode="cover"
-        accessibilityIgnoresInvertColors
-      />
-    </View>
-  )
-}
-
-function HostIdentity({ cleanup, isOrganizer }: { cleanup: CleanupDTO; isOrganizer: boolean }) {
-  const styles = useStyles()
-  const th = useTheme()
-  const { t } = useT("event-detail")
-  return (
-    <>
-      <Avatar
-        name={cleanup.organizer.name}
-        seed={cleanup.organizer.id}
-        photoUrl={cleanup.organizer.avatarUrl ?? null}
-        gradient={cleanup.organizer.avatar ?? null}
-        size={HOST_AVATAR_SIZE}
-      />
-      <View style={styles.hostMeta}>
-        <View style={styles.hostNameRow}>
-          <Text variant="headline" style={styles.hostName} numberOfLines={1}>
-            {isOrganizer ? t("going.you") : cleanup.organizer.name}
-          </Text>
-        </View>
-        {cleanup.organizer.handle || cleanup.organizer.bio ? (
-          <View style={styles.hostSubRow}>
-            {cleanup.organizer.handle ? (
-              <Text variant="caption" style={styles.hostSub} numberOfLines={1}>
-                @{cleanup.organizer.handle}
-              </Text>
-            ) : null}
-            {cleanup.organizer.handle && cleanup.organizer.bio ? (
-              <MetaDot color={th.colors.text3} style={styles.hostSubDot} />
-            ) : null}
-            {cleanup.organizer.bio ? (
-              <Text variant="caption" style={[styles.hostSub, styles.hostSubBio]} numberOfLines={1}>
-                {cleanup.organizer.bio}
-              </Text>
-            ) : null}
-          </View>
-        ) : (
-          <Text variant="caption" style={styles.hostSub}>{t("host.neighbor")}</Text>
-        )}
-      </View>
-    </>
-  )
-}
-
-function LinkedReportsStrip({
-  reports,
-  onOpenReport,
-}: {
-  reports: CleanupDTO["linkedReports"]
-  onOpenReport: (report: CleanupDTO["linkedReports"][number]) => void
-}) {
-  const styles = useStyles()
-  const { t } = useT("event-detail")
-  return (
-    <View style={styles.subsection}>
-      <Text variant="footnoteStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
-        {reports.length > LINKED_REPORTS_COUNT_AT
-          ? t("linked_reports.heading_count", { count: reports.length })
-          : t("linked_reports.heading")}
-      </Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.linkedStrip}
-        style={styles.linkedStripScroll}
-      >
-        {reports.map((report) => (
-          <LinkedReportCard key={report.id} report={report} onPress={() => onOpenReport(report)} />
-        ))}
-      </ScrollView>
+      <Image source={{ uri: cover }} style={styles.heroImage} resizeMode="cover" accessibilityIgnoresInvertColors />
     </View>
   )
 }
@@ -195,16 +121,37 @@ function useEventReportSheet(cleanupId: string, next: string) {
   return { ...sheet, onReport }
 }
 
-function EventDetailHeader({
+function StatusLine({ status }: { status: EventStatusLine }) {
+  const styles = useStyles()
+  const th = useTheme()
+  const { t } = useT("event-detail")
+  const color =
+    status.tone === "cancelled" ? th.colors.danger : status.tone === "ended" ? th.colors.text2 : th.colors.text
+  return (
+    <View style={styles.statusRow}>
+      {status.going ? <Icon icon={iconMap.Check} size="sm" color={color} /> : null}
+      <Text variant="footnote" numeric style={styles.statusText}>
+        <Text variant="footnoteStrong" color={color}>
+          {t(status.key, status.vars)}
+        </Text>
+        {status.detail ? (
+          <Text variant="footnote" color={th.colors.text2}>
+            {` · ${t(status.detail.key, status.detail.vars)}`}
+          </Text>
+        ) : null}
+      </Text>
+    </View>
+  )
+}
+
+function EventTitleBlock({
   cleanup,
-  isCancelled,
   status,
-  next,
+  menuItems,
 }: {
   cleanup: CleanupDTO
-  isCancelled: boolean
   status: EventStatusLine | null
-  next: string
+  menuItems: PopoverMenuItem[]
 }) {
   const styles = useStyles()
   const th = useTheme()
@@ -212,208 +159,159 @@ function EventDetailHeader({
   const { locale } = useLocale()
   const { weekdays } = useRelativeTime()
   const viewerTimeZone = useViewerTimeZone()
-  const requireAuth = useRequireAuth()
-  const toast = useToast()
   const where = cleanup.address?.trim()
   const hasPoint = cleanup.lat != null && cleanup.lng != null
   const dist = eventDistanceLabel(cleanup.dist, locale)
-  const statusColor =
-    status?.tone === "cancelled"
-      ? th.colors.danger
-      : status?.tone === "ended"
-        ? th.colors.text2
-        : th.colors.action
-  const sharePath = `/cleanups/${cleanup.referenceCode ?? cleanup.id}`
-
-  const onShare = useCallback(() => {
-    void shareLink({ title: cleanup.title, path: sharePath }).then((result) => {
-      if (result !== "copied") return
-      toast.show(t("common-share:button.copied"), { variant: "success" })
-    })
-  }, [cleanup.title, sharePath, toast, t])
-
-  const onRepost = useCallback(() => {
-    requireAuth(
-      () => {
-        usePostComposerStore
-          .getState()
-          .setAttachedEvent(buildComposerEventRef(cleanup, new Date().toISOString()))
-        useNavStore.getState().push({ kind: "composer" })
-      },
-      { next },
-    )
-  }, [cleanup, next, requireAuth])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuRect, setMenuRect] = useState<AnchorRect | null>(null)
+  const { ref: menuAnchorRef, measure } = usePopoverAnchor(setMenuRect)
+  const openMenu = useCallback(() => {
+    measure()
+    setMenuOpen(true)
+  }, [measure])
 
   return (
-    <View style={styles.header}>
+    <View style={styles.head}>
       <View style={styles.titleRow}>
-        <Text variant="title2"
-          style={styles.title}
-          numberOfLines={2}
-          accessibilityRole="header"
-          {...headingLevel(2)}
-        >
+        <Text variant="title2" style={styles.title} accessibilityRole="header" {...headingLevel(2)}>
           {cleanup.title}
         </Text>
-        <Pressable
-          onPress={onShare}
-          accessibilityRole="button"
-          accessibilityLabel={t("actions.share_a11y")}
-          hitSlop={6}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.titleBtn, pressed ? styles.titleBtnPressed : null]}
-        >
-          <Icon icon={iconMap.Share} size="md" color={th.colors.text} />
-        </Pressable>
-        {isCancelled ? null : (
-          <Pressable
-            onPress={onRepost}
-            accessibilityRole="button"
-            accessibilityLabel={t("actions.repost_a11y")}
-            hitSlop={6}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.titleBtn, pressed ? styles.titleBtnPressed : null]}
-          >
-            <Icon icon={iconMap.RefreshCw} size="md" color={th.colors.text} />
-          </Pressable>
-        )}
-      </View>
-      {status ? <Text variant="footnoteStrong" style={[styles.status, { color: statusColor }]}>{t(status.key)}</Text> : null}
-      {cleanup.referenceCode ? (
-        <Text variant="mono" color={th.colors.text3} style={styles.refCode}>
-          {cleanup.referenceCode}
-        </Text>
-      ) : null}
-      <View style={styles.metaRows}>
-        <View style={styles.metaRow}>
-          <Icon icon={iconMap.Calendar} size="sm" color={th.colors.text3} />
-          <Text variant="headline" style={styles.metaWhen}>{eventWhenLabel(cleanup, { locale, weekdays, viewerTimeZone })}</Text>
+        <View>
+          <IconButton
+            ref={menuAnchorRef}
+            icon={iconMap.Ellipsis}
+            accessibilityLabel={t("actions.options_a11y")}
+            expanded={menuOpen}
+            onPress={openMenu}
+            color={th.colors.text2}
+            style={styles.titleMenu}
+          />
+          <PopoverMenu
+            visible={menuOpen}
+            anchorRect={menuRect}
+            onClose={() => setMenuOpen(false)}
+            items={menuItems}
+          />
         </View>
-        <AddressRow
-          address={where ?? null}
-          point={hasPoint ? { lat: cleanup.lat as number, lng: cleanup.lng as number } : null}
-          focusTarget={{ kind: "cleanup", id: cleanup.id, eventKind: cleanup.eventKind }}
-          verified={isVerifiedEventAddress(cleanup.addressSource, cleanup.address)}
-          fallbackLabel={cleanup.type === "route" ? t("where.route") : t("where.meeting_point")}
-          title={cleanup.title}
-          numberOfLines={2}
-          trailing={
-            dist ? (
-              <>
-                <MetaDot color={th.colors.text3} />
-                <Text variant="footnote" style={styles.metaDist} numberOfLines={1}>
-                  {t("where.distance_away", { dist })}
-                </Text>
-              </>
-            ) : null
-          }
-        />
       </View>
+      {status ? <StatusLine status={status} /> : null}
+      <Text variant="headline" numeric style={styles.when}>
+        {eventWhenLabel(cleanup, { locale, weekdays, viewerTimeZone })}
+      </Text>
+      <AddressRow
+        address={where ?? null}
+        point={hasPoint ? { lat: cleanup.lat as number, lng: cleanup.lng as number } : null}
+        focusTarget={{ kind: "cleanup", id: cleanup.id, eventKind: cleanup.eventKind }}
+        verified={isVerifiedEventAddress(cleanup.addressSource, cleanup.address)}
+        fallbackLabel={cleanup.type === "route" ? t("where.route") : t("where.meeting_point")}
+        title={cleanup.title}
+        numberOfLines={0}
+        trailing={
+          dist ? (
+            <Text variant="footnote" numeric style={styles.metaDist} numberOfLines={1}>
+              {t("where.distance_away", { dist })}
+            </Text>
+          ) : null
+        }
+      />
     </View>
   )
 }
 
-function EventDetailsSection({
-  cleanup,
-  showLinkedReports,
-}: {
-  cleanup: CleanupDTO
-  showLinkedReports: boolean
-}) {
+function EventAboutSection({ cleanup }: { cleanup: CleanupDTO }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-detail")
-
-  const onOpenReport = useCallback(
-    (report: CleanupDTO["linkedReports"][number]) => {
-      useNavStore.getState().push({
-        kind: "pin",
-        id: report.id,
-        title: report.title,
-        lat: report.lat,
-        lng: report.lng,
-      })
-    },
-    [],
-  )
-
+  if (!cleanup.description && cleanup.bring.length === 0) return null
   return (
-    <View style={[styles.section, styles.sectionFlush]}>
+    <View style={styles.section}>
+      <SectionHeader title={t("about.heading")} />
       {cleanup.description ? (
-        <Text variant="footnote" style={styles.description}>{cleanup.description}</Text>
+        <Text variant="body" style={styles.description}>
+          {cleanup.description}
+        </Text>
       ) : null}
       {cleanup.bring.length > 0 ? (
-        <View style={styles.subsection}>
-          <Text variant="footnoteStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
+        <View style={styles.bring}>
+          <Text variant="footnoteStrong" style={styles.bringHeading} accessibilityRole="header" {...headingLevel(3)}>
             {t("bring.heading")}
           </Text>
           {cleanup.bring.map((item, i) => (
             <View key={`${item}-${i}`} style={styles.bringRow}>
-              <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
-              <Text variant="body" style={styles.bringText}>{item}</Text>
+              <Text variant="body" style={styles.bringBullet} aria-hidden>
+                •
+              </Text>
+              <Text variant="body" style={styles.bringItem}>
+                {item}
+              </Text>
             </View>
           ))}
         </View>
-      ) : null}
-      {showLinkedReports ? (
-        <LinkedReportsStrip reports={cleanup.linkedReports} onOpenReport={onOpenReport} />
       ) : null}
     </View>
   )
 }
 
-function EventHostSection({
-  cleanup,
-  isOrganizer,
-  flush,
-  next,
-}: {
-  cleanup: CleanupDTO
-  isOrganizer: boolean
-  /** No details section above it, so the host section drops its top padding instead. */
-  flush: boolean
-  next: string
-}) {
+function EventReportsSection({ reports }: { reports: CleanupDTO["linkedReports"] }) {
+  const styles = useStyles()
+  const { t } = useT("event-detail")
+  return (
+    <View style={styles.section}>
+      <SectionHeader title={t("linked_reports.heading", { count: reports.length })} />
+      {reports.map((report, index) => (
+        <ReportRowView
+          key={report.id}
+          id={report.id}
+          category={report.category}
+          type={report.type ?? null}
+          status={report.status}
+          title={report.title}
+          lat={report.lat}
+          lng={report.lng}
+          thumbUrl={report.thumbUrl ?? null}
+          subtitle={report.addr ?? null}
+          divider={index < reports.length - 1}
+        />
+      ))}
+    </View>
+  )
+}
+
+function EventHostSection({ cleanup, isOrganizer, next }: { cleanup: CleanupDTO; isOrganizer: boolean; next: string }) {
   const styles = useStyles()
   const { t } = useT("event-detail")
   const organizerProfile = useProfile(isOrganizer ? undefined : cleanup.organizer.id)
-
+  const organizer = cleanup.organizer
   const onOpenOrganizer = useCallback(() => {
-    useNavStore
-      .getState()
-      .push({ kind: "person", id: cleanup.organizer.handle ?? cleanup.organizer.id })
-  }, [cleanup.organizer.handle, cleanup.organizer.id])
+    useNavStore.getState().push({ kind: "person", id: organizer.handle ?? organizer.id })
+  }, [organizer.handle, organizer.id])
 
   return (
-    <View style={[styles.section, flush ? styles.sectionFlush : null]}>
-      <Text variant="footnoteStrong" style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(3)}>
-        {t("host.heading")}
-      </Text>
-      <View style={styles.hostRow}>
-        {isOrganizer ? (
-          <View style={styles.hostWho}>
-            <HostIdentity cleanup={cleanup} isOrganizer />
-          </View>
-        ) : (
-          <>
-            <Pressable
-              onPress={onOpenOrganizer}
-              accessibilityRole="button"
-              accessibilityLabel={cleanup.organizer.name}
-              {...focusRingProps}
-              style={({ pressed }) => [styles.hostWho, pressed ? styles.pressed : null]}
-            >
-              <HostIdentity cleanup={cleanup} isOrganizer={false} />
-            </Pressable>
+    <View style={styles.section}>
+      <SectionHeader title={t("host.heading")} />
+      <PersonRow
+        person={{
+          id: organizer.id,
+          name: organizer.name,
+          handle: organizer.handle ?? null,
+          avatarUrl: organizer.avatarUrl ?? null,
+          avatar: organizer.avatar ?? null,
+          organization: cleanup.organization ?? organizer.organization ?? null,
+        }}
+        nameLabel={isOrganizer ? t("going.you") : undefined}
+        meta={cleanup.organization?.name ?? null}
+        divider={false}
+        onPress={onOpenOrganizer}
+        trailing={
+          isOrganizer ? null : (
             <FollowButton
-              personId={cleanup.organizer.id}
+              personId={organizer.id}
               isFollowing={organizerProfile.data?.profile.isFollowing ?? false}
               nextPath={next}
               size="sm"
             />
-          </>
-        )}
-      </View>
+          )
+        }
+      />
     </View>
   )
 }
@@ -428,6 +326,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
   const haptics = useHaptics()
   const toast = useToast()
   const join = useJoinCleanup(cleanup.id)
+  const cancelRegistration = useCancelEventRegistration(cleanup.id)
 
   const going = cleanup.joined
   const capabilityCleanup = cleanupHostStanding(cleanup, user?.id ?? null)
@@ -437,46 +336,60 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
   const canCheckIn = hasHostCapability(capabilityCleanup, "check_in")
   const canViewRoster = hasHostCapability(capabilityCleanup, "view_roster")
   const actsAsHost = managesEvent(capabilityCleanup)
-  const onOpenHostDashboard = useCallback(() => {
-    openHostDashboard({ eventId: cleanup.id })
-  }, [cleanup.id])
-  const onOpenCheckin = useCallback(() => {
-    useNavStore.getState().push({ kind: "host-checkin", id: cleanup.id, title: cleanup.title })
-  }, [cleanup.id, cleanup.title])
-  const onOpenMyTicket = useCallback(() => {
-    useNavStore.getState().push({ kind: "my-ticket", id: cleanup.id, title: cleanup.title })
-  }, [cleanup.id, cleanup.title])
   const hasTicketTypes = cleanup.ticketTypes.length > 0
   const boundaryAt = nextEventBoundaryMs(cleanup, Date.now())
   const now = useNow(boundaryAt === null ? 0 : NOW_TICK_MS, { boundaryAt })
   useEventBoundaryRefresh(cleanup, now, cleanup.id)
-  const status = deriveCleanupStatus(cleanup, now)
-  const isCancelled = status === "cancelled"
-  const isDone = status === "done"
+  const lifecycle = deriveCleanupStatus(cleanup, now)
+  const isCancelled = lifecycle === "cancelled"
+  const isDone = lifecycle === "done"
   const isEnded = hasEventEnded(cleanup, now)
   const isLive = !isCancelled && !isDone
   const isUpcoming = isLive && !isEnded
+  const isUnderway = isUpcoming && Date.parse(cleanup.scheduledAt) <= now
   const donation = useMemo(() => donationLinkFor(cleanup), [cleanup])
-  const isRegistered = cleanup.myRegistration?.status === "registered"
-  const holdsSeat = isRegistered && cleanup.myRegistration?.waitlistPosition == null
+  const registration = cleanup.myRegistration
+  const isRegistered = registration?.status === "registered"
+  // Every member holds a registration row (the backend creates one per sign-up), but only a ticketed event
+  // speaks of spots and a waitlist; a member of a slot event leaves through the membership instead.
+  const ticketed = hasTicketTypes && isRegistered
+  const waitlistPosition = isRegistered ? (registration?.waitlistPosition ?? null) : null
+  const holdsSeat = isRegistered && waitlistPosition === null
+  const heldSlot = cleanup.slots.find((slot) => slot.mine === true) ?? null
   const next = `/cleanups/${cleanup.id}`
 
   useEventMapFocus(cleanup)
 
-  const goingCount = cleanup.going
+  const status = eventStatusLine({
+    isCancelled,
+    isDone: isDone || (isEnded && !isCancelled),
+    isUnderway,
+    isOrganizer,
+    isCohost,
+    going,
+    slotTitle: heldSlot?.title ?? null,
+    hasSlots: cleanup.slots.length > 0,
+    registration: ticketed
+      ? { seats: registration?.seatCount ?? 1, waitlistPosition, type: registration?.ticketTypeName ?? null }
+      : null,
+  })
 
-  const onMessageCrew = useCallback(() => {
+  const onOpenMyTicket = useCallback(() => {
+    useNavStore.getState().push({ kind: "my-ticket", id: cleanup.id, title: cleanup.title })
+  }, [cleanup.id, cleanup.title])
+  const onOpenChat = useCallback(() => {
     requireAuth(
-      () =>
-        useNavStore.getState().push({
-          kind: "thread",
-          id: cleanup.id,
-          roomKind: "cleanup",
-          title: cleanup.title,
-        }),
+      () => useNavStore.getState().push({ kind: "thread", id: cleanup.id, roomKind: "cleanup", title: cleanup.title }),
       { next },
     )
   }, [cleanup.id, cleanup.title, requireAuth, next])
+  const onOpenHostDashboard = useCallback(() => openHostDashboard({ eventId: cleanup.id }), [cleanup.id])
+  const onOpenCheckin = useCallback(() => {
+    useNavStore.getState().push({ kind: "host-checkin", id: cleanup.id, title: cleanup.title })
+  }, [cleanup.id, cleanup.title])
+  const onViewAllMembers = useCallback(() => {
+    useNavStore.getState().push({ kind: "members", id: cleanup.id, roomKind: "cleanup" })
+  }, [cleanup.id])
 
   const report = useEventReportSheet(cleanup.id, next)
 
@@ -486,79 +399,153 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
   const openGuestRsvp = useCallback(() => setGuestRsvping(true), [])
   const onSignedOutRsvp = getTurnstileToken ? openGuestRsvp : undefined
 
-  const onViewAllMembers = useCallback(() => {
-    useNavStore.getState().push({ kind: "members", id: cleanup.id, roomKind: "cleanup" })
-  }, [cleanup.id])
-
+  const [leaving, setLeaving] = useState(false)
+  const [leaveError, setLeaveError] = useState<string | null>(null)
+  const leaveKind: LeaveEventKind = ticketed
+    ? waitlistPosition !== null
+      ? "waitlist"
+      : "registration"
+    : "member"
+  const leavePending = join.isPending || cancelRegistration.isPending
   const { mutate: mutateJoin } = join
-  const onLeave = useCallback(() => {
+  const { mutate: mutateCancel } = cancelRegistration
+  const confirmLeave = useCallback(() => {
     haptics.impactLight()
-    mutateJoin(true, {
-      onSuccess: () => toast.show(t("actions.leave_toast")),
-    })
-  }, [haptics, mutateJoin, t, toast])
+    setLeaveError(null)
+    const done = {
+      onSuccess: () => {
+        setLeaving(false)
+        toast.show(t("leave.toast"))
+      },
+      onError: () => setLeaveError(t("leave.error")),
+    }
+    if (ticketed && registration) mutateCancel({ registrationId: registration.id }, done)
+    else mutateJoin(true, done)
+  }, [haptics, ticketed, mutateCancel, mutateJoin, registration, t, toast])
 
-  const needsGeneralBoard =
-    cleanup.slots.length === 0 && isLive && !isEnded && !actsAsHost && !hasTicketTypes
+  const onShare = useCallback(() => {
+    void shareLink({ title: cleanup.title, path: `/cleanups/${cleanup.referenceCode ?? cleanup.id}` }).then((result) => {
+      if (result === "copied") toast.show(t("common-share:button.copied"), { variant: "success" })
+    })
+  }, [cleanup.id, cleanup.referenceCode, cleanup.title, t, toast])
+  const onRepost = useCallback(() => {
+    requireAuth(
+      () => {
+        usePostComposerStore.getState().setAttachedEvent(buildComposerEventRef(cleanup, new Date().toISOString()))
+        useNavStore.getState().push({ kind: "composer" })
+      },
+      { next },
+    )
+  }, [cleanup, next, requireAuth])
+
+  const canLeave =
+    !actsAsHost && isUpcoming && (ticketed ? registration?.canCancel !== false : going)
+  const menuItems: PopoverMenuItem[] = [
+    { key: "share", label: t("actions.share"), icon: "Share", onPress: onShare },
+    ...(isCancelled ? [] : [{ key: "repost", label: t("actions.repost"), icon: "Repeat2" as const, onPress: onRepost }]),
+    ...(actsAsHost ? [] : [{ key: "flag", label: t("actions.report"), icon: "Flag" as const, onPress: report.onReport }]),
+    ...(canLeave
+      ? [
+          {
+            key: "leave",
+            label: leaveKind === "waitlist" ? t("leave.confirm_waitlist") : t("actions.leave"),
+            icon: "LogOut" as const,
+            destructive: true,
+            onPress: () => {
+              setLeaveError(null)
+              setLeaving(true)
+            },
+          },
+        ]
+      : []),
+  ]
+
+  const needsGeneralBoard = cleanup.slots.length === 0 && isUpcoming && !actsAsHost && !hasTicketTypes
   const generalTitle = t("event-slots:editor.suggest_general")
   const generalBoard = useMemo(
-    () =>
-      needsGeneralBoard
-        ? generalSlotBoard({ title: generalTitle, joined: going, going: goingCount })
-        : null,
-    [generalTitle, going, goingCount, needsGeneralBoard],
+    () => (needsGeneralBoard ? generalSlotBoard({ title: generalTitle, joined: going, going: cleanup.going }) : null),
+    [generalTitle, going, cleanup.going, needsGeneralBoard],
   )
-  const boardSlots = cleanup.slots.length > 0 ? cleanup.slots : generalBoard
+  // A closed board is only worth showing when it records who did what: a cancelled event's, or a past
+  // one nobody claimed a slot on, says "0 signed up" next to people who were in fact credited.
+  const boardClosed = isDone || isCancelled || isEnded
+  const anyClaimed = cleanup.slots.some((slot) => slot.claimed > 0)
+  const boardSlots =
+    isCancelled || (boardClosed && !anyClaimed) ? null : cleanup.slots.length > 0 ? cleanup.slots : generalBoard
+  const showRegistration = isLive && !actsAsHost && hasTicketTypes && isUpcoming && !isRegistered
 
+  const showTicket = going && holdsSeat && isLive && (!hasTicketTypes || actsAsHost || isRegistered)
+  const showChat = !isCancelled && (going || actsAsHost)
+  const showCheckin = !actsAsHost && (canCheckIn || canViewRoster) && (isLive || canViewRoster)
+  const hasActions = showTicket || showChat || actsAsHost || showCheckin
   const showLinkedReports = cleanup.eventKind === "cleanup" && cleanup.linkedReports.length > 0
-  const showDetails =
-    !!cleanup.description || cleanup.bring.length > 0 || showLinkedReports
-
-  const showTicket = going && holdsSeat && isLive && (!hasTicketTypes || actsAsHost)
-  const showMessageCrew = !isCancelled
-  const showLeave = going && !actsAsHost && isLive && !isEnded
-  const showReport = !actsAsHost
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <EventHero cleanup={cleanup} />
 
-      <EventDetailHeader
-        cleanup={cleanup}
-        isCancelled={isCancelled}
-        status={eventStatusLine({ isCancelled, isDone, isOrganizer, isCohost })}
-        next={next}
-      />
+      <EventTitleBlock cleanup={cleanup} status={status} menuItems={menuItems} />
 
-      {showDetails ? (
-        <EventDetailsSection cleanup={cleanup} showLinkedReports={showLinkedReports} />
-      ) : null}
-
-      <EventHostSection cleanup={cleanup} isOrganizer={isOrganizer} flush={!showDetails} next={next} />
-
-      {donation ? (
-        <View style={styles.donate}>
-          <DonateBlock url={donation.url} ownerName={donation.ownerName} />
+      {hasActions ? (
+        <View style={styles.actions}>
+          {showTicket ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              icon={iconMap.QrCode}
+              label={t("host-ticket:mine.view_ticket")}
+              onPress={onOpenMyTicket}
+            />
+          ) : null}
+          {showChat ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              icon={iconMap.MessageCircle}
+              label={t("actions.message_crew")}
+              accessibilityLabel={t("actions.message_crew_a11y")}
+              onPress={onOpenChat}
+            />
+          ) : null}
+          {actsAsHost ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              label={t("host.dashboard")}
+              accessibilityLabel={t("host.dashboard_a11y")}
+              onPress={onOpenHostDashboard}
+            />
+          ) : null}
+          {showCheckin ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              label={isLive && canCheckIn ? t("host.check_in") : t("host.view_roster")}
+              accessibilityLabel={isLive && canCheckIn ? t("host.check_in_a11y") : t("host.view_roster_a11y")}
+              onPress={onOpenCheckin}
+            />
+          ) : null}
         </View>
       ) : null}
 
-      {isLive && !actsAsHost && hasTicketTypes && (isUpcoming || isRegistered) ? (
-        <View style={styles.rsvp}>
+      {isDone ? (
+        <EventHoursBlock cleanupId={cleanup.id} cleanup={cleanup} actsAsHost={actsAsHost} joined={going} />
+      ) : null}
+
+      {showRegistration ? (
+        <View style={styles.section}>
           <RegistrationBlock cleanup={cleanup} onGuestRegister={onSignedOutRsvp} />
         </View>
       ) : null}
 
       {boardSlots ? (
         <View style={styles.section}>
-          {generalBoard ? (
-            <Text variant="caption" style={styles.slotsNone}>{t("event-slots:block.none_yet")}</Text>
-          ) : null}
           <EventSlotsBlock
             key={cleanup.id}
             cleanupId={cleanup.id}
             slots={boardSlots}
             joined={going}
-            readonly={isDone || isCancelled || isEnded}
+            readonly={boardClosed}
             cancelled={isCancelled}
             timeZone={cleanup.timezone ?? undefined}
             mode={generalBoard ? "general" : hasTicketTypes ? "registration" : "claim"}
@@ -567,107 +554,30 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
             onGuestRsvp={onSignedOutRsvp}
           />
         </View>
-      ) : isLive && !isEnded && !actsAsHost ? (
+      ) : isUpcoming && !actsAsHost && !hasTicketTypes && !generalBoard ? (
         <View style={styles.section}>
-          <Text variant="caption" style={styles.slotsNone}>{t("event-slots:block.none_yet")}</Text>
-        </View>
-      ) : null}
-
-      {showTicket || showMessageCrew ? (
-        <View style={styles.section}>
-          <EventActionRows>
-            {showTicket ? (
-              <EventActionRow
-                icon={iconMap.Ticket}
-                label={t("host-ticket:mine.view_ticket")}
-                onPress={onOpenMyTicket}
-              />
-            ) : null}
-            {showMessageCrew ? (
-              <EventActionRow
-                icon={iconMap.MessageCircle}
-                label={t("actions.message_crew")}
-                accessibilityLabel={t("actions.message_crew_a11y")}
-                disabled={!going && !actsAsHost}
-                hint={
-                  going || actsAsHost
-                    ? undefined
-                    : isEnded
-                      ? t("actions.message_crew_hint_ended")
-                      : t("actions.message_crew_hint")
-                }
-                onPress={onMessageCrew}
-              />
-            ) : null}
-          </EventActionRows>
-        </View>
-      ) : null}
-
-      {!actsAsHost && (canCheckIn || canViewRoster) && (isLive || canViewRoster) ? (
-        <View style={styles.section}>
-          <EventActionRows>
-            <EventActionRow
-              icon={isLive && canCheckIn ? iconMap.QrCode : iconMap.Users}
-              label={isLive && canCheckIn ? t("host.check_in") : t("host.view_roster")}
-              accessibilityLabel={
-                isLive && canCheckIn ? t("host.check_in_a11y") : t("host.view_roster_a11y")
-              }
-              onPress={onOpenCheckin}
-            />
-          </EventActionRows>
-        </View>
-      ) : null}
-
-      {actsAsHost ? (
-        <View style={styles.section}>
-          <EventActionRows>
-            <EventActionRow
-              icon={iconMap.Building}
-              label={t("host.dashboard")}
-              accessibilityLabel={t("host.dashboard_a11y")}
-              onPress={onOpenHostDashboard}
-            />
-          </EventActionRows>
+          <Text variant="footnote" style={styles.muted}>{t("event-slots:block.none_yet")}</Text>
         </View>
       ) : null}
 
       <EventAnnouncementsBlock cleanupId={cleanup.id} />
 
-      {isDone ? (
+      <EventAboutSection cleanup={cleanup} />
+
+      {showLinkedReports ? <EventReportsSection reports={cleanup.linkedReports} /> : null}
+
+      <EventHostSection cleanup={cleanup} isOrganizer={isOrganizer} next={next} />
+
+      {donation ? (
         <View style={styles.section}>
-          <EventHoursBlock
-            cleanupId={cleanup.id}
-            cleanup={cleanup}
-            actsAsHost={actsAsHost}
-            joined={going}
-          />
+          <DonateBlock url={donation.url} ownerName={donation.ownerName} />
         </View>
       ) : null}
 
-      {showLeave || showReport ? (
-        <View style={styles.section}>
-          <EventActionRows>
-            {showLeave ? (
-              <EventActionRow
-                icon={iconMap.LogOut}
-                label={t("actions.leave")}
-                hint={t("actions.leave_hint")}
-                accessibilityLabel={t("actions.leave_a11y")}
-                destructive
-                disabled={join.isPending}
-                onPress={onLeave}
-              />
-            ) : null}
-            {showReport ? (
-              <EventActionRow
-                icon={iconMap.Flag}
-                label={t("actions.report")}
-                accessibilityLabel={t("actions.report_a11y")}
-                onPress={report.onReport}
-              />
-            ) : null}
-          </EventActionRows>
-        </View>
+      {cleanup.referenceCode ? (
+        <Text variant="footnote" selectable style={styles.code}>
+          {t("code_line", { code: cleanup.referenceCode })}
+        </Text>
       ) : null}
 
       <ReportContentSheet
@@ -677,6 +587,17 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
         error={report.failed ? t("report_sheet.submit_error") : null}
         onSubmit={report.submit}
         onClose={report.close}
+      />
+
+      <LeaveEventSheet
+        visible={leaving}
+        kind={leaveKind}
+        slotTitle={heldSlot?.title ?? null}
+        spots={registration?.seatCount ?? 1}
+        pending={leavePending}
+        error={leaveError}
+        onConfirm={confirmLeave}
+        onClose={() => setLeaving(false)}
       />
 
       <GuestRsvpSheet
@@ -695,32 +616,16 @@ function EventDetailSkeleton() {
   const styles = useStyles()
   const { ScrollView } = useScrollHost()
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <SkeletonGroup style={styles.header}>
-        <SkeletonText width="76%" height={22} />
-        <SkeletonText width="30%" height={12} style={styles.skeletonStatus} />
-        <SkeletonGroup style={styles.metaRows}>
-          <SkeletonText width="54%" height={12} />
-          <SkeletonText width="68%" height={12} />
-        </SkeletonGroup>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <SkeletonBlock width="100%" height={180} radius={radius.lg} style={styles.skeletonHero} />
+      <SkeletonGroup style={styles.head}>
+        <SkeletonText width="76%" height={20} />
+        <SkeletonText width="54%" height={12} />
+        <SkeletonText width="68%" height={12} />
       </SkeletonGroup>
       <SkeletonGroup style={styles.section}>
-        <SkeletonText width="24%" height={11} />
-        <SkeletonBlock width="100%" height={56} radius={radius.md} />
-        <SkeletonBlock width="100%" height={56} radius={radius.md} />
-      </SkeletonGroup>
-      <SkeletonGroup style={styles.section}>
-        <SkeletonText width="24%" height={11} />
-        <SkeletonText width="96%" height={12} />
-        <SkeletonText width="82%" height={12} />
-      </SkeletonGroup>
-      <SkeletonGroup style={styles.section}>
-        <SkeletonText width="28%" height={11} />
-        <SkeletonList rows={3} kind="person" />
+        <SkeletonText width="28%" height={12} />
+        <SkeletonList rows={3} kind="settings" />
       </SkeletonGroup>
     </ScrollView>
   )
@@ -735,11 +640,13 @@ export function EventDetailBody({ id }: { id: string }) {
   if (query.isError || !query.data) {
     return (
       <View style={styles.stateFill}>
-        <FeedNotice
-          plain
-          icon="CloudOff"
+        <EmptyState
+          kind="error"
+          variant="detail"
+          icon={iconMap.Calendar}
           title={t("state.unavailable_title")}
           body={t("state.unavailable_body")}
+          cta={{ label: t("state.unavailable_cta"), onPress: () => useNavStore.getState().push({ kind: "cleanups" }) }}
         />
       </View>
     )
@@ -759,7 +666,7 @@ const useStyles = makeThemedStyles((t) => ({
   stateFill: {
     flex: 1,
   },
-  skeletonStatus: {
+  skeletonHero: {
     marginTop: t.space["1"],
   },
 
@@ -767,8 +674,6 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space["1"],
     borderRadius: t.radius.lg,
     overflow: "hidden",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
   },
   heroCover: {
     aspectRatio: HERO_COVER_RATIO,
@@ -779,13 +684,13 @@ const useStyles = makeThemedStyles((t) => ({
     height: "100%",
   },
 
-  header: {
+  head: {
     marginTop: t.space["4"],
-    marginBottom: t.space["4"],
+    gap: t.space["1"],
   },
   titleRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: t.space["2"],
   },
   title: {
@@ -793,37 +698,20 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
     color: t.colors.text,
   },
-  titleBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.pill,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
+  titleMenu: {
+    marginTop: -t.space["2"],
+    marginRight: -t.space["2"],
   },
-  titleBtnPressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.94 }],
-  },
-  status: {
-    color: t.colors.text,
-    marginTop: t.space["1"],
-  },
-  refCode: {
-    ...t.type.caption,
-    marginTop: t.space["1"],
-  },
-  metaRows: {
-    gap: t.space["1"],
-    marginTop: t.space["3"],
-  },
-  metaRow: {
+  statusRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    gap: t.space["1"],
   },
-  metaWhen: {
+  statusText: {
+    flexShrink: 1,
+  },
+  when: {
+    marginTop: t.space["2"],
     color: t.colors.text,
   },
   metaDist: {
@@ -831,98 +719,44 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text2,
   },
 
-  donate: {
-    marginBottom: t.space["4"],
-  },
-  rsvp: {
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: t.space["2"],
     marginTop: t.space["4"],
-    marginBottom: t.space["4"],
   },
 
   section: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.separator,
-    paddingVertical: t.space["4"],
-    gap: t.space["3"],
+    marginTop: t.space["6"],
   },
-  sectionFlush: {
-    paddingTop: 0,
-  },
-  slotsNone: {
-    color: t.colors.text3,
-  },
-  sectionTitle: {
+  muted: {
     color: t.colors.text2,
   },
-  subsection: {
-    gap: t.space["2"],
-  },
-
   description: {
+    color: t.colors.text,
+  },
+  bring: {
+    marginTop: t.space["4"],
+    gap: t.space["1"],
+  },
+  bringHeading: {
     color: t.colors.text2,
   },
   bringRow: {
     flexDirection: "row",
-    alignItems: "center",
     gap: t.space["2"],
   },
-  bringText: {
+  bringBullet: {
+    color: t.colors.text2,
+  },
+  bringItem: {
     flex: 1,
     color: t.colors.text,
   },
-  linkedStripScroll: {
-    marginHorizontal: -t.space["1"],
-  },
-  linkedStrip: {
-    flexDirection: "row",
-    gap: t.space["3"],
-    paddingHorizontal: t.space["1"],
-    paddingVertical: t.space.hair,
-  },
-
-  hostRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-  },
-  hostWho: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    minWidth: 0,
-  },
-  hostMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  hostNameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    minWidth: 0,
-  },
-  hostName: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  hostSubRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: t.space.hair,
-  },
-  hostSub: {
-    flexShrink: 0,
-    color: t.colors.text3,
-  },
-  hostSubBio: {
-    flexShrink: 1,
-  },
-  hostSubDot: {
-    marginHorizontal: t.space["1"],
-  },
-
-  pressed: {
-    opacity: 0.7,
+  code: {
+    marginTop: t.space["8"],
+    color: t.colors.text2,
   },
 }))
+
+

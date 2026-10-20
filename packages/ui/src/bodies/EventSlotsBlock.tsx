@@ -18,9 +18,9 @@ import { View, LayoutAnimation, Platform } from "react-native"
 import { useQueryClient } from "@tanstack/react-query"
 import type { AttendeeDTO, EventSlotDTO } from "@civfix/contract"
 import { ErrorCode, appErrorCode, appErrorFields } from "@civfix/contract"
-import { headingLevel, makeThemedStyles, useTheme, useReducedMotion } from "../theme"
-import { Text, Icon, iconMap, TextLink } from "../typography"
-import { MetaDot, useToast } from "../primitives"
+import { makeThemedStyles, useReducedMotion } from "../theme"
+import { Text, TextLink } from "../typography"
+import { SectionHeader, useToast } from "../primitives"
 import {
   cleanupDetailFilters,
   useAuthState,
@@ -29,7 +29,7 @@ import {
   useJoinCleanup,
   useRequireAuth,
 } from "../data"
-import { useLocale, useT } from "../i18n"
+import { useT } from "../i18n"
 import { claimantsBySlot, groupRosterBySlot } from "./rosterSlotGroups"
 import {
   boardHasTimedSlots,
@@ -39,7 +39,6 @@ import {
   slotDisplayOrder,
   slotRowState,
   slotViewerState,
-  slotWindowRangeLabel,
   type SlotViewerState,
 } from "./eventSlotsModel"
 import { SlotRow } from "./EventSlotRow"
@@ -71,71 +70,16 @@ export interface EventSlotsBlockProps {
   onViewAll: () => void
 }
 
-function ViewerStrip({
-  viewerState,
-  heldSlot,
-  cancelled,
-  ticketed,
-  viewer,
-  timeZone,
-}: {
-  viewerState: SlotViewerState
-  heldSlot: EventSlotDTO | null
-  cancelled: boolean
-  ticketed: boolean
-  viewer: EventSlotsBlockProps["viewer"]
-  timeZone: string | undefined
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  const { t } = useT("event-slots")
-  const { locale } = useLocale()
-  const heldRange = slotWindowRangeLabel(heldSlot, locale, timeZone)
-
-  if (viewerState === "host") return null
-  if (viewerState === "ended") {
-    if (heldSlot === null || cancelled) return null
-    return (
-      <View style={[styles.strip, styles.stripMuted]}>
-        <Icon icon={iconMap.Check} size="sm" color={th.colors.text2} />
-        <Text variant="footnoteStrong" style={[styles.stripText, styles.stripTextMuted]} numberOfLines={2}>
-          {t("viewer.held", { slot: heldSlot.title })}
-        </Text>
-        {heldRange ? (
-          <>
-            <MetaDot color={th.colors.text3} />
-            <Text variant="caption" style={styles.stripMeta}>{heldRange}</Text>
-          </>
-        ) : null}
-      </View>
-    )
+/**
+ * One line under the heading, only when the viewer still has something to do here. Holding a slot, an
+ * ended board and the host need no line: the status under the event title already says where they stand.
+ */
+function boardHintKey(viewerState: SlotViewerState, ticketed: boolean, registered: boolean): string | null {
+  if (viewerState === "going_no_slot" && (!ticketed || registered)) return "viewer.going_no_slot"
+  if (ticketed && !registered && viewerState !== "host" && viewerState !== "ended" && viewerState !== "holds") {
+    return "viewer.ticketed_hint"
   }
-  if (viewerState === "holds" && heldSlot !== null) {
-    return (
-      <View style={[styles.strip, styles.stripMoss]}>
-        <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
-        <Text variant="footnoteStrong" style={[styles.stripText, styles.stripTextMoss]} numberOfLines={2}>
-          {t("viewer.holds", { slot: heldSlot.title })}
-        </Text>
-        {heldRange ? (
-          <>
-            <MetaDot color={th.colors.text3} />
-            <Text variant="caption" style={styles.stripMeta}>{heldRange}</Text>
-          </>
-        ) : null}
-      </View>
-    )
-  }
-  if (viewerState === "going_no_slot" && (!ticketed || viewer.registered)) {
-    return (
-      <View style={[styles.strip, styles.stripSun]}>
-        <Icon icon={iconMap.ClipboardList} size="sm" color={th.colors.warning} />
-        <Text variant="footnoteStrong" style={[styles.stripText, styles.stripTextSun]}>{t("viewer.going_no_slot")}</Text>
-      </View>
-    )
-  }
-  if (ticketed) return <Text variant="caption" style={styles.hint}>{t("viewer.ticketed_hint")}</Text>
-  return <Text variant="caption" style={styles.hint}>{t("viewer.pick_hint")}</Text>
+  return null
 }
 
 export function EventSlotsBlock({
@@ -143,7 +87,6 @@ export function EventSlotsBlock({
   slots,
   joined,
   readonly = false,
-  cancelled = false,
   timeZone,
   mode,
   viewer,
@@ -187,7 +130,7 @@ export function EventSlotsBlock({
   )
 
   const run = useCallback(
-    (slotId: string | null, tappedId: string, title: string) => {
+    (slotId: string | null, tappedId: string) => {
       // Belt to the disabled pills' braces: `disabled` is a render-time guard, so a tap already in the
       // gesture queue (or a host that re-fires onPress) could still re-enter here mid-flight and start a
       // second PUT of the same singular resource.
@@ -204,28 +147,18 @@ export function EventSlotsBlock({
           if (general) {
             mutateJoin(slotId === null, {
               onSettled: settle,
-              onSuccess: () => {
-                setPendingSlotId(null)
-                if (slotId === null) return
-                toast.show(t("toast.claimed"))
-              },
+              onSuccess: () => setPendingSlotId(null),
               onError: () => setPendingSlotId(null),
             })
             return
           }
-          const switching = slotId !== null && mySlotId(slots) !== null
           mutateClaim(
             { slotId },
             {
               onSettled: settle,
-              onSuccess: () => {
-                setPendingSlotId(null)
-                // Releasing needs no confirmation and no announcement - the row flips back visibly. A
-                // CLAIM is worth confirming: on web there is no pop spring to carry it, and a SWITCH
-                // has to name where you landed or two moss rows read the same for a frame.
-                if (slotId === null) return
-                toast.show(switching ? t("toast.switched", { title }) : t("toast.claimed"))
-              },
+              // No success toast: the row itself turns into "Your slot" and the status under the title
+              // names the slot, so the effect is already on screen (S36).
+              onSuccess: () => setPendingSlotId(null),
               onError,
             },
           )
@@ -233,7 +166,7 @@ export function EventSlotsBlock({
         { next: `/cleanups/${cleanupId}` },
       )
     },
-    [boardBusy, mutateClaim, cleanupId, general, mutateJoin, onError, requireAuth, slots, t, toast],
+    [boardBusy, mutateClaim, cleanupId, general, mutateJoin, onError, requireAuth],
   )
 
   const onToggle = useCallback(
@@ -259,7 +192,6 @@ export function EventSlotsBlock({
   const ordered = slotDisplayOrder(slots)
   const mixedBoard = boardHasTimedSlots(slots)
   const summary = slotBoardSummary(slots)
-  const heldSlot = slots.find((slot) => slot.mine === true) ?? null
 
   const claimants = useMemo(() => {
     const roster = attendees.data?.attendees ?? NO_ATTENDEES
@@ -280,38 +212,31 @@ export function EventSlotsBlock({
   })
   const peopleLoading = attendees.isLoading && attendees.data === undefined
   const peopleErrored = attendees.isError && attendees.data === undefined
-  const showPill = !ticketed || viewer.registered || viewer.actsAsHost
-  const canSignUpHere =
-    showPill && (viewerState === "not_going" || viewerState === "signed_out")
+  const showButton = !ticketed || viewer.registered || viewer.actsAsHost
   const hostLabel = t("event-members:role.host")
+  const hint = boardHintKey(viewerState, ticketed, viewer.registered)
+  const onlyWayIn =
+    ordered.length === 1 && (viewerState === "not_going" || viewerState === "signed_out") && showButton
 
   return (
-    <View style={styles.block}>
-      <View style={styles.head}>
-        <Text variant="captionStrong" style={styles.eyebrow} accessibilityRole="header" {...headingLevel(3)}>
-          {t("block.heading")}
-        </Text>
-        <Text variant="captionStrong" style={styles.filled} numberOfLines={1}>
-          {summary.kind === "capped" && summary.capacity !== null && summary.capacity > 0
-            ? t("block.filled", { claimed: summary.claimed, capacity: summary.capacity })
-            : summary.claimed > 0
-              ? t("block.signed_up", { count: summary.claimed })
-              : t("block.none_signed_up")}
-        </Text>
-      </View>
-      <ViewerStrip
-        viewerState={viewerState}
-        heldSlot={heldSlot}
-        cancelled={cancelled}
-        ticketed={ticketed}
-        viewer={viewer}
-        timeZone={timeZone}
+    <View>
+      <SectionHeader
+        title={t("block.heading")}
+        trailing={
+          <Text variant="footnote" numeric style={styles.filled} numberOfLines={1}>
+            {summary.kind === "capped" && summary.capacity !== null && summary.capacity > 0
+              ? t("block.filled", { claimed: summary.claimed, capacity: summary.capacity })
+              : summary.claimed > 0
+                ? t("block.signed_up", { count: summary.claimed })
+                : t("block.none_signed_up")}
+          </Text>
+        }
       />
-      <View style={styles.rows}>
-        {ordered.map((slot) => {
+      {hint ? <Text variant="footnote" style={styles.hint}>{t(hint)}</Text> : null}
+      <View>
+        {ordered.map((slot, index) => {
           const state = slotRowState(slot, mine, readonly)
-          const interactive =
-            showPill && (state === "open" || state === "switch" || state === "mine")
+          const interactive = showButton && (state === "open" || state === "switch" || state === "mine")
           const people = claimants.get(slot.id) ?? NO_ATTENDEES
           return (
             <SlotRow
@@ -322,15 +247,16 @@ export function EventSlotsBlock({
               pending={pendingSlotId === slot.id}
               mixedBoard={mixedBoard}
               timeZone={timeZone}
-              showPill={showPill}
+              showButton={showButton}
+              primary={onlyWayIn}
               expanded={open.has(slot.id)}
               people={people}
               peopleScope={attendees.data?.scope}
               peopleLoading={peopleLoading}
               peopleErrored={peopleErrored}
-              nudgeToSignUp={canSignUpHere && state === "open"}
               viewerId={user?.id ?? null}
               hostLabel={hostLabel}
+              divider={index < ordered.length - 1}
               onToggle={onToggle}
               onRetryPeople={onRetryPeople}
               onViewAll={onViewAll}
@@ -341,12 +267,10 @@ export function EventSlotsBlock({
       </View>
       {viewerState === "signed_out" && onGuestRsvp && !ticketed ? (
         <View style={styles.guestLine}>
-          <TextLink
-            variant="footnoteStrong"
-            onPress={onGuestRsvp}
-            standalone
-            accessibilityLabel={t("viewer.guest_link_a11y")}
-          >
+          <Text variant="footnote" style={styles.hint}>
+            {t("viewer.guest_lead")}{" "}
+          </Text>
+          <TextLink variant="footnoteStrong" onPress={onGuestRsvp} accessibilityLabel={t("viewer.guest_link_a11y")}>
             {t("viewer.guest_link")}
           </TextLink>
         </View>
@@ -356,68 +280,16 @@ export function EventSlotsBlock({
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  block: {
-    marginTop: t.space["4"],
-  },
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: t.space["2"],
-    marginBottom: t.space["2"],
-  },
-  eyebrow: {
-    flexShrink: 1,
-    color: t.colors.text3,
-  },
   filled: {
-    flexShrink: 0,
-    color: t.colors.text3,
-  },
-  hint: {
-    color: t.colors.text3,
-    marginBottom: t.space["2"],
-  },
-
-  strip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    padding: t.space["3"],
-    borderRadius: t.radius.md,
-    marginBottom: t.space["3"],
-  },
-  stripMoss: {
-    backgroundColor: t.colors.fill,
-  },
-  stripSun: {
-    backgroundColor: t.colors.fill,
-  },
-  stripMuted: {
-    backgroundColor: t.colors.fill,
-  },
-  stripText: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  stripTextMoss: {
-    color: t.colors.action,
-  },
-  stripTextSun: {
-    color: t.colors.warning,
-  },
-  stripTextMuted: {
     color: t.colors.text2,
   },
-  stripMeta: {
-    flexShrink: 0,
-    color: t.colors.text3,
-  },
-
-  rows: {
-    gap: t.space["2"],
+  hint: {
+    color: t.colors.text2,
   },
   guestLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
     marginTop: t.space["3"],
   },
 }))

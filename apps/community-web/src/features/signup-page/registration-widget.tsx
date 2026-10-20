@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CircleAlert, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import type { PublicEventPageDTO } from "@civfix/contract"
 
 import { Trans, useT } from "@civfix/ui/i18n"
@@ -19,30 +19,37 @@ interface RegistrationWidgetProps {
   initialAccessCode: string | null
 }
 
+/**
+ * The sign-up form of the public page and every state it can be in. Each state is a heading that says
+ * where the visitor stands, one line of what happens next, and at most one action, drawn on the page
+ * itself: no card, shadow or tint around it.
+ */
 export function RegistrationWidget({ page, initialAccessCode }: RegistrationWidgetProps) {
   const { t } = useT("web-signup")
   const flow = useRegistrationFlow(page, initialAccessCode)
 
   if (flow.windowState === "cancelled") {
-    return <WidgetNotice tone="alert" title={t("widget.cancelled_title")} />
+    return <WidgetNotice title={t("widget.cancelled_title")}>{t("widget.cancelled_body")}</WidgetNotice>
   }
   if (flow.windowState === "closed") {
-    return <WidgetNotice tone="muted" title={t("widget.closed_title")} />
+    return <WidgetNotice title={t("widget.closed_title")}>{t("widget.closed_body")}</WidgetNotice>
   }
   if (flow.windowState === "not_yet_open") {
-    return (
-      <WidgetNotice tone="muted" title={t("widget.not_yet_open_title")}>
-        {t("widget.not_yet_open_body")}
-      </WidgetNotice>
-    )
+    return <WidgetNotice title={t("widget.not_yet_open_title")}>{t("widget.not_yet_open_body")}</WidgetNotice>
   }
 
   if (flow.step.kind === "registered") {
-    return <WidgetNotice tone="success" title={t(flow.step.messageKey)} />
+    return (
+      <WidgetNotice title={t(flow.step.messageKey)} live>
+        {flow.isAuthenticated
+          ? t("widget.registered_body_member")
+          : t("widget.registered_body_guest", { email: flow.guestEmail.trim() })}
+      </WidgetNotice>
+    )
   }
   if (flow.step.kind === "waitlisted") {
     return (
-      <WidgetNotice tone="success" title={t("widget.waitlisted_title")}>
+      <WidgetNotice title={t("widget.waitlisted_title")} live>
         {t("widget.waitlisted_body")}
       </WidgetNotice>
     )
@@ -50,12 +57,15 @@ export function RegistrationWidget({ page, initialAccessCode }: RegistrationWidg
 
   const errorMessage = flow.errorKey ? (
     <p className="signup-error" role="alert" id={ERROR_ID}>
-      <CircleAlert aria-hidden="true" size={16} /> {t(flow.errorKey)}
+      {t(flow.errorKey)}
     </p>
   ) : null
 
   if (flow.step.kind === "code") {
     return <GuestCodeStep flow={flow} t={t} errorMessage={errorMessage} />
+  }
+  if (flow.soldOut) {
+    return <FullNotice flow={flow} t={t} errorMessage={errorMessage} />
   }
   return <RegistrationForm flow={flow} t={t} errorMessage={errorMessage} />
 }
@@ -71,11 +81,12 @@ function GuestCodeStep({ flow, t, errorMessage }: StepProps) {
   return (
     <section className="signup-widget" aria-labelledby="signup-widget-heading">
       <h2 id="signup-widget-heading">{t("code.title")}</h2>
-      <p className="signup-hint">{t("code.sent", { email: flow.guestEmail.trim() })}</p>
+      <p className="signup-lede">{t("code.sent", { email: flow.guestEmail.trim() })}</p>
       <div className="signup-field">
         <label htmlFor="signup-otp">{t("code.label")}</label>
         <input
           id="signup-otp"
+          className="signup-code"
           inputMode="numeric"
           autoComplete="one-time-code"
           value={otp}
@@ -87,7 +98,9 @@ function GuestCodeStep({ flow, t, errorMessage }: StepProps) {
       {errorMessage}
       <button
         type="button"
-        className="signup-submit"
+        className="signup-button"
+        data-variant="primary"
+        data-wide="true"
         disabled={busy || otp.trim().length === 0}
         onClick={() => {
           void flow.verifyGuestCode()
@@ -96,40 +109,62 @@ function GuestCodeStep({ flow, t, errorMessage }: StepProps) {
         <BusySpinner busy={busy} />
         {t("code.submit")}
       </button>
-      <button
-        type="button"
-        className="signup-secondary"
-        disabled={busy || resendAfter > 0}
-        onClick={() => {
-          void flow.requestGuestCode()
-        }}
-      >
-        {resendAfter > 0 ? t("code.resend_wait", { count: resendAfter }) : t("code.resend")}
-      </button>
-      <button type="button" className="signup-secondary" disabled={busy} onClick={flow.backToForm}>
-        {t("code.change_email")}
-      </button>
+      <div className="signup-links">
+        <button
+          type="button"
+          className="signup-button"
+          data-variant="tertiary"
+          disabled={busy || resendAfter > 0}
+          onClick={() => {
+            void flow.requestGuestCode()
+          }}
+        >
+          {resendAfter > 0 ? t("code.resend_wait", { count: resendAfter }) : t("code.resend")}
+        </button>
+        <button type="button" className="signup-button" data-variant="tertiary" disabled={busy} onClick={flow.backToForm}>
+          {t("code.change_email")}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** A full event: no form to fill in, only the waitlist for a member, or the reason a guest cannot join it. */
+function FullNotice({ flow, t, errorMessage }: StepProps) {
+  const body = !flow.waitlistOffered
+    ? t("form.full_none")
+    : flow.guestWaitlistBlocked
+      ? t("form.full_guest")
+      : t("form.full_waitlist")
+  return (
+    <section className="signup-widget" aria-labelledby="signup-widget-heading">
+      <h2 id="signup-widget-heading">{t("form.title_full")}</h2>
+      <p className="signup-lede">{body}</p>
+      {errorMessage}
+      {flow.canWaitlist ? (
+        <button
+          type="button"
+          className="signup-button"
+          data-variant="primary"
+          data-wide="true"
+          disabled={flow.busy}
+          onClick={() => {
+            void flow.joinWaitlist()
+          }}
+        >
+          <BusySpinner busy={flow.busy} />
+          {t("form.join_waitlist")}
+        </button>
+      ) : null}
     </section>
   )
 }
 
 function RegistrationForm({ flow, t, errorMessage }: StepProps) {
-  const { busy, soldOut, isAuthenticated, showErrors, termsAccepted } = flow
+  const { busy, isAuthenticated, showErrors, termsAccepted } = flow
   return (
     <section className="signup-widget" aria-labelledby="signup-widget-heading">
-      <h2 id="signup-widget-heading">
-        {soldOut ? t("form.title_full") : t("form.title_register")}
-      </h2>
-
-      {soldOut ? (
-        <p className="signup-hint">
-          {!flow.waitlistOffered
-            ? t("form.full_none")
-            : flow.guestWaitlistBlocked
-              ? t("form.full_guest")
-              : t("form.full_waitlist")}
-        </p>
-      ) : null}
+      <h2 id="signup-widget-heading">{t("form.title_register")}</h2>
 
       {flow.tickets.length > 1 ? <TicketPicker flow={flow} t={t} /> : null}
 
@@ -138,14 +173,19 @@ function RegistrationForm({ flow, t, errorMessage }: StepProps) {
           <label htmlFor="signup-party">{t("form.party_label")}</label>
           <input
             id="signup-party"
+            className="signup-narrow"
             type="number"
             min={1}
             max={flow.maxParty}
             value={flow.partyInput}
             disabled={busy}
+            aria-describedby="signup-party-hint"
             onChange={(event) => flow.setPartyInput(event.target.value)}
             onBlur={() => flow.setPartyInput(String(flow.partySize))}
           />
+          <p className="signup-hint" id="signup-party-hint">
+            {t("form.party_hint", { count: flow.maxParty })}
+          </p>
         </div>
       ) : null}
 
@@ -157,8 +197,12 @@ function RegistrationForm({ flow, t, errorMessage }: StepProps) {
             value={flow.accessCode}
             disabled={busy}
             aria-required="true"
+            aria-describedby="signup-access-code-hint"
             onChange={(event) => flow.setAccessCode(event.target.value)}
           />
+          <p className="signup-hint" id="signup-access-code-hint">
+            {t("form.access_code_hint")}
+          </p>
         </div>
       ) : null}
 
@@ -175,17 +219,6 @@ function RegistrationForm({ flow, t, errorMessage }: StepProps) {
           onChange={(next) => flow.setAnswer(question.id, next)}
         />
       ))}
-
-      <div className="signup-check">
-        <input
-          id="signup-host-contact"
-          type="checkbox"
-          checked={flow.hostContactOptIn}
-          disabled={busy}
-          onChange={(event) => flow.setHostContactOptIn(event.target.checked)}
-        />
-        <label htmlFor="signup-host-contact">{t("form.host_contact")}</label>
-      </div>
 
       <div className="signup-check">
         <input
@@ -209,37 +242,32 @@ function RegistrationForm({ flow, t, errorMessage }: StepProps) {
         </label>
       </div>
 
+      <div className="signup-check">
+        <input
+          id="signup-host-contact"
+          type="checkbox"
+          checked={flow.hostContactOptIn}
+          disabled={busy}
+          onChange={(event) => flow.setHostContactOptIn(event.target.checked)}
+        />
+        <label htmlFor="signup-host-contact">{t("form.host_contact")}</label>
+      </div>
+
       {errorMessage}
 
-      {flow.canWaitlist ? (
-        <button
-          type="button"
-          className="signup-submit"
-          disabled={busy}
-          onClick={() => {
-            void flow.joinWaitlist()
-          }}
-        >
-          <BusySpinner busy={busy} />
-          {t("form.join_waitlist")}
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="signup-submit"
-          disabled={busy || soldOut}
-          onClick={() => {
-            void (isAuthenticated ? flow.registerAsMember() : flow.requestGuestCode())
-          }}
-        >
-          <BusySpinner busy={busy} />
-          {soldOut
-            ? t("form.sold_out")
-            : isAuthenticated
-              ? t("form.count_me_in")
-              : t("form.register")}
-        </button>
-      )}
+      <button
+        type="button"
+        className="signup-button"
+        data-variant="primary"
+        data-wide="true"
+        disabled={busy}
+        onClick={() => {
+          void (isAuthenticated ? flow.registerAsMember() : flow.requestGuestCode())
+        }}
+      >
+        <BusySpinner busy={busy} />
+        {t("form.register")}
+      </button>
 
       {isAuthenticated || TURNSTILE_SITEKEY ? null : (
         <p className="signup-hint">{t("form.guest_unavailable_hint")}</p>
@@ -250,25 +278,32 @@ function RegistrationForm({ flow, t, errorMessage }: StepProps) {
 
 function TicketPicker({ flow, t }: { flow: RegistrationFlow; t: Translate }) {
   return (
-    <fieldset className="signup-tickets">
+    <fieldset className="signup-field">
       <legend>{t("form.ticket_legend")}</legend>
-      {flow.tickets.map((option) => (
-        <label key={option.id} className="signup-ticket" data-sold-out={String(option.soldOut)}>
-          <input
-            type="radio"
-            name="signup-ticket"
-            value={option.id}
-            checked={flow.ticketTypeId === option.id}
-            disabled={flow.busy}
-            onChange={() => flow.chooseTicket(option.id)}
-          />
-          <span>
-            <strong>{option.name}</strong>
-            {option.soldOut ? ` · ${t("form.ticket_sold_out")}` : ""}
-            {option.description ? <em>{option.description}</em> : null}
-          </span>
-        </label>
-      ))}
+      <div className="signup-choices">
+        {flow.tickets.map((option) => {
+          const status = option.soldOut ? t("form.ticket_sold_out") : null
+          const sub = [status, option.description?.trim() || null].filter(Boolean).join(" · ")
+          return (
+            <label key={option.id} className="signup-choice" data-disabled={String(option.soldOut)}>
+              <input
+                type="radio"
+                name="signup-ticket"
+                value={option.id}
+                checked={flow.ticketTypeId === option.id}
+                disabled={flow.busy || option.soldOut}
+                onChange={() => flow.chooseTicket(option.id)}
+              />
+              <span>
+                <span className="signup-choice-name">
+                  {option.requiresAccessCode ? t("form.ticket_with_code", { name: option.name }) : option.name}
+                </span>
+                {sub ? <span className="signup-choice-sub">{sub}</span> : null}
+              </span>
+            </label>
+          )
+        })}
+      </div>
     </fieldset>
   )
 }
@@ -284,8 +319,12 @@ function GuestIdentityFields({ flow, t }: { flow: RegistrationFlow; t: Translate
           value={flow.guestName}
           disabled={flow.busy}
           aria-required="true"
+          aria-describedby="signup-name-hint"
           onChange={(event) => flow.setGuestName(event.target.value)}
         />
+        <p className="signup-hint" id="signup-name-hint">
+          {t("form.name_hint")}
+        </p>
       </div>
       <div className="signup-field">
         <label htmlFor="signup-email">{t("form.email_label")}</label>
@@ -316,17 +355,11 @@ function BusySpinner({ busy }: { busy: boolean }) {
   )
 }
 
-interface WidgetNoticeProps {
-  tone: "success" | "muted" | "alert"
-  title: string
-  children?: React.ReactNode
-}
-
-function WidgetNotice({ tone, title, children }: WidgetNoticeProps) {
+function WidgetNotice({ title, live, children }: { title: string; live?: boolean; children?: React.ReactNode }) {
   return (
-    <section className="signup-widget signup-widget-notice" data-tone={tone} role="status">
+    <section className="signup-widget" role={live ? "status" : undefined}>
       <h2>{title}</h2>
-      {children ? <p className="signup-hint">{children}</p> : null}
+      {children ? <p className="signup-lede">{children}</p> : null}
     </section>
   )
 }

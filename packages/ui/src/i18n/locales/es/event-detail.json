@@ -3,7 +3,18 @@
     "hosting": "Tú organizas",
     "cohosting": "Eres coanfitrión",
     "cancelled": "Cancelado por el organizador",
-    "ended": "Este evento ya terminó"
+    "ended": "Este evento terminó",
+    "going": "Vas a ir",
+    "slot": "{{slot}}",
+    "no_slot": "Aún sin puesto",
+    "waitlisted": "Estás en la lista de espera",
+    "waitlist_position": "puesto {{position}}",
+    "now": "En curso",
+    "you_held": "te inscribiste en {{slot}}",
+    "spots_one": "{{count}} lugar",
+    "spots_other": "{{count}} lugares",
+    "spots_as_one": "{{type}}, {{count}} lugar",
+    "spots_as_other": "{{type}}, {{count}} lugares"
   },
   "going": {
     "you": "Tú"
@@ -13,12 +24,10 @@
     "share_a11y": "Compartir este evento",
     "edit": "Editar evento",
     "edit_a11y": "Editar este evento",
-    "report": "Reportar evento",
-    "report_a11y": "Reportar este evento",
-    "message_crew": "Mensaje al grupo",
-    "message_crew_a11y": "Enviar mensaje al equipo del evento",
-    "message_crew_hint": "Inscríbete en un puesto para entrar al chat",
-    "message_crew_hint_ended": "Solo quienes se apuntaron pueden abrir este chat",
+    "report": "Denunciar evento",
+    "report_a11y": "Denunciar este evento",
+    "message_crew": "Chat del evento",
+    "message_crew_a11y": "Abrir el chat del evento",
     "cancel_event": "Cancelar evento",
     "cancel_event_a11y": "Cancelar este evento",
     "invite": "Invitar",
@@ -26,9 +35,7 @@
     "repost": "Republicar",
     "repost_a11y": "Republicar este evento",
     "leave": "Salir del evento",
-    "leave_a11y": "Salir de este evento",
-    "leave_hint": "Saldrás del chat y dejarás tu puesto",
-    "leave_toast": "Saliste del evento"
+    "options_a11y": "Opciones del evento"
   },
   "where": {
     "route": "Ruta de limpieza",
@@ -39,8 +46,7 @@
     "heading": "Qué llevar"
   },
   "linked_reports": {
-    "heading": "Reportes que atenderemos",
-    "heading_count": "Reportes que atenderemos · {{count}}"
+    "heading": "Reportes que cubre este evento"
   },
   "host": {
     "heading": "Organizador",
@@ -57,8 +63,8 @@
   },
   "report_sheet": {
     "subject": "este evento",
-    "submit_error": "No se pudo enviar el reporte. Inténtalo de nuevo.",
-    "success_toast": "Reporte enviado - gracias"
+    "submit_error": "No se pudo denunciar este evento. Inténtalo de nuevo.",
+    "success_toast": "Enviado a moderación"
   },
   "cancel_sheet": {
     "error": "No se pudo cancelar el evento. Inténtalo de nuevo."
@@ -68,16 +74,20 @@
     "success_toast": "Solicitud enviada a la ciudad"
   },
   "state": {
-    "unavailable_title": "Evento no disponible",
-    "unavailable_body": "No pudimos cargar este evento."
+    "unavailable_title": "Este evento no está disponible",
+    "unavailable_body": "Puede que lo hayan eliminado o que estés sin conexión.",
+    "unavailable_cta": "Ver todos los eventos"
   },
   "receipt": {
-    "pending": "La persona anfitriona aún no ha registrado las horas de voluntariado.",
-    "credited": "Se te acreditaron {{hours}} horas de voluntariado",
+    "pending": "El anfitrión aún no registró las horas.",
     "credited_a11y": "Se te acreditaron {{hours}} horas de voluntariado. Ver tu registro de servicio.",
-    "not_credited": "No se registraron horas de voluntariado para ti en este evento.",
-    "credited_shift": "Se te acreditaron {{hours}} horas de voluntariado por tu turno {{slot}} ({{range}})",
-    "credited_shift_a11y": "Se te acreditaron {{hours}} horas de voluntariado por tu turno {{slot}}, {{range}}. Ver tu registro de servicio."
+    "not_credited": "No se registraron horas para ti en este evento.",
+    "credited_shift_a11y": "Se te acreditaron {{hours}} horas de voluntariado por tu turno {{slot}}, {{range}}. Ver tu registro de servicio.",
+    "heading": "Tus horas de voluntariado",
+    "shift": "Por tu turno de {{slot}}, {{range}}",
+    "on_profile": "Aparece en tu perfil",
+    "credited_one": "{{hours}} hora de voluntariado acreditada",
+    "credited_other": "{{hours}} horas de voluntariado acreditadas"
   },
   "log_hours": {
     "action": "Registrar horas de voluntariado",
@@ -114,5 +124,22 @@
     "suggest_hint": "Las sugerencias salen del turno de cada persona y de la duración prevista del evento. Confirma lo que realmente trabajaron.",
     "suggest_chip": "{{hours}} h · {{slot}}",
     "suggest_chip_a11y": "Usar {{hours}} horas del turno {{slot}} para {{name}}"
-  }
+  },
+  "leave": {
+    "title": "¿Salir de este evento?",
+    "title_waitlist": "¿Salir de la lista de espera?",
+    "body_member": "Saldrás del chat del evento. Puedes volver a inscribirte mientras haya lugar.",
+    "body_slot": "Tu lugar en {{slot}} pasa a la siguiente persona y saldrás del chat del evento.",
+    "body_waitlist": "Pierdes tu lugar. Si vuelves a unirte, quedarás al final.",
+    "confirm": "Salir del evento",
+    "confirm_waitlist": "Salir de la lista",
+    "toast": "Saliste del evento",
+    "error": "No se pudo salir del evento. Inténtalo de nuevo.",
+    "body_registration_one": "Tu lugar pasa a la siguiente persona. Si el evento se llena, al inscribirte de nuevo quedarás en la lista de espera.",
+    "body_registration_other": "Tus {{count}} lugares pasan a las siguientes personas. Si el evento se llena, al inscribirte de nuevo quedarás en la lista de espera."
+  },
+  "about": {
+    "heading": "Información"
+  },
+  "code_line": "Código del evento {{code}}"
 }

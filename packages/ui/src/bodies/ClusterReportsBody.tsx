@@ -1,18 +1,17 @@
 import { useCallback } from "react"
 import { View } from "react-native"
 import type { CleanupDTO, ReportPinDTO } from "@civfix/contract"
-import { eventChip } from "@civfix/contract/datetime"
-import { makeThemedStyles, useTheme } from "../theme"
+import { makeThemedStyles } from "../theme"
 import { Text, iconMap } from "../typography"
-import { ListBodyEmpty, ListRow, useListBodyStyles } from "../primitives"
-import { DateTile } from "../primitives/DateBadge"
+import { ListBodyEmpty, useListBodyStyles } from "../primitives"
 import { useReport } from "../data"
 import { useNavStore } from "../nav"
-import { useEventWhen, useLocale, useT } from "../i18n"
+import { useT } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { reportKindLabelKey } from "../report/categoryLabel"
 import { ReportRowView } from "./ReportRow"
+import { EventRowView, useEventRole } from "./EventRow"
 import { reportThumbUrl } from "./reportsListModel"
 import { useListTimeAgo } from "./useListTimeAgo"
 
@@ -50,37 +49,14 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
   )
 }
 
-/** The event's row face matches its map preview: when and how many are going, then where. */
 function ClusterEventRow({ event }: { event: CleanupDTO }) {
-  const th = useTheme()
-  const { t } = useT("event-list")
-  const { locale } = useLocale()
-  const when = useEventWhen(event)
-  const { day, month } = eventChip(event.scheduledAt, locale, when.timeZone)
+  const role = useEventRole(event)
   const onPress = useCallback(() => {
     useNavStore
       .getState()
       .push({ kind: "cleanup", id: event.id, title: event.title, lat: event.lat, lng: event.lng })
   }, [event.id, event.title, event.lat, event.lng])
-  return (
-    <ListRow
-      leading={<DateTile day={day} month={month} />}
-      title={event.title}
-      sub={
-        <>
-          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-            {`${when.dow}, ${when.timeWithZone} · ${t("card.going", { count: event.going })}`}
-          </Text>
-          {event.address?.trim() ? (
-            <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-              {event.address.trim()}
-            </Text>
-          ) : null}
-        </>
-      }
-      onPress={onPress}
-    />
-  )
+  return <EventRowView event={event} role={role} showGoing onPress={onPress} />
 }
 
 export function ClusterReportsBody({

@@ -1,56 +1,50 @@
 {
-  "title": "Für dieses Event zusagen",
-  "dismiss_a11y": "Zusage schließen",
-  "choice": {
-    "caption": "Sichere dir deinen Platz. Mit einem Konto hast du alle deine Events an einem Ort - oder sage als Gast zu und wir schicken dir die Bestätigung per E-Mail oder SMS.",
-    "sign_in": "Anmelden oder Konto erstellen",
-    "guest": "Als Gast fortfahren"
-  },
+  "title": "Als Gast anmelden",
+  "dismiss_a11y": "Schließen",
   "form": {
-    "caption": "Wir senden dir einen Einmalcode, um zu bestätigen, dass du es bist.",
+    "caption": "Kein Konto nötig. Du bekommst einen Einmalcode, um zu bestätigen, dass du es bist.",
     "name_label": "Dein Name",
-    "name_placeholder": "Name, den der Gastgeber sieht",
     "name_a11y": "Dein Name",
     "channel_label": "Code senden an",
     "channel_email": "E-Mail",
     "channel_sms": "SMS",
     "email_label": "E-Mail-Adresse",
-    "email_placeholder": "du@beispiel.de",
     "phone_label": "Mobilnummer",
-    "phone_placeholder": "(555) 123-4567",
-    "sms_consent": "Es können Nachrichten- und Datengebühren anfallen. Wir senden nur einen Einmalcode und Updates zu diesem Event. Antworte mit STOP, um dich abzumelden.",
-    "sms_unavailable": "SMS sind gerade nicht verfügbar. Wir haben auf E-Mail umgestellt.",
+    "sms_consent": "Es können Gebühren anfallen. Du bekommst nur einen Einmalcode und Updates zu diesem Event. Antworte STOP zum Abmelden.",
+    "sms_unavailable": "SMS ist gerade nicht verfügbar, darum kommt der Code per E-Mail.",
     "submit": "Code senden",
     "cancel": "Abbrechen",
-    "ticket_label": "Ticketart"
+    "ticket_label": "Ticketart",
+    "name_helper": "Der Gastgeber sieht diesen Namen.",
+    "email_helper": "Code und Bestätigung gehen an diese Adresse."
   },
   "code": {
-    "caption_email": "Gib den 6-stelligen Code ein, den wir an {{contact}} geschickt haben.",
-    "caption_sms": "Gib den 6-stelligen Code ein, den wir per SMS an {{contact}} geschickt haben.",
-    "resend": "Code erneut senden",
-    "resend_wait": "Erneut senden in {{seconds}} s",
+    "caption_email": "Gib den 6-stelligen Code ein, der an {{contact}} ging.",
+    "caption_sms": "Gib den 6-stelligen Code ein, der per SMS an {{contact}} ging.",
+    "resend": "Neuen Code senden",
+    "resend_wait": "Neuer Code in {{seconds}} s",
     "resend_a11y": "Bestätigungscode erneut senden",
     "back": "Zurück",
-    "submit": "Zusage bestätigen",
+    "submit": "Bestätigen",
     "start_over": "Neu starten"
   },
   "success": {
-    "title": "Du bist auf der Liste",
-    "body_email": "Wir haben deine Bestätigung an {{contact}} geschickt. Sie enthält einen Link zum Absagen, falls sich deine Pläne ändern.",
-    "body_sms": "Wir haben deine Bestätigung per SMS an {{contact}} geschickt. Sie enthält einen Link zum Absagen, falls sich deine Pläne ändern.",
+    "title": "Du bist dabei",
+    "body_email": "Bestätigung an {{contact}} gesendet. Sie enthält einen Link zum Absagen.",
+    "body_sms": "Bestätigung per SMS an {{contact}} gesendet. Sie enthält einen Link zum Absagen.",
     "done": "Fertig"
   },
   "error": {
     "rate_limited": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
-    "turnstile": "Wir konnten nicht bestätigen, dass du ein Mensch bist. Bitte erneut versuchen.",
-    "invalid_contact": "Prüfe Name und Kontaktdaten und versuche es erneut.",
+    "turnstile": "Die Prüfung, ob du ein Mensch bist, hat nicht geklappt. Versuch es nochmal.",
+    "invalid_contact": "Prüf Name und E-Mail oder Telefonnummer und versuch es nochmal.",
     "event_gone": "Dieses Event ist nicht mehr verfügbar.",
-    "closed": "Dieses Event nimmt keine neuen Zusagen an.",
+    "closed": "Dieses Event nimmt keine Anmeldungen mehr an.",
     "ended": "Dieses Event ist bereits beendet.",
     "bad_code": "Dieser Code stimmt nicht oder ist abgelaufen. Prüfe ihn und versuche es erneut.",
     "attempts_exhausted": "Zu viele Versuche. Starte neu, um einen neuen Code zu erhalten.",
-    "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
-    "questions_required": "Bitte beantworte die Pflichtfragen.",
-    "consent_required": "Bitte stimme den Nutzungsbedingungen und der Datenschutzerklärung zu, um dich anzumelden."
+    "generic": "Deine Anmeldung hat nicht geklappt. Prüf deine Verbindung und versuch es nochmal.",
+    "questions_required": "Beantworte die Pflichtfragen.",
+    "consent_required": "Stimm den Nutzungsbedingungen und der Datenschutzerklärung zu, um dich anzumelden."
   }
 }

@@ -13,6 +13,8 @@ export interface RadioOptionRowProps {
   pending: boolean
   onPress: () => void
   leading?: React.ReactNode
+  /** A choice that exists but cannot be taken now (a full ticket type): shown, in secondary ink, not pressable. */
+  disabled?: boolean
 }
 
 /**
@@ -28,14 +30,16 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
   pending,
   onPress,
   leading,
+  disabled = false,
 }: RadioOptionRowProps) {
   const styles = useStyles()
   const th = useTheme()
   return (
     <Pressable
-      onPress={onPress}
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected, busy: pending }}
+      accessibilityState={{ checked: selected, busy: pending, disabled }}
       aria-checked={selected}
       aria-busy={pending}
       accessibilityLabel={label}
@@ -44,14 +48,16 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
       style={(state) => [
         styles.row,
         webTransition,
-        webCursor(false),
-        webHover(state) ? styles.rowPressed : null,
-        state.pressed ? styles.rowPressed : null,
+        webCursor(disabled),
+        !disabled && webHover(state) ? styles.rowPressed : null,
+        !disabled && state.pressed ? styles.rowPressed : null,
       ]}
     >
       {leading}
       <View style={styles.rowText}>
-        <Text variant="body">{label}</Text>
+        <Text variant="body" color={disabled ? th.colors.text2 : th.colors.text}>
+          {label}
+        </Text>
         {sub ? <Text variant="footnote">{sub}</Text> : null}
       </View>
       <View style={styles.trailing}>

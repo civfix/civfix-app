@@ -1,89 +1,122 @@
 /* A standalone DOM route, not a react-native-web body: the audience is an anonymous visitor from a
    shared link, often on mobile data, so the page is plain semantic HTML that paints without the app
-   shell, the map or the RN stack.
-
-   The host picks one of five accents. The page publishes `--signup-accent*` custom properties on
-   <main> (features/signup-page/page-theme.ts) that alias the design.css ramps, which already flip
-   under `.dark`, so the accent follows the color scheme with no per-scheme branch here. */
+   shell, the map or the RN stack. It follows the anatomy of every page outside the shell (DECISIONS:
+   pages outside the app shell): the wordmark on the content's edge, an h1, then the facts and actions,
+   in one 672 column. Every value is a role token, so the page flips with the color scheme. */
 
 .signup-page {
-  --signup-accent: var(--bloom);
-  --signup-accent-50: var(--bloom-50);
-  --signup-accent-100: var(--bloom-100);
-  --signup-accent-300: var(--bloom-300);
-  --signup-accent-600: var(--bloom-600);
-
   min-height: 100dvh;
-  background: var(--bg-1);
-  color: var(--fg-1);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-body);
-  font-size: var(--fs-16);
-  line-height: var(--lh-base);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.signup-top,
+.signup-shell {
+  max-width: 672px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.signup-top {
+  height: 56px;
+  display: flex;
+  align-items: center;
+}
+.signup-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
 }
 
 .signup-shell {
-  /* The full-bleed hero cancels this gutter with a negative margin, so both read the one variable. */
-  --signup-gutter: var(--space-5);
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 0 var(--signup-gutter) var(--space-16);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-16);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
-.signup-hero {
-  margin: 0 calc(var(--signup-gutter) * -1);
+.signup-loading {
+  margin: 0;
+  color: var(--text2);
 }
-.signup-hero-cover {
+
+/* The facts: what, when, where, and the way in. */
+.signup-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.signup-cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  background: var(--bg-2);
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+  margin-bottom: var(--space-2);
 }
-.signup-hero-body {
-  padding: var(--space-6) var(--signup-gutter) 0;
-}
-.signup-hero-org {
+.signup-org {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-2);
-  color: var(--fg-2);
-  font-size: var(--fs-14);
+  margin: var(--space-2) 0 0;
+  color: var(--text2);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
   font-weight: 600;
 }
-.signup-hero-org img {
+.signup-org img {
   width: 24px;
   height: 24px;
   border-radius: var(--radius-xs);
   object-fit: cover;
 }
-.signup-hero h1 {
+.signup-facts h1 {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-30);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--tracking-tight);
+  font-size: var(--type-title1-size);
+  line-height: var(--type-title1-line);
+  font-weight: var(--type-title1-weight);
+  letter-spacing: var(--type-title1-tracking);
 }
-.signup-hero-when {
-  margin: var(--space-3) 0 0;
-  color: var(--signup-accent-600);
-  font-weight: 700;
+.signup-subhead {
+  margin: 0;
+  color: var(--text2);
 }
-.signup-hero-subhead {
+.signup-status {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+.signup-when {
   margin: var(--space-2) 0 0;
-  color: var(--fg-2);
-  font-size: var(--fs-18);
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-line);
+  font-weight: var(--type-headline-weight);
+  font-variant-numeric: tabular-nums;
+}
+.signup-where {
+  margin: 0;
+  color: var(--text2);
+}
+.signup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
+/* Host blocks. */
 .signup-block h2,
-.signup-block-title {
+.signup-widget h2 {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-size: var(--fs-20);
-  line-height: var(--lh-snug);
+  font-size: var(--type-title3-size);
+  line-height: var(--type-title3-line);
+  font-weight: var(--type-title3-weight);
 }
 .signup-block p {
   margin: 0 0 var(--space-3);
@@ -91,31 +124,30 @@
 .signup-block p:last-child {
   margin-bottom: 0;
 }
-
 .signup-prose ul,
 .signup-prose ol {
   margin: 0 0 var(--space-3);
   padding-left: var(--space-5);
 }
-.signup-prose a,
-.signup-block a,
-.signup-foot a {
-  color: var(--signup-accent-600);
+.signup-page a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .signup-agenda {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
 }
 .signup-agenda li {
   display: flex;
   gap: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--separator);
+}
+.signup-agenda li:first-child {
+  padding-top: 0;
 }
 .signup-agenda li:last-child {
   border-bottom: none;
@@ -123,18 +155,21 @@
 }
 .signup-agenda-time {
   flex: none;
-  min-width: 84px;
-  color: var(--fg-2);
+  min-width: 80px;
+  color: var(--text2);
   font-variant-numeric: tabular-nums;
-  font-size: var(--fs-14);
+}
+.signup-agenda strong,
+.signup-hosts strong {
   font-weight: 600;
 }
 .signup-agenda em,
 .signup-hosts em {
   display: block;
   font-style: normal;
-  color: var(--fg-2);
-  font-size: var(--fs-14);
+  color: var(--text2);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
 }
 
 .signup-hosts {
@@ -151,17 +186,17 @@
   align-items: flex-start;
 }
 .signup-hosts img {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-pill);
   object-fit: cover;
   flex: none;
 }
 .signup-host-bio {
   display: block;
-  margin-top: var(--space-1);
-  color: var(--fg-2);
-  font-size: var(--fs-14);
+  color: var(--text2);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
 }
 
 .signup-faq {
@@ -171,11 +206,11 @@
   gap: var(--space-4);
 }
 .signup-faq dt {
-  font-weight: 700;
+  font-weight: 600;
 }
 .signup-faq dd {
   margin: var(--space-1) 0 0;
-  color: var(--fg-2);
+  color: var(--text2);
 }
 
 .signup-sponsors {
@@ -192,103 +227,112 @@
   width: auto;
 }
 
-.signup-address {
-  font-weight: 600;
-}
-
-.signup-donate-cta {
+/* Buttons: the app's three variants, 48 tall, capsule (F-B). */
+.signup-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 var(--space-5);
+  border: none;
   border-radius: var(--radius-pill);
-  background: var(--signup-accent);
-  color: var(--fg-on-color);
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-line);
+  font-weight: var(--type-headline-weight);
+  text-decoration: none;
+  cursor: pointer;
+}
+.signup-page a.signup-button {
   text-decoration: none;
 }
+.signup-button[data-variant="primary"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.signup-page a.signup-button[data-variant="primary"] {
+  color: var(--on-action);
+}
+.signup-button[data-variant="secondary"] {
+  background: var(--fill);
+  color: var(--text);
+}
+.signup-button[data-variant="tertiary"] {
+  background: transparent;
+  color: var(--text);
+  padding: 0 var(--space-3);
+  min-height: 44px;
+  font-size: var(--type-footnote-size);
+}
+.signup-button[data-wide="true"] {
+  width: 100%;
+}
+.signup-button:disabled {
+  background: var(--fill);
+  color: var(--text3);
+  cursor: not-allowed;
+}
+.signup-button[data-variant="tertiary"]:disabled {
+  background: transparent;
+}
+.signup-donate-cta {
+  margin-top: var(--space-1);
+}
 
+/* The sign-up form and its states. */
 .signup-widget {
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 .signup-widget h2 {
-  margin: 0 0 var(--space-4);
-  font-family: var(--font-display);
-  font-size: var(--fs-20);
+  margin: 0;
 }
-.signup-widget-notice {
-  text-align: center;
+.signup-lede {
+  margin: 0;
+  color: var(--text2);
 }
-.signup-widget-notice[data-tone="success"] {
-  border-color: var(--separator);
-  background: var(--fill);
-}
-.signup-widget-notice[data-tone="alert"] {
-  border-color: var(--danger-wash);
-  background: var(--danger-wash);
-}
-
-.signup-tickets {
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  border: none;
-}
-.signup-tickets legend {
-  padding: 0;
-  margin-bottom: var(--space-2);
-  font-size: var(--fs-14);
-  font-weight: 600;
-  color: var(--fg-2);
-}
-.signup-ticket {
+.signup-links {
   display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  margin-bottom: var(--space-2);
-}
-.signup-ticket[data-sold-out="true"] {
-  opacity: 0.6;
-}
-.signup-ticket em {
-  display: block;
-  font-style: normal;
-  color: var(--fg-2);
-  font-size: var(--fs-14);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: calc(var(--space-3) * -1);
 }
 
 .signup-field {
-  margin-bottom: var(--space-4);
-  border: none;
+  margin: 0;
   padding: 0;
+  border: none;
+  min-width: 0;
 }
 .signup-field label,
 .signup-field legend {
   display: block;
   margin-bottom: var(--space-2);
   padding: 0;
-  font-size: var(--fs-14);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
   font-weight: 600;
-  color: var(--fg-2);
+  color: var(--text2);
 }
 .signup-field input,
 .signup-field textarea {
   width: 100%;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-card);
-  color: var(--fg-1);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--font-body);
-  font-size: var(--fs-16);
+  font-size: var(--ios-focus-zoom-floor, 16px);
+}
+.signup-field input.signup-narrow {
+  width: 120px;
+}
+.signup-field input.signup-code {
+  font-variant-numeric: tabular-nums;
 }
 .signup-field input[type="radio"],
 .signup-field input[type="checkbox"] {
@@ -296,81 +340,86 @@
   height: 20px;
   min-height: 0;
 }
+.signup-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--text2);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+.signup-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+/* A single choice is a field too: an outlined box of rows (DECISIONS: forms). */
+.signup-choices {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.signup-field .signup-choice {
+  display: flex;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: 400;
+  color: var(--text);
+}
+.signup-choice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+}
+.signup-choice + .signup-choice {
+  border-top: 1px solid var(--separator);
+}
+.signup-choice input {
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--action);
+}
+.signup-choice-name {
+  display: block;
+  color: var(--text);
+}
+.signup-choice-sub {
+  display: block;
+  color: var(--text2);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+.signup-choice[data-disabled="true"] {
+  cursor: not-allowed;
+}
+.signup-choice[data-disabled="true"] .signup-choice-name {
+  color: var(--text2);
+}
 
 .signup-check {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
 }
 .signup-check input {
   width: 20px;
   height: 20px;
-  margin-top: 2px;
+  margin: 2px 0 0;
   flex: none;
-  accent-color: var(--signup-accent);
+  accent-color: var(--action);
 }
-.signup-check label,
-.signup-check span {
+.signup-check label {
   margin: 0;
-  font-size: var(--fs-15);
-  font-weight: 400;
-  color: var(--fg-1);
+  color: var(--text);
 }
 
-.signup-hint {
-  margin: var(--space-2) 0 0;
-  color: var(--fg-3);
-  font-size: var(--fs-13);
-}
-.signup-error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
-  color: var(--danger);
-  font-size: var(--fs-14);
-  font-weight: 600;
-}
-
-.signup-submit {
-  width: 100%;
-  min-height: 52px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--signup-accent);
-  color: var(--fg-on-color);
-  font-family: var(--font-body);
-  font-size: var(--fs-16);
-  font-weight: 700;
-  cursor: pointer;
-}
-.signup-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.signup-secondary {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-card);
-  color: var(--fg-1);
-  font-family: var(--font-body);
-  font-size: var(--fs-14);
-  font-weight: 600;
-  cursor: pointer;
-}
-.signup-submit:focus-visible,
-.signup-secondary:focus-visible,
+.signup-button:focus-visible,
+.signup-home:focus-visible,
 .signup-page input:focus-visible,
 .signup-page textarea:focus-visible,
 .signup-page a:focus-visible {
@@ -378,24 +427,13 @@
   box-shadow: var(--focus-ring);
 }
 
-.signup-state {
-  align-items: center;
-  text-align: center;
-  padding-top: var(--space-16);
-}
-.signup-state h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-24);
-}
-.signup-state p {
-  margin: 0;
-  color: var(--fg-2);
-}
-
 .signup-foot {
-  color: var(--fg-3);
-  font-size: var(--fs-13);
+  color: var(--text2);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+.signup-foot a {
+  color: var(--text2);
 }
 
 .signup-spin {
@@ -415,9 +453,6 @@
 }
 
 @media (max-width: 380px) {
-  .signup-shell {
-    --signup-gutter: var(--space-4);
-  }
   .signup-agenda li {
     flex-direction: column;
     gap: var(--space-1);

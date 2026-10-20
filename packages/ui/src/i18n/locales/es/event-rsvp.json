@@ -1,16 +1,16 @@
 {
   "label": {
-    "rsvp": "Confirmar asistencia",
+    "rsvp": "Inscribirme",
     "going": "Voy",
     "ended": "Finalizado"
   },
   "a11y": {
-    "rsvp": "Confirmar asistencia",
+    "rsvp": "Inscribirme en este evento",
     "going": "Vas a ir. Toca para cancelar",
     "ended": "Este evento ya finalizó"
   },
   "error": {
-    "closed": "Este evento está cerrado.",
+    "closed": "Este evento no acepta inscripciones.",
     "ended": "Este evento ya finalizó.",
     "not_allowed": "No puedes inscribirte en este evento.",
     "generic": "No se pudo actualizar tu inscripción. Inténtalo de nuevo."

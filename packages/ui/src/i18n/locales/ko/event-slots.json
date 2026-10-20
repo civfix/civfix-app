@@ -10,7 +10,6 @@
     "open": "모집 중",
     "remaining_other": "{{count}}자리 남음",
     "full": "마감",
-    "full_sub": "자리가 모두 찼습니다",
     "you_claimed": "내 역할",
     "claimed_count_other": "{{count}}명 신청",
     "claim": "신청",
@@ -24,9 +23,9 @@
     "expand_a11y": "{{title}}, {{count}}명 신청",
     "expand_hint": "신청한 사람을 표시합니다",
     "collapse_hint": "신청한 사람을 숨깁니다",
-    "faces_more": "+{{count}}",
     "window_count_a11y_other": "{{title}}, {{range}}, {{count}}명 신청",
-    "faces_names_more": "{{names}} +{{count}}"
+    "faces_names_more": "{{names}} +{{count}}",
+    "release": "역할 그만두기"
   },
   "editor": {
     "add_first": "역할 추가",
@@ -83,31 +82,23 @@
   },
   "roster": {
     "unassigned": "역할 없음",
-    "empty_slot": "아직 없음",
+    "empty_slot": "아직 신청한 사람이 없어요.",
     "window_a11y": "{{title}}, {{range}}",
     "window_count_a11y_other": "{{title}}, {{range}}, {{count}}명 신청",
     "window_capacity_a11y_other": "{{title}}, {{range}}, 정원 {{capacity}}명 중 {{count}}명 신청"
   },
-  "toast": {
-    "claimed": "신청했습니다",
-    "released": "역할이 해제되었습니다",
-    "switched": "{{title}}(으)로 변경했습니다"
-  },
   "viewer": {
-    "holds": "{{slot}} 역할로 신청했습니다",
-    "held": "{{slot}} 역할로 신청했습니다",
-    "going_no_slot": "참석 예정입니다. 어디에서 도울지 주최자가 알 수 있도록 역할을 선택하세요.",
-    "pick_hint": "역할을 선택해 신청하세요.",
-    "guest_link": "계정이 없나요? 게스트로 참석 확정",
-    "guest_link_a11y": "계정 없이 게스트로 참석 확정하기",
-    "ticketed_hint": "자리는 등록을 통해 배정됩니다."
+    "going_no_slot": "주최자가 알 수 있도록 도울 역할을 골라 주세요.",
+    "guest_link": "게스트로 신청",
+    "guest_link_a11y": "계정 없이 게스트로 신청",
+    "ticketed_hint": "신청한 뒤 여기서 역할을 고를 수 있어요.",
+    "guest_lead": "계정이 없나요?"
   },
   "people": {
     "you": "나",
     "view_profile_a11y": "{{name}}, 프로필 보기",
     "error": "신청한 사람을 불러오지 못했습니다.",
     "retry": "다시 시도",
-    "be_first": "가장 먼저 신청해 보세요.",
     "more": "+{{count}}명 더",
     "more_a11y": "신청한 사람 모두 보기",
     "partial": "{{claimed}}명 중 {{shown}}명 표시",

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { View, Pressable } from "react-native"
-import { TextInput } from "../../../primitives/TextInput"
+import { View } from "react-native"
+import { TextField } from "../../../primitives/TextField"
 import {
   EMAIL_MAX_LENGTH,
   MAX_GUEST_NAME,
@@ -19,12 +19,11 @@ import {
   visibleQuestions,
   type AnswerMap,
 } from "@civfix/contract/host"
-import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle } from "../../../theme"
+import { makeThemedStyles, useTheme } from "../../../theme"
 import { Text, Icon, iconMap } from "../../../typography"
 import { useT } from "../../../i18n"
 import {
   useAuthState,
-  useRequireAuth,
   useGetTurnstileToken,
   useGuestRsvpRequest,
   useGuestRsvpVerify,
@@ -39,10 +38,10 @@ import {
   consentPayload,
   type ConsentState,
 } from "./consentModel"
-import { INPUT_MIN_HEIGHT } from "../hostLayout"
 import { Button } from "../../../primitives/Button"
 import { SegmentedCodeInput } from "../../../primitives/SegmentedCodeInput"
-import { ModalCardSheet, modalSheetInputStyle } from "../../../primitives/ModalCardSheet"
+import { ModalCardSheet } from "../../../primitives/ModalCardSheet"
+import { SegmentedControl } from "../../../primitives/SegmentedControl"
 import {
   GUEST_RSVP_CODE_LENGTH,
   GUEST_RSVP_TURNSTILE_ACTION,
@@ -84,7 +83,6 @@ export interface GuestRsvpSheetProps {
 export function GuestRsvpSheet({
   visible,
   cleanupId,
-  nextPath,
   onClose,
   ticketTypes = NO_TICKET_TYPES,
   questions = NO_QUESTIONS,
@@ -92,15 +90,13 @@ export function GuestRsvpSheet({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("event-guest-rsvp")
-  const requireAuth = useRequireAuth()
   const { guestSmsEnabled } = useAuthState()
   const getTurnstileToken = useGetTurnstileToken()
   const request = useGuestRsvpRequest(cleanupId)
   const verify = useGuestRsvpVerify(cleanupId)
 
-  const [step, setStep] = useState<GuestRsvpStep>("choice")
+  const [step, setStep] = useState<GuestRsvpStep>("form")
   const [form, setForm] = useState<GuestRsvpFormState>(() => emptyGuestRsvpForm())
-  const [focusedField, setFocusedField] = useState<"name" | "contact" | null>(null)
   const [sentTo, setSentTo] = useState<GuestContactPayload | null>(null)
   const [code, setCode] = useState("")
   const [resendReadyAt, setResendReadyAt] = useState<number | null>(null)
@@ -143,14 +139,13 @@ export function GuestRsvpSheet({
   }, [abortSend])
 
   const resetAll = useCallback(() => {
-    setStep("choice")
+    setStep("form")
     setForm(emptyGuestRsvpForm())
     setTicketTypeId(null)
     setPartySize(1)
     setAnswers({})
     setConsent(EMPTY_CONSENT)
     setInvalidQuestions(new Set())
-    setFocusedField(null)
     setSentTo(null)
     setCode("")
     setResendReadyAt(null)
@@ -299,11 +294,6 @@ export function GuestRsvpSheet({
     verify.reset()
   }, [verify])
 
-  const onSignIn = useCallback(() => {
-    onClose()
-    requireAuth(() => {}, { next: nextPath })
-  }, [onClose, requireAuth, nextPath])
-
   const errorText = (() => {
     if (localErrorKey !== null) return t(localErrorKey)
     if (step === "form" && request.isError && !smsBlocked) {
@@ -335,9 +325,6 @@ export function GuestRsvpSheet({
         : formatGuestPhone(sentTo.phone)
 
   const actions = ((): React.ReactNode => {
-    if (step === "choice") {
-      return <Button variant="secondary" label={t("form.cancel")} onPress={onClose} size="compact" />
-    }
     if (step === "form") {
       return (
         <>
@@ -376,35 +363,15 @@ export function GuestRsvpSheet({
       visible={visible}
       onClose={onClose}
       onCommit={commit}
-      title={t("title")}
+      title={step === "success" ? t("success.title") : t("title")}
       dismissLabel={t("dismiss_a11y")}
       backdropDismissDisabled={sendPending}
       error={errorText}
       actions={actions}
     >
-      {step === "choice" ? (
-        <>
-          <Text variant="caption" color={th.colors.text3}>
-            {t("choice.caption")}
-          </Text>
-          <Button
-            label={t("choice.sign_in")}
-            onPress={onSignIn}
-            accessibilityLabel={t("choice.sign_in")}
-            style={styles.stacked}
-          />
-          <Button variant="secondary"
-            label={t("choice.guest")}
-            onPress={() => setStep("form")}
-            accessibilityLabel={t("choice.guest")}
-            style={styles.stacked}
-          />
-        </>
-      ) : null}
-
       {step === "form" ? (
         <>
-          <Text variant="caption" color={th.colors.text3}>
+          <Text variant="body" color={th.colors.text2}>
             {t("form.caption")}
           </Text>
 
@@ -432,125 +399,66 @@ export function GuestRsvpSheet({
             </>
           ) : null}
 
-          <Text variant="footnoteStrong">{t("form.name_label")}</Text>
-          <TextInput
+          <TextField
+            label={t("form.name_label")}
             value={form.name}
-            onChangeText={(next) =>
-              setForm((prev) => ({ ...prev, name: next.slice(0, MAX_GUEST_NAME) }))
-            }
+            onChangeText={(next) => setForm((prev) => ({ ...prev, name: next.slice(0, MAX_GUEST_NAME) }))}
             editable={!sendPending}
             maxLength={MAX_GUEST_NAME}
-            placeholder={t("form.name_placeholder")}
-            placeholderTextColor={th.colors.text3}
+            helper={t("form.name_helper")}
             accessibilityLabel={t("form.name_a11y")}
             autoCapitalize="words"
             autoCorrect={false}
-            onFocus={() => setFocusedField("name")}
-            onBlur={() => setFocusedField(null)}
-            style={[
-              webInputReset,
-              styles.input,
-              focusedField === "name" ? inputFocusedStyle(th) : null,
-            ]}
+            autoComplete="name"
           />
 
           {guestSmsEnabled === true ? (
-            <>
-              <Text variant="footnoteStrong">{t("form.channel_label")}</Text>
-              <View
-                style={styles.seg}
-                accessibilityRole="radiogroup"
-                accessibilityLabel={t("form.channel_label")}
-              >
-                {CHANNELS.map((channel) => {
-                  const selected = form.channel === channel
-                  const disabled = channel === "sms" && !smsOffered
-                  return (
-                    <Pressable
-                      key={channel}
-                      onPress={() => setForm((prev) => ({ ...prev, channel }))}
-                      disabled={disabled || sendPending}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected, disabled }}
-                      accessibilityLabel={
-                        channel === "email" ? t("form.channel_email") : t("form.channel_sms")
-                      }
-                      hitSlop={5}
-                      {...focusRingProps}
-                      style={({ pressed }) => [
-                        styles.segBtn,
-                        selected ? styles.segBtnOn : null,
-                        disabled ? styles.segBtnOff : null,
-                        pressed && !disabled ? styles.pressedFeedback : null,
-                      ]}
-                    >
-                      <Text variant="footnoteStrong" style={[styles.segText, selected ? styles.segTextOn : null]}>
-                        {channel === "email" ? t("form.channel_email") : t("form.channel_sms")}
-                      </Text>
-                    </Pressable>
-                  )
-                })}
-              </View>
-            </>
+            <SegmentedControl
+              label={t("form.channel_label")}
+              options={CHANNELS.filter((channel) => channel === "email" || smsOffered).map((channel) => ({
+                key: channel,
+                label: channel === "email" ? t("form.channel_email") : t("form.channel_sms"),
+              }))}
+              selected={form.channel}
+              onSelect={(channel) => setForm((prev) => ({ ...prev, channel: channel as GuestContactChannel }))}
+              disabled={sendPending}
+            />
           ) : null}
 
           {smsBlocked ? (
             <View style={styles.notice} accessibilityRole="alert">
               <Icon icon={iconMap.Info} size="sm" color={th.colors.text2} />
-              <Text variant="caption" style={styles.noticeText}>{t("form.sms_unavailable")}</Text>
+              <Text variant="footnote" style={styles.noticeText}>{t("form.sms_unavailable")}</Text>
             </View>
           ) : null}
 
-          <Text variant="footnoteStrong">
-            {form.channel === "email" ? t("form.email_label") : t("form.phone_label")}
-          </Text>
           {form.channel === "email" ? (
-            <TextInput
+            <TextField
+              label={t("form.email_label")}
               value={form.email}
-              onChangeText={(next) =>
-                setForm((prev) => ({ ...prev, email: next.slice(0, EMAIL_MAX_LENGTH) }))
-              }
+              onChangeText={(next) => setForm((prev) => ({ ...prev, email: next.slice(0, EMAIL_MAX_LENGTH) }))}
               editable={!sendPending}
               maxLength={EMAIL_MAX_LENGTH}
-              placeholder={t("form.email_placeholder")}
-              placeholderTextColor={th.colors.text3}
+              helper={t("form.email_helper")}
               accessibilityLabel={t("form.email_label")}
               keyboardType="email-address"
               textContentType="emailAddress"
+              autoComplete="email"
               autoCapitalize="none"
               autoCorrect={false}
-              onFocus={() => setFocusedField("contact")}
-              onBlur={() => setFocusedField(null)}
-              style={[
-                webInputReset,
-                styles.input,
-                focusedField === "contact" ? inputFocusedStyle(th) : null,
-              ]}
             />
           ) : (
-            <>
-              <TextInput
-                value={formatGuestPhone(form.phone)}
-                onChangeText={(next) => setForm((prev) => ({ ...prev, phone: next }))}
-                editable={!sendPending}
-                placeholder={t("form.phone_placeholder")}
-                placeholderTextColor={th.colors.text3}
-                accessibilityLabel={t("form.phone_label")}
-                keyboardType="phone-pad"
-                textContentType="telephoneNumber"
-                autoCorrect={false}
-                onFocus={() => setFocusedField("contact")}
-                onBlur={() => setFocusedField(null)}
-                style={[
-                  webInputReset,
-                  styles.input,
-                  focusedField === "contact" ? inputFocusedStyle(th) : null,
-                ]}
-              />
-              <Text variant="caption" color={th.colors.text3}>
-                {t("form.sms_consent")}
-              </Text>
-            </>
+            <TextField
+              label={t("form.phone_label")}
+              value={formatGuestPhone(form.phone)}
+              onChangeText={(next) => setForm((prev) => ({ ...prev, phone: next }))}
+              editable={!sendPending}
+              helper={t("form.sms_consent")}
+              accessibilityLabel={t("form.phone_label")}
+              keyboardType="phone-pad"
+              textContentType="telephoneNumber"
+              autoCorrect={false}
+            />
           )}
 
           {hasTypes ? (
@@ -583,7 +491,7 @@ export function GuestRsvpSheet({
 
       {step === "code" ? (
         <>
-          <Text variant="caption" color={th.colors.text3}>
+          <Text variant="body" color={th.colors.text2}>
             {sentTo?.channel === "sms"
               ? t("code.caption_sms", { contact: contactLabel })
               : t("code.caption_email", { contact: contactLabel })}
@@ -595,27 +503,22 @@ export function GuestRsvpSheet({
             editable={!verify.isPending && !exhausted}
             onComplete={runVerify}
           />
-          <Pressable
+          <Button
+            variant="tertiary"
+            size="compact"
+            edge="start"
+            label={secondsLeft > 0 ? t("code.resend_wait", { seconds: secondsLeft }) : t("code.resend")}
+            accessibilityLabel={t("code.resend_a11y")}
             onPress={onResend}
             disabled={secondsLeft > 0 || sendPending}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: secondsLeft > 0 || sendPending }}
-            accessibilityLabel={t("code.resend_a11y")}
-            hitSlop={10}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.resend, pressed ? styles.pressedFeedback : null]}
-          >
-            <Text variant="footnoteStrong" style={[styles.resendText, secondsLeft > 0 ? styles.resendTextOff : null]}>
-              {secondsLeft > 0 ? t("code.resend_wait", { seconds: secondsLeft }) : t("code.resend")}
-            </Text>
-          </Pressable>
+            style={styles.resend}
+          />
         </>
       ) : null}
 
       {step === "success" ? (
         <>
-          <Text variant="headline">{t("success.title")}</Text>
-          <Text variant="caption" color={th.colors.text3}>
+          <Text variant="body" color={th.colors.text2}>
             {sentTo?.channel === "sms"
               ? t("success.body_sms", { contact: contactLabel })
               : t("success.body_email", { contact: contactLabel })}
@@ -627,46 +530,10 @@ export function GuestRsvpSheet({
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  input: {
-    ...modalSheetInputStyle(t),
-    minHeight: INPUT_MIN_HEIGHT,
-  },
-  stacked: {
-    alignSelf: "stretch",
-  },
-  seg: {
-    flexDirection: "row",
-    gap: t.space["1"],
-    padding: t.space["1"],
-    backgroundColor: t.colors.fill,
-    borderRadius: t.radius.pill,
-  },
-  segBtn: {
-    flex: 1,
-    height: 34,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  segBtnOn: {
-    backgroundColor: t.colors.action,
-  },
-  segBtnOff: {
-    opacity: 0.5,
-  },
-  segText: {
-    color: t.colors.text3,
-  },
-  segTextOn: {
-    color: t.colors.onAction,
-  },
   notice: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: t.space["2"],
-    padding: t.space["3"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
   },
   noticeText: {
     flex: 1,
@@ -674,16 +541,5 @@ const useStyles = makeThemedStyles((t) => ({
   },
   resend: {
     alignSelf: "flex-start",
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.sm,
-  },
-  pressedFeedback: {
-    opacity: 0.6,
-  },
-  resendText: {
-    color: t.colors.text,
-  },
-  resendTextOff: {
-    color: t.colors.text3,
   },
 }))

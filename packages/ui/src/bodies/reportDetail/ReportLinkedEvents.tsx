@@ -2,7 +2,8 @@ import React, { useCallback } from "react"
 import { View } from "react-native"
 import type { LinkedEventRef } from "@civfix/contract"
 import { makeThemedStyles } from "../../theme"
-import { EventCard, SectionHeader } from "../../primitives"
+import { SectionHeader } from "../../primitives"
+import { EventRowView } from "../EventRow"
 import { useNavStore } from "../../nav"
 import { useT } from "../../i18n"
 import { linkedEventToCleanup } from "../reportDetailModel"
@@ -18,9 +19,15 @@ export function ReportLinkedEvents({ events }: { events: LinkedEventRef[] }) {
   return (
     <View style={styles.linkedSection}>
       <SectionHeader title={t("linked_events.heading")} />
-      <View style={styles.linkedList}>
-        {events.map((ev) => (
-          <EventCard key={ev.id} cleanup={linkedEventToCleanup(ev)} onPress={() => onOpenEvent(ev)} />
+      <View>
+        {events.map((ev, index) => (
+          <EventRowView
+            key={ev.id}
+            event={linkedEventToCleanup(ev)}
+            showGoing
+            divider={index < events.length - 1}
+            onPress={() => onOpenEvent(ev)}
+          />
         ))}
       </View>
     </View>
@@ -28,8 +35,7 @@ export function ReportLinkedEvents({ events }: { events: LinkedEventRef[] }) {
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  linkedSection: {},
-  linkedList: {
-    gap: t.space["3"],
+  linkedSection: {
+    marginTop: t.space["2"],
   },
 }))

@@ -1,6 +1,5 @@
-import React from "react"
 import { readFileSync } from "node:fs"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import { slotGroupHeaderA11yLabel } from "../rosterSlotGroups"
 
 // These bodies import react-native, which this package's node vitest cannot load, so the exact props
@@ -35,13 +34,13 @@ const pressableWith = (src: string, anchor: string) => {
 
 describe("the events list", () => {
   it("re-renders its section headers when the theme's styles change", () => {
-    expect(eventsBody).toMatch(/\[onOpenEvent, styles\],\s*\)/)
+    expect(eventsBody).toMatch(/\[metersFrom, styles\],\s*\)/)
   })
 
-  it("flips a card's RSVP pill to ended when the event ends, not only on the next remount", () => {
-    expect(eventsBody).toContain("const now = useNow(0, { boundaryAt: eventEndsAtMs(cleanup) })")
-    expect(eventsBody).toContain("ended={hasEventEnded(cleanup, now)}")
-    expect(eventsBody).not.toContain("hasEventEnded(cleanup, Date.now())")
+  it("draws every event with the one event row and carries no join control (joining happens on the event page)", () => {
+    expect(eventsBody).toContain("<EventRowView")
+    expect(eventsBody).not.toContain("RsvpPill")
+    expect(eventsBody).not.toContain("useJoinCleanup")
   })
 
   it("makes the search clear a 44pt box around its 22pt disc, since rn-web drops hitSlop", () => {
@@ -55,7 +54,7 @@ describe("the events list", () => {
   })
 
   it("keeps the date chip's month legible", () => {
-    expect(eventsBody).toMatch(/<DateTile day=\{day\} month=\{month\} \/>/)
+    expect(code("../EventRow.tsx")).toMatch(/<DateTile day=\{day\} month=\{month\} \/>/)
     const mark = code("../../primitives/DateBadge.tsx")
     expect(mark).toContain('<Text variant="captionStrong" numberOfLines={1}>')
     expect(mark).not.toMatch(/fontSize:/)
@@ -69,10 +68,8 @@ describe("the slot board", () => {
     expect(slotsBlock.match(/onSettled: settle,/g) ?? []).toHaveLength(2)
   })
 
-  it("names the board as a section heading under the event title", () => {
-    expect(slotsBlock).toMatch(
-      /<Text(?: variant="\w+")? style=\{styles\.\w+\} accessibilityRole="header" \{\.\.\.headingLevel\(3\)\}>/,
-    )
+  it("names the board with the shared section header", () => {
+    expect(slotsBlock).toMatch(/<SectionHeader\s+title=\{t\("block\.heading"\)\}/)
   })
 
   it("builds each spoken label from ONE key, so every locale owns its order and punctuation", () => {
@@ -159,15 +156,13 @@ describe("the event form", () => {
 })
 
 describe("the event detail", () => {
-  it("tags every section title as a level-3 heading under the level-2 event title", () => {
-    for (const key of ['t("bring.heading")', 't("host.heading")', 'reports.length > LINKED_REPORTS_COUNT_AT']) {
-      const at = detail.indexOf(key)
-      expect(at, key).toBeGreaterThan(-1)
-      const open = detail.lastIndexOf("<Text", at)
-      expect(open, key).toBeGreaterThan(-1)
-      const tag = detail.slice(open, at)
-      expect(tag, key).toContain('accessibilityRole="header" {...headingLevel(3)}')
+  it("names every section with the shared header under the level-2 event title, and nests What to bring", () => {
+    for (const key of ['t("about.heading")', 't("host.heading")', 't("linked_reports.heading"']) {
+      expect(detail, key).toContain(`<SectionHeader title={${key}`)
     }
+    const at = detail.indexOf('t("bring.heading")')
+    const tag = detail.slice(detail.lastIndexOf("<Text", at), at)
+    expect(tag).toContain('accessibilityRole="header" {...headingLevel(3)}')
   })
 
   it("hides the decorative cover from assistive tech", () => {
@@ -177,35 +172,9 @@ describe("the event detail", () => {
     expect(hero).toContain("accessibilityElementsHidden")
   })
 
-  it("keys the action rows by the element key, so a row appearing does not remount its siblings", async () => {
-    vi.doMock("react-native", () => ({ View: "View", Pressable: "Pressable", StyleSheet: { hairlineWidth: 1 } }))
-    vi.doMock("../../theme", () => ({
-      makeThemedStyles: () => () => ({}),
-      useTheme: () => ({}),
-      focusRingProps: {},
-      webCursor: () => null,
-      webHover: () => false,
-      webTransition: null,
-    }))
-    vi.doMock("../../typography", () => ({ Text: "Text", Icon: "Icon", iconMap: {} }))
-    const { EventActionRows } = await import("../EventActionRow")
-    const rowKeys = (children: React.ReactNode[]): Record<string, React.Key | null> => {
-      const out = EventActionRows({ children }) as React.ReactElement<{ children: React.ReactElement[] }>
-      return Object.fromEntries(
-        out.props.children.map((fragment) => {
-          const row = (fragment.props as { children: React.ReactNode[] }).children[1] as React.ReactElement
-          return [String(row.type), fragment.key]
-        }),
-      )
-    }
-    const row = (name: string) => React.createElement(name, null)
-
-    const without = rowKeys([null, row("share"), row("report")])
-    const withFirst = rowKeys([row("calendar"), row("share"), row("report")])
-    expect(Object.keys(without)).toEqual(["share", "report"])
-    expect(without.share).toBe(withFirst.share)
-    expect(without.report).toBe(withFirst.report)
-    expect(withFirst.calendar).not.toBe(withFirst.share)
+  it("puts the viewer's own actions in one row of buttons, not four bordered groups", () => {
+    expect(detail).not.toContain("EventActionRow")
+    expect(detail.match(/<View style=\{styles\.actions\}>/g) ?? []).toHaveLength(1)
   })
 })
 

@@ -157,7 +157,7 @@ describe("the tapped row answers before the theme commit", () => {
     expect(LIST).toContain("haptics.selection()")
     expect(LIST).toContain('from "../capabilities"')
     expect(LIST).toContain("pending={pending}")
-    expect(RADIO_ROW).toContain("accessibilityState={{ checked: selected, busy: pending }}")
+    expect(RADIO_ROW).toContain("accessibilityState={{ checked: selected, busy: pending, disabled }}")
   })
 
   it("stays silent when the tap changes nothing, so the applied row never buzzes", () => {

@@ -12,7 +12,6 @@
     "remaining_one": "{{count}} spot left",
     "remaining_other": "{{count}} spots left",
     "full": "Full",
-    "full_sub": "All spots taken",
     "you_claimed": "Your slot",
     "claimed_count_one": "{{count}} signed up",
     "claimed_count_other": "{{count}} signed up",
@@ -27,10 +26,10 @@
     "expand_a11y": "{{title}}, {{count}} signed up",
     "expand_hint": "Shows who signed up",
     "collapse_hint": "Hides who signed up",
-    "faces_more": "+{{count}}",
     "window_count_a11y_one": "{{title}}, {{range}}, {{count}} signed up",
     "window_count_a11y_other": "{{title}}, {{range}}, {{count}} signed up",
-    "faces_names_more": "{{names}} +{{count}}"
+    "faces_names_more": "{{names}} +{{count}}",
+    "release": "Leave slot"
   },
   "editor": {
     "add_first": "Add a slot",
@@ -89,33 +88,25 @@
   },
   "roster": {
     "unassigned": "No slot",
-    "empty_slot": "Nobody yet",
+    "empty_slot": "No one has signed up yet.",
     "window_a11y": "{{title}} from {{range}}",
     "window_count_a11y_one": "{{title}} from {{range}}, {{count}} signed up",
     "window_count_a11y_other": "{{title}} from {{range}}, {{count}} signed up",
     "window_capacity_a11y_one": "{{title}} from {{range}}, {{count}} of {{capacity}} signed up",
     "window_capacity_a11y_other": "{{title}} from {{range}}, {{count}} of {{capacity}} signed up"
   },
-  "toast": {
-    "claimed": "Signed up",
-    "released": "Your slot was released",
-    "switched": "Moved to {{title}}"
-  },
   "viewer": {
-    "holds": "You're signed up for {{slot}}",
-    "held": "You signed up for {{slot}}",
-    "going_no_slot": "You're going. Pick a slot so the host knows where you'll help.",
-    "pick_hint": "Pick a slot to sign up.",
-    "guest_link": "No account? RSVP as a guest",
-    "guest_link_a11y": "RSVP as a guest without an account",
-    "ticketed_hint": "Spots are reserved through registration."
+    "going_no_slot": "Pick a slot so the host knows where you'll help.",
+    "guest_link": "Sign up as a guest",
+    "guest_link_a11y": "Sign up as a guest, without an account",
+    "ticketed_hint": "Once you're signed up, you can pick a slot here.",
+    "guest_lead": "No account?"
   },
   "people": {
     "you": "You",
     "view_profile_a11y": "{{name}}, view profile",
     "error": "Couldn't load who's signed up.",
     "retry": "Try again",
-    "be_first": "Be the first to sign up.",
     "more": "+{{count}} more",
     "more_a11y": "See everyone signed up",
     "partial": "Showing {{shown}} of {{claimed}}",
