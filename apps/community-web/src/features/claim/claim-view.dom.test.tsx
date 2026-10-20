@@ -5,6 +5,8 @@ import type * as ApiModule from "@/lib/api"
 import { AppError, ErrorCode } from "@civfix/contract"
 
 const claimNudge = vi.fn<(...args: unknown[]) => unknown>()
+const claimReport = vi.fn<(...args: unknown[]) => unknown>()
+const auth = vi.hoisted(() => ({ signedIn: false }))
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ back: () => {}, push: () => {} }),
@@ -14,7 +16,16 @@ vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
   return makeI18nMock()
 })
-vi.mock("@civfix/ui", () => ({ StatusBadge: () => null }))
+vi.mock("@civfix/ui", () => ({
+  ReportRowView: () => null,
+  reportThumbUrl: () => null,
+  reportKindLabelKey: (category: string) => `enums:reportType.${category}`,
+  Button: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => (
+    <button type="button" disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
+  ),
+}))
 vi.mock("@/components/detail-shell", () => ({
   DetailShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
@@ -22,10 +33,10 @@ vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof ApiModule>()),
   api: {
     claimNudge: (...args: unknown[]) => claimNudge(...args),
-    claimReport: () => Promise.reject(new Error("not expected")),
+    claimReport: (...args: unknown[]) => claimReport(...args),
   },
 }))
-vi.mock("@/hooks/use-auth", () => ({ useIsAuthenticated: () => false }))
+vi.mock("@/hooks/use-auth", () => ({ useIsAuthenticated: () => auth.signedIn }))
 
 const { ClaimView } = await import("./claim-view")
 const { readClaimHandoff } = await import("@/store/claim-handoff")
@@ -49,6 +60,9 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/claim/")
   claimNudge.mockReset()
   claimNudge.mockRejectedValue(new AppError(ErrorCode.NOT_FOUND, "none"))
+  claimReport.mockReset()
+  claimReport.mockRejectedValue(new Error("not expected"))
+  auth.signedIn = false
 })
 
 afterEach(() => {
@@ -108,6 +122,28 @@ describe("ClaimView pending-claim lookup", () => {
     })
     expect(claimNudge).toHaveBeenCalledTimes(2)
     expect(screen.getByText("empty.title")).toBeTruthy()
+  })
+})
+
+describe("ClaimView failed claim", () => {
+  it("sends a spent code to Your reports instead of offering a retry that cannot work", async () => {
+    auth.signedIn = true
+    claimReport.mockRejectedValue(new AppError(ErrorCode.NOT_FOUND, "used"))
+    await act(async () => {
+      renderAt("/claim/?code=CLAIM-CODE-3")
+    })
+    expect(await screen.findByText("error.code.notFound")).toBeTruthy()
+    expect(screen.getByText("linked.yourReports")).toBeTruthy()
+    expect(screen.queryByText("error.retry")).toBeNull()
+  })
+
+  it("offers a retry when civfix could not be reached", async () => {
+    auth.signedIn = true
+    claimReport.mockRejectedValue(new TypeError("Failed to fetch"))
+    await act(async () => {
+      renderAt("/claim/?code=CLAIM-CODE-4")
+    })
+    expect(await screen.findByText("error.retry")).toBeTruthy()
   })
 })
 

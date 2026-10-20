@@ -1,6 +1,5 @@
 {
-  "title": "Clasificación de {{name}}",
-  "title_generic": "Clasificación",
+  "scope": "Horas de voluntariado acreditadas en eventos en {{name}}",
   "hours_unit": "{{hours}} h",
   "row": {
     "a11y": "Puesto {{rank}}: {{name}}, {{hours}} horas de voluntariado",
@@ -8,10 +7,11 @@
   },
   "empty": {
     "title": "Aún no hay horas registradas",
-    "body": "Cuando los vecinos registren horas de voluntariado aquí, la clasificación se llenará."
+    "body": "Cuando los vecinos registren horas de voluntariado aquí, la clasificación se llenará.",
+    "action": "Buscar un evento"
   },
   "error": {
     "title": "No se pudo cargar",
-    "body": "No pudimos conectar con civfix. Comprueba tu conexión e inténtalo de nuevo."
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   }
 }

@@ -1,12 +1,12 @@
 {
   "header": {
-    "title": "New report"
+    "title": "Report a problem"
   },
   "gate": {
     "camera": {
       "title": "Camera access",
       "body": "civfix uses the camera to photograph the problem you're reporting. You can also choose a photo or video you already have.",
-      "continue": "Continue",
+      "continue": "Allow camera",
       "open_settings": "Open settings"
     },
     "no_camera": {

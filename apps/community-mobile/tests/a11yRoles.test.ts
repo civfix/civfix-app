@@ -29,11 +29,7 @@ test("screen titles are exposed as headers", () => {
   assert.match(shared, /accessibilityRole: "header"/)
 })
 
-test("the welcome options appear without the spring when the user asked for reduced motion", () => {
+test("the sign-in screen appears in place, with no entrance animation to wait for", () => {
   const gate = read("../src/components/AuthGate.tsx")
-  assert.match(gate, /const reduceMotion = useReducedMotion\(\) === true/)
-  assert.match(
-    gate,
-    /if \(!revealed\) return\s*fall\.value = reduceMotion \? 1 : withSpring\(1, [^)]+\)\s*\}, \[revealed, reduceMotion, fall\]\)/,
-  )
+  assert.doesNotMatch(gate, /react-native-reanimated|withSpring/)
 })

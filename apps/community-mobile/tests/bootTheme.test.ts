@@ -81,9 +81,8 @@ test("the wordmark screen resolves its styles once, against the launch scheme", 
 })
 
 test("the wordmark screen spells out its ink, so no label falls back to the live scheme", () => {
-  assert.match(splash, /\n  tag: \{[^}]+\n    color: t\.colors\.text3,\n  \}/)
-  assert.match(splash, /\n  connectingText: \{[^}]+\n    color: t\.colors\.text3,\n  \}/)
-  assert.match(splash, /\n  connectingActionLabel: \{[^}]+\n    color: t\.colors\.text,\n  \}/)
+  assert.match(splash, /\n  connectingText: \{[^}]+\n    color: t\.colors\.text2,\n  \}/)
+  assert.match(splash, /\n  connectingActionLabel: \{[^}]*\n    color: t\.colors\.text,\n  \}/)
 })
 
 test("the offline boot gate is painted light too, while the sign-in notice stays live", () => {
@@ -93,7 +92,7 @@ test("the offline boot gate is painted light too, while the sign-in notice stays
   )
   assert.match(gate, /const th = launchTheme/)
   assert.match(gate, /const styles = useStyles\.for\(LAUNCH_SCHEME\)/)
-  assert.match(gate, /<Icon icon=\{iconMap\.CloudOff\} size="md" color=\{th\.colors\.text2\} \/>/)
+  assert.match(gate, /<Icon icon=\{iconMap\.CloudOff\} size="lg" color=\{th\.colors\.text2\} \/>/)
   assert.match(gate, /<Text variant="title2" color=\{th\.colors\.text\}/)
   assert.match(gate, /<Text variant="body" color=\{th\.colors\.text2\}/)
 

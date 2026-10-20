@@ -1,9 +1,9 @@
 {
   "notification_channel_default": "Standard",
   "crash": {
-    "title": "Etwas ist schiefgelaufen",
-    "body": "In civfix ist ein unerwartetes Problem aufgetreten. Ein Neustart löscht die gespeicherten Daten und versucht es erneut.",
-    "action": "civfix neu starten"
+    "title": "civfix hatte ein Problem",
+    "body": "Versuche es erneut, um neu zu laden. Gesendete Meldungen und Nachrichten sind sicher.",
+    "action": "Erneut versuchen"
   },
   "notification_channel_host_broadcasts": "Veranstaltungsnachrichten",
   "notification_channel_event_reminders": "Veranstaltungserinnerungen",

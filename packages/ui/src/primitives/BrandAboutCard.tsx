@@ -1,30 +1,41 @@
-import React, { useEffect, useRef } from "react"
+import React, { useContext, useEffect, useRef } from "react"
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
-import { makeThemedStyles, useTheme, useReducedMotion, focusRingProps, webScrimProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { SafeAreaInsetsContext } from "react-native-safe-area-context"
+import { makeThemedStyles, useTheme, useReducedMotion, useLayoutMode, motion, webScrimProps } from "../theme"
+import { Text, iconMap } from "../typography"
 import { useOpenExternal } from "../capabilities"
 import { useT } from "../i18n"
 import { Brand } from "./Brand"
+import { Button } from "./Button"
+import { IconButton } from "./IconButton"
 import { DONATE_URL, PRIVACY_URL, TERMS_URL, offProductionApiHost, sourceUrl } from "./externalUrls"
 
 /**
- * Zero-width non-joiner (U+200C). Interpolated into the eyebrow's `{{zwnj}}` slot (between "(" and "c") so
- * the font cannot fuse the "(c)" sequence into a single copyright glyph; the line then shows a literal
- * "501(c)(3)". Built from its code point (not a literal char) so it stays visible/reviewable in source.
+ * Zero-width non-joiner (U+200C). Interpolated into the `{{zwnj}}` slot (between "(" and "c") so the font
+ * cannot fuse the "(c)" sequence into a single copyright glyph; the line then shows a literal "501(c)(3)".
+ * Built from its code point (not a literal char) so it stays visible/reviewable in source.
  */
 const ZWNJ = String.fromCharCode(0x200c)
-const ENTER_MS = 260
+
+const FACT_KEYS = ["facts.nonprofit", "facts.tracking", "facts.photos"] as const
 
 export interface BrandAboutCardProps {
   onClose: () => void
 }
 
+/**
+ * What civfix is and who runs it, in the app's one sheet anatomy: a bottom sheet on a phone, a dialog on
+ * desktop. The facts are the three commitments people ask about (who runs it, tracking, photo location),
+ * stated plainly where someone looking for them would look.
+ */
 export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
   const styles = useStyles()
   const th = useTheme()
+  const insets = useContext(SafeAreaInsetsContext)
   const openExternal = useOpenExternal()
   const { t } = useT("about")
   const offProductionHost = offProductionApiHost()
+  const asSheet = useLayoutMode() === "compact"
 
   const closeRef = useRef<View>(null)
   useEffect(() => {
@@ -43,7 +54,7 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
     // `progress` feeds only opacity and transform, which the native driver can own.
     const enter = Animated.timing(progress, {
       toValue: 1,
-      duration: ENTER_MS,
+      duration: motion.dur.d3,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: Platform.OS !== "web",
     })
@@ -51,18 +62,11 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
     return () => enter.stop()
   }, [progress, reducedMotion])
 
-  const donate = () => {
-    void openExternal?.open(DONATE_URL)
-  }
-
-  const openLegal = (url: string) => {
+  const open = (url: string) => {
     void openExternal?.open(url)
   }
 
-  const cardTransform = [
-    { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) },
-    { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
-  ]
+  const cardTransform = [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }]
 
   return (
     <View
@@ -83,19 +87,20 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
         />
       </Animated.View>
 
-      <View style={styles.center} pointerEvents="box-none">
-        <Animated.View style={[styles.card, { opacity: progress, transform: cardTransform }]}>
-          <Pressable
-            ref={closeRef}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("close")}
-            hitSlop={8}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.close, pressed ? styles.closePressed : null]}
-          >
-            <Icon icon={iconMap.Close} size="md" color={th.colors.text3} />
-          </Pressable>
+      <View style={[styles.frame, asSheet ? styles.frameSheet : null]} pointerEvents="box-none">
+        <Animated.View
+          style={[
+            styles.card,
+            asSheet ? [styles.cardSheet, { paddingBottom: (insets?.bottom ?? 0) + th.space["4"] }] : null,
+            { opacity: progress, transform: cardTransform },
+          ]}
+        >
+          <View style={styles.header}>
+            <Brand size={28} />
+            <View style={styles.close}>
+              <IconButton ref={closeRef} icon={iconMap.Close} glyph="md" accessibilityLabel={t("close")} onPress={onClose} />
+            </View>
+          </View>
 
           <ScrollView
             style={styles.body}
@@ -103,58 +108,48 @@ export function BrandAboutCard({ onClose }: BrandAboutCardProps) {
             showsVerticalScrollIndicator={false}
             bounces={false}
           >
-            <Brand size={40} />
-            <Text variant="captionStrong" style={styles.eyebrow}>{t("eyebrow", { zwnj: ZWNJ })}</Text>
-            <Text variant="body" style={styles.lede}>{t("lede")}</Text>
-
-            <Pressable
-              onPress={donate}
-              accessibilityRole="button"
-              accessibilityLabel={t("support_civfix_a11y")}
-              {...focusRingProps}
-              style={({ pressed }) => [styles.donate, pressed ? styles.donatePressed : null]}
-            >
-              <Text variant="headline" style={styles.donateText}>{t("support_civfix")}</Text>
-              <Icon icon={iconMap.ArrowRight} size="md" color={th.colors.onAction} />
-            </Pressable>
-
-            <View style={styles.legalRow}>
-              <Pressable
-                onPress={() => openLegal(TERMS_URL)}
-                accessibilityRole="link"
-                accessibilityLabel={t("legal.terms_a11y")}
-                hitSlop={6}
-                {...focusRingProps}
-                style={({ pressed }) => (pressed ? styles.legalPressed : null)}
-              >
-                <Text variant="captionStrong" style={styles.legalLink}>{t("legal.terms")}</Text>
-              </Pressable>
-              <Text variant="caption" style={styles.legalDot}>·</Text>
-              <Pressable
-                onPress={() => openLegal(PRIVACY_URL)}
-                accessibilityRole="link"
-                accessibilityLabel={t("legal.privacy_a11y")}
-                hitSlop={6}
-                {...focusRingProps}
-                style={({ pressed }) => (pressed ? styles.legalPressed : null)}
-              >
-                <Text variant="captionStrong" style={styles.legalLink}>{t("legal.privacy")}</Text>
-              </Pressable>
-              <Text variant="caption" style={styles.legalDot}>·</Text>
-              <Pressable
-                onPress={() => openLegal(sourceUrl())}
-                accessibilityRole="link"
-                accessibilityLabel={t("legal.source_a11y")}
-                hitSlop={6}
-              {...focusRingProps}
-              >
-                <Text variant="captionStrong" style={styles.legalLink}>{t("legal.source")}</Text>
-              </Pressable>
+            <Text variant="body">{t("lede")}</Text>
+            <View style={styles.facts}>
+              {FACT_KEYS.map((key) => (
+                <Text key={key} variant="footnote" color={th.colors.text2}>
+                  {t(key, { zwnj: ZWNJ })}
+                </Text>
+              ))}
             </View>
-
+            <Button
+              label={t("donate")}
+              variant="secondary"
+              accessibilityLabel={t("donate_a11y")}
+              onPress={() => open(DONATE_URL)}
+              style={styles.donate}
+            />
+            <View style={styles.links}>
+              <Button
+                label={t("legal.terms")}
+                variant="tertiary"
+                size="compact"
+                accessibilityLabel={t("legal.terms_a11y")}
+                onPress={() => open(TERMS_URL)}
+              />
+              <Button
+                label={t("legal.privacy")}
+                variant="tertiary"
+                size="compact"
+                accessibilityLabel={t("legal.privacy_a11y")}
+                onPress={() => open(PRIVACY_URL)}
+              />
+              <Button
+                label={t("legal.source")}
+                variant="tertiary"
+                size="compact"
+                accessibilityLabel={t("legal.source_a11y")}
+                onPress={() => open(sourceUrl())}
+              />
+            </View>
             {offProductionHost ? (
-              <Text variant="caption"
-                style={styles.apiHost}
+              <Text
+                variant="caption"
+                color={th.colors.text2}
                 accessibilityLabel={t("api_host_a11y", { host: offProductionHost })}
               >
                 {t("api_host", { host: offProductionHost })}
@@ -171,91 +166,56 @@ const useStyles = makeThemedStyles((t) => ({
   scrim: {
     backgroundColor: t.colors.scrim,
   },
-  center: {
+  frame: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: t.space["5"],
+    padding: t.space["4"],
+  },
+  frameSheet: {
+    justifyContent: "flex-end",
+    padding: 0,
   },
   card: {
     width: "100%",
-    maxWidth: 340,
-    maxHeight: "86%",
+    maxWidth: 420,
+    maxHeight: "92%",
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.xl,
-    overflow: "hidden",
+    paddingTop: t.space["4"],
+    paddingHorizontal: t.space["4"],
+    paddingBottom: t.space["4"],
     ...t.shadows.overlay,
+  },
+  cardSheet: {
+    maxWidth: "100%",
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  close: {
+    marginRight: -t.space["3"],
   },
   body: {
     flexGrow: 0,
   },
   bodyContent: {
-    paddingTop: t.space["8"],
-    paddingHorizontal: t.space["6"],
-    paddingBottom: t.space["6"],
+    paddingTop: t.space["3"],
+    gap: t.space["3"],
   },
-  close: {
-    position: "absolute",
-    top: 14,
-    right: 14,
-    width: 32,
-    height: 32,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
-    zIndex: 2,
-  },
-  closePressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.92 }],
-  },
-  eyebrow: {
-    color: t.colors.text3,
-    marginTop: -t.space["1"],
-  },
-  lede: {
-    color: t.colors.text2,
-    marginTop: t.space["4"],
-    marginBottom: t.space["5"],
+  facts: {
+    gap: t.space["1"],
   },
   donate: {
+    marginTop: t.space["2"],
+  },
+  links: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    height: 50,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.action,
-    ...t.shadows.pin,
-  },
-  donatePressed: {
-    opacity: 0.95,
-    transform: [{ scale: 0.98 }],
-  },
-  donateText: {
-    color: t.colors.onAction,
-  },
-  legalRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    marginTop: t.space["4"],
-  },
-  legalLink: {
-    color: t.colors.text3,
-    textDecorationLine: "underline",
-  },
-  legalPressed: {
-    opacity: 0.6,
-  },
-  legalDot: {
-    color: t.colors.text3,
-  },
-  apiHost: {
-    textAlign: "center",
-    color: t.colors.text3,
-    marginTop: t.space["3"],
+    flexWrap: "wrap",
+    marginLeft: -t.space["3"],
   },
 }))

@@ -3,18 +3,20 @@ import Link from "next/link"
 import { legalDocument, type LegalDocumentVersion } from "@civfix/contract/legal"
 import type { LegalDocumentType } from "@civfix/contract"
 
-import { Wordmark } from "@/components/brand"
+import { PAGE_WORDMARK_SIZE, Wordmark } from "@/components/brand"
 
 import { LEGAL_ENTITY } from "./legal-entity"
 import { SOURCE } from "@/lib/source"
 
 export type LegalDocId = Extract<LegalDocumentType, "terms" | "privacy" | "cookies" | "subprocessors">
 
-const DOCS: { id: LegalDocId; href: string; label: string }[] = [
-  { id: "terms", href: "/legal/terms", label: "Terms of Service" },
-  { id: "privacy", href: "/legal/privacy", label: "Privacy Policy" },
-  { id: "cookies", href: "/legal/cookies", label: "Cookies & Storage" },
-  { id: "subprocessors", href: "/legal/subprocessors", label: "Sub-processors" },
+// `short` names the tab in the switcher, where the four have to fit one row on a phone; the page's h1
+// carries the full title.
+const DOCS: { id: LegalDocId; href: string; label: string; short: string }[] = [
+  { id: "terms", href: "/legal/terms", label: "Terms of Service", short: "Terms" },
+  { id: "privacy", href: "/legal/privacy", label: "Privacy Policy", short: "Privacy" },
+  { id: "cookies", href: "/legal/cookies", label: "Cookies & Storage", short: "Cookies" },
+  { id: "subprocessors", href: "/legal/subprocessors", label: "Sub-processors", short: "Sub-processors" },
 ]
 
 export const LEGAL_DOC_IDS: readonly LegalDocId[] = DOCS.map((doc) => doc.id)
@@ -35,6 +37,11 @@ function formatEffectiveDate(effectiveAt: string): string {
   return Number.isNaN(at.getTime()) ? effectiveAt : EFFECTIVE_DATE_FORMAT.format(at)
 }
 
+/** Versions are usually the effective date itself; repeating it in another format says nothing new. */
+function versionIsDate(document: LegalDocumentVersion): boolean {
+  return document.effectiveAt.startsWith(document.version)
+}
+
 interface LegalPageProps {
   active: LegalDocId
   title: string
@@ -49,11 +56,8 @@ export function LegalPage({ active, title, intro, children }: LegalPageProps) {
     <div className="legal-page">
       <div className="legal-shell">
         <header className="legal-top">
-          <Link href="/" aria-label="civfix home">
-            <Wordmark />
-          </Link>
-          <Link href="/" className="legal-back">
-            ← Back to map
+          <Link href="/map/" aria-label="civfix home, go to the map">
+            <Wordmark className="select-none" size={PAGE_WORDMARK_SIZE} />
           </Link>
         </header>
 
@@ -63,17 +67,19 @@ export function LegalPage({ active, title, intro, children }: LegalPageProps) {
               key={doc.id}
               href={doc.href}
               aria-current={doc.id === active ? "page" : undefined}
+              aria-label={doc.label}
             >
-              {doc.label}
+              {doc.short}
             </Link>
           ))}
         </nav>
 
         <h1 className="legal-title">{title}</h1>
         <p className="legal-meta">
-          Version {document.version} · effective {formatEffectiveDate(document.effectiveAt)}
-          {intro ? ` · ${intro}` : ""}
+          Effective {formatEffectiveDate(document.effectiveAt)}
+          {versionIsDate(document) ? null : ` (version ${document.version})`}
         </p>
+        {intro ? <p className="legal-intro">{intro}</p> : null}
 
         <article
           className="legal-prose"

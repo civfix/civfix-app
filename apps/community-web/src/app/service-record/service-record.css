@@ -1,11 +1,11 @@
 /* A registrar or court clerk very often prints this confirmation, and a `@media print` block cannot be
-   expressed as Tailwind utilities. On paper: drop the app chrome and the page's controls, flatten the
-   warm tints to ink on white for monochrome printers, and keep the verdict card and its disclaimer on
-   one sheet. `.sr-page` wraps the whole route (outside DetailShell) so these rules reach the shell's
-   own <header> / <main> without leaking to other routes. */
+   expressed as Tailwind utilities. On paper: drop the app chrome and the page's controls, print the
+   facts in ink on white for monochrome printers, and keep the verdict and its disclaimer on one sheet.
+   `.sr-page` wraps the whole route (outside DetailShell) so these rules reach the shell's own
+   <header> / <main> without leaking to other routes. */
 
 @media print {
-  /* Interactive-only chrome: the shell's sticky back bar and this page's buttons. */
+  /* Interactive-only chrome: the shell's header and this page's buttons. */
   .sr-page > div > header,
   .sr-no-print {
     display: none !important;
@@ -22,18 +22,12 @@
     padding: 0 !important;
   }
 
-  /* Ink on white: the warm moss / paper tints turn to mud on a mono laser. */
-  .sr-card {
-    background: #fff !important;
-    border: 1px solid #000 !important;
-    box-shadow: none !important;
+  /* Ink on white: the hairlines between the facts disappear on a mono laser at their screen colour. */
+  .sr-facts,
+  .sr-facts > div {
+    border-color: #000 !important;
     break-inside: avoid;
     page-break-inside: avoid;
-  }
-
-  .sr-verdict-icon {
-    background: #fff !important;
-    border: 1px solid #000 !important;
   }
 
   /* The disclaimer is the legally meaningful line; never orphan it from the verdict. */

@@ -50,9 +50,9 @@ describe("design.css re-types no token", () => {
     expect(CSS).not.toContain(":root.dark {")
   })
 
-  it("keeps hex literals out of every rule but Apple's vendor-mandated sign-in pill", () => {
+  it("keeps hex literals out of every rule", () => {
     const literals = [...CSS.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0])
-    expect(new Set(literals)).toEqual(new Set(["#000", "#fff", "#1a1a1a"]))
+    expect(literals).toEqual([])
   })
 
   it("paints the shell from the ground role", () => {

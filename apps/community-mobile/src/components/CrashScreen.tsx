@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import type { ErrorBoundaryProps } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { createI18n } from "@civfix/ui/i18n"
+import { BUTTON_HEIGHT } from "@civfix/ui"
 import { PRESSED_OPACITY_SUBTLE, type Theme } from "@/theme"
 import { resolveActiveLocale } from "@/lib/locale"
 import { queryClient } from "@/query/client"
@@ -10,8 +11,8 @@ import { purgeQueryCache } from "@/query/mmkvPersister"
 import { useAppearanceTheme } from "@/theme/appearanceTheme"
 
 const CRASH_COPY = {
-  title: "Something went wrong",
-  body: "civfix hit an unexpected problem. Try again - your reports and messages are safe.",
+  title: "civfix hit a problem",
+  body: "Try again to reload. Reports and messages you've sent are safe.",
   action: "Try again",
 }
 
@@ -90,7 +91,7 @@ function crashStyles(t: Theme) {
       alignSelf: "stretch",
       alignItems: "center",
       justifyContent: "center",
-      height: 52,
+      height: BUTTON_HEIGHT.regular,
       paddingHorizontal: t.space["5"],
       borderRadius: t.radius.pill,
       backgroundColor: t.colors.action,
@@ -99,7 +100,7 @@ function crashStyles(t: Theme) {
       opacity: PRESSED_OPACITY_SUBTLE,
     },
     actionLabel: {
-      ...t.type.body,
+      ...t.type.headline,
       color: t.colors.onAction,
     },
   })

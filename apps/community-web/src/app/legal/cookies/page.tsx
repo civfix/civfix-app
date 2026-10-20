@@ -66,7 +66,7 @@ export default function CookiesPage() {
     <LegalPage
       active="cookies"
       title="Cookies & Storage"
-      intro="The little we store on your device, and why there's no banner"
+      intro="The little we store on your device, and why there's no banner."
     >
       <section>
         <h2>1. The short version</h2>

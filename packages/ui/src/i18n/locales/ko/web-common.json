@@ -7,14 +7,14 @@
     "loading_label": "civfix 불러오는 중"
   },
   "detail": {
-    "back": "뒤로"
+    "home": "civfix 홈, 지도로 가기"
   },
   "sign_in_prompt": {
     "cta": "로그인"
   },
   "app_promo": {
     "banner_title": "civfix",
-    "banner_subtitle": "앱에서 더 빠르게 신고하세요",
+    "banner_subtitle": "카메라로 바로 신고하세요.",
     "card_title": "civfix 앱 받기",
     "card_body": "휴대폰에서 문제를 신고하고, 처리 상황을 확인하고, 정화 활동에 참여하세요.",
     "dismiss": "닫기",

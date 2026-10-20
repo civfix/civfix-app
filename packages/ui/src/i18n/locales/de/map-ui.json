@@ -87,5 +87,12 @@
     "stalled_title": "Dein Gebiet wurde nicht gefunden",
     "stalled_body": "Teile deinen Standort, um die Karte dort zu öffnen, wo du bist. Du kannst trotzdem ein Problem melden und es per Adresse setzen.",
     "use_location": "Meinen Standort verwenden"
+  },
+  "first_run_hint": {
+    "title": "Nadeln sind Meldungen und Events",
+    "body": "Gelbe Nadeln sind Events zum Mitmachen, die anderen sind Meldungen, nach Art gefärbt. Um ein Problem an einer Stelle zu melden, halte die Karte dort gedrückt.",
+    "body_pointer": "Gelbe Nadeln sind Events zum Mitmachen, die anderen sind Meldungen, nach Art gefärbt. Um ein Problem an einer Stelle zu melden, klicke dort mit der rechten Maustaste auf die Karte.",
+    "emergency": "civfix ist nicht für Notfälle. Ruf 911 an.",
+    "dismiss": "Hinweis schließen"
   }
 }

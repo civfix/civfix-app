@@ -5,3 +5,4 @@
 export const MAP_FILTERS_STORAGE_ID = "civfix.ui.filters"
 export const SIDEBAR_STORAGE_ID = "civfix.ui.sidebar"
 export const APP_PROMO_STORAGE_ID = "civfix.ui.app-promo"
+export const FIRST_RUN_STORAGE_ID = "civfix.ui.first-run"

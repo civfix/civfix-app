@@ -71,7 +71,7 @@ export default function SubprocessorsPage() {
     <LegalPage
       active="subprocessors"
       title="Sub-processors"
-      intro="Third parties that help us run civfix"
+      intro="Third parties that help us run civfix."
     >
       <section>
         <p>
@@ -82,7 +82,7 @@ export default function SubprocessorsPage() {
           <a href="/legal/privacy">Privacy Policy</a>.
         </p>
         <div className="legal-table-wrap">
-          <table>
+          <table className="legal-table-stack">
             <thead>
               <tr>
                 <th scope="col">Sub-processor</th>
@@ -97,9 +97,9 @@ export default function SubprocessorsPage() {
                   <th scope="row">
                     {r.name}
                   </th>
-                  <td>{r.purpose}</td>
-                  <td>{r.data}</td>
-                  <td>{r.location}</td>
+                  <td data-label="Purpose">{r.purpose}</td>
+                  <td data-label="Personal data processed">{r.data}</td>
+                  <td data-label="Location">{r.location}</td>
                 </tr>
               ))}
             </tbody>

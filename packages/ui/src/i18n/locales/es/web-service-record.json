@@ -24,5 +24,7 @@
   "period": "Periodo",
   "period_value": "del {{start}} al {{end}}",
   "communities": "Comunidades",
-  "print": "Imprimir esta página"
+  "print": "Imprimir esta página",
+  "withdrawn_on": "Retirado el {{date}}",
+  "issued_heading": "Registro tal como se emitió"
 }

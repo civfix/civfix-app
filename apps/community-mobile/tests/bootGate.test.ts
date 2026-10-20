@@ -315,7 +315,7 @@ test("the splash offers the connecting line and the retry the model asks for", (
   assert.match(splash, /t\("boot\.still_connecting"\)/)
   assert.match(splash, /showRetry \? \(/)
   assert.match(splash, /onPress=\{retrySessionRestore\}/)
-  assert.match(splash, /if \(reduceMotion\) \{\n\s+appear\.value = 1/)
+  assert.doesNotMatch(splash, /react-native-reanimated/)
 })
 
 test("a shared request is only joined by callers under the same key: a token write starts a fresh one", async () => {

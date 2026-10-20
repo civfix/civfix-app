@@ -3,9 +3,14 @@
 import * as React from "react"
 
 import { UNSUBSCRIBE_TOKEN_MAX, UNSUBSCRIBE_TOKEN_MIN } from "@civfix/contract"
-import { Trans, useT } from "@civfix/ui/i18n"
+import { useRouter } from "next/navigation"
+import { useT } from "@civfix/ui/i18n"
 
+import { DetailShell } from "@/components/detail-shell"
+import { PageButton } from "@/components/standalone/page-button"
+import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
+import { useIsAuthenticated } from "@/hooks/use-auth"
 
 export function unsubscribeTokenFromSearch(search: string | null | undefined): string | null {
   const value = new URLSearchParams(search ?? "").get("t")
@@ -20,6 +25,10 @@ type Phase = "working" | "done" | "unusable"
 
 export function UnsubscribeView() {
   const { t } = useT("web-unsubscribe")
+  const router = useRouter()
+  // Notification settings sit behind sign-in, and many people unsubscribing here are guests without an
+  // account, so the way to settings is offered only to someone who can open it.
+  const signedIn = useIsAuthenticated()
   const [phase, setPhase] = React.useState<Phase>("working")
   const started = React.useRef(false)
 
@@ -42,38 +51,24 @@ export function UnsubscribeView() {
       .catch(() => setPhase("unusable"))
   }, [])
 
+  const settings = signedIn ? (
+    <PageButton label={t("settings_action")} variant="secondary" onPress={() => router.push("/notifications/prefs")} />
+  ) : null
+
   return (
-    <main className="unsub-page">
-      <div className="unsub-shell" aria-live="polite">
-        {phase === "working" ? (
-          <>
-            <h1>{t("working.title")}</h1>
-            <p>{t("working.body")}</p>
-          </>
-        ) : null}
-
-        {phase === "done" ? (
-          <>
-            <h1>{t("done.title")}</h1>
-            <p>{t("done.body")}</p>
-          </>
-        ) : null}
-
-        {phase === "unusable" ? (
-          <>
-            <h1>{t("unusable.title")}</h1>
-            <p>{t("unusable.body")}</p>
-          </>
-        ) : null}
-
-        <p>
-          <Trans
-            t={t}
-            i18nKey="settings_prompt"
-            components={[<a key="settings" href="/notifications/prefs" />]}
-          />
-        </p>
-      </div>
-    </main>
+    <DetailShell>
+      {phase === "working" ? (
+        <PageState title={t("working.title")} live />
+      ) : phase === "done" ? (
+        <PageState title={t("done.title")} body={t("done.body")} actions={settings} live />
+      ) : (
+        <PageState
+          title={t("unusable.title")}
+          body={t(signedIn ? "unusable.body" : "unusable.body_guest")}
+          actions={settings}
+          live
+        />
+      )}
+    </DetailShell>
   )
 }

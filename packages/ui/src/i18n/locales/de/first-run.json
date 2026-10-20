@@ -1,0 +1,31 @@
+{
+  "title": "Profil einrichten",
+  "preview": {
+    "caption": "So sehen andere dich auf civfix.",
+    "name_placeholder": "Dein Name",
+    "handle_placeholder": "@…",
+    "a11y": "Vorschau: {{name}}, {{handle}}"
+  },
+  "name": {
+    "label": "Anzeigename",
+    "placeholder": "Dein Name"
+  },
+  "handle": {
+    "label": "Handle",
+    "rule": "3–20 Buchstaben, Ziffern oder Unterstriche. Du kannst ihn alle 30 Tage einmal ändern.",
+    "invalid": "Verwende 3–20 Buchstaben, Ziffern oder Unterstriche.",
+    "checking": "Wird geprüft…",
+    "available": "@{{handle}} ist verfügbar.",
+    "taken": "@{{handle}} ist vergeben. Versuche einen anderen.",
+    "check_failed": "Dieser Handle konnte nicht geprüft werden.",
+    "retry": "Erneut versuchen"
+  },
+  "finish": "Einrichtung abschließen",
+  "saving": "Wird gespeichert…",
+  "sign_out": "Nicht du? Abmelden",
+  "errors": {
+    "validation": "Prüfe Namen und Handle und versuche es dann erneut.",
+    "conflict": "Dieser Handle wurde gerade vergeben. Versuche einen anderen.",
+    "fallback": "Dein Profil konnte nicht gespeichert werden. Versuche es erneut."
+  }
+}

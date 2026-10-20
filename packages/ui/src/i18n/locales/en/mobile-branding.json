@@ -6,8 +6,7 @@
     "still_connecting": "Still connecting…",
     "retry": "Try again",
     "offline_title": "Can't reach civfix",
-    "offline_body": "civfix couldn't reach the server. Check your connection, then try again.",
+    "offline_body": "Check your connection, then try again.",
     "sign_out": "Sign out"
-  },
-  "nonprofit_tagline": "A registered 501(c)(3) non-profit."
+  }
 }

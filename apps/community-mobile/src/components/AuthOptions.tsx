@@ -1,8 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react"
-import { View, Platform } from "react-native"
+import React, { useCallback, useState } from "react"
+import { Platform } from "react-native"
 import { useRouter, useLocalSearchParams, usePathname } from "expo-router"
-import Ionicons from "@expo/vector-icons/Ionicons"
-import { Apple, Globe, Mail } from "lucide-react-native/icons"
 import * as AppleAuthentication from "expo-apple-authentication"
 import {
   GoogleSignin,
@@ -10,9 +8,13 @@ import {
   isErrorWithCode,
   statusCodes,
 } from "@react-native-google-signin/google-signin"
-import type { OAuthProvider } from "@civfix/contract"
-import { makeThemedStyles, useTheme } from "@/theme"
-import { KeyboardRevealGroup, Text, Button, TextField, announce } from "@civfix/ui"
+import { ErrorCode, toAppError, type OAuthProvider } from "@civfix/contract"
+import {
+  SignInChoices,
+  SignInEmailStep,
+  isPlausibleEmail,
+  type SignInProvider,
+} from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 import { signInWithApple, signInWithGoogle, requestEmailOtp } from "@/auth/signIn"
 import { friendlyError, oauthError } from "@/lib/errors"
@@ -21,9 +23,7 @@ import { shouldReplaceOnSignIn } from "@/lib/authResume"
 import { toResumeHref } from "@/lib/links"
 import { GOOGLE_WEB_CLIENT_ID, GOOGLE_IOS_CLIENT_ID } from "@/config"
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-type Busy = "apple" | "google" | "email" | null
+type Busy = SignInProvider | "email" | null
 
 function isAppleCancel(err: unknown): boolean {
   return (
@@ -38,31 +38,30 @@ function isGoogleCancel(err: unknown): boolean {
   return isErrorWithCode(err) && err.code === statusCodes.SIGN_IN_CANCELLED
 }
 
+/** The choices and email steps of sign-in; the code step is its own route, `auth/otp`. */
 export function AuthOptions({
+  step,
+  onStepChange,
   enabled,
   onHandoff,
   next: nextProp,
 }: {
+  step: "choices" | "email"
+  onStepChange: (step: "choices" | "email") => void
   enabled: readonly OAuthProvider[]
   onHandoff?: () => void
   next?: string
 }) {
-  const { t } = useT("mobile-auth-signin")
-  const th = useTheme()
-  const styles = useStyles()
+  const { t } = useT("auth")
   const router = useRouter()
   const pathname = usePathname()
   const params = useLocalSearchParams<{ next?: string }>()
   const next = toResumeHref(nextProp ?? params.next) ?? HOME_HREF
 
   const [email, setEmail] = useState("")
-  const [emailMode, setEmailMode] = useState(false)
   const [busy, setBusy] = useState<Busy>(null)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (error) announce(error)
-  }, [error])
+  const [rateLimited, setRateLimited] = useState(false)
 
   const goNext = useCallback(() => {
     if (!shouldReplaceOnSignIn(pathname, next)) return
@@ -147,8 +146,9 @@ export function AuthOptions({
 
   const onEmail = useCallback(async () => {
     setError(null)
+    setRateLimited(false)
     const trimmed = email.trim().toLowerCase()
-    if (!EMAIL_RE.test(trimmed)) {
+    if (!isPlausibleEmail(trimmed)) {
       setError(t("email.invalid"))
       return
     }
@@ -162,6 +162,7 @@ export function AuthOptions({
       })
     } catch (err) {
       setError(friendlyError(t, err))
+      setRateLimited(toAppError(err).code === ErrorCode.RATE_LIMITED)
     } finally {
       setBusy(null)
     }
@@ -169,113 +170,33 @@ export function AuthOptions({
 
   const showApple = enabled.includes("apple") && Platform.OS === "ios"
   const showGoogle = enabled.includes("google") && !!GOOGLE_WEB_CLIENT_ID
-  const showEmail = enabled.includes("email")
+
+  if (step === "email") {
+    return (
+      <SignInEmailStep
+        email={email}
+        onEmailChange={(value) => {
+          setError(null)
+          setEmail(value)
+        }}
+        onSubmit={() => void onEmail()}
+        submitting={busy === "email"}
+        error={error}
+        rateLimited={rateLimited}
+      />
+    )
+  }
 
   return (
-    <View style={styles.actions}>
-      {showApple ? (
-        <Button
-          label={t("button.apple")}
-          icon={Apple}
-          loading={busy === "apple"}
-          disabled={busy !== null && busy !== "apple"}
-          onPress={() => void onApple()}
-        />
-      ) : null}
-
-      {showGoogle ? (
-        <Button
-          label={t("button.google")}
-          variant="secondary"
-          icon={Globe}
-          loading={busy === "google"}
-          disabled={busy !== null && busy !== "google"}
-          onPress={() => void onGoogle()}
-        />
-      ) : null}
-
-      {showEmail && !emailMode ? (
-        <Button
-          label={t("button.email")}
-          variant="secondary"
-          icon={Mail}
-          disabled={busy !== null}
-          onPress={() => {
-            setError(null)
-            setEmailMode(true)
-          }}
-        />
-      ) : null}
-
-      {showEmail && emailMode ? (
-        <KeyboardRevealGroup style={styles.emailBlock}>
-          <TextField
-            label={t("email.label")}
-            placeholder={t("email.placeholder")}
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            returnKeyType="go"
-            autoFocus
-            onSubmitEditing={() => void onEmail()}
-          />
-          <Button
-            label={t("email.send_code")}
-            loading={busy === "email"}
-            onPress={() => void onEmail()}
-            style={styles.sendBtn}
-          />
-        </KeyboardRevealGroup>
-      ) : null}
-
-      {error ? (
-        <View style={styles.errorRow}>
-          <Ionicons name="alert-circle" size={16} color={th.colors.danger} />
-          <Text variant="caption" color={th.colors.danger} style={styles.errorText}>
-            {error}
-          </Text>
-        </View>
-      ) : null}
-
-      <View style={styles.privacyRow}>
-        <Ionicons name="lock-closed-outline" size={13} color={th.colors.text3} />
-        <Text variant="caption" style={styles.privacy}>
-          {t("privacy.disclaimer")}
-        </Text>
-      </View>
-    </View>
+    <SignInChoices
+      onApple={showApple ? () => void onApple() : undefined}
+      onGoogle={showGoogle ? () => void onGoogle() : undefined}
+      onEmail={() => {
+        setError(null)
+        onStepChange("email")
+      }}
+      busy={busy === "apple" || busy === "google" ? busy : null}
+      error={error}
+    />
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  actions: {
-    gap: t.space["3"],
-  },
-  emailBlock: {
-    gap: t.space["3"],
-  },
-  sendBtn: {
-    marginTop: t.space["1"],
-  },
-  errorRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: t.space["2"],
-    paddingHorizontal: t.space["1"],
-  },
-  errorText: {
-    flex: 1,
-  },
-  privacyRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    marginTop: t.space["2"],
-  },
-  privacy: {
-    textAlign: "center",
-  },
-}))

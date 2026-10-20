@@ -87,5 +87,12 @@
     "stalled_title": "Couldn't find your area",
     "stalled_body": "Share your location to open the map where you are. You can still report a problem and place it by address.",
     "use_location": "Use my location"
+  },
+  "first_run_hint": {
+    "title": "Pins are reports and events",
+    "body": "Amber pins are events you can join; the others are reports, colored by kind. To report a problem at a spot, press and hold the map there.",
+    "body_pointer": "Amber pins are events you can join; the others are reports, colored by kind. To report a problem at a spot, right-click the map there.",
+    "emergency": "civfix isn't for emergencies. Call 911.",
+    "dismiss": "Close tip"
   }
 }

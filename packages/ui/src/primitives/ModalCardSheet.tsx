@@ -12,23 +12,20 @@ import {
 } from "react-native"
 import { SafeAreaInsetsContext } from "react-native-safe-area-context"
 import {
-  focusRingProps,
   makeThemedStyles,
   motion,
   useTheme,
-  webCursorPointer,
-  webHover,
   webScrimProps,
-  webTransition,
   useLayoutMode,
   type Theme,
 } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { Text } from "../typography"
 import { announce } from "../announce"
 import { IosKeyboardAvoidingView } from "../shell/IosKeyboardAvoidingView"
 import { makeKeyboardAwareScrollHost } from "../shell/KeyboardAwareScroll"
 import { PLAIN_SCROLL_HOST, ScrollHostProvider } from "../shell/ScrollHost"
 import { useKeyboardReserve } from "../shell/useKeyboardReserve"
+import { BackButton } from "../shell/ScreenHeader"
 import { menuScrimStyle, useMenuMotion, type MenuMotionRecipes } from "./menuMotion"
 import { ToastOutlet } from "./Toast"
 import { useModalClosed } from "./useModalClosed"
@@ -81,6 +78,16 @@ export interface ModalCardSheetProps {
   bodyContentStyle?: StyleProp<ViewStyle>
   cardStyle?: StyleProp<ViewStyle>
   fullBleed?: boolean
+  /** A step back inside the sheet (a multi-step flow), drawn as the shared chevron before the title. */
+  onBack?: () => void
+  backLabel?: string
+  /** The close cross: shown by default only full-bleed, where there is no backdrop to tap. */
+  closeButton?: boolean
+  /**
+   * Where the desktop dialog sits. A multi-step flow passes "top" so its title stays put while the steps
+   * change height; a centred dialog would move it on every step.
+   */
+  dialogAnchor?: "center" | "top"
   children: React.ReactNode
 }
 
@@ -98,6 +105,10 @@ export function ModalCardSheet({
   bodyContentStyle,
   cardStyle,
   fullBleed = false,
+  onBack,
+  backLabel,
+  closeButton = fullBleed,
+  dialogAnchor = "center",
   children,
 }: ModalCardSheetProps) {
   const styles = useStyles()
@@ -139,7 +150,7 @@ export function ModalCardSheet({
         <IosKeyboardAvoidingView
           style={[
             styles.avoider,
-            asSheet ? styles.avoiderSheet : null,
+            asSheet ? styles.avoiderSheet : dialogAnchor === "top" ? styles.avoiderTop : null,
             fullBleed ? styles.avoiderFull : null,
             kbReserve > 0 ? { paddingBottom: (fullBleed ? 0 : t.space["4"]) + kbReserve } : null,
           ]}
@@ -159,27 +170,18 @@ export function ModalCardSheet({
                 fullBleed ? { paddingTop: (insets?.top ?? 0) + t.space["2"] } : null,
               ]}
             >
+              {onBack && backLabel ? (
+                <View style={styles.backSlot}>
+                  <BackButton onPress={onBack} accessibilityLabel={backLabel} />
+                </View>
+              ) : null}
               <Text variant="title3" style={styles.title} numberOfLines={1} accessibilityRole="header">
                 {title}
               </Text>
-              {fullBleed ? (
-                <Pressable
-                  onPress={backdropDismissDisabled ? undefined : onClose}
-                  accessibilityRole="button"
-                  accessibilityLabel={dismissLabel}
-                  accessibilityState={{ disabled: backdropDismissDisabled }}
-                  hitSlop={8}
-                  {...focusRingProps}
-                  style={(state) => [
-                    styles.closeBtn,
-                    webCursorPointer,
-                    webTransition,
-                    webHover(state) ? styles.closeBtnHovered : null,
-                    state.pressed ? styles.closeBtnPressed : null,
-                  ]}
-                >
-                  <Icon icon={iconMap.Close} size="md" color={t.colors.text} />
-                </Pressable>
+              {closeButton && !backdropDismissDisabled ? (
+                <View style={styles.closeSlot}>
+                  <BackButton kind="close" onPress={onClose} accessibilityLabel={dismissLabel} />
+                </View>
               ) : null}
             </View>
 
@@ -282,6 +284,10 @@ const useStyles = makeThemedStyles((t) => ({
     padding: 0,
     justifyContent: "flex-end",
   },
+  avoiderTop: {
+    justifyContent: "flex-start",
+    paddingTop: t.space["16"] + t.space["8"],
+  },
   cardSheet: {
     maxWidth: "100%",
     maxHeight: "92%",
@@ -297,6 +303,15 @@ const useStyles = makeThemedStyles((t) => ({
   },
   title: {
     flex: 1,
+  },
+  // The 44pt box overhangs the card padding so the chevron lines up with the content edge.
+  backSlot: {
+    marginLeft: -t.space["3"],
+    marginVertical: -t.space["2"],
+  },
+  closeSlot: {
+    marginRight: -t.space["3"],
+    marginVertical: -t.space["2"],
   },
   actions: {
     flexDirection: "row",
@@ -323,19 +338,6 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.separator,
-  },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeBtnHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  closeBtnPressed: {
-    opacity: 0.85,
   },
   errorFull: {
     paddingHorizontal: t.space["4"],

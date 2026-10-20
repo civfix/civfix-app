@@ -25,6 +25,8 @@ import { detailTrailingActionFor, type DetailTrailingAction } from "./detailTrai
 import { DetailTrailingButton } from "./DetailTrailingButton"
 import { cardStackOf, expandedFramePlan, NAV_FOOTPRINT, NAV_LEFT, NAV_TOP } from "./expandedFramePlan"
 import { DROP_PIN_CLEARANCE, DropPinPopover } from "./DropPinPopover"
+import { MapFirstRunHint } from "./MapFirstRunHint"
+import { useRetireMapHintOnUse } from "./useRetireMapHint"
 import { cssTransition } from "./motionCss"
 import { surfaceKey } from "./bodyLayout"
 import { clearOcclusionLeft, writeOcclusionLeft } from "./occlusionVar"
@@ -42,6 +44,10 @@ type RenderBody = NonNullable<AppShellProps["renderBody"]>
 
 const RESIZE_HANDLE_W = 18
 const RESIZE_STEP = 24
+// Room for the map's zoom buttons in the bottom-right corner, so the hint never sits on them.
+const HINT_CLEAR_OF_ZOOM = 72
+// The map credit sits along the bottom-left edge and must stay readable (licence), so the hint rides above it.
+const HINT_CLEAR_OF_CREDIT = 48
 const ADJUST_ACTIONS = [{ name: "increment" }, { name: "decrement" }]
 
 const CARD_SHOW_TRANSITION = cssTransition(["opacity", "transform"], motion.bodyPush)
@@ -85,6 +91,7 @@ export function ExpandedShell({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("nav")
+  useRetireMapHintOnUse()
   const { width, height } = useWindowDimensions()
   const liveStack = useNavStore((s) => s.stack)
   const liveActive = useNavStore((s) => s.active)
@@ -279,6 +286,15 @@ export function ExpandedShell({
       >
         <View style={styles.resizeGrip} pointerEvents="none" />
       </Animated.View>
+
+      {held.active ? null : (
+        <MapFirstRunHint
+          pointer
+          bottom={HINT_CLEAR_OF_CREDIT}
+          left={NAV_LEFT + (cardVisible ? cardWidth : 0) + th.space["4"]}
+          right={HINT_CLEAR_OF_ZOOM}
+        />
+      )}
     </>
   )
 }

@@ -251,10 +251,9 @@ describe("the picker surface fetches bounded regions and keeps map and list in s
     expect(chips).toContain("onPress={allOn ? onClear : onAll}")
   })
 
-  it("the full-bleed close button obeys the same busy lock as the backdrop", () => {
-    const closeBtn = sliceBetween(modalSheet, "{fullBleed ? (", "iconMap.Close")
-    expect(closeBtn).toContain("onPress={backdropDismissDisabled ? undefined : onClose}")
-    expect(closeBtn).toContain("accessibilityState={{ disabled: backdropDismissDisabled }}")
+  it("the close button obeys the same busy lock as the backdrop: it is not drawn while the backdrop is locked", () => {
+    const closeBtn = sliceBetween(modalSheet, "{closeButton && !backdropDismissDisabled ? (", "</View>")
+    expect(closeBtn).toContain('<BackButton kind="close" onPress={onClose} accessibilityLabel={dismissLabel} />')
   })
 
   it("names the web map container a region, not just a label", () => {

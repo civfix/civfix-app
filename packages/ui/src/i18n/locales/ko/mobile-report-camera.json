@@ -1,12 +1,12 @@
 {
   "header": {
-    "title": "새 신고"
+    "title": "문제 신고하기"
   },
   "gate": {
     "camera": {
       "title": "카메라 접근 권한",
       "body": "civfix는 신고할 문제를 촬영하려고 카메라를 사용합니다. 이미 있는 사진이나 동영상을 선택해도 됩니다.",
-      "continue": "계속",
+      "continue": "카메라 허용",
       "open_settings": "설정 열기"
     },
     "no_camera": {

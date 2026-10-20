@@ -24,5 +24,7 @@
   "period": "Zeitraum",
   "period_value": "{{start}} bis {{end}}",
   "communities": "Communities",
-  "print": "Diese Seite drucken"
+  "print": "Diese Seite drucken",
+  "withdrawn_on": "Zurückgezogen am {{date}}",
+  "issued_heading": "Nachweis wie ausgestellt"
 }

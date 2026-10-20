@@ -60,7 +60,7 @@ function Splash() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "var(--paper)",
+        background: "var(--bg)",
       }}
     >
       <Wordmark className="cf-splash-mark" />

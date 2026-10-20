@@ -2,12 +2,9 @@ import { useEffect, useState } from "react"
 import * as SplashScreen from "expo-splash-screen"
 import { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated"
 import type { BootPhase } from "@/boot/bootGateModel"
-import type { AuthStatus } from "@/lib/lifecycleTypes"
 import { useBootPhase } from "@/hooks/useBootGate"
-import { useOnboardingStore } from "@/store/onboardingStore"
 
 const SPLASH_WATCHDOG_MS = 5000
-const MIN_SPLASH_MS = 1700
 const GATE_FADE_MS = 450
 
 export interface FontLoadState {
@@ -23,7 +20,7 @@ export interface LaunchGate {
   boot: { phase: BootPhase }
 }
 
-export function useLaunchGate({ loaded, error }: FontLoadState, status: AuthStatus): LaunchGate {
+export function useLaunchGate({ loaded, error }: FontLoadState): LaunchGate {
   const [fontWaitElapsed, setFontWaitElapsed] = useState(false)
   useEffect(() => {
     if (loaded || error) return
@@ -38,25 +35,9 @@ export function useLaunchGate({ loaded, error }: FontLoadState, status: AuthStat
     void SplashScreen.hideAsync().catch(() => undefined)
   }, [fontsReady])
 
-  const [minSplashElapsed, setMinSplashElapsed] = useState(false)
-  useEffect(() => {
-    if (!fontsReady) return
-    const t = setTimeout(() => setMinSplashElapsed(true), MIN_SPLASH_MS)
-    return () => clearTimeout(t)
-  }, [fontsReady])
-
   const phase = useBootPhase()
 
-  const gateActive =
-    !fontsReady ||
-    phase === "connecting" ||
-    phase === "offline" ||
-    (status === "authed" && !minSplashElapsed)
-
-  const setGateActive = useOnboardingStore((s) => s.setGateActive)
-  useEffect(() => {
-    setGateActive(gateActive)
-  }, [gateActive, setGateActive])
+  const gateActive = !fontsReady || phase === "connecting" || phase === "offline"
 
   const [gateMounted, setGateMounted] = useState(gateActive)
   const gateOpacity = useSharedValue(1)

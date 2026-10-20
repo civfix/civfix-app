@@ -1,12 +1,12 @@
 {
   "header": {
-    "title": "Neue Meldung"
+    "title": "Problem melden"
   },
   "gate": {
     "camera": {
       "title": "Kamerazugriff",
       "body": "civfix nutzt die Kamera, um das gemeldete Problem zu fotografieren. Du kannst auch ein vorhandenes Foto oder Video wählen.",
-      "continue": "Weiter",
+      "continue": "Kamera erlauben",
       "open_settings": "Einstellungen öffnen"
     },
     "no_camera": {

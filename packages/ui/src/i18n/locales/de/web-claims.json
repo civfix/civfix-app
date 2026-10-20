@@ -1,5 +1,4 @@
 {
-  "backToMap": "Zur Karte",
   "linking": "Meldung wird verknüpft...",
   "empty": {
     "title": "Nichts zum Beanspruchen",
@@ -9,17 +8,11 @@
   "intro": {
     "title": "Meldung beanspruchen",
     "body": "Verknüpfe diese Meldung mit einem Konto, um den Status zu verfolgen, Updates zu erhalten und der Stadt zu antworten.",
-    "signIn": "Anmelden und beanspruchen",
-    "value": {
-      "status": "Status von eingereicht bis gelöst verfolgen",
-      "notified": "Benachrichtigungen bei Stadtantworten",
-      "onePlace": "Alle Meldungen an einem Ort"
-    }
+    "signIn": "Anmelden und beanspruchen"
   },
   "linked": {
     "title": "Meldung verknüpft",
     "body": "Diese Meldung ist jetzt in deinem Konto. Wir halten dich auf dem Laufenden.",
-    "viewReport": "Meldung ansehen",
     "yourReports": "Zu meinen Meldungen"
   },
   "error": {

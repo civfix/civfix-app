@@ -7,6 +7,8 @@ import { Text, Icon, iconMap } from "../typography"
 import { useNavStore } from "../nav"
 import { useLocale, useT } from "../i18n"
 import { formatHoursDisplay } from "./formatHours"
+
+export { sharedRanks } from "./leaderboardRanks"
 import { SEARCH_RESULT_CARD_LAYOUT } from "./search/searchResultsModel"
 
 export type LeaderboardRowEmphasis = "accent" | "ink"
@@ -15,9 +17,11 @@ export interface LeaderboardRowProps {
   entry: LeaderboardEntryDTO
   you?: boolean
   emphasis?: LeaderboardRowEmphasis
+  /** The rank to print when ties share one (see `sharedRanks`); the server's own rank otherwise. */
+  rank?: number
 }
 
-export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: LeaderboardRowProps) {
+export function LeaderboardRow({ entry, you = false, emphasis = "accent", rank = entry.rank }: LeaderboardRowProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("leaderboard")
@@ -28,7 +32,7 @@ export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: Lead
     <Pressable
       onPress={() => useNavStore.getState().push({ kind: "person", id: entry.handle ?? entry.userId })}
       accessibilityRole="button"
-      accessibilityLabel={t("row.a11y", { rank: entry.rank, name, hours })}
+      accessibilityLabel={t("row.a11y", { rank, name, hours })}
       accessibilityHint={t("event-dashboard:top_volunteers.open_hint")}
       {...focusRingProps}
       style={(state) => [
@@ -40,7 +44,7 @@ export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: Lead
         state.pressed ? styles.pressed : null,
       ]}
     >
-      <Text variant="headline" style={styles.leaderRank} numberOfLines={1}>{entry.rank}</Text>
+      <Text variant="headline" numeric style={styles.leaderRank} numberOfLines={1}>{rank}</Text>
       <Avatar
         name={entry.name}
         seed={entry.userId}
@@ -52,9 +56,10 @@ export function LeaderboardRow({ entry, you = false, emphasis = "accent" }: Lead
         <View style={styles.leaderNameRow}>
           <Text variant="headline" style={styles.leaderName} numberOfLines={1}>{name}</Text>
         </View>
-        {entry.handle ? <Text variant="captionStrong" style={styles.leaderHandle} numberOfLines={1}>@{entry.handle}</Text> : null}
+        {entry.handle ? <Text variant="footnote" style={styles.leaderHandle} numberOfLines={1}>@{entry.handle}</Text> : null}
       </View>
       <Text variant="footnoteStrong"
+        numeric
         style={[styles.leaderHours, emphasis === "ink" ? styles.leaderHoursInk : null]}
         numberOfLines={1}
       >
@@ -81,12 +86,12 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   rowHovered: { backgroundColor: t.colors.fill, borderColor: t.colors.outline },
-  rowCopy: { flex: 1, minWidth: 0, gap: t.space["1"] },
+  rowCopy: { flex: 1, minWidth: 0 },
   leaderRank: {
     width: t.space["6"],
     flexShrink: 0,
     textAlign: "center",
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   leaderNameRow: { flexDirection: "row", alignItems: "center", gap: t.space["1"], minWidth: 0 },
   leaderName: {
@@ -94,7 +99,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text,
   },
   leaderHandle: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   leaderHours: {
     flexShrink: 0,

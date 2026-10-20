@@ -7,14 +7,14 @@
     "loading_label": "Cargando civfix"
   },
   "detail": {
-    "back": "Volver"
+    "home": "Inicio de civfix, ir al mapa"
   },
   "sign_in_prompt": {
     "cta": "Iniciar sesión"
   },
   "app_promo": {
     "banner_title": "civfix",
-    "banner_subtitle": "Informa de problemas más rápido en la app",
+    "banner_subtitle": "Reporta con tu cámara.",
     "card_title": "Consigue la app de civfix",
     "card_body": "Informa de problemas, sigue las reparaciones y únete a limpiezas desde tu teléfono.",
     "dismiss": "Descartar",

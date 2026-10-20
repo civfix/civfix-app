@@ -43,7 +43,7 @@ describe("the Terms links are reachable outside the checkbox", () => {
   })
 
   it("keeps the row and the checkbox target tall enough to hit", () => {
-    expect(terms).toContain("minHeight: 52")
+    expect(terms).toMatch(/row: \{[^}]*minHeight: MIN_TOUCH_TARGET,/)
     expect(terms).toMatch(/check: \{[^}]*minHeight: MIN_TOUCH_TARGET,/)
     expect(expectThemeTouchTarget(terms)).toBe(44)
   })

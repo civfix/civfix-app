@@ -2,16 +2,14 @@
 
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ShieldCheck, CheckCircle2, MapPin, Loader2, ArrowRight } from "lucide-react"
 import { ErrorCode, type ReportDTO, toAppError } from "@civfix/contract"
 
 import { useT } from "@civfix/ui/i18n"
 
 import { DetailShell } from "@/components/detail-shell"
-import { EmptyState } from "@/components/ui/empty-state"
-import { StatusBadge } from "@civfix/ui"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { PageState } from "@/components/standalone/page-state"
+import { ReportRowView, reportKindLabelKey, reportThumbUrl } from "@civfix/ui"
+import { PageButton } from "@/components/standalone/page-button"
 import { api } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
 import { replaceUrlInPlace } from "@/lib/replace-url"
@@ -47,7 +45,7 @@ export function ClaimView() {
   const [claimCode, setClaimCode] = React.useState<string | null>(queryCode)
   const [phase, setPhase] = React.useState<Phase>("intro")
   const [report, setReport] = React.useState<ReportDTO | null>(null)
-  const [error, setError] = React.useState<string | null>(null)
+  const [error, setError] = React.useState<ClaimError | null>(null)
   const [nudgeFailed, setNudgeFailed] = React.useState(false)
   const [nudgeAttempt, setNudgeAttempt] = React.useState(0)
   const claimAttempted = React.useRef(false)
@@ -126,7 +124,7 @@ export function ClaimView() {
         setPhase("done")
       },
       onError: (err) => {
-        setError(claimErrorMessage(err, t))
+        setError(claimError(err, t))
         setPhase("error")
       },
     })
@@ -140,14 +138,15 @@ export function ClaimView() {
   }, [isAuthenticated, claimCode, phase, runClaim])
 
   return (
-    <DetailShell backLabel={t("backToMap")}>
+    <DetailShell>
       {phase === "done" && report ? (
         <ClaimedReport report={report} />
       ) : phase === "claiming" ? (
         <ClaimingState />
       ) : phase === "error" ? (
         <ErrorState
-          message={error ?? t("error.generic")}
+          message={error?.message ?? t("error.generic")}
+          onYourReports={error?.final ? () => router.push("/reports") : undefined}
           onRetry={() => {
             claimAttempted.current = false
             setPhase("intro")
@@ -208,146 +207,119 @@ function Intro({
   const { t } = useT("web-claims")
   if (!hasCode) {
     return (
-      <EmptyState
-        icon={<ShieldCheck className="h-6 w-6" aria-hidden="true" />}
+      <PageState
         title={t("empty.title")}
-        titleAs="h1"
         body={t("empty.body")}
-        action={
-          <Button variant="outline" onClick={onBrowse}>
-            {t("empty.action")}
-          </Button>
-        }
+        actions={<PageButton label={t("empty.action")} variant="secondary" onPress={onBrowse} />}
       />
     )
   }
-
   return (
-    <div className="text-center">
-      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-primary">
-        <ShieldCheck className="h-7 w-7" aria-hidden="true" />
-      </span>
-      <h1 className="font-display text-title1 font-bold text-text">{t("intro.title")}</h1>
-      <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("intro.body")}</p>
-
-      <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left">
-        <ValueItem>{t("intro.value.status")}</ValueItem>
-        <ValueItem>{t("intro.value.notified")}</ValueItem>
-        <ValueItem>{t("intro.value.onePlace")}</ValueItem>
-      </ul>
-
-      <div className="mt-6 flex justify-center">
-        {isAuthenticated ? (
-          <p className="inline-flex items-center gap-2 text-body text-text-3">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            {t("linking")}
-          </p>
+    <PageState
+      title={t("intro.title")}
+      body={t("intro.body")}
+      live
+      actions={
+        isAuthenticated ? (
+          <p className="text-body text-text-2">{t("linking")}</p>
         ) : (
-          <Button size="lg" onClick={onSignIn}>
-            {t("intro.signIn")}
-          </Button>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function ValueItem({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2 text-body text-text-2">
-      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-      <span>{children}</span>
-    </li>
-  )
-}
-
-function ClaimedReport({ report }: { report: ReportDTO }) {
-  const { t } = useT("web-claims")
-  const router = useRouter()
-  const title = report.title?.trim() || t(`enums:category.${report.category}`)
-  const place = report.addr?.trim()
-
-  return (
-    <div>
-      <div className="text-center">
-        <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-success">
-          <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-        </span>
-        <h1 className="font-display text-title1 font-bold text-text">{t("linked.title")}</h1>
-        <p className="mt-1.5 text-body text-text-3">{t("linked.body")}</p>
-      </div>
-
-      <div className="mt-6 rounded-lg border border-separator bg-surface p-4 shadow-s1">
-        <div className="flex items-center justify-between gap-3">
-          <span className="truncate font-display text-title3 font-bold text-text">{title}</span>
-          <StatusBadge status={report.status} />
-        </div>
-        {place && (
-          <p className="mt-1 flex items-center gap-1.5 text-footnote text-text-3">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {place}
-          </p>
-        )}
-      </div>
-
-      <div className="mt-5 flex flex-col gap-2.5">
-        <Button onClick={() => router.push(`/pin/${report.id}`)}>
-          {t("linked.viewReport")}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Button>
-        <Button variant="outline" onClick={() => router.push("/reports")}>
-          {t("linked.yourReports")}
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-function ClaimingState() {
-  const { t } = useT("web-claims")
-  return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-      <p className="mt-3 text-body text-text-2">{t("linking")}</p>
-      <Skeleton className="mt-6 h-20 w-full max-w-sm rounded-lg" />
-    </div>
-  )
-}
-
-function ErrorState({
-  title,
-  message,
-  onRetry,
-}: {
-  title?: string
-  message: string
-  onRetry: () => void
-}) {
-  const { t } = useT("web-claims")
-  return (
-    <EmptyState
-      title={title ?? t("error.title")}
-      titleAs="h1"
-      body={message}
-      action={
-        <Button variant="outline" onClick={onRetry}>
-          {t("error.retry")}
-        </Button>
+          <PageButton label={t("intro.signIn")} onPress={onSignIn} />
+        )
       }
     />
   )
 }
 
-/** Maps server error codes, never raw server message text, to localized copy. */
-function claimErrorMessage(err: unknown, t: (key: string) => string): string {
-  return errorMessage(
-    err,
-    {
-      NOT_FOUND: t("error.code.notFound"),
-      VALIDATION: t("error.code.validation"),
-      CONFLICT: t("error.code.conflict"),
-      UNAUTHORIZED: t("error.code.unauthorized"),
-    },
-    { fallback: t("error.code.fallback") },
+/**
+ * The linked report is drawn with the app's one report row, so it reads exactly as it will in Your reports;
+ * the row opens the report, which leaves Your reports as the one action.
+ */
+function ClaimedReport({ report }: { report: ReportDTO }) {
+  const { t } = useT("web-claims")
+  const router = useRouter()
+  const title = report.title?.trim() || t(reportKindLabelKey(report.category, report.type))
+
+  return (
+    <PageState
+      title={t("linked.title")}
+      body={t("linked.body")}
+      actions={<PageButton label={t("linked.yourReports")} variant="secondary" onPress={() => router.push("/reports")} />}
+    >
+      {/* A one-column grid track: the row's one-line title must truncate at the page edge, not size the box. */}
+      <div className="mt-6 grid grid-cols-1">
+        <ReportRowView
+          id={report.id}
+          category={report.category}
+          status={report.status}
+          title={title}
+          lat={report.lat}
+          lng={report.lng}
+          thumbUrl={reportThumbUrl(report)}
+          subtitle={report.addr?.trim() || null}
+          card
+          onPress={() => router.push(`/pin/${report.id}`)}
+        />
+      </div>
+    </PageState>
   )
+}
+
+function ClaimingState() {
+  const { t } = useT("web-claims")
+  return <PageState title={t("intro.title")} body={t("linking")} live />
+}
+
+/**
+ * A spent, wrong or already-linked code cannot succeed on a retry, so those offer Your reports instead:
+ * a code this account already used put the report there.
+ */
+function ErrorState({
+  title,
+  message,
+  onRetry,
+  onYourReports,
+}: {
+  title?: string
+  message: string
+  onRetry: () => void
+  onYourReports?: () => void
+}) {
+  const { t } = useT("web-claims")
+  return (
+    <PageState
+      title={title ?? t("error.title")}
+      body={message}
+      actions={
+        onYourReports ? (
+          <PageButton label={t("linked.yourReports")} variant="secondary" onPress={onYourReports} />
+        ) : (
+          <PageButton label={t("error.retry")} variant="secondary" onPress={onRetry} />
+        )
+      }
+    />
+  )
+}
+
+interface ClaimError {
+  message: string
+  final: boolean
+}
+
+const FINAL_CLAIM_ERRORS: ReadonlySet<string> = new Set([ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.CONFLICT])
+
+/** Maps server error codes, never raw server message text, to localized copy. */
+function claimError(err: unknown, t: (key: string) => string): ClaimError {
+  return {
+    message: errorMessage(
+      err,
+      {
+        NOT_FOUND: t("error.code.notFound"),
+        VALIDATION: t("error.code.validation"),
+        CONFLICT: t("error.code.conflict"),
+        UNAUTHORIZED: t("error.code.unauthorized"),
+      },
+      { fallback: t("error.code.fallback") },
+    ),
+    final: FINAL_CLAIM_ERRORS.has(toAppError(err).code),
+  }
 }

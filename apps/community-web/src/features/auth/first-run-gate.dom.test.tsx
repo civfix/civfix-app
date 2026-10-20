@@ -4,35 +4,28 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { UserDTO } from "@civfix/contract"
 
-import type * as UiDataModule from "@civfix/ui/data"
 import type * as ApiModule from "@/lib/api"
 
 const logout = vi.fn<(...args: unknown[]) => unknown>()
-const mutate = vi.fn()
 
 vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
   return makeI18nMock()
 })
+// The fields and actions are the shared @civfix/ui form; this file tests the web container around them.
 vi.mock("@civfix/ui", () => ({
-  Avatar: () => null,
-  AgeConfirmation: ({ onConfirmedChange }: { onConfirmedChange: (v: boolean) => void }) => (
-    <input type="checkbox" aria-label="age" onChange={(e) => onConfirmedChange(e.target.checked)} />
-  ),
-  TermsConfirmation: ({ onConfirmedChange }: { onConfirmedChange: (v: boolean) => void }) => (
-    <input type="checkbox" aria-label="terms" onChange={(e) => onConfirmedChange(e.target.checked)} />
+  Text: ({ children, nativeID }: { children: React.ReactNode; nativeID?: string }) => <h2 id={nativeID}>{children}</h2>,
+  useLayoutMode: () => "compact",
+  useFirstRunForm: () => ({}),
+  FirstRunFields: () => <input aria-label="handle" />,
+  FirstRunActions: ({ onSignOut }: { onSignOut: () => void }) => (
+    <button type="button" onClick={onSignOut}>
+      sign_out
+    </button>
   ),
 }))
 vi.mock("@/hooks/use-profile-registration", () => ({
   useFirstRunRequired: () => true,
-}))
-vi.mock("@civfix/ui/data", async (importOriginal) => ({
-  ...(await importOriginal<typeof UiDataModule>()),
-  useHandleAvailabilityCheck: (handle: string) => ({
-    availability: { data: { available: true }, isFetching: false, isError: false },
-    checkedHandle: handle.trim(),
-  }),
-  useUpdateProfile: () => ({ mutate, isPending: false, isError: false, error: null }),
 }))
 vi.mock("@/hooks/use-visual-viewport-shift", () => ({ useVisualViewportShift: () => 0 }))
 vi.mock("@/lib/api", async (importOriginal) => ({
@@ -57,8 +50,7 @@ const NEW_USER: UserDTO = {
 }
 
 function renderWithQuery(ui: React.ReactElement) {
-  const queryClient = new QueryClient()
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
+  return render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>)
 }
 
 function renderAppLayers(): void {
@@ -70,17 +62,8 @@ function renderAppLayers(): void {
   )
 }
 
-function fillValid(first: string, last: string) {
-  fireEvent.change(screen.getByLabelText("first_name_label"), { target: { value: first } })
-  fireEvent.change(screen.getByLabelText("last_name_label"), { target: { value: last } })
-  fireEvent.change(screen.getByLabelText("username_label"), { target: { value: "ada_l" } })
-  fireEvent.click(screen.getByLabelText("age"))
-  fireEvent.click(screen.getByLabelText("terms"))
-}
-
 beforeEach(() => {
   logout.mockReset()
-  mutate.mockReset()
   window.localStorage.clear()
   useSignOutRetryStore.setState({ pending: false, failed: false })
   useAuthStore.getState().setSession({ user: NEW_USER, csrfToken: "csrf-a" })
@@ -89,24 +72,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   useAuthStore.getState().clear()
-})
-
-describe("FirstRunGate display name", () => {
-  it("caps the two name fields so first + space + last fits the server's 80-char display name", () => {
-    renderWithQuery(<FirstRunGate />)
-    const first = screen.getByLabelText("first_name_label") as HTMLInputElement
-    const last = screen.getByLabelText("last_name_label") as HTMLInputElement
-    expect(first.maxLength + 1 + last.maxLength).toBeLessThanOrEqual(80)
-  })
-
-  it("never submits a display name the server would reject as too long", () => {
-    renderWithQuery(<FirstRunGate />)
-    fillValid("a".repeat(50), "b".repeat(35))
-    const submit = screen.getByText("continue").closest("button")!
-    expect(submit.disabled).toBe(true)
-    fireEvent.click(submit)
-    expect(mutate).not.toHaveBeenCalled()
-  })
 })
 
 describe("FirstRunGate as a blocking dialog", () => {
@@ -124,11 +89,6 @@ describe("FirstRunGate as a blocking dialog", () => {
     expect(behind.hasAttribute("inert")).toBe(false)
   })
 
-  it("announces handle availability changes politely", () => {
-    renderWithQuery(<FirstRunGate />)
-    const hint = document.getElementById("fr-handle-hint")!
-    expect(hint.getAttribute("aria-live")).toBe("polite")
-  })
 })
 
 describe("a failed sign-out from the first-run gate", () => {

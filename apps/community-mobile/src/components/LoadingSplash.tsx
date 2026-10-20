@@ -1,199 +1,58 @@
-import React, { useEffect } from "react"
+import React from "react"
 import { Pressable, View, StyleSheet, useWindowDimensions, type TextStyle } from "react-native"
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  useReducedMotion,
-  withTiming,
-  withDelay,
-  withRepeat,
-  interpolate,
-  cancelAnimation,
-  Easing,
-} from "react-native-reanimated"
 import { focusRingProps, makeThemedStyles, wordmarkColors, WORDMARK_LETTERS } from "@/theme"
 import { Text } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 import { retrySessionRestore, useBootGate } from "@/hooks/useBootGate"
 import { LAUNCH_SCHEME } from "@/boot/launchTheme"
 
-const DROP_DURATION = 880
-const DROP_STAGGER = 80
-const DROP_TRIGGER_DELAY = 80
-const EASE_OVERSHOOT = Easing.bezier(0.34, 1.56, 0.64, 1)
-
-const BOUNCE_DURATION = 1150
-const BOUNCE_STAGGER = 90
-const BOUNCE_START_DELAY = 1450
-const EASE_BOUNCE = Easing.bezier(0.28, 0.84, 0.42, 1)
-
-const TAG_DURATION = 640
-const TAG_DELAY = 760
-
 function wordmarkSize(width: number): number {
   return Math.max(72, Math.min(width * 0.22, 112))
 }
 
-function Letter({
-  char,
-  color,
-  index,
-  fontSize,
-  dropDistance,
-  reduceMotion,
-}: {
-  char: string
-  color: string
-  index: number
-  fontSize: number
-  dropDistance: number
-  reduceMotion: boolean
-}) {
-  const drop = useSharedValue(reduceMotion ? 1 : 0)
-  const bounce = useSharedValue(0)
-
-  useEffect(() => {
-    if (reduceMotion) {
-      drop.value = 1
-      return
-    }
-    drop.value = withDelay(
-      DROP_TRIGGER_DELAY + index * DROP_STAGGER,
-      withTiming(1, { duration: DROP_DURATION, easing: EASE_OVERSHOOT }),
-    )
-    bounce.value = withDelay(
-      BOUNCE_START_DELAY + index * BOUNCE_STAGGER,
-      withRepeat(withTiming(1, { duration: BOUNCE_DURATION, easing: EASE_BOUNCE }), -1),
-    )
-    return () => {
-      cancelAnimation(drop)
-      cancelAnimation(bounce)
-    }
-  }, [reduceMotion, index, drop, bounce])
-
-  const style = useAnimatedStyle(() => {
-    const enterY = (1 - drop.value) * -dropDistance
-    const opacity = interpolate(drop.value, [0, 0.25, 1], [0, 1, 1])
-    const bounceY = interpolate(
-      bounce.value,
-      [0, 0.2, 0.32, 0.42, 0.6, 1],
-      [0, -fontSize * 0.22, 0, 0, 0, 0],
-    )
-    const scaleY = interpolate(
-      bounce.value,
-      [0, 0.2, 0.32, 0.42, 0.6, 1],
-      [1, 1.04, 0.92, 1, 1, 1],
-    )
-    return {
-      opacity,
-      transform: [{ translateY: enterY + bounceY }, { scaleY }],
-    }
-  })
-
-  return (
-    <Animated.Text
-      style={[styles.letter, { color, fontSize }, style]}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-    >
-      {char}
-    </Animated.Text>
-  )
-}
-
-function Tagline({ reduceMotion }: { reduceMotion: boolean }) {
-  const { t } = useT("mobile-branding")
-  const fall = useSharedValue(reduceMotion ? 1 : 0)
-  useEffect(() => {
-    if (reduceMotion) {
-      fall.value = 1
-      return
-    }
-    fall.value = withDelay(
-      TAG_DELAY,
-      withTiming(1, { duration: TAG_DURATION, easing: EASE_OVERSHOOT }),
-    )
-    return () => cancelAnimation(fall)
-  }, [reduceMotion, fall])
-
-  const style = useAnimatedStyle(() => ({
-    opacity: fall.value,
-    transform: [{ translateY: (1 - fall.value) * -40 }],
-  }))
-
-  return (
-    <Animated.View style={style}>
-      <Text style={styles.tag}>{t("nonprofit_tagline")}</Text>
-    </Animated.View>
-  )
-}
-
-const CONNECTING_FADE = 320
-
-function ConnectingNotice({ reduceMotion }: { reduceMotion: boolean }) {
-  const { t } = useT("mobile-branding")
-  const { showNotice, showRetry } = useBootGate()
-  const appear = useSharedValue(reduceMotion ? 1 : 0)
-
-  useEffect(() => {
-    if (!showNotice) return
-    if (reduceMotion) {
-      appear.value = 1
-      return
-    }
-    appear.value = withTiming(1, { duration: CONNECTING_FADE })
-    return () => cancelAnimation(appear)
-  }, [showNotice, reduceMotion, appear])
-
-  const style = useAnimatedStyle(() => ({ opacity: appear.value }))
-
-  if (!showNotice) return null
-
-  return (
-    <Animated.View style={[styles.connecting, style]}>
-      <Text style={styles.connectingText}>{t("boot.still_connecting")}</Text>
-      {showRetry ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={retrySessionRestore}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.connectingAction, pressed ? styles.pressed : null]}
-        >
-          <Text style={styles.connectingActionLabel}>{t("boot.retry")}</Text>
-        </Pressable>
-      ) : null}
-    </Animated.View>
-  )
-}
-
+/**
+ * Held only while the session restores. It draws the same still wordmark as the native launch image, so the
+ * hand-off from the OS splash is invisible; anything that moved here would replay an intro on every cold start.
+ */
 export function LoadingSplash() {
   const { t } = useT("mobile-branding")
-  const { width, height } = useWindowDimensions()
-  const reduceMotion = useReducedMotion()
+  const { width } = useWindowDimensions()
+  const { showNotice, showRetry } = useBootGate()
   const fontSize = wordmarkSize(width)
-  const dropDistance = height * 1.18
 
   return (
     <View style={styles.root}>
-      <View
-        style={styles.row}
-        accessibilityRole="header"
-        accessibilityLabel={t("a11y.brand_logo")}
-      >
+      <View style={styles.row} accessibilityRole="header" accessibilityLabel={t("a11y.brand_logo")}>
         {WORDMARK_LETTERS.map((char, i) => (
-          <Letter
+          <Text
             key={`${char}-${i}`}
-            char={char}
-            color={wordmarkColors[i]!}
-            index={i}
-            fontSize={fontSize}
-            dropDistance={dropDistance}
-            reduceMotion={reduceMotion}
-          />
+            style={[styles.letter, { color: wordmarkColors[i], fontSize }]}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
+            {char}
+          </Text>
         ))}
       </View>
-      <Tagline reduceMotion={reduceMotion} />
-      <ConnectingNotice reduceMotion={reduceMotion} />
+      {showNotice ? (
+        <View style={styles.connecting} accessibilityLiveRegion="polite">
+          <Text variant="footnote" style={styles.connectingText}>
+            {t("boot.still_connecting")}
+          </Text>
+          {showRetry ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={retrySessionRestore}
+              {...focusRingProps}
+              style={({ pressed }) => [styles.connectingAction, pressed ? styles.pressed : null]}
+            >
+              <Text variant="footnoteStrong" style={styles.connectingActionLabel}>
+                {t("boot.retry")}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -204,7 +63,6 @@ const styles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.bg,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
   },
   row: {
     flexDirection: "row",
@@ -214,13 +72,6 @@ const styles = makeThemedStyles((t) => ({
     fontFamily: t.fontFamily.brand,
     includeFontPadding: false,
   } as TextStyle,
-  tag: {
-    marginTop: t.space["6"],
-    ...t.type.footnoteStrong,
-    textAlign: "center",
-    color: t.colors.text3,
-  },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.97 }] },
   connecting: {
     position: "absolute",
     bottom: t.space["10"],
@@ -229,10 +80,11 @@ const styles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["8"],
   },
   connectingText: {
-    ...t.type.footnote,
     textAlign: "center",
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
+  // The splash paints in the launch scheme, so its one control spells out its ink instead of using the
+  // live-themed Button, which would turn dark on this light ground.
   connectingAction: {
     minHeight: 44,
     justifyContent: "center",
@@ -241,7 +93,7 @@ const styles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   connectingActionLabel: {
-    ...t.type.footnoteStrong,
     color: t.colors.text,
   },
+  pressed: { opacity: 0.82 },
 })).for(LAUNCH_SCHEME)

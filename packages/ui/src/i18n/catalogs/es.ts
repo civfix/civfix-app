@@ -10,6 +10,7 @@ import es_account_blocked from "../locales/es/account-blocked.json"
 import es_account_delete from "../locales/es/account-delete.json"
 import es_address from "../locales/es/address.json"
 import es_appearance_settings from "../locales/es/appearance-settings.json"
+import es_auth from "../locales/es/auth.json"
 import es_channel_create from "../locales/es/channel-create.json"
 import es_common from "../locales/es/common.json"
 import es_common_datetime from "../locales/es/common-datetime.json"
@@ -38,6 +39,7 @@ import es_event_members from "../locales/es/event-members.json"
 import es_event_resources from "../locales/es/event-resources.json"
 import es_event_rsvp from "../locales/es/event-rsvp.json"
 import es_event_slots from "../locales/es/event-slots.json"
+import es_first_run from "../locales/es/first-run.json"
 import es_group_create from "../locales/es/group-create.json"
 import es_group_info from "../locales/es/group-info.json"
 import es_home_feed from "../locales/es/home-feed.json"
@@ -64,13 +66,8 @@ import es_map_address from "../locales/es/map-address.json"
 import es_map_ui from "../locales/es/map-ui.json"
 import es_messages_list from "../locales/es/messages-list.json"
 import es_mobile_a11y from "../locales/es/mobile-a11y.json"
-import es_mobile_auth_otp from "../locales/es/mobile-auth-otp.json"
-import es_mobile_auth_registration from "../locales/es/mobile-auth-registration.json"
-import es_mobile_auth_signin from "../locales/es/mobile-auth-signin.json"
-import es_mobile_auth_welcome from "../locales/es/mobile-auth-welcome.json"
 import es_mobile_branding from "../locales/es/mobile-branding.json"
 import es_mobile_errors from "../locales/es/mobile-errors.json"
-import es_mobile_onboarding from "../locales/es/mobile-onboarding.json"
 import es_mobile_report_camera from "../locales/es/mobile-report-camera.json"
 import es_mobile_system from "../locales/es/mobile-system.json"
 import es_nav from "../locales/es/nav.json"
@@ -103,7 +100,6 @@ import es_web_auth from "../locales/es/web-auth.json"
 import es_web_claims from "../locales/es/web-claims.json"
 import es_web_common from "../locales/es/web-common.json"
 import es_web_guest_cancel from "../locales/es/web-guest-cancel.json"
-import es_web_registration from "../locales/es/web-registration.json"
 import es_web_service_record from "../locales/es/web-service-record.json"
 import es_web_signup from "../locales/es/web-signup.json"
 import es_web_unsubscribe from "../locales/es/web-unsubscribe.json"
@@ -114,6 +110,7 @@ const catalog: ResourceLanguage = {
   "account-delete": es_account_delete,
   "address": es_address,
   "appearance-settings": es_appearance_settings,
+  "auth": es_auth,
   "channel-create": es_channel_create,
   "common": es_common,
   "common-datetime": es_common_datetime,
@@ -142,6 +139,7 @@ const catalog: ResourceLanguage = {
   "event-resources": es_event_resources,
   "event-rsvp": es_event_rsvp,
   "event-slots": es_event_slots,
+  "first-run": es_first_run,
   "group-create": es_group_create,
   "group-info": es_group_info,
   "home-feed": es_home_feed,
@@ -168,13 +166,8 @@ const catalog: ResourceLanguage = {
   "map-ui": es_map_ui,
   "messages-list": es_messages_list,
   "mobile-a11y": es_mobile_a11y,
-  "mobile-auth-otp": es_mobile_auth_otp,
-  "mobile-auth-registration": es_mobile_auth_registration,
-  "mobile-auth-signin": es_mobile_auth_signin,
-  "mobile-auth-welcome": es_mobile_auth_welcome,
   "mobile-branding": es_mobile_branding,
   "mobile-errors": es_mobile_errors,
-  "mobile-onboarding": es_mobile_onboarding,
   "mobile-report-camera": es_mobile_report_camera,
   "mobile-system": es_mobile_system,
   "nav": es_nav,
@@ -207,7 +200,6 @@ const catalog: ResourceLanguage = {
   "web-claims": es_web_claims,
   "web-common": es_web_common,
   "web-guest-cancel": es_web_guest_cancel,
-  "web-registration": es_web_registration,
   "web-service-record": es_web_service_record,
   "web-signup": es_web_signup,
   "web-unsubscribe": es_web_unsubscribe,

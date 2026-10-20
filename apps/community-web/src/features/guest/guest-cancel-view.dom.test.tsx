@@ -14,6 +14,13 @@ vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
   return makeI18nMock()
 })
+vi.mock("@civfix/ui", () => ({
+  Button: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => (
+    <button type="button" disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
+  ),
+}))
 vi.mock("@/components/detail-shell", () => ({
   DetailShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
@@ -50,5 +57,27 @@ describe("GuestCancelView page heading", () => {
     })
     expect(screen.getByText("error.notFound")).toBeTruthy()
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("error.title")
+  })
+})
+
+describe("GuestCancelView failed cancellation actions", () => {
+  async function failWith(err: unknown) {
+    window.history.replaceState(null, "", `/guest/?token=${TOKEN}`)
+    guestRsvpCancel.mockRejectedValueOnce(err)
+    render(<GuestCancelView />)
+    await act(async () => {
+      fireEvent.click(screen.getByText("confirm.cancel"))
+    })
+  }
+
+  it("offers no retry when the link itself cannot work", async () => {
+    await failWith(new AppError(ErrorCode.NOT_FOUND, "gone"))
+    expect(screen.queryByRole("button", { name: "error.retry" })).toBe(null)
+    expect(screen.getByRole("button", { name: "invalid.action" })).toBeTruthy()
+  })
+
+  it("offers a retry when civfix could not be reached", async () => {
+    await failWith(new TypeError("Failed to fetch"))
+    expect(screen.getByRole("button", { name: "error.retry" })).toBeTruthy()
   })
 })

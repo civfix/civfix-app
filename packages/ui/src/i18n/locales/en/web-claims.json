@@ -1,41 +1,34 @@
 {
-  "backToMap": "Back to map",
-  "linking": "Linking your report...",
+  "linking": "Linking your report…",
   "empty": {
     "title": "Nothing to claim",
-    "body": "We couldn't find a report to link. Submit a report first, then come back to claim it.",
+    "body": "There's no report waiting to be linked. Send a report first, then come back to claim it.",
     "action": "Go to the map"
   },
   "intro": {
     "title": "Claim your report",
-    "body": "Link this report to an account so you can track its status, get updates, and reply to the city.",
-    "signIn": "Sign in to claim",
-    "value": {
-      "status": "Follow status from submitted to resolved",
-      "notified": "Get notified when the city responds",
-      "onePlace": "Keep all your reports in one place"
-    }
+    "body": "Link this report to your account to follow its status and keep it with your other reports.",
+    "signIn": "Sign in to claim"
   },
   "linked": {
     "title": "Report linked",
-    "body": "This report is now in your account. We'll keep you posted.",
-    "viewReport": "View report",
-    "yourReports": "Go to Your reports"
+    "body": "This report is now in your account, under Your reports.",
+    "yourReports": "Your reports"
   },
   "error": {
-    "generic": "We couldn't link that report.",
+    "generic": "Couldn't link that report.",
     "title": "Couldn't link the report",
     "retry": "Try again",
     "code": {
       "notFound": "That claim code is invalid or has already been used.",
       "validation": "That claim code looks incorrect or has expired. Submit a new report to get a fresh one.",
       "conflict": "This report is already linked to an account.",
-      "unauthorized": "Please sign in again to link this report.",
-      "fallback": "Something went wrong linking the report. Please try again."
+      "unauthorized": "Sign in again to link this report.",
+      "fallback": "Couldn't link the report. Try again."
     }
   },
   "lookup_failed": {
     "title": "Couldn't check for your report",
-    "body": "We couldn't reach civfix to look for a report to claim. Check your connection and try again."
+    "body": "Couldn't reach civfix to look for a report to claim. Check your connection and try again."
   }
 }

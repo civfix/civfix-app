@@ -24,5 +24,7 @@
   "period": "기간",
   "period_value": "{{start}} ~ {{end}}",
   "communities": "지역",
-  "print": "이 페이지 인쇄"
+  "print": "이 페이지 인쇄",
+  "withdrawn_on": "{{date}}에 철회됨",
+  "issued_heading": "발급 당시 기록"
 }

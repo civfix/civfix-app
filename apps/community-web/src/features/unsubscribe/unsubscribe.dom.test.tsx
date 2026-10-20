@@ -1,13 +1,30 @@
 import * as React from "react"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const unsubscribeBroadcasts = vi.fn<(...args: unknown[]) => unknown>()
+const push = vi.fn<(href: string) => void>()
+
+const auth = vi.hoisted(() => ({ signedIn: true }))
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))
+vi.mock("@/hooks/use-auth", () => ({ useIsAuthenticated: () => auth.signedIn }))
+vi.mock("@civfix/ui", () => ({
+  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
+    <button type="button" onClick={onPress}>
+      {label}
+    </button>
+  ),
+}))
 
 vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
   return makeI18nMock()
 })
+
+vi.mock("@/components/detail-shell", () => ({
+  DetailShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
 
 vi.mock("@/lib/api", () => ({
   api: { unsubscribeBroadcasts: (...args: unknown[]) => unsubscribeBroadcasts(...args) },
@@ -23,6 +40,7 @@ function renderAt(search: string, { strict = false } = {}) {
 }
 
 beforeEach(() => {
+  auth.signedIn = true
   unsubscribeBroadcasts.mockReset().mockResolvedValue({ ok: true })
 })
 
@@ -73,5 +91,19 @@ describe("UnsubscribeView", () => {
     renderAt(`?t=${TOKEN}`, { strict: true })
     expect(await screen.findByText("done.title")).toBeTruthy()
     expect(unsubscribeBroadcasts).toHaveBeenCalledTimes(1)
+  })
+
+  it("offers notification settings as a button once the request has settled", async () => {
+    renderAt(`?t=${TOKEN}`)
+    fireEvent.click(await screen.findByRole("button", { name: "settings_action" }))
+    expect(push).toHaveBeenCalledWith("/notifications/prefs")
+  })
+
+  it("does not send a guest to settings that need an account", async () => {
+    auth.signedIn = false
+    unsubscribeBroadcasts.mockRejectedValue(new Error("offline"))
+    renderAt(`?t=${TOKEN}`)
+    expect(await screen.findByText("unusable.body_guest")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "settings_action" })).toBe(null)
   })
 })

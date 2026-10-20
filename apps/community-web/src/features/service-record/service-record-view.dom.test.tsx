@@ -11,6 +11,13 @@ vi.mock("@civfix/ui/i18n", async () => {
   return makeI18nMock()
 })
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back: () => {}, push: () => {} }) }))
+vi.mock("@civfix/ui", () => ({
+  Button: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => (
+    <button type="button" disabled={disabled} onClick={onPress}>
+      {label}
+    </button>
+  ),
+}))
 vi.mock("@/components/detail-shell", () => ({
   DetailShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
@@ -25,6 +32,16 @@ const { ServiceRecordView } = await import("./service-record-view")
 
 // The shape Next's app router leaves on its own history entries; __NA marks an entry it wrote itself.
 const NEXT_ROUTER_STATE = { __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: ["", {}] }
+
+const VALID_RECORD = {
+  code: "A1B2C3D4E5F6",
+  status: "valid",
+  holderName: "Ada",
+  issuedAt: "2026-01-01T00:00:00.000Z",
+  totalHours: 3,
+  entryCount: 1,
+  documentSha256: "ab".repeat(32),
+}
 
 function nextRouterMarked(): boolean {
   return (window.history.state as { __NA?: unknown } | null)?.__NA !== undefined
@@ -52,10 +69,11 @@ describe("ServiceRecordView address bar", () => {
 
     expect(window.location.pathname).toBe("/service-record/A1B2C3D4E5F6/")
     expect(nextRouterMarked()).toBe(false)
-    await screen.findByRole("button", { name: "try_again" })
+    expect((await screen.findByRole("alert")).textContent).toBe("error")
   })
 
   it("clears the code from the address bar as an unmarked entry when the verifier starts over", async () => {
+    verifyServiceHoursCertificate.mockResolvedValue(VALID_RECORD)
     window.history.replaceState(NEXT_ROUTER_STATE, "", "/service-record/CFX-A1B2-C3D4-E5F6/")
     render(<ServiceRecordView />)
 
@@ -66,17 +84,25 @@ describe("ServiceRecordView address bar", () => {
   })
 })
 
+describe("ServiceRecordView failed check", () => {
+  it("keeps the code in the field with the reason under it, so a typo can be fixed in place", async () => {
+    verifyServiceHoursCertificate.mockRejectedValue({ code: "NOT_FOUND", message: "no such code" })
+    window.history.replaceState(null, "", "/service-record/CFX-A1B2-C3D4-E5F6/")
+    render(<ServiceRecordView />)
+
+    expect((await screen.findByRole("alert")).textContent).toBe("not_found")
+    const field = screen.getByPlaceholderText("code_placeholder") as HTMLInputElement
+    expect(field.value).toBe("CFX-A1B2-C3D4-E5F6")
+    expect(field.getAttribute("aria-invalid")).toBe("true")
+
+    fireEvent.change(field, { target: { value: "CFX-A1B2-C3D4-E5F7" } })
+    expect(screen.queryByRole("alert")).toBe(null)
+  })
+})
+
 describe("service record fingerprint copy", () => {
   it("announces the copy confirmation through a live status region outside the labelled button", async () => {
-    verifyServiceHoursCertificate.mockResolvedValue({
-      code: "A1B2C3D4E5F6",
-      status: "valid",
-      holderName: "Ada",
-      issuedAt: "2026-01-01T00:00:00.000Z",
-      totalHours: 3,
-      entryCount: 1,
-      documentSha256: "ab".repeat(32),
-    })
+    verifyServiceHoursCertificate.mockResolvedValue(VALID_RECORD)
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: { writeText: vi.fn(async () => {}) },

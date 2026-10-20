@@ -2,13 +2,14 @@
 
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { CalendarX2, CheckCircle2, Loader2, SearchX } from "lucide-react"
 
+import { ErrorCode, toAppError } from "@civfix/contract"
 import { useT } from "@civfix/ui/i18n"
 
+
 import { DetailShell } from "@/components/detail-shell"
-import { EmptyState } from "@/components/ui/empty-state"
-import { Button } from "@/components/ui/button"
+import { PageButton } from "@/components/standalone/page-button"
+import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
 import { replaceUrlInPlace } from "@/lib/replace-url"
@@ -23,7 +24,7 @@ export function GuestCancelView() {
   const token = readGuestManageToken(searchParams.get("token"))
 
   const [phase, setPhase] = React.useState<Phase>("confirm")
-  const [error, setError] = React.useState<string | null>(null)
+  const [error, setError] = React.useState<CancelError | null>(null)
   const requestSeq = React.useRef(0)
 
   const goHome = React.useCallback(() => router.push("/"), [router])
@@ -40,7 +41,7 @@ export function GuestCancelView() {
       scrubTokenFromUrl()
     } catch (err) {
       if (requestSeq.current !== seq) return
-      setError(cancelErrorMessage(err, t))
+      setError(cancelError(err, t))
       setPhase("error")
     }
   }, [token, t])
@@ -48,16 +49,10 @@ export function GuestCancelView() {
   if (!token && phase === "confirm") {
     return (
       <DetailShell>
-        <EmptyState
-          icon={<SearchX className="h-6 w-6" aria-hidden="true" />}
+        <PageState
           title={t("invalid.title")}
-          titleAs="h1"
           body={t("invalid.body")}
-          action={
-            <Button variant="outline" onClick={goHome}>
-              {t("invalid.action")}
-            </Button>
-          }
+          actions={<PageButton label={t("invalid.action")} variant="secondary" onPress={goHome} />}
         />
       </DetailShell>
     )
@@ -66,52 +61,42 @@ export function GuestCancelView() {
   return (
     <DetailShell>
       {phase === "done" ? (
-        <div className="text-center">
-          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-success">
-            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-          </span>
-          <h1 className="font-display text-title1 font-bold text-text">{t("done.title")}</h1>
-          <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("done.body")}</p>
-          <div className="mt-6 flex justify-center">
-            <Button onClick={goHome}>{t("done.action")}</Button>
-          </div>
-        </div>
-      ) : phase === "cancelling" ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex flex-col items-center justify-center py-16 text-center"
-        >
-          <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-          <p className="mt-3 text-body text-text-2">{t("cancelling")}</p>
-        </div>
+        <PageState
+          title={t("done.title")}
+          body={t("done.body")}
+          live
+          actions={<PageButton label={t("done.action")} onPress={goHome} />}
+        />
       ) : phase === "error" ? (
-        <EmptyState
+        <PageState
           title={t("error.title")}
-          titleAs="h1"
-          body={error ?? t("error.fallback")}
-          action={
-            <Button variant="outline" onClick={() => void cancelRsvp()}>
-              {t("error.retry")}
-            </Button>
+          body={error?.message ?? t("error.fallback")}
+          live
+          actions={
+            error?.final ? (
+              <PageButton label={t("invalid.action")} variant="secondary" onPress={goHome} />
+            ) : (
+              <PageButton label={t("error.retry")} variant="secondary" onPress={() => void cancelRsvp()} />
+            )
           }
         />
       ) : (
-        <div className="text-center">
-          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-pill bg-fill text-primary">
-            <CalendarX2 className="h-7 w-7" aria-hidden="true" />
-          </span>
-          <h1 className="font-display text-title1 font-bold text-text">{t("confirm.title")}</h1>
-          <p className="mx-auto mt-2 max-w-md text-body text-text-2">{t("confirm.body")}</p>
-          <div className="mt-6 flex flex-col gap-2.5">
-            <Button variant="destructive" onClick={() => void cancelRsvp()}>
-              {t("confirm.cancel")}
-            </Button>
-            <Button variant="outline" onClick={goHome}>
-              {t("confirm.keep")}
-            </Button>
-          </div>
-        </div>
+        <PageState
+          title={t("confirm.title")}
+          body={t("confirm.body")}
+          live
+          actions={
+            <>
+              <PageButton
+                label={phase === "cancelling" ? t("cancelling") : t("confirm.cancel")}
+                variant="destructive"
+                loading={phase === "cancelling"}
+                onPress={() => void cancelRsvp()}
+              />
+              <PageButton label={t("confirm.keep")} variant="tertiary" disabled={phase === "cancelling"} onPress={goHome} />
+            </>
+          }
+        />
       )}
     </DetailShell>
   )
@@ -128,14 +113,24 @@ function scrubTokenFromUrl(): void {
   replaceUrlInPlace(window.location.pathname)
 }
 
-function cancelErrorMessage(err: unknown, t: (key: string) => string): string {
-  return errorMessage(
-    err,
-    {
-      NOT_FOUND: t("error.notFound"),
-      VALIDATION: t("error.validation"),
-      RATE_LIMITED: t("error.rateLimited"),
-    },
-    { fallback: t("error.network") },
-  )
+interface CancelError {
+  message: string
+  /** The link itself is spent or wrong, so sending it again cannot work: offer a way out, not a retry. */
+  final: boolean
+}
+
+function cancelError(err: unknown, t: (key: string) => string): CancelError {
+  const { code } = toAppError(err)
+  return {
+    message: errorMessage(
+      err,
+      {
+        NOT_FOUND: t("error.notFound"),
+        VALIDATION: t("error.validation"),
+        RATE_LIMITED: t("error.rateLimited"),
+      },
+      { fallback: t("error.network") },
+    ),
+    final: code === ErrorCode.NOT_FOUND || code === ErrorCode.VALIDATION,
+  }
 }

@@ -1,10 +1,9 @@
 import React, { useEffect } from "react"
 import { Platform } from "react-native"
 import { useRouter } from "expo-router"
-import { setBrandAboutPresenter, setOnboardingTourPresenter, setScanPresenter } from "@civfix/ui"
+import { setBrandAboutPresenter, setScanPresenter } from "@civfix/ui"
 import { setCameraNavigator } from "@/lib/nativeCamera"
 import { codeScannerSupported } from "@/lib/scannerSupport"
-import { useOnboardingStore } from "@/store/onboardingStore"
 import { useRealtimeChannel } from "@/hooks/useRealtimeChannel"
 
 function RealtimeChannel(): null {
@@ -40,14 +39,6 @@ function BrandAboutBridge(): null {
   return null
 }
 
-function OnboardingTourBridge(): null {
-  useEffect(() => {
-    setOnboardingTourPresenter(() => useOnboardingStore.getState().replay())
-    return () => setOnboardingTourPresenter(null)
-  }, [])
-  return null
-}
-
 export function AppBridges() {
   return (
     <>
@@ -55,7 +46,6 @@ export function AppBridges() {
       <CameraNavigatorBridge />
       <ScanPresenterBridge />
       <BrandAboutBridge />
-      <OnboardingTourBridge />
     </>
   )
 }

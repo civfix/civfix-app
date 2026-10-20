@@ -41,7 +41,6 @@ import { useBootstrap } from "@/boot/useBootstrap"
 import { useLaunchGate } from "@/boot/useLaunchGate"
 import { useAppFonts } from "@/theme/fonts"
 import { QueryProvider } from "@/query/QueryProvider"
-import { useAuthStore } from "@/store/authStore"
 import { goHome } from "@/lib/goHome"
 import { isExternalUrl } from "@/lib/links"
 import { useAppLifecycle } from "@/hooks/useAppLifecycle"
@@ -49,7 +48,6 @@ import { useSignOutReset } from "@/hooks/useSignOutReset"
 import { AuthGate } from "@/components/AuthGate"
 import { BootOfflineGate } from "@/components/BootConnectivity"
 import { FirstRunGate } from "@/components/FirstRunGate"
-import { OnboardingGate } from "@/components/onboarding/OnboardingGate"
 import { ReportViewfinder } from "@/components/report/ReportViewfinder"
 import { useAppearanceStore } from "@/store/appearanceStore"
 import { useNotificationDeepLinks } from "@/push/useNotificationDeepLinks"
@@ -127,7 +125,6 @@ function NavAdapterBridge(): null {
 
 export default function RootLayout() {
   const fonts = useAppFonts()
-  const status = useAuthStore((s) => s.status)
 
   useBootstrap()
   useAppLifecycle()
@@ -136,7 +133,7 @@ export default function RootLayout() {
   usePushOnSignIn()
   useNotificationDeepLinks(requestDismissToShell)
 
-  const { fontsReady, gateActive, gateMounted, gateStyle, boot } = useLaunchGate(fonts, status)
+  const { fontsReady, gateActive, gateMounted, gateStyle, boot } = useLaunchGate(fonts)
 
   if (!fontsReady) {
     return <BootBackdrop />
@@ -158,7 +155,6 @@ export default function RootLayout() {
                       <SharePostProvider>
                         <BottomSheetModalProvider>
                           <RootStack launchGate={gateMounted} />
-                          <OnboardingGate gateActive={gateActive} loadingGateMounted={gateMounted} />
                           <FirstRunGate />
                           {gateMounted ? (
                             <Animated.View
