@@ -14,6 +14,8 @@ export interface TextFieldProps extends Omit<TextInputProps, "style"> {
   helper?: string
   multiline?: boolean
   containerStyle?: StyleProp<ViewStyle>
+  /** Draws the danger outline; the host says why in a line under the field. */
+  invalid?: boolean
 }
 
 export function TextField({
@@ -21,6 +23,7 @@ export function TextField({
   helper,
   multiline = false,
   containerStyle,
+  invalid = false,
   onFocus,
   onBlur,
   ...rest
@@ -42,6 +45,7 @@ export function TextField({
           styles.field,
           multiline ? styles.fieldMultiline : null,
           focused ? styles.fieldFocused : null,
+          invalid ? styles.fieldInvalid : null,
         ]}
       >
         <TextInput
@@ -84,10 +88,12 @@ const useStyles = makeThemedStyles((t) => ({
   field: {
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
+    // The outline, not the separator: the field has to be findable on a surface of the same fill (a sheet,
+    // a dialog), and the separator is ~1.3:1 there in both schemes.
+    borderWidth: 1,
+    borderColor: t.colors.outline,
     paddingHorizontal: t.space["4"],
-    minHeight: 52,
+    minHeight: 48,
     justifyContent: "center",
   },
   fieldMultiline: {
@@ -96,6 +102,10 @@ const useStyles = makeThemedStyles((t) => ({
   },
   fieldFocused: {
     borderColor: t.colors.action,
+    borderWidth: 2,
+  },
+  fieldInvalid: {
+    borderColor: t.colors.danger,
   },
   input: {
     ...t.type.body,

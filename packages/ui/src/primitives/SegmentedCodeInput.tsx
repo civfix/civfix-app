@@ -1,7 +1,7 @@
 import React, { useCallback, useImperativeHandle, useRef, useState } from "react"
 import { View, Pressable, Platform, type TextInput as RNTextInput } from "react-native"
 import { TextInput } from "./TextInput"
-import { makeThemedStyles, webInputReset, focusRingProps } from "../theme"
+import { makeThemedStyles, useTheme, webInputReset, focusRingProps } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
 
@@ -29,6 +29,7 @@ export function SegmentedCodeInput({
   ref,
 }: SegmentedCodeInputProps) {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("common")
   const inputRef = useRef<RNTextInput>(null)
   const [focused, setFocused] = useState(false)
@@ -65,17 +66,16 @@ export function SegmentedCodeInput({
       {cells.map((i) => {
         const char = value[i] ?? ""
         const isActive = focused && i === activeIndex && editable
-        const isFilled = char.length > 0
         return (
           <View
             key={i}
             style={[
               styles.cell,
-              isFilled ? styles.cellFilled : null,
               isActive ? styles.cellActive : null,
+              editable ? null : styles.cellDisabled,
             ]}
           >
-            <Text variant="title2" style={styles.cellText}>
+            <Text variant="title2" color={editable ? undefined : th.colors.text3} style={styles.cellText}>
               {char}
             </Text>
           </View>
@@ -114,17 +114,20 @@ const useStyles = makeThemedStyles((t) => ({
     width: CELL,
     height: CELL + 8,
     borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
+    borderWidth: 1,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },
-  cellFilled: {
-    borderColor: t.colors.outline,
-  },
   cellActive: {
     borderColor: t.colors.action,
+    borderWidth: 2,
+    backgroundColor: t.colors.fill,
+  },
+  // Locked or verifying: the cells stay in place (the length is still shown) but read as inactive.
+  cellDisabled: {
+    borderColor: t.colors.separator,
     backgroundColor: t.colors.fill,
   },
   cellText: {
