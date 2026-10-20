@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { sharedRanks } from "../LeaderboardRow"
+import { sharedRanks } from "../leaderboardRanks"
 
 describe("sharedRanks", () => {
   it("gives equal hours the same rank and skips ahead after a tie", () => {

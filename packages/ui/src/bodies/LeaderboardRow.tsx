@@ -7,6 +7,8 @@ import { Text, Icon, iconMap } from "../typography"
 import { useNavStore } from "../nav"
 import { useLocale, useT } from "../i18n"
 import { formatHoursDisplay } from "./formatHours"
+
+export { sharedRanks } from "./leaderboardRanks"
 import { SEARCH_RESULT_CARD_LAYOUT } from "./search/searchResultsModel"
 
 export type LeaderboardRowEmphasis = "accent" | "ink"
@@ -17,20 +19,6 @@ export interface LeaderboardRowProps {
   emphasis?: LeaderboardRowEmphasis
   /** The rank to print when ties share one (see `sharedRanks`); the server's own rank otherwise. */
   rank?: number
-}
-
-/**
- * Standard competition ranking over a list already sorted by hours: equal hours share the first rank of the
- * tie and the next distinct total skips ahead ("1, 1, 3"). The server numbers ties consecutively, which reads
- * as one person ahead of another with the same hours.
- */
-export function sharedRanks(entries: readonly Pick<LeaderboardEntryDTO, "rank" | "hours">[]): number[] {
-  const ranks: number[] = []
-  entries.forEach((entry, i) => {
-    const previous = entries[i - 1]
-    ranks.push(previous && previous.hours === entry.hours ? ranks[i - 1]! : entry.rank)
-  })
-  return ranks
 }
 
 export function LeaderboardRow({ entry, you = false, emphasis = "accent", rank = entry.rank }: LeaderboardRowProps) {
