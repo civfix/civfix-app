@@ -30,7 +30,8 @@
   "block": {
     "action": "Bloquear",
     "cancel": "Cancelar",
-    "confirm": "Bloquear a esta persona"
+    "confirm": "Bloquear a esta persona",
+    "error": "No pudimos bloquear a {{name}}. Inténtalo de nuevo."
   },
   "error": {
     "title": "No se pudieron cargar los miembros",
@@ -54,6 +55,14 @@
     "set_role_a11y": "Cambiar el rol de {{name}} en este evento",
     "remove": "Eliminar del evento",
     "removeCancel": "Cancelar",
-    "removeConfirm": "Eliminar del evento"
+    "removeConfirm": "Eliminar del evento",
+    "removeTitle": "¿Quitar a {{name}} del evento?",
+    "removeBody": "Sale de la lista y del chat del evento. Puede inscribirse de nuevo mientras las inscripciones estén abiertas.",
+    "removeError": "No pudimos quitar a {{name}}. Inténtalo de nuevo.",
+    "roleError": "No pudimos cambiar el rol de {{name}}. Inténtalo de nuevo."
+  },
+  "errors": {
+    "mute": "No pudimos silenciar este chat. Inténtalo de nuevo.",
+    "leave": "No pudimos sacarte del chat. Inténtalo de nuevo."
   }
 }

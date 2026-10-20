@@ -87,18 +87,14 @@ const TeamMemberRow = memo(function TeamMemberRow({
               ]
             : []),
         ],
-        confirmSteps: {
-          "confirm-remove": [
-            { key: "cancel", label: tMembers("manage.removeCancel"), onPress: () => {} },
-            {
-              key: "confirm-remove",
-              label: tMembers("manage.removeConfirm"),
-              icon: "UserMinus",
-              destructive: true,
-              disabled: managePending,
-              onPress: () => onRemove(person.id),
-            },
-          ],
+        confirms: {
+          "confirm-remove": {
+            title: tMembers("manage.removeTitle", { name: person.name }),
+            body: tMembers("manage.removeBody"),
+            cancelLabel: tMembers("manage.removeCancel"),
+            confirmLabel: tMembers("manage.removeConfirm"),
+            onConfirm: () => onRemove(person.id),
+          },
         },
       }
     : null

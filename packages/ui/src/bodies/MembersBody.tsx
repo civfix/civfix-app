@@ -48,24 +48,25 @@ const MemberRow = memo(function MemberRow({
   onBlock,
   onSetRole,
   onRemove,
-  blockPending,
   managePending,
   showSlotChip,
+  error,
 }: {
   person: RosterPerson
   viewerId: string | null
   viewerManagesTeam: boolean
   viewerManagesEvent: boolean
   onOpenPerson: (navId: string) => void
-  onBlock: (personId: string) => void
-  onSetRole: (personId: string, role: SettableEventMemberRole) => void
-  onRemove: (personId: string) => void
-  blockPending: boolean
+  onBlock: (personId: string, name: string) => void
+  onSetRole: (personId: string, name: string, role: SettableEventMemberRole) => void
+  onRemove: (personId: string, name: string) => void
   managePending: boolean
   showSlotChip: boolean
+  error: string | null
 }) {
   const { t } = useT("event-members")
   const { t: tEnums } = useT("enums")
+  const { t: tPerson } = useT("profile-person")
 
   const canBlock = !person.deleted && !!viewerId && person.id !== viewerId
   const targetRole: CleanupMemberRole | undefined = person.role
@@ -87,7 +88,7 @@ const MemberRow = memo(function MemberRow({
                 label: t("manage.make_role", { role: tEnums(`cleanupMemberRole.${role}`) }),
                 icon: role === "member" ? ("UserMinus" as IconName) : ("UserPlus" as IconName),
                 disabled: managePending,
-                onPress: () => onSetRole(person.id, role),
+                onPress: () => onSetRole(person.id, person.name, role),
               }))
             : []),
           ...(canRemove
@@ -113,29 +114,21 @@ const MemberRow = memo(function MemberRow({
               ]
             : []),
         ],
-        confirmSteps: {
-          "confirm-block": [
-            { key: "cancel", label: t("block.cancel"), onPress: () => {} },
-            {
-              key: "confirm-block",
-              label: t("block.confirm"),
-              icon: "Ban",
-              destructive: true,
-              disabled: blockPending,
-              onPress: () => onBlock(person.id),
-            },
-          ],
-          "confirm-remove": [
-            { key: "cancel", label: t("manage.removeCancel"), onPress: () => {} },
-            {
-              key: "confirm-remove",
-              label: t("manage.removeConfirm"),
-              icon: "UserMinus",
-              destructive: true,
-              disabled: managePending,
-              onPress: () => onRemove(person.id),
-            },
-          ],
+        confirms: {
+          "confirm-block": {
+            title: tPerson("block.title", { name: person.name }),
+            body: tPerson("block.body"),
+            cancelLabel: t("block.cancel"),
+            confirmLabel: tPerson("block.confirm"),
+            onConfirm: () => onBlock(person.id, person.name),
+          },
+          "confirm-remove": {
+            title: t("manage.removeTitle", { name: person.name }),
+            body: t("manage.removeBody"),
+            cancelLabel: t("manage.removeCancel"),
+            confirmLabel: t("manage.removeConfirm"),
+            onConfirm: () => onRemove(person.id, person.name),
+          },
         },
       }
     : null
@@ -156,6 +149,7 @@ const MemberRow = memo(function MemberRow({
       openA11yLabel={t("row.viewProfileA11y", { name: person.name })}
       meta={[roleWord, slotTitle].filter(Boolean).join(", ")}
       menu={menu}
+      error={error}
     />
   )
 })
@@ -180,7 +174,6 @@ export function MembersBody({
   const styles = useStyles()
   const { FlatList } = useScrollHost()
   const { t } = useT("event-members")
-  const { t: tCommon } = useT("common")
   const toast = useToast()
   const attendeesQuery = useCleanupAttendees(roomKind === "cleanup" ? id : undefined)
   const groupQuery = useGroupMembers(roomKind === "group" ? id : undefined)
@@ -232,9 +225,11 @@ export function MembersBody({
     else useNavStore.getState().push({ kind: "cleanup", id })
   }, [onOpenEventProp, id])
 
-  const onMutationError = useCallback(() => {
-    toast.show(tCommon("error_generic"), { variant: "error" })
-  }, [toast, tCommon])
+  // A failed act on one person is said on that person's row; a chat-level act (mute) has no row of its own.
+  const [rowError, setRowError] = useState<{ personId: string; text: string } | null>(null)
+  const onMuteError = useCallback(() => {
+    toast.show(t("errors.mute"), { variant: "error" })
+  }, [toast, t])
 
   const isInfoSurface = isChatInfoRoomKind(roomKind)
   const reportQuery = useReport(roomKind === "report" ? id : undefined)
@@ -246,11 +241,12 @@ export function MembersBody({
   const toggleMute = useToggleMute()
   const { mutate: mutateMute } = toggleMute
   const onToggleMute = useCallback(() => {
-    mutateMute({ roomKind, roomId: id, muted: !muted }, { onError: onMutationError })
-  }, [mutateMute, roomKind, id, muted, onMutationError])
+    mutateMute({ roomKind, roomId: id, muted: !muted }, { onError: onMuteError })
+  }, [mutateMute, roomKind, id, muted, onMuteError])
 
   const leaveReportChat = useLeaveReportChat()
   const [leaveOpen, setLeaveOpen] = useState(false)
+  const [leaveFailed, setLeaveFailed] = useState(false)
   // Claimed synchronously: `isPending` lags a same-frame double activation (double click, key repeat).
   const leavingRef = useRef(false)
   const canLeave = canLeaveChat(roomKind, report?.chatJoined)
@@ -264,14 +260,13 @@ export function MembersBody({
         else useNavStore.getState().back()
       },
       onError: () => {
-        setLeaveOpen(false)
-        onMutationError()
+        setLeaveFailed(true)
       },
       onSettled: () => {
         leavingRef.current = false
       },
     })
-  }, [leaveReportChat, id, onLeftProp, onMutationError])
+  }, [leaveReportChat, id, onLeftProp])
 
   const memberCount =
     roomKind === "report"
@@ -287,24 +282,35 @@ export function MembersBody({
   })
 
   const onBlock = useCallback(
-    (personId: string) => {
-      blockUser.mutate(personId, { onError: onMutationError })
+    (personId: string, name: string) => {
+      setRowError(null)
+      blockUser.mutate(personId, {
+        onError: () => setRowError({ personId, text: t("block.error", { name }) }),
+      })
     },
-    [blockUser, onMutationError],
+    [blockUser, t],
   )
 
   const onSetRole = useCallback(
-    (personId: string, role: SettableEventMemberRole) => {
-      setMemberRole.mutate({ id, userId: personId, role }, { onError: onMutationError })
+    (personId: string, name: string, role: SettableEventMemberRole) => {
+      setRowError(null)
+      setMemberRole.mutate(
+        { id, userId: personId, role },
+        { onError: () => setRowError({ personId, text: t("manage.roleError", { name }) }) },
+      )
     },
-    [setMemberRole, id, onMutationError],
+    [setMemberRole, id, t],
   )
 
   const onRemove = useCallback(
-    (personId: string) => {
-      removeMember.mutate({ id, userId: personId }, { onError: onMutationError })
+    (personId: string, name: string) => {
+      setRowError(null)
+      removeMember.mutate(
+        { id, userId: personId },
+        { onError: () => setRowError({ personId, text: t("manage.removeError", { name }) }) },
+      )
     },
-    [removeMember, id, onMutationError],
+    [removeMember, id, t],
   )
 
   const renderItem = useCallback(
@@ -319,9 +325,9 @@ export function MembersBody({
           onBlock={onBlock}
           onSetRole={onSetRole}
           onRemove={onRemove}
-          blockPending={blockUser.isPending}
           managePending={managePending}
           showSlotChip
+          error={rowError?.personId === person.id ? rowError.text : null}
         />
       )
     },
@@ -333,8 +339,8 @@ export function MembersBody({
       viewerId,
       viewerManagesTeam,
       viewerManagesEvent,
-      blockUser.isPending,
       managePending,
+      rowError,
     ],
   )
 
@@ -454,7 +460,11 @@ export function MembersBody({
       confirmLabel={t("leave.action")}
       cancelLabel={t("leave.cancel")}
       pending={leaveReportChat.isPending}
-      onCancel={() => setLeaveOpen(false)}
+      error={leaveFailed ? t("errors.leave") : null}
+      onCancel={() => {
+        setLeaveOpen(false)
+        setLeaveFailed(false)
+      }}
       onConfirm={onConfirmLeave}
     />
     </>

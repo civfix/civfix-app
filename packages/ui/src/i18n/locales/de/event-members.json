@@ -30,7 +30,8 @@
   "block": {
     "action": "Blockieren",
     "cancel": "Abbrechen",
-    "confirm": "Person blockieren"
+    "confirm": "Person blockieren",
+    "error": "{{name}} konnte nicht blockiert werden. Versuche es noch einmal."
   },
   "error": {
     "title": "Mitglieder konnten nicht geladen werden",
@@ -54,6 +55,14 @@
     "set_role_a11y": "Rolle von {{name}} bei diesem Event ändern",
     "remove": "Vom Event entfernen",
     "removeCancel": "Abbrechen",
-    "removeConfirm": "Vom Event entfernen"
+    "removeConfirm": "Vom Event entfernen",
+    "removeTitle": "{{name}} vom Event entfernen?",
+    "removeBody": "Die Person verlässt die Teilnehmerliste und den Chat des Events. Solange Anmeldungen offen sind, kann sie sich wieder anmelden.",
+    "removeError": "{{name}} konnte nicht entfernt werden. Versuche es noch einmal.",
+    "roleError": "Die Rolle von {{name}} konnte nicht geändert werden. Versuche es noch einmal."
+  },
+  "errors": {
+    "mute": "Der Chat konnte nicht stummgeschaltet werden. Versuche es noch einmal.",
+    "leave": "Du konntest den Chat nicht verlassen. Versuche es noch einmal."
   }
 }

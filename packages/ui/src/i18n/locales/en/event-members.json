@@ -30,7 +30,8 @@
   "block": {
     "action": "Block",
     "cancel": "Cancel",
-    "confirm": "Block this person"
+    "confirm": "Block this person",
+    "error": "Couldn't block {{name}}. Try again."
   },
   "error": {
     "title": "Couldn't load members",
@@ -54,6 +55,14 @@
     "set_role_a11y": "Change {{name}}'s role on this event",
     "remove": "Remove from event",
     "removeCancel": "Cancel",
-    "removeConfirm": "Remove from event"
+    "removeConfirm": "Remove from event",
+    "removeTitle": "Remove {{name}} from the event?",
+    "removeBody": "They leave the event's roster and its chat. They can sign up again while sign-ups are open.",
+    "removeError": "Couldn't remove {{name}}. Try again.",
+    "roleError": "Couldn't change {{name}}'s role. Try again."
+  },
+  "errors": {
+    "mute": "Couldn't mute this chat. Try again.",
+    "leave": "Couldn't leave the chat. Try again."
   }
 }

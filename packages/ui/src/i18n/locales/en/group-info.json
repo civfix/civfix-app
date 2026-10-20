@@ -53,5 +53,8 @@
   "leave_channel_title": "Leave {{name}}?",
   "leave_channel_body": "You'll stop getting its posts.",
   "visibility_public_hint": "Anyone with the link can find and join it",
-  "visibility_private_hint": "Only people you add can see it"
+  "visibility_private_hint": "Only people you add can see it",
+  "remove_member_title": "Remove {{name}} from the group?",
+  "remove_member_body": "They stop getting this group's messages. An admin can add them back.",
+  "remove_member_error": "Couldn't remove {{name}}. Try again."
 }

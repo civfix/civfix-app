@@ -53,5 +53,8 @@
   "leave_channel_title": "{{name}} verlassen?",
   "leave_channel_body": "Du bekommst keine Beiträge mehr daraus.",
   "visibility_public_hint": "Alle mit dem Link können ihn finden und beitreten",
-  "visibility_private_hint": "Nur Personen, die du hinzufügst, sehen ihn"
+  "visibility_private_hint": "Nur Personen, die du hinzufügst, sehen ihn",
+  "remove_member_title": "{{name}} aus der Gruppe entfernen?",
+  "remove_member_body": "Die Person bekommt keine Nachrichten dieser Gruppe mehr. Ein Admin kann sie wieder hinzufügen.",
+  "remove_member_error": "{{name}} konnte nicht entfernt werden. Versuche es noch einmal."
 }

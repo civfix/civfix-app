@@ -53,5 +53,8 @@
   "leave_channel_title": "¿Salir de {{name}}?",
   "leave_channel_body": "Dejarás de recibir sus publicaciones.",
   "visibility_public_hint": "Cualquiera con el enlace puede encontrarlo y unirse",
-  "visibility_private_hint": "Solo las personas que añadas pueden verlo"
+  "visibility_private_hint": "Solo las personas que añadas pueden verlo",
+  "remove_member_title": "¿Quitar a {{name}} del grupo?",
+  "remove_member_body": "Deja de recibir los mensajes de este grupo. Un administrador puede volver a añadirla.",
+  "remove_member_error": "No pudimos quitar a {{name}}. Inténtalo de nuevo."
 }

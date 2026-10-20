@@ -74,7 +74,7 @@ describe("MembersBody renderItem draws one flat roster", () => {
     const renderItem = sliceBetween(MEMBERS, "const renderItem = useCallback(", "const entityRow")
     expect(renderItem).toContain("<MemberRow")
     expect(renderItem).not.toContain("styles.")
-    expect(renderItem).toMatch(/managePending,\s*\]/)
+    expect(renderItem).toMatch(/managePending,\s*rowError,\s*\]/)
   })
 })
 

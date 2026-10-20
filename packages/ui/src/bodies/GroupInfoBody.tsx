@@ -80,6 +80,7 @@ const GroupMemberRow = memo(function GroupMemberRow({
                     key: action,
                     label: t("make_admin"),
                     icon: "Award" as IconName,
+                    disabled: actionPending,
                     onPress: () => onAction("make-admin", person.id),
                   }
                 case "remove-admin":
@@ -87,6 +88,7 @@ const GroupMemberRow = memo(function GroupMemberRow({
                     key: action,
                     label: t("remove_admin"),
                     icon: "Close" as IconName,
+                    disabled: actionPending,
                     onPress: () => onAction("remove-admin", person.id),
                   }
                 case "remove":
@@ -95,22 +97,19 @@ const GroupMemberRow = memo(function GroupMemberRow({
                     label: t("remove_member"),
                     icon: "Trash2" as IconName,
                     destructive: true,
+                    disabled: actionPending,
                     onPress: () => goToConfirm("confirm-remove"),
                   }
               }
             }),
-          confirmSteps: {
-            "confirm-remove": [
-              { key: "cancel", label: t("cancel"), onPress: () => {} },
-              {
-                key: "confirm-remove",
-                label: t("remove_member_confirm"),
-                icon: "Trash2",
-                destructive: true,
-                disabled: actionPending,
-                onPress: () => onAction("remove", person.id),
-              },
-            ],
+          confirms: {
+            "confirm-remove": {
+              title: t("remove_member_title", { name: person.name }),
+              body: t("remove_member_body"),
+              cancelLabel: t("cancel"),
+              confirmLabel: t("remove_member_confirm"),
+              onConfirm: () => onAction("remove", person.id),
+            },
           },
         }
       : null
