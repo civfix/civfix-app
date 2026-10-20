@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import { View } from "react-native"
 import type { UserProfileDTO, CleanupDTO } from "@civfix/contract"
 import { makeThemedStyles, radius, MIN_TOUCH_TARGET } from "../theme"
-import { SkeletonBlock, SkeletonGroup, SkeletonList } from "../primitives"
+import { Button, SkeletonBlock, SkeletonGroup, SkeletonList } from "../primitives"
+import { useT } from "../i18n"
 import { useNavStore } from "../nav"
 import {
   PROFILE_DEFAULT_TAB,
@@ -32,6 +33,8 @@ export interface ProfileViewProps {
   onOpenSaved?: () => void
   reports?: ProfileReports
   hours?: React.ReactNode
+  /** Your own profile: the header's one action, where Follow and Message sit on someone else's. */
+  onEditProfile?: () => void
 }
 
 export function ProfileView({
@@ -44,7 +47,9 @@ export function ProfileView({
   onOpenSaved,
   reports,
   hours,
+  onEditProfile,
 }: ProfileViewProps) {
+  const { t } = useT("profile-view")
   const [requestedTab, setRequestedTab] = useState<ProfileTabId>(
     () => useNavStore.getState().active?.profileTab ?? PROFILE_DEFAULT_TAB,
   )
@@ -101,6 +106,11 @@ export function ProfileView({
         profile={profile}
         onOpenConnections={onOpenConnections}
         onOpenReports={reports ? () => setRequestedTab("reports") : undefined}
+        actions={
+          onEditProfile ? (
+            <Button variant="secondary" size="compact" label={t("edit_profile")} onPress={onEditProfile} />
+          ) : undefined
+        }
       />
       {beforeTabs}
       <ProfileTabBar model={tabsModel} onSelect={setRequestedTab} />

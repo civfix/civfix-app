@@ -1,16 +1,17 @@
 {
   "row": {
     "unblock": "Unblock",
-    "unblocking": "Unblocking...",
+    "unblocking": "Unblocking…",
     "unblockA11y": "Unblock {{name}}",
-    "unblockError": "Could not unblock. Check your connection and try again."
+    "unblockError": "Couldn't unblock. Check your connection and try again."
   },
   "error": {
-    "title": "Could not load",
-    "body": "We could not reach civfix. Check your connection and try again."
+    "title": "Couldn't load blocked accounts",
+    "body": "Check your connection and try again."
   },
   "empty": {
     "title": "No blocked accounts",
-    "body": "People you block won't be able to message you. They'll show up here."
-  }
+    "body": "When you block someone from their profile, they're listed here."
+  },
+  "footer": "People you block can't message you, and their profiles are hidden from you."
 }

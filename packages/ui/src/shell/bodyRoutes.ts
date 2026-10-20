@@ -117,8 +117,8 @@ export const DETAIL_BODY: Record<DetailKind, BodyId> = {
 // header reads as a separate white strip above the first section.
 const GROUPED_BODIES: ReadonlySet<BodyId> = new Set<BodyId>([
   "settings",
-  "settingsAccount",
   "settingsPrivacy",
+  "blockedAccounts",
   "notificationPrefs",
   "languageSettings",
   "appearanceSettings",

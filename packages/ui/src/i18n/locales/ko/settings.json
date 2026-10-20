@@ -1,24 +1,21 @@
 {
+  "profile": {
+    "a11y": "프로필 편집, {{name}}"
+  },
   "signedOut": {
     "title": "civfix에 로그인",
-    "body": "로그인하면 계정, 알림, 개인정보 설정을 관리할 수 있어요."
+    "body": "프로필, 알림, 개인정보 보호"
   },
   "section": {
-    "account": "계정",
     "app": "앱",
-    "about": "civfix 소개"
-  },
-  "account": {
-    "label": "계정",
-    "sub": "@핸들, 소셜 링크, 내 데이터"
+    "about": "civfix 정보",
+    "account": "계정"
   },
   "notifications": {
-    "label": "알림",
-    "sub": "푸시 알림과 받을 소식"
+    "label": "알림 설정"
   },
   "privacy": {
-    "label": "개인정보 및 안전",
-    "sub": "메시지, 봉사 기록, 차단한 계정"
+    "label": "개인정보 보호 및 안전"
   },
   "language": {
     "label": "언어"
@@ -26,7 +23,28 @@
   "appearance": {
     "label": "화면 모드"
   },
-  "support_civfix": "civfix 후원하기",
+  "email": {
+    "label": "이메일",
+    "none": "없음"
+  },
+  "data_export": {
+    "label": "내 데이터 사본 받기",
+    "sub": "이메일로 파일이 전송돼요",
+    "sub_no_email": "이 계정에는 이메일이 없어요. 대신 이메일로 사본을 요청하세요.",
+    "mail_subject": "내 civfix 데이터 사본",
+    "mail_body": "civfix가 내 계정(@{{handle}})에 대해 보관하는 데이터 사본을 보내 주세요.",
+    "sending": "요청 중…",
+    "sent": "{{email}}(으)로 보내는 중이에요",
+    "sent_no_email": "이메일로 보내는 중이에요",
+    "error": {
+      "no_email": "보낼 이메일 주소가 계정에 없어요.",
+      "rate_limited": "최근에 요청했어요. 나중에 다시 시도해 주세요.",
+      "generic": "데이터를 요청하지 못했어요. 다시 시도해 주세요."
+    }
+  },
+  "delete_account": "계정 삭제",
+  "delete_no_email": "이메일이 없는 계정이라 요청으로 삭제해요",
+  "support_civfix": "civfix에 기부하기",
   "terms": "서비스 약관",
   "privacy_policy": "개인정보 처리방침",
   "source_code": "소스 코드",

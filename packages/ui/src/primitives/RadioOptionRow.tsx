@@ -1,16 +1,10 @@
 import React from "react"
 import { View, Pressable, ActivityIndicator } from "react-native"
-import { focusRingProps, makeThemedStyles, useTheme } from "../theme"
+import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
+import { SETTING_ROW_MIN_HEIGHT } from "./ListRow"
 
-const ROW_MIN_HEIGHT = { flush: 52, inset: 56 } as const
 const TRAILING_SLOT = 24
-
-/**
- * `flush` sits in a bare list and keeps the text column hard against the trailing slot; `inset` sits in a
- * SettingsSection card, pads to the card's gutter and spaces a leading logo off the text.
- */
-export type RadioOptionRowLayout = "flush" | "inset"
 
 export interface RadioOptionRowProps {
   label: string
@@ -18,17 +12,21 @@ export interface RadioOptionRowProps {
   selected: boolean
   pending: boolean
   onPress: () => void
-  layout: RadioOptionRowLayout
   leading?: React.ReactNode
 }
 
+/**
+ * One choice of a single-choice list inside a SettingsSection (language, appearance, the organization on
+ * your profile): the setting row's geometry, the choice marked by a check in ink at the trailing edge. The
+ * label keeps its weight when chosen, because the check already says it and a second signal reads as a
+ * heading.
+ */
 export const RadioOptionRow = React.memo(function RadioOptionRow({
   label,
   sub,
   selected,
   pending,
   onPress,
-  layout,
   leading,
 }: RadioOptionRowProps) {
   const styles = useStyles()
@@ -41,22 +39,20 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
       aria-checked={selected}
       aria-busy={pending}
       accessibilityLabel={label}
+      accessibilityHint={sub}
       {...focusRingProps}
-      style={({ pressed }) => [
-        layout === "flush" ? styles.rowFlush : styles.rowInset,
-        pressed ? styles.rowPressed : null,
+      style={(state) => [
+        styles.row,
+        webTransition,
+        webCursor(false),
+        webHover(state) ? styles.rowPressed : null,
+        state.pressed ? styles.rowPressed : null,
       ]}
     >
       {leading}
       <View style={styles.rowText}>
-        <Text variant="body" style={[styles.rowLabel, selected ? styles.rowLabelSelected : null]} numberOfLines={1}>
-          {label}
-        </Text>
-        {sub ? (
-          <Text variant="footnote" style={styles.rowSub} numberOfLines={2}>
-            {sub}
-          </Text>
-        ) : null}
+        <Text variant="body">{label}</Text>
+        {sub ? <Text variant="footnote">{sub}</Text> : null}
       </View>
       <View style={styles.trailing}>
         {pending ? (
@@ -70,38 +66,21 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
 })
 
 const useStyles = makeThemedStyles((t) => ({
-  rowFlush: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: ROW_MIN_HEIGHT.flush,
-    paddingVertical: t.space["3"],
-    paddingHorizontal: t.space["1"],
-  },
-  rowInset: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    minHeight: ROW_MIN_HEIGHT.inset,
-    paddingHorizontal: t.space["3"],
+    minHeight: SETTING_ROW_MIN_HEIGHT,
+    paddingHorizontal: t.space["4"],
     paddingVertical: t.space["3"],
   },
   rowPressed: {
-    opacity: 0.7,
+    backgroundColor: t.colors.fill,
   },
   rowText: {
     flex: 1,
     minWidth: 0,
-  },
-  rowLabel: {
-    color: t.colors.text,
-  },
-  rowLabelSelected: {
-    fontFamily: t.fontFamily.bodyBold,
-  },
-  rowSub: {
-    color: t.colors.text3,
-    marginTop: t.space.hair,
+    gap: t.space.hair,
   },
   trailing: {
     width: TRAILING_SLOT,

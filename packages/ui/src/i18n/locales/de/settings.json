@@ -1,24 +1,21 @@
 {
+  "profile": {
+    "a11y": "Profil bearbeiten, {{name}}"
+  },
   "signedOut": {
     "title": "Bei civfix anmelden",
-    "body": "Melde dich an, um Konto, Benachrichtigungen und Datenschutz zu verwalten."
+    "body": "Dein Profil, Benachrichtigungen und Datenschutz"
   },
   "section": {
-    "account": "Konto",
     "app": "App",
-    "about": "Über civfix"
-  },
-  "account": {
-    "label": "Konto",
-    "sub": "@handle, soziale Links, deine Daten"
+    "about": "Über civfix",
+    "account": "Konto"
   },
   "notifications": {
-    "label": "Benachrichtigungen",
-    "sub": "Push-Hinweise und worüber du hörst"
+    "label": "Benachrichtigungseinstellungen"
   },
   "privacy": {
-    "label": "Privatsphäre & Sicherheit",
-    "sub": "Nachrichten, dein Nachweis und blockierte Konten"
+    "label": "Datenschutz & Sicherheit"
   },
   "language": {
     "label": "Sprache"
@@ -26,10 +23,31 @@
   "appearance": {
     "label": "Erscheinungsbild"
   },
-  "support_civfix": "civfix unterstützen",
+  "email": {
+    "label": "E-Mail",
+    "none": "Keine"
+  },
+  "data_export": {
+    "label": "Kopie deiner Daten anfordern",
+    "sub": "Kommt als Datei per E-Mail",
+    "sub_no_email": "Dieses Konto hat keine E-Mail. Fordere die Kopie stattdessen per E-Mail an.",
+    "mail_subject": "Kopie meiner civfix-Daten",
+    "mail_body": "Bitte schickt mir eine Kopie der Daten, die civfix zu meinem Konto speichert (@{{handle}}).",
+    "sending": "Wird angefordert…",
+    "sent": "Unterwegs an {{email}}",
+    "sent_no_email": "Unterwegs an deine E-Mail",
+    "error": {
+      "no_email": "Dein Konto hat keine E-Mail-Adresse, an die sie gehen kann.",
+      "rate_limited": "Gerade erst angefordert. Versuch es später nochmal.",
+      "generic": "Deine Daten konnten nicht angefordert werden. Versuch es nochmal."
+    }
+  },
+  "delete_account": "Konto löschen",
+  "delete_no_email": "Dieses Konto hat keine E-Mail, daher per Anfrage",
+  "support_civfix": "An civfix spenden",
   "terms": "Nutzungsbedingungen",
   "privacy_policy": "Datenschutzerklärung",
   "source_code": "Quellcode",
   "sign_out": "Abmelden",
-  "open_error": "Dieser Link konnte nicht geöffnet werden. Versuche es erneut."
+  "open_error": "Der Link konnte nicht geöffnet werden. Versuch es nochmal."
 }

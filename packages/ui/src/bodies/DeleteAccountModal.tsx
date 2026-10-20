@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react"
-import { View, Pressable, type TextInput as RNTextInput } from "react-native"
-import { TextInput } from "../primitives/TextInput"
-import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle, MIN_TOUCH_TARGET } from "../theme"
+import { View } from "react-native"
+import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
-import { ModalCardSheet, Button } from "../primitives"
+import { ModalCardSheet, Button, SegmentedCodeInput, privacyRequestMailto, useToast, type SegmentedCodeInputHandle } from "../primitives"
+import { useOpenExternal } from "../capabilities"
 import { MODAL_DISMISS_FOCUS_DELAY_MS } from "./modalFocusDelay"
 import { useRequestEmailCode, useDeleteAccount } from "../data"
 import { EMAIL_OTP_CODE_LENGTH, ErrorCode, errorCopyKey, type ErrorCodeTable } from "@civfix/contract"
@@ -14,6 +14,7 @@ type TFn = (key: string, opts?: Record<string, unknown>) => string
 export interface DeleteAccountModalProps {
   visible: boolean
   email: string | null | undefined
+  handle: string | null | undefined
   onClose: () => void
 }
 
@@ -36,24 +37,47 @@ function deleteErrorMessage(err: unknown, t: TFn): string {
   return t(errorCopyKey(err, DELETE_ERROR_KEYS, "deleteError.generic"))
 }
 
-export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountModalProps) {
+/**
+ * What deletion does, in the order a person weighs it, each line one step of the erasure transaction
+ * (civfix-backend `auth/pg-stores.ts` runErasure, `services/erasure-repository.drizzle.ts`). `contentRemains`
+ * is the one line product and counsel still have to settle: it says reports and posts stay visible, while the
+ * erasure code sets both to hidden.
+ */
+const CONSEQUENCE_KEYS = [
+  "consequence.identity",
+  "warn.contentRemains",
+  "consequence.events",
+  "consequence.organizations",
+  "consequence.transcripts",
+  "consequence.invitations",
+  "consequence.messages",
+] as const
+
+/**
+ * Delete account in two steps: what happens and where the code goes, then the code. Only the last button is
+ * drawn as destructive; the first one sends an email and changes nothing.
+ */
+export function DeleteAccountModal({ visible, email, handle, onClose }: DeleteAccountModalProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("account-delete")
   const requestCode = useRequestEmailCode()
   const del = useDeleteAccount()
+  const openExternal = useOpenExternal()
+  const toast = useToast()
   const [step, setStep] = useState<"intro" | "verify">("intro")
   const [code, setCode] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [codeFocused, setCodeFocused] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [codeFocusRequest, setCodeFocusRequest] = useState(0)
-  const codeRef = useRef<RNTextInput>(null)
+  const codeRef = useRef<SegmentedCodeInputHandle>(null)
 
   useEffect(() => {
     if (visible) {
       setStep("intro")
       setCode("")
-      setError(null)
+      setSendError(null)
+      setDeleteError(null)
     }
   }, [visible])
 
@@ -63,132 +87,156 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
     return () => clearTimeout(timer)
   }, [visible, codeFocusRequest])
 
-  const hasEmail = !!email
-
   const sendCode = () => {
     if (!email || requestCode.isPending) return
-    setError(null)
+    setSendError(null)
     requestCode.mutate(
       { email },
       {
         onSuccess: () => {
           setStep("verify")
           setCode("")
+          setDeleteError(null)
           setCodeFocusRequest((n) => n + 1)
         },
-        onError: (e) => setError(sendErrorMessage(e, t)),
+        onError: (e) => setSendError(sendErrorMessage(e, t)),
       },
     )
   }
 
   const confirmDelete = () => {
     if (code.length !== EMAIL_OTP_CODE_LENGTH || del.isPending) return
-    setError(null)
-    del.mutate(
-      { emailOtp: code },
-      {
-        onError: (e) => setError(deleteErrorMessage(e, t)),
-      },
+    setDeleteError(null)
+    // Read from the promise, not mutate's callbacks: the dialog unmounts as the session ends, and the person
+    // lands on signed-out Settings, so the toast is the one place that says the deletion happened.
+    del.mutateAsync({ emailOtp: code }).then(
+      () => toast.show(t("done")),
+      (e: unknown) => setDeleteError(deleteErrorMessage(e, t)),
     )
   }
 
-  const emailLabel = email ?? t("emailFallback")
+  // No email means no code, so in-app deletion cannot be confirmed; the privacy contact the policy names takes a
+  // deletion request instead (a real path today; an in-app one needs another verification, see the proposal).
+  const requestByEmail = () => {
+    const showOpenError = () => setSendError(t("request.open_error"))
+    if (!openExternal) return showOpenError()
+    openExternal
+      .open(privacyRequestMailto(t("request.mail_subject"), t("request.mail_body", { handle: handle ?? "" })))
+      .then(onClose, showOpenError)
+  }
 
-  const introActions = hasEmail ? (
+  const actions = !email ? (
     <>
-      <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} size="compact" />
+      <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
+      <Button label={t("request.action")} onPress={requestByEmail} />
+    </>
+  ) : step === "intro" ? (
+    <>
+      <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
       <Button
-        label={t("actions.emailCode")}
+        label={requestCode.isPending ? t("actions.sending") : t("actions.emailCode")}
         onPress={sendCode}
         loading={requestCode.isPending}
         accessibilityLabel={t("a11y.emailCode")}
       />
     </>
   ) : (
-    <Button variant="secondary" label={t("actions.close")} onPress={onClose} size="compact" />
+    <>
+      <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
+      <Button
+        label={t("actions.deleteConfirm")}
+        variant="destructive"
+        onPress={confirmDelete}
+        loading={del.isPending}
+        disabled={code.length !== EMAIL_OTP_CODE_LENGTH}
+        accessibilityLabel={t("a11y.deleteConfirm")}
+      />
+    </>
   )
 
   return (
     <ModalCardSheet
       visible={visible}
       onClose={onClose}
-      title={t("title")}
+      onCommit={step === "verify" ? confirmDelete : undefined}
+      title={email ? t("title") : t("request.title")}
       dismissLabel={t("a11y.dismiss")}
-      error={error}
-      actions={
-        step === "intro" ? (
-          introActions
-        ) : (
-          <>
-            <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
-            <Button
-              label={t("actions.deleteConfirm")}
-              variant="destructive"
-              onPress={confirmDelete}
-              loading={del.isPending}
-              disabled={code.length !== EMAIL_OTP_CODE_LENGTH}
-              accessibilityLabel={t("a11y.deleteConfirm")}
-            />
-          </>
-        )
-      }
+      actions={actions}
     >
-      <View style={styles.warnBox}>
-        <Text variant="footnote" style={styles.warnText}>
-          {t("warn.permanentPre")}
-          <Text style={styles.warnStrong}>{t("warn.permanentEmphasis")}</Text>
-          {t("warn.permanentPost")}
-        </Text>
-        <Text variant="caption" style={styles.warnSub}>{t("warn.contentRemains")}</Text>
-      </View>
-
-      {step === "intro" ? (
-        hasEmail ? (
-          <Text variant="footnote" style={styles.body}>
+      {!email ? (
+        <>
+          <Text variant="body">{t("noEmail.body")}</Text>
+          {sendError ? (
+            <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
+              {sendError}
+            </Text>
+          ) : null}
+        </>
+      ) : step === "intro" ? (
+        <>
+          <Text variant="body">{t("lede")}</Text>
+          <View style={styles.list}>
+            {CONSEQUENCE_KEYS.map((key) => (
+              <View key={key} style={styles.item}>
+                <View style={styles.bullet} />
+                <Text variant="footnote" color={th.colors.text} style={styles.itemText}>
+                  {t(key)}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <Text variant="footnote">
             {t("intro.sendPre")}
-            <Text style={styles.email}>{emailLabel}</Text>
+            <Text variant="footnoteStrong" color={th.colors.text}>{email}</Text>
             {t("intro.sendPost")}
           </Text>
-        ) : (
-          <Text variant="footnote" style={styles.body}>{t("noEmail.body")}</Text>
-        )
+          {sendError ? (
+            <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
+              {sendError}
+            </Text>
+          ) : null}
+        </>
       ) : (
         <>
-          <Text variant="footnote" style={styles.body}>
+          <Text variant="body">
             {t("verify.enterPre")}
-            <Text style={styles.email}>{emailLabel}</Text>
+            <Text variant="headline">{email}</Text>
             {t("verify.enterPost")}
           </Text>
-          <TextInput
-            ref={codeRef}
-            value={code}
-            onChangeText={(txt) => setCode(txt.replace(/[^0-9]/g, "").slice(0, EMAIL_OTP_CODE_LENGTH))}
-            editable={!del.isPending}
-            keyboardType="number-pad"
-            inputMode="numeric"
-            textContentType="oneTimeCode"
-            autoComplete="one-time-code"
-            maxLength={EMAIL_OTP_CODE_LENGTH}
-            placeholder="000000"
-            placeholderTextColor={th.colors.text3}
-            accessibilityLabel={t("a11y.verificationCode")}
-            onFocus={() => setCodeFocused(true)}
-            onBlur={() => setCodeFocused(false)}
-            style={[webInputReset, styles.codeInput, codeFocused ? styles.codeInputFocused : null]}
-          />
-          <Pressable
-            onPress={sendCode}
-            disabled={requestCode.isPending}
-            accessibilityRole="button"
-            accessibilityLabel={t("actions.resend")}
-            accessibilityState={{ disabled: requestCode.isPending, busy: requestCode.isPending }}
-            {...focusRingProps}
-            style={styles.resend}
-          >
-            <Text variant="captionStrong" style={[styles.resendText, requestCode.isPending ? styles.resendDisabled : null]}>
-              {requestCode.isPending ? t("actions.sending") : t("actions.resend")}
-            </Text>
-          </Pressable>
+          <View style={styles.codeBlock}>
+            <SegmentedCodeInput
+              ref={codeRef}
+              value={code}
+              onChangeText={(next) => {
+                setCode(next)
+                if (deleteError) setDeleteError(null)
+              }}
+              length={EMAIL_OTP_CODE_LENGTH}
+              editable={!del.isPending}
+              autoFocus={false}
+            />
+            {deleteError ? (
+              <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {deleteError}
+              </Text>
+            ) : null}
+            {sendError ? (
+              <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {sendError}
+              </Text>
+            ) : null}
+          </View>
+          <Text variant="footnote">{t("lede")}</Text>
+          <View style={styles.resend}>
+            <Button
+              variant="tertiary"
+              size="compact"
+              edge="start"
+              label={requestCode.isPending ? t("actions.sending") : t("actions.resend")}
+              onPress={sendCode}
+              disabled={requestCode.isPending}
+            />
+          </View>
         </>
       )}
     </ModalCardSheet>
@@ -196,49 +244,28 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  warnBox: {
-    gap: t.space["1"],
-    padding: t.space["3"],
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.dangerWash,
+  list: {
+    gap: t.space["2"],
   },
-  warnText: {
-    color: t.colors.text,
+  item: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: t.space["3"],
   },
-  warnStrong: {
-    fontFamily: t.fontFamily.bodyBold,
-    color: t.colors.danger,
+  bullet: {
+    width: t.space["1"],
+    height: t.space["1"],
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.text2,
+    marginTop: t.space["2"],
   },
-  warnSub: {
-    color: t.colors.text2,
+  itemText: {
+    flex: 1,
   },
-  body: {
-    color: t.colors.text2,
-  },
-  email: {
-    fontFamily: t.fontFamily.bodyBold,
-    color: t.colors.text,
-  },
-  codeInput: {
-    height: 52,
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    textAlign: "center",
-    ...t.type.title2,
-    color: t.colors.text,
-  },
-  codeInputFocused: inputFocusedStyle(t),
   resend: {
-    alignSelf: "flex-start",
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
+    alignItems: "flex-start",
   },
-  resendText: {
-    color: t.colors.text,
-  },
-  resendDisabled: {
-    color: t.colors.text3,
+  codeBlock: {
+    gap: t.space["2"],
   },
 }))

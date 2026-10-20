@@ -49,7 +49,8 @@ describe("the one Button", () => {
   })
 
   it("draws disabled with the fill and the tertiary ink, not opacity alone", () => {
-    expect(button).toContain("if (disabled) return { fill: variant === \"tertiary\" ? undefined : t.colors.fill, label: t.colors.text3 }")
+    expect(button).toContain("const quietFill = grouped ? t.colors.surface : t.colors.fill")
+    expect(button).toContain("if (disabled) return { fill: variant === \"tertiary\" ? undefined : quietFill, label: t.colors.text3 }")
   })
 })
 

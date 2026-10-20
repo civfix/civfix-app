@@ -128,8 +128,8 @@ describe("cancelling lives in the danger card and nowhere else", () => {
   })
 
   it("renders the cancel row without a chevron, in the destructive variant", () => {
-    expect(body).toContain('variant={row === "cancel" ? "destructive" : "default"}')
-    expect(body).toContain('chevron={row === "cancel" ? false : undefined}')
+    expect(body).toContain("destructive={cancel}")
+    expect(body).toContain("chevron={Boolean(onPress) && !cancel}")
   })
 })
 

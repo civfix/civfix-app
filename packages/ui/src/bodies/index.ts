@@ -12,7 +12,6 @@ export { AppearanceOptionList } from "./AppearanceOptionList"
 
 export { SettingsBody } from "./SettingsBody"
 export { SettingsAccountBody } from "./SettingsAccountBody"
-export type { DonationLinkEditorProps } from "./settings/DonationLinkEditor"
 export type { DonationLinkFieldError } from "./settings/donationLinkField"
 export type { DonationLink, DonationLinkSource } from "./donationLink"
 export { SettingsPrivacyBody } from "./SettingsPrivacyBody"

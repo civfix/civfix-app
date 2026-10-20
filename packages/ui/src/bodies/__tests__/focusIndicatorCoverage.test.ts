@@ -69,7 +69,6 @@ describe("the focused-field recipe is ONE recipe", () => {
     ["bodies/search/searchStyles.ts", "fieldFocused"],
     ["primitives/ListSearchField.tsx", "searchFieldFocused"],
     ["bodies/MemberPicker.tsx", "searchWrapFocused"],
-    ["bodies/DeleteAccountModal.tsx", "codeInputFocused"],
     ["primitives/BringInput.tsx", "inputRowFocused"],
     ["bodies/thread/ReplyComposer.tsx", "inputFocused"],
   ])("%s's %s takes the shared recipe", (rel, name) => {
@@ -143,13 +142,11 @@ describe("the ring traces the control, not the hit target", () => {
     expect(/target: \{[\s\S]*?borderRadius: t\.radius\.pill/.test(src)).toBe(true)
   })
 
-  it("the change-photo control is the settings ROW, so its ring traces the row, not the avatar", () => {
+  it("the change-photo control is a shared Button, so its ring is the button's own", () => {
     const view = strip(read("bodies/ProfileView.tsx"))
     expect(view).not.toContain("avatarWrap")
-    const row = strip(read("bodies/settings/AvatarSettingRow.tsx"))
-    expect(row).toContain("{...focusRingProps}")
-    expect(/row: \{[\s\S]*?minHeight: SETTINGS_ROW_MIN_HEIGHT/.test(row)).toBe(true)
-    expect(/avatarWrap: \{[\s\S]*?borderRadius: t\.radius\.pill/.test(row)).toBe(true)
+    const page = strip(read("bodies/SettingsAccountBody.tsx"))
+    expect(page).toMatch(/<Button\s+variant="secondary"\s+size="compact"\s+label=\{avatarState === "uploading"/)
   })
 
   it("the events list's card tap pushes its ring out to the CARD's edge and curve", () => {

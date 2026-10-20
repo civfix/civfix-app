@@ -60,5 +60,6 @@
     "fixed": "resueltos",
     "fixed_a11y_one": "{{count}} reporte resuelto",
     "fixed_a11y_other": "{{count}} reportes resueltos"
-  }
+  },
+  "edit_profile": "Editar perfil"
 }

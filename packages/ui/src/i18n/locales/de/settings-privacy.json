@@ -1,23 +1,18 @@
 {
   "signedOut": {
-    "title": "Anmelden, um Datenschutz zu verwalten",
-    "body": "Lege fest, wer dir schreiben darf, was dein Profil zeigt und wen du blockiert hast."
-  },
-  "section": {
-    "visibility": "Sichtbarkeit",
-    "safety": "Sicherheit"
+    "title": "Melde dich an, um den Datenschutz zu verwalten",
+    "body": "Leg fest, wer dir schreiben darf, was dein Profil zeigt und wen du blockiert hast."
   },
   "allowDms": {
     "label": "Direktnachrichten erlauben",
-    "helper": "Deaktiviert: Du erscheinst nicht in der Suche, und niemand kann neue Unterhaltungen mit dir starten. Bestehende Chats bleiben erhalten."
+    "helper": "Wenn aus, kann niemand ein neues Gespräch mit dir beginnen und du erscheinst nicht in der Personensuche. Bestehende Chats bleiben offen."
   },
   "showHours": {
-    "label": "Meinen Einsatznachweis zeigen",
-    "helper": "Wenn aktiviert, listet dein öffentliches Profil jeden gutgeschriebenen Einsatz auf - Datum, Community und wer ihn gutgeschrieben hat. Wenn deaktiviert, sind auch deine Gesamtstunden auf deinem Profil verborgen, und du erscheinst nicht mehr in den Bestenlisten der Community."
+    "label": "Meine Freiwilligenstunden zeigen",
+    "helper": "Dein Profil listet jedes Event, für das dir Stunden gutgeschrieben wurden, mit Datum und wer sie gutgeschrieben hat. Wenn aus, ist auch deine Gesamtzahl verborgen und du fehlst in den Ranglisten."
   },
   "blocked": {
-    "label": "Blockierte Konten",
-    "sub": "Personen, die du blockiert hast"
+    "label": "Blockierte Konten"
   },
-  "save_error": "Diese Änderung konnte nicht gespeichert werden. Versuche es erneut."
+  "save_error": "Die Änderung konnte nicht gespeichert werden. Versuch es nochmal."
 }

@@ -1,47 +1,58 @@
 {
-  "title": "Konto löschen",
-  "emailFallback": "deine Konto-E-Mail",
-  "warn": {
-    "permanentPre": "Dein Konto wird ",
-    "permanentEmphasis": "dauerhaft",
-    "permanentPost": " gelöscht. Profil, Name und Foto werden entfernt und du wirst abgemeldet. Dies lässt sich nicht rückgängig machen.",
-    "contentRemains": "Deine bisherigen Meldungen und Beiträge bleiben erhalten, angezeigt als \"Gelöschter Nutzer\"."
+  "title": "Konto löschen?",
+  "done": "Dein Konto ist gelöscht.",
+  "lede": "Dein Konto wird endgültig gelöscht und du wirst auf allen Geräten abgemeldet.",
+  "consequence": {
+    "identity": "Name, Foto, Handle, Bio und Links werden entfernt.",
+    "events": "Deine Events gehen an einen Co-Host oder deine Organisation oder werden abgesagt, wenn niemand sie übernehmen kann.",
+    "messages": "Gesendete Nachrichten bleiben in ihren Chats.",
+    "organizations": "Organisationen, die dir gehören, gehen an die dienstälteste Admin-Person oder werden geschlossen, wenn es keine gibt.",
+    "transcripts": "Deine Nachweise über Freiwilligenstunden werden widerrufen.",
+    "invitations": "Offene Einladungen, die du gesendet oder bekommen hast, werden zurückgezogen."
   },
   "intro": {
-    "sendPre": "Zur Bestätigung senden wir einen 6-stelligen Code an ",
+    "sendPre": "Zur Bestätigung geht ein 6-stelliger Code an ",
     "sendPost": "."
   },
   "noEmail": {
-    "body": "Dein Konto hat keine E-Mail-Adresse, daher können wir das Löschen nicht bestätigen. Füge zuerst eine E-Mail-Adresse hinzu und verifiziere sie."
+    "body": "Das Löschen in der App braucht einen Code an die E-Mail des Kontos, und dieses Konto hat keine. Schick stattdessen eine Löschanfrage an den Datenschutzkontakt aus der Datenschutzerklärung."
+  },
+  "request": {
+    "title": "Kontolöschung anfragen",
+    "action": "Anfrage per E-Mail",
+    "mail_subject": "Mein civfix-Konto löschen",
+    "mail_body": "Bitte löscht mein civfix-Konto (@{{handle}}).",
+    "open_error": "Deine Mail-App ließ sich nicht öffnen. Versuch es nochmal."
   },
   "verify": {
-    "enterPre": "Gib den 6-stelligen Code ein, den wir an ",
-    "enterPost": " gesendet haben."
+    "enterPre": "Gib den 6-stelligen Code ein, der an ",
+    "enterPost": " ging."
   },
   "actions": {
     "cancel": "Abbrechen",
     "close": "Schließen",
-    "emailCode": "Code senden",
+    "emailCode": "Code per E-Mail senden",
     "resend": "Code erneut senden",
-    "sending": "Wird gesendet...",
-    "deleteConfirm": "Dauerhaft löschen"
+    "sending": "Wird gesendet…",
+    "deleteConfirm": "Konto löschen"
   },
   "a11y": {
     "dismiss": "Schließen",
     "emailCode": "Bestätigungscode per E-Mail senden",
-    "verificationCode": "Bestätigungscode",
-    "resend": "Code erneut senden",
-    "deleteConfirm": "Mein Konto dauerhaft löschen"
+    "deleteConfirm": "Mein Konto endgültig löschen"
   },
   "sendError": {
-    "rateLimited": "Bitte warte kurz, bevor du einen neuen Code anforderst.",
-    "validation": "Wir konnten keinen Code an deine Konto-E-Mail senden. Versuche es erneut.",
-    "generic": "Code konnte gerade nicht gesendet werden. Bitte versuche es erneut."
+    "rateLimited": "Warte kurz, bevor du einen neuen Code anforderst.",
+    "validation": "An die E-Mail deines Kontos konnte kein Code gesendet werden. Versuch es nochmal.",
+    "generic": "Der Code konnte nicht gesendet werden. Prüf deine Verbindung und versuch es nochmal."
   },
   "deleteError": {
-    "unauthorized": "Der Code ist falsch oder abgelaufen. Überprüfe ihn und versuche es erneut, oder fordere einen neuen an.",
-    "rateLimited": "Zu viele Versuche. Warte kurz und versuche es erneut.",
-    "validation": "Dein Konto hat keine E-Mail-Adresse zur Bestätigung.",
-    "generic": "Konto konnte gerade nicht gelöscht werden. Bitte versuche es erneut."
+    "unauthorized": "Der Code stimmt nicht oder ist abgelaufen. Prüf ihn oder fordere einen neuen an.",
+    "rateLimited": "Zu viele Versuche. Warte kurz und versuch es nochmal.",
+    "validation": "Dieses Konto hat keine E-Mail-Adresse zur Bestätigung.",
+    "generic": "Dein Konto wurde nicht gelöscht. Prüf deine Verbindung und versuch es nochmal."
+  },
+  "warn": {
+    "contentRemains": "Deine bisherigen Meldungen und Beiträge bleiben erhalten, angezeigt als \"Gelöschter Nutzer\"."
   }
 }

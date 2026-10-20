@@ -1,23 +1,18 @@
 {
   "signedOut": {
     "title": "Sign in to manage privacy",
-    "body": "Choose who can message you, what your profile shows, and who you've blocked."
-  },
-  "section": {
-    "visibility": "Visibility",
-    "safety": "Safety"
+    "body": "Choose who can message you, what your profile shows and who you've blocked."
   },
   "allowDms": {
     "label": "Allow direct messages",
-    "helper": "When off, you are hidden from search and people can't start new conversations with you. Existing chats stay open."
+    "helper": "When off, people can't start a new conversation with you and you don't appear in people search. Chats you already have stay open."
   },
   "showHours": {
-    "label": "Show my service record",
-    "helper": "When on, your public profile lists each event you were credited for - the date, the community and who credited it. When off, your total hours are hidden from your profile too, and you drop off community leaderboards."
+    "label": "Show my volunteer hours",
+    "helper": "Your profile lists each event you were credited for, with the date and who credited it. When off, your total is hidden too and you're left off community leaderboards."
   },
   "blocked": {
-    "label": "Blocked accounts",
-    "sub": "People you've blocked"
+    "label": "Blocked accounts"
   },
   "save_error": "Couldn't save that change. Try again."
 }

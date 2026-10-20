@@ -1,7 +1,7 @@
 import React from "react"
 import { View, ActivityIndicator } from "react-native"
 import { makeThemedStyles, useTheme, useLayoutMode } from "../theme"
-import { Icon, Text, iconMap, type LucideIcon } from "../typography"
+import { Icon, Text, type LucideIcon } from "../typography"
 import { Button } from "./Button"
 import { DETAILS_ARE_FULL_PAGE } from "../shell/detailPresentationPlatform"
 import { useT } from "../i18n"
@@ -71,6 +71,8 @@ export interface EmptyStateProps {
   /** Error and offline states: wires the shared Try again action, so a failed load is never a dead end. */
   onRetry?: () => void
   variant?: StateVariant
+  /** `grouped` on a settings page's grouped ground, so the action keeps a visible fill. */
+  ground?: "plain" | "grouped"
 }
 
 /**
@@ -78,7 +80,7 @@ export interface EmptyStateProps {
  * glyph in the tertiary ink, a title3 that says what is empty or failed, one line of why, and at most one
  * secondary action.
  */
-export function EmptyState({ kind = "empty", icon, title, body, cta, onRetry, variant = "list" }: EmptyStateProps) {
+export function EmptyState({ kind = "empty", icon, title, body, cta, onRetry, variant = "list", ground = "plain" }: EmptyStateProps) {
   const styles = useStyles()
   const t = useTheme()
   const { t: tCommon } = useT("common")
@@ -90,6 +92,7 @@ export function EmptyState({ kind = "empty", icon, title, body, cta, onRetry, va
       icon={action.icon}
       variant="secondary"
       size="compact"
+      ground={ground}
       onPress={action.onPress}
       style={variant === "inline" ? styles.ctaInline : styles.cta}
     />
@@ -157,7 +160,7 @@ export function SignInPrompt({ icon, title, body, onSignIn, variant = "list" }: 
       <Text variant="footnote" style={[styles.centered, styles.body]}>
         {body}
       </Text>
-      <Button label={t("sign_in")} icon={iconMap.LogIn} onPress={onSignIn} style={styles.cta} />
+      <Button label={t("sign_in")} onPress={onSignIn} style={styles.cta} />
     </CenterBox>
   )
 }

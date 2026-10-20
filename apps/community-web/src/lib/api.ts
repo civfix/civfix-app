@@ -35,6 +35,30 @@ export async function resolveCsrfToken(): Promise<string | undefined> {
   return getCsrfToken()
 }
 
+let confirmingSignOut: Promise<void> | null = null
+
+/**
+ * A 401 does not always mean the session ended: DELETE /me answers a wrong confirmation code with 401 while the
+ * cookie is still good, and clearing on that showed the person signed out mid-deletion. The local session is
+ * cleared once GET /auth/session (which answers 200 either way) says it is gone, or cannot be reached, which
+ * keeps the old behaviour for a dead backend. One check at a time.
+ */
+export function confirmSessionEnded(client: Pick<ApiClient, "session">, clear: () => void): Promise<void> {
+  if (confirmingSignOut) return confirmingSignOut
+  confirmingSignOut = client
+    .session()
+    .then(
+      (res) => {
+        if (!res.authenticated) clear()
+      },
+      () => clear(),
+    )
+    .finally(() => {
+      confirmingSignOut = null
+    })
+  return confirmingSignOut
+}
+
 /** Safe to import on the server: createApiClient performs no I/O until a method is called. */
 export const api: ApiClient = createApiClient({
   baseURL: API_BASE_URL,
@@ -43,6 +67,6 @@ export const api: ApiClient = createApiClient({
     "x-client": "web",
   },
   getCsrfToken: resolveCsrfToken,
-  onUnauthorized: () => useAuthStore.getState().clear(),
+  onUnauthorized: () => void confirmSessionEnded(api, () => useAuthStore.getState().clear()),
 })
 

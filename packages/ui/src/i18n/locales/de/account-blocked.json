@@ -1,16 +1,17 @@
 {
   "row": {
     "unblock": "Entsperren",
-    "unblocking": "Wird entsperrt...",
+    "unblocking": "Wird entsperrt…",
     "unblockA11y": "{{name}} entsperren",
-    "unblockError": "Entsperren fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."
+    "unblockError": "Entsperren hat nicht geklappt. Prüf deine Verbindung und versuch es nochmal."
   },
   "error": {
-    "title": "Laden fehlgeschlagen",
-    "body": "civfix konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
+    "title": "Blockierte Konten konnten nicht geladen werden",
+    "body": "Prüf deine Verbindung und versuch es nochmal."
   },
   "empty": {
-    "title": "Keine gesperrten Accounts",
-    "body": "Gesperrte Personen können dir keine Nachrichten schicken. Sie erscheinen hier."
-  }
+    "title": "Keine blockierten Konten",
+    "body": "Wenn du jemanden über sein Profil blockierst, steht die Person hier."
+  },
+  "footer": "Blockierte Personen können dir nicht schreiben, und ihre Profile sind für dich ausgeblendet."
 }

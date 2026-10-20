@@ -162,6 +162,7 @@ export function ProfileBody() {
         hours={<ServiceHoursSection variant="own" totalHours={profile.volunteerHours} />}
         beforeTabs={<InvitationsSection />}
         eventsLead={<DashboardRow onOpen={onOpenDashboard} />}
+        onEditProfile={() => pushKind("settings-account")}
       />
     </ScrollView>
   )

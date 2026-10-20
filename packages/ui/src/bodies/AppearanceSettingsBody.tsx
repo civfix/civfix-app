@@ -1,13 +1,11 @@
 import React from "react"
-import { useT } from "../i18n"
 import { AppearanceOptionList } from "./AppearanceOptionList"
-import { SettingsSubpage } from "./settings/SettingsSubpage"
+import { SettingsPage } from "./settings/SettingsPage"
 
 export function AppearanceSettingsBody() {
-  const { t } = useT("appearance-settings")
   return (
-    <SettingsSubpage title={t("title")} subtitle={t("subtitle")}>
+    <SettingsPage>
       <AppearanceOptionList />
-    </SettingsSubpage>
+    </SettingsPage>
   )
 }

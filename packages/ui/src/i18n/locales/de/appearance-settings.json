@@ -1,6 +1,5 @@
 {
   "title": "Erscheinungsbild",
-  "subtitle": "Wähle, wie civfix aussieht. System folgt der Einstellung deines Geräts.",
   "option": {
     "system": "System",
     "system_sub": "Wie dein Gerät",

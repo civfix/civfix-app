@@ -5,7 +5,7 @@ import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import {
   EmptyState,
-  SettingsRow,
+  ListRow,
   SettingsSection,
   SignInPrompt,
   SkeletonGroup,
@@ -42,7 +42,7 @@ export function NotificationPrefsBody() {
     [],
   )
   const subFor = (key: PrefKey, helper: string) =>
-    failedKey === key ? { sub: t("save_error"), subTone: "danger" as const } : { sub: helper }
+    ({ sub: helper, error: failedKey === key ? t("save_error") : undefined })
 
   const onTogglePush = useCallback(
     (next: boolean) => {
@@ -100,6 +100,7 @@ export function NotificationPrefsBody() {
           title={t("error.title")}
           body={t("error.body")}
           onRetry={() => void query.refetch()}
+          ground="grouped"
         />
       </View>
     )
@@ -112,36 +113,41 @@ export function NotificationPrefsBody() {
       showsVerticalScrollIndicator={false}
     >
       <SettingsSection>
-        <SettingsRow
-          label={t("push.label")}
+        <ListRow
+          variant="setting"
+          title={t("push.label")}
           {...subFor("push", t("push.helper"))}
           toggle={{ value: prefs.push, onValueChange: onTogglePush }}
         />
       </SettingsSection>
 
-      <SettingsSection label={t("categories.section")} dividerInset="text" style={styles.sectionGap}>
-        <SettingsRow
-          label={t("categories.reportUpdates.label")}
+      <SettingsSection label={t("categories.section")} style={styles.sectionGap}>
+        <ListRow
+          variant="setting"
+          title={t("categories.reportUpdates.label")}
           {...subFor("reportUpdates", t("categories.reportUpdates.helper"))}
           toggle={{ value: prefs.reportUpdates, onValueChange: (v) => onToggle("reportUpdates", v) }}
         />
-        <SettingsRow
-          label={t("categories.eventChat.label")}
+        <ListRow
+          variant="setting"
+          title={t("categories.eventChat.label")}
           {...subFor("cleanupChat", t("categories.eventChat.helper"))}
           toggle={{ value: prefs.cleanupChat, onValueChange: (v) => onToggle("cleanupChat", v) }}
         />
-        <SettingsRow
-          label={t("categories.mentions.label")}
+        <ListRow
+          variant="setting"
+          title={t("categories.mentions.label")}
           {...subFor("mentions", t("categories.mentions.helper"))}
           toggle={{ value: prefs.mentions ?? true, onValueChange: (v) => onToggle("mentions", v) }}
         />
-        <SettingsRow
-          label={t("categories.follows.label")}
+        <ListRow
+          variant="setting"
+          title={t("categories.follows.label")}
           {...subFor("follows", t("categories.follows.helper"))}
           toggle={{ value: prefs.follows, onValueChange: (v) => onToggle("follows", v) }}
         />
       </SettingsSection>
-      </ScrollView>
+    </ScrollView>
   )
 }
 
