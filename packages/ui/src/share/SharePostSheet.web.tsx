@@ -48,7 +48,10 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             />
           </>
         ) : (
-          <Button variant="secondary" label={t("actions.close")} onPress={onCancel} />
+          <>
+            <Button variant="tertiary" label={t("actions.close")} onPress={onCancel} />
+            <Button label={t("actions.share_link")} icon={iconMap.Share} onPress={onShareAnotherWay} />
+          </>
         )
       }
     >
@@ -71,19 +74,19 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             onFocusedChange={setNoteFocused}
             style={styles.note}
           />
+          <Button
+            variant="tertiary"
+            size="compact"
+            label={t("actions.more")}
+            icon={iconMap.Share}
+            onPress={onShareAnotherWay}
+            disabled={pending}
+            style={styles.more}
+          />
         </>
       ) : (
-        <ShareSignedOut onSignIn={onSignIn} style={styles.signedOut} />
+        <ShareSignedOut onSignIn={onSignIn} />
       )}
-      <Button
-        variant="tertiary"
-        size="compact"
-        label={t("actions.more")}
-        icon={iconMap.Share}
-        onPress={onShareAnotherWay}
-        disabled={pending}
-        style={styles.more}
-      />
     </ModalCardSheet>
   )
 }
@@ -94,10 +97,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   body: {
     gap: t.space["3"],
-  },
-  signedOut: {
-    flex: 1,
-    justifyContent: "center",
   },
   note: {
     ...modalSheetInputStyle(t),

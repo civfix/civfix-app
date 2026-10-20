@@ -23,11 +23,11 @@
     "send_count": "Send to {{count}}",
     "more": "Share another way",
     "copy_link": "Copy link",
-    "copy_failed": "Couldn't copy"
+    "copy_failed": "Couldn't copy",
+    "share_link": "Share link"
   },
   "signed_out": {
-    "title": "Sign in to send this",
-    "body": "Direct messages need an account. You can still share the link another way."
+    "body": "Sign in to send it to someone in a message."
   },
   "toast": {
     "sent_one": "Sent to {{count}} person",

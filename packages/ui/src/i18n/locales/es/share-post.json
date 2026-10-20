@@ -23,11 +23,11 @@
     "send_count": "Enviar a {{count}}",
     "more": "Compartir de otra forma",
     "copy_link": "Copiar enlace",
-    "copy_failed": "No se pudo copiar"
+    "copy_failed": "No se pudo copiar",
+    "share_link": "Compartir enlace"
   },
   "signed_out": {
-    "title": "Inicia sesión para enviarlo",
-    "body": "Los mensajes directos requieren una cuenta. Aun así puedes compartir el enlace de otra forma."
+    "body": "Inicia sesión para enviarla a alguien en un mensaje."
   },
   "toast": {
     "sent_one": "Enviado a {{count}} persona",

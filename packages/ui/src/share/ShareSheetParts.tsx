@@ -1,9 +1,9 @@
 import React from "react"
 import { View, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
-import { useTheme, webInputReset, inputFocusedStyle } from "../theme"
-import { iconMap } from "../typography"
+import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../theme"
+import { Text } from "../typography"
 import { useT } from "../i18n"
-import { SignInPrompt } from "../primitives/StateView"
+import { Button } from "../primitives/Button"
 import { TextInput } from "../primitives/TextInput"
 
 export interface ShareNoteInputProps {
@@ -45,20 +45,35 @@ export function ShareNoteInput({
 
 export interface ShareSignedOutProps {
   onSignIn: () => void
-  style: StyleProp<ViewStyle>
+  style?: StyleProp<ViewStyle>
 }
 
+/**
+ * Signed out, sending in a message is the one thing the sheet cannot do, so it is one line with its Sign in
+ * beside it; sharing the link stays the sheet's main action.
+ */
 export function ShareSignedOut({ onSignIn, style }: ShareSignedOutProps) {
+  const styles = useStyles()
   const { t } = useT("share-post")
+  const { t: tCommon } = useT("common")
   return (
-    <View style={style}>
-      <SignInPrompt
-        icon={iconMap.MessageCircle}
-        title={t("signed_out.title")}
-        body={t("signed_out.body")}
-        variant="detail"
-        onSignIn={onSignIn}
-      />
+    <View style={[styles.signedOut, style]}>
+      <Text variant="footnote" style={styles.signedOutText}>
+        {t("signed_out.body")}
+      </Text>
+      <Button variant="secondary" size="compact" label={tCommon("sign_in")} onPress={onSignIn} />
     </View>
   )
 }
+
+const useStyles = makeThemedStyles((t) => ({
+  signedOut: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["3"],
+  },
+  signedOutText: {
+    flex: 1,
+    minWidth: 0,
+  },
+}))
