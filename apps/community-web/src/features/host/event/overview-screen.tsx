@@ -69,7 +69,7 @@ export function OverviewScreen() {
         }]
       : []),
     ...(can("broadcast")
-      ? [{ key: "broadcasts", label: t("nav.broadcasts"), href: hrefForRoute({ kind: "event", eventId, section: "broadcasts" }) }]
+      ? [{ key: "broadcasts", label: t("nav.broadcasts"), href: hrefForRoute({ kind: "broadcasts", eventId }) }]
       : []),
     ...(can("view_analytics")
       ? [{ key: "analytics", label: t("nav.analytics"), href: hrefForRoute({ kind: "event", eventId, section: "analytics" }) }]
