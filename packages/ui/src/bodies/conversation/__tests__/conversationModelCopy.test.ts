@@ -1,46 +1,19 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { AppError, ErrorCode } from "@civfix/contract"
-import { colorSchemes } from "@civfix/tokens"
-import { contrastRatio } from "@civfix/tokens/chip-contrast"
-import { editErrorCopyKey, senderColor, senderNameColor } from "../conversationModel"
+import { editErrorCopyKey } from "../conversationModel"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 const code = (source: string): string =>
   source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")
 
-const AUTHORS = Array.from({ length: 60 }, (_, i) => `user-${i}-${(i * 7919).toString(36)}`)
-
-describe("sender name colour", () => {
-  for (const scheme of ["light", "dark"] as const) {
-    it(`meets 4.5:1 on the ${scheme} paper and card for every palette hue`, () => {
-      const { paper, card } = colorSchemes[scheme].neutral
-      for (const id of AUTHORS) {
-        const ink = senderNameColor(id, scheme)
-        expect(contrastRatio(ink, paper), `${id} on paper`).toBeGreaterThanOrEqual(4.5)
-        expect(contrastRatio(ink, card), `${id} on card`).toBeGreaterThanOrEqual(4.5)
-      }
-    })
-  }
-
-  it("keeps the sender's hue: the same author maps to the same chip ink family", () => {
-    const light = colorSchemes.light
-    for (const id of AUTHORS) {
-      const hue = (["bloom", "moss", "sun", "sky", "lilac"] as const).find(
-        (name) => light.brand[name] === senderColor(id),
-      )
-      expect(hue).toBeDefined()
-      expect(senderNameColor(id, "light")).toBe(light.chipInk[hue!])
-      expect(senderNameColor(id, "dark")).toBe(colorSchemes.dark.chipInk[hue!])
-    }
-  })
-
-  it("colours name TEXT with the AA ink, never the raw brand hue", () => {
+describe("sender names", () => {
+  it("names a sender in the secondary ink with a face beside the run, never a hue per sender", () => {
     const bubble = code(read("../MessageBubble.tsx"))
-    expect(bubble).toContain("{ color: senderNameColor(from.id, th.scheme) }")
-    expect(bubble).not.toContain("senderColor(from.id)")
-    const body = code(read("../../ConversationBody.tsx"))
-    expect(body).toContain('senderNameColor(chat.typingUserIds[0] ?? "", th.scheme)')
+    expect(bubble).not.toContain("senderNameColor")
+    expect(bubble).toContain("size={AVATAR_SIZE.inline}")
+    const typing = code(read("../TypingBubble.tsx"))
+    expect(typing).toContain("style={styles.who}")
   })
 })
 

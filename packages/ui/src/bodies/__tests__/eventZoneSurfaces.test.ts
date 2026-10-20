@@ -154,13 +154,12 @@ describe("event surfaces render in the event's zone", () => {
   })
 
   it("takes the zone off the event row it is rendering, never off the device", () => {
-    expect(SURFACES["bodies/MembersBody.tsx"]).toContain(
-      "cleanupQuery.data?.timezone ?? undefined",
-    )
     expect(SURFACES["bodies/host/EventRosterBlock.tsx"]).toContain(
       "cleanup.data?.timezone ?? undefined",
     )
-    expect(SURFACES["bodies/MembersBody.tsx"]).toContain("timeZone={cleanupTimeZone}")
+    // Chat info draws the event as its row, which reads the zone off the event it is handed.
+    expect(SURFACES["bodies/MembersBody.tsx"]).toContain("<EventRowView")
+    expect(SURFACES["bodies/MembersBody.tsx"]).toContain("event={cleanup}")
   })
 })
 

@@ -54,7 +54,7 @@ describe("every modal/sheet scrim opts out of the tab order on web", () => {
   }
 
   it("finds every dismiss-layer Pressable in the package", () => {
-    expect(sites.length).toBeGreaterThanOrEqual(10)
+    expect(sites.length).toBeGreaterThanOrEqual(9)
     expect(sites.filter((s) => s.rel.endsWith("primitives/AnchoredActionSheet.tsx"))).toHaveLength(2)
   })
 

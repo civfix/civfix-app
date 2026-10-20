@@ -24,7 +24,6 @@ describe("a Korean word-order fragment that is deliberately empty", () => {
     const i18n = await koreanI18n()
     expect(i18n.t("account-delete:verify.enterPre")).toBe("")
     expect(i18n.t("host-ticket:consent.terms_lead")).toBe("")
-    expect(i18n.t("messages-list:signed_out.body_before")).toBe("")
     expect(i18n.t("onboarding-terms:label.lead")).toBe("")
     expect(i18n.t("account-delete:verify.enterPost")).not.toBe("")
   })

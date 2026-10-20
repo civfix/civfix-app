@@ -28,7 +28,7 @@ import { reportKindLabelKey } from "../report/categoryLabel"
 import { Bubble, DaySeparator } from "./conversation/MessageBubble"
 import { TypingBubble } from "./conversation/TypingBubble"
 import { ConversationComposer, ChannelPillBar } from "./conversation/ConversationComposer"
-import { buildRenderItems, pinnedRenderRows, roomErrorCopy, transientErrorCopyKey, senderNameColor, typingNames, useConvoMeta, type BreakLabel, type ConvoMeta, type RenderItem } from "./conversation/conversationModel"
+import { buildRenderItems, pinnedRenderRows, roomErrorCopy, transientErrorCopyKey, typingNames, useConvoMeta, type BreakLabel, type ConvoMeta, type RenderItem } from "./conversation/conversationModel"
 import { convoHeaderTargetEnabled, convoHeaderTargets } from "./conversation/headerTargets"
 import { useComposerMode } from "./conversation/useComposerMode"
 import { canReactIn, canReplyIn, canVoteIn } from "./conversation/liveGates"
@@ -368,9 +368,8 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
   const typingItem = useMemo<RenderItem | null>(() => {
     if (errorBanner || chat.typingUserIds.length === 0) return null
     const name = isGroup ? typingNames(chat.typingUserIds, memberNames, t) : null
-    const color = senderNameColor(chat.typingUserIds[0] ?? "", th.scheme)
-    return { type: "typing", id: "typing", name, color }
-  }, [errorBanner, chat.typingUserIds, memberNames, isGroup, t, th.scheme])
+    return { type: "typing", id: "typing", name }
+  }, [errorBanner, chat.typingUserIds, memberNames, isGroup, t])
 
   const pins = chat.pins
   const pinnedRows = useMemo<RenderItem[]>(
@@ -489,7 +488,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
       item.type === "sep" ? (
         <DaySeparator label={item.label} />
       ) : item.type === "typing" ? (
-        <TypingBubble name={item.name} color={item.color} />
+        <TypingBubble name={item.name} />
       ) : item.item.message.kind === "system" ? (
         <SystemMessageRow message={item.item.message} />
       ) : (

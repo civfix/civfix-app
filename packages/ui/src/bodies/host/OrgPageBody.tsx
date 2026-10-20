@@ -11,7 +11,6 @@ import {
   Markdown,
   SectionHeader,
   SocialLinksRow,
-  VerifiedBadge,
   presentSocialPlatforms,
   shareLink,
   useToast,
@@ -102,6 +101,7 @@ function OrgEventsSection({ slug, when }: { slug: string; when: OrganizationEven
             size="compact"
             label={t("events.load_more")}
             loading={query.isFetchingNextPage}
+            disabled={query.isFetchingNextPage}
             accessibilityLabel={when === "upcoming" ? t("events.load_more_upcoming_a11y") : t("events.load_more_past_a11y")}
             onPress={() => {
               if (!query.isFetchingNextPage) void query.fetchNextPage()
@@ -180,12 +180,9 @@ export function OrgPageBody({ slug }: { slug: string }) {
       <View style={styles.header}>
         <OrgLogo name={org.name} logoUrl={org.logoUrl} size={AVATAR_SIZE.hero} />
         <View style={styles.headerMeta}>
-          <View style={styles.nameLine}>
-            <Text variant="title2" style={styles.name} numberOfLines={2} accessibilityRole="header" {...headingLevel(1)}>
-              {org.name}
-            </Text>
-            {verified ? <VerifiedBadge size="md" /> : null}
-          </View>
+          <Text variant="title2" style={styles.name} numberOfLines={2} accessibilityRole="header" {...headingLevel(1)}>
+            {org.name}
+          </Text>
           <Text variant="footnote" color={th.colors.text2}>
             {verified ? `${t("header.slug", { slug: org.slug })} · ${t(`public.kind_${org.verifiedKind}`)}` : t("header.slug", { slug: org.slug })}
           </Text>
@@ -270,11 +267,6 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
     minWidth: 0,
     gap: t.space.hair,
-  },
-  nameLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
   },
   name: {
     flexShrink: 1,

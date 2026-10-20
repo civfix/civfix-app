@@ -89,13 +89,13 @@ describe("I1 the Android reserve has exactly four owners", () => {
     }
   })
 
-  it("counts one pinned footer per wizard branch", () => {
+  it("counts one pinned footer per create page (each is one page now)", () => {
     const footers = (rel: string) =>
       readFileSync(new URL(rel, import.meta.url), "utf8").match(
         /<KeyboardPinnedFooter style=\{styles\.footer\}>/g,
       )?.length ?? 0
-    expect(footers("../../bodies/NewGroupBody.tsx")).toBe(2)
-    expect(footers("../../bodies/NewChannelBody.tsx")).toBe(3)
+    expect(footers("../../bodies/NewGroupBody.tsx")).toBe(1)
+    expect(footers("../../bodies/NewChannelBody.tsx")).toBe(1)
     expect(footers("../../bodies/ReportFlowBody.tsx")).toBe(1)
   })
 

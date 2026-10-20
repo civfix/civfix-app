@@ -45,8 +45,8 @@ describe("cluster report rows", () => {
 describe("chat transcript empty state", () => {
   const conversation = read("../ConversationBody.tsx")
 
-  it("hands the inverted list's flip-back style and layout handler to both empty views", () => {
-    expect(conversation.match(/<View style=\{\[styles\.center, style\]\} onLayout=\{onLayout\}>/g)).toHaveLength(2)
-    expect(conversation).toContain("ListEmptyComponent={<TranscriptEmpty pinnedOnly={pinnedOnly} isGroup={isGroup} />}")
+  it("hands the inverted list's flip-back style and layout handler to the one empty view", () => {
+    expect(conversation.match(/<View style=\{\[styles\.center, style\]\} onLayout=\{onLayout\}>/g)).toHaveLength(1)
+    expect(conversation).toContain("ListEmptyComponent={<TranscriptEmpty pinnedOnly={pinnedOnly} roomKind={roomKind} />}")
   })
 })

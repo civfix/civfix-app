@@ -41,23 +41,21 @@ describe("the organization page lists events three at a time", () => {
 })
 
 describe("the organization page header", () => {
-  it("carries the share affordance as an icon beside the name, and nowhere else", () => {
-    expect(body).toContain("function OrgHeader({ org, onShare }")
-    expect(body).toContain("<OrgHeader org={org} onShare={onShare} />")
+  it("puts Share in the actions row as a worded button, named once for assistive tech", () => {
+    expect(body).toContain('label={t("page.share")}')
     expect(body).toContain("icon={iconMap.Share}")
     expect(body.match(/actions\.share_a11y/g)).toHaveLength(1)
-    expect(body).not.toContain("actions.share\"")
   })
 
-  it("no longer seals an organization with a verified check", () => {
+  it("no longer seals an organization with a verified check: the verification is a word on the handle line", () => {
     expect(body).not.toContain("VerifiedBadge")
+    expect(body).toContain("public.kind_${org.verifiedKind}")
   })
 })
 
 describe("the Manage button", () => {
-  it("fills the width on a compact window and stays inline on a wide one", () => {
-    expect(body).toContain('const compact = useLayoutMode() === "compact"')
-    expect(body).toContain('size={compact ? "regular" : "compact"}')
-    expect(body).toContain("{...(compact ? { style: styles.manageBlock } : {})}")
+  it("sits in the actions row beside Share and Donate, at the same compact size", () => {
+    expect(body).toMatch(/icon=\{iconMap\.Settings\}\s+label=\{t\("manage\.action"\)\}/)
+    expect(body).toContain("canOpenOrgManage(org)")
   })
 })

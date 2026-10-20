@@ -36,7 +36,6 @@ const TARGETS = readdirSync(localesDir, { withFileTypes: true })
 const INTENTIONAL_EMPTY = new Set([
   "ko/account-delete:verify.enterPre",
   "ko/host-ticket:consent.terms_lead",
-  "ko/messages-list:signed_out.body_before",
   "ko/onboarding-terms:label.lead",
 ])
 

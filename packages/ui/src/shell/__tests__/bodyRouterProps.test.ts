@@ -304,8 +304,8 @@ const CASES = (Object.entries(BODY_CASES) as [BodyId, BodyCase[]][]).flatMap(([b
 )
 
 describe("BodyRouter body table", () => {
-  it("covers exactly the body ids the routing tables produce", () => {
-    const routed = new Set<string>([...Object.values(VIEW_BODY), ...Object.values(DETAIL_BODY)])
+  it("covers exactly the body ids the routing tables produce, plus the placeholder kept for dead kinds", () => {
+    const routed = new Set<string>([...Object.values(VIEW_BODY), ...Object.values(DETAIL_BODY), "stub"])
     expect(Object.keys(BODY_CASES).sort()).toEqual([...routed].sort())
   })
 

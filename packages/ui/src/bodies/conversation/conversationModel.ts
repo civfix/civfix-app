@@ -1,10 +1,8 @@
 import { useMemo } from "react"
 import {
-  AVATAR_PALETTE,
   ErrorCode,
   WsErrorCode,
   appErrorCode,
-  avatarGradient,
   type ChatMessageDTO,
   type MessageThreadDTO,
   type PersonDTO,
@@ -16,7 +14,6 @@ import { useT } from "../../i18n"
 import { useThreadForRoom } from "../../data/hooks/chat"
 import type { ChatRoomError } from "../../data"
 import { dayKey, dayLabel, type DayLabelOptions } from "../relativeTime"
-import { colorSchemes, type ColorSchemeName } from "../../theme/schemes"
 
 export const FLASH_DURATION_MS = 900
 export const BUBBLE_LONG_PRESS_MS = 300
@@ -38,7 +35,7 @@ export interface ConvoMeta {
 export type RenderItem =
   | { type: "sep"; id: string; label: string }
   | { type: "row"; id: string; item: ChatItem; showName: boolean; groupStart: boolean; groupEnd: boolean }
-  | { type: "typing"; id: string; name: string | null; color: string }
+  | { type: "typing"; id: string; name: string | null }
 
 export function pinnedRenderRows(pins: readonly ChatMessageDTO[], viewerId: string | null, isGroup: boolean): RenderItem[] {
   return pins.map((m) => {
@@ -60,22 +57,6 @@ export function typingNames(typingUserIds: string[], names: Map<string, string>,
   return labels.length === 1
     ? t("typing.names_one", { name: labels[0] })
     : t("typing.names_two", { first: labels[0], second: labels[1] })
-}
-
-export function senderColor(authorId: string): string {
-  return avatarGradient(authorId)[0]
-}
-
-/** Indexed like AVATAR_PALETTE, whose order the shared avatar module fixes. */
-const SENDER_INK = ["bloom", "moss", "sun", "sky", "lilac"] as const
-
-/**
- * The sender name's TEXT colour. The raw brand hue from `senderColor` is under 4.5:1 on paper (WCAG
- * 1.4.3), so text takes the same hue from the AA-validated chip ink ramp for the active scheme.
- */
-export function senderNameColor(authorId: string, scheme: ColorSchemeName): string {
-  const index = AVATAR_PALETTE.indexOf(avatarGradient(authorId)[0])
-  return colorSchemes[scheme].chipInk[SENDER_INK[index] ?? "bloom"]
 }
 
 export function getScrollableNode(

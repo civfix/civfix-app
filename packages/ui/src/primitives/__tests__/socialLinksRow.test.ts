@@ -43,7 +43,7 @@ describe("the org page's social links", () => {
   it("no longer filters social values on an https prefix the schema never stores", () => {
     expect(ORG_PAGE).not.toContain("socialEntries")
     expect(ORG_PAGE).not.toContain("SOCIAL_ORDER")
-    expect(ORG_PAGE).toContain("presentSocialPlatforms(org?.socialLinks)")
+    expect(ORG_PAGE).toContain("presentSocialPlatforms(org.socialLinks)")
   })
 
   it("renders the shared icon row instead of the raw platform key", () => {

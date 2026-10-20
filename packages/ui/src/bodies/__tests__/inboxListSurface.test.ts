@@ -50,13 +50,10 @@ describe("the thread row is flat, not a card", () => {
     expect(feed).not.toMatch(/content: \{[^}]*paddingHorizontal/)
   })
 
-  it("is TALLER than the card was, with the 48pt avatar centred in it", () => {
+  it("has the person row's metrics: the 40pt row mark, two lines, 64pt tall, the mark centred", () => {
     const min = Number(/const ROW_MIN_HEIGHT = ([0-9.]+)/.exec(inbox)?.[1])
-    const avatar = Number(/const ROW_AVATAR = ([0-9.]+)/.exec(inbox)?.[1])
-    expect(avatar).toBe(48)
-    expect(min).toBeGreaterThanOrEqual(76)
-    expect(min).toBeLessThanOrEqual(84)
-    expect(min).toBeGreaterThan(72)
+    expect(inbox).toContain("export const ROW_AVATAR = AVATAR_SIZE.row")
+    expect(min).toBe(64)
     const row = rowStyle()
     expect(row).toContain("minHeight: ROW_MIN_HEIGHT")
     expect(row).toContain("paddingVertical: ROW_PADDING_V")
@@ -73,7 +70,7 @@ describe("the thread row is flat, not a card", () => {
     expect((inbox.match(/<Pressable/g) ?? []).length).toBe(3)
     expect(inbox).toContain("<ListSearchField")
     expect(inbox).toMatch(/menuHost: \{\s*position: "absolute"/)
-    expect(inbox).toMatch(/menuSlot: \{\s*width: ROW_MENU_SLOT/)
+    expect(inbox).not.toContain("menuSlot")
   })
 
   it("pulls the keyboard ring INSIDE the row, or a full-bleed row clips it at both edges", () => {
@@ -97,16 +94,9 @@ describe("the separator", () => {
     expect(inbox).not.toMatch(/<View style=\{styles\.separator\} \/>\s*<\/Pressable>/)
   })
 
-  it("starts where the row's TEXT starts, not at the screen edge", () => {
-    expect(inbox).toMatch(/const SEPARATOR_INSET = ROW_GUTTER \+ ROW_AVATAR \+ ROW_GAP/)
-    expect(inbox).toMatch(/separator: \{\s*marginLeft: SEPARATOR_INSET/)
-  })
-
-  it("draws the package's ONE hairline recipe, split by platform exactly as PostCard's is", () => {
-    expect(inbox).toContain("height: IS_WEB ? 1 : StyleSheet.hairlineWidth")
-    expect(inbox).toContain("backgroundColor: IS_WEB ? t.colors.separator : t.colors.outline")
-    expect(postCard).toContain("? { height: 1, backgroundColor: t.colors.separator }")
-    expect(postCard).toMatch(/separator: Platform\.OS === "web"/)
+  it("runs gutter to gutter, the rule every flat list of people and notifications draws", () => {
+    expect(inbox).not.toContain("SEPARATOR_INSET")
+    expect(inbox).toMatch(/separator: \{\s*marginHorizontal: ROW_GUTTER,\s*height: StyleSheet\.hairlineWidth,\s*backgroundColor: t\.colors\.separator,/)
   })
 })
 
@@ -119,13 +109,10 @@ describe("read and unread are distinguishable at a glance", () => {
     expect(inbox).not.toMatch(/titleRead|title: \{[^}]*color: t\.colors\.text[23]/)
   })
 
-  it("splits the PREVIEW by weight AND ink, and the read state is the quieter grey", () => {
-    expect(inbox).toMatch(/<Text variant="caption" style=\{\[styles\.last/)
-    expect(inbox).toMatch(/last: \{[\s\S]{0,240}?color: t\.colors\.text3/)
-    expect(inbox).toMatch(
-      /lastUnread: \{\s*fontFamily: t\.fontFamily\.bodySemiBold,\s*color: t\.colors\.text,\s*\}/,
-    )
-    expect(inbox).not.toMatch(/last: \{[\s\S]{0,240}?color: t\.colors\.text2/)
+  it("splits the PREVIEW by ink: full ink when unread, the secondary ink (AA) when read", () => {
+    expect(inbox).toMatch(/<Text variant="footnote" style=\{\[styles\.last/)
+    expect(inbox).toMatch(/last: \{[\s\S]{0,240}?color: t\.colors\.text2/)
+    expect(inbox).toMatch(/lastUnread: \{\s*color: t\.colors\.text,\s*\}/)
   })
 
   it("keeps the unread pill on the action ink and the timestamp exactly where they were", () => {
@@ -135,7 +122,8 @@ describe("read and unread are distinguishable at a glance", () => {
       "return unread > UNREAD_BADGE_CAP ? `${UNREAD_BADGE_CAP}+` : unread",
     )
     expect(strip(read("../messagesListModel.ts"))).toContain("export const UNREAD_BADGE_CAP = 99")
-    expect(inbox).toMatch(/ago: \{[\s\S]{0,200}?color: t\.colors\.text3/)
+    expect(inbox).toMatch(/ago: \{[\s\S]{0,200}?color: t\.colors\.text2/)
+    expect(inbox).toMatch(/unreadMuted: \{\s*backgroundColor: t\.colors\.fill,/)
   })
 
   it("still ANNOUNCES the unread count - the visual split is not the accessible one", () => {
@@ -154,7 +142,7 @@ describe("the preview is truncated ONCE, by the layout", () => {
 
   it("hands the Text the whole body and lets numberOfLines do the ellipsizing", () => {
     expect(inbox).toMatch(
-      /function previewText\(thread: MessageThreadDTO, t: TFn\): string \{\s*const body = thread\.last\?\.trim\(\)\s*if \(!body\) return t\("preview\.new_conversation"\)\s*return thread\.lastFromMe \? t\("preview\.from_me", \{ text: body \}\) : body\s*\}/,
+      /function previewText\(thread: MessageThreadDTO, t: TFn\): string \{\s*const body = thread\.last\?\.trim\(\)\s*if \(!body\) return thread\.kind === "dm" \? t\("preview\.new_conversation"\) : t\("preview\.no_messages"\)\s*return thread\.lastFromMe \? t\("preview\.from_me", \{ text: body \}\) : body\s*\}/,
     )
     expect(inbox).toMatch(/\{previewText\(thread, t\)\}/)
     expect(inbox).toMatch(/style=\{\[styles\.last, unread \? styles\.lastUnread : null\]\} numberOfLines=\{1\}/)
@@ -260,7 +248,8 @@ describe("the filter narrows LOADED threads, and never asks the server", () => {
     expect(empty).toContain("if (loading || error || searchQuery !== null)")
     expect(empty).toContain('phase={loading ? "loading" : error ? "error" : "noMatch"}')
     expect(empty.indexOf("searchQuery !== null")).toBeLessThan(empty.indexOf('t("empty.title")'))
-    expect(empty).toContain('t("empty.no_match.body", { query: searchQuery ?? "" })')
+    expect(empty).toContain('t("empty.no_match.title", { query: searchQuery ?? "" })')
+    expect(empty).toContain('noMatchPlacement="inline"')
     expect(listBodyEmpty).toMatch(/phase === "noMatch"[\s\S]*?icon=\{iconMap\.Search\}/)
     expect(inbox).toContain("error={query.isError}")
     expect(inbox).toContain("searchQuery={filtering ? search.trim() : null}")

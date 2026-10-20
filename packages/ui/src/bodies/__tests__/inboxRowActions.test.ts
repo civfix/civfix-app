@@ -46,7 +46,7 @@ describe("the row's timestamp is client-rendered and ticks", () => {
   it("formats lastMessageAt through the localized seam, falling back to the server string", () => {
     expect(inbox).toContain("const timeAgo = useTickingListTimeAgo()")
     expect(inbox).toContain("const stamp = thread.lastMessageAt ? timeAgo(thread.lastMessageAt) : thread.ago")
-    expect(inbox).toMatch(/\{stamp \? <Text(?: variant="\w+")? style=\{styles\.ago\}>\{stamp\}<\/Text> : null\}/)
+    expect(inbox).toMatch(/\{stamp \? \(\s*<Text variant=\{unread && !muted \? "footnoteStrong" : "footnote"\} style=\{\[styles\.ago, unread && !muted \? styles\.agoUnread : null\]\}>\s*\{stamp\}/)
     // The frozen server string must not render directly.
     expect(inbox).not.toContain("{thread.ago ? <Text")
   })
@@ -185,16 +185,17 @@ describe("the destructive third action", () => {
 })
 
 describe("web gets a hover menu instead, and both platforms get a non-gesture path", () => {
-  it("reveals the overflow chip on hover (or while its menu is open) and opens the house PopoverMenu", () => {
+  it("reveals the actions button on hover (or while its menu is open), opens it on a long press, and uses the house PopoverMenu", () => {
     expect(inbox).toContain("const { hovered, hoverProps } = useRowHover()")
     expect(inbox).toContain("{IS_WEB ? (")
-    expect(inbox).toContain("rowMenuChipShown(state, hovered || menuOpen, coarsePointer) ? null : styles.menuChipConcealed")
+    expect(inbox).toContain("rowMenuButtonShown(state, hovered || menuOpen) ? null : styles.menuButtonConcealed")
+    expect(inbox).toContain("onLongPress={IS_WEB ? openMenu : undefined}")
     expect(inbox).toContain("icon={iconMap.Ellipsis}")
     expect(inbox).toContain("<PopoverMenu")
     expect(inbox).toContain("usePopoverAnchor(setAnchorRect)")
-    // The chip clears the 44pt floor by slop, on the file's own arithmetic.
+    // The button clears the 44pt floor by slop, on the file's own arithmetic.
     expectThemeHitSlop(inbox)
-    expect(inbox).toContain("const ROW_MENU_HIT_SLOP = hitSlopToTarget(ROW_MENU_CHIP)")
+    expect(inbox).toContain("const ROW_MENU_HIT_SLOP = hitSlopToTarget(ROW_MENU_BUTTON)")
     expect(inbox).toContain("hitSlop={ROW_MENU_HIT_SLOP}")
   })
 
