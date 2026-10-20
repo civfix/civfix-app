@@ -94,7 +94,7 @@ describe("HostTeamBody wiring", () => {
 
   it("reuses the roster row and reads each member's role as a word on its meta line", () => {
     expect(body).toContain("<RosterRow")
-    expect(body).toMatch(/meta=\{\[tEnums\(`cleanupMemberRole\.\$\{member\.role\}`\)/)
+    expect(body).toMatch(/members\.role_joined", \{ role: tEnums\(`cleanupMemberRole\.\$\{member\.role\}`\)/)
     // Pending invites keep the extracted chip; a member row carries no chip beside the name.
     expect(body).toContain("<RoleChip")
     expect(members).not.toContain("<RoleChip")
