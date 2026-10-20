@@ -194,7 +194,7 @@ export function MemberPicker({
         ) : search.isError ? (
           <EmptyState
             kind="error"
-            variant="detail"
+            variant="inline"
             icon={iconMap.CloudOff}
             title={t("empty.error.title")}
             body={t("empty.error.body")}
@@ -202,7 +202,8 @@ export function MemberPicker({
           />
         ) : (
           <EmptyState
-            variant="detail"
+            kind="filtered"
+            variant="inline"
             icon={iconMap.Search}
             title={t("empty.no_results.title")}
             body={t("empty.no_results.body", { handle: typed })}

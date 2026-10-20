@@ -41,6 +41,8 @@ interface RenderChatBodyInput {
   linkOrigins: readonly string[]
   onOpenPerson: (target: { id: string; handle?: string | null }) => void
   onOpenLink: (target: ChatLinkTarget) => void
+  /** Links already drawn as an embed under the text; the card is the link, so the raw URL is not repeated. */
+  embedded?: ReadonlySet<string>
 }
 
 function chatBodyTokens({
@@ -55,12 +57,21 @@ function chatBodyTokens({
   })
 }
 
+/** Drops embedded links and the whitespace they leave at the end of the text ("on our route: <url>" → "on our route:"). */
+function trimAroundEmbeds(tokens: readonly ChatBodyToken[], embedded: ReadonlySet<string>): ChatBodyToken[] {
+  const kept = tokens.filter((token) => !(token.kind === "link" && embedded.has(token.text)))
+  const last = kept[kept.length - 1]
+  if (last?.kind === "text") kept[kept.length - 1] = { ...last, text: last.text.trimEnd() }
+  return kept
+}
+
 function renderChatTokens(
   tokens: readonly ChatBodyToken[],
-  { body, tintStyle, onOpenPerson, onOpenLink }: RenderChatBodyInput,
+  { body, tintStyle, onOpenPerson, onOpenLink, embedded }: RenderChatBodyInput,
 ): React.ReactNode {
   if (tokens.length === 1 && tokens[0]?.kind === "text") return body
-  return tokens.map((token, i) => {
+  const shown = embedded && embedded.size > 0 ? trimAroundEmbeds(tokens, embedded) : tokens
+  return shown.map((token, i) => {
     if (token.kind === "text") return token.text
     if (token.kind === "mention") {
       const userId = token.userId
@@ -452,6 +463,7 @@ export const Bubble = React.memo(function Bubble({
   const tinted = mine && !bare
   const tintStyle = tinted ? styles.mentionTokenMine : styles.mentionToken
   const bubbleChrome = bare ? styles.bubbleBare : mine ? styles.bubbleMine : styles.bubbleTheirs
+  const embeddedUrls = new Set(embedPlan.refs.map((ref) => ref.url))
   const bodyContent = renderChatTokens(bodyTokens, {
     body,
     mentions: message.mentions,
@@ -459,6 +471,7 @@ export const Bubble = React.memo(function Bubble({
     linkOrigins,
     onOpenPerson,
     onOpenLink,
+    embedded: embeddedUrls,
   })
   const showBodyText = !embedPlan.linkOnly
   const atts = message.attachments ?? NO_ATTACHMENTS

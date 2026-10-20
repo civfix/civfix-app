@@ -194,10 +194,13 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       backgroundColor: t.colors.text3,
     },
 
+    // Capped to the bubble's column: a one-line excerpt (a reply quote) is as wide as its whole text at
+    // min-content, which would otherwise size the row past the 80% cap and the screen edge.
     bubbleRow: {
       flexDirection: "row",
       alignItems: "flex-end",
       position: "relative",
+      maxWidth: "100%",
     },
     // Beside the bubble, outside its width: hidden hover buttons must not narrow the text column on a
     // touch browser, where they never show.
@@ -219,6 +222,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       flexDirection: "row",
       alignItems: "flex-end",
       gap: t.space["2"],
+      maxWidth: "100%",
     },
     avatarSlot: {
       width: AVATAR_INLINE,
