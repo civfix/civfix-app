@@ -40,15 +40,17 @@ export function SignOutFailureNotice(): React.ReactElement | null {
     <div
       role="alert"
       {...{ [SESSION_ALERT_ATTR]: "" }}
-      className="fixed inset-x-0 bottom-token-4 z-session-alert mx-auto flex w-[min(460px,calc(100vw-32px))] items-center gap-token-3 rounded-md border border-separator bg-surface px-token-4 py-token-3 text-body text-text shadow-s1"
+      className="fixed inset-x-0 bottom-token-4 z-session-alert mx-auto flex w-[min(420px,calc(100vw-32px))] flex-col gap-token-3 rounded-lg border border-separator bg-surface p-token-4 text-body text-text shadow-s1"
     >
-      <p className="min-w-0 flex-1">{t("sign_out_failed.message")}</p>
-      <Button ref={retryRef} size="sm" disabled={pending} onClick={() => void logout()}>
-        {t("sign_out_failed.retry")}
-      </Button>
-      <Button variant="ghost" size="sm" onClick={dismiss}>
-        {t("close")}
-      </Button>
+      <p>{t("sign_out_failed.message")}</p>
+      <div className="flex justify-end gap-token-2">
+        <Button variant="outline" size="sm" className="rounded-pill" onClick={dismiss}>
+          {t("close")}
+        </Button>
+        <Button ref={retryRef} size="sm" className="rounded-pill" disabled={pending} onClick={() => void logout()}>
+          {t("sign_out_failed.retry")}
+        </Button>
+      </div>
     </div>,
     document.body,
   )

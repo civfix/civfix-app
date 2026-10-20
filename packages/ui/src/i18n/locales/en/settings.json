@@ -29,7 +29,7 @@
   },
   "data_export": {
     "label": "Get a copy of your data",
-    "sub": "Emailed to {{email}}",
+    "sub": "Arrives by email as a file",
     "sub_no_email": "Needs an email address on your account",
     "sending": "Requesting…",
     "sent": "Sent to {{email}}",

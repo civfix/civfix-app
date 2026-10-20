@@ -29,7 +29,7 @@
   },
   "data_export": {
     "label": "Kopie deiner Daten anfordern",
-    "sub": "Wird an {{email}} gesendet",
+    "sub": "Kommt als Datei per E-Mail",
     "sub_no_email": "Dein Konto braucht dafür eine E-Mail-Adresse",
     "sending": "Wird angefordert…",
     "sent": "An {{email}} gesendet",

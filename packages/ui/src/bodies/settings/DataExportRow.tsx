@@ -39,7 +39,7 @@ export function DataExportRow({ email }: { email: string | null | undefined }) {
       : request.isError
         ? t(errorCopyKey(request.error, DATA_EXPORT_ERROR_KEYS, "data_export.error.generic"))
         : email
-          ? t("data_export.sub", { email })
+          ? t("data_export.sub")
           : t("data_export.sub_no_email")
 
   return (
