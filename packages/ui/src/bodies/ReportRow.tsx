@@ -1,57 +1,14 @@
 import React, { useCallback } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import type { ReportCategory, ReportStatus, ReportType } from "@civfix/contract"
-import { makeThemedStyles, useTheme, categoryColor, focusRingProps, webCursor, webHover, webTransition } from "../theme"
+import { makeThemedStyles, focusRingProps, webCursor, webHover, webTransition } from "../theme"
 import { Text } from "../typography"
-import { ReportMetaLine, FramedImage, LIST_LEADING } from "../primitives"
+import { ReportMetaLine } from "../primitives"
 import { CheckboxBox } from "../primitives/CheckboxBox"
-import { PinSvg, glyphForCategory } from "../map"
+import { ReportMark } from "../map/ReportMark"
 import { useNavStore } from "../nav"
 import { useT } from "../i18n"
 import { reportKindLabelKey } from "../report/categoryLabel"
-
-/** The pin is taller than wide; this width keeps its head inside the 40pt leading box. */
-const MARK_PIN_SIZE = 28
-/** The 32pt mark a conversation header draws (the header's avatar size). */
-const COMPACT_MARK = 32
-const COMPACT_PIN_SIZE = 24
-
-/**
- * The report's leading mark everywhere it is listed: its own photo when it has one, otherwise the same pin
- * and glyph it wears on the map, so a reader matches a row to a pin without a legend.
- */
-export function ReportMark({
-  category,
-  thumbUrl,
-  size = "row",
-}: {
-  category: ReportCategory
-  thumbUrl?: string | null
-  size?: "row" | "compact"
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  const compact = size === "compact" ? styles.compact : null
-  if (thumbUrl) {
-    return (
-      <FramedImage
-        source={{ uri: thumbUrl }}
-        style={[styles.thumb, compact]}
-        resizeMode="cover"
-        accessibilityIgnoresInvertColors
-      />
-    )
-  }
-  return (
-    <View style={[styles.mark, compact]}>
-      <PinSvg
-        fill={categoryColor(category, th.scheme)}
-        glyph={glyphForCategory(category)}
-        size={size === "compact" ? COMPACT_PIN_SIZE : MARK_PIN_SIZE}
-      />
-    </View>
-  )
-}
 
 export interface ReportRowViewProps {
   id: string
@@ -189,24 +146,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   disabled: {
     opacity: 0.5,
-  },
-  thumb: {
-    width: LIST_LEADING,
-    height: LIST_LEADING,
-    borderRadius: t.radius.sm,
-    flexShrink: 0,
-    backgroundColor: t.colors.fill,
-  },
-  mark: {
-    width: LIST_LEADING,
-    height: LIST_LEADING,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  compact: {
-    width: COMPACT_MARK,
-    height: COMPACT_MARK,
   },
   meta: {
     flex: 1,

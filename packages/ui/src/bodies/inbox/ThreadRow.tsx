@@ -29,7 +29,7 @@ import { useTickingListTimeAgo } from "../useListTimeAgo"
 import { IS_WEB, ROW_AVATAR, ROW_GAP, ROW_GUTTER } from "./inboxLayout"
 import { threadRoomId } from "../../data/threadRoom"
 import { queryKeys } from "../../data/keys"
-import { ReportMark } from "../ReportRow"
+import { ReportMark } from "../../map/ReportMark"
 import { reportKindLabelKey } from "../../report/categoryLabel"
 import { reportThreadFace } from "./reportThreadFace"
 

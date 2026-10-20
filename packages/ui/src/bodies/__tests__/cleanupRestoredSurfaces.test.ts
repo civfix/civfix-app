@@ -35,17 +35,17 @@ describe("service-hours ledger loading rows", () => {
 describe("cluster report rows", () => {
   const cluster = read("../ClusterReportsBody.tsx")
 
-  it("writes the one report info line (status, kind, age) and puts the street on its own line", () => {
-    expect(cluster).toContain("const kindLabel = t(reportKindLabelKey(category, report?.type ?? pin.type))")
-    expect(cluster).toContain("{` · ${kindLabel}`}")
-    expect(cluster).toContain("{report ? ` · ${timeAgo(report.createdAt)}` : null}")
-    expect(cluster).toContain("color={statusTone(status, th).fg}")
+  it("names an untitled report by its kind and keeps only the street on the place line", () => {
+    expect(cluster).toContain("t(reportKindLabelKey(category, type))")
+    expect(cluster).toContain("subtitle={streetOf(report?.addr ?? pin.addr)}")
+    expect(cluster).toContain("when={report ? timeAgo(report.createdAt) : null}")
+    expect(cluster).not.toContain("enums:category.")
   })
 
-  it("draws every row on the shared ListRow with the one report mark", () => {
-    expect(cluster).toContain("<ListRow")
-    expect(cluster).toContain("<ReportMark")
-    expect(cluster).not.toContain("ReportRowView")
+  it("draws every row as the one report row, whose info line and mark are shared", () => {
+    expect(cluster).toContain("<ReportRowView")
+    expect(read("../ReportRow.tsx")).toContain("<ReportMetaLine")
+    expect(read("../ReportRow.tsx")).toContain('import { ReportMark } from "../map/ReportMark"')
   })
 })
 
