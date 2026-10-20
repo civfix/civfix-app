@@ -101,7 +101,8 @@ export function ConversationComposer({
         </View>
       ) : null}
 
-      <View style={styles.composerField}>
+      {/* A room that has not loaded cannot take a message, and the field says so by stepping back. */}
+      <View style={[styles.composerField, disabled ? styles.composerFieldDisabled : null]} aria-disabled={disabled}>
         <Pressable
           ref={plusRef}
           onPress={measurePlus}
@@ -114,7 +115,7 @@ export function ConversationComposer({
           style={({ pressed }) => [
             styles.iconBtn,
             pressed ? styles.pressed : null,
-            attachDisabled ? styles.iconBtnDisabled : null,
+            attachDisabled && !disabled ? styles.iconBtnDisabled : null,
           ]}
         >
           <Icon icon={iconMap.Plus} size="md" color={th.colors.text2} />

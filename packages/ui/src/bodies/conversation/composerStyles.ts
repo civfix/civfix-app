@@ -58,6 +58,9 @@ export const useComposerStyles = makeThemedStyles((t) => {
     iconBtnDisabled: {
       opacity: 0.4,
     },
+    composerFieldDisabled: {
+      opacity: 0.4,
+    },
     input: {
       flex: 1,
       minHeight: CONTROL,
