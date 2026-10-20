@@ -6,6 +6,10 @@ import { useT } from "../i18n"
 import { Brand } from "../primitives/Brand"
 import { Button } from "../primitives/Button"
 
+// The web standalone pages (claim, unsubscribe, legal) start their content 24 below the header, 40 from the
+// `sm` breakpoint up; a dead link is one of those pages, so it keeps the same offset.
+const WIDE_MIN_WIDTH = 640
+
 export interface NotFoundBodyProps {
   onHome: () => void
   /** Hosts that can open search pass it: someone holding a dead link was looking for something specific. */
@@ -17,10 +21,6 @@ export interface NotFoundBodyProps {
  * The page for a link that leads nowhere, the same on web and in the app: what happened in one line and the
  * two ways forward. Nothing here pretends a report was filed; on a civic record that would be a false claim.
  */
-// The web standalone pages (claim, unsubscribe, legal) start their content 24 below the header, 40 from the
-// `sm` breakpoint up; a dead link is one of those pages, so it keeps the same offset.
-const WIDE_MIN_WIDTH = 640
-
 export function NotFoundBody({ onHome, onSearch, topInset = 0 }: NotFoundBodyProps) {
   const styles = useStyles()
   const th = useTheme()
