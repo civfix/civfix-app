@@ -29,36 +29,53 @@ export function SingleEventMode({
 }) {
   const styles = useAnalyticsStyles()
   const { t } = useT("host-analytics")
+  const pre = data.phase === "upcoming"
+  // Suppressed (null) still means someone signed up: the sections show their own "fewer than k" wording.
+  const hasSignups = wholeEventSignups(data) !== 0
 
   return (
     <>
       <KpiLine data={data} />
 
-      <SectionCard label={t("page.signups_section")}>
-        <SignupsSection data={data} days={days} now={now} />
-      </SectionCard>
+      {/* Sections appear once they have something to show: before the event day only sign-ups can, and an
+          event nobody has joined yet is said once, in the line above. */}
+      {hasSignups ? (
+        <SectionCard label={t("page.signups_section")}>
+          <SignupsSection data={data} days={days} now={now} />
+        </SectionCard>
+      ) : null}
 
-      <SectionCard label={t("page.funnel_section")}>
-        <FunnelSection data={data} />
-      </SectionCard>
+      {hasSignups && !pre ? (
+        <SectionCard label={t("page.funnel_section")}>
+          <FunnelSection data={data} />
+        </SectionCard>
+      ) : null}
 
-      <SourcesSection panel={data.signups.bySource} pageViews={data.kpis.pageViews} rate={data.rates.viewToSignup} />
+      {hasSignups ? (
+        <SourcesSection panel={data.signups.bySource} pageViews={data.kpis.pageViews} rate={data.rates.viewToSignup} />
+      ) : null}
 
-      <SlotsSection data={data} />
+      {hasSignups ? <SlotsSection data={data} /> : null}
 
-      <SectionCard label={t("page.event_day_section")}>
-        <EventDaySection data={data} />
-      </SectionCard>
+      {!pre ? (
+        <SectionCard label={t("page.event_day_section")}>
+          <EventDaySection data={data} />
+        </SectionCard>
+      ) : null}
 
-      <SectionCard label={t("page.impact_section")}>
-        <ImpactSection data={data} />
-      </SectionCard>
+      {!pre ? (
+        <SectionCard label={t("page.impact_section")}>
+          <ImpactSection data={data} />
+        </SectionCard>
+      ) : null}
 
       {comparisonVisible(data) ? <ComparisonSection data={data} /> : null}
 
-      <Text variant="caption" style={styles.privacy}>
-        {t("suppressed.note", { k: data.k })}
-      </Text>
+      {hasSignups ? (
+        <Text variant="caption" style={styles.privacy}>
+          {t("suppressed.note", { k: data.k })}
+        </Text>
+      ) : null}
     </>
   )
 }

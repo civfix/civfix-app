@@ -202,10 +202,10 @@
     "see_all_open": "Todos los anuncios",
     "preview_label": "Vista previa",
     "empty_body": "Los anuncios que envíes aparecen aquí y en la página del evento.",
+    "byline_line": "{{name}}, hace {{when}}",
     "count_one": "{{count}} persona",
     "count_other": "{{count}} personas",
     "send_to_one": "Enviar a {{count}} persona",
-    "send_to_other": "Enviar a {{count}} personas",
-    "byline_line": "{{name}}, hace {{when}}"
+    "send_to_other": "Enviar a {{count}} personas"
   }
 }

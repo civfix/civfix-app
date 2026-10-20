@@ -60,7 +60,8 @@
     "as_of": "{{time}} 기준",
     "line": "{{registered}}명 중 {{checked}}명 체크인",
     "waitlist_line": "대기 {{count}}명",
-    "error": "인원을 불러오지 못했어요."
+    "error": "인원을 불러오지 못했어요.",
+    "none": "아직 신청한 사람이 없어요"
   },
   "roster": {
     "title": "아직 체크인하지 않음",

@@ -202,10 +202,10 @@
     "see_all_open": "All announcements",
     "preview_label": "Preview",
     "empty_body": "Announcements you send appear here and on the event page.",
+    "byline_line": "{{name}}, {{when}} ago",
     "count_one": "{{count}} person",
     "count_other": "{{count}} people",
     "send_to_one": "Send to {{count}} person",
-    "send_to_other": "Send to {{count}} people",
-    "byline_line": "{{name}}, {{when}} ago"
+    "send_to_other": "Send to {{count}} people"
   }
 }

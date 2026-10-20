@@ -202,10 +202,10 @@
     "see_all_open": "Alle Ankündigungen",
     "preview_label": "Vorschau",
     "empty_body": "Gesendete Ankündigungen erscheinen hier und auf der Event-Seite.",
+    "byline_line": "{{name}}, vor {{when}}",
     "count_one": "{{count}} Person",
     "count_other": "{{count}} Personen",
     "send_to_one": "An {{count}} Person senden",
-    "send_to_other": "An {{count}} Personen senden",
-    "byline_line": "{{name}}, vor {{when}}"
+    "send_to_other": "An {{count}} Personen senden"
   }
 }

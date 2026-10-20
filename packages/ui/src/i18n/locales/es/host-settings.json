@@ -3,7 +3,10 @@
   "visibility": {
     "public": "Público",
     "unlisted": "No listado",
-    "private": "Privado"
+    "private": "Privado",
+    "public_hint": "En el mapa y en las listas de eventos.",
+    "unlisted_hint": "Cualquiera con el enlace puede abrirlo; no aparece en listas.",
+    "private_hint": "Solo lo ven el equipo y los miembros de tu organización."
   },
   "registration": {
     "title": "Inscripción",
@@ -38,7 +41,7 @@
     "body": "Se avisa a todos los apuntados. No se puede deshacer.",
     "cancel_event": "Cancelar evento",
     "cancelled": "Evento cancelado",
-    "reason": "Mensaje para los apuntados (opcional)",
+    "reason": "Mensaje para las personas inscritas",
     "confirm_title": "¿Cancelar este evento?",
     "confirm_body": "Se avisa a todos los apuntados y el evento aparece como cancelado. No se puede deshacer.",
     "keep": "Mantener evento"

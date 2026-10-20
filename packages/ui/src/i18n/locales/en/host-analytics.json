@@ -41,7 +41,7 @@
   },
   "suppressed": {
     "explain": "Hidden because fewer than {{k}} people are in this group.",
-    "note": "Groups smaller than {{k}} people are hidden. A blank cell is not a zero.",
+    "note": "Groups smaller than {{k}} people aren't shown, to protect their privacy.",
     "panel": "This breakdown is hidden because the groups are smaller than {{k}} people.",
     "point": "Hidden (group too small)"
   },
@@ -55,7 +55,8 @@
     "cancelled": "Cancelled",
     "breakdowns": "Breakdowns",
     "by_ticket_type": "By ticket type",
-    "by_audience": "Members and guests"
+    "by_audience": "Members and guests",
+    "empty": "No sign-ups in this range."
   },
   "attendance": {
     "arrivals": "When people arrived",
@@ -71,7 +72,10 @@
     "by_slot": "By shift",
     "offset_start": "start",
     "offset_before": "−{{hours}}h",
-    "offset_after": "+{{hours}}h"
+    "offset_after": "+{{hours}}h",
+    "empty": "No one has checked in yet.",
+    "check_in_line": "{{rate}} checked in",
+    "no_show_line": "{{rate}} didn't come"
   },
   "messaging": {
     "totals": "Messaging",
@@ -86,14 +90,21 @@
     "over_time": "Sends over time",
     "over_time_a11y": "Sends per day",
     "sends": "Sends",
-    "broadcasts_sent": "Broadcasts sent"
+    "broadcasts_sent": "Broadcasts sent",
+    "empty": "No messages sent yet.",
+    "sent_line_one": "{{count}} message sent",
+    "sent_line_other": "{{count}} messages sent",
+    "recipients_line_one": "to {{count}} person",
+    "recipients_line_other": "to {{count}} people",
+    "unsubscribes_line_one": "{{count}} unsubscribed",
+    "unsubscribes_line_other": "{{count}} unsubscribed"
   },
   "page": {
     "views": "Page views",
     "views_a11y": "Signup page views per day",
     "by_source": "Where visitors came from",
     "donation_clicks": "Donation link opens",
-    "title": "Event analytics",
+    "title": "Analytics",
     "updated": "Updated {{when}} ago",
     "updated_just_now": "Updated just now",
     "signups_section": "Sign-ups",
@@ -135,7 +146,8 @@
     "by_event_a11y": "{{name}}, {{value}} sign-ups. Open this event's analytics.",
     "by_event_unknown_a11y": "{{name}}, sign-ups not available. Open this event's analytics.",
     "capacity_line": "{{signups}} of {{capacity}} spots",
-    "sources_caption": "{{rate}}% of {{views}} page views signed up"
+    "sources_caption": "{{rate}}% of {{views}} page views signed up",
+    "views_empty": "No page views in this range."
   },
   "csv": {
     "title": "{{event}} · {{tab}}",
@@ -205,6 +217,8 @@
     "checked_in": "{{rate}}% checked in",
     "checked_in_of": "{{checkedIn}} of {{signups}} checked in ({{rate}}%)",
     "after_event": "Check-in and hours appear after the event.",
+    "signups_hidden": "Fewer than {{k}} signed up",
+    "checked_in_count": "{{checkedIn}} of {{signups}} checked in",
     "signups_one": "{{count}} signed up",
     "signups_other": "{{count}} signed up",
     "held_one": "{{count}} event held",

@@ -48,8 +48,11 @@
   },
   "visibility": {
     "public": "Public",
-    "hidden": "Hidden: only with a direct link",
-    "access_code": "Needs a code"
+    "hidden": "Hidden",
+    "access_code": "Needs a code",
+    "public_hint": "Shown on the sign-up page.",
+    "hidden_hint": "Only people with the direct link see it.",
+    "access_code_hint": "Shown to people who enter the code."
   },
   "delete": {
     "title": "Delete this ticket type?",

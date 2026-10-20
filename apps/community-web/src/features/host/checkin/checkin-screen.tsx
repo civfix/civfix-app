@@ -59,7 +59,7 @@ export function CheckinScreen() {
         onOpenWalkup={() => setWalkupOpen(true)}
       />
 
-      {result ? <ScanResultCard result={result} onDismiss={() => setResult(null)} /> : null}
+      {result ? <ScanResultCard result={result} /> : null}
 
       <DoorRoster
         eventId={eventId}

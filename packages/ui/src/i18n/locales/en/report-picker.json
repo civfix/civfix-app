@@ -1,6 +1,6 @@
 {
-  "title_draft": "Pick reports",
-  "title_commit": "Linked reports",
+  "title_draft": "Reports this event covers",
+  "title_commit": "Reports this event covers",
   "close_a11y": "Close report picker",
   "map_a11y": "Map of reports around the meeting point",
   "meeting_point_a11y": "Meeting point",

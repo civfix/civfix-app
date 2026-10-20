@@ -64,7 +64,8 @@
     "subtitle": "Los propietarios gestionan los roles; los administradores llevan el perfil y los eventos; los miembros ven la lista de miembros.",
     "you": "Tú",
     "empty_title": "Todavía no hay miembros",
-    "empty_body": "Invita a miembros para que organicen eventos con esta organización."
+    "empty_body": "Invita a miembros para que organicen eventos con esta organización.",
+    "role_joined": "{{role}}, se unió el {{when}}"
   },
   "events": {
     "upcoming": "Próximos eventos",
@@ -205,13 +206,7 @@
   "invite": {
     "action": "Invitar",
     "title": "Invitar a un miembro",
-    "identifier_kind": "Buscar por",
-    "by_handle": "Usuario de civfix",
-    "by_email": "Correo",
-    "handle": "Nombre de usuario",
-    "email": "Dirección de correo",
     "email_hint": "Recibirán una invitación por correo. Caduca en {{days}} días.",
-    "handle_hint": "El @usuario de su perfil de civfix.",
     "role": "Rol",
     "role_admin_hint": "Los administradores editan el perfil, solicitan la verificación e invitan a miembros.",
     "role_member_hint": "Los miembros ven los eventos y la lista de miembros de la organización.",
@@ -227,7 +222,9 @@
     "another": "Invitar a otra persona",
     "done": "Listo",
     "error_not_found": "Ninguna cuenta coincide con ese usuario.",
-    "error_conflict": "Esa persona ya es miembro o ya tiene una invitación abierta."
+    "error_conflict": "Esa persona ya es miembro o ya tiene una invitación abierta.",
+    "identifier": "Usuario o correo",
+    "identifier_placeholder": "@usuario o nombre@example.org"
   },
   "role": {
     "change_a11y": "Cambiar el rol de {{name}}",

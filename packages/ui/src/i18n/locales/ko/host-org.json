@@ -60,7 +60,8 @@
     "subtitle": "소유자는 역할을 관리하고, 관리자는 프로필과 행사를 운영하며, 구성원은 명단을 볼 수 있습니다.",
     "you": "나",
     "empty_title": "아직 구성원이 없습니다",
-    "empty_body": "멤버를 초대하면 이 단체로 이벤트를 주최할 수 있어요."
+    "empty_body": "멤버를 초대하면 이 단체로 이벤트를 주최할 수 있어요.",
+    "role_joined": "{{role}}, {{when}} 가입"
   },
   "events": {
     "upcoming": "예정된 행사",
@@ -201,13 +202,7 @@
   "invite": {
     "action": "초대",
     "title": "구성원 초대",
-    "identifier_kind": "찾는 방법",
-    "by_handle": "civfix 핸들",
-    "by_email": "이메일",
-    "handle": "핸들",
-    "email": "이메일 주소",
     "email_hint": "이메일 초대를 받아요. {{days}}일 후 만료돼요.",
-    "handle_hint": "상대방 civfix 프로필의 @핸들입니다.",
     "role": "역할",
     "role_admin_hint": "관리자는 프로필을 수정하고, 인증을 신청하고, 구성원을 초대합니다.",
     "role_member_hint": "구성원은 단체의 행사와 명단을 볼 수 있습니다.",
@@ -221,7 +216,9 @@
     "another": "다른 사람 초대",
     "done": "완료",
     "error_not_found": "그 핸들의 계정이 없어요.",
-    "error_conflict": "이미 구성원이거나 대기 중인 초대가 있습니다."
+    "error_conflict": "이미 구성원이거나 대기 중인 초대가 있습니다.",
+    "identifier": "핸들 또는 이메일",
+    "identifier_placeholder": "@handle 또는 name@example.org"
   },
   "role": {
     "change_a11y": "{{name}} 님의 역할 변경",

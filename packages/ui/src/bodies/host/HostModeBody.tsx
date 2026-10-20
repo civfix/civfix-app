@@ -283,7 +283,11 @@ export function HostModeBody({ id }: { id: string }) {
         {can.viewRoster ? (
           <View>
             <SectionHeader title={t("section.going", { count: going })} />
-            <EventRosterBlock cleanupId={id} canCheckIn={can.checkIn && phase === "live"} />
+            <EventRosterBlock
+              cleanupId={id}
+              canCheckIn={can.checkIn && phase === "live"}
+              checkInsMatter={phase === "live" || phase === "ended"}
+            />
           </View>
         ) : null}
 

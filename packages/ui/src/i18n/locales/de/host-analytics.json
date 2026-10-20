@@ -41,7 +41,7 @@
   },
   "suppressed": {
     "explain": "Ausgeblendet, weil in dieser Gruppe weniger als {{k}} Personen sind.",
-    "note": "Gruppen mit weniger als {{k}} Personen werden ausgeblendet. Eine leere Zelle ist keine Null.",
+    "note": "Gruppen mit weniger als {{k}} Personen werden zum Schutz der Privatsphäre nicht gezeigt.",
     "panel": "Diese Aufschlüsselung ist ausgeblendet, weil die Gruppen kleiner als {{k}} Personen sind.",
     "point": "Ausgeblendet (Gruppe zu klein)"
   },
@@ -55,7 +55,8 @@
     "cancelled": "Storniert",
     "breakdowns": "Aufschlüsselungen",
     "by_ticket_type": "Nach Ticketart",
-    "by_audience": "Mitglieder und Gäste"
+    "by_audience": "Mitglieder und Gäste",
+    "empty": "Keine Anmeldungen in diesem Zeitraum."
   },
   "attendance": {
     "arrivals": "Wann die Leute kamen",
@@ -71,7 +72,10 @@
     "by_slot": "Nach Schicht",
     "offset_start": "Start",
     "offset_before": "−{{hours}} Std.",
-    "offset_after": "+{{hours}} Std."
+    "offset_after": "+{{hours}} Std.",
+    "empty": "Noch niemand ist eingecheckt.",
+    "check_in_line": "{{rate}} eingecheckt",
+    "no_show_line": "{{rate}} nicht gekommen"
   },
   "messaging": {
     "totals": "Nachrichten",
@@ -86,14 +90,21 @@
     "over_time": "Versand im Zeitverlauf",
     "over_time_a11y": "Versand pro Tag",
     "sends": "Sendungen",
-    "broadcasts_sent": "Gesendete Rundnachrichten"
+    "broadcasts_sent": "Gesendete Rundnachrichten",
+    "empty": "Noch keine Nachrichten gesendet.",
+    "sent_line_one": "{{count}} Nachricht gesendet",
+    "sent_line_other": "{{count}} Nachrichten gesendet",
+    "recipients_line_one": "an {{count}} Person",
+    "recipients_line_other": "an {{count}} Personen",
+    "unsubscribes_line_one": "{{count}} abgemeldet",
+    "unsubscribes_line_other": "{{count}} abgemeldet"
   },
   "page": {
     "views": "Seitenaufrufe",
     "views_a11y": "Aufrufe der Anmeldeseite pro Tag",
     "by_source": "Woher die Besuche kamen",
     "donation_clicks": "Spendenlink geöffnet",
-    "title": "Auswertung der Veranstaltung",
+    "title": "Analysen",
     "updated": "Aktualisiert vor {{when}}",
     "updated_just_now": "Gerade aktualisiert",
     "signups_section": "Anmeldungen",
@@ -135,7 +146,8 @@
     "by_event_a11y": "{{name}}, {{value}} Anmeldungen. Auswertung dieser Veranstaltung öffnen.",
     "by_event_unknown_a11y": "{{name}}, Anmeldungen nicht verfügbar. Auswertung dieser Veranstaltung öffnen.",
     "capacity_line": "{{signups}} von {{capacity}} Plätzen",
-    "sources_caption": "{{rate}} % von {{views}} Seitenaufrufen haben sich angemeldet"
+    "sources_caption": "{{rate}} % von {{views}} Seitenaufrufen haben sich angemeldet",
+    "views_empty": "Keine Seitenaufrufe in diesem Zeitraum."
   },
   "csv": {
     "title": "{{event}} · {{tab}}",
@@ -205,6 +217,8 @@
     "checked_in": "{{rate}} % eingecheckt",
     "checked_in_of": "{{checkedIn}} von {{signups}} eingecheckt ({{rate}} %)",
     "after_event": "Check-in und Stunden erscheinen nach dem Event.",
+    "signups_hidden": "Weniger als {{k}} angemeldet",
+    "checked_in_count": "{{checkedIn}} von {{signups}} eingecheckt",
     "signups_one": "{{count}} angemeldet",
     "signups_other": "{{count}} angemeldet",
     "held_one": "{{count}} Event",

@@ -3,7 +3,10 @@
   "visibility": {
     "public": "공개",
     "unlisted": "목록 비공개",
-    "private": "비공개"
+    "private": "비공개",
+    "public_hint": "지도와 이벤트 목록에 보여요.",
+    "unlisted_hint": "링크가 있으면 누구나 열 수 있고, 목록에는 나오지 않아요.",
+    "private_hint": "팀과 단체 멤버만 볼 수 있어요."
   },
   "registration": {
     "title": "등록",
@@ -37,7 +40,7 @@
     "body": "신청한 모든 사람에게 알림이 가요. 되돌릴 수 없어요.",
     "cancel_event": "이벤트 취소",
     "cancelled": "행사를 취소했습니다",
-    "reason": "신청자에게 보낼 메시지 (선택)",
+    "reason": "신청한 사람들에게 보낼 메시지",
     "confirm_title": "이 행사를 취소할까요?",
     "confirm_body": "신청자 모두에게 알림이 가고 이벤트가 취소로 표시돼요. 되돌릴 수 없어요.",
     "keep": "이벤트 유지"

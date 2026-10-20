@@ -67,7 +67,8 @@
     "as_of": "As of {{time}}",
     "line": "{{checked}} of {{registered}} checked in",
     "waitlist_line": "{{count}} on the waitlist",
-    "error": "Couldn't load the count."
+    "error": "Couldn't load the count.",
+    "none": "No one has signed up yet"
   },
   "roster": {
     "title": "Not checked in yet",

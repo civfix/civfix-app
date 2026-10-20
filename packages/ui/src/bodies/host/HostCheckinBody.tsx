@@ -109,7 +109,6 @@ export function HostCheckinBody({ id }: { id: string }) {
               state={desk.state}
               undoPending={desk.undo.isPending}
               onUndo={desk.onUndo}
-              onDismiss={desk.dismissResult}
             />
           ) : null}
 

@@ -7,6 +7,7 @@ import type { EventTeamRole } from "@civfix/contract"
 import {
   INVITABLE_EVENT_TEAM_ROLES,
   SETTABLE_EVENT_MEMBER_ROLES,
+  identifierKindOf,
   useHostTeam,
   useInviteEventTeamMember,
   useRevokeEventTeamInvite,
@@ -18,14 +19,13 @@ import { useT } from "@civfix/ui/i18n"
 import { useGate, fieldErrorsFrom } from "@/components/console/query-state"
 import { EmptyState, LoadingState, StateGate } from "@/components/console/states"
 import { ConsoleButton } from "@/components/console/button"
-import { Chip } from "@/components/console/chips/chip"
 import { QRow } from "@/components/console/qrow"
 import { Drawer } from "@/components/console/overlay/drawer"
 import { ConfirmModal } from "@/components/console/overlay/confirm-modal"
 import { useConsoleToast } from "@/components/console/overlay/toast"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, Select } from "@/components/console/forms/inputs"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { ChoiceList } from "@/components/console/forms/choice-list"
 
 import { useConsoleEvent } from "../console-context"
 import { useConsoleErrors } from "../error-copy"
@@ -52,10 +52,11 @@ export function TeamScreen() {
   const gate = useGate(team)
 
   const [inviteOpen, setInviteOpen] = useState(false)
-  const [identifierKind, setIdentifierKind] = useState<"handle" | "email">("handle")
   const [identifier, setIdentifier] = useState("")
+  const identifierKind = identifierKindOf(identifier)
   const [role, setRole] = useState<EventTeamRole>("staff")
   const [fields, setFields] = useState<Record<string, string>>({})
+  const [formError, setFormError] = useState<string | null>(null)
   const [pendingRevoke, setPendingRevoke] = useState<string | null>(null)
   const [pendingRole, setPendingRole] = useState<PendingRoleChange | null>(null)
 
@@ -71,26 +72,31 @@ export function TeamScreen() {
         role,
       },
       {
+        // The drawer closing and the new row under "Invited" say it was sent; no toast on top.
         onSuccess: () => {
-          toast.toast({ title: t("invite.sent"), tone: "success" })
-          setInviteOpen(false)
-          setIdentifier("")
-          setFields({})
+          closeInvite()
           invalidateEvent(qc, eventId)
         },
         onError: (err) => {
-          setFields(fieldErrorsFrom(err))
-          toast.toast({ title: errors.message(err), tone: "danger" })
+          const fieldErrors = fieldErrorsFrom(err)
+          setFields(fieldErrors)
+          setFormError(fieldErrors.identifier ? null : errors.message(err))
         },
       },
     )
+
+  const closeInvite = () => {
+    setInviteOpen(false)
+    setIdentifier("")
+    setFields({})
+    setFormError(null)
+  }
 
   const revokeInvite = (inviteId: string) =>
     revoke.mutate(
       { inviteId },
       {
         onSuccess: () => {
-          toast.toast({ title: t("invite.revoked"), tone: "success" })
           setPendingRevoke(null)
           invalidateEvent(qc, eventId)
         },
@@ -103,7 +109,6 @@ export function TeamScreen() {
       { id: eventId, userId: input.userId, role: input.role },
       {
         onSuccess: () => {
-          toast.toast({ title: t("role.updated"), tone: "success" })
           setPendingRole(null)
           invalidateEvent(qc, eventId)
         },
@@ -125,7 +130,9 @@ export function TeamScreen() {
       <section className="rounded-md bg-console-surface">
         <div className="flex flex-wrap items-center justify-between gap-token-3 border-b border-console-line px-token-4 py-token-3">
           <h2 className="text-headline font-semibold text-console-ink">
-            {t("members.title")}
+            {team.data
+              ? t("members.title_count", { count: team.data.members.length })
+              : t("members.title")}
           </h2>
           <ConsoleButton size="sm" onClick={() => setInviteOpen(true)}>
             <UserPlus aria-hidden className="h-4 w-4" />
@@ -148,9 +155,13 @@ export function TeamScreen() {
               key={member.person.id}
               title={member.person.name}
               sub={
-                member.joinedAt ? t("members.joined", { when: format.date(member.joinedAt) }) : ""
+                member.joinedAt
+                  ? t("members.role_joined", {
+                      role: t(`role.${member.role}`),
+                      when: format.date(member.joinedAt),
+                    })
+                  : t(`role.${member.role}`)
               }
-              chips={<Chip kind="team-role" value={member.role} size="sm" />}
               trailing={
                 member.canChangeRole && member.role !== "organizer" ? (
                   <Select
@@ -180,14 +191,15 @@ export function TeamScreen() {
       {(team.data?.invites.length ?? 0) > 0 ? (
         <section className="rounded-md bg-console-surface">
           <h2 className="border-b border-console-line px-token-4 py-token-3 text-headline font-semibold text-console-ink">
-            {t("invites.title")}
+            {t("invites.title_count", { count: team.data?.invites.length ?? 0 })}
           </h2>
           {(team.data?.invites ?? []).map((row) => (
             <QRow
               key={row.id}
               title={row.invitee?.name ?? row.maskedEmail ?? t("invites.unknown")}
-              sub={t("invites.sent", { when: format.date(row.createdAt) })}
-              chips={<Chip kind="team-role" value={row.role} size="sm" />}
+              sub={`${t("invites.as_role", { role: t(`role.${row.role}`) })} · ${t("invites.sent", {
+                when: format.date(row.createdAt),
+              })}`}
               trailing={
                 row.status === "pending" ? (
                   <ConsoleButton
@@ -210,11 +222,11 @@ export function TeamScreen() {
 
       <Drawer
         open={inviteOpen}
-        onClose={() => setInviteOpen(false)}
+        onClose={closeInvite}
         title={t("invite.title")}
         footer={
           <div className="flex items-center justify-end gap-token-2">
-            <ConsoleButton variant="ghost" size="sm" onClick={() => setInviteOpen(false)}>
+            <ConsoleButton variant="ghost" size="sm" onClick={closeInvite}>
               {tc("action.cancel")}
             </ConsoleButton>
             <ConsoleButton
@@ -228,43 +240,41 @@ export function TeamScreen() {
         }
       >
         <div className="flex flex-col gap-token-4 p-token-4">
-          <Field label={t("invite.identifier_kind")}>
-            <SegmentedControl
-              label={t("invite.identifier_kind")}
-              value={identifierKind}
-              onChange={setIdentifierKind}
-              options={[
-                { value: "handle", label: t("invite.by_handle") },
-                { value: "email", label: t("invite.by_email") },
-              ]}
-            />
-          </Field>
           <Field
-            label={identifierKind === "handle" ? t("invite.handle") : t("invite.email")}
+            label={t("invite.identifier_kind")}
             htmlFor="invite-identifier"
             error={fields.identifier}
+            hint={identifierKind === "email" ? t("invite.privacy_note") : undefined}
           >
             <TextInput
               id="invite-identifier"
               value={identifier}
               maxLength={INVITE_IDENTIFIER_MAX}
               autoComplete="off"
-              type={identifierKind === "email" ? "email" : "text"}
-              onChange={(event) => setIdentifier(event.target.value)}
+              autoCapitalize="none"
+              placeholder={t("invite.handle")}
+              invalid={Boolean(fields.identifier)}
+              onChange={(event) => {
+                setIdentifier(event.target.value)
+                setFormError(null)
+              }}
             />
           </Field>
-          <Field label={t("invite.role")} htmlFor="invite-role" hint={t(`role.hint_${role}`)}>
-            <Select
-              id="invite-role"
-              value={role}
-              onChange={(event) => setRole(event.target.value as EventTeamRole)}
-              options={INVITABLE_EVENT_TEAM_ROLES.map((value) => ({
-                value,
-                label: t(`role.${value}`),
-              }))}
-            />
-          </Field>
-          <p className="text-caption text-console-ink-3">{t("invite.privacy_note")}</p>
+          <ChoiceList
+            label={t("invite.role")}
+            value={role}
+            onChange={setRole}
+            options={INVITABLE_EVENT_TEAM_ROLES.map((value) => ({
+              value,
+              label: t(`role.${value}`),
+              description: t(`role.hint_${value}`),
+            }))}
+          />
+          {formError ? (
+            <p role="alert" className="text-footnote text-console-bloom-strong">
+              {formError}
+            </p>
+          ) : null}
         </div>
       </Drawer>
 

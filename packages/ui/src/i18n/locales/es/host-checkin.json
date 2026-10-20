@@ -67,7 +67,8 @@
     "as_of": "A las {{time}}",
     "line": "{{checked}} de {{registered}} han entrado",
     "waitlist_line": "{{count}} en lista de espera",
-    "error": "No se pudo cargar el recuento."
+    "error": "No se pudo cargar el recuento.",
+    "none": "Nadie se ha inscrito todavía"
   },
   "roster": {
     "title": "Aún sin registrar",

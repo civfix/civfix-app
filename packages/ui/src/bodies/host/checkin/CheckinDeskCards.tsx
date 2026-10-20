@@ -34,7 +34,9 @@ export function CheckinCounters({
   return (
     <View style={styles.counter} accessibilityRole="summary">
       <Text variant="title2" numeric>
-        {t("counters.line", { checked: data.checkedIn, registered: data.registered })}
+        {data.registered === 0 && data.checkedIn === 0
+          ? t("counters.none")
+          : t("counters.line", { checked: data.checkedIn, registered: data.registered })}
       </Text>
       {data.waitlisted > 0 ? (
         <Text variant="footnote" color={th.colors.text2} numeric>
@@ -130,12 +132,10 @@ export function CheckinResultCard({
   state,
   undoPending,
   onUndo,
-  onDismiss,
 }: {
   state: CheckinResultState
   undoPending: boolean
   onUndo: () => void
-  onDismiss: () => void
 }) {
   const styles = useStyles()
   const th = useTheme()
@@ -154,11 +154,10 @@ export function CheckinResultCard({
         <Text variant="headline" color={toneColor}>{t(render.titleKey)}</Text>
         <Text variant="footnote" color={th.colors.text2}>{who.length > 0 ? who : t(render.bodyKey)}</Text>
       </View>
+      {/* The next code replaces this line, so only a check-in that can be taken back gets an action. */}
       {render.undoable && state.seatId ? (
         <Button variant="tertiary" label={t("result.undo")} size="compact" disabled={undoPending} onPress={onUndo} edge="end" />
-      ) : (
-        <Button variant="tertiary" label={t("result.dismiss")} size="compact" onPress={onDismiss} edge="end" />
-      )}
+      ) : null}
     </View>
   )
 }

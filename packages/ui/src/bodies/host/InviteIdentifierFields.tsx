@@ -2,6 +2,7 @@ import React from "react"
 import type { EventTeamInviteIdentifierKind, OrgInviteIdentifierKind } from "@civfix/contract"
 import { TextField } from "../../primitives"
 import { INVITE_IDENTIFIER_MAX } from "./hostTeamModel"
+import { identifierKindOf } from "../../data/inviteIdentifier"
 
 export type InviteIdentifierKind = EventTeamInviteIdentifierKind | OrgInviteIdentifierKind
 
@@ -24,11 +25,6 @@ export interface InviteIdentifierFieldsProps {
   onFocusChange: (focused: boolean) => void
 }
 
-/** Something with an @ after its first letter and a dot after that is an email; anything else is a handle. */
-export function identifierKindOf(text: string): InviteIdentifierKind {
-  const at = text.indexOf("@")
-  return at > 0 && text.indexOf(".", at) > at ? "email" : "handle"
-}
 
 /**
  * One field for whoever is invited: a handle or an email, told apart as it is typed, instead of a

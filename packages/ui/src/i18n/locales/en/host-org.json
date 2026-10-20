@@ -64,7 +64,8 @@
     "subtitle": "Owners manage roles; admins run the profile and events; members see the roster.",
     "you": "You",
     "empty_title": "No members yet",
-    "empty_body": "Invite members so they can host events under this organization."
+    "empty_body": "Invite members so they can host events under this organization.",
+    "role_joined": "{{role}}, joined {{when}}"
   },
   "events": {
     "upcoming": "Upcoming events",
@@ -205,13 +206,7 @@
   "invite": {
     "action": "Invite",
     "title": "Invite a member",
-    "identifier_kind": "Find them by",
-    "by_handle": "civfix handle",
-    "by_email": "Email",
-    "handle": "Handle",
-    "email": "Email address",
     "email_hint": "They'll get an email invite. It expires in {{days}} days.",
-    "handle_hint": "The @handle on their civfix profile.",
     "role": "Role",
     "role_admin_hint": "Admins edit the profile, apply for verification and invite members.",
     "role_member_hint": "Members see the organization's events and roster.",
@@ -227,7 +222,9 @@
     "another": "Invite another",
     "done": "Done",
     "error_not_found": "No account matches that handle.",
-    "error_conflict": "They are already a member, or already have an open invitation."
+    "error_conflict": "They are already a member, or already have an open invitation.",
+    "identifier": "Handle or email",
+    "identifier_placeholder": "@handle or name@example.org"
   },
   "role": {
     "change_a11y": "Change role for {{name}}",

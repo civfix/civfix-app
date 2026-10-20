@@ -10,7 +10,6 @@ import { useT } from "@civfix/ui/i18n"
 import { useGate } from "@/components/console/query-state"
 import { EmptyState, LoadingState, StateGate } from "@/components/console/states"
 import { ConsoleButton } from "@/components/console/button"
-import { Chip } from "@/components/console/chips/chip"
 import { QRow } from "@/components/console/qrow"
 import { Select } from "@/components/console/forms/inputs"
 import { ConfirmModal } from "@/components/console/overlay/confirm-modal"
@@ -164,16 +163,16 @@ export function MembersScreen() {
               key={member.person.id}
               title={member.person.name}
               ident={member.person.handle ? `@${member.person.handle}` : undefined}
-              sub={t("members.joined", { when: format.date(member.joinedAt) })}
+              sub={t("members.role_joined", {
+                role: t(`enums:organizationMemberRole.${member.role}`),
+                when: format.date(member.joinedAt),
+              })}
               chips={
-                <>
-                  <Chip kind="org-role" value={member.role} size="sm" />
-                  {member.person.id === viewerId ? (
-                    <span className="text-caption text-console-ink-3">
-                      {t("members.you", { defaultValue: "You" })}
-                    </span>
-                  ) : null}
-                </>
+                member.person.id === viewerId ? (
+                  <span className="text-caption text-console-ink-3">
+                    {t("members.you", { defaultValue: "You" })}
+                  </span>
+                ) : null
               }
               trailing={
                 canChangeRole(member) || (member.canRemove && canManage) ? (

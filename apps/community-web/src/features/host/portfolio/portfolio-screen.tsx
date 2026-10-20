@@ -9,9 +9,9 @@ import { useGate } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
 import { EmptyState, StateGate } from "@/components/console/states"
 import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { Select } from "@/components/console/forms/inputs"
 
 import { ConsoleShell } from "../layout/console-shell"
-import { OrgSwitcher } from "../layout/org-switcher"
 import { useConsoleHomeNav } from "../layout/home-nav"
 import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import { useConsoleNavigation } from "../console-context"
@@ -53,12 +53,9 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
       activeId="portfolio"
       title={t("title")}
       headerActions={
-        <>
-          <OrgSwitcher orgId={null} />
-          <ConsoleButton size="sm" onClick={openEventCreator}>
-            {t("list.create")}
-          </ConsoleButton>
-        </>
+        <ConsoleButton size="sm" onClick={openEventCreator}>
+          {t("list.create")}
+        </ConsoleButton>
       }
     >
       {notFoundPath ? (
@@ -76,12 +73,18 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
             onChange={(value) => set({ who: value, cursor: null })}
             options={HOSTED_WHENS.map((value) => ({ value, label: t(`list.when_${value}`) }))}
           />
+          {/* Who hosted is a different question from when, so it is a separate control at the far edge rather
+              than a second segmented row that reads as part of the first. */}
           {(orgs.data?.length ?? 0) > 0 ? (
-            <SegmentedControl
-              size="sm"
-              label={t("list.org_filter")}
+            <Select
+              aria-label={t("list.org_filter")}
+              className="h-8 w-auto min-w-[10rem]"
+              wrapperClassName="ml-auto w-auto"
               value={orgFilter ?? "all"}
-              onChange={(value) => set({ status: value === "all" ? null : value, cursor: null })}
+              onChange={(event) => {
+                const value = event.target.value
+                set({ status: value === "all" ? null : value, cursor: null })
+              }}
               options={[
                 { value: "all", label: t("list.all_orgs") },
                 ...(orgs.data ?? []).map((org) => ({ value: org.id, label: org.name })),

@@ -48,8 +48,11 @@
   },
   "visibility": {
     "public": "Öffentlich",
-    "hidden": "Versteckt: nur per Direktlink",
-    "access_code": "Mit Code"
+    "hidden": "Versteckt",
+    "access_code": "Mit Code",
+    "public_hint": "Wird auf der Anmeldeseite gezeigt.",
+    "hidden_hint": "Nur wer den direkten Link hat, sieht es.",
+    "access_code_hint": "Wird gezeigt, wenn jemand den Code eingibt."
   },
   "delete": {
     "title": "Diese Ticketart löschen?",

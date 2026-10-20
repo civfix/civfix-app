@@ -1,24 +1,18 @@
 "use client"
 
 import { useState } from "react"
-import { MailCheck } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type {
-  InviteOrganizationMemberResponse,
-  OrgInviteIdentifierKind,
-  OrganizationInviteDTO,
-} from "@civfix/contract"
-import { useApi } from "@civfix/ui/data"
+import type { InviteOrganizationMemberResponse, OrganizationInviteDTO } from "@civfix/contract"
+import { identifierKindOf, useApi } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
 import { fieldErrorsFrom } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
-import { Chip } from "@/components/console/chips/chip"
 import { Drawer } from "@/components/console/overlay/drawer"
 import { useConsoleToast } from "@/components/console/overlay/toast"
 import { Field } from "@/components/console/forms/field"
-import { TextInput, Select } from "@/components/console/forms/inputs"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { TextInput } from "@/components/console/forms/inputs"
+import { ChoiceList } from "@/components/console/forms/choice-list"
 
 import { useConsoleErrors } from "../error-copy"
 import { invalidateOrg } from "../console-invalidate"
@@ -54,8 +48,8 @@ export function InviteMemberDrawer({ orgId, open, onClose, disabled = false }: I
   const toast = useConsoleToast()
   const errors = useConsoleErrors()
 
-  const [identifierKind, setIdentifierKind] = useState<OrgInviteIdentifierKind>("handle")
   const [identifier, setIdentifier] = useState("")
+  const identifierKind = identifierKindOf(identifier)
   const [role, setRole] = useState<InvitableRole>("member")
   const [fields, setFields] = useState<Record<string, string>>({})
   const [sent, setSent] = useState<OrganizationInviteDTO | null>(null)
@@ -75,16 +69,17 @@ export function InviteMemberDrawer({ orgId, open, onClose, disabled = false }: I
         role,
       }),
     onSuccess: (result: InviteOrganizationMemberResponse) => {
-      toast.toast({
-        title: result.member
-          ? t("invite.added", {
-              name: result.member.person.name,
-              defaultValue: `Added ${result.member.person.name}`,
-            })
-          : t("invite.sent", { defaultValue: "Invitation sent" }),
-        tone: "success",
-      })
       invalidateOrg(qc, orgId)
+      // A pending invite is shown in the drawer itself; only an instant add, which closes it, needs a word.
+      if (result.member) {
+        toast.toast({
+          title: t("invite.added", {
+            name: result.member.person.name,
+            defaultValue: `Added ${result.member.person.name}`,
+          }),
+          tone: "success",
+        })
+      }
       if (result.invite) {
         setIdentifier("")
         setFields({})
@@ -162,26 +157,8 @@ export function InviteMemberDrawer({ orgId, open, onClose, disabled = false }: I
             if (canSend) invite.mutate()
           }}
         >
-          <Field label={t("invite.identifier_kind", { defaultValue: "Find them by" })}>
-            <SegmentedControl
-              label={t("invite.identifier_kind", { defaultValue: "Find them by" })}
-              value={identifierKind}
-              onChange={(next) => {
-                setIdentifierKind(next)
-                setFields({})
-              }}
-              options={[
-                { value: "handle", label: t("invite.by_handle", { defaultValue: "civfix handle" }) },
-                { value: "email", label: t("invite.by_email", { defaultValue: "Email" }) },
-              ]}
-            />
-          </Field>
           <Field
-            label={
-              identifierKind === "handle"
-                ? t("invite.handle", { defaultValue: "Handle" })
-                : t("invite.email", { defaultValue: "Email address" })
-            }
+            label={t("invite.identifier", { defaultValue: "Handle or email" })}
             htmlFor="org-invite-identifier"
             error={fields.identifier}
             hint={
@@ -190,7 +167,7 @@ export function InviteMemberDrawer({ orgId, open, onClose, disabled = false }: I
                     days: ORG_INVITE_TTL_DAYS,
                     defaultValue: `We'll email them an invite; it expires in ${ORG_INVITE_TTL_DAYS} days.`,
                   })
-                : t("invite.handle_hint", { defaultValue: "The @handle on their civfix profile." })
+                : undefined
             }
           >
             <TextInput
@@ -199,38 +176,34 @@ export function InviteMemberDrawer({ orgId, open, onClose, disabled = false }: I
               maxLength={INVITE_IDENTIFIER_MAX}
               autoComplete="off"
               autoCapitalize="none"
-              type={identifierKind === "email" ? "email" : "text"}
-              placeholder={identifierKind === "email" ? "name@example.org" : "@handle"}
+              placeholder={t("invite.identifier_placeholder", { defaultValue: "@handle or name@example.org" })}
               invalid={Boolean(fields.identifier)}
               disabled={disabled}
               onChange={(event) => setIdentifier(event.target.value)}
             />
           </Field>
-          <Field
+          <ChoiceList
             label={t("invite.role", { defaultValue: "Role" })}
-            htmlFor="org-invite-role"
-            hint={
-              role === "admin"
-                ? t("invite.role_admin_hint", {
-                    defaultValue:
-                      "Admins edit the profile, apply for verification and invite members.",
-                  })
-                : t("invite.role_member_hint", {
-                    defaultValue: "Members see the organization's events and roster.",
-                  })
-            }
-          >
-            <Select
-              id="org-invite-role"
-              value={role}
-              disabled={disabled}
-              onChange={(event) => setRole(event.target.value as InvitableRole)}
-              options={[
-                { value: "member", label: t("enums:organizationMemberRole.member") },
-                { value: "admin", label: t("enums:organizationMemberRole.admin") },
-              ]}
-            />
-          </Field>
+            value={role}
+            disabled={disabled}
+            onChange={setRole}
+            options={[
+              {
+                value: "member",
+                label: t("enums:organizationMemberRole.member"),
+                description: t("invite.role_member_hint", {
+                  defaultValue: "Members see the organization's events and roster.",
+                }),
+              },
+              {
+                value: "admin",
+                label: t("enums:organizationMemberRole.admin"),
+                description: t("invite.role_admin_hint", {
+                  defaultValue: "Admins edit the profile, apply for verification and invite members.",
+                }),
+              },
+            ]}
+          />
           {disabled ? (
             <p role="status" className="text-caption text-console-ink-3">
               {suspendedForbiddenCopy(t)}
@@ -252,26 +225,23 @@ function SentInvite({ invite }: { invite: OrganizationInviteDTO }) {
       data-testid="org-invite-sent"
       className="flex flex-col gap-token-4 p-token-4"
     >
-      <div className="flex items-start gap-token-3 rounded-sm border border-console-moss-strong/40 bg-console-moss-soft px-token-4 py-token-3">
-        <MailCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-console-moss-strong" />
-        <div className="min-w-0 flex-1">
-          <p className="text-footnote font-bold text-console-moss-strong">
-            {t("invite.sent", { defaultValue: "Invitation sent" })}
-          </p>
-          <p className="text-caption text-console-ink-2">
-            {invite.email
-              ? t("invite.sent_email_body", {
-                  email: invite.email,
-                  count: days,
-                  defaultValue: `We emailed ${invite.email} an invite; it expires in ${days} ${days === 1 ? "day" : "days"}.`,
-                })
-              : t("invite.sent_user_body", {
-                  name: recipient,
-                  count: days,
-                  defaultValue: `We sent ${recipient} an invite; it expires in ${days} ${days === 1 ? "day" : "days"}.`,
-                })}
-          </p>
-        </div>
+      <div>
+        <p className="text-headline font-semibold text-console-ink">
+          {t("invite.sent", { defaultValue: "Invitation sent" })}
+        </p>
+        <p className="text-footnote text-console-ink-2">
+          {invite.email
+            ? t("invite.sent_email_body", {
+                email: invite.email,
+                count: days,
+                defaultValue: `We emailed ${invite.email} an invite; it expires in ${days} ${days === 1 ? "day" : "days"}.`,
+              })
+            : t("invite.sent_user_body", {
+                name: recipient,
+                count: days,
+                defaultValue: `We sent ${recipient} an invite; it expires in ${days} ${days === 1 ? "day" : "days"}.`,
+              })}
+        </p>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-token-4 gap-y-token-2 text-footnote">
         <dt className="text-console-ink-3">{t("invite.sent_to", { defaultValue: "Sent to" })}</dt>
@@ -282,9 +252,7 @@ function SentInvite({ invite }: { invite: OrganizationInviteDTO }) {
           ) : null}
         </dd>
         <dt className="text-console-ink-3">{t("invite.role", { defaultValue: "Role" })}</dt>
-        <dd>
-          <Chip kind="org-role" value={invite.role} size="sm" />
-        </dd>
+        <dd className="text-console-ink">{t(`enums:organizationMemberRole.${invite.role}`)}</dd>
       </dl>
       <p className="text-caption text-console-ink-3">
         {t("invite.sent_hint", {

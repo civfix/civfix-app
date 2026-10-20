@@ -4,7 +4,7 @@ import type { HostedEventDTO } from "@civfix/contract"
 import { nextEventBoundaryMs } from "@civfix/contract/host"
 import { makeThemedStyles } from "../../theme"
 import { iconMap } from "../../typography"
-import { EmptyState, ListRow, SettingsSection, SignInPrompt } from "../../primitives"
+import { EmptyState, ListRow, SignInPrompt } from "../../primitives"
 import { NOW_TICK_MS, useAuthState, useNow, useRequireAuth } from "../../data"
 import { actableOrganizations, useMyOrganizations } from "../../data/hooks/orgs"
 import { hostedEventRows, useMyHostedEvents } from "../../data/hooks/host"
@@ -117,14 +117,13 @@ export function EventDashboardBody() {
               onDuplicate={setDuplicating}
             />
 
-            <SettingsSection>
-              <ListRow
-                variant="setting"
-                title={t("numbers.row")}
-                onPress={() => useNavStore.getState().push({ kind: "host-analytics" })}
-                chevron
-              />
-            </SettingsSection>
+            <ListRow
+              variant="setting"
+              inset="none"
+              title={t("numbers.row")}
+              onPress={() => useNavStore.getState().push({ kind: "host-analytics" })}
+              chevron
+            />
           </>
         )}
 

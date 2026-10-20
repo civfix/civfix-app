@@ -68,13 +68,7 @@ const OUTCOME_TEXT: Record<ResultTone, string> = {
 }
 
 /** The answer to the last code, as a line under the form: the outcome in its tone, then who it was. */
-export function ScanResultCard({
-  result,
-  onDismiss,
-}: {
-  result: CheckinResultDTO
-  onDismiss: () => void
-}) {
+export function ScanResultCard({ result }: { result: CheckinResultDTO }) {
   const { t } = useT("host-checkin")
   const { titleKey, bodyKey } = checkinResultRender(result.outcome, true)
   const who = [result.attendeeName, result.ticketTypeName].filter(Boolean).join(" · ")
@@ -84,9 +78,6 @@ export function ScanResultCard({
         <p className={`text-headline font-semibold ${OUTCOME_TEXT[OUTCOME_TONE[result.outcome]]}`}>{t(titleKey)}</p>
         <p className="text-footnote text-console-ink-2">{who.length > 0 ? who : t(bodyKey)}</p>
       </div>
-      <ConsoleButton variant="ghost" size="sm" onClick={onDismiss}>
-        {t("result.dismiss")}
-      </ConsoleButton>
     </div>
   )
 }
@@ -98,7 +89,9 @@ export function DoorCount({ counters }: { counters: EventCheckinCountersDTO | un
   return (
     <div>
       <p className="text-title2 font-bold tabular-nums text-console-ink">
-        {t("counters.line", { checked: counters.checkedIn, registered: counters.registered })}
+        {counters.registered === 0 && counters.checkedIn === 0
+          ? t("counters.none")
+          : t("counters.line", { checked: counters.checkedIn, registered: counters.registered })}
       </p>
       {counters.waitlisted > 0 ? (
         <p className="text-footnote text-console-ink-2">{t("counters.waitlist_line", { count: counters.waitlisted })}</p>
@@ -311,6 +304,8 @@ export function CheckinCharts({
     label: format.time(bucket.at),
     count: bucket.count,
   }))
+  // Before anyone arrives the charts would only say so twice; the count line above already does.
+  if ((counters?.checkedIn ?? 0) === 0) return null
 
   return (
     <section

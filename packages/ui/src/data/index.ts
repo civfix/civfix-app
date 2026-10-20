@@ -121,6 +121,7 @@ export {
   useRevokeServiceHoursCertificate,
 } from "./hooks/volunteer"
 export { INVITABLE_EVENT_TEAM_ROLES, SETTABLE_EVENT_MEMBER_ROLES } from "./eventTeamTiers"
+export { identifierKindOf, type InviteIdentifierKind } from "./inviteIdentifier"
 export type { SettableEventMemberRole } from "./eventTeamTiers"
 export {
   HOST_ROSTER_PAGE_SIZE,

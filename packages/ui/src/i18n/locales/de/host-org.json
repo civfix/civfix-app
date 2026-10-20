@@ -64,7 +64,8 @@
     "subtitle": "Inhaber*innen verwalten Rollen, Admins kümmern sich um Profil und Veranstaltungen, Mitglieder sehen die Mitgliederliste.",
     "you": "Du",
     "empty_title": "Noch keine Mitglieder",
-    "empty_body": "Lade Mitglieder ein, damit sie unter dieser Organisation veranstalten können."
+    "empty_body": "Lade Mitglieder ein, damit sie unter dieser Organisation veranstalten können.",
+    "role_joined": "{{role}}, seit {{when}} dabei"
   },
   "events": {
     "upcoming": "Kommende Veranstaltungen",
@@ -205,13 +206,7 @@
   "invite": {
     "action": "Einladen",
     "title": "Mitglied einladen",
-    "identifier_kind": "Suchen per",
-    "by_handle": "civfix-Handle",
-    "by_email": "E-Mail",
-    "handle": "Handle",
-    "email": "E-Mail-Adresse",
     "email_hint": "Sie bekommen eine E-Mail-Einladung. Sie läuft in {{days}} Tagen ab.",
-    "handle_hint": "Der @Handle in ihrem civfix-Profil.",
     "role": "Rolle",
     "role_admin_hint": "Admins bearbeiten das Profil, beantragen die Verifizierung und laden Mitglieder ein.",
     "role_member_hint": "Mitglieder sehen die Veranstaltungen und die Mitgliederliste der Organisation.",
@@ -227,7 +222,9 @@
     "another": "Weitere Person einladen",
     "done": "Fertig",
     "error_not_found": "Kein Konto passt zu diesem Handle.",
-    "error_conflict": "Diese Person ist schon Mitglied oder hat schon eine offene Einladung."
+    "error_conflict": "Diese Person ist schon Mitglied oder hat schon eine offene Einladung.",
+    "identifier": "Handle oder E-Mail",
+    "identifier_placeholder": "@handle oder name@example.org"
   },
   "role": {
     "change_a11y": "Rolle von {{name}} ändern",

@@ -3,7 +3,10 @@
   "visibility": {
     "public": "Public",
     "unlisted": "Unlisted",
-    "private": "Private"
+    "private": "Private",
+    "public_hint": "On the map and in event lists.",
+    "unlisted_hint": "Anyone with the link can open it; it isn't listed.",
+    "private_hint": "Only the team and your organization's members see it."
   },
   "registration": {
     "title": "Registration",
@@ -38,7 +41,7 @@
     "body": "Everyone signed up is notified. You can't undo it.",
     "cancel_event": "Cancel event",
     "cancelled": "Event cancelled",
-    "reason": "Message to people signed up (optional)",
+    "reason": "Message to people signed up",
     "confirm_title": "Cancel this event?",
     "confirm_body": "Everyone signed up is notified, and the event shows as cancelled. You can't undo this.",
     "keep": "Keep event"

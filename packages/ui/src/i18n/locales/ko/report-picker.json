@@ -1,6 +1,6 @@
 {
-  "title_draft": "신고 선택",
-  "title_commit": "연결된 신고",
+  "title_draft": "이 이벤트가 다루는 신고",
+  "title_commit": "이 이벤트가 다루는 신고",
   "close_a11y": "신고 선택 닫기",
   "map_a11y": "모임 장소 주변 신고 지도",
   "meeting_point_a11y": "모임 장소",

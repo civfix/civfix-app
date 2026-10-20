@@ -12,7 +12,7 @@ import { fieldErrorsFrom } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, Select } from "@/components/console/forms/inputs"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { ChoiceList } from "@/components/console/forms/choice-list"
 import { ChipMultiSelect } from "@/components/console/forms/chip-multi-select"
 import { ConfirmModal } from "@/components/console/overlay/confirm-modal"
 import { useConsoleToast } from "@/components/console/overlay/toast"
@@ -183,18 +183,16 @@ export function SettingsScreen() {
           {t("registration.title")}
         </h2>
         <div className="flex flex-col gap-token-4">
-          <Field label={t("registration.visibility")}>
-            <SegmentedControl
-              label={t("registration.visibility")}
-              value={visibility}
-              onChange={setVisibility}
-              options={[
-                { value: "public", label: t("visibility.public") },
-                { value: "unlisted", label: t("visibility.unlisted") },
-                { value: "private", label: t("visibility.private") },
-              ]}
-            />
-          </Field>
+          <ChoiceList
+            label={t("registration.visibility")}
+            value={visibility}
+            onChange={setVisibility}
+            options={[
+              { value: "public", label: t("visibility.public"), description: t("visibility.public_hint") },
+              { value: "unlisted", label: t("visibility.unlisted"), description: t("visibility.unlisted_hint") },
+              { value: "private", label: t("visibility.private"), description: t("visibility.private_hint") },
+            ]}
+          />
           <div className="grid gap-token-3 sm:grid-cols-2">
             <Field
               label={t("registration.opens")}

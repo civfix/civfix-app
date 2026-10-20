@@ -124,7 +124,7 @@
     "announce": "Make announcement",
     "announce_sub": "Notifies the people you pick, by email and push",
     "none": "None",
-    "analytics": "Numbers"
+    "analytics": "Analytics"
   },
   "no_shows": {
     "cancel": "Cancel",

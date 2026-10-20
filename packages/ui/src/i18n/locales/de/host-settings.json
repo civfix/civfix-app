@@ -3,7 +3,10 @@
   "visibility": {
     "public": "Öffentlich",
     "unlisted": "Nicht gelistet",
-    "private": "Privat"
+    "private": "Privat",
+    "public_hint": "Auf der Karte und in Eventlisten.",
+    "unlisted_hint": "Wer den Link hat, kann es öffnen; es wird nicht gelistet.",
+    "private_hint": "Nur das Team und die Mitglieder deiner Organisation sehen es."
   },
   "registration": {
     "title": "Anmeldung",
@@ -38,7 +41,7 @@
     "body": "Alle Angemeldeten werden benachrichtigt. Das lässt sich nicht rückgängig machen.",
     "cancel_event": "Event absagen",
     "cancelled": "Veranstaltung abgesagt",
-    "reason": "Nachricht an Angemeldete (optional)",
+    "reason": "Nachricht an die Angemeldeten",
     "confirm_title": "Diese Veranstaltung absagen?",
     "confirm_body": "Alle Angemeldeten werden benachrichtigt, und das Event wird als abgesagt angezeigt. Das lässt sich nicht rückgängig machen.",
     "keep": "Event behalten"

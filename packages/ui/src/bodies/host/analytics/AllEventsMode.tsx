@@ -51,8 +51,9 @@ export function AllEventsMode({
           .join(" · ")}
       </Text>
 
-      <SectionCard label={t("page.signups_over_time")}>
-        {hasSeriesData(daily) ? (
+      {/* A range with nothing in it is said once, in the sentence above; no boxes that each say "none". */}
+      {hasSeriesData(daily) ? (
+        <SectionCard label={t("page.signups_over_time")}>
           <BarChart
             bars={seriesBars(daily, th.colors.action)}
             xLabels={weeklyXLabels(daily, weekLabel)}
@@ -61,15 +62,11 @@ export function AllEventsMode({
             labelColor={th.colors.text3}
             accessibilityLabel={t("page.signups_over_time")}
           />
-        ) : (
-          <Text variant="footnote">{t("page.signups_empty")}</Text>
-        )}
-      </SectionCard>
+        </SectionCard>
+      ) : null}
 
-      <SectionCard label={t("page.by_event_section")}>
-        {rows.length === 0 ? (
-          <Text variant="footnote">{t("page.by_event_empty")}</Text>
-        ) : (
+      {rows.length > 0 ? (
+        <SectionCard label={t("page.by_event_section")}>
           <View style={styles.block}>
             {rows.map((row, index) => (
               <EventBarRow
@@ -80,12 +77,14 @@ export function AllEventsMode({
               />
             ))}
           </View>
-        )}
-      </SectionCard>
+        </SectionCard>
+      ) : null}
 
-      <Text variant="caption" style={styles.privacy}>
-        {t("suppressed.note", { k: data.k })}
-      </Text>
+      {hasSeriesData(daily) || rows.length > 0 ? (
+        <Text variant="caption" style={styles.privacy}>
+          {t("suppressed.note", { k: data.k })}
+        </Text>
+      ) : null}
     </>
   )
 }

@@ -48,8 +48,11 @@
   },
   "visibility": {
     "public": "Pública",
-    "hidden": "Oculto: solo con enlace directo",
-    "access_code": "Requiere código"
+    "hidden": "Oculto",
+    "access_code": "Requiere código",
+    "public_hint": "Se muestra en la página de inscripción.",
+    "hidden_hint": "Solo lo ve quien tenga el enlace directo.",
+    "access_code_hint": "Se muestra a quien escriba el código."
   },
   "delete": {
     "title": "¿Eliminar este tipo de entrada?",

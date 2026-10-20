@@ -31,12 +31,11 @@ export function CheckinRosterSection({
   const styles = useStyles()
   const { t } = useT("host-checkin")
   const { t: tRoster } = useT("host-common")
+  // With nobody signed up the count line above already says so; an empty "Not checked in (0)" adds nothing.
+  if (registered === 0 && !roster.isLoading && !roster.isError) return null
   return (
     <View style={styles.roster}>
       <SectionHeader title={t("roster.title_count", { count: waiting.length })} />
-      {registered === 0 && !roster.isLoading ? (
-        <Text variant="footnote" style={styles.muted}>{t("roster.empty_none")}</Text>
-      ) : null}
       {registered > 0 ? (
         <RosterSearchField
           value={search}

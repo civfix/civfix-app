@@ -48,8 +48,11 @@
   },
   "visibility": {
     "public": "공개",
-    "hidden": "숨김: 직접 링크로만",
-    "access_code": "코드 필요"
+    "hidden": "숨김",
+    "access_code": "코드 필요",
+    "public_hint": "신청 페이지에 보여요.",
+    "hidden_hint": "직접 링크가 있는 사람만 볼 수 있어요.",
+    "access_code_hint": "코드를 입력한 사람에게 보여요."
   },
   "delete": {
     "title": "이 티켓 종류를 삭제할까요?",

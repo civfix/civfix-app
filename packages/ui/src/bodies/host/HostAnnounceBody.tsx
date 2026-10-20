@@ -164,14 +164,16 @@ export function HostAnnounceBody({ id }: { id: string }) {
               multiline
             />
             <View style={styles.labelRow}>
-              <Button
-                variant="tertiary"
-                size="compact"
-                edge="start"
-                label={t("announce.preview")}
-                accessibilityLabel={t("announce.preview_on_a11y")}
-                onPress={() => setPreview(true)}
-              />
+              {body.trim().length > 0 ? (
+                <Button
+                  variant="tertiary"
+                  size="compact"
+                  edge="start"
+                  label={t("announce.preview")}
+                  accessibilityLabel={t("announce.preview_on_a11y")}
+                  onPress={() => setPreview(true)}
+                />
+              ) : null}
               {bodyCounterVisible(body.length) ? (
                 <Text variant="footnote" style={styles.caption}>
                   {t("announce.body_counter", { used: body.length, max: MAX_ANNOUNCEMENT_BODY })}

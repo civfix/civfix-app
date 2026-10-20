@@ -67,7 +67,8 @@
     "as_of": "Stand {{time}}",
     "line": "{{checked}} von {{registered}} eingecheckt",
     "waitlist_line": "{{count}} auf der Warteliste",
-    "error": "Zahl konnte nicht geladen werden."
+    "error": "Zahl konnte nicht geladen werden.",
+    "none": "Noch niemand hat sich angemeldet"
   },
   "roster": {
     "title": "Noch nicht eingecheckt",

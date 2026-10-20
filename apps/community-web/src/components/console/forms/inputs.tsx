@@ -81,11 +81,13 @@ export interface SelectProps
   options: readonly SelectOption[]
   placeholder?: string
   invalid?: boolean
+  /** Sizes the wrapper (which carries the chevron) for a select that sits inline instead of filling a form. */
+  wrapperClassName?: string
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ options, placeholder, invalid, className, value, defaultValue, ...props }, ref) => (
-    <span className="relative block w-full">
+  ({ options, placeholder, invalid, className, wrapperClassName, value, defaultValue, ...props }, ref) => (
+    <span className={cn("relative block w-full", wrapperClassName)}>
       <select
         ref={ref}
         value={value}

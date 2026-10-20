@@ -34,6 +34,11 @@ describe("visibleRosterFilters", () => {
     expect(visibleRosterFilters(false)).toEqual(["all", "not_checked_in", "checked_in"])
   })
 
+  it("offers no check-in filters before the door opens, and no chips at all when one choice is left", () => {
+    expect(visibleRosterFilters(true, false)).toEqual(["all", "waitlisted"])
+    expect(visibleRosterFilters(false, false)).toEqual([])
+  })
+
   it("keeps the offered filters a subset of the contract's, in the same order", () => {
     for (const hasTicketTypes of [true, false]) {
       const offered = visibleRosterFilters(hasTicketTypes)
@@ -124,7 +129,7 @@ describe("both roster surfaces group by slot through the shared model", () => {
 
 describe("the roster block hides what a slot-only event cannot have", () => {
   it("drives the chips off the model instead of the raw contract list", () => {
-    expect(block).toContain("visibleRosterFilters((cleanup.data?.ticketTypes.length ?? 0) > 0)")
+    expect(block).toContain("visibleRosterFilters((cleanup.data?.ticketTypes.length ?? 0) > 0, checkInsMatter)")
     expect(block).toContain("{filters.map((value) => (")
     expect(block).not.toContain("ROSTER_FILTERS.map")
   })

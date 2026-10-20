@@ -21,10 +21,17 @@ const NO_SLOTS: readonly EventSlotDTO[] = []
 export interface EventRosterBlockProps {
   cleanupId: string
   canCheckIn?: boolean
+  /** Whether arrivals are a thing yet: false before the event starts and once it is cancelled. */
+  checkInsMatter?: boolean
   enabled?: boolean
 }
 
-export function EventRosterBlock({ cleanupId, canCheckIn = false, enabled = true }: EventRosterBlockProps) {
+export function EventRosterBlock({
+  cleanupId,
+  canCheckIn = false,
+  checkInsMatter = true,
+  enabled = true,
+}: EventRosterBlockProps) {
   const styles = useStyles()
   const { t } = useT("host-common")
   const toast = useToast()
@@ -38,7 +45,7 @@ export function EventRosterBlock({ cleanupId, canCheckIn = false, enabled = true
   const rows = useMemo(() => rosterRows(roster.data?.pages), [roster.data?.pages])
   const cleanup = useCleanup(cleanupId)
   const slots = cleanup.data?.slots ?? NO_SLOTS
-  const filters = visibleRosterFilters((cleanup.data?.ticketTypes.length ?? 0) > 0)
+  const filters = visibleRosterFilters((cleanup.data?.ticketTypes.length ?? 0) > 0, checkInsMatter)
 
   const checkIn = useCheckInEventSeat(cleanupId)
   const undo = useUndoEventCheckIn(cleanupId)
@@ -81,16 +88,18 @@ export function EventRosterBlock({ cleanupId, canCheckIn = false, enabled = true
         onFocusChange={setSearchFocused}
       />
 
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t("roster.filter_a11y")}>
-        {filters.map((value) => (
-          <FilterChip
-            key={value}
-            label={t(`roster.filter.${value}`)}
-            selected={value === filter}
-            onPress={() => setFilter(value)}
-          />
-        ))}
-      </View>
+      {filters.length > 0 ? (
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t("roster.filter_a11y")}>
+          {filters.map((value) => (
+            <FilterChip
+              key={value}
+              label={t(`roster.filter.${value}`)}
+              selected={value === filter}
+              onPress={() => setFilter(value)}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {roster.isLoading ? (
         <Text variant="footnote" style={styles.state}>{t("roster.loading")}</Text>
