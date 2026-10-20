@@ -363,6 +363,7 @@
 .signup-field .signup-choice {
   display: flex;
   margin: 0;
+  padding: var(--space-3) var(--space-4);
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
   font-weight: 400;

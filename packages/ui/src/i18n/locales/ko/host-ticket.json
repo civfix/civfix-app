@@ -1,6 +1,6 @@
 {
   "picker": {
-    "heading": "신청 유형",
+    "heading": "자리 선택",
     "sold_out": "마감",
     "closed": "신청 불가",
     "with_code": "{{name}} (코드 필요)",

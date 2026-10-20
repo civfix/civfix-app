@@ -205,7 +205,7 @@ function EventTitleBlock({
         verified={isVerifiedEventAddress(cleanup.addressSource, cleanup.address)}
         fallbackLabel={cleanup.type === "route" ? t("where.route") : t("where.meeting_point")}
         title={cleanup.title}
-        numberOfLines={2}
+        numberOfLines={0}
         trailing={
           dist ? (
             <Text variant="footnote" numeric style={styles.metaDist} numberOfLines={1}>
@@ -236,9 +236,14 @@ function EventAboutSection({ cleanup }: { cleanup: CleanupDTO }) {
             {t("bring.heading")}
           </Text>
           {cleanup.bring.map((item, i) => (
-            <Text key={`${item}-${i}`} variant="body" style={styles.bringItem}>
-              {item}
-            </Text>
+            <View key={`${item}-${i}`} style={styles.bringRow}>
+              <Text variant="body" style={styles.bringBullet} aria-hidden>
+                •
+              </Text>
+              <Text variant="body" style={styles.bringItem}>
+                {item}
+              </Text>
+            </View>
           ))}
         </View>
       ) : null}
@@ -737,7 +742,15 @@ const useStyles = makeThemedStyles((t) => ({
   bringHeading: {
     color: t.colors.text2,
   },
+  bringRow: {
+    flexDirection: "row",
+    gap: t.space["2"],
+  },
+  bringBullet: {
+    color: t.colors.text2,
+  },
   bringItem: {
+    flex: 1,
     color: t.colors.text,
   },
   code: {

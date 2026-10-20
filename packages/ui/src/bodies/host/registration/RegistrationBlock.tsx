@@ -231,7 +231,9 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
           <SectionHeader title={t("mine.cancelled_title")} />
           <Text variant="body" style={styles.mineMeta}>{t("mine.cancelled_body")}</Text>
         </View>
-      ) : null}
+      ) : (
+        <SectionHeader title={t("form.heading")} style={styles.formHeader} />
+      )}
 
       <TicketTypePicker
         ticketTypes={ticketTypes}
@@ -299,6 +301,10 @@ export function RegistrationBlock({ cleanup, onGuestRegister }: RegistrationBloc
 const useStyles = makeThemedStyles((t) => ({
   form: {
     gap: t.space["4"],
+  },
+  // The header's own 8 below plus the form's 16 gap would float it away from its first field.
+  formHeader: {
+    marginBottom: -t.space["2"],
   },
   mineMeta: {
     color: t.colors.text2,
