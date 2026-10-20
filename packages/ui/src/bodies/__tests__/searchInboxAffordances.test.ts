@@ -15,7 +15,6 @@ const composer = strip(read("../conversation/ConversationComposer.tsx"))
 const convoStyles = strip(read("../conversation/transcriptStyles.ts"))
 const composerStyles = strip(read("../conversation/composerStyles.ts"))
 const reportRow = strip(read("../ReportRow.tsx"))
-const events = strip(read("../EventsBody.tsx"))
 const iconButton = strip(read("../../primitives/IconButton.tsx"))
 
 describe("every row answers the pointer", () => {
