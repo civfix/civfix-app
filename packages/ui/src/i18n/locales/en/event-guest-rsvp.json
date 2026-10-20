@@ -13,7 +13,6 @@
     "sms_consent": "Message and data rates may apply. You'll get a one-time code and updates about this event only. Reply STOP to opt out.",
     "sms_unavailable": "Text messages aren't available right now, so the code goes to your email.",
     "submit": "Send code",
-    "cancel": "Cancel",
     "ticket_label": "Ticket type",
     "name_helper": "The host sees this name.",
     "email_helper": "The code and your confirmation go here.",

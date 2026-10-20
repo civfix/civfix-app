@@ -13,7 +13,6 @@
     "sms_consent": "Pueden aplicarse tarifas. Solo recibirás un código y novedades de este evento. Responde STOP para darte de baja.",
     "sms_unavailable": "Los mensajes de texto no están disponibles ahora, así que el código irá a tu correo.",
     "submit": "Enviar código",
-    "cancel": "Cancelar",
     "ticket_label": "Tipo de entrada",
     "name_helper": "El anfitrión verá este nombre.",
     "email_helper": "El código y tu confirmación llegarán aquí.",

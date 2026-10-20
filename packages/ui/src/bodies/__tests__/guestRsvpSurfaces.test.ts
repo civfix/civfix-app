@@ -149,10 +149,11 @@ describe("GuestRsvpSheet", () => {
     expect(modal).toContain("accessibilityState={{ disabled: backdropDismissDisabled }}")
   })
 
-  it("keeps Escape and the explicit Cancel action live while the backdrop is neutralized", () => {
+  it("keeps Escape and the sheet's own close live while the backdrop is neutralized", () => {
     expect(modal).toContain('event.key === "Escape"')
     expect(modal).toContain("handlersRef.current.onClose()")
     expect(modal).not.toContain("backdropDismissDisabled ? undefined : onCommit")
-    expect(sheet).toContain('<Button variant="secondary" label={t("form.cancel")} onPress={onClose} size="compact" />')
+    expect(modal).toContain('<BackButton kind="close" onPress={onClose} accessibilityLabel={dismissLabel} />')
+    expect(sheet).toContain("style={FULL_WIDTH}")
   })
 })

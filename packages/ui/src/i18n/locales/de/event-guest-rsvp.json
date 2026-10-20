@@ -13,7 +13,6 @@
     "sms_consent": "Es können Gebühren anfallen. Du bekommst nur einen Einmalcode und Updates zu diesem Event. Antworte STOP zum Abmelden.",
     "sms_unavailable": "SMS ist gerade nicht verfügbar, darum kommt der Code per E-Mail.",
     "submit": "Code senden",
-    "cancel": "Abbrechen",
     "ticket_label": "Ticketart",
     "name_helper": "Der Gastgeber sieht diesen Namen.",
     "email_helper": "Code und Bestätigung gehen an diese Adresse.",

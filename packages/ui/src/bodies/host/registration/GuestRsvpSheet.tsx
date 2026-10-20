@@ -71,6 +71,8 @@ const CHANNELS: readonly GuestContactChannel[] = ["email", "sms"]
 const NO_TICKET_TYPES: readonly TicketTypeDTO[] = []
 const NO_QUESTIONS: readonly EventQuestionDTO[] = []
 
+const FULL_WIDTH = { flex: 1 } as const
+
 export interface GuestRsvpSheetProps {
   visible: boolean
   cleanupId: string
@@ -336,16 +338,15 @@ export function GuestRsvpSheet({
 
   const actions = ((): React.ReactNode => {
     if (step === "form") {
+      // The sign-in sheet's code step: one full-width Send code; the sheet's own close is the way out.
       return (
-        <>
-          <Button variant="secondary" label={t("form.cancel")} onPress={onClose} size="compact" />
-          <Button
-            label={t("form.submit")}
-            onPress={submitForm}
-            loading={sendPending}
-            disabled={!canSubmitGuestForm(form, sendPending)}
-          />
-        </>
+        <Button
+          label={t("form.submit")}
+          onPress={submitForm}
+          loading={sendPending}
+          disabled={!canSubmitGuestForm(form, sendPending)}
+          style={FULL_WIDTH}
+        />
       )
     }
     if (step === "code") {
