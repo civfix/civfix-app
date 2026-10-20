@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import { Pressable, View } from "react-native"
 import { resolveAvatarGradient, type UserProfileDTO } from "@civfix/contract"
-import { focusRingProps, headingLevel, makeThemedStyles, space, useTheme, webCursor, webHover, webTransition } from "../../theme"
+import { MIN_TOUCH_TARGET, focusRingProps, headingLevel, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../../theme"
 import { Text, TextLink } from "../../typography"
 import {
   AVATAR_SIZE,
@@ -21,8 +21,6 @@ export type ProfileConnectionKey = "followers" | "following"
 /** Past this many characters a bio is clamped to four lines with "Show more", so the tabs stay on screen. */
 const BIO_CLAMP_CHARS = 200
 const BIO_CLAMP_LINES = 4
-/** The facts are footnote-sized links; the slop brings each to the 44pt target without moving the line. */
-const FACT_HIT_SLOP = { top: space["3"], bottom: space["3"], left: space["1"], right: space["1"] }
 
 export interface ProfileHeaderProps {
   profile: UserProfileDTO
@@ -127,7 +125,6 @@ function FactLink({ count, label, onPress, a11y }: { count: string; label: strin
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={a11y}
-      hitSlop={FACT_HIT_SLOP}
       {...focusRingProps}
       style={(state) => [styles.fact, webTransition, webCursor(false), webHover(state) ? styles.factHovered : null]}
     >
@@ -239,10 +236,13 @@ const useStyles = makeThemedStyles((t) => ({
     flexWrap: "wrap",
     alignItems: "center",
     columnGap: t.space["4"],
-    rowGap: t.space["1"],
-    marginTop: t.space["3"],
+    marginTop: t.space["1"],
   },
+  // The box itself is 44pt tall (react-native-web drops hitSlop), so the line reads as text and still
+  // takes a thumb.
   fact: {
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: "center",
     borderRadius: t.radius.xs,
   },
   factHovered: {

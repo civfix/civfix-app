@@ -1,7 +1,7 @@
 import React, { memo, useCallback } from "react"
 import { View } from "react-native"
 import type { PersonDTO, UserSearchResultDTO } from "@civfix/contract"
-import { makeThemedStyles, useLayoutMode, MIN_TOUCH_TARGET } from "../theme"
+import { makeThemedStyles, useLayoutMode } from "../theme"
 import { Text, iconMap } from "../typography"
 import {
   EmptyState,
@@ -30,6 +30,7 @@ import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { HeaderProfileButton } from "./HeaderProfileButton"
+import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
 import { resolveDiscoveryGeoid } from "./leaderboardGeoid"
 
 const SearchPersonRow = memo(function SearchPersonRow({
@@ -281,7 +282,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: HEADER_CONTROL_SIZE,
     marginTop: t.space["4"],
     marginBottom: t.space["1"],
   },

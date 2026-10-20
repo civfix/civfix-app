@@ -46,12 +46,20 @@ describe("detailTrailingActionFor", () => {
     })
   })
 
+  it("gives Notifications a gear to its own settings, on every layout", () => {
+    expect(detailTrailingActionFor({ kind: "activity" })).toEqual({
+      icon: "Settings",
+      a11yKey: "a11y.notification_settings",
+      push: { kind: "notification-prefs" },
+    })
+  })
+
   it("gives every OTHER kind nothing - a person's page included", () => {
     expect(detailTrailingActionFor({ kind: "person", id: "u1" })).toBeNull()
     const withAction = ALL_DETAIL_KINDS.filter(
       (kind: DetailKind) => detailTrailingActionFor({ kind }) !== null,
     )
-    expect(withAction).toEqual(["profile"])
+    expect([...withAction].sort()).toEqual(["activity", "profile"])
   })
 
   it("gives a bare view entry and an absent entry nothing", () => {

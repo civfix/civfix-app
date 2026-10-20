@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { SEARCH_RESULT_CARD_LAYOUT, groupSearchResults } from "../search/searchResultsModel"
+import { groupSearchResults } from "../search/searchResultsModel"
 import { surfaceSource } from "../../__tests__/sourceGuards"
 
 describe("SearchResults groups", () => {
-  it("orders live results as events, reports, then suggested people", () => {
+  it("orders live results as reports, events, then people", () => {
     expect(
       groupSearchResults({
         people: [{ id: "person-1" }],
@@ -12,10 +12,19 @@ describe("SearchResults groups", () => {
         reports: [{ id: "report-1" }],
       }),
     ).toEqual([
-      { id: "events", count: 1 },
       { id: "reports", count: 1 },
+      { id: "events", count: 1 },
       { id: "people", count: 1 },
     ])
+  })
+
+  it("leads with people for a handle-shaped query", () => {
+    expect(
+      groupSearchResults(
+        { people: [{ id: "person-1" }], events: [{ id: "event-1" }], reports: [{ id: "report-1" }] },
+        "@rosa",
+      ).map((group) => group.id),
+    ).toEqual(["people", "reports", "events"])
   })
 
   it("omits empty groups so an active search has no blank headings", () => {
@@ -28,15 +37,14 @@ describe("SearchResults groups", () => {
     ).toEqual([{ id: "events", count: 1 }])
   })
 
-  it("renders each result as its own rounded card on the spacing and radius scales", () => {
-    expect(SEARCH_RESULT_CARD_LAYOUT).toEqual({ gap: 8, radius: 16 })
-    const styles = readFileSync(new URL("../search/SearchResults.tsx", import.meta.url), "utf8")
-    const row = styles.match(/\n {2}row: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    expect(row).toMatch(/borderRadius: SEARCH_RESULT_CARD_LAYOUT\.radius,/)
-    expect(row).toMatch(/borderWidth: StyleSheet\.hairlineWidth,/)
-    expect(row).toMatch(/backgroundColor: t\.colors\.surface,/)
-    expect(row).not.toMatch(/borderBottomWidth/)
-    expect(styles).toContain("group: { gap: SEARCH_RESULT_CARD_LAYOUT.gap },")
+  it("renders results as flat rows under shared section headers, not as rounded cards", () => {
+    const source = readFileSync(new URL("../search/SearchResults.tsx", import.meta.url), "utf8")
+    expect(source).toMatch(/<SectionHeader\b/)
+    expect(source).not.toMatch(/SEARCH_RESULT_CARD_LAYOUT/)
+    expect(source).not.toMatch(/borderRadius/)
+    expect(source).not.toMatch(/RsvpPill/)
+    expect(source).toMatch(/<EventRowView\b/)
+    expect(source).toMatch(/<PersonRow\b/)
   })
 })
 
@@ -54,27 +62,15 @@ describe("report hits render through the shared ReportRowView", () => {
 
   it("draws a ReportRowView, not a hand-rolled MapPin circle with a description subtitle", () => {
     expect(searchResults).toMatch(/<ReportRowView\b/)
-    expect(searchResults).toMatch(/divider=\{false\}/)
     expect(searchResults).not.toMatch(/reportPin/)
     expect(searchResults).not.toMatch(/iconMap\.MapPin/)
     expect(searchResults).not.toMatch(/report\.description/)
   })
 
-  /**
-   * The press-feedback shape guard. With a card hit's rounded chrome on a plain wrapper `View` and the
-   * Pressable nested inside its 12pt gutters, the pressed state paints a square-cornered rectangle inset
-   * from the card's 18pt corners and the gutters take no touches. The chrome and the press style must
-   * stay on the ROW's own Pressable - and `overflow: "hidden"` is never the way to reconcile them, because on
-   * iOS it clips the layer drawing the card's shadow.
-   */
-  it("gives the row itself the card chrome instead of wrapping it in a bare card View", () => {
-    expect(searchResults).toMatch(/<ReportRowView\b[^>]*\bcard\b/)
-    // `\bcard\b` alone also matches `card={false}`, which would turn the card presentation OFF while
-    // leaving this guard green - so the off switch is banned outright. (The row's default is already
-    // false; a search hit that does not want the card would simply omit the prop.)
-    expect(searchResults).not.toMatch(/card=\{false\}/)
-    expect(searchResults).not.toMatch(/reportCard:/)
-    expect(searchResults).not.toMatch(/<View style=\{styles\.reportCard\}/)
+  it("draws the flat list face (no card) and lets the list drop the last divider of a group", () => {
+    expect(searchResults).not.toMatch(/<ReportRowView\b[^>]*\bcard\b/)
+    expect(searchResults).toMatch(/divider=\{divider\}/)
+    expect(searchResults).toMatch(/divider=\{!item\.last\}/)
   })
 
   it("paints the card chrome and its press feedback on one Pressable, with no overflow clip", () => {
@@ -100,15 +96,13 @@ describe("report hits render through the shared ReportRowView", () => {
 })
 
 /**
- * The leaderboard row is ONE component for two families of surface: the search page and the two host
- * screens (`TopVolunteersCard`). Source guards, because neither half is renderable here: the shared row
- * only holds while `SearchResults.tsx` keeps no copy of it and the shared file keeps the 56pt list
- * geometry every other list row in the app uses.
+ * The leaderboard row is ONE component for the leaderboard page and the two host screens
+ * (`TopVolunteersCard`), drawn on the shared person row: rank before the avatar, hours as the one trailing
+ * value. Source guards, because neither half is renderable here.
  */
-describe("the leaderboard row lives in its own module", () => {
+describe("the leaderboard row lives in its own module, on the shared person row", () => {
   const searchResults = readFileSync(new URL("../search/SearchResults.tsx", import.meta.url), "utf8")
   const leaderboardRow = readFileSync(new URL("../LeaderboardRow.tsx", import.meta.url), "utf8")
-  const row = leaderboardRow.match(/\n {2}row: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
 
   it("left SearchResults.tsx entirely, styles included", () => {
     expect(searchResults).not.toMatch(/LeaderboardHitRow|LeaderboardRow/)
@@ -116,26 +110,18 @@ describe("the leaderboard row lives in its own module", () => {
     expect(searchResults).not.toMatch(/formatHoursDisplay/)
   })
 
-  it("exports the shared row with the emphasis switch both surfaces need", () => {
+  it("renders PersonRow with the rank as leading and the hours as the trailing value", () => {
     expect(leaderboardRow).toMatch(/export function LeaderboardRow\(/)
-    expect(leaderboardRow).toMatch(/emphasis = "accent"/)
-    expect(leaderboardRow).toMatch(/emphasis === "ink" \? styles\.leaderHoursInk : null/)
-    expect(leaderboardRow).toMatch(/leaderHoursInk: \{ color: t\.colors\.text \}/)
-    expect(leaderboardRow).toMatch(/color: t\.colors\.text\b/)
-  })
-
-  it("carries the 56pt list geometry and a 40pt avatar, in tokens", () => {
-    expect(row).toMatch(/gap: t\.space\["3"\]/)
-    expect(row).toMatch(/minHeight: LIST_ROW_MIN_HEIGHT/)
-    expect(row).toMatch(/paddingVertical: t\.space\["2"\]/)
-    expect(row).toMatch(/paddingHorizontal: t\.space\["4"\]/)
-    expect(leaderboardRow).toMatch(/size=\{40\}/)
+    expect(leaderboardRow).toMatch(/<PersonRow\b/)
+    expect(leaderboardRow).toMatch(/leading=\{/)
+    expect(leaderboardRow).toMatch(/trailing=\{/)
+    expect(leaderboardRow).toMatch(/numeric/)
     expect(leaderboardRow).toMatch(/width: t\.space\["6"\]/)
     expect(leaderboardRow.match(/"#[0-9a-fA-F]{3,8}"/g) ?? []).toHaveLength(0)
   })
 
-  it("keeps the search card chrome off the flat host row", () => {
-    expect(leaderboardRow).toMatch(/emphasis === "accent" \? styles\.rowCard : null/)
-    expect(row).not.toMatch(/borderRadius|backgroundColor|shadows/)
+  it("names the viewer's own row You instead of tinting it", () => {
+    expect(leaderboardRow).toMatch(/you \? t\("row\.you"\) : entry\.name/)
+    expect(leaderboardRow).not.toMatch(/borderRadius|shadows|rowCard/)
   })
 })

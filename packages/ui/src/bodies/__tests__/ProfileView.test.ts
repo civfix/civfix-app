@@ -47,15 +47,21 @@ describe("the tree the tab bar replaced", () => {
     expect(SOURCE).not.toMatch(/profileViewModel/)
   })
 
-  it("runs the social icon row between the bio and the stats row, above the bar", () => {
-    const bio = SOURCE.search(/<Text(?: variant="\w+")? style=\{styles\.bio\}>/)
-    const social = SOURCE.indexOf("<SocialLinksRow")
-    const stats = SOURCE.indexOf("<ProfileStatsRow")
+  it("draws the shared header (identity, bio, organization, facts line) above the bar", () => {
+    const HEADER = readFileSync(new URL("../profile/ProfileHeader.tsx", import.meta.url), "utf8")
+    const header = SOURCE.indexOf("<ProfileHeader")
     const bar = SOURCE.indexOf("<ProfileTabBar")
-    expect(bio).toBeGreaterThan(-1)
-    expect(social).toBeGreaterThan(bio)
-    expect(stats).toBeGreaterThan(social)
-    expect(bar).toBeGreaterThan(stats)
+    expect(header).toBeGreaterThan(-1)
+    expect(bar).toBeGreaterThan(header)
+    const social = HEADER.indexOf("<SocialLinksRow")
+    const bio = HEADER.indexOf("{bio}")
+    const org = HEADER.indexOf("<OrgAffiliationBadge")
+    const facts = HEADER.indexOf("<ProfileFacts")
+    expect(social).toBeGreaterThan(-1)
+    expect(bio).toBeGreaterThan(social)
+    expect(org).toBeGreaterThan(bio)
+    expect(facts).toBeGreaterThan(org)
+    expect(SOURCE).not.toContain("ProfileStatsRow")
   })
 
   it("keeps no trace of the card stack it replaced", () => {

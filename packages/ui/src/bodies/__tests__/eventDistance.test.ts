@@ -22,7 +22,7 @@ describe("eventDistanceLabel", () => {
     expect(eventDistanceLabel(Number.NaN)).toBe("")
   })
 
-  it("keeps zero as a real distance", () => {
-    expect(eventDistanceLabel(0)).toBe("0.0 mi")
+  it("keeps zero as a real distance, said in feet rather than a misleading 0.0 mi", () => {
+    expect(eventDistanceLabel(0)).toBe("50 ft")
   })
 })

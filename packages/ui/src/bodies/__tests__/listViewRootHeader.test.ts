@@ -73,13 +73,13 @@ describe("the tab-root title row is one box", () => {
     ["SearchBody", search],
     ["MessagingListBody", inbox],
     ["EventsBody", events],
+    ["SocialBody", people],
   ])("%s carries the same header control, so its row is the same box", (_name, src) => {
     expect(src).toMatch(/alignItems: "center",[\s\S]{0,120}?minHeight: HEADER_CONTROL_SIZE/)
     expect(src).toContain("HeaderProfileButton")
   })
 
   it.each([
-    ["SocialBody", people],
     ["ReportsBody", reports],
   ])("%s carries no header control, so its row keeps the bare 44pt minimum", (_name, src) => {
     expect(src).toMatch(/alignItems: "center",[\s\S]{0,120}?minHeight: (?:44|MIN_TOUCH_TARGET)/)
@@ -103,7 +103,7 @@ describe("every view root starts on the same rule", () => {
   it.each([
     ["SearchBody", search, /paddingTop: t\.space\["4"\]/],
     ["MessagingListBody", inbox, /contentExpanded: \{ paddingTop: t\.space\["4"\] \}/],
-    ["SocialBody", people, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
+    ["SocialBody", people, /minHeight: HEADER_CONTROL_SIZE,\s*marginTop: t\.space\["4"\]/],
     ["ReportsBody", reports, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
     ["EventsBody", events, /rootTitleRowExpanded: \{\s*marginTop: t\.space\["4"\]/],
   ])("%s opens its first line one 16pt step below the card edge", (_name, src, re) => {

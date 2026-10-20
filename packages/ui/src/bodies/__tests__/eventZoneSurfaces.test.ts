@@ -13,6 +13,7 @@ const SURFACES: Record<string, string> = {
   "bodies/EventsBody.tsx": code(read("../EventsBody.tsx")),
   "bodies/PersonDetailBody.tsx": code(surfaceSource("personDetail")),
   "bodies/search/SearchResults.tsx": code(read("../search/SearchResults.tsx")),
+  "bodies/EventRow.tsx": code(read("../EventRow.tsx")),
   "bodies/MembersBody.tsx": code(read("../MembersBody.tsx")),
   "bodies/SlotGroupHeader.tsx": code(read("../SlotGroupHeader.tsx")),
   "bodies/EventSlotsBlock.tsx": code(read("../EventSlotsBlock.tsx")),
@@ -59,15 +60,15 @@ describe("event surfaces render in the event's zone", () => {
     expect(SURFACES["bodies/EventsBody.tsx"]).toContain(
       "eventChip(cleanup.scheduledAt, locale, when.timeZone)",
     )
-    expect(SURFACES["bodies/PersonDetailBody.tsx"]).toContain(
-      "eventChip(event.scheduledAt, locale, when.timeZone)",
-    )
-    expect(SURFACES["bodies/search/SearchResults.tsx"]).toContain(
-      "eventChip(cleanup.scheduledAt, locale, when.timeZone)",
-    )
-    expect(SURFACES["bodies/profile/ProfileEventsSection.tsx"]).toContain(
-      "eventChip(event.scheduledAt, locale, when.timeZone)",
-    )
+    // Profiles (own and other) and search draw events through the one shared row.
+    expect(SURFACES["bodies/EventRow.tsx"]).toContain("eventChip(event.scheduledAt, locale, when.timeZone)")
+    for (const name of [
+      "bodies/PersonDetailBody.tsx",
+      "bodies/search/SearchResults.tsx",
+      "bodies/profile/ProfileEventsSection.tsx",
+    ]) {
+      expect(SURFACES[name], `${name} must draw events with EventRowView`).toMatch(/<(EventRowView|EventHitRow|ProfileEventsSection)\b/)
+    }
     expect(SURFACES["bodies/SlotGroupHeader.tsx"]).toContain(
       "timeRangeLabel(startsAt, endsAt, locale, timeZone)",
     )
@@ -88,9 +89,7 @@ describe("event surfaces render in the event's zone", () => {
   it("takes the composite when-line from the shared parts, suffix included", () => {
     for (const name of [
       "bodies/EventsBody.tsx",
-      "bodies/PersonDetailBody.tsx",
-      "bodies/search/SearchResults.tsx",
-      "bodies/profile/ProfileEventsSection.tsx",
+      "bodies/EventRow.tsx",
       "primitives/EventCard.tsx",
       "bodies/host/dashboard/NextUpCard.tsx",
       "bodies/host/dashboard/HostedEventRow.tsx",

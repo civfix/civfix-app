@@ -12,11 +12,11 @@ const search = surfaceSource("search")
 describe("followers / following list", () => {
   it("offers no Follow button on a deleted account or on the viewer's own row", () => {
     expect(connections).toContain("showFollow={!item.deleted && item.id !== viewerId}")
-    expect(connections).toMatch(/\{showFollow \? \(\s*<FollowButton/)
+    expect(connections).toMatch(/showFollow \? \(\s*<FollowButton/)
   })
 
   it("lets a filter reach people on pages not loaded yet, and says so when nothing loaded matches", () => {
-    expect(connections).toMatch(/filtering && hasNextPage \? \(\s*<Pressable\s*onPress=\{onSearchMore\}/)
+    expect(connections).toMatch(/filtering && hasNextPage \? \([\s\S]{0,200}<Button[\s\S]{0,300}onPress=\{onSearchMore\}/)
     expect(connections).toContain('t(hasNextPage ? "no_matches.body_partial" : "no_matches.body"')
   })
 

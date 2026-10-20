@@ -40,12 +40,12 @@ describe("the invitation rows a card is allowed to show", () => {
 })
 
 describe("invitations live on the viewer's own profile", () => {
-  it("mounts the section in the profile's dashboard slot, above the dashboard row", () => {
+  it("mounts the section above the profile tabs, where answers are waited on", () => {
     const body = source("../ProfileBody.tsx")
     expect(body).toContain('import { InvitationsSection } from "./profile/InvitationsSection"')
-    expect(body).toContain("<InvitationsSection />")
-    expect(body.indexOf("<InvitationsSection />")).toBeLessThan(body.indexOf("<DashboardRow"))
-    expect(body).toContain("dashboardSlot={")
+    expect(body).toContain("beforeTabs={<InvitationsSection />}")
+    const view = source("../ProfileView.tsx")
+    expect(view.indexOf("{beforeTabs}")).toBeLessThan(view.indexOf("<ProfileTabBar"))
   })
 
   it("keeps it off other people's profiles", () => {
@@ -68,7 +68,7 @@ describe("invitations live on the viewer's own profile", () => {
 
   it("renders nothing at all until there is something to answer", () => {
     const card = source("../profile/InvitationsCard.tsx")
-    expect(card).toContain("if (slice.total === 0) return null")
+    expect(card).toContain("if (slice.total === 0 && !errorNotice) return null")
     expect(card).toContain("inviteRowSlice(eventInvites, orgInvites)")
   })
 
@@ -124,7 +124,6 @@ describe("invitations live on the viewer's own profile", () => {
       "error",
       "error_title",
       "error_body",
-      "retry",
     ]
     for (const lng of ["en", "es", "de", "ko"]) {
       const profile = catalog(lng, "profile") as Record<string, Record<string, string>>

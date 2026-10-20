@@ -4,7 +4,7 @@ import type { JurisdictionHours, OrgHoursDTO, VolunteerHoursEntryDTO } from "@ci
 import { eventChip } from "@civfix/contract/datetime"
 import { makeThemedStyles, useTheme, focusRingProps, webHover } from "../../theme"
 import { Text, TextLink, Icon, iconMap } from "../../typography"
-import { Button, EmptyState, SectionHeader, SkeletonList } from "../../primitives"
+import { Button, EmptyState, LIST_LEADING, SectionHeader } from "../../primitives"
 import { DateTile } from "../../primitives/DateBadge"
 import { useAuthState, useMyHours, useMyHoursEntries, usePublicHoursEntries } from "../../data"
 import { useNavStore } from "../../nav"
@@ -264,7 +264,11 @@ function HoursLedger({
           onRetry={onRetry}
         />
       ) : isLoading ? (
-        <SkeletonList rows={3} kind="text" />
+        <View>
+          <LedgerRowSkeleton divider />
+          <LedgerRowSkeleton divider />
+          <LedgerRowSkeleton divider={false} />
+        </View>
       ) : items.length === 0 ? (
         <EmptyState variant="inline" icon={iconMap.Clock} title={t("ledger.empty_title")} body={emptyBody} />
       ) : (
@@ -288,6 +292,20 @@ function HoursLedger({
           ) : null}
         </>
       )}
+    </View>
+  )
+}
+
+/** Still on purpose: the ledger loads inside the profile's own scroller, under content that is already there. */
+function LedgerRowSkeleton({ divider }: { divider: boolean }) {
+  const styles = useStyles()
+  return (
+    <View style={[styles.row, divider ? styles.rowDivider : null]}>
+      <View style={styles.skeletonMark} />
+      <View style={styles.rowMeta}>
+        <View style={[styles.skeletonLine, styles.skeletonWide]} />
+        <View style={[styles.skeletonLine, styles.skeletonNarrow]} />
+      </View>
     </View>
   )
 }
@@ -407,4 +425,17 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "flex-start",
     paddingTop: t.space["3"],
   },
+  skeletonMark: {
+    width: LIST_LEADING,
+    height: LIST_LEADING,
+    borderRadius: t.radius.sm,
+    backgroundColor: t.colors.fill,
+  },
+  skeletonLine: {
+    height: t.space["3"],
+    borderRadius: t.radius.xs,
+    backgroundColor: t.colors.fill,
+  },
+  skeletonWide: { width: "56%" },
+  skeletonNarrow: { width: "34%", marginTop: t.space["2"] },
 }))

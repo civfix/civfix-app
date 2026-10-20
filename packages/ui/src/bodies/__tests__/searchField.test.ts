@@ -128,13 +128,14 @@ describe("the field's material", () => {
     expect(bodyCode).toMatch(
       /gap: t\.space\["2"\],\s*\n\s*minHeight: MIN_TOUCH_TARGET,\s*\n\s*paddingHorizontal: t\.space\["3"\],\s*\n\s*borderRadius: t\.radius\.md/,
     )
-    expect(bodyCode).toContain("backgroundColor: t.colors.surface")
+    expect(bodyCode).toContain("backgroundColor: t.colors.fill")
     expect(bodyCode).toContain('searchModeFor("search", null).placeholder')
     expect(bodyCode).toContain('tSearch("a11y.clear")')
   })
 
-  it("draws its edge with the separator role at web's unavoidable 1px, never an inline alpha", () => {
-    expect(bodyCode).toContain("? { borderWidth: 1, borderColor: t.colors.separator }")
+  it("reads by its fill like the list search field, with no hairline edge and never an inline alpha", () => {
+    const field = bodyCode.slice(bodyCode.indexOf("  field: {"), bodyCode.indexOf("  fieldFocused"))
+    expect(field).not.toContain("borderColor")
     expect(bodyCode).not.toMatch(/wash\(|alpha\(/)
   })
 })

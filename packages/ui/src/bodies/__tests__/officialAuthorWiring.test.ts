@@ -14,9 +14,11 @@ const BADGED_BYLINES: ReadonlyArray<readonly [string, string, number]> = [
   ["../thread/ThreadFocalPost.tsx", "identity", 1],
   ["../conversation/ChatLinkEmbeds.tsx", "identity", 1],
   ["../conversation/ChatLinkEmbeds.tsx", "profile", 1],
-  ["../RosterRow.tsx", "person", 1],
-  ["../ConnectionsBody.tsx", "person", 1],
 ]
+
+/** Every person list (search, people, followers, rosters, blocked, leaderboard) draws PersonRow. */
+const PERSON_ROW = "../../primitives/PersonRow.tsx"
+const PERSON_LISTS = ["../RosterRow.tsx", "../ConnectionsBody.tsx", "../SocialBody.tsx", "../BlockedAccountsBody.tsx"]
 
 const count = (source: string, needle: string): number => source.split(needle).length - 1
 
@@ -27,6 +29,15 @@ describe("the official account's check renders wherever a name renders with a ba
     expect(count(src, `{${subject}.official ? <VerifiedBadge size="sm" /> : null}`)).toBe(sites)
   })
 
+  it("the shared person row badges the name, and every person list draws that row", () => {
+    const row = code(read(PERSON_ROW))
+    expect(row).toMatch(/import \{ VerifiedBadge \} from "\.\/VerifiedBadge"/)
+    expect(count(row, '{person.official ? <VerifiedBadge size="sm" /> : null}')).toBe(1)
+    for (const file of PERSON_LISTS) {
+      expect(code(read(file)), file).toMatch(/<PersonRow\b/)
+    }
+  })
+
   it("the chat bubble badges the sender name from the server flag", () => {
     const src = code(read("../conversation/MessageBubble.tsx"))
     expect(src).toMatch(/if \(!from\.official\) return name/)
@@ -34,13 +45,14 @@ describe("the official account's check renders wherever a name renders with a ba
   })
 
   it("the profile header badges the name from the server flag", () => {
-    const src = code(surfaceSource("personDetail"))
+    const src = code(read("../profile/ProfileHeader.tsx"))
     expect(src).toContain('{profile.official ? <VerifiedBadge size="md" /> : null}')
+    expect(code(surfaceSource("personDetail"))).toMatch(/<ProfileHeader\b/)
   })
 
   it("never keys the mark on a handle, display name or id literal", () => {
     const sources: ReadonlyArray<readonly [string, string]> = [
-      ...[...BADGED_BYLINES.map(([f]) => f), "../conversation/MessageBubble.tsx"].map(
+      ...[...BADGED_BYLINES.map(([f]) => f), PERSON_ROW, "../profile/ProfileHeader.tsx", "../conversation/MessageBubble.tsx"].map(
         (f) => [f, read(f)] as const,
       ),
       ["../PersonDetailBody.tsx", surfaceSource("personDetail")],
@@ -59,10 +71,11 @@ describe("block is never offered against the official account", () => {
     expect(src).toContain("authorBlockable: isBlockableAuthor(from),")
   })
 
-  it("the profile menu drops Block for the official account but keeps Report and Unblock", () => {
+  it("the profile menu drops Block for the official account and keeps Flag; Unblock is an inline button", () => {
     const src = code(surfaceSource("personDetail"))
     expect(src).toMatch(
-      /profile\.blockedByMe\s*\?\s*\[unblockMenuItem, reportMenuItem\]\s*:\s*profile\.official\s*\?\s*\[reportMenuItem\]\s*:\s*\[blockMenuItem, reportMenuItem\]/,
+      /profile\.blockedByMe\s*\?\s*\[reportMenuItem\]\s*:\s*profile\.official\s*\?\s*\[reportMenuItem\]\s*:\s*\[blockMenuItem, reportMenuItem\]/,
     )
+    expect(src).toMatch(/onUnblock=\{onUnblock\}/)
   })
 })

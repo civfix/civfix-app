@@ -233,7 +233,7 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
                 variant="secondary"
                 size="compact"
                 loading={item.loading}
-                onPress={loadMoreReports}
+                onPress={() => void loadMoreReports()}
               />
             </View>
           )

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest"
 import {
-  LEADERBOARD_PREVIEW_LIMIT,
-  LEADERBOARD_REQUEST_LIMIT,
   NEARBY_REPORTS_LIMIT,
   SUGGESTED_EVENTS_LIMIT,
   SUGGESTED_PEOPLE_LIMIT,
@@ -31,23 +29,17 @@ function people(n: number) {
   return Array.from({ length: n }, (_, i) => ({ id: `p${i}` }))
 }
 
-function ranked(n: number) {
-  return Array.from({ length: n }, (_, i) => ({ userId: `u${i}`, rank: i + 1 }))
-}
-
 describe("assembleSearchSuggestions", () => {
   it("returns empty sections for empty inputs", () => {
     const out = assembleSearchSuggestions({
       cleanups: [],
       pins: [],
       people: [],
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: HERE,
       signedIn: true,
       now: NOW,
     })
-    expect(out).toEqual({ people: [], events: [], reports: [], leaderboard: [] })
+    expect(out).toEqual({ people: [], events: [], reports: [] })
   })
 
   it("caps suggested people at the section limit", () => {
@@ -55,8 +47,6 @@ describe("assembleSearchSuggestions", () => {
       cleanups: [],
       pins: [],
       people: people(12),
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: null,
       signedIn: true,
       now: NOW,
@@ -70,8 +60,6 @@ describe("assembleSearchSuggestions", () => {
       cleanups: [],
       pins: [],
       people: people(3),
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: HERE,
       signedIn: false,
       now: NOW,
@@ -88,8 +76,6 @@ describe("assembleSearchSuggestions", () => {
       cleanups: [far, near],
       pins: [],
       people: [],
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: HERE,
       signedIn: true,
       now: NOW,
@@ -105,8 +91,6 @@ describe("assembleSearchSuggestions", () => {
       cleanups: [a, b],
       pins: [],
       people: [],
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: HERE,
       signedIn: true,
       now: NOW,
@@ -119,8 +103,6 @@ describe("assembleSearchSuggestions", () => {
       cleanups: [event("later", 72, 34.77, -118.24), event("sooner", 6)],
       pins: [],
       people: [],
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: null,
       signedIn: false,
       now: NOW,
@@ -134,15 +116,13 @@ describe("assembleSearchSuggestions", () => {
       cleanups,
       pins: [],
       people: [],
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: HERE,
       signedIn: true,
       now: NOW,
     })
     expect(out.events).toHaveLength(SUGGESTED_EVENTS_LIMIT)
-    // Soonest-first (all equidistant), so the first four by lead time.
-    expect(out.events.map((e) => e.id)).toEqual(["e0", "e1", "e2", "e3"])
+    // Soonest-first (all equidistant), so the first three by lead time.
+    expect(out.events.map((e) => e.id)).toEqual(["e0", "e1", "e2"])
   })
 
   it("caps nearby reports at the section limit and keeps their order", () => {
@@ -150,8 +130,6 @@ describe("assembleSearchSuggestions", () => {
       cleanups: [],
       pins: pins(7),
       people: [],
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: HERE,
       signedIn: false,
       now: NOW,
@@ -165,8 +143,6 @@ describe("assembleSearchSuggestions", () => {
       cleanups: [],
       pins: pins(3),
       people: [],
-      leaderboard: [],
-      leaderboardGeoid: null,
       location: null,
       signedIn: true,
       now: NOW,
@@ -174,94 +150,7 @@ describe("assembleSearchSuggestions", () => {
     expect(out.reports).toEqual([])
   })
 
-  /**
-   * The leaderboard is GEOID-gated, not auth- or location-gated: the one gate in this file that is
-   * neither of the other two. A signed-out visitor whose device resolved a jurisdiction sees the board;
-   * a signed-in viewer whose jurisdiction could not be resolved does not, no matter what rows the query
-   * happens to be holding.
-   */
-  it("shows the leaderboard to a SIGNED-OUT viewer once a geoid resolves", () => {
-    const out = assembleSearchSuggestions({
-      cleanups: [],
-      pins: [],
-      people: [],
-      leaderboard: ranked(3),
-      leaderboardGeoid: "0644000",
-      location: null,
-      signedIn: false,
-      now: NOW,
-    })
-    expect(out.leaderboard).toHaveLength(3)
-    expect(out.leaderboard.map((e) => e.userId)).toEqual(["u0", "u1", "u2"])
-    // ...and it did not smuggle the auth gate in from the people section.
-    expect(out.people).toEqual([])
-  })
-
-  it("hides the leaderboard entirely without a geoid, even when entries are supplied", () => {
-    const out = assembleSearchSuggestions({
-      cleanups: [],
-      pins: [],
-      people: [],
-      leaderboard: ranked(3),
-      leaderboardGeoid: null,
-      location: HERE,
-      signedIn: true,
-      now: NOW,
-    })
-    expect(out.leaderboard).toEqual([])
-  })
-
-  /**
-   * EMPTINESS IS A RENDER DECISION, NOT A MODEL ONE. A resolved geoid whose board has no rows yet is a
-   * perfectly valid, RENDERABLE state (SearchBody shows the section with the full page's "be the first"
-   * copy), so the model must report it as "a board that is empty", indistinguishable in shape from any
-   * other board. It must NOT start signalling "no board here" (that is what a null geoid means, the case
-   * directly below), or the render gate loses the only thing that tells the two apart.
-   */
-  it("keeps a resolved geoid with zero entries as a valid, empty board", () => {
-    const out = assembleSearchSuggestions({
-      cleanups: [],
-      pins: [],
-      people: [],
-      leaderboard: [],
-      leaderboardGeoid: "0670000",
-      location: HERE,
-      signedIn: true,
-      now: NOW,
-    })
-    expect(out.leaderboard).toEqual([])
-  })
-
-  it("caps the leaderboard preview at the preview limit, keeping server rank order", () => {
-    const out = assembleSearchSuggestions({
-      cleanups: [],
-      pins: [],
-      people: [],
-      leaderboard: ranked(50),
-      leaderboardGeoid: "0644000",
-      location: HERE,
-      signedIn: true,
-      now: NOW,
-    })
-    expect(out.leaderboard).toHaveLength(LEADERBOARD_PREVIEW_LIMIT)
-    expect(out.leaderboard.map((e) => e.rank)).toEqual([1, 2, 3])
-  })
-
-  it("still slices to three when the request asked for the whole extras-threshold page", () => {
-    // Discovery REQUESTS 25 rows (the server only computes viewerRank/viewerHours at limit >= 25)
-    // and renders three. That split only works because the slice lives here, so this asserts the model
-    // handles a full request page, not just a page that happened to arrive pre-trimmed.
-    const out = assembleSearchSuggestions({
-      cleanups: [],
-      pins: [],
-      people: [],
-      leaderboard: ranked(LEADERBOARD_REQUEST_LIMIT),
-      leaderboardGeoid: "0644000",
-      location: HERE,
-      signedIn: true,
-      now: NOW,
-    })
-    expect(LEADERBOARD_REQUEST_LIMIT).toBeGreaterThanOrEqual(25)
-    expect(out.leaderboard).toHaveLength(LEADERBOARD_PREVIEW_LIMIT)
+  it("previews three of each, so all three sections start within two phone screens", () => {
+    expect([SUGGESTED_PEOPLE_LIMIT, SUGGESTED_EVENTS_LIMIT, NEARBY_REPORTS_LIMIT]).toEqual([3, 3, 3])
   })
 })
