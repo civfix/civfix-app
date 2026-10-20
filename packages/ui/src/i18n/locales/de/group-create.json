@@ -1,6 +1,6 @@
 {
   "back_a11y": "Zurück",
-  "search_placeholder": "Personen per @Handle hinzufügen",
+  "search_placeholder": "Nach @Handle suchen",
   "create": "Gruppe erstellen",
   "create_error": "Die Gruppe konnte nicht erstellt werden. Versuche es erneut.",
   "name_label": "Gruppenname",

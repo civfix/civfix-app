@@ -1,6 +1,6 @@
 {
   "field": {
-    "placeholder": "Search people by @handle",
+    "placeholder": "Search by @handle",
     "a11y": "Search people by handle",
     "clear_a11y": "Clear search"
   },

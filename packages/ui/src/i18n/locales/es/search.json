@@ -1,6 +1,6 @@
 {
   "field": {
-    "placeholder": "Buscar personas por @handle",
+    "placeholder": "Buscar por @usuario",
     "a11y": "Buscar personas por handle",
     "clear_a11y": "Borrar búsqueda"
   },

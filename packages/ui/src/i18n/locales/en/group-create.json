@@ -1,6 +1,6 @@
 {
   "back_a11y": "Back",
-  "search_placeholder": "Add people by @handle",
+  "search_placeholder": "Search by @handle",
   "create": "Create group",
   "create_error": "Couldn't create the group. Try again.",
   "name_label": "Group name",

@@ -1,6 +1,6 @@
 {
   "field": {
-    "placeholder": "Personen per @handle suchen",
+    "placeholder": "Nach @Handle suchen",
     "a11y": "Personen per Handle suchen",
     "clear_a11y": "Suche löschen"
   },

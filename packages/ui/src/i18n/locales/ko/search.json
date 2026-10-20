@@ -1,6 +1,6 @@
 {
   "field": {
-    "placeholder": "@handle로 사람 검색",
+    "placeholder": "@핸들로 검색",
     "a11y": "handle로 사람 검색",
     "clear_a11y": "검색 지우기"
   },

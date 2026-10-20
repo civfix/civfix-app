@@ -1,6 +1,6 @@
 {
   "back_a11y": "Atrás",
-  "search_placeholder": "Añadir personas por @usuario",
+  "search_placeholder": "Buscar por @usuario",
   "create": "Crear grupo",
   "create_error": "No se pudo crear el grupo. Inténtalo de nuevo.",
   "name_label": "Nombre del grupo",
