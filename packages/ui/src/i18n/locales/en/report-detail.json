@@ -64,7 +64,7 @@
     "linked_to_cleanup": "Linked to cleanup '{{title}}'",
     "linked_to_cleanup_detail": "{{organizer}} is organizing a cleanup for this.",
     "status": {
-      "not_forwarded": "Not yet forwarded",
+      "not_forwarded": "Not with the city yet",
       "in_progress": "In progress",
       "resolved": "Resolved",
       "under_review": "Under review",

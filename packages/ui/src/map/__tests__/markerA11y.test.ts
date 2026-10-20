@@ -21,12 +21,12 @@ const blendNode = {
 const cluster = { type: "cluster", key: "k", count: 12, reportCount: 10, eventCount: 2 } as unknown as ClusterNode
 
 describe("markerA11yLabel names every home-map marker", () => {
-  it("names a report by its category and title, and by category alone when untitled or blank", () => {
+  it("names a report by its kind (the flow's type label) and title, and by kind alone when untitled or blank", () => {
     expect(markerA11yLabel(report("Burst main"), t)).toBe(
-      'a11y.reportPin{"category":"enums:category.water","title":"Burst main"}',
+      'a11y.reportPin{"category":"enums:reportType.infrastructure","title":"Burst main"}',
     )
-    expect(markerA11yLabel(report(null), t)).toBe('a11y.reportPinUntitled{"category":"enums:category.water"}')
-    expect(markerA11yLabel(report("   "), t)).toBe('a11y.reportPinUntitled{"category":"enums:category.water"}')
+    expect(markerA11yLabel(report(null), t)).toBe('a11y.reportPinUntitled{"category":"enums:reportType.infrastructure"}')
+    expect(markerA11yLabel(report("   "), t)).toBe('a11y.reportPinUntitled{"category":"enums:reportType.infrastructure"}')
   })
 
   it("names an event by its kind and title", () => {
@@ -45,7 +45,7 @@ describe("markerA11yLabel names every home-map marker", () => {
 
   it("names the standalone focus marker, which has no title", () => {
     expect(targetMarkerA11yLabel({ kind: "report", id: "r", lat: 0, lng: 0, category: "hazard" }, t)).toBe(
-      'a11y.reportPinUntitled{"category":"enums:category.hazard"}',
+      'a11y.reportPinUntitled{"category":"enums:reportType.pavement"}',
     )
     expect(targetMarkerA11yLabel({ kind: "cleanup", id: "c", lat: 0, lng: 0, eventKind: "other_volunteer" }, t)).toBe(
       'a11y.eventPinUntitled{"kind":"enums:eventKind.other_volunteer"}',

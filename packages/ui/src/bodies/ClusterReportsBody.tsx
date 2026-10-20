@@ -1,78 +1,111 @@
 import { useCallback } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
+import { StyleSheet, View } from "react-native"
 import type { CleanupDTO, ReportPinDTO } from "@civfix/contract"
-import { cleanupColorFor } from "@civfix/tokens"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { ListBodyEmpty, useListBodyStyles } from "../primitives"
+import { eventChip } from "@civfix/contract/datetime"
+import { makeThemedStyles, useTheme } from "../theme"
+import { Text, iconMap } from "../typography"
+import { ListBodyEmpty, ListRow, useListBodyStyles, statusTone } from "../primitives"
+import { LIST_DIVIDER_INSET, LIST_LEADING } from "../primitives/ListRow"
+import { DateTile } from "../primitives/DateBadge"
+import { citizenStatusLabel } from "../primitives/reportTimelineLabels"
 import { useReport } from "../data"
 import { useNavStore } from "../nav"
-import { useT, useLocale } from "../i18n"
+import { useEventWhen, useLocale, useT } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
 import { idKeyExtractor } from "../primitives/listKeys"
-import { ReportRowView } from "./ReportRow"
-import { latestNote, reportThumbUrl } from "./reportsListModel"
+import { ReportMark } from "../map/ReportMark"
+import { reportKindLabelKey } from "../report/categoryLabel"
+import { reportThumbUrl } from "./reportsListModel"
 import { useListTimeAgo } from "./useListTimeAgo"
 
+/** The street part of an address: what tells reports a block apart inside one cluster. */
+function streetOf(addr: string | null | undefined): string | null {
+  const street = addr?.split(",")[0]?.trim()
+  return street ? street : null
+}
+
+/**
+ * A cluster gathers nearby reports, not one spot, so each row keeps its street. The info line is the one
+ * order every report face uses (DECISIONS.md): status, kind, age; the street sits on its own line.
+ */
 function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
+  const th = useTheme()
   const timeAgo = useListTimeAgo()
   const { t } = useT("report-cluster")
+  const { t: tDetail } = useT("report-detail")
   const { data: report } = useReport(pin.id)
   const category = report?.category ?? pin.category
-  const title = (report?.title ?? pin.title)?.trim() || t(`enums:category.${category}`)
+  const kindLabel = t(reportKindLabelKey(category, report?.type ?? pin.type))
+  const title = (report?.title ?? pin.title)?.trim() || kindLabel
+  const status = report?.status ?? pin.status
+  const statusLabel = citizenStatusLabel(tDetail, status)
+  const street = streetOf(report?.addr ?? pin.addr)
+  const open = useCallback(() => {
+    useNavStore.getState().push({ kind: "pin", id: pin.id, lat: pin.lat, lng: pin.lng })
+  }, [pin.id, pin.lat, pin.lng])
 
   return (
-    <ReportRowView
-      id={pin.id}
-      category={category}
-      status={report?.status ?? pin.status}
+    <ListRow
+      leading={
+        <ReportMark
+          category={category}
+          thumbUrl={(report ? reportThumbUrl(report) : null) ?? pin.thumbUrl ?? null}
+          size={LIST_LEADING}
+        />
+      }
       title={title}
-      lat={pin.lat}
-      lng={pin.lng}
-      thumbUrl={(report ? reportThumbUrl(report) : null) ?? pin.thumbUrl ?? null}
-      subtitle={report ? report.addr ?? pin.description ?? null : pin.description ?? null}
-      when={report ? timeAgo(report.createdAt) : " "}
-      note={report ? latestNote(report) ?? null : null}
+      sub={
+        <>
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+            <Text variant="footnoteStrong" color={statusTone(status, th).fg}>
+              {statusLabel}
+            </Text>
+            {` · ${kindLabel}`}
+            {report ? ` · ${timeAgo(report.createdAt)}` : null}
+          </Text>
+          {street ? (
+            <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+              {street}
+            </Text>
+          ) : null}
+        </>
+      }
+      onPress={open}
+      accessibilityLabel={t("a11y.row", { title, status: statusLabel })}
     />
   )
 }
 
+/** The event's row face matches its map preview: when and how many are going, then where. */
 function ClusterEventRow({ event }: { event: CleanupDTO }) {
-  const styles = useStyles()
   const th = useTheme()
+  const { t } = useT("event-list")
   const { locale } = useLocale()
+  const when = useEventWhen(event)
+  const { day, month } = eventChip(event.scheduledAt, locale, when.timeZone)
   const onPress = useCallback(() => {
     useNavStore
       .getState()
       .push({ kind: "cleanup", id: event.id, title: event.title, lat: event.lat, lng: event.lng })
   }, [event.id, event.title, event.lat, event.lng])
-  const when = new Date(event.scheduledAt).toLocaleDateString(locale, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  })
-  const subtitle = event.address ?? when
-  const tint =
-    event.eventKind === "other_volunteer" ? th.colors.text2 : cleanupColorFor(th.scheme)
   return (
-    <Pressable
+    <ListRow
+      leading={<DateTile day={day} month={month} />}
+      title={event.title}
+      sub={
+        <>
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+            {`${when.dow}, ${when.timeWithZone} · ${t("card.going", { count: event.going })}`}
+          </Text>
+          {event.address?.trim() ? (
+            <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+              {event.address.trim()}
+            </Text>
+          ) : null}
+        </>
+      }
       onPress={onPress}
-      accessibilityRole="button"
-      {...focusRingProps}
-      style={({ pressed }) => [styles.eventRow, pressed ? styles.eventRowPressed : null]}
-    >
-      <View style={[styles.eventIcon, { backgroundColor: tint }]}>
-        <Icon icon={iconMap.Calendar} size="md" color={th.colors.onAction} />
-      </View>
-      <View style={styles.eventMeta}>
-        <Text variant="headline" style={styles.eventTitle} numberOfLines={1}>
-          {event.title}
-        </Text>
-        <Text variant="caption" style={styles.eventSubtitle} numberOfLines={1}>
-          {subtitle}
-        </Text>
-      </View>
-    </Pressable>
+    />
   )
 }
 
@@ -98,10 +131,20 @@ export function ClusterReportsBody({
       data={reports}
       keyExtractor={idKeyExtractor}
       style={listStyles.list}
-      contentContainerStyle={reports.length === 0 ? listStyles.listEmpty : listStyles.listContentInset}
+      contentContainerStyle={reports.length === 0 ? listStyles.listEmpty : styles.content}
       showsVerticalScrollIndicator={false}
       renderItem={renderItem}
-      ListHeaderComponent={event ? <ClusterEventRow event={event} /> : undefined}
+      ItemSeparatorComponent={RowSeparator}
+      ListHeaderComponent={
+        event ? (
+          <View>
+            <ClusterEventRow event={event} />
+            <Text variant="footnoteStrong" style={styles.sectionHeader}>
+              {t("linked_heading", { count: reports.length })}
+            </Text>
+          </View>
+        ) : undefined
+      }
       ListEmptyComponent={
         <View style={styles.stateFill}>
           <ListBodyEmpty
@@ -114,38 +157,27 @@ export function ClusterReportsBody({
   )
 }
 
+function RowSeparator() {
+  const styles = useStyles()
+  return <View style={styles.separator} />
+}
+
 const useStyles = makeThemedStyles((t) => ({
   stateFill: {
     flex: 1,
   },
-  eventRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["3"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
+  content: {
+    paddingBottom: t.space["6"],
   },
-  eventRowPressed: {
-    backgroundColor: t.colors.fill,
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: LIST_DIVIDER_INSET,
+    backgroundColor: t.colors.separator,
   },
-  eventIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.lg,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  eventMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  eventTitle: {
-    color: t.colors.text,
-  },
-  eventSubtitle: {
+  sectionHeader: {
     color: t.colors.text2,
-    marginTop: t.space["1"],
+    paddingHorizontal: t.space["4"],
+    paddingTop: t.space["6"],
+    paddingBottom: t.space["2"],
   },
 }))

@@ -12,7 +12,7 @@ export {
 export type { MapProps, MapHandle, MapLatLng, CameraTarget } from "./types"
 
 export { MapControls } from "./MapControls"
-export { useReportFilterStore, enabledCategoriesArray } from "./filterStore"
+export { useReportFilterStore, enabledCategoriesArray, countInRegion } from "./filterStore"
 
 export { LocationPicker } from "./LocationPicker"
 
@@ -22,6 +22,8 @@ export { ReportPickMap } from "./ReportPickMap"
 export type { ReportPickMapHandle } from "./ReportPickMap.types"
 
 export { useMapFocus } from "./mapFocusStore"
+export { useMapPreview, previewedPinId, previewedEventId } from "./mapPreviewStore"
+export type { MapPreview } from "./mapPreviewStore"
 
 export { useMapFlyTo } from "./mapFlyToStore"
 export { showOnMap } from "./showOnMapFlow"

@@ -6,7 +6,7 @@
  *    English template makes screen readers announce "JULI 12." Reordering placeholders is exactly what
  *    per-language catalogs exist for. (Korean's "{{month}} {{day}}" is correct as is - its month is
  *    "7월".)
- * 2. `map-ui` layers.clearAll / clearAllA11y label a control that DESELECTS the report-category filters.
+ * 2. `map-ui` layers.hideAll / hideAllA11y label a control that HIDES every map layer.
  *    A word like "Borrar" (delete/erase) reads as a destructive action on a filter panel; German
  *    ("abwählen") and Korean ("해제") say deselect.
  */
@@ -77,15 +77,15 @@ describe("linked event card a11y label", () => {
   })
 })
 
-describe("map layers clear-all copy", () => {
-  it("says DESELECT, never delete, in every non-English locale", () => {
+describe("map layers hide-all copy", () => {
+  it("says HIDE, never delete, in every non-English locale", () => {
     // "borrar" / "eliminar" (es), "löschen" (de), "삭제" (ko) all mean delete - the control only clears
     // the category selection.
     const destructive = /borrar|elimina|löschen|삭제/i
     for (const [locale, catalog] of Object.entries({ es: esMap, de: deMap, ko: koMap })) {
       const layers = catalog.layers as Record<string, string>
-      expect(layers.clearAll, `${locale} clearAll`).not.toMatch(destructive)
-      expect(layers.clearAllA11y, `${locale} clearAllA11y`).not.toMatch(destructive)
+      expect(layers.hideAll, `${locale} hideAll`).not.toMatch(destructive)
+      expect(layers.hideAllA11y, `${locale} hideAllA11y`).not.toMatch(destructive)
     }
   })
 })

@@ -4,29 +4,27 @@
   },
   "layers": {
     "toggle": "Kartenebenen",
+    "toggleFiltered": "Kartenebenen, einige ausgeblendet",
+    "title": "Auf der Karte zeigen",
     "events": "Events",
     "eventsA11y": "Event-Ebene",
-    "shown": "Sichtbar",
-    "hidden": "Ausgeblendet",
-    "reports": "Meldungen",
-    "reportsA11y": "Meldungskategorien",
-    "summaryNone": "Keine sichtbar",
-    "summaryAll": "Alle Kategorien",
-    "summarySome": "{{shown}} von {{total}} Kategorien",
-    "selectAll": "Alle auswählen",
-    "clearAll": "Alle abwählen",
-    "selectAllA11y": "Alle Kategorien auswählen",
-    "clearAllA11y": "Alle Kategorien abwählen",
-    "categoryPinsA11y": "Markierungen für {{category}}"
+    "categoryPinsA11y": "Markierungen für {{category}}",
+    "showAll": "Alle zeigen",
+    "hideAll": "Alle ausblenden",
+    "showAllA11y": "Alle Ebenen zeigen",
+    "hideAllA11y": "Alle Ebenen ausblenden",
+    "noneShown": "Alle Ebenen sind ausgeblendet",
+    "someHidden_one": "{{count}} Ebene ausgeblendet",
+    "someHidden_other": "{{count}} Ebenen ausgeblendet"
+  },
+  "preview": {
+    "close": "Vorschau schließen",
+    "openHint": "Öffnet alle Details"
   },
   "actions": {
     "locate": "Zu meinem Standort",
     "notifications": "Benachrichtigungen",
     "reset": "Zurücksetzen"
-  },
-  "appearance": {
-    "toggle": "Erscheinungsbild",
-    "dismiss": "Erscheinungsbild-Menü schließen"
   },
   "stack": {
     "events": "Aktionen & Events",
@@ -73,8 +71,7 @@
   "dropPin": {
     "locationA11y": "Ausgewählter Standort",
     "report": {
-      "title": "Hier ein Problem melden",
-      "sub": "Eine Meldung an dieser Stelle beginnen"
+      "title": "Hier ein Problem melden"
     },
     "cancel": "Abbrechen",
     "cancelA11y": "Abbrechen und den gesetzten Pin entfernen",
@@ -85,5 +82,10 @@
       "keep": "Weiter bearbeiten"
     }
   },
-  "finding_area": "Deine Gegend wird gesucht…"
+  "finding_area": "Deine Gegend wird gesucht…",
+  "pending": {
+    "stalled_title": "Dein Gebiet wurde nicht gefunden",
+    "stalled_body": "Teile deinen Standort, um die Karte dort zu öffnen, wo du bist. Du kannst trotzdem ein Problem melden und es per Adresse setzen.",
+    "use_location": "Meinen Standort verwenden"
+  }
 }

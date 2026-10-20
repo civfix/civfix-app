@@ -5,8 +5,6 @@ import { DOCK_MOUNT_MS, DOCK_MOUNT_SCALE_FROM, TAB_ICON, TAB_ICON_SIZE } from ".
 
 const rail = readFileSync(new URL("../Rail.tsx", import.meta.url), "utf8")
 const code = rail.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
-const mapControls = readFileSync(new URL("../../map/MapControls.tsx", import.meta.url), "utf8")
-const mapControlsCode = mapControls.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
 
 describe("the rail's material and geometry", () => {
   it("wears the DOCK chrome, not the map-button chrome, lifted at elevation level 1", () => {
@@ -47,16 +45,12 @@ describe("the rail carries the brand pill", () => {
     expect(code).not.toMatch(/accessibilityElementsHidden|importantForAccessibility|brandCovered/)
   })
 
-  it("opens the About card - the SAME action the compact MapControls pill fires", () => {
+  it("opens the About card, the one place the brand still leads to, through the shared store", () => {
     expect(rail).toContain("const onBrand = () => openBrandAbout()")
-    expect(mapControlsCode).toContain("const onBrand = () => openBrandAbout()")
     expect(code, "the landscape logo must not silently reset the nav instead").not.toContain(
       "useNavStore.getState().reset()",
     )
-    expect(
-      mapControlsCode,
-      "no host prop may reach one pill and not the other - both go through the shared store",
-    ).not.toContain("onOpenBrand")
+    expect(code, "no host prop reaches the pill - it goes through the shared store").not.toContain("onOpenBrand")
   })
 })
 

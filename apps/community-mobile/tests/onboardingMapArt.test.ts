@@ -309,7 +309,7 @@ test("the map surface bundles every still per scheme and credits OSM and CARTO",
     }
   }
   assert.match(source, /\{DEFAULT_ATTRIBUTION\}/)
-  assert.equal(DEFAULT_ATTRIBUTION, "(c) OpenStreetMap contributors, (c) CARTO")
+  assert.equal(DEFAULT_ATTRIBUTION, "© OpenStreetMap contributors © CARTO")
   assert.match(source, /resizeMode="cover"/)
   assert.match(source, /const inset = attributionInset \?\? space\["2"\]/)
 })

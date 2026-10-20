@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { persist, createJSONStorage } from "zustand/middleware"
-import { ReportCategorySchema, type ReportCategory } from "@civfix/contract"
+import { ReportCategorySchema, type BBox, type ReportCategory } from "@civfix/contract"
 import { persistentStorage } from "../storage/persistentStorage"
 import { MAP_FILTERS_STORAGE_ID } from "../storage/storageIds"
 
@@ -27,6 +27,8 @@ export interface ReportFilterState {
   enabled: Set<ReportCategory>
   eventsEnabled: boolean
   counts: Partial<Record<ReportCategory, number>> | null
+  /** Upcoming events inside the region the map last fetched, the same region the report counts cover. */
+  eventCount: number | null
   layersOpen: boolean
 
   toggle: (category: ReportCategory) => void
@@ -34,8 +36,12 @@ export interface ReportFilterState {
   setAll: () => void
   clearAll: () => void
   toggleAll: () => void
+  /** Every layer the popover lists, events included: the popover's one "Show all" / "Hide all". */
+  showAll: () => void
+  hideAll: () => void
   isEnabled: (category: ReportCategory) => boolean
   setCounts: (counts: Partial<Record<ReportCategory, number>> | null) => void
+  setEventCount: (count: number | null) => void
   setLayersOpen: (open: boolean) => void
 }
 
@@ -64,6 +70,7 @@ export const useReportFilterStore = create<ReportFilterState>()(
       enabled: new Set<ReportCategory>(FILTER_CATEGORIES),
       eventsEnabled: true,
       counts: null,
+      eventCount: null,
       layersOpen: false,
 
       toggleEvents: () => set((state) => ({ eventsEnabled: !state.eventsEnabled })),
@@ -88,9 +95,15 @@ export const useReportFilterStore = create<ReportFilterState>()(
               : new Set<ReportCategory>(FILTER_CATEGORIES),
         })),
 
+      showAll: () => set({ enabled: new Set<ReportCategory>(FILTER_CATEGORIES), eventsEnabled: true }),
+
+      hideAll: () => set({ enabled: new Set<ReportCategory>(), eventsEnabled: false }),
+
       isEnabled: (category) => get().enabled.has(category),
 
       setCounts: (counts) => set({ counts }),
+
+      setEventCount: (eventCount) => set({ eventCount }),
 
       setLayersOpen: (open) => set({ layersOpen: open }),
     }),
@@ -115,6 +128,13 @@ export const useReportFilterStore = create<ReportFilterState>()(
     },
   ),
 )
+
+export function countInRegion(points: readonly { lat: number; lng: number }[], region: BBox | null): number | null {
+  if (!region) return null
+  return points.filter(
+    (p) => p.lat >= region.south && p.lat <= region.north && p.lng >= region.west && p.lng <= region.east,
+  ).length
+}
 
 export function enabledCategoriesArray(enabled: Set<ReportCategory>): ReportCategory[] {
   return FILTER_CATEGORIES.filter((c) => enabled.has(c))

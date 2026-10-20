@@ -93,6 +93,8 @@ const NOT_VIEWER_SCOPED: Record<string, string> = {
   "map/mapFlyToStore.ts:useMapFlyTo": "map camera requests",
   "map/mapViewportStore.ts:useMapViewport": "map viewport",
   "map/mapFocusStore.ts:useMapFocus": "focused map pin",
+  "shell/sheetContentStore.ts:useSheetContentHeight": "the open sheet body's measured height",
+  "map/mapPreviewStore.ts:useMapPreview": "the pin a compact-map tap is previewing, public marker data only",
   "map/droppedPinStore.ts:useDroppedPin": "transient long-press pin",
   "map/locationPickStore.ts:useLocationPick": "in-progress map location pick, reset when the picker closes",
   // Known gap: recent searches are per-viewer but not registered, so they persist across sign-out.

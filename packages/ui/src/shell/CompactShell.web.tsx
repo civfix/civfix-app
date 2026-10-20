@@ -12,6 +12,7 @@ import { lerp } from "../surface/liquidGlass/liquidGlassModel"
 import { useNavStore, type DetailEntry, type Snap, type View as NavView } from "../nav"
 import { SearchHeader } from "./SearchHeader.web"
 import { SheetHeader } from "./SheetHeader.shared"
+import { useSheetContentHeight } from "./sheetContentStore"
 import { isPeekIndex } from "./dragCollapse"
 import { defaultRenderBody } from "./BodyRouter"
 import { ScrollHostProvider, PLAIN_SCROLL_HOST } from "./ScrollHost"
@@ -97,7 +98,16 @@ export function CompactShell({ renderBody = defaultRenderBody, closing = false, 
   const transitionKey = surfaceKey(view, active)
   const direction = useStackDirection(stack.length)
 
-  const snapPx = useMemo(() => sheetSnapPoints(winH, space["8"]), [winH])
+  const contentHeight = useSheetContentHeight((s) => s.height)
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const fitsContent = active?.kind === "drop-pin" && contentHeight > 0 && headerHeight > 0
+  const snapPx = useMemo(() => {
+    const points = sheetSnapPoints(winH, space["8"])
+    if (!fitsContent) return points
+    // A short menu opens at its own height: the standard half detent left a blank under Cancel.
+    const fit = SHEET_HANDLE_HEIGHT + headerHeight + contentHeight
+    return [points[0], Math.max(points[0] + 1, Math.min(fit, points[1])), points[2]] as typeof points
+  }, [winH, fitsContent, headerHeight, contentHeight])
 
   const [dragHeight, setDragHeight] = useState<number | null>(null)
 
@@ -228,7 +238,10 @@ export function CompactShell({ renderBody = defaultRenderBody, closing = false, 
           <BodyTransition transitionKey={transitionKey} direction={direction}>
             <View style={styles.transitionContent}>
               {showSheetHeader ? (
-                <View style={[styles.headerHost, headerVPad]}>
+                <View
+                  style={[styles.headerHost, headerVPad]}
+                  onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
+                >
                   <WebSheetHeader active={active} stack={stack} view={view} />
                 </View>
               ) : null}

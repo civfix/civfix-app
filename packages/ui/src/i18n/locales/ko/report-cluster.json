@@ -1,6 +1,10 @@
 {
   "empty": {
     "title": "신고 없음",
-    "body": "이 그룹에 표시할 신고가 없습니다."
+    "body": "확대하거나 레이어를 더 켜세요."
+  },
+  "linked_heading_other": "연결된 신고 {{count}}건",
+  "a11y": {
+    "row": "{{title}}, {{status}}"
   }
 }

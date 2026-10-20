@@ -79,6 +79,14 @@ export function railItemLeft(index: number): number {
   return RAIL_PAD_H + index * (RAIL_ITEM + RAIL_ITEM_GAP)
 }
 
+/**
+ * The entries the side card shows. A dropped pin is a quick choice about one spot on the map, so on wide
+ * screens it opens as a small card on the pin itself, not as a full-height card page (F-F1).
+ */
+export function cardStackOf<T extends { kind: string }>(stack: readonly T[]): readonly T[] {
+  return stack[stack.length - 1]?.kind === "drop-pin" ? stack.slice(0, -1) : stack
+}
+
 export interface ExpandedFrameInput {
   view: View
   stackLength: number

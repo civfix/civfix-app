@@ -4,29 +4,27 @@
   },
   "layers": {
     "toggle": "Map layers",
+    "toggleFiltered": "Map layers, some hidden",
+    "title": "Show on map",
     "events": "Events",
     "eventsA11y": "Events layer",
-    "shown": "Shown",
-    "hidden": "Hidden",
-    "reports": "Reports",
-    "reportsA11y": "Report categories",
-    "summaryNone": "None shown",
-    "summaryAll": "All categories",
-    "summarySome": "{{shown}} of {{total}} categories",
-    "selectAll": "Select all",
-    "clearAll": "Clear all",
-    "selectAllA11y": "Select all categories",
-    "clearAllA11y": "Clear all categories",
-    "categoryPinsA11y": "{{category}} pins"
+    "categoryPinsA11y": "{{category}} pins",
+    "showAll": "Show all",
+    "hideAll": "Hide all",
+    "showAllA11y": "Show every layer",
+    "hideAllA11y": "Hide every layer",
+    "noneShown": "All layers are hidden",
+    "someHidden_one": "{{count}} layer hidden",
+    "someHidden_other": "{{count}} layers hidden"
+  },
+  "preview": {
+    "close": "Close preview",
+    "openHint": "Opens the full details"
   },
   "actions": {
     "locate": "Recenter on my location",
     "notifications": "Notifications",
     "reset": "Reset"
-  },
-  "appearance": {
-    "toggle": "Appearance",
-    "dismiss": "Dismiss appearance menu"
   },
   "stack": {
     "events": "Events and cleanups",
@@ -73,8 +71,7 @@
   "dropPin": {
     "locationA11y": "Selected location",
     "report": {
-      "title": "Report a problem here",
-      "sub": "Start a report at this spot"
+      "title": "Report a problem here"
     },
     "cancel": "Cancel",
     "cancelA11y": "Cancel and remove the dropped pin",
@@ -85,5 +82,10 @@
       "keep": "Keep editing"
     }
   },
-  "finding_area": "Finding your area…"
+  "finding_area": "Finding your area…",
+  "pending": {
+    "stalled_title": "Couldn't find your area",
+    "stalled_body": "Share your location to open the map where you are. You can still report a problem and place it by address.",
+    "use_location": "Use my location"
+  }
 }

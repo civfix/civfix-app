@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { space } from "@civfix/tokens"
 import {
   HEADER_AVATAR_SIZE,
   HEADER_CONTROL_RADIUS,
@@ -8,12 +7,11 @@ import {
   HEADER_GLYPH_SIZE,
 } from "../../primitives/headerControls"
 import { GLASS_CONTROL_SIZE } from "../../map/mapControlMetrics"
-import { MAP_ACTION_SIZE, RAIL_BRAND_GLYPH_EM } from "../../shell/expandedFramePlan"
+import { MAP_ACTION_SIZE } from "../../shell/expandedFramePlan"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 
 const MIN_TOUCH_TARGET = 44
-const SMALLEST_PHONE_WIDTH = 375
 
 describe("one header-control token set", () => {
   it("is a single 44pt control with the lg glyph and a 32pt avatar", () => {
@@ -29,7 +27,7 @@ describe("one header-control token set", () => {
       ["HeaderIconButton", read("../HeaderIconButton.tsx")],
       ["HeaderProfileButton", read("../HeaderProfileButton.tsx")],
       ["detailHeader", read("../../shell/detailHeader.ts")],
-      ["MapHeaderActions", read("../../map/MapHeaderActions.tsx")],
+      ["MapControls", read("../../map/MapControls.tsx")],
       ["GlassButton", read("../../primitives/GlassButton.tsx")],
     ]
     for (const [name, source] of sources) {
@@ -40,30 +38,27 @@ describe("one header-control token set", () => {
     expect(MAP_ACTION_SIZE).toBe(HEADER_CONTROL_SIZE)
   })
 
-  it("keeps the map's compact row optically centred against the glass controls beside it", () => {
-    const map = read("../../map/MapHeaderActions.tsx")
-    expect(map).toContain("const rowCenterOffset = (GLASS_CONTROL_SIZE - HEADER_CONTROL_SIZE) / 2")
+  it("gives the map's control stack the glass size the frame plan reserves", () => {
+    const map = read("../../map/MapControls.tsx")
     expect(map).toContain('import { GLASS_CONTROL_SIZE } from "./mapControlMetrics"')
+    expect(map).toMatch(/cell: \{[\s\S]{0,80}?width: GLASS_CONTROL_SIZE,[\s\S]{0,40}?height: GLASS_CONTROL_SIZE/)
     expect(GLASS_CONTROL_SIZE).toBe(MAP_ACTION_SIZE)
-    expect(map).toContain('{ top: topInset + space["2"] + rowCenterOffset }')
     expect(MAP_ACTION_SIZE - HEADER_CONTROL_SIZE).toBe(0)
   })
 })
 
-describe("the compact map's two top rows still clear each other on the smallest phone", () => {
+describe("the compact map keeps its chrome down one edge", () => {
   const controls = read("../../map/MapControls.tsx")
 
-  it("grounds the brand pill's width in what MapControls actually renders", () => {
-    expect(controls).toContain("<Brand size={23} />")
-    expect(controls).toMatch(/logoPill: \{[\s\S]{0,120}?paddingHorizontal: t\.space\["4"\]/)
-    expect(controls).toMatch(/topRow: \{[\s\S]{0,120}?gap: t\.space\["2"\]/)
+  it("carries no brand pill and no appearance toggle over the map", () => {
+    expect(controls).not.toContain("<Brand")
+    expect(controls).not.toContain("MapThemeToggle")
+    expect(controls).not.toContain("openBrandAbout")
   })
 
-  it("leaves the wordmark, locate and layers clear of the theme toggle and avatar at 375pt", () => {
-    const brandPill = Math.ceil(space["4"] * 2 + 23 * RAIL_BRAND_GLYPH_EM)
-    const leftRow =
-      space["3"] + brandPill + space["2"] + MAP_ACTION_SIZE + space["2"] + MAP_ACTION_SIZE
-    const rightRow = space["3"] + HEADER_CONTROL_SIZE + space["2"] + HEADER_AVATAR_SIZE
-    expect(leftRow + rightRow).toBeLessThan(SMALLEST_PHONE_WIDTH)
+  it("stacks the profile over one layers/locate control on the right edge", () => {
+    expect(controls).toContain('<HeaderProfileButton surface="overlay" />')
+    expect(controls).toContain("<MapControlStack onLocate={onLocate} />")
+    expect(controls).toMatch(/rightColumn: \{[\s\S]{0,80}?alignItems: "flex-end"/)
   })
 })

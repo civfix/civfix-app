@@ -66,12 +66,13 @@ describe("glyphs, counts and checks read against their own fill", () => {
     }
   })
 
-  it("PinSvg, BlendPin and the layers check use the picker instead of a fixed onAccent", () => {
+  it("PinSvg and BlendPin use the picker; the layers check sits on the popover, in text ink", () => {
     const pinSvg = readFileSync(new URL("../pins/PinSvg.tsx", import.meta.url), "utf8")
     const blend = readFileSync(new URL("../pins/BlendPin.tsx", import.meta.url), "utf8")
     const layers = readFileSync(new URL("../LayersPopover.tsx", import.meta.url), "utf8")
     expect(pinSvg).toContain("stroke={inkOnFill(fill, t.scheme, t.colors.onAction)}")
     expect(blend).toContain("color={inkOnFill(t.colors.action, t.scheme, t.colors.onAction)}")
-    expect(layers).toContain("color={inkOnFill(color, th.scheme, th.colors.onAction)}")
+    expect(layers).toContain("<Icon icon={iconMap.Check} size=\"md\" color={th.colors.text} />")
+    expect(layers).not.toContain("onAccent")
   })
 })

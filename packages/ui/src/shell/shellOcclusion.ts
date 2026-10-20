@@ -1,5 +1,5 @@
 import { useNavStore } from "../nav"
-import { expandedFramePlan } from "./expandedFramePlan"
+import { cardStackOf, expandedFramePlan } from "./expandedFramePlan"
 import { clampSidebarWidth, useSidebarStore } from "./sidebarStore"
 
 /**
@@ -9,7 +9,7 @@ import { clampSidebarWidth, useSidebarStore } from "./sidebarStore"
 export function shellOcclusionLeft(windowWidth: number): number {
   return expandedFramePlan({
     view: useNavStore.getState().view,
-    stackLength: useNavStore.getState().stack.length,
+    stackLength: cardStackOf(useNavStore.getState().stack).length,
     sidebarWidth: clampSidebarWidth(useSidebarStore.getState().width, windowWidth),
   }).occlusionLeft
 }

@@ -9,15 +9,16 @@ import {
   webCursor,
   webHover,
   webTransition,
-  HOVERED_OPACITY,
 } from "../theme"
-import { Brand, GlassButton, openBrandAbout } from "../primitives"
-import { Icon, iconMap } from "../typography"
+import { Icon, Text, iconMap, type LucideIcon } from "../typography"
 import { ChromeSurface } from "../surface"
+import { HeaderProfileButton } from "../bodies/HeaderProfileButton"
+import { useTabBarStore } from "../shell/tabBarStore"
+import { DOCK_RIDER_GAP, DOCK_SIDE_PAD } from "../shell/tabBarLogic"
 import { LayersPopover, useLayersPopoverPresence } from "./LayersPopover"
-import { MapHeaderActions } from "./MapHeaderActions"
-import { MapThemeToggle } from "./MapThemeToggle"
-import { useReportFilterStore } from "./filterStore"
+import { FILTER_CATEGORIES, useReportFilterStore } from "./filterStore"
+import { MapPreviewCard } from "./MapPreviewCard"
+import { useMapPreview } from "./mapPreviewStore"
 import { useT } from "../i18n"
 import { HEADER_GLYPH_SIZE } from "../primitives/headerControls"
 import { MAP_ACTION_GAP, MAP_ACTIONS_RIGHT, NAV_FOOTPRINT } from "../shell/expandedFramePlan"
@@ -29,152 +30,211 @@ export interface MapControlsProps {
   onLocate: () => void
 }
 
+/**
+ * The map's own chrome is two things: what is shown (layers) and where you are (locate), stacked in one
+ * control down the right edge under the profile. The brand pill and the appearance toggle left the map:
+ * neither changes what the map shows, and Appearance lives in Settings with every other preference.
+ */
 export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
   const styles = useStyles()
-  const th = useTheme()
-  const top = topInset + space["2"]
   const mode = useLayoutMode()
-  const { t } = useT("map-ui")
+  const expanded = mode === "expanded"
+  const top = expanded ? NAV_FOOTPRINT : topInset + space["2"]
 
-  const reportsShown = useReportFilterStore((s) => s.enabled.size > 0)
   const layersOpen = useReportFilterStore((s) => s.layersOpen)
-  const setLayersOpen = useReportFilterStore((s) => s.setLayersOpen)
-
   const popover = useLayersPopoverPresence(layersOpen)
-
-  const onBrand = () => openBrandAbout()
-
-  const brandPill = (
-    <Pressable
-      onPress={onBrand}
-      accessibilityRole="button"
-      accessibilityLabel={t("brand.home")}
-      {...focusRingProps}
-      style={(state) => [
-        styles.logoPill,
-        th.shadows.raised,
-        webCursor(),
-        webTransition,
-        webHover(state) ? styles.hovered : null,
-        state.pressed ? styles.pressed : null,
-      ]}
-    >
-      <ChromeSurface kind="button" style={StyleSheet.absoluteFill} pointerEvents="none" />
-      <Brand size={23} />
-    </Pressable>
-  )
-
-  const layersButton = (
-    <GlassButton
-      accessibilityLabel={t("layers.toggle")}
-      onPress={() => setLayersOpen(!layersOpen)}
-      active={layersOpen}
-    >
-      <Icon
-        icon={iconMap.Layers}
-        size={HEADER_GLYPH_SIZE}
-        color={
-          layersOpen ? th.chrome.active.icon : reportsShown ? th.colors.action : th.colors.text2
-        }
-      />
-    </GlassButton>
-  )
-
-  if (mode === "expanded") {
-    return (
-      <View style={[styles.rightColumn, { top: NAV_FOOTPRINT }]}>
-        <View style={styles.columnActions}>
-          <GlassButton accessibilityLabel={t("actions.locate")} onPress={onLocate}>
-            <Icon icon={iconMap.Navigation} size={HEADER_GLYPH_SIZE} color={th.colors.text2} />
-          </GlassButton>
-          {layersButton}
-          <MapThemeToggle variant="glass" />
-        </View>
-
-        {popover.mounted ? (
-          <View style={styles.columnPopoverAnchor}>
-            <LayersPopover isClosing={popover.isClosing} onClosed={popover.onClosed} />
-          </View>
-        ) : null}
-      </View>
-    )
-  }
+  const preview = useMapPreview((s) => s.preview)
+  const dockFootprint = useTabBarStore((s) => s.tabBarHeight)
 
   return (
     <>
-      <MapHeaderActions topInset={topInset} />
-
-      <View style={[styles.topLeft, { top }]}>
-        <View style={styles.topRow}>
-          {brandPill}
-
-          <GlassButton accessibilityLabel={t("actions.locate")} onPress={onLocate}>
-            <Icon icon={iconMap.Navigation} size={HEADER_GLYPH_SIZE} color={th.colors.text2} />
-          </GlassButton>
-
-          {layersButton}
-        </View>
-
-        {popover.mounted ? (
-          <View style={styles.popoverAnchor}>
+      <View style={[styles.rightColumn, { top, right: expanded ? MAP_ACTIONS_RIGHT : DOCK_SIDE_PAD }]}>
+        {expanded ? null : <HeaderProfileButton surface="overlay" />}
+        <View style={styles.stackRow}>
+          <MapControlStack onLocate={onLocate} />
+          {popover.mounted ? (
             <LayersPopover isClosing={popover.isClosing} onClosed={popover.onClosed} />
-          </View>
-        ) : null}
+          ) : null}
+        </View>
+        {popover.mounted ? null : <NothingShownNotice />}
       </View>
+      {!expanded && preview && dockFootprint > 0 ? (
+        <MapPreviewCard preview={preview} bottom={dockFootprint + DOCK_RIDER_GAP} />
+      ) : null}
     </>
   )
 }
 
+/**
+ * Hidden layers are hidden data, so the map says how many are off instead of leaving the layers dot as the
+ * only hint; with everything off, an empty map would otherwise read as an area with no reports.
+ */
+function NothingShownNotice() {
+  const styles = useStyles()
+  const th = useTheme()
+  const { t } = useT("map-ui")
+  const hidden = useReportFilterStore(
+    (s) => (s.eventsEnabled ? 0 : 1) + FILTER_CATEGORIES.filter((c) => !s.enabled.has(c)).length,
+  )
+  const showAll = useReportFilterStore((s) => s.showAll)
+  if (hidden === 0) return null
+  const all = hidden === FILTER_CATEGORIES.length + 1
+  return (
+    <View style={[styles.notice, th.shadows.raised]} accessibilityLiveRegion="polite">
+      <ChromeSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+      <Text variant="footnote" color={th.colors.text}>
+        {all ? t("layers.noneShown") : t("layers.someHidden", { count: hidden })}
+      </Text>
+      <Pressable
+        onPress={showAll}
+        accessibilityRole="button"
+        accessibilityLabel={t("layers.showAllA11y")}
+        hitSlop={8}
+        {...focusRingProps}
+        style={(state) => [styles.noticeAction, webCursor(), webHover(state) || state.pressed ? styles.cellActive : null]}
+      >
+        <Text variant="footnoteStrong" color={th.colors.text}>
+          {t("layers.showAll")}
+        </Text>
+      </Pressable>
+    </View>
+  )
+}
+
+function MapControlStack({ onLocate }: { onLocate: () => void }) {
+  const styles = useStyles()
+  const th = useTheme()
+  const { t } = useT("map-ui")
+  const layersOpen = useReportFilterStore((s) => s.layersOpen)
+  const setLayersOpen = useReportFilterStore((s) => s.setLayersOpen)
+  const filtered = useReportFilterStore(
+    (s) => !s.eventsEnabled || FILTER_CATEGORIES.some((c) => !s.enabled.has(c)),
+  )
+  const onLayers = () => {
+    useMapPreview.getState().clear()
+    setLayersOpen(!layersOpen)
+  }
+  return (
+    <View style={[styles.stack, th.shadows.raised]}>
+      <ChromeSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+      <StackCell
+        icon={iconMap.Layers}
+        label={filtered ? t("layers.toggleFiltered") : t("layers.toggle")}
+        onPress={onLayers}
+        selected={layersOpen}
+        expanded={layersOpen}
+        dot={filtered}
+      />
+      <View style={styles.stackRule} />
+      <StackCell icon={iconMap.Navigation} label={t("actions.locate")} onPress={onLocate} />
+    </View>
+  )
+}
+
+function StackCell({
+  icon,
+  label,
+  onPress,
+  selected = false,
+  expanded,
+  dot = false,
+}: {
+  icon: LucideIcon
+  label: string
+  onPress: () => void
+  selected?: boolean
+  expanded?: boolean
+  dot?: boolean
+}) {
+  const styles = useStyles()
+  const th = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
+      {...focusRingProps}
+      style={(state) => [
+        styles.cell,
+        webCursor(),
+        webTransition,
+        selected || state.pressed || webHover(state) ? styles.cellActive : null,
+      ]}
+    >
+      <Icon icon={icon} size={HEADER_GLYPH_SIZE} color={selected ? th.colors.text : th.colors.text2} />
+      {/* Hidden layers are hidden data: the dot says the map is not showing everything. */}
+      {dot ? <View style={[styles.dot, styles.noPointer]} /> : null}
+    </Pressable>
+  )
+}
+
+const DOT = 8
+
 const useStyles = makeThemedStyles((t) => ({
   rightColumn: {
     position: "absolute",
-    right: MAP_ACTIONS_RIGHT,
-    flexDirection: "row-reverse",
-    alignItems: "flex-start",
-    gap: t.space["2"],
+    alignItems: "flex-end",
+    gap: MAP_ACTION_GAP,
     zIndex: 1,
     elevation: 1,
     pointerEvents: "box-none",
   },
-  columnActions: {
+  stackRow: {
+    flexDirection: "row-reverse",
+    alignItems: "flex-start",
     gap: MAP_ACTION_GAP,
     pointerEvents: "box-none",
   },
-  columnPopoverAnchor: {
-    pointerEvents: "box-none",
+  stack: {
+    width: GLASS_CONTROL_SIZE,
+    borderRadius: GLASS_CONTROL_SIZE / 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.chrome.button.border,
+    overflow: "hidden",
   },
-  topLeft: {
+  stackRule: {
+    height: StyleSheet.hairlineWidth,
+    marginHorizontal: t.space["2"],
+    backgroundColor: t.colors.separator,
+  },
+  cell: {
+    width: GLASS_CONTROL_SIZE,
+    height: GLASS_CONTROL_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cellActive: {
+    backgroundColor: t.colors.fill,
+  },
+  dot: {
     position: "absolute",
-    left: t.space["3"],
-    right: t.space["3"],
-    zIndex: 1,
-    elevation: 1,
-    pointerEvents: "box-none",
+    top: t.space["2"],
+    right: t.space["2"],
+    width: DOT,
+    height: DOT,
+    borderRadius: DOT / 2,
+    backgroundColor: t.colors.action,
   },
-  topRow: {
+  notice: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-    pointerEvents: "box-none",
-  },
-  logoPill: {
-    height: GLASS_CONTROL_SIZE,
-    paddingHorizontal: t.space["4"],
+    minHeight: GLASS_CONTROL_SIZE,
+    paddingLeft: t.space["4"],
+    paddingRight: t.space["1"],
     borderRadius: t.radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.chrome.button.border,
-    alignItems: "center",
-    justifyContent: "center",
     overflow: "hidden",
   },
-  popoverAnchor: {
-    marginTop: t.space["2"],
+  noticeAction: {
+    minHeight: GLASS_CONTROL_SIZE - t.space["2"],
+    justifyContent: "center",
+    paddingHorizontal: t.space["3"],
+    borderRadius: t.radius.pill,
   },
-  hovered: {
-    opacity: HOVERED_OPACITY,
-  },
-  pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.96 }],
+  noPointer: {
+    pointerEvents: "none",
   },
 }))

@@ -64,7 +64,7 @@
     "linked_to_cleanup": "'{{title}}' 청소 활동과 연결됨",
     "linked_to_cleanup_detail": "{{organizer}}님이 청소 활동을 준비하고 있어요.",
     "status": {
-      "not_forwarded": "아직 전달되지 않음",
+      "not_forwarded": "아직 시에 전달 전",
       "in_progress": "처리 중",
       "resolved": "해결됨",
       "under_review": "검토 중",

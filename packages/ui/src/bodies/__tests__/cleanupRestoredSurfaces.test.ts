@@ -32,10 +32,17 @@ describe("service-hours ledger loading rows", () => {
 describe("cluster report rows", () => {
   const cluster = read("../ClusterReportsBody.tsx")
 
-  it("shows the report's address as sent, else the pin description", () => {
-    expect(cluster).toContain(
-      "subtitle={report ? report.addr ?? pin.description ?? null : pin.description ?? null}",
-    )
+  it("writes the one report info line (status, kind, age) and puts the street on its own line", () => {
+    expect(cluster).toContain("const kindLabel = t(reportKindLabelKey(category, report?.type ?? pin.type))")
+    expect(cluster).toContain("{` · ${kindLabel}`}")
+    expect(cluster).toContain("{report ? ` · ${timeAgo(report.createdAt)}` : null}")
+    expect(cluster).toContain("color={statusTone(status, th).fg}")
+  })
+
+  it("draws every row on the shared ListRow with the one report mark", () => {
+    expect(cluster).toContain("<ListRow")
+    expect(cluster).toContain("<ReportMark")
+    expect(cluster).not.toContain("ReportRowView")
   })
 })
 

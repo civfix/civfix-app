@@ -51,7 +51,8 @@ export function basemapPaper(scheme: ColorSchemeName): string {
   return BASEMAP_PAPER[scheme]
 }
 
-export const DEFAULT_ATTRIBUTION = "(c) OpenStreetMap contributors, (c) CARTO"
+/** One line beside the map's Report button, with the © mark rather than a typed "(c)". */
+export const DEFAULT_ATTRIBUTION = "© OpenStreetMap contributors © CARTO"
 
 export function withCartoKey(url: string, key?: string): string {
   const trimmed = key?.trim()

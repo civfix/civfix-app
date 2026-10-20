@@ -47,7 +47,7 @@ export function useModeMapControls({ mapRef, mapReady, mode }: ModeMapControlsOp
         map.removeControl(attribCtrlRef.current)
         attribCtrlRef.current = null
       }
-      attribCtrlRef.current = new maplibregl.AttributionControl({ compact: true })
+      attribCtrlRef.current = new maplibregl.AttributionControl({ compact: false })
       map.addControl(attribCtrlRef.current, "bottom-left")
     } else {
       if (navCtrlRef.current) {

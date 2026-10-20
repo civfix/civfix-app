@@ -4,29 +4,26 @@
   },
   "layers": {
     "toggle": "지도 레이어",
+    "toggleFiltered": "지도 레이어, 일부 숨김",
+    "title": "지도에 표시",
     "events": "이벤트",
     "eventsA11y": "이벤트 레이어",
-    "shown": "표시 중",
-    "hidden": "숨김",
-    "reports": "제보",
-    "reportsA11y": "제보 카테고리",
-    "summaryNone": "표시 안 함",
-    "summaryAll": "모든 카테고리",
-    "summarySome": "카테고리 {{total}}개 중 {{shown}}개",
-    "selectAll": "전체 선택",
-    "clearAll": "전체 해제",
-    "selectAllA11y": "모든 카테고리 선택",
-    "clearAllA11y": "모든 카테고리 해제",
-    "categoryPinsA11y": "{{category}} 핀"
+    "categoryPinsA11y": "{{category}} 핀",
+    "showAll": "모두 표시",
+    "hideAll": "모두 숨기기",
+    "showAllA11y": "모든 레이어 표시",
+    "hideAllA11y": "모든 레이어 숨기기",
+    "noneShown": "모든 레이어가 숨겨져 있습니다",
+    "someHidden_other": "레이어 {{count}}개 숨김"
+  },
+  "preview": {
+    "close": "미리보기 닫기",
+    "openHint": "전체 정보를 엽니다"
   },
   "actions": {
     "locate": "내 위치로 이동",
     "notifications": "알림",
     "reset": "초기화"
-  },
-  "appearance": {
-    "toggle": "화면 모드",
-    "dismiss": "화면 모드 메뉴 닫기"
   },
   "stack": {
     "events": "이벤트 및 정화 활동",
@@ -71,8 +68,7 @@
   "dropPin": {
     "locationA11y": "선택한 위치",
     "report": {
-      "title": "여기에 문제 신고",
-      "sub": "이 지점에서 신고를 시작해요"
+      "title": "여기에 문제 신고"
     },
     "cancel": "취소",
     "cancelA11y": "취소하고 놓은 핀 제거",
@@ -83,5 +79,10 @@
       "keep": "계속 편집"
     }
   },
-  "finding_area": "내 지역을 찾는 중…"
+  "finding_area": "내 지역을 찾는 중…",
+  "pending": {
+    "stalled_title": "지역을 찾지 못했습니다",
+    "stalled_body": "현재 위치에서 지도를 열려면 위치를 공유하세요. 위치 없이도 주소로 문제를 신고할 수 있습니다.",
+    "use_location": "내 위치 사용"
+  }
 }

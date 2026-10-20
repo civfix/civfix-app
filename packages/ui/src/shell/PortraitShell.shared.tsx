@@ -12,6 +12,7 @@ import { PLAIN_SCROLL_HOST, ScrollHostProvider } from "./ScrollHost"
 import { SearchBodyReveal } from "./SearchBodyReveal"
 import { TabBar } from "./TabBar"
 import { MapReportButton } from "./MapReportButton"
+import { useMapPreview } from "../map/mapPreviewStore"
 import { DOCK_RIDER_GAP, DOCK_SIDE_PAD } from "./tabBarLogic"
 import { portraitDockVisible, portraitFramePlan, reportDraftStartsFresh, type PortraitShellPlan } from "./bodyLayout"
 import { useTabBarStore } from "./tabBarStore"
@@ -192,6 +193,7 @@ export function PortraitShellFrame({
     ],
   )
 
+  const mapPreviewOpen = useMapPreview((state) => state.preview !== null)
   const dockVisible = portraitDockVisible(
     Platform.OS === "web",
     frame.bottomChrome.visible,
@@ -294,7 +296,7 @@ export function PortraitShellFrame({
           style={[styles.tabBar, { zIndex: frame.bottomChrome.zIndex }]}
           pointerEvents={sheetActive ? "none" : "box-none"}
         >
-          {view === "map" && !sheetMounted ? (
+          {view === "map" && !sheetMounted && !mapPreviewOpen ? (
             <MapReportButton
               bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP}
               right={DOCK_SIDE_PAD}

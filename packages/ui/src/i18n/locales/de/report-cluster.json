@@ -1,6 +1,11 @@
 {
   "empty": {
     "title": "Keine Meldungen",
-    "body": "Diese Gruppe hat keine Meldungen."
+    "body": "Hineinzoomen oder mehr Ebenen einblenden."
+  },
+  "linked_heading_one": "{{count}} verknüpfte Meldung",
+  "linked_heading_other": "{{count}} verknüpfte Meldungen",
+  "a11y": {
+    "row": "{{title}}, {{status}}"
   }
 }
