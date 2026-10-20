@@ -12,7 +12,7 @@
     "loading": "Beiträge werden geladen",
     "load_more_error": "Weitere Beiträge konnten nicht geladen werden",
     "empty_ready_cta": "Leute zum Folgen finden",
-    "empty_guest_body": "Beiträge aus deiner Nachbarschaft erscheinen hier."
+    "empty_guest_body": "Beiträge aus der Nachbarschaft erscheinen hier, sobald jemand in der Nähe etwas postet."
   },
   "thread": {
     "title": "Beitrag",

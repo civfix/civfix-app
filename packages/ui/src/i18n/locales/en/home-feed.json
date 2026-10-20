@@ -12,7 +12,7 @@
     "loading": "Loading posts",
     "load_more_error": "Couldn't load more posts",
     "empty_ready_cta": "Find people to follow",
-    "empty_guest_body": "Posts from neighbors show up here."
+    "empty_guest_body": "Posts from neighbors show up here once someone nearby posts."
   },
   "thread": {
     "title": "Post",

@@ -143,13 +143,14 @@ export function FeedBody() {
         ) : null}
         {state === "empty" && isAuthenticated ? (
           <EmptyState
+            icon={iconMap.Newspaper}
             title={t("feed.empty_ready_title")}
             body={t("feed.empty_ready_body")}
             cta={{ label: t("feed.empty_ready_cta"), onPress: findPeople }}
           />
         ) : null}
         {state === "empty" && !isAuthenticated ? (
-          <EmptyState title={t("feed.empty_ready_title")} body={t("feed.empty_guest_body")} />
+          <EmptyState icon={iconMap.Newspaper} title={t("feed.empty_ready_title")} body={t("feed.empty_guest_body")} />
         ) : null}
       </View>
     ),

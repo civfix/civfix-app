@@ -12,7 +12,7 @@
     "loading": "Cargando publicaciones",
     "load_more_error": "No se pudieron cargar más publicaciones",
     "empty_ready_cta": "Buscar personas a quien seguir",
-    "empty_guest_body": "Las publicaciones de tus vecinos aparecen aquí."
+    "empty_guest_body": "Las publicaciones de tus vecinos aparecen aquí cuando alguien cerca publica."
   },
   "thread": {
     "title": "Publicación",
