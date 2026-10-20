@@ -11,7 +11,7 @@
     "followers": "Follower",
     "following": "Gefolgt",
     "activity": "Benachrichtigungen",
-    "notification_prefs": "Benachrichtigungen",
+    "notification_prefs": "Benachrichtigungseinstellungen",
     "profile": "Du",
     "blocked": "Gesperrte Konten",
     "language_settings": "Sprache",
@@ -74,7 +74,8 @@
       "collapsed": "Eingeklappt",
       "half": "Halb geöffnet",
       "full": "Vollständig geöffnet"
-    }
+    },
+    "notification_settings": "Benachrichtigungseinstellungen"
   },
   "fallback_you": "Du"
 }

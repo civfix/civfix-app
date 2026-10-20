@@ -11,11 +11,13 @@ const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url)
 describe("People list loading rows", () => {
   const social = read("../SocialBody.tsx")
 
-  it("draws three still rows with separators rather than the pulsing announced skeleton", () => {
+  it("draws three still person-row skeletons rather than the pulsing announced skeleton", () => {
     expect(social).not.toContain("<LoadingState")
-    expect(social.match(/<RowSkeleton \/>/g)).toHaveLength(3)
+    expect(social.match(/<PersonRowSkeleton \/>/g)).toHaveLength(3)
     expect(social.match(/<PeopleSkeleton \/>/g)).toHaveLength(2)
-    expect(social).toMatch(/function RowSkeleton\(\) \{[\s\S]*?<View style=\{styles\.row\}>/)
+    const row = read("../../primitives/PersonRow.tsx")
+    const skeleton = row.slice(row.indexOf("export function PersonRowSkeleton("))
+    expect(skeleton).not.toMatch(/SkeletonBlock|Animated/)
   })
 })
 
@@ -25,7 +27,8 @@ describe("service-hours ledger loading rows", () => {
   it("keeps the ledger skeleton still", () => {
     expect(hours).not.toContain("SkeletonGroup")
     expect(hours).not.toContain("SkeletonBlock")
-    expect(hours).toContain("<View style={styles.skeletonChip} />")
+    expect(hours).not.toContain("SkeletonList")
+    expect(hours).toContain("<View style={styles.skeletonMark} />")
   })
 })
 

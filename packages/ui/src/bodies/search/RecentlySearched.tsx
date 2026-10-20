@@ -1,11 +1,11 @@
 import React from "react"
 import { Pressable, View } from "react-native"
-import { focusRingProps, headingLevel, useTheme, webHover, webTransition } from "../../theme"
+import { focusRingProps, useTheme, webHover, webTransition } from "../../theme"
 import { Icon, iconMap, Text } from "../../typography"
+import { Button, SectionHeader } from "../../primitives"
 import { useNavStore } from "../../nav"
 import { useT } from "../../i18n"
 import { useSearchRecentStore } from "./searchRecentStore"
-import { LinkAction } from "./LinkAction"
 import { useSearchStyles } from "./searchStyles"
 
 export function RecentlySearched() {
@@ -17,24 +17,29 @@ export function RecentlySearched() {
   const setQuery = useNavStore((state) => state.setQuery)
   return (
     <>
-      <View style={styles.sectionHeader}>
-        <Text variant="title2" accessibilityRole="header" {...headingLevel(2)} style={styles.sectionTitle}>
-          {t("search_page.recent")}
-        </Text>
-        {recent.length > 0 ? (
-          <LinkAction
-            label={t("search_page.clear")}
-            a11yLabel={t("search_page.clear_a11y")}
-            onPress={clear}
-          />
-        ) : null}
-      </View>
+      <SectionHeader
+        title={t("search_page.recent")}
+        style={styles.discoveryHeader}
+        trailing={
+          recent.length > 0 ? (
+            <Button
+              label={t("search_page.clear")}
+              accessibilityLabel={t("search_page.clear_a11y")}
+              variant="tertiary"
+              edge="end"
+              size="compact"
+              onPress={clear}
+            />
+          ) : null
+        }
+      />
 
       {recent.length > 0 ? (
-        <View style={styles.recents}>
-          {recent.map((item) => (
+        <View>
+          {recent.map((item, index) => (
+            <React.Fragment key={item}>
+            {index > 0 ? <View style={styles.recentDivider} /> : null}
             <Pressable
-              key={item}
               accessibilityRole="button"
               accessibilityLabel={t("search_page.recent_a11y", { query: item })}
               onPress={() => setQuery(item)}
@@ -42,21 +47,19 @@ export function RecentlySearched() {
               style={(state) => [
                 styles.recentRow,
                 webTransition,
-                state.pressed ? styles.pressed : webHover(state) ? styles.recentRowHovered : null,
+                state.pressed || webHover(state) ? styles.recentRowActive : null,
               ]}
             >
-              <View style={styles.recentIcon}>
-                <Icon icon={iconMap.Clock} size="md" color={th.colors.text2} />
-              </View>
-              <Text variant="headline" style={styles.recentLabel} numberOfLines={1}>
+              <Icon icon={iconMap.Clock} size="md" color={th.colors.text2} />
+              <Text variant="body" style={styles.recentLabel} numberOfLines={1}>
                 {item}
               </Text>
-              <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
             </Pressable>
+            </React.Fragment>
           ))}
         </View>
       ) : (
-        <Text variant="body" style={styles.emptyRecents}>{t("search_page.recent_empty")}</Text>
+        <Text variant="footnote" style={styles.emptyRecents}>{t("search_page.recent_empty")}</Text>
       )}
     </>
   )

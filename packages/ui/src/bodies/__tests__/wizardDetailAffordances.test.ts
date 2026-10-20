@@ -90,16 +90,13 @@ describe("NotificationsBody rows answer the pointer like every other list root",
   it("branches on webHover with the 120ms webTransition and is ring-tagged", () => {
     expect(notifications).toContain("webHover(state)")
     expect(notifications).toContain("webTransition")
-    const row = notifications.match(/accessibilityLabel=\{item\.read[\s\S]*?\]\}/)?.[0] ?? ""
+    const row = notifications.slice(notifications.indexOf("<Pressable"), notifications.indexOf("</Pressable>"))
     expect(row).toContain("focusRingProps")
   })
 
-  it("an unread row keeps its wash on hover rather than being repainted", () => {
-    expect(notifications).toMatch(/item\.read \? styles\.rowHovered : styles\.rowUnreadHovered/)
-    const unread = notifications.match(/\n {2}rowUnread: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    const unreadHover = notifications.match(/\n {2}rowUnreadHovered: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    const fill = (block: string) => /backgroundColor: ([^,\n]+)/.exec(block)?.[1]
-    expect(fill(unreadHover)).toBe(fill(unread))
+  it("marks unread by section and weight, not by a filled card or a dot", () => {
+    expect(notifications).toMatch(/variant=\{item\.read \? "body" : "headline"\}/)
+    expect(notifications).not.toMatch(/rowUnread|unreadDot/)
   })
 })
 
@@ -113,11 +110,10 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
     expect(rsvpPill).toMatch(/POP_ENABLED \?[\s\S]*?fillCell \? styles\.visualFill : null/)
   })
 
-  it("keeps the hugging pill on every LIST card, and renders none on the detail", () => {
+  it("keeps the hugging pill on every event LIST card (search and profile rows carry none)", () => {
     const rsvpElements = (src: string) =>
       src.split("<RsvpPill").slice(1).map((seg) => seg.slice(0, seg.indexOf("/>")))
     const cards: Array<[string, string]> = [
-      ["SearchResults", strip(read("../search/SearchResults.tsx"))],
       ["EventsBody", strip(read("../EventsBody.tsx"))],
       ["LinkedEventCard", linkedEvent],
     ]
@@ -126,6 +122,8 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
     )
     expect(filled).toEqual([])
     expect(cards.every(([, src]) => rsvpElements(src).length > 0)).toBe(true)
+    expect(strip(read("../EventRow.tsx"))).not.toMatch(/RsvpPill/)
+    expect(strip(read("../search/SearchResults.tsx"))).not.toMatch(/RsvpPill/)
   })
 
   it("the detail asks WHERE you will help, so it mounts no RsvpPill at all", () => {

@@ -11,7 +11,7 @@
     "followers": "팔로워",
     "following": "팔로잉",
     "activity": "알림",
-    "notification_prefs": "알림",
+    "notification_prefs": "알림 설정",
     "profile": "나",
     "blocked": "차단된 계정",
     "language_settings": "언어",
@@ -73,7 +73,8 @@
       "collapsed": "접힘",
       "half": "반쯤 열림",
       "full": "완전히 열림"
-    }
+    },
+    "notification_settings": "알림 설정"
   },
   "fallback_you": "나"
 }

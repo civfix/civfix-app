@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { MIN_TOUCH_TARGET as CANONICAL_MIN_TOUCH_TARGET } from "../../theme/touchTarget"
-import { expectThemeHitSlop, expectThemeTouchTarget, surfacePart, surfaceSource } from "../../__tests__/sourceGuards"
+import { expectThemeHitSlop, expectThemeTouchTarget, surfaceSource } from "../../__tests__/sourceGuards"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 
@@ -77,19 +77,16 @@ describe("SearchBody: the field clear chip and the link actions clear 44pt", () 
     expect(horizontal).toBe(MIN_TOUCH_TARGET)
   })
 
-  it("gives the text link a 44pt BOX rather than slop its header would clip", () => {
-    expect(SRC).toContain("clear: { minHeight: MIN_TOUCH_TARGET, justifyContent: \"center\"")
-    const linkAction = surfacePart("search", "LinkAction.tsx")
-    expect(linkAction).toContain("export function LinkAction(")
-    expect(linkAction, "the box IS the target now - no slop to clip").not.toContain("hitSlop")
+  it("draws section actions (See all, See on map, Clear) as the shared Button, whose box is the 44pt target", () => {
+    expect(SRC).not.toMatch(/LinkAction/)
+    expect((SRC.match(/variant="tertiary"/g) ?? []).length).toBeGreaterThanOrEqual(2)
+    expect(SRC).toMatch(/discoveryHeader: \{\s*minHeight: MIN_TOUCH_TARGET/)
   })
 
-  it("reads the shared result-card layout instead of re-typing 18 and 9", () => {
-    expect(SRC).toContain('import { SEARCH_RESULT_CARD_LAYOUT } from "./searchResultsModel"')
-    expect(SRC).toContain("borderRadius: SEARCH_RESULT_CARD_LAYOUT.radius")
-    expect(SRC).toContain("gap: SEARCH_RESULT_CARD_LAYOUT.gap")
+  it("draws results and previews as flat rows, with no card radius re-typed anywhere", () => {
+    expect(SRC).not.toContain("SEARCH_RESULT_CARD_LAYOUT")
     expect(SRC).not.toMatch(/borderRadius: 18,/)
-    expect(SRC).not.toMatch(/suggestGroup: \{ gap: 9 \}/)
+    expect(SRC).not.toMatch(/suggestGroup/)
   })
 })
 
@@ -109,15 +106,11 @@ describe("SocialBody: the message button and the field clear chip clear 44pt", (
     expect(size + slop * 2).toBe(MIN_TOUCH_TARGET)
   })
 
-  it("spends the message button's slop INWARD, across the dead sibling gap", () => {
-    const size = num(SRC, "ICON_BTN_SIZE")
-    expect(SRC).toContain("hitSlop={ICON_BTN_HIT_SLOP}")
-    expect(SRC).toMatch(/left: ROW_GAP,\s*\n\s*right: 0,/)
-    expect(SRC).toContain('const ROW_GAP = space["3"]')
-    expect(SRC).toContain("gap: ROW_GAP,")
-    const vertical = grown(SRC, "ICON_BTN_HIT_SLOP", "top", "bottom", size)
-    expect(vertical).toBe(MIN_TOUCH_TARGET)
-    expect(size + 12).toBe(MIN_TOUCH_TARGET)
+  it("draws the message action as the shared 44pt IconButton, a sibling of the row's press target", () => {
+    expect(SRC).toMatch(/trailing=\{\s*<IconButton\b[\s\S]{0,200}icon=\{iconMap\.MessageCircle\}/)
+    expect(SRC).not.toContain("ICON_BTN_HIT_SLOP")
+    const iconButton = read("../../primitives/IconButton.tsx")
+    expect(iconButton).toMatch(/width: MIN_TOUCH_TARGET,\s*height: MIN_TOUCH_TARGET/)
   })
 })
 
@@ -159,48 +152,26 @@ describe("MessagingListBody: the inbox's own field clear chip clears 44pt", () =
   })
 })
 
-describe("ProfileStatsRow: the inline counts are targets, not just text", () => {
-  const SRC = read("../ProfileStatsRow.tsx")
+describe("ProfileHeader: the followers and following facts are targets, not just text", () => {
+  const SRC = read("../profile/ProfileHeader.tsx")
 
-  it("gives the two pressable counts a 44pt BOX, never slop", () => {
-    expect(expectThemeTouchTarget(SRC)).toBe(MIN_TOUCH_TARGET)
-    expect(SRC).toMatch(/stat: \{\s*flex: 1,\s*minHeight: MIN_TOUCH_TARGET,/)
-    expect(SRC, "slop cannot reach the web target - the box has to").not.toContain("hitSlop")
+  it("gives the pressable facts a 44pt BOX, never slop - react-native-web drops hitSlop", () => {
+    expect(SRC).toMatch(/fact: \{[\s\S]*?minHeight: MIN_TOUCH_TARGET/)
+    expect(SRC, "slop cannot reach the web target - the box has to").not.toMatch(/hitSlop=\{FACT_HIT_SLOP\}/)
   })
 
-  it("shares width by flex columns, with no gap/padding spacing to skew them", () => {
-    expect(SRC).not.toMatch(/gap:/)
-    expect(SRC).not.toMatch(/paddingHorizontal|marginHorizontal/)
-  })
-
-  it("gives ALL FIVE the same box, so the two pressable ones are not the odd metric out", () => {
-    expect(SRC).toMatch(/<View key=\{item\.key\} style=\{styles\.stat\}>/)
-    expect(SRC).toContain("styles.stat,")
-    expect(SRC).not.toMatch(/React\.Fragment/)
-  })
-
-  it("renders all five in ONE row of equal columns", () => {
-    expect(SRC).toContain("<View style={styles.row}>{items.map(renderStat)}</View>")
-    expect(SRC).not.toMatch(/const connections = items\.filter/)
+  it("draws the facts as one wrapping line of phrases, not a band of equal stat columns", () => {
+    expect(SRC).toMatch(/facts: \{[\s\S]*?flexWrap: "wrap"/)
+    expect(SRC).not.toMatch(/flex: 1,\s*minHeight: MIN_TOUCH_TARGET/)
   })
 })
 
-describe("the Posts tab's Saved affordance is a target, not just a text link", () => {
+describe("the Posts tab's Saved row is the shared list row", () => {
   const SRC = read("../profile/ProfilePostsSection.tsx")
 
-  it("carries the 44pt floor as a box and the house focus ring", () => {
-    expect(expectThemeTouchTarget(SRC)).toBe(MIN_TOUCH_TARGET)
-    expect(SRC).toMatch(/saved: \{[\s\S]*?minHeight: MIN_TOUCH_TARGET/)
-    expect(SRC).toContain("{...focusRingProps}")
-    expect(SRC, "the box IS the target - no slop to clip").not.toContain("hitSlop")
-  })
-
-  it("sits inline opposite the Posts section name as soft underlined text, not a filled pill", () => {
-    expect(SRC).toMatch(/headRow: \{[\s\S]*?justifyContent: "space-between",/)
-    expect(SRC).toMatch(/<View style=\{styles\.headRow\}>\s*<ProfileSectionHeader>/)
-    expect(SRC).toMatch(/savedText: \{[\s\S]*?textDecorationLine: "underline",/)
-    expect(SRC).toMatch(/savedText: \{[\s\S]*?color: t\.colors\.text2,/)
-    expect(SRC).not.toMatch(/saved: \{[\s\S]*?backgroundColor/)
-    expect(SRC).not.toContain("iconMap.Bookmark")
+  it("opens Saved posts from a ListRow with the bookmark glyph, which owns the 56pt target and the ring", () => {
+    expect(SRC).toMatch(/<ListRow\b[\s\S]{0,200}<RowIcon icon="Bookmark" \/>/)
+    expect(SRC).toContain('t("posts.saved")')
+    expect(SRC).not.toContain("hitSlop")
   })
 })

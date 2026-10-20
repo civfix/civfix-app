@@ -1,15 +1,14 @@
 import React, { memo, useCallback, useMemo, useState } from "react"
-import { View, Pressable, StyleSheet, ActivityIndicator } from "react-native"
+import { View, ActivityIndicator } from "react-native"
 import type { PersonDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps, MIN_TOUCH_TARGET } from "../theme"
-import { Text, iconMap } from "../typography"
+import { makeThemedStyles, useTheme } from "../theme"
+import { iconMap } from "../typography"
 import {
-  Avatar,
+  Button,
   FollowButton,
   ListBodyEmpty,
   ListSearchField,
-  OrgAffiliationBadge,
-  VerifiedBadge,
+  PersonRow,
   useListBodyStyles,
   useListEndReached,
 } from "../primitives"
@@ -23,55 +22,31 @@ const ConnectionRow = memo(function ConnectionRow({
   person,
   showFollow,
   onOpenPerson,
+  divider,
 }: {
   person: PersonDTO
   showFollow: boolean
   onOpenPerson: (person: PersonDTO) => void
+  divider: boolean
 }) {
-  const styles = useStyles()
   const { t } = useT("profile-connections")
   return (
-    <View style={styles.row}>
-      <Pressable
-        onPress={() => onOpenPerson(person)}
-        accessibilityRole="button"
-        accessibilityLabel={t("row.open_a11y", { name: person.name })}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.rowTap, pressed ? styles.rowPressed : null]}
-      >
-        <Avatar
-          name={person.name}
-          seed={person.id}
-          photoUrl={person.avatarUrl}
-          gradient={person.avatar ?? null}
-          size={46}
-        />
-        <View style={styles.meta}>
-          <View style={styles.nameRow}>
-            <Text variant="headline" style={styles.name} numberOfLines={1}>
-              {person.name}
-            </Text>
-            {person.official ? <VerifiedBadge size="sm" /> : null}
-            {person.organization ? (
-              <OrgAffiliationBadge organization={person.organization} size="sm" interactive={false} />
-            ) : null}
-          </View>
-          {person.handle ? (
-            <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
-              @{person.handle}
-            </Text>
-          ) : null}
-        </View>
-      </Pressable>
-      {showFollow ? (
-        <FollowButton
-          personId={person.id}
-          isFollowing={person.isFollowing}
-          nextPath={`/people/${person.handle ?? person.id}`}
-          size="sm"
-        />
-      ) : null}
-    </View>
+    <PersonRow
+      divider={divider}
+      person={person}
+      onPress={person.deleted ? undefined : () => onOpenPerson(person)}
+      accessibilityLabel={t("row.open_a11y", { name: person.name })}
+      trailing={
+        showFollow ? (
+          <FollowButton
+            personId={person.id}
+            isFollowing={person.isFollowing}
+            nextPath={`/people/${person.handle ?? person.id}`}
+            size="sm"
+          />
+        ) : null
+      }
+    />
   )
 })
 
@@ -112,14 +87,15 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
   }, [])
 
   const renderItem = useCallback(
-    ({ item }: { item: PersonDTO }) => (
+    ({ item, index }: { item: PersonDTO; index: number }) => (
       <ConnectionRow
         person={item}
         showFollow={!item.deleted && item.id !== viewerId}
         onOpenPerson={onOpenPerson}
+        divider={index < filtered.length - 1}
       />
     ),
-    [onOpenPerson, viewerId],
+    [onOpenPerson, viewerId, filtered.length],
   )
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query
@@ -160,6 +136,7 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
           skeleton="person"
           skeletonRows={8}
           onRetry={() => void query.refetch()}
+          noMatchPlacement="inline"
           copy={{
             noMatch: {
               title: t("no_matches.title"),
@@ -178,21 +155,15 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
       }
       ListFooterComponent={
         filtering && hasNextPage ? (
-          <Pressable
-            onPress={onSearchMore}
-            disabled={isFetchingNextPage}
-            accessibilityRole="button"
-            accessibilityLabel={t("search.more")}
-            accessibilityState={{ disabled: isFetchingNextPage, busy: isFetchingNextPage }}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.searchMore, pressed ? styles.rowPressed : null]}
-          >
-            {isFetchingNextPage ? (
-              <ActivityIndicator size="small" color={th.colors.text3} />
-            ) : (
-              <Text variant="footnoteStrong" style={styles.searchMoreText}>{t("search.more")}</Text>
-            )}
-          </Pressable>
+          <View style={styles.searchMore}>
+            <Button
+              label={t("search.more")}
+              variant="secondary"
+              size="compact"
+              loading={isFetchingNextPage}
+              onPress={onSearchMore}
+            />
+          </View>
         ) : !filtering && filtered.length > 0 && query.isFetchingNextPage ? (
           <View style={listStyles.footer}>
             <ActivityIndicator size="small" color={th.colors.text3} />
@@ -204,53 +175,8 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["3"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  rowTap: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-  },
-  rowPressed: {
-    opacity: 0.7,
-  },
-  meta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  name: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  handle: {
-    color: t.colors.text3,
-    marginTop: t.space.hair,
-  },
   searchMore: {
-    alignSelf: "center",
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    marginVertical: t.space["3"],
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-  },
-  searchMoreText: {
-    color: t.colors.text2,
+    alignItems: "center",
+    paddingVertical: t.space["4"],
   },
 }))

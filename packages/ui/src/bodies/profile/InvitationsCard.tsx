@@ -1,15 +1,15 @@
 import React from "react"
-import { View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import type {
   CleanupMemberRole,
   OrganizationMemberRole,
   PendingEventTeamInviteDTO,
   PendingOrganizationInviteDTO,
 } from "@civfix/contract"
-import { SectionCard, LIST_DIVIDER_INSET } from "../../primitives"
+import { EmptyState, SectionHeader } from "../../primitives"
 import { useT } from "../../i18n"
 import { makeThemedStyles } from "../../theme"
-import { FeedNotice } from "../FeedNotice"
+import { iconMap } from "../../typography"
 import { RowsSkeleton } from "../host/HostSkeletons"
 import { EventInviteRow, OrgInviteRow } from "./InviteRows"
 import { inviteRowSlice } from "./invitesModel"
@@ -50,60 +50,65 @@ export function InvitationsCard({
 
   const slice = inviteRowSlice(eventInvites, orgInvites)
   const errorNotice = invitesError ? (
-    <View style={styles.notice}>
-      <FeedNotice
-        icon="CloudOff"
-        title={t("invites.error_title")}
-        body={t("invites.error_body")}
-        actionLabel={t("invites.retry")}
-        onAction={onRetryInvites}
-      />
-    </View>
+    <EmptyState
+      kind="error"
+      variant="inline"
+      icon={iconMap.CloudOff}
+      title={t("invites.error_title")}
+      body={t("invites.error_body")}
+      onRetry={onRetryInvites}
+    />
   ) : null
-  if (errorNotice && slice.total === 0) {
-    return (
-      <SectionCard label={t("invites.section")} variant="list">
-        {errorNotice}
-      </SectionCard>
-    )
-  }
   if (invitesPending && slice.total === 0) return <RowsSkeleton rows={1} />
-  if (slice.total === 0) return null
+  if (slice.total === 0 && !errorNotice) return null
 
+  const rows = [
+    ...slice.events.map((invite) => (
+      <EventInviteRow
+        key={invite.id}
+        invite={invite}
+        roleLabel={eventRoleLabel(invite.role)}
+        pending={pendingEventInviteId === invite.id}
+        onAccept={onAcceptEventInvite}
+        onDecline={onDeclineEventInvite}
+      />
+    )),
+    ...slice.orgs.map((invite) => (
+      <OrgInviteRow
+        key={invite.id}
+        invite={invite}
+        roleLabel={orgRoleLabel(invite.role)}
+        pending={pendingOrgInviteId === invite.id}
+        onAccept={onAcceptOrgInvite}
+        onDecline={onDeclineOrgInvite}
+      />
+    )),
+  ]
+
+  // Above the tabs because each one waits for an answer; drawn as a plain section like the rest of the
+  // profile, so it is the words and the Accept buttons that pull the eye, not a box.
   return (
-    <SectionCard
-      label={t("invites.section")}
-      variant="list"
-      dividerInset={LIST_DIVIDER_INSET}
-    >
-      {slice.events.map((invite) => (
-        <EventInviteRow
-          key={invite.id}
-          invite={invite}
-          roleLabel={eventRoleLabel(invite.role)}
-          pending={pendingEventInviteId === invite.id}
-          onAccept={onAcceptEventInvite}
-          onDecline={onDeclineEventInvite}
-        />
-      ))}
-      {slice.orgs.map((invite) => (
-        <OrgInviteRow
-          key={invite.id}
-          invite={invite}
-          roleLabel={orgRoleLabel(invite.role)}
-          pending={pendingOrgInviteId === invite.id}
-          onAccept={onAcceptOrgInvite}
-          onDecline={onDeclineOrgInvite}
-        />
+    <View style={styles.section}>
+      <SectionHeader title={t("invites.section")} style={styles.header} />
+      {rows.map((row, index) => (
+        <View key={row.key} style={index < rows.length - 1 ? styles.divider : null}>
+          {row}
+        </View>
       ))}
       {errorNotice}
-    </SectionCard>
+    </View>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  notice: {
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["2"],
+  section: {
+    marginTop: t.space["5"],
+  },
+  header: {
+    marginBottom: 0,
+  },
+  divider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.separator,
   },
 }))

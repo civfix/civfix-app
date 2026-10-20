@@ -1,16 +1,16 @@
-import React, { useCallback } from "react"
+import React, { useCallback, useState } from "react"
 import { View } from "react-native"
 import type { NotificationPrefsDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import {
-  Toggle,
   EmptyState,
+  SettingsRow,
+  SettingsSection,
   SignInPrompt,
   SkeletonGroup,
   SkeletonList,
   SkeletonText,
-  useToast,
 } from "../primitives"
 import {
   useNotificationPrefs,
@@ -21,16 +21,6 @@ import {
 import { usePush } from "../capabilities"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
-import { ProfileSectionHeader } from "./profile/SectionHeadings"
-
-function SectionLabel({ children }: { children: string }) {
-  const styles = useStyles()
-  return (
-    <View style={styles.sectionLabelRow}>
-      <ProfileSectionHeader inline>{children}</ProfileSectionHeader>
-    </View>
-  )
-}
 
 export function NotificationPrefsBody() {
   const styles = useStyles()
@@ -42,27 +32,31 @@ export function NotificationPrefsBody() {
 
   const query = useNotificationPrefs()
   const update = useUpdateNotificationPrefs()
-  const toast = useToast()
   const prefs = query.data
-
-  const onSaveError = useCallback(
-    () => toast.show(t("save_error"), { variant: "error" }),
-    [toast, t],
+  // A failed save keeps its reason under the switch that failed until the next save succeeds (S36: no fading
+  // toast for an error the person has to act on); the switch itself snaps back through the optimistic rollback.
+  type PrefKey = keyof NotificationPrefsDTO
+  const [failedKey, setFailedKey] = useState<PrefKey | null>(null)
+  const handlersFor = useCallback(
+    (key: PrefKey) => ({ onError: () => setFailedKey(key), onSuccess: () => setFailedKey(null) }),
+    [],
   )
+  const subFor = (key: PrefKey, helper: string) =>
+    failedKey === key ? { sub: t("save_error"), subTone: "danger" as const } : { sub: helper }
 
   const onTogglePush = useCallback(
     (next: boolean) => {
-      update.mutate({ push: next }, { onError: onSaveError })
+      update.mutate({ push: next }, handlersFor("push"))
       if (next && push.isAvailable()) void push.registerForToken()
     },
-    [update, push, onSaveError],
+    [update, push, handlersFor],
   )
 
   const onToggle = useCallback(
     (key: keyof NotificationPrefsDTO, next: boolean) => {
-      update.mutate({ [key]: next }, { onError: onSaveError })
+      update.mutate({ [key]: next }, handlersFor(key))
     },
-    [update, onSaveError],
+    [update, handlersFor],
   )
 
   if (!isAuthenticated && !isPending) {
@@ -117,43 +111,36 @@ export function NotificationPrefsBody() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-        <SectionLabel>{t("push.section")}</SectionLabel>
-        <Toggle
+      <SettingsSection>
+        <SettingsRow
           label={t("push.label")}
-          helper={t("push.helper")}
-          value={prefs.push}
-          onValueChange={onTogglePush}
+          {...subFor("push", t("push.helper"))}
+          toggle={{ value: prefs.push, onValueChange: onTogglePush }}
         />
+      </SettingsSection>
 
-        <View style={styles.sectionGap}>
-          <SectionLabel>{t("categories.section")}</SectionLabel>
-          <View style={styles.group}>
-            <Toggle
-              label={t("categories.reportUpdates.label")}
-              helper={t("categories.reportUpdates.helper")}
-              value={prefs.reportUpdates}
-              onValueChange={(v) => onToggle("reportUpdates", v)}
-            />
-            <Toggle
-              label={t("categories.eventChat.label")}
-              helper={t("categories.eventChat.helper")}
-              value={prefs.cleanupChat}
-              onValueChange={(v) => onToggle("cleanupChat", v)}
-            />
-            <Toggle
-              label={t("categories.mentions.label")}
-              helper={t("categories.mentions.helper")}
-              value={prefs.mentions ?? true}
-              onValueChange={(v) => onToggle("mentions", v)}
-            />
-            <Toggle
-              label={t("categories.follows.label")}
-              helper={t("categories.follows.helper")}
-              value={prefs.follows}
-              onValueChange={(v) => onToggle("follows", v)}
-            />
-          </View>
-        </View>
+      <SettingsSection label={t("categories.section")} dividerInset="text" style={styles.sectionGap}>
+        <SettingsRow
+          label={t("categories.reportUpdates.label")}
+          {...subFor("reportUpdates", t("categories.reportUpdates.helper"))}
+          toggle={{ value: prefs.reportUpdates, onValueChange: (v) => onToggle("reportUpdates", v) }}
+        />
+        <SettingsRow
+          label={t("categories.eventChat.label")}
+          {...subFor("cleanupChat", t("categories.eventChat.helper"))}
+          toggle={{ value: prefs.cleanupChat, onValueChange: (v) => onToggle("cleanupChat", v) }}
+        />
+        <SettingsRow
+          label={t("categories.mentions.label")}
+          {...subFor("mentions", t("categories.mentions.helper"))}
+          toggle={{ value: prefs.mentions ?? true, onValueChange: (v) => onToggle("mentions", v) }}
+        />
+        <SettingsRow
+          label={t("categories.follows.label")}
+          {...subFor("follows", t("categories.follows.helper"))}
+          toggle={{ value: prefs.follows, onValueChange: (v) => onToggle("follows", v) }}
+        />
+      </SettingsSection>
       </ScrollView>
   )
 }
@@ -165,18 +152,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
+    paddingTop: t.space["4"],
     paddingBottom: t.space["10"],
   },
   stateFill: {
     flex: 1,
-  },
-
-  sectionLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    marginBottom: t.space["3"],
   },
   sectionGap: {
     marginTop: t.space["6"],
@@ -184,8 +164,4 @@ const useStyles = makeThemedStyles((t) => ({
   skeletonLabel: {
     marginBottom: t.space["3"],
   },
-  group: {
-    gap: t.space["3"],
-  },
-
 }))

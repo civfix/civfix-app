@@ -257,7 +257,7 @@ describe("SearchResults renders one coherent state at a time", () => {
   it("gates every section header on the SETTLED results phase, never on a per-query flag", () => {
     expect(source).toMatch(/data=\{view\.phase === "results" \? rows : NO_ROWS\}/)
     for (const section of ["events", "reports", "people"]) {
-      expect(model).toMatch(new RegExp(`if \\(hits\\.${section}\\.length > 0\\) \\{`))
+      expect(model).toMatch(new RegExp(`group === "${section}" && hits\\.${section}\\.length > 0`))
     }
     expect(source).not.toMatch(/peopleLoading/)
     expect(source).not.toMatch(/anyLoading/)
@@ -280,8 +280,8 @@ describe("SearchResults renders one coherent state at a time", () => {
     expect(source).toMatch(/view\.phase === "loading" \? \(/)
     expect(source).toContain("ListEmptyComponent={phaseState}")
     expect(source).toMatch(/<SkeletonGroup>/)
-    expect(source).toMatch(/<SkeletonList rows=\{\d+\} kind="report" style=\{styles\.group\} \/>/)
-    expect(source).toMatch(/<SkeletonList rows=\{\d+\} kind="person" style=\{styles\.group\} \/>/)
+    expect(source).toMatch(/<SkeletonList rows=\{\d+\} kind="report" \/>/)
+    expect(source).toMatch(/<PersonRowSkeleton\b/)
     expect(source).not.toMatch(/LoadingState/)
     expect(source).not.toMatch(/ActivityIndicator/)
   })
@@ -326,7 +326,8 @@ describe("SearchResults renders one coherent state at a time", () => {
 
   it("renders the empty state only on the empty phase", () => {
     expect(source).toMatch(/view\.phase === "empty" \? \(/)
-    expect(source).toMatch(/title=\{t\("search\.no_results_title"\)\}/)
+    expect(source).toMatch(/title=\{emptyTitle\}/)
+    expect(source).toMatch(/const emptyTitle = t\("search\.no_matches", \{ query: rawQuery \}\)/)
     expect(source).not.toMatch(/groups\.length === 0 && !anyLoading/)
   })
 

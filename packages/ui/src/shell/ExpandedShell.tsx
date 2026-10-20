@@ -10,6 +10,7 @@ import {
 } from "react-native"
 import { motion, makeThemedStyles, useTheme, webCursorColResize, focusRingProps } from "../theme"
 import { useT } from "../i18n"
+import { useAuthState } from "../data"
 import { useNavStore, titleForEntry, titleParamsForEntry, type DetailEntry, type View as NavView } from "../nav"
 import { AppPromoCard } from "../promo"
 import { defaultRenderBody } from "./BodyRouter"
@@ -92,6 +93,7 @@ export function ExpandedShell({
   const th = useTheme()
   const { t } = useT("nav")
   useRetireMapHintOnUse()
+  const { isAuthenticated } = useAuthState()
   const { width, height } = useWindowDimensions()
   const liveStack = useNavStore((s) => s.stack)
   const liveActive = useNavStore((s) => s.active)
@@ -233,7 +235,7 @@ export function ExpandedShell({
                 <PanelHeader
                   title={title}
                   showBack={showBackAffordance({ stack: held.stack, mode: "expanded" })}
-                  trailingAction={detailTrailingActionFor(held.active)}
+                  trailingAction={detailTrailingActionFor(held.active, isAuthenticated)}
                 />
               ) : null}
               <Body entry={held.active} view={held.view} renderBody={renderBody} />

@@ -9,7 +9,6 @@ import {
   PROFILE_TAB_ORDER,
   buildProfileTabsModel,
 } from "../profileTabsModel"
-import { SEARCH_RESULT_CARD_LAYOUT } from "../search/searchResultsModel"
 
 const repostedEvent = {
   id: "event-riverwalk",
@@ -72,7 +71,4 @@ describe("secondary portrait behavior models", () => {
     ).toBe("posts")
   })
 
-  it("defines individual search cards instead of a divided group surface", () => {
-    expect(SEARCH_RESULT_CARD_LAYOUT).toEqual({ gap: 8, radius: 16 })
-  })
 })

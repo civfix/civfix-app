@@ -11,7 +11,7 @@
     "followers": "Followers",
     "following": "Following",
     "activity": "Notifications",
-    "notification_prefs": "Notifications",
+    "notification_prefs": "Notification settings",
     "profile": "You",
     "blocked": "Blocked accounts",
     "language_settings": "Language",
@@ -74,7 +74,8 @@
       "collapsed": "Collapsed",
       "half": "Half open",
       "full": "Fully open"
-    }
+    },
+    "notification_settings": "Notification settings"
   },
   "fallback_you": "You"
 }

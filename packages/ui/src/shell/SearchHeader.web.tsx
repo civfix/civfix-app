@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { View, Pressable, TextInput } from "react-native"
-import { focusRingProps, space, useTheme, webCursor, webHover, webTransition } from "../theme"
+import { focusRingProps, space, useTheme, webCursor, webHover, webInputReset, webTransition } from "../theme"
 import { Icon, iconMap, type LucideIcon } from "../typography"
 import { Avatar } from "../primitives"
 import { useT } from "../i18n"
@@ -26,6 +26,7 @@ function SearchPill({
 }) {
   const styles = useSearchHeaderStyles()
   const th = useTheme()
+  const [focused, setFocused] = useState(false)
   const field = (
     <>
       <Icon icon={iconMap.Search} size="md" color={th.colors.text3} />
@@ -33,18 +34,26 @@ function SearchPill({
         value={value}
         placeholder={placeholder}
         placeholderTextColor={th.colors.text3}
-        style={styles.input}
+        style={[styles.input, webInputReset]}
         returnKeyType="search"
         onChangeText={onChangeText}
-        onFocus={onFocus}
-        onBlur={onBlur}
+        onFocus={() => {
+          setFocused(true)
+          onFocus()
+        }}
+        onBlur={() => {
+          setFocused(false)
+          onBlur?.()
+        }}
       />
       {mode === "people" ? <Icon icon={iconMap.Users} size="md" color={th.colors.text3} /> : null}
     </>
   )
-  if (!docked) return <View style={styles.search}>{field}</View>
+  // The browser's own outline drew a box inside the capsule; the focus ring belongs to the capsule, the
+  // shape a person sees as the field.
+  if (!docked) return <View style={[styles.search, focused ? styles.focused : null]}>{field}</View>
   return (
-    <View style={[styles.dockedSearch, th.shadows.overlay]}>
+    <View style={[styles.dockedSearch, th.shadows.overlay, focused ? styles.focused : null]}>
       <BarGlass />
       <View style={styles.dockedSearchContent}>{field}</View>
     </View>

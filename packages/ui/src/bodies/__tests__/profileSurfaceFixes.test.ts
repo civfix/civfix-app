@@ -1,17 +1,18 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { expectThemeHitSlop, surfaceSource } from "../../__tests__/sourceGuards"
+import { surfaceSource } from "../../__tests__/sourceGuards"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 
 describe("another person's profile", () => {
   const src = surfaceSource("personDetail")
 
-  it("labels past events in the past tense, as the own profile does", () => {
-    expect(src).toContain('role={t("profile-view:events.badge_hosted")}')
-    expect(src).toContain('role={t("profile-view:events.badge_went")}')
-    expect(src.match(/role=\{t\("events\.role_hosting"\)\}/g) ?? []).toHaveLength(1)
-    expect(src.match(/role=\{t\("events\.role_going"\)\}/g) ?? []).toHaveLength(1)
+  it("draws its events tab with the own profile's section, so both read the same roles and tenses", () => {
+    expect(src).toMatch(/<ProfileEventsSection\b[^>]*viewer="public"/)
+    const events = read("../profile/ProfileEventsSection.tsx")
+    for (const key of ["role_hosting", "role_going", "role_hosted", "role_went"]) {
+      expect(events).toContain(`t("events.${key}")`)
+    }
   })
 
   it("confirms a block in the house danger dialog with a destructive confirm and a busy state", () => {
@@ -25,12 +26,12 @@ describe("another person's profile", () => {
 })
 
 describe("blocked accounts", () => {
-  it("exposes the unblock in-flight state and reaches 44pt", () => {
+  it("unblocks through the shared Button, whose loading state is the in-flight state and whose box is 44pt", () => {
     const src = read("../BlockedAccountsBody.tsx")
-    expect(src).toContain("accessibilityState={{ disabled: pending, busy: pending }}")
-    expect(src).toContain("hitSlop={UNBLOCK_HIT_SLOP}")
-    expectThemeHitSlop(src)
-    expect(src).toContain("const UNBLOCK_HIT_SLOP = hitSlopToTarget(UNBLOCK_HEIGHT)")
+    expect(src).toMatch(/<PersonRow\b/)
+    expect(src).toMatch(/<Button\b[\s\S]{0,300}loading=\{pending\}/)
+    expect(src).toContain('accessibilityLabel={t("row.unblockA11y", { name: person.name })}')
+    expect(src).not.toMatch(/<Pressable\b/)
   })
 })
 
@@ -43,11 +44,11 @@ describe("notifications list", () => {
     )
   })
 
-  it("announces the body and the time, not only the title", () => {
-    expect(src).toContain("const a11yDetails = [item.body, timeAgo(item.createdAt)].filter(Boolean)")
+  it("announces the sentence, the detail and the time, with unread spoken", () => {
     expect(src).toMatch(
-      /accessibilityLabel=\{item\.read\s*\? \[item\.title, \.\.\.a11yDetails\]\.join\(", "\)\s*: \[t\("row\.unreadSuffix", \{ title: item\.title \}\), \.\.\.a11yDetails\]\.join\(", "\)\}/,
+      /const label = \[item\.read \? headline : t\("row\.unreadSuffix", \{ title: headline \}\), detail, age\]/,
     )
+    expect(src).toContain("accessibilityLabel={label}")
   })
 })
 
@@ -59,19 +60,19 @@ describe("service-hours transcript card", () => {
     expect(src).not.toContain(".catch(() => {})")
   })
 
-  it("brings the revoke link and both confirm buttons to the 44pt floor", () => {
-    expect(src).toContain("hitSlop={REVOKE_LINK_HIT_SLOP}")
-    expect(src.match(/hitSlop=\{CONFIRM_BTN_HIT_SLOP\}/g) ?? []).toHaveLength(2)
-    expectThemeHitSlop(src)
-    expect(src).toMatch(/top: hitSlopToTarget\(CONFIRM_BTN_HEIGHT\),\s*bottom: hitSlopToTarget\(CONFIRM_BTN_HEIGHT\),/)
+  it("draws revoke and both confirm buttons with the shared Button, which owns the 44pt target", () => {
+    const revoke = read("../profile/certificate/CertificateRevokeControl.tsx")
+    expect(revoke.match(/<Button\b/g) ?? []).toHaveLength(3)
+    expect(revoke).toMatch(/variant="destructive"/)
+    expect(revoke).not.toMatch(/<Pressable\b/)
   })
 })
 
 describe("profile invitations", () => {
   it("keeps the invitations that loaded when the other source failed", () => {
     const card = read("../profile/InvitationsCard.tsx")
-    expect(card).toMatch(/if \(errorNotice && slice\.total === 0\)/)
-    expect(card).toMatch(/onDecline=\{onDeclineOrgInvite\}\s*\/>\s*\)\)\}\s*\{errorNotice\}\s*<\/SectionCard>/)
+    expect(card).toMatch(/if \(slice\.total === 0 && !errorNotice\) return null/)
+    expect(card).toMatch(/\)\}\s*\{errorNotice\}\s*<\/View>/)
   })
 
   it("exposes the decline link as disabled while the invite is in flight", () => {
@@ -81,10 +82,12 @@ describe("profile invitations", () => {
   })
 })
 
-describe("profile events segment control", () => {
-  it("reaches 44pt vertically and answers a press", () => {
+describe("profile events tab", () => {
+  it("lists Upcoming and Past as plain sections, with no second segmented control under the tabs", () => {
     const src = read("../profile/ProfileEventsSection.tsx")
-    expect(src).toContain("hitSlop={{ top: 5, bottom: 5 }}")
-    expect(src).toContain("pressed && !selected ? styles.segBtnPressed : null")
+    expect(src).not.toMatch(/accessibilityRole="tablist"/)
+    expect(src).not.toMatch(/segBtn/)
+    expect(src.match(/<SectionHeader\b/g) ?? []).toHaveLength(2)
+    expect(src).toMatch(/<EventRowView\b/)
   })
 })

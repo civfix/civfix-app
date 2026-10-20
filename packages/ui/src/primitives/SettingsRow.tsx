@@ -1,6 +1,6 @@
 import React from "react"
 import { View, StyleSheet, type StyleProp, type ViewStyle } from "react-native"
-import { makeThemedStyles } from "../theme"
+import { makeThemedStyles, useTheme } from "../theme"
 import { Text, type IconName } from "../typography"
 import { ToggleRowContent } from "./ToggleRowContent"
 import { ListRow, RowIcon, LIST_DIVIDER_INSET, LIST_ROW_MIN_HEIGHT } from "./ListRow"
@@ -17,6 +17,8 @@ export interface SettingsRowProps {
   label: string
   icon?: IconName
   sub?: string
+  /** `danger` when the sub line reports a failure on this row (a save that didn't go through). */
+  subTone?: "default" | "danger"
   value?: string
   onPress?: () => void
   toggle?: SettingsToggleBinding
@@ -29,6 +31,8 @@ export interface SettingsRowProps {
 export interface SettingsSectionProps {
   label?: string
   children: React.ReactNode
+  /** `text` when the rows carry no leading icon, so the divider starts where the labels do. */
+  dividerInset?: "icon" | "text"
   style?: StyleProp<ViewStyle>
 }
 
@@ -36,7 +40,7 @@ export interface SettingsSectionProps {
  * A grouped-list section: the quiet section header, then the rows on one surface. The surface is a fill
  * step on the grouped ground (no border, no shadow), the platform settings idiom.
  */
-export function SettingsSection({ label, children, style }: SettingsSectionProps) {
+export function SettingsSection({ label, children, dividerInset = "icon", style }: SettingsSectionProps) {
   const styles = useStyles()
   const rows = React.Children.toArray(children).filter(Boolean)
   return (
@@ -45,7 +49,7 @@ export function SettingsSection({ label, children, style }: SettingsSectionProps
       <View style={styles.card}>
         {rows.map((row, index) => (
           <React.Fragment key={React.isValidElement(row) && row.key != null ? row.key : index}>
-            {index > 0 ? <View style={styles.divider} /> : null}
+            {index > 0 ? <View style={[styles.divider, dividerInset === "text" ? styles.dividerText : null]} /> : null}
             {row}
           </React.Fragment>
         ))}
@@ -58,6 +62,7 @@ export function SettingsRow({
   label,
   icon,
   sub,
+  subTone = "default",
   value,
   onPress,
   toggle,
@@ -67,6 +72,7 @@ export function SettingsRow({
   accessibilityLabel,
 }: SettingsRowProps) {
   const styles = useStyles()
+  const th = useTheme()
   const destructive = variant === "destructive"
   const leading = icon ? <RowIcon icon={icon} tone={destructive ? "danger" : "neutral"} /> : undefined
 
@@ -86,7 +92,12 @@ export function SettingsRow({
               {label}
             </Text>
             {sub ? (
-              <Text variant="footnote" numberOfLines={2}>
+              <Text
+                variant="footnote"
+                numberOfLines={2}
+                color={subTone === "danger" ? th.colors.danger : undefined}
+                accessibilityLiveRegion={subTone === "danger" ? "polite" : undefined}
+              >
                 {sub}
               </Text>
             ) : null}
@@ -124,6 +135,9 @@ const useStyles = makeThemedStyles((t) => ({
     height: StyleSheet.hairlineWidth,
     backgroundColor: t.colors.separator,
     marginLeft: LIST_DIVIDER_INSET,
+  },
+  dividerText: {
+    marginLeft: t.space["4"],
   },
   toggleRow: {
     flexDirection: "row",

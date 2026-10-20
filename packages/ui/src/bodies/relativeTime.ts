@@ -14,8 +14,16 @@ export function listTimeAgo(iso: string, opts: ListTimeAgoOptions = {}): string 
   })
 }
 
+/** Under a tenth of a mile, a one-decimal mile rounds to "0.0 mi", which reads as "here"; feet say how far. */
+const FEET_PER_MILE = 5280
+const FEET_STEP = 50
+
 export function distanceLabel(dist: number | null | undefined, locale = "en"): string {
   if (dist == null || Number.isNaN(dist)) return ""
+  if (dist < 0.1) {
+    const feet = Math.max(FEET_STEP, Math.round((dist * FEET_PER_MILE) / FEET_STEP) * FEET_STEP)
+    return `${feet.toLocaleString(locale, { useGrouping: false })} ft`
+  }
   const digits = dist < 10 ? 1 : 0
   const value = dist.toLocaleString(locale, {
     minimumFractionDigits: digits,

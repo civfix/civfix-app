@@ -48,7 +48,7 @@ export function PersonModerationLayer({
       <ModalCardSheet
         visible={confirmingBlock}
         onClose={closeBlockConfirm}
-        title={t("block.confirm")}
+        title={t("block.title", { name })}
         dismissLabel={t("block.cancel")}
         actions={
           <>
@@ -63,7 +63,7 @@ export function PersonModerationLayer({
         }
       >
         <Text variant="footnote" style={styles.confirmText}>
-          {t("block.confirm_message", { name })}
+          {t("block.body")}
         </Text>
       </ModalCardSheet>
 

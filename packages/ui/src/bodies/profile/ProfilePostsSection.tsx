@@ -1,12 +1,11 @@
 import React from "react"
-import { View, Pressable } from "react-native"
+import { View } from "react-native"
 import type { PostDTO } from "@civfix/contract"
-import { makeThemedStyles, focusRingProps, webCursorPointer, webTransition, MIN_TOUCH_TARGET } from "../../theme"
-import { Text } from "../../typography"
+import { makeThemedStyles } from "../../theme"
+import { iconMap } from "../../typography"
+import { Button, EmptyState, ListRow, RowIcon, SkeletonList } from "../../primitives"
 import { useT } from "../../i18n"
 import { PostCard } from "../PostCard"
-import { ProfileSectionHeader } from "./SectionHeadings"
-import { useSectionStyles } from "./sectionStyles"
 import { PROFILE_TIMELINE_BLEED, ProfileTimelineLane } from "./ProfileTimelineLane"
 
 export interface ProfilePosts {
@@ -16,47 +15,48 @@ export interface ProfilePosts {
   hasMore: boolean
   isLoadingMore: boolean
   onLoadMore?: () => void
+  onRetry?: () => void
 }
 
 export interface ProfilePostsSectionProps {
   posts: ProfilePosts
+  /** Your own profile only: saved posts are private, so the row lives where only you see it. */
   onOpenSaved?: () => void
 }
 
 export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionProps) {
   const styles = useStyles()
-  const sectionStyles = useSectionStyles()
   const { t } = useT("profile-view")
   return (
     <>
-      <View style={styles.headRow}>
-        <ProfileSectionHeader>{t("posts.section")}</ProfileSectionHeader>
-        {onOpenSaved ? (
-          <Pressable
-            onPress={onOpenSaved}
-            accessibilityRole="button"
-            accessibilityLabel={t("posts.saved_a11y")}
-            {...focusRingProps}
-            style={({ pressed }) => [
-              styles.saved,
-              webCursorPointer,
-              webTransition,
-              pressed ? styles.savedPressed : null,
-            ]}
-          >
-            <Text variant="captionStrong" style={styles.savedText}>{t("posts.saved")}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {onOpenSaved ? (
+        <ListRow
+          inset="none"
+          leading={<RowIcon icon="Bookmark" />}
+          title={t("posts.saved")}
+          titleLines={1}
+          onPress={onOpenSaved}
+          accessibilityLabel={t("posts.saved_a11y")}
+          chevron
+        />
+      ) : null}
       {posts.isLoading ? (
-        <Text variant="footnote" style={sectionStyles.empty}>{t("posts.loading")}</Text>
+        <View style={styles.loading}>
+          <SkeletonList rows={3} kind="text" />
+        </View>
       ) : posts.isError ? (
-        <Text variant="footnote" style={sectionStyles.empty}>{t("posts.error")}</Text>
+        <EmptyState
+          kind="error"
+          variant="inline"
+          icon={iconMap.CloudOff}
+          title={t("posts.error")}
+          onRetry={posts.onRetry}
+        />
       ) : posts.items.length === 0 ? (
-        <Text variant="footnote" style={sectionStyles.empty}>{t("posts.empty")}</Text>
+        <EmptyState variant="inline" icon={iconMap.MessagesSquare} title={t("posts.empty")} />
       ) : (
         <>
-          <View style={styles.lane}>
+          <View style={onOpenSaved ? styles.laneAfterRow : styles.lane}>
             <ProfileTimelineLane bleed={PROFILE_TIMELINE_BLEED}>
               {posts.items.map((post) => (
                 <PostCard key={post.id} post={post} />
@@ -64,21 +64,16 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
             </ProfileTimelineLane>
           </View>
           {posts.hasMore && posts.onLoadMore ? (
-            <Pressable
-              onPress={posts.onLoadMore}
-              disabled={posts.isLoadingMore}
-              accessibilityRole="button"
-              accessibilityLabel={t("posts.load_more_a11y")}
-              {...focusRingProps}
-              style={({ pressed }) => [
-                sectionStyles.loadMore,
-                pressed ? sectionStyles.loadMorePressed : null,
-              ]}
-            >
-              <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
-                {posts.isLoadingMore ? t("posts.loading_more") : t("posts.load_more")}
-              </Text>
-            </Pressable>
+            <View style={styles.more}>
+              <Button
+                label={t("posts.load_more")}
+                accessibilityLabel={t("posts.load_more_a11y")}
+                variant="secondary"
+                size="compact"
+                loading={posts.isLoadingMore}
+                onPress={posts.onLoadMore}
+              />
+            </View>
           ) : null}
         </>
       )}
@@ -88,27 +83,16 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
 
 const useStyles = makeThemedStyles((t) => ({
   lane: {
-    marginTop: t.space["3"],
-    marginBottom: t.space["4"],
+    marginTop: t.space["1"],
   },
-  headRow: {
-    flexDirection: "row",
+  laneAfterRow: {
+    marginTop: t.space["2"],
+  },
+  loading: {
+    paddingTop: t.space["2"],
+  },
+  more: {
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: t.space["3"],
-  },
-  saved: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    alignItems: "flex-end",
-    paddingLeft: t.space["3"],
-    borderRadius: t.radius.xs,
-  },
-  savedPressed: {
-    opacity: 0.7,
-  },
-  savedText: {
-    color: t.colors.text2,
-    textDecorationLine: "underline",
+    paddingVertical: t.space["4"],
   },
 }))

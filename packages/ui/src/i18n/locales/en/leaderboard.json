@@ -1,6 +1,6 @@
 {
   "scope": "Volunteer hours credited at events in {{name}}",
-  "hours_unit": "{{hours}} hrs",
+  "hours_unit": "{{hours}} hours",
   "row": {
     "a11y": "{{rank}}. {{name}}, {{hours}} volunteer hours",
     "you": "You"

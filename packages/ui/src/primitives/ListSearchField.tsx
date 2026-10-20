@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
+import { Pressable, View, type StyleProp, type ViewStyle } from "react-native"
 import { focusRingProps, makeThemedStyles, useTheme, webInputReset, hitSlopToTarget, MIN_TOUCH_TARGET, inputFocusedStyle } from "../theme"
 import { Icon, iconMap } from "../typography"
 import { TextInput } from "./TextInput"
@@ -92,9 +92,9 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space["2"],
     marginBottom: t.space["2"],
     paddingHorizontal: t.space["3"],
-    backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
+    // A search field reads by its fill and its glyph, the platform search-bar idiom; a hairline on white
+    // measured 1.3:1 and the field all but disappeared.
+    backgroundColor: t.colors.fill,
     borderRadius: t.radius.md,
   },
   searchFieldFocused: inputFocusedStyle(t),
@@ -119,12 +119,12 @@ const useStyles = makeThemedStyles((t) => ({
     width: CLEAR_BTN_SIZE,
     height: CLEAR_BTN_SIZE,
     borderRadius: CLEAR_BTN_SIZE / 2,
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.separator,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
   },
   clearBtnPressed: {
-    backgroundColor: t.colors.separator,
+    backgroundColor: t.colors.outline,
   },
 }))

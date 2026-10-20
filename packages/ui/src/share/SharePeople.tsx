@@ -1,5 +1,5 @@
 import React, { memo, useCallback } from "react"
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native"
+import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
 import type { PersonDTO, UserSearchResultDTO } from "@civfix/contract"
 import {
   makeThemedStyles,
@@ -14,14 +14,13 @@ import {
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
 import { Avatar } from "../primitives/Avatar"
+import { PersonRow } from "../primitives/PersonRow"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { isShareRecipient, shareRecipientsSizing, type SharePeopleView } from "./shareSheetModel"
 
 const TILE_AVATAR = 56
-const ROW_AVATAR = 40
 const TILE_BADGE_SIZE = 20
 /** The row's selected badge and its empty checkbox share one footprint, so toggling never shifts the row. */
-const ROW_CHECK_SIZE = 22
 
 export interface SharePeopleProps {
   view: SharePeopleView
@@ -90,7 +89,7 @@ const PersonTile = memo(function PersonTile({
   )
 })
 
-const PersonRow = memo(function PersonRow({
+const RecipientRow = memo(function RecipientRow({
   person,
   selected,
   onToggle,
@@ -99,48 +98,15 @@ const PersonRow = memo(function PersonRow({
   selected: boolean
   onToggle: (person: UserSearchResultDTO) => void
 }) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("share-post")
   return (
-    <Pressable
+    <PersonRow
+      person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
+      selectable
+      selected={selected}
       onPress={() => onToggle(person)}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected }}
       accessibilityLabel={t("recipients.select_a11y", { name: person.displayName })}
-      {...focusRingProps}
-      style={(state) => [
-        styles.row,
-        webCursor(),
-        webTransition,
-        webHover(state) ? styles.hovered : null,
-        state.pressed ? styles.pressed : null,
-      ]}
-    >
-      <Avatar
-        name={person.displayName}
-        seed={person.id}
-        photoUrl={person.avatarUrl}
-        gradient={person.avatar ?? null}
-        size={ROW_AVATAR}
-        decorative
-      />
-      <View style={styles.rowMeta}>
-        <Text variant="headline" numberOfLines={1}>
-          {person.displayName}
-        </Text>
-        {person.handle.length > 0 ? (
-          <Text variant="caption" color={th.colors.text2} numberOfLines={1}>
-            @{person.handle}
-          </Text>
-        ) : null}
-      </View>
-      {selected ? (
-        <SelectedBadge size={ROW_CHECK_SIZE} />
-      ) : (
-        <View style={styles.rowCheckEmpty} />
-      )}
-    </Pressable>
+    />
   )
 })
 
@@ -158,7 +124,7 @@ export function SharePeople({ view, selected, query, searchPending, searchFailed
   )
   const renderRow = useCallback(
     ({ item }: { item: UserSearchResultDTO }) => (
-      <PersonRow person={item} selected={isShareRecipient(selected, item.id)} onToggle={onToggle} />
+      <RecipientRow person={item} selected={isShareRecipient(selected, item.id)} onToggle={onToggle} />
     ),
     [selected, onToggle],
   )
@@ -265,24 +231,5 @@ const useStyles = makeThemedStyles((t) => ({
   },
   pressed: {
     opacity: PRESSED_OPACITY,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["2"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  rowMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  rowCheckEmpty: {
-    width: ROW_CHECK_SIZE,
-    height: ROW_CHECK_SIZE,
-    borderRadius: ROW_CHECK_SIZE / 2,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
   },
 }))

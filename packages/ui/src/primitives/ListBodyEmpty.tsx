@@ -27,6 +27,11 @@ export interface ListBodyEmptyProps<P extends ListBodyPhase> {
   skeletonRows?: number
   /** Required for a list that can fail: the error state offers Try again instead of a dead end. */
   onRetry?: () => void
+  /**
+   * `inline` puts a filter miss directly under the field that caused it, where the keyboard leaves it in view;
+   * a whole-page state stays centred.
+   */
+  noMatchPlacement?: "centred" | "inline"
 }
 
 export function ListBodyEmpty<P extends ListBodyPhase>({
@@ -35,6 +40,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
   skeleton,
   skeletonRows,
   onRetry,
+  noMatchPlacement = "centred",
 }: ListBodyEmptyProps<P>) {
   const copies = copy as Partial<ListBodyCopies>
   if (phase === "loading") {
@@ -60,7 +66,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
     return (
       <EmptyState
         kind="filtered"
-        variant="detail"
+        variant={noMatchPlacement === "inline" ? "inline" : "detail"}
         icon={iconMap.Search}
         title={copies.noMatch.title}
         body={copies.noMatch.body}

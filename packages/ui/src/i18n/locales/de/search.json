@@ -13,9 +13,8 @@
     "a11y": "Freiwilligen-Bestenliste öffnen"
   },
   "results": {
-    "title": "Suchergebnisse",
-    "count_one": "{{count}} Treffer",
-    "count_other": "{{count}} Treffer"
+    "count_one": "{{count}} Person",
+    "count_other": "{{count}} Personen"
   },
   "row": {
     "view_profile_a11y": "{{name}}, Profil anzeigen",
@@ -24,19 +23,19 @@
   "empty": {
     "prompt": {
       "title": "Noch keine Vorschläge",
-      "body": "Suche Personen nach Name oder @handle."
+      "body": "Suche jemanden über den @Namen."
     },
     "error": {
-      "title": "Suche fehlgeschlagen",
-      "body": "civfix konnte nicht erreicht werden. Überprüfe deine Verbindung und versuche es erneut."
+      "title": "Personensuche fehlgeschlagen",
+      "body": "Prüfe deine Verbindung und versuche es erneut."
     },
     "no_results": {
       "title": "Niemanden gefunden",
-      "body": "Kein Konto entspricht \"@{{handle}}\". Prüfe die Schreibweise oder probiere einen anderen Handle."
+      "body": "Kein @Name beginnt mit \"@{{handle}}\". Prüfe die Schreibweise."
     },
     "signed_out": {
-      "title": "Melde dich an, um Personen zu suchen",
-      "body": "Für die Suche nach Personen per Name oder @handle brauchst du ein Konto."
+      "title": "Melde dich an, um Leute zu finden",
+      "body": "Mit einem Konto findest du Leute über ihren @Namen und folgst ihren Meldungen und Events."
     }
   }
 }

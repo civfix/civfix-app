@@ -1,22 +1,21 @@
 {
   "signedOut": {
-    "title": "Sign in to manage notifications",
-    "body": "Choose what civfix notifies you about and set your privacy preferences once you sign in."
+    "title": "Sign in to choose your notifications",
+    "body": "Pick what civfix tells you about: report updates, chats, mentions and new followers."
   },
   "error": {
-    "title": "Could not load preferences",
-    "body": "We could not reach civfix. Check your connection and try again."
+    "title": "Couldn't load your notification settings",
+    "body": "Check your connection and try again."
   },
   "push": {
-    "section": "Push",
     "label": "Push notifications",
-    "helper": "Allow civfix to send notifications to this device."
+    "helper": "Alerts on this device for what you turn on below."
   },
   "categories": {
-    "section": "What you hear about",
+    "section": "Notify me about",
     "reportUpdates": {
       "label": "Report updates",
-      "helper": "Status changes on issues you reported or follow."
+      "helper": "Status changes on reports you filed or follow."
     },
     "eventChat": {
       "label": "Group chats",
@@ -24,7 +23,7 @@
     },
     "mentions": {
       "label": "Mentions",
-      "helper": "When someone @-mentions you in a comment or chat."
+      "helper": "When someone mentions you in a post, reply or chat."
     },
     "follows": {
       "label": "New followers",

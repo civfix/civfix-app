@@ -1,10 +1,7 @@
 import React, { useState } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
 import type { PersonDTO } from "@civfix/contract"
-import { DELETED_USER_LABEL } from "@civfix/contract"
-import { makeThemedStyles, useTheme, webTransition, webHover, webCursorPointer, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { Avatar, OrgAffiliationBadge, PopoverMenu, usePopoverAnchor, VerifiedBadge } from "../primitives"
+import { iconMap } from "../typography"
+import { IconButton, PersonRow, PopoverMenu, usePopoverAnchor } from "../primitives"
 import type { PopoverMenuItem, AnchorRect } from "../primitives"
 
 export interface RosterRowMenu {
@@ -17,40 +14,26 @@ export interface RosterRowProps {
   person: PersonDTO
   onOpenPerson: (navId: string) => void
   openA11yLabel: string
+  /** The person's part on this roster ("Owner", "Joined Oct 3"), read after the handle. */
+  meta?: string | null
   nameSuffix?: React.ReactNode
-  trailing?: React.ReactNode
   menu?: RosterRowMenu | null
 }
 
-const AVATAR_SIZE = 40
 const CLOSED = "closed"
 const ACTIONS = "actions"
 
-export function RosterRow({
-  person,
-  onOpenPerson,
-  openA11yLabel,
-  nameSuffix,
-  trailing,
-  menu,
-}: RosterRowProps) {
-  const styles = useStyles()
-  const th = useTheme()
+/**
+ * A person on a roster you may manage: the shared person row, with the manage menu as its one trailing
+ * control. The menu walks through its confirm steps in the same popover, so a removal is never one tap.
+ */
+export function RosterRow({ person, onOpenPerson, openA11yLabel, meta, nameSuffix, menu }: RosterRowProps) {
   const [menuStep, setMenuStep] = useState<string>(CLOSED)
   const [menuRect, setMenuRect] = useState<AnchorRect | null>(null)
   const { ref: menuAnchorRef, measure: measureMenu } = usePopoverAnchor(setMenuRect)
 
   if (person.deleted) {
-    return (
-      <View style={styles.row}>
-        <Avatar name={DELETED_USER_LABEL} seed={person.id} size={AVATAR_SIZE} />
-        <View style={styles.meta}>
-          <Text variant="headline" style={styles.deletedName} numberOfLines={1}>
-            {DELETED_USER_LABEL}
-          </Text>
-        </View>
-      </View>
-    )
+    return <PersonRow person={person} />
   }
 
   const navId = person.handle ?? person.id
@@ -64,60 +47,25 @@ export function RosterRow({
   }
 
   return (
-    <View style={styles.rowOuter}>
-      <Pressable
+    <>
+      <PersonRow
+        person={person}
+        meta={meta}
+        nameSuffix={nameSuffix}
         onPress={() => onOpenPerson(navId)}
-        accessibilityRole="button"
         accessibilityLabel={openA11yLabel}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.rowMain, pressed ? styles.rowPressed : null]}
-      >
-        <Avatar
-          name={person.name}
-          seed={person.id}
-          photoUrl={person.avatarUrl}
-          gradient={person.avatar ?? null}
-          size={AVATAR_SIZE}
-        />
-        <View style={styles.meta}>
-          <View style={styles.nameRow}>
-            <Text variant="headline" style={styles.name} numberOfLines={1}>
-              {person.name}
-            </Text>
-            {person.official ? <VerifiedBadge size="sm" /> : null}
-            {person.organization ? (
-              <OrgAffiliationBadge organization={person.organization} size="sm" interactive={false} />
-            ) : null}
-            {nameSuffix}
-          </View>
-          {person.handle ? (
-            <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
-              @{person.handle}
-            </Text>
-          ) : null}
-        </View>
-      </Pressable>
-      {trailing}
-      {hasKebab ? (
-        <Pressable
-          ref={menuAnchorRef}
-          onPress={openMenu}
-          accessibilityRole="button"
-          accessibilityLabel={menu?.a11yLabel ?? ""}
-          accessibilityState={{ expanded: menuStep !== CLOSED }}
-          hitSlop={6}
-          {...focusRingProps}
-          style={(state) => [
-            styles.kebab,
-            webTransition,
-            webCursorPointer,
-            webHover(state) ? styles.kebabHovered : null,
-            state.pressed ? styles.pressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text3} />
-        </Pressable>
-      ) : null}
+        trailing={
+          hasKebab ? (
+            <IconButton
+              ref={menuAnchorRef}
+              icon={iconMap.Ellipsis}
+              accessibilityLabel={menu?.a11yLabel ?? ""}
+              expanded={menuStep !== CLOSED}
+              onPress={openMenu}
+            />
+          ) : null
+        }
+      />
       {hasKebab ? (
         <>
           <PopoverMenu
@@ -137,68 +85,6 @@ export function RosterRow({
           ))}
         </>
       ) : null}
-    </View>
+    </>
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  rowOuter: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  rowMain: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["2"],
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["2"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  rowPressed: {
-    opacity: 0.7,
-  },
-  kebab: {
-    width: 32,
-    height: 32,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: t.space["2"],
-  },
-  kebabHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  pressed: {
-    opacity: 0.55,
-  },
-  meta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  name: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  deletedName: {
-    flexShrink: 1,
-    color: t.colors.text3,
-  },
-  handle: {
-    color: t.colors.text3,
-  },
-}))

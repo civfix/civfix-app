@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { getSearchBodyMode } from "../search/searchRecentStore"
-import { inlineEmptyHeight } from "../../primitives/stateViewModel"
 import { surfaceSource } from "../../__tests__/sourceGuards"
 
 describe("SearchBody state", () => {
@@ -95,13 +94,12 @@ describe("SearchBody top-anchored recents", () => {
     expect(source).not.toMatch(/useKeyboardInset\(\)/)
   })
 
-  it("the Discovery leaderboard section smuggled in none of the banned layout tokens", () => {
-    // `DiscoveryLeaderboard` is plain top-anchored content appended into the existing fragment, and it
-    // must stay that way. This asserts the section exists (so the guard cannot silently pass on a file that
-    // lost it) and then re-runs the whole ban list, because a future edit that "fixes" the void under a
-    // three-row preview would land HERE first.
-    expect(source).toMatch(/export function DiscoveryLeaderboard\(/)
-    expect(source).toMatch(/<DiscoveryLeaderboard\b/)
+  it("the Discovery previews smuggled in none of the banned layout tokens", () => {
+    // Discovery is plain top-anchored content appended into the existing fragment, and it must stay that
+    // way. This asserts the previews exist (so the guard cannot silently pass on a file that lost them)
+    // and then re-runs the whole ban list.
+    expect(source).toMatch(/export function Discovery\(/)
+    expect(source).toMatch(/<DiscoverySection\b/)
     for (const banned of [
       /contentContainerStyle=\{\[/,
       /contentPinned/,
@@ -113,112 +111,38 @@ describe("SearchBody top-anchored recents", () => {
     ]) {
       expect(source).not.toMatch(banned)
     }
-    // The resting surface still ends on the unconditional spacer, below this section.
     expect(source).toMatch(/\n\s*<View style=\{styles\.bottomPad\} \/>\n/)
   })
 })
 
 /**
- * The Discovery leaderboard's you-row depends on a SERVER threshold, not on anything visible here: the
- * route computes `viewerRank`/`viewerHours` only when the request's `limit` is at least 25 and omits both
- * keys otherwise. Asking for only the three rows rendered would make the row structurally unreachable,
- * so the request limit and the render limit are two different numbers, and this is the tripwire for
- * anyone who "optimises" them back into one.
+ * The resting page previews what is near the viewer in the same rows the results use. The volunteer
+ * leaderboard left the search page (it lives on People and behind the hours tab), so no ranking query runs
+ * on every search open.
  */
-describe("Discovery leaderboard asks for the extras threshold, renders the preview", () => {
+describe("Discovery draws the shared rows, without a leaderboard", () => {
   const source = surfaceSource("search")
 
-  it("requests LEADERBOARD_REQUEST_LIMIT, never the preview limit", () => {
-    expect(source).toContain("useJurisdictionLeaderboard(geo?.geoid, { limit: LEADERBOARD_REQUEST_LIMIT })")
-    expect(source).not.toContain("{ limit: LEADERBOARD_PREVIEW_LIMIT }")
+  it("renders reports, events and people through the shared row faces", () => {
+    expect(source).toMatch(/<ReportHitRow\b/)
+    expect(source).toMatch(/<EventHitRow\b/)
+    expect(source).toMatch(/<PersonRow\b/)
+    expect(source).not.toMatch(/SuggestedPersonCard/)
+    expect(source).not.toMatch(/RsvpPill/)
   })
 
-  it("keeps the you-row wired to the page the request returns, gated on the RENDER limit", () => {
-    // The rows shown are still three (`assembleSearchSuggestions` slices), so the "am I already above
-    // this list?" test stays keyed to the preview limit.
-    expect(source).toContain("viewerRank={leaderboardPage?.viewerRank ?? null}")
-    expect(source).toContain("viewerHours={leaderboardPage?.viewerHours ?? null}")
-    expect(source).toContain("viewerRank > LEADERBOARD_PREVIEW_LIMIT")
-  })
-})
-
-/**
- * An EMPTY board must still render the section. Almost no jurisdiction has any credited hours, so gating
- * the call site on `sections.leaderboard.length > 0` makes the whole section (header, "See all" and all)
- * vanish, while the FULL page shows a "be the first" empty state for the very same geoid.
- */
-describe("Discovery leaderboard survives an empty board", () => {
-  const source = surfaceSource("search")
-  const emptyNoticeHeight = inlineEmptyHeight
-  const LEGACY_EMPTY_CARD_HEIGHT = { titleOnly: 52, withBody: 94 }
-
-  it("gates the section on the query SETTLING, never on the row count", () => {
-    expect(source).toContain("const showLeaderboard = !!geo && leaderboardQuery.isSuccess")
-    // The row-count gate, in either of its two forms. `sections.leaderboard` is what gets RENDERED; it
-    // must not decide whether the section exists.
-    expect(source).not.toMatch(/geo && sections\.leaderboard\.length > 0/)
-    expect(source).not.toMatch(/sections\.leaderboard\.length > 0\s*\?\s*\(?\s*<DiscoveryLeaderboard/)
+  it("asks for no leaderboard and draws none", () => {
+    expect(source).not.toMatch(/useJurisdictionLeaderboard/)
+    expect(source).not.toMatch(/DiscoveryLeaderboard/)
+    expect(source).not.toMatch(/<LeaderboardRow\b/)
   })
 
-  it("renders the FULL page's empty copy rather than a second, drifting wording", () => {
-    // Cross-namespace `leaderboard:` keys, so the preview and LeaderboardBody say the same thing in all
-    // four locales without a new namespace to keep in sync.
-    expect(source).toContain('t("leaderboard:empty.title")')
-    expect(source).toContain('t("leaderboard:empty.body")')
-    expect(source).toContain("entries.length === 0")
-  })
-
-  it("plumbs participantCount, the count the server computes for exactly this reading", () => {
-    expect(source).toContain("participantCount={leaderboardPage?.participantCount ?? null}")
-    expect(source).toContain("participantCount === 0")
-  })
-
-  it("ends up SHORTER than the bespoke card it replaced, not taller", () => {
-    expect(emptyNoticeHeight(0)).toBeLessThan(LEGACY_EMPTY_CARD_HEIGHT.titleOnly)
-    expect(emptyNoticeHeight(2)).toBeLessThan(LEGACY_EMPTY_CARD_HEIGHT.withBody)
-    // One line of copy costs no more than one list row with a meta line.
-    expect(emptyNoticeHeight(1)).toBeLessThanOrEqual(64)
-  })
-
-  it("renders the empty branch through the compact shared primitive", () => {
-    expect(source).toMatch(/isEmpty \? \(\s*<View style=\{styles\.leaderboardEmpty\}>\s*<EmptyState\s+variant="inline"/)
-    expect(source).not.toMatch(/leaderboardEmptyTitle|leaderboardEmptyBody/)
-    expect(source).not.toMatch(/leaderboardEmpty: \{[^}]*paddingVertical/)
-  })
-
-  it("drops the section's own dead space when the board is empty", () => {
-    expect(source).toContain("const isEmpty = entries.length === 0")
-    expect(source).toContain("styles.sectionHeader, precededBySection ? styles.laterTitle : null")
-    expect(source).not.toContain("[styles.sectionHeader, styles.laterTitle]")
-    expect(source).toContain("precededBySection={sections.people.length > 0 || sections.events.length > 0}")
-    expect(source).toMatch(/\{name && !isEmpty \? \(/)
-    expect(source).not.toMatch(/\{name \? <Text style=\{styles\.leaderboardSub\}/)
-  })
-
-  it("keeps the empty-board branch free of the layout tokens the top-anchored recents ban", () => {
-    for (const banned of [
-      /contentContainerStyle=\{\[/,
-      /flexGrow/,
-      /justifyContent: "flex-end"/,
-      /useKeyboardInset/,
-      /keyboardReserve/,
-    ]) {
-      expect(source).not.toMatch(banned)
-    }
-  })
-})
-
-/**
- * The Discovery preview draws the SHARED row, not a second copy of it. A re-inlined row here is how the
- * search page and the host screens drift apart.
- */
-describe("the Discovery leaderboard draws the shared row", () => {
-  const source = surfaceSource("search")
-
-  it("imports LeaderboardRow from its own module and renders it for both the list and the you-row", () => {
-    expect(source).toContain('import { LeaderboardRow, sharedRanks } from "../LeaderboardRow"')
-    expect(source).not.toMatch(/LeaderboardHitRow/)
-    expect(source).toContain("<LeaderboardRow key={entry.userId} entry={entry} rank={ranks[i]} />")
-    expect(source).toContain("<LeaderboardRow key={youEntry.userId} entry={youEntry} you />")
+  it("orders the previews reports, events, people", () => {
+    const reports = source.indexOf("sections.reports.map")
+    const events = source.indexOf("sections.events.map")
+    const people = source.indexOf("sections.people.map")
+    expect(reports).toBeGreaterThan(-1)
+    expect(events).toBeGreaterThan(reports)
+    expect(people).toBeGreaterThan(events)
   })
 })

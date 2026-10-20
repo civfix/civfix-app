@@ -12,8 +12,8 @@
  *   3. The transcript stays TWO-PHASE. `mutateAsync` + an awaited open is precisely the shape the web
  *      popup blocker kills: `window.open` in a promise continuation has lost its user-activation token.
  *
- * Plus the two `typeMeta` cases in NotificationsBody, which are trivially droppable in a merge and whose
- * absence is invisible (both bells silently fall through to the generic grey `Bell`).
+ * Plus the two `notificationGlyph` cases in notificationsModel, which are trivially droppable in a merge
+ * and whose absence is invisible (both rows silently fall through to the generic `Bell`).
  */
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
@@ -21,7 +21,7 @@ import { surfaceSource } from "../../__tests__/sourceGuards"
 
 const section = readFileSync(new URL("../profile/ServiceHoursSection.tsx", import.meta.url), "utf8")
 const certificate = surfaceSource("certificateCard")
-const notifications = readFileSync(new URL("../NotificationsBody.tsx", import.meta.url), "utf8")
+const notifications = readFileSync(new URL("../notificationsModel.ts", import.meta.url), "utf8")
 const privacy = readFileSync(new URL("../SettingsPrivacyBody.tsx", import.meta.url), "utf8")
 const prefs = readFileSync(new URL("../NotificationPrefsBody.tsx", import.meta.url), "utf8")
 
@@ -48,8 +48,8 @@ describe("service-hours profile surfaces", () => {
     for (const source of [section, certificate]) {
       expect(code(source)).not.toMatch(/\b(?:theme|t|th)\.colors\.accent\b(?!Text)/)
     }
-    // The ledger's hours column and the visibility indicator are the coral-ink call sites.
-    expect(section).toContain("t.colors.text")
+    // Text ink comes from the text roles, never the action fill.
+    expect(code(section)).not.toMatch(/color(?:=\{|: )[^,}]*colors\.action/)
   })
 
   it("issues the transcript in two phases so the open press keeps its user-activation token", () => {
@@ -68,14 +68,13 @@ describe("service-hours profile surfaces", () => {
     expect(slot).toBeGreaterThan(-1)
     expect(hours).toBeLessThan(fallback)
     expect(slot).toBeLessThan(fallback)
-    expect(notifications).toContain('glyph: "ClipboardList"')
+    expect(notifications.slice(slot, fallback)).toContain('return "ClipboardList"')
   })
 
   it("renders the by-organization chips on BOTH hours surfaces, capped at three", () => {
     const body = code(section)
     expect(body).toContain("const MAX_ORGANIZATION_CHIPS = 3")
-    expect(body).toContain("<OrganizationChips")
-    expect(body).toContain("items.slice(0, MAX_ORGANIZATION_CHIPS)")
+    expect(body).toContain("byOrganization.slice(0, MAX_ORGANIZATION_CHIPS)")
     expect(body).toContain("hoursQuery.data?.hours.byOrganization ?? []")
     expect(body).toContain("firstPage?.byOrganization ?? []")
     expect(body).toContain('push({ kind: "org", slug: organization.slug })')
@@ -88,10 +87,8 @@ describe("service-hours profile surfaces", () => {
     expect(body).not.toContain('push({ kind: "notification-prefs" })')
   })
 
-  it("exposes the ledger load-more's in-flight state to assistive tech", () => {
-    expect(code(section)).toContain(
-      "accessibilityState={{ disabled: isFetchingNextPage, busy: isFetchingNextPage }}",
-    )
+  it("draws the ledger load-more as the shared Button, whose loading state is busy to assistive tech", () => {
+    expect(code(section)).toMatch(/<Button\b[\s\S]{0,300}loading=\{isFetchingNextPage\}/)
   })
 
   it("renders the service-record privacy switch OFF for a never-chosen account", () => {

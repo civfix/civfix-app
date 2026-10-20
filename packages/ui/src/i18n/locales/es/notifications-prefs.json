@@ -1,22 +1,21 @@
 {
   "signedOut": {
-    "title": "Inicia sesión para gestionar las notificaciones",
-    "body": "Elige sobre qué te notifica civfix y configura tus preferencias de privacidad una vez que inicies sesión."
+    "title": "Inicia sesión para elegir tus notificaciones",
+    "body": "Elige sobre qué te avisa civfix: reportes, chats, menciones y nuevos seguidores."
   },
   "error": {
-    "title": "No se pudieron cargar las preferencias",
-    "body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+    "title": "No se pudo cargar tu configuración de notificaciones",
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "push": {
-    "section": "Push",
     "label": "Notificaciones push",
-    "helper": "Permite que civfix envíe notificaciones a este dispositivo."
+    "helper": "Avisos en este dispositivo para lo que actives abajo."
   },
   "categories": {
-    "section": "De qué te informamos",
+    "section": "Avisarme de",
     "reportUpdates": {
       "label": "Actualizaciones de reportes",
-      "helper": "Cambios de estado en los problemas que reportaste o sigues."
+      "helper": "Cambios de estado en reportes que enviaste o sigues."
     },
     "eventChat": {
       "label": "Chats de grupo",
@@ -24,7 +23,7 @@
     },
     "mentions": {
       "label": "Menciones",
-      "helper": "Cuando alguien te menciona con @ en un comentario o chat."
+      "helper": "Cuando alguien te menciona en una publicación, respuesta o chat."
     },
     "follows": {
       "label": "Nuevos seguidores",

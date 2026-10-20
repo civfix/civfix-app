@@ -93,10 +93,13 @@ describe("settings switches and links never fail silently", () => {
     expect(src).toContain("onValueChange: (next) => savePrivacy(next)")
   })
 
-  it("toasts when a notification switch fails to save", () => {
+  it("keeps a failed notification save on screen until the next save succeeds", () => {
     const src = read("../NotificationPrefsBody.tsx")
-    expect(src).toContain("update.mutate({ push: next }, { onError: onSaveError })")
-    expect(src).toContain("update.mutate({ [key]: next }, { onError: onSaveError })")
+    expect(src).toContain('update.mutate({ push: next }, handlersFor("push"))')
+    expect(src).toContain("update.mutate({ [key]: next }, handlersFor(key))")
+    expect(src).toContain("onError: () => setFailedKey(key), onSuccess: () => setFailedKey(null)")
+    // The reason sits under the switch that failed, in danger, not in a banner above the groups.
+    expect(src).toContain('failedKey === key ? { sub: t("save_error"), subTone: "danger" as const }')
   })
 
   it("handles an About link that rejects or has no host capability", () => {

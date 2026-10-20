@@ -6,8 +6,8 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
 
 const searchBody = strip(surfaceSource("search"))
-const searchResults = strip(read("../search/SearchResults.tsx"))
-const leaderboardRow = strip(read("../LeaderboardRow.tsx"))
+const personRow = strip(read("../../primitives/PersonRow.tsx"))
+const eventRow = strip(read("../EventRow.tsx"))
 const inbox = ["../MessagingListBody.tsx", "../inbox/inboxLayout.ts", "../inbox/ThreadRow.tsx"]
   .map((file) => strip(read(file)))
   .join("\n")
@@ -16,18 +16,16 @@ const convoStyles = strip(read("../conversation/transcriptStyles.ts"))
 const composerStyles = strip(read("../conversation/composerStyles.ts"))
 const reportRow = strip(read("../ReportRow.tsx"))
 const events = strip(read("../EventsBody.tsx"))
-const people = strip(read("../SocialBody.tsx"))
 const iconButton = strip(read("../../primitives/IconButton.tsx"))
 
 describe("every row answers the pointer", () => {
   it.each([
-    ["SearchBody (recents + discovery links)", searchBody, 2],
-    ["SearchResults (the person hit)", searchResults, 1],
-    ["LeaderboardRow (the row search and both host screens share)", leaderboardRow, 1],
+    ["SearchBody (recent searches)", searchBody, 1],
+    ["PersonRow (every person list: search, people, followers, rosters, leaderboard)", personRow, 1],
+    ["EventRowView (events in search and on profiles)", eventRow, 1],
     ["MessagingListBody (thread rows)", inbox, 1],
     ["IconButton (the compose control both list roots draw, via HeaderIconButton)", iconButton, 1],
     ["ReportRow (the row every report list draws)", reportRow, 1],
-    ["SocialBody (contacts + leaderboard entries)", people, 2],
   ])("%s branches on webHover with the 120ms webTransition", (_name, src, atLeast) => {
     expect(src).toContain("webHover")
     expect(src).toContain("webTransition")
@@ -35,9 +33,6 @@ describe("every row answers the pointer", () => {
   })
 
   it.each([
-    ["SearchResults (the event hit's card)", searchResults],
-    ["SearchBody (the suggested-person card)", searchBody],
-    ["SocialBody (the person + suggestion rows)", people],
     ["EventsBody (the event card)", events],
     ["MessagingListBody (the thread row + its overflow chip)", inbox],
   ])("%s reads its hover from the CONTAINER where the control is a sibling", (_name, src) => {
@@ -46,28 +41,27 @@ describe("every row answers the pointer", () => {
     expect(src).not.toContain("tapHovered")
   })
 
-  it("uses the house fills: the fill role on hover, the outline role on a card's edge", () => {
-    expect(searchBody).toMatch(/recentRowHovered: \{ backgroundColor: t\.colors\.fill \}/)
-    for (const src of [searchResults, leaderboardRow]) {
-      expect(src).toMatch(/rowHovered: \{ backgroundColor: t\.colors\.fill, borderColor: t\.colors\.outline \}/)
+  it("keeps a person row's one trailing control a SIBLING of the pressable, never nested inside it", () => {
+    const pressable = personRow.slice(personRow.indexOf("<Pressable"), personRow.indexOf("</Pressable>"))
+    expect(pressable).not.toContain("{trailing}")
+    expect(personRow).toMatch(/<\/Pressable>[\s\S]*?\{trailing \? <View style=\{styles\.trailing\}>\{trailing\}<\/View> : null\}/)
+  })
+
+  it("uses the house fill on hover and press", () => {
+    expect(searchBody).toMatch(/recentRowActive: \{ backgroundColor: t\.colors\.fill \}/)
+    for (const src of [personRow, eventRow, reportRow]) {
+      expect(src).toMatch(/active: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
+      expect(src).toMatch(/webHover\(state\) \|\| state\.pressed\)? \? styles\.active : null/)
     }
     expect(inbox).toMatch(/rowHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.fill/)
     expect(inbox).toMatch(/rowPressed: \{\s*backgroundColor:/)
     expect(inbox).not.toMatch(/rowPressed: \{[\s\S]{0,160}?transform/)
-    expect(reportRow).toMatch(/active: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
   })
 
-  it("tags its Pressables for the coral keyboard ring instead of Chrome's blue UA outline", () => {
-    for (const src of [searchBody, searchResults, leaderboardRow, inbox, reportRow, people, events, composer]) {
+  it("tags its Pressables for the keyboard ring instead of Chrome's blue UA outline", () => {
+    for (const src of [searchBody, personRow, eventRow, inbox, reportRow, events, composer]) {
       expect(src).toContain("focusRingProps")
     }
-  })
-
-  it("keeps the you-row's moss marker through a hover", () => {
-    const order = leaderboardRow.indexOf("webHover(state) ? styles.rowHovered : null")
-    const you = leaderboardRow.indexOf("you ? styles.leaderYouRow : null")
-    expect(order).toBeGreaterThan(-1)
-    expect(order).toBeLessThan(you)
   })
 })
 
@@ -83,19 +77,11 @@ describe("the chat composer has a visible focus state", () => {
   })
 })
 
-describe("the coral links keep their contrast in EVERY state", () => {
-  it("hovers with an underline on the label, never an opacity dim", () => {
-    expect(searchBody).toMatch(/linkHovered: \{ textDecorationLine: "underline" \}/)
-    expect(searchBody).not.toMatch(/linkHovered: \{ opacity/)
-    expect(searchBody).toMatch(/webHover\(state\) \? styles\.linkHovered : null,\s*\]\}\s*>\s*\{label\}/)
-  })
-})
-
-describe("link TEXT is the text ink", () => {
-  it("the link ink clears AA in every layout, not only landscape", () => {
-    expect(searchBody).toMatch(/clearLabel: \{\s*color: t\.colors\.text,/)
-    expect(searchBody).not.toContain('t.colors.bloom["600"]')
-    expect(searchBody).not.toContain("clearLabelExpanded")
+describe("section actions are the shared tertiary Button", () => {
+  it("draws See all, See on map and Clear through Button, not a hand-rolled link", () => {
+    expect(searchBody).not.toMatch(/LinkAction/)
+    expect(searchBody).not.toMatch(/linkHovered|clearLabel/)
+    expect((searchBody.match(/variant="tertiary"/g) ?? []).length).toBeGreaterThanOrEqual(2)
   })
 })
 
@@ -111,9 +97,10 @@ describe("the hoisted head's scroll edge", () => {
   })
 })
 
-describe("the event hit is one uniform row", () => {
-  it("clamps its meta to a single line in expanded only", () => {
-    expect(searchResults).toContain("numberOfLines={expanded ? 1 : 2}")
-    expect(searchResults).toContain('useLayoutMode() === "expanded"')
+describe("the event row is one uniform row", () => {
+  it("gives the title two lines and keeps the info and place lines to one each", () => {
+    expect(eventRow).toMatch(/numberOfLines=\{2\}/)
+    expect((eventRow.match(/numberOfLines=\{1\}/g) ?? []).length).toBe(2)
+    expect(eventRow).not.toMatch(/RsvpPill/)
   })
 })

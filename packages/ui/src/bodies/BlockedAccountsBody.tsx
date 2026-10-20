@@ -1,9 +1,9 @@
 import React, { memo, useCallback, useMemo, useState } from "react"
-import { ActivityIndicator, View, Pressable, StyleSheet } from "react-native"
+import { ActivityIndicator, View } from "react-native"
 import type { PersonDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps, hitSlopToTarget } from "../theme"
-import { Text, iconMap } from "../typography"
-import { Avatar, ListBodyEmpty, useListBodyStyles, useListEndReached, useToast } from "../primitives"
+import { useTheme } from "../theme"
+import { iconMap } from "../typography"
+import { Button, ListBodyEmpty, PersonRow, useListBodyStyles, useListEndReached, useToast } from "../primitives"
 import { useListBlocks, useUnblockUser } from "../data"
 import { blockedAccountsOf } from "../data/hooks/direct"
 import { useScrollHost } from "../shell/ScrollHost"
@@ -14,49 +14,29 @@ const BlockedRow = memo(function BlockedRow({
   person,
   onUnblock,
   pending,
+  divider,
 }: {
   person: PersonDTO
   onUnblock: (id: string) => void
   pending: boolean
+  divider: boolean
 }) {
-  const styles = useStyles()
   const { t } = useT("account-blocked")
   return (
-    <View style={styles.row}>
-      <View style={styles.rowMeta}>
-        <Avatar
-          name={person.name}
-          seed={person.id}
-          photoUrl={person.avatarUrl}
-          gradient={person.avatar ?? null}
-          size={46}
+    <PersonRow
+      person={person}
+      divider={divider}
+      trailing={
+        <Button
+          label={pending ? t("row.unblocking") : t("row.unblock")}
+          accessibilityLabel={t("row.unblockA11y", { name: person.name })}
+          variant="secondary"
+          size="compact"
+          loading={pending}
+          onPress={() => onUnblock(person.id)}
         />
-        <View style={styles.meta}>
-          <Text variant="headline" style={styles.name} numberOfLines={1}>
-            {person.name}
-          </Text>
-          {person.handle ? (
-            <Text variant="captionStrong" style={styles.handle} numberOfLines={1}>
-              @{person.handle}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-      <Pressable
-        onPress={() => onUnblock(person.id)}
-        disabled={pending}
-        accessibilityRole="button"
-        accessibilityLabel={t("row.unblockA11y", { name: person.name })}
-        accessibilityState={{ disabled: pending, busy: pending }}
-        hitSlop={UNBLOCK_HIT_SLOP}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.unblock, pressed ? styles.unblockPressed : null]}
-      >
-        <Text variant="footnoteStrong" style={styles.unblockText}>
-          {pending ? t("row.unblocking") : t("row.unblock")}
-        </Text>
-      </Pressable>
-    </View>
+      }
+    />
   )
 })
 
@@ -85,10 +65,15 @@ export function BlockedAccountsBody() {
   )
 
   const renderItem = useCallback(
-    ({ item }: { item: PersonDTO }) => (
-      <BlockedRow person={item} onUnblock={onUnblock} pending={pendingIds.includes(item.id)} />
+    ({ item, index }: { item: PersonDTO; index: number }) => (
+      <BlockedRow
+        person={item}
+        onUnblock={onUnblock}
+        pending={pendingIds.includes(item.id)}
+        divider={index < items.length - 1}
+      />
     ),
-    [onUnblock, pendingIds],
+    [onUnblock, pendingIds, items.length],
   )
 
   return (
@@ -126,51 +111,3 @@ export function BlockedAccountsBody() {
 }
 
 const SKELETON_ROWS = 6
-const UNBLOCK_HEIGHT = 34
-const UNBLOCK_HIT_SLOP = hitSlopToTarget(UNBLOCK_HEIGHT)
-
-const useStyles = makeThemedStyles((t) => ({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["3"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  rowMeta: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-  },
-  meta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  name: {
-    color: t.colors.text,
-  },
-  handle: {
-    color: t.colors.text3,
-    marginTop: t.space.hair,
-  },
-  unblock: {
-    flexShrink: 0,
-    paddingHorizontal: t.space["3"],
-    height: UNBLOCK_HEIGHT,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.surface,
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-  },
-  unblockPressed: {
-    opacity: 0.85,
-  },
-  unblockText: {
-    color: t.colors.text,
-  },
-}))
