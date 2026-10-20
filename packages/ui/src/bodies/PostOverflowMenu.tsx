@@ -95,21 +95,24 @@ function PostOverflowMenuContent({
   const undoRepost = useRepost(subjectId)
   const save = useSavePost(subject.save.id)
   const saved = subject.save.saved
-  const saveMutate = save.mutate
+  const saveMutate = save.mutateAsync
   const push = useNavStore((state) => state.push)
   // Saving changes nothing on the row, so the result is said once, with the way to the list it went to.
+  // Read from the promise: the menu can unmount before the request settles (at once under Reduce Motion),
+  // and TanStack drops per-call callbacks with their observer.
   const toggleSave = useCallback(
     () =>
       requireAuth(
-        () =>
-          saveMutate(saved, {
-            onSuccess: () =>
+        () => {
+          saveMutate(saved).then(
+            () =>
               toast.show(
                 saved ? t("post_card.menu.unsaved") : t("post_card.menu.saved"),
                 saved ? undefined : { action: { label: t("post_card.menu.view_saved"), onPress: () => push({ kind: "saves" }) } },
               ),
-            onError: () => toast.show(t("post_card.menu.save_failed"), { variant: "error" }),
-          }),
+            () => toast.show(t("post_card.menu.save_failed"), { variant: "error" }),
+          )
+        },
         { next: subjectPath },
       ),
     [requireAuth, saveMutate, saved, subjectPath, toast, t, push],
@@ -143,11 +146,9 @@ function PostOverflowMenuContent({
       .catch(() => toast.show(t("post_card.menu.link_copy_failed"), { variant: "error" }))
   }, [clipboard, subjectPath, t, toast])
 
-  const undoRepostMutate = undoRepost.mutate
+  const undoRepostMutate = undoRepost.mutateAsync
   const runUndoRepost = useCallback(() => {
-    undoRepostMutate(true, {
-      onError: () => toast.show(t("post_card.menu.undo_repost_failed"), { variant: "error" }),
-    })
+    undoRepostMutate(true).catch(() => toast.show(t("post_card.menu.undo_repost_failed"), { variant: "error" }))
   }, [t, toast, undoRepostMutate])
 
   // The delete's optimistic update removes the row this menu belongs to, and TanStack drops per-call

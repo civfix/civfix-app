@@ -90,6 +90,10 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       marginBottom: 0,
     },
     bubble: {
+      // The bubble sits in a row (the swipe-to-reply shift); RN-web views default to flexShrink 0, so without
+      // this a bubble takes its text's one-line width and runs past the 80% cap and the screen edge.
+      flexShrink: 1,
+      minWidth: 0,
       paddingHorizontal: t.space["3"],
       paddingVertical: t.space["2"],
       borderRadius: t.radius.lg,
@@ -114,8 +118,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     },
     bubbleBody: {
       ...t.type.body,
-      // A pasted URL has no break opportunity; without this one long link sets the transcript's width and every
-      // bubble beside it is clipped at the screen edge.
+      // A pasted URL has no break opportunity, so it would still overflow a capped bubble.
       ...(Platform.OS === "web" ? ({ overflowWrap: "anywhere", wordBreak: "break-word" } as object) : null),
     },
     bubbleBodyMine: {

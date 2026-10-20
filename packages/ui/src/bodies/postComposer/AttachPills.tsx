@@ -119,6 +119,7 @@ export function AttachPills({
           size="compact"
           disabled={!canAttachMedia}
           onPress={onAttachMedia}
+          style={styles.toolbarButton}
         />
         {draft.attachedEventId == null ? (
           <Button
@@ -130,6 +131,7 @@ export function AttachPills({
             menu
             expanded={attachPlan.eventPanelVisible}
             onPress={() => attach.togglePanel("events")}
+            style={styles.toolbarButton}
           />
         ) : null}
         {draft.attachedReportId == null ? (
@@ -142,6 +144,7 @@ export function AttachPills({
             menu
             expanded={attachPlan.reportPanelVisible}
             onPress={() => attach.togglePanel("reports")}
+            style={styles.toolbarButton}
           />
         ) : null}
       </View>

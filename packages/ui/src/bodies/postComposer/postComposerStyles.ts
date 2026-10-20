@@ -15,7 +15,9 @@ export const usePostComposerStyles = makeThemedStyles((t) => ({
   panel: { gap: t.space["2"] },
   panelList: { maxHeight: 284 },
   groupPlaceholder: { height: 64, borderRadius: t.radius.lg, backgroundColor: t.colors.fill },
-  toolbar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: t.space["2"] },
+  // Plain buttons hang their padding into the gutter, so the first label lines up with the words above it.
+  toolbar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: t.space["1"], marginLeft: -t.space["3"] },
+  toolbarButton: { paddingHorizontal: t.space["3"] },
   listAction: { minHeight: MIN_TOUCH_TARGET, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: t.space["2"], borderRadius: t.radius.pill },
   listActionFlush: { paddingHorizontal: 0 },
   listActionPressed: { opacity: 0.55 },

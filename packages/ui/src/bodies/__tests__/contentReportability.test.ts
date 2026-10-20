@@ -221,6 +221,6 @@ describe("a repost row never deletes the original it embeds", () => {
     const undoItem = menuItem("undo-repost")
     expect(undoItem).toContain('label: t("post_card.menu.undo_repost")')
     expect(undoItem).toContain("onPress: runUndoRepost")
-    expect(MENU).toContain("undoRepostMutate(true, {")
+    expect(MENU).toContain("undoRepostMutate(true).catch(")
   })
 })

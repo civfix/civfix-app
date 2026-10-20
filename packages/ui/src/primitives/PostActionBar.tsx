@@ -194,9 +194,12 @@ const PostActionButton = React.memo(function PostActionButton({
                     : null,
             ]}
           />
-          <ActionGlyph action={action} color={unavailable ? t.colors.text3 : color} size={layout.glyphSize} />
+          {/* Positioned so it paints above the absolutely placed halo, which web stacks over in-flow content. */}
+          <View style={styles.glyph}>
+            <ActionGlyph action={action} color={unavailable ? t.colors.text3 : color} size={layout.glyphSize} />
+          </View>
           {layout.showCounts && action.countLabel != null ? (
-            <Text variant="footnote" numeric color={color} numberOfLines={1} style={[styles.count, webNoSelect]}>
+            <Text variant="footnote" numeric color={color} numberOfLines={1} style={[styles.count, styles.glyph, webNoSelect]}>
               {action.countLabel}
             </Text>
           ) : null}
@@ -367,6 +370,7 @@ const useStyles = makeThemedStyles((t) => ({
   haloHovered: { backgroundColor: t.colors.fill },
   haloPressed: { backgroundColor: t.colors.fillPressed },
   haloActive: { backgroundColor: t.colors.fill },
+  glyph: { position: "relative" },
   count: {
     minWidth: t.space["2"],
     flexShrink: 1,
