@@ -84,7 +84,10 @@
     "access_code_hint": "주최자가 초대한 사람에게 주는 코드예요.",
     "name_hint": "주최자에게 이 이름이 보여요.",
     "party_hint_other": "본인 포함 최대 {{count}}명",
-    "sign_in_to_waitlist": "로그인하고 대기자 명단에 오르기"
+    "sign_in_to_waitlist": "로그인하고 대기자 명단에 오르기",
+    "party_fewer": "한 명 줄이기",
+    "party_more": "한 명 늘리기",
+    "party_value_other": "{{count}}명"
   },
   "home_a11y": "civfix 지도",
   "jump": "신청하기"

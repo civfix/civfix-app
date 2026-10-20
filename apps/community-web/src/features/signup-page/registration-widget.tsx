@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Loader2 } from "lucide-react"
+import { Check, Loader2, Minus, Plus } from "lucide-react"
 import type { PublicEventPageDTO } from "@civfix/contract"
 
 import { Trans, useT } from "@civfix/ui/i18n"
@@ -178,23 +178,39 @@ function RegistrationForm({ flow, t, errorMessage }: StepProps) {
       {flow.tickets.length > 1 ? <TicketPicker flow={flow} t={t} /> : null}
 
       {flow.maxParty > 1 ? (
-        <div className="signup-field">
-          <label htmlFor="signup-party">{t("form.party_label")}</label>
-          <input
-            id="signup-party"
-            className="signup-narrow"
-            type="number"
-            min={1}
-            max={flow.maxParty}
-            value={flow.partyInput}
-            disabled={busy}
-            aria-describedby="signup-party-hint"
-            onChange={(event) => flow.setPartyInput(event.target.value)}
-            onBlur={() => flow.setPartyInput(String(flow.partySize))}
-          />
-          <p className="signup-hint" id="signup-party-hint">
-            {t("form.party_hint", { count: flow.maxParty })}
-          </p>
+        <div className="signup-field signup-party">
+          <div className="signup-party-labels">
+            <span id="signup-party-label" className="signup-party-label">
+              {t("form.party_label")}
+            </span>
+            <p className="signup-hint" id="signup-party-hint">
+              {t("form.party_hint", { count: flow.maxParty })}
+            </p>
+          </div>
+          {/* The app's stepper (PartySizeStepper): a count is stepped, not typed. */}
+          <div className="signup-stepper" role="group" aria-labelledby="signup-party-label" aria-describedby="signup-party-hint">
+            <button
+              type="button"
+              className="signup-step"
+              aria-label={t("form.party_fewer")}
+              disabled={busy || flow.partySize <= 1}
+              onClick={() => flow.setPartyInput(String(flow.partySize - 1))}
+            >
+              <Minus aria-hidden className="signup-step-glyph" />
+            </button>
+            <output className="signup-step-value" aria-live="polite" aria-label={t("form.party_value", { count: flow.partySize })}>
+              {flow.partySize}
+            </output>
+            <button
+              type="button"
+              className="signup-step"
+              aria-label={t("form.party_more")}
+              disabled={busy || flow.partySize >= flow.maxParty}
+              onClick={() => flow.setPartyInput(String(flow.partySize + 1))}
+            >
+              <Plus aria-hidden className="signup-step-glyph" />
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -303,12 +319,14 @@ function TicketPicker({ flow, t }: { flow: RegistrationFlow; t: Translate }) {
                 disabled={flow.busy || option.soldOut}
                 onChange={() => flow.chooseTicket(option.id)}
               />
-              <span>
+              <span className="signup-choice-text">
                 <span className="signup-choice-name">
                   {option.requiresAccessCode ? t("form.ticket_with_code", { name: option.name }) : option.name}
                 </span>
                 {sub ? <span className="signup-choice-sub">{sub}</span> : null}
               </span>
+              {/* RadioOptionRow's ink check at the trailing edge; the native radio stays for keyboard and AT. */}
+              <Check aria-hidden className="signup-choice-check" />
             </label>
           )
         })}

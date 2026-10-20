@@ -178,12 +178,12 @@ describe("access-code and party-size tickets", () => {
     expect(screen.getByRole("alert").textContent).toContain("errors.access_code")
   })
 
-  it("clamps party size to the ticket's own maximum", async () => {
+  it("stops the party stepper at the ticket's own maximum", async () => {
     const user = userEvent.setup()
     renderWidget(page({ ticketTypes: [ticket({ maxPartySize: 4 })] }))
-    const party = screen.getByLabelText("form.party_label")
-    await user.clear(party)
-    await user.type(party, "9")
+    const more = screen.getByRole("button", { name: "form.party_more" }) as HTMLButtonElement
+    for (let i = 0; i < 5; i++) if (!more.disabled) await user.click(more)
+    expect(more.disabled).toBe(true)
     await user.click(screen.getByLabelText("form.terms"))
     await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")
@@ -393,13 +393,16 @@ describe("questions scoped to a ticket type", () => {
 })
 
 describe("party size entry", () => {
-  it("lets a visitor clear the field and type a new number instead of snapping to 1", async () => {
+  it("steps the party size up and down from 1, never below it", async () => {
     const user = userEvent.setup()
     renderWidget(page({ ticketTypes: [ticket({ maxPartySize: 4 })] }))
-    const party = screen.getByLabelText("form.party_label") as HTMLInputElement
-    await user.clear(party)
-    await user.type(party, "3")
-    expect(party.value).toBe("3")
+    const fewer = screen.getByRole("button", { name: "form.party_fewer" }) as HTMLButtonElement
+    expect(fewer.disabled).toBe(true)
+    await user.click(screen.getByRole("button", { name: "form.party_more" }))
+    await user.click(screen.getByRole("button", { name: "form.party_more" }))
+    await user.click(screen.getByRole("button", { name: "form.party_more" }))
+    await user.click(fewer)
+    expect(screen.getByRole("group", { name: "form.party_label" }).textContent).toContain("3")
     await user.click(screen.getByLabelText("form.terms"))
     await user.click(screen.getByRole("button", { name: /form\.register$/ }))
     await screen.findByText("web-signup:outcome.registered")

@@ -384,10 +384,90 @@
 .signup-choice + .signup-choice {
   border-top: 1px solid var(--separator);
 }
+/* The native radio stays focusable and announced, but draws nothing: the row shows an ink check instead. */
 .signup-choice input {
-  margin-top: 2px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.signup-choice {
+  position: relative;
+}
+.signup-choice-text {
+  flex: 1;
+  min-width: 0;
+}
+.signup-choice-check {
   flex: none;
-  accent-color: var(--action);
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--action);
+  visibility: hidden;
+}
+.signup-choice:has(input:checked) .signup-choice-check {
+  visibility: visible;
+}
+.signup-choice:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+
+.signup-party {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.signup-party-labels {
+  flex: 1;
+  min-width: 0;
+}
+.signup-party-label {
+  display: block;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--text);
+}
+.signup-party-labels .signup-hint {
+  margin-top: 0;
+}
+.signup-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.signup-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+}
+.signup-step:disabled {
+  color: var(--text3);
+  cursor: not-allowed;
+}
+.signup-step:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.signup-step-glyph {
+  width: 16px;
+  height: 16px;
+}
+.signup-step-value {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
 .signup-choice-name {
   display: block;

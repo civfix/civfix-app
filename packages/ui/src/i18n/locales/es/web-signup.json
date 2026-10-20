@@ -86,7 +86,11 @@
     "name_hint": "El anfitrión verá este nombre.",
     "party_hint_one": "Hasta {{count}} persona, contándote",
     "party_hint_other": "Hasta {{count}} personas, contándote",
-    "sign_in_to_waitlist": "Inicia sesión para unirte a la lista"
+    "sign_in_to_waitlist": "Inicia sesión para unirte a la lista",
+    "party_fewer": "Una persona menos",
+    "party_more": "Una persona más",
+    "party_value_one": "{{count}} persona",
+    "party_value_other": "{{count}} personas"
   },
   "home_a11y": "Mapa de civfix",
   "jump": "Inscribirme"

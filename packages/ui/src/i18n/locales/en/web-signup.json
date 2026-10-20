@@ -86,7 +86,11 @@
     "name_hint": "The host sees this name.",
     "party_hint_one": "Up to {{count}} person, you included",
     "party_hint_other": "Up to {{count}} people, you included",
-    "sign_in_to_waitlist": "Sign in to join the waitlist"
+    "sign_in_to_waitlist": "Sign in to join the waitlist",
+    "party_fewer": "One fewer person",
+    "party_more": "One more person",
+    "party_value_one": "{{count}} person",
+    "party_value_other": "{{count}} people"
   },
   "home_a11y": "civfix map",
   "jump": "Sign up"

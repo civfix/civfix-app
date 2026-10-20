@@ -86,7 +86,11 @@
     "name_hint": "Der Gastgeber sieht diesen Namen.",
     "party_hint_one": "Bis zu {{count}} Person, du eingeschlossen",
     "party_hint_other": "Bis zu {{count}} Personen, du eingeschlossen",
-    "sign_in_to_waitlist": "Anmelden für die Warteliste"
+    "sign_in_to_waitlist": "Anmelden für die Warteliste",
+    "party_fewer": "Eine Person weniger",
+    "party_more": "Eine Person mehr",
+    "party_value_one": "{{count}} Person",
+    "party_value_other": "{{count}} Personen"
   },
   "home_a11y": "civfix-Karte",
   "jump": "Anmelden"
