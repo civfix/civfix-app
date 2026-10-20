@@ -1,22 +1,32 @@
 {
   "title": "¿Eliminar tu cuenta?",
+  "done": "Tu cuenta se eliminó.",
   "lede": "Tu cuenta se elimina para siempre y se cierra tu sesión en todos los dispositivos.",
   "consequence": {
     "identity": "Se eliminan tu nombre, foto, usuario, biografía y enlaces.",
     "events": "Los eventos que organizas pasan a un coanfitrión o a tu organización, o se cancelan si nadie puede encargarse.",
-    "messages": "Los mensajes que enviaste se quedan en sus chats."
+    "messages": "Los mensajes que enviaste se quedan en sus chats.",
+    "organizations": "Las organizaciones que posees pasan a su administrador más antiguo, o se cierran si no hay ninguno.",
+    "transcripts": "Se revocan tus certificados de horas de voluntariado.",
+    "invitations": "Se cancelan las invitaciones pendientes que enviaste o recibiste."
   },
   "intro": {
     "sendPre": "Para confirmar, enviamos un código de 6 dígitos a ",
     "sendPost": "."
   },
   "noEmail": {
-    "body": "Para eliminar una cuenta hace falta un código enviado a su correo. Esta cuenta no tiene correo, así que no se puede eliminar desde la app."
+    "body": "Eliminar desde la app requiere un código enviado al correo de la cuenta, y esta cuenta no tiene. Envía una solicitud de eliminación al contacto de privacidad que figura en la política de privacidad."
+  },
+  "request": {
+    "title": "Solicitar la eliminación de la cuenta",
+    "action": "Enviar solicitud",
+    "mail_subject": "Eliminar mi cuenta de civfix",
+    "mail_body": "Eliminen mi cuenta de civfix (@{{handle}}).",
+    "open_error": "No se pudo abrir tu app de correo. Inténtalo de nuevo."
   },
   "verify": {
     "enterPre": "Escribe el código de 6 dígitos enviado a ",
-    "enterPost": ".",
-    "final": "Una vez eliminada, tu cuenta no se puede recuperar."
+    "enterPost": "."
   },
   "actions": {
     "cancel": "Cancelar",

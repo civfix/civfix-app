@@ -1,22 +1,32 @@
 {
   "title": "Delete your account?",
+  "done": "Your account is deleted.",
   "lede": "Your account is deleted for good, and you're signed out on every device.",
   "consequence": {
     "identity": "Your name, photo, handle, bio and links are removed.",
     "events": "Events you host pass to a co-host or your organization, or are cancelled if no one can take them over.",
-    "messages": "Messages you sent stay in their chats."
+    "messages": "Messages you sent stay in their chats.",
+    "organizations": "Organizations you own pass to their longest-serving admin, or close if they have none.",
+    "transcripts": "Your volunteer-hour transcripts are revoked.",
+    "invitations": "Invitations you sent or received that are still pending are cancelled."
   },
   "intro": {
     "sendPre": "To confirm, a 6-digit code goes to ",
     "sendPost": "."
   },
   "noEmail": {
-    "body": "Deleting an account needs a code sent to its email address. This account has no email address, so it can't be deleted from the app."
+    "body": "Deleting in the app needs a code sent to the account's email, and this account has none. Send a deletion request to the privacy contact named in the privacy policy instead."
+  },
+  "request": {
+    "title": "Request account deletion",
+    "action": "Email a request",
+    "mail_subject": "Delete my civfix account",
+    "mail_body": "Please delete my civfix account (@{{handle}}).",
+    "open_error": "Couldn't open your mail app. Try again."
   },
   "verify": {
     "enterPre": "Enter the 6-digit code sent to ",
-    "enterPost": ".",
-    "final": "Once deleted, your account can't be restored."
+    "enterPost": "."
   },
   "actions": {
     "cancel": "Cancel",

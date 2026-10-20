@@ -44,7 +44,7 @@ export function SignOutFailureNotice(): React.ReactElement | null {
     >
       <p>{t("sign_out_failed.message")}</p>
       <div className="flex justify-end gap-token-2">
-        <Button variant="outline" size="sm" className="rounded-pill" onClick={dismiss}>
+        <Button variant="secondary" size="sm" className="rounded-pill" onClick={dismiss}>
           {t("close")}
         </Button>
         <Button ref={retryRef} size="sm" className="rounded-pill" disabled={pending} onClick={() => void logout()}>

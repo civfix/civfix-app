@@ -11,6 +11,7 @@
     "change": "Change photo",
     "uploading": "Uploading…",
     "change_a11y": "Change profile photo",
+    "saves_now": "A new photo saves as soon as you pick it.",
     "error": {
       "rejected": "That photo couldn't be used. Try a different image.",
       "rate_limited": "Too many tries. Wait a moment and try again.",
@@ -44,6 +45,7 @@
   "links": {
     "placeholder_handle": "username",
     "placeholder_phone": "1 213 555 0100",
+    "add": "Add a link",
     "invalid": "Enter only the username, with no link or spaces."
   },
   "donation": {
@@ -59,6 +61,7 @@
     "automatic_sub": "The organization you joined first"
   },
   "save": "Save changes",
+  "discard": "Discard",
   "saving": "Saving…",
   "save_error": {
     "generic": "Couldn't save your profile. Check your connection and try again.",

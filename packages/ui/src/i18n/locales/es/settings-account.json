@@ -11,6 +11,7 @@
     "change": "Cambiar foto",
     "uploading": "Subiendo…",
     "change_a11y": "Cambiar foto de perfil",
+    "saves_now": "La foto nueva se guarda en cuanto la eliges.",
     "error": {
       "rejected": "No se pudo usar esa foto. Prueba con otra imagen.",
       "rate_limited": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
@@ -44,6 +45,7 @@
   "links": {
     "placeholder_handle": "usuario",
     "placeholder_phone": "34 600 123 456",
+    "add": "Añadir un enlace",
     "invalid": "Solo el nombre de usuario, sin enlace ni espacios."
   },
   "donation": {
@@ -59,6 +61,7 @@
     "automatic_sub": "La organización a la que te uniste primero"
   },
   "save": "Guardar cambios",
+  "discard": "Descartar",
   "saving": "Guardando…",
   "save_error": {
     "generic": "No se pudo guardar tu perfil. Revisa tu conexión e inténtalo de nuevo.",

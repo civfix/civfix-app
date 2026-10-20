@@ -14,7 +14,7 @@ import {
   sourceUrl,
   useToast,
 } from "../primitives"
-import { useAuthState, useLogout, useRequireAuth } from "../data"
+import { useAuthState, useLogout, useMyProfile, useRequireAuth } from "../data"
 import { useOpenExternal } from "../capabilities"
 import { useNavStore, type DetailKind } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
@@ -38,6 +38,9 @@ export function SettingsBody() {
   const appearance = useAppearancePreference()
   const { t: tAppearance } = useT("appearance-settings")
   const [deleteOpen, setDeleteOpen] = useState(false)
+  // The session's avatar is not refreshed after a photo change; the profile is what Edit profile and the
+  // profile page draw, so the identity row reads the same face.
+  const profile = useMyProfile().data?.profile
 
   const pushKind = useCallback((kind: DetailKind) => {
     useNavStore.getState().push({ kind })
@@ -72,14 +75,15 @@ export function SettingsBody() {
           <ListRow
             leading={
               <Avatar
-                name={user.displayName}
+                name={profile?.name ?? user.displayName}
                 seed={user.id}
-                photoUrl={user.avatarUrl}
+                photoUrl={profile ? profile.avatarUrl : user.avatarUrl}
+                gradient={profile?.avatar ?? null}
                 size={LIST_LEADING}
                 decorative
               />
             }
-            title={user.displayName}
+            title={profile?.name ?? user.displayName}
             titleLines={1}
             sub={user.handle ? `@${user.handle}` : undefined}
             onPress={() => pushKind("settings-account")}
@@ -154,10 +158,11 @@ export function SettingsBody() {
         <>
           <SettingsSection label={t("section.account")} style={styles.sectionGap}>
             <ListRow variant="setting" title={t("email.label")} trailing={user.email ?? t("email.none")} />
-            <DataExportRow email={user.email} />
+            <DataExportRow email={user.email} handle={user.handle} />
             <ListRow
               variant="setting"
               title={t("delete_account")}
+              sub={user.email ? undefined : t("delete_no_email")}
               destructive
               onPress={() => setDeleteOpen(true)}
             />
@@ -167,7 +172,7 @@ export function SettingsBody() {
             <ListRow variant="setting" title={t("sign_out")} onPress={() => void logout()} />
           </SettingsSection>
 
-          <DeleteAccountModal visible={deleteOpen} email={user.email} onClose={() => setDeleteOpen(false)} />
+          <DeleteAccountModal visible={deleteOpen} email={user.email} handle={user.handle} onClose={() => setDeleteOpen(false)} />
         </>
       ) : null}
     </ScrollView>

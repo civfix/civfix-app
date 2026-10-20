@@ -11,6 +11,7 @@
     "change": "Foto ändern",
     "uploading": "Wird hochgeladen…",
     "change_a11y": "Profilfoto ändern",
+    "saves_now": "Ein neues Foto wird gespeichert, sobald du es auswählst.",
     "error": {
       "rejected": "Dieses Foto konnte nicht verwendet werden. Probier ein anderes Bild.",
       "rate_limited": "Zu viele Versuche. Warte kurz und versuch es nochmal.",
@@ -44,6 +45,7 @@
   "links": {
     "placeholder_handle": "Benutzername",
     "placeholder_phone": "49 30 1234567",
+    "add": "Link hinzufügen",
     "invalid": "Nur den Benutzernamen, ohne Link oder Leerzeichen."
   },
   "donation": {
@@ -59,6 +61,7 @@
     "automatic_sub": "Die Organisation, der du zuerst beigetreten bist"
   },
   "save": "Änderungen speichern",
+  "discard": "Verwerfen",
   "saving": "Wird gespeichert…",
   "save_error": {
     "generic": "Dein Profil konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es nochmal.",

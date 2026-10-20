@@ -12,7 +12,7 @@
     "account": "Account"
   },
   "notifications": {
-    "label": "Notifications"
+    "label": "Notification settings"
   },
   "privacy": {
     "label": "Privacy & safety"
@@ -30,10 +30,12 @@
   "data_export": {
     "label": "Get a copy of your data",
     "sub": "Arrives by email as a file",
-    "sub_no_email": "Needs an email address on your account",
+    "sub_no_email": "No email on this account. Ask for a copy by email instead.",
+    "mail_subject": "Copy of my civfix data",
+    "mail_body": "Please send me a copy of the data civfix holds about my account (@{{handle}}).",
     "sending": "Requesting…",
-    "sent": "Sent to {{email}}",
-    "sent_no_email": "Sent to your email",
+    "sent": "On its way to {{email}}",
+    "sent_no_email": "On its way to your email",
     "error": {
       "no_email": "Your account has no email address to send it to.",
       "rate_limited": "Requested recently. Try again later.",
@@ -41,6 +43,7 @@
     }
   },
   "delete_account": "Delete account",
+  "delete_no_email": "No email on this account, so deletion is by request",
   "support_civfix": "Donate to civfix",
   "terms": "Terms of service",
   "privacy_policy": "Privacy policy",

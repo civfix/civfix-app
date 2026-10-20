@@ -1,7 +1,7 @@
 import React from "react"
 import { View, StyleSheet } from "react-native"
-import { makeThemedStyles, useTheme } from "../../theme"
-import { Icon, Text, iconMap } from "../../typography"
+import { makeThemedStyles } from "../../theme"
+import { Text } from "../../typography"
 import { AVATAR_SIZE, Avatar } from "../../primitives"
 import { RadioOptionRow } from "../../primitives/RadioOptionRow"
 import { actableOrganizations, useMyOrganizations } from "../../data"
@@ -22,7 +22,6 @@ export function OrganizationChoice({
   disabled: boolean
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("settings-account")
   const orgs = useMyOrganizations()
   const rows = actableOrganizations(orgs.data) ?? []
@@ -39,11 +38,7 @@ export function OrganizationChoice({
       </Text>
       <View style={styles.box} accessibilityRole="radiogroup" aria-labelledby="organization-choice-label">
         <RadioOptionRow
-          leading={
-            <View style={styles.logoSlot}>
-              <Icon icon={iconMap.Building2} size="md" color={th.colors.text2} />
-            </View>
-          }
+          leading={<View style={styles.logoSlot} />}
           label={t("organization.automatic")}
           sub={t("organization.automatic_sub")}
           selected={value === null}

@@ -45,7 +45,7 @@ export function SettingsPrivacyBody() {
   )
 
   const subFor = (key: PrivacyKey, helper: string) =>
-    failedKey === key ? { sub: t("save_error"), subTone: "danger" as const } : { sub: helper }
+    ({ sub: helper, error: failedKey === key ? t("save_error") : undefined })
 
   if (!isAuthenticated && !isPending) {
     return (

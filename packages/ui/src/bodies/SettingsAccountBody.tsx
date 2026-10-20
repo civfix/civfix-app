@@ -55,6 +55,7 @@ import {
   type SavedProfile,
 } from "./settings/profileEditorModel"
 import { normalizeDonationLink } from "./settings/donationLinkField"
+import { useProfileDraftStore } from "./settings/profileDraftStore"
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
 
@@ -160,7 +161,19 @@ function ProfileEditor({
   const camera = useCamera()
 
   const saved = savedFrom(profile, organizationId)
-  const [draft, setDraft] = useState<ProfileDraft>(() => draftFromSaved(saved))
+  const [draft, setDraftState] = useState<ProfileDraft>(
+    () => useProfileDraftStore.getState().drafts[profile.id] ?? draftFromSaved(saved),
+  )
+  const setDraft = useCallback(
+    (update: (prev: ProfileDraft) => ProfileDraft) =>
+      setDraftState((prev) => {
+        const next = update(prev)
+        useProfileDraftStore.getState().keep(profile.id, next)
+        return next
+      }),
+    [profile.id],
+  )
+  const [linksOpen, setLinksOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [handleError, setHandleError] = useState<string | null>(null)
@@ -182,11 +195,21 @@ function ProfileEditor({
     { handleLocked, saving },
   )
 
-  const set = useCallback(<K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => {
+  const set = useCallback(
+    <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => {
+      setSaveError(null)
+      if (key === "handle") setHandleError(null)
+      setDraft((prev) => ({ ...prev, [key]: value }))
+    },
+    [setDraft],
+  )
+
+  const discard = () => {
+    useProfileDraftStore.getState().drop(profile.id)
+    setDraftState(draftFromSaved(saved))
     setSaveError(null)
-    if (key === "handle") setHandleError(null)
-    setDraft((prev) => ({ ...prev, [key]: value }))
-  }, [])
+    setHandleError(null)
+  }
 
   const onChangeAvatar = useCallback(() => {
     if (avatarBusyRef.current) return
@@ -244,11 +267,18 @@ function ProfileEditor({
           return
         }
       }
+      useProfileDraftStore.getState().drop(profile.id)
       useNavStore.getState().back()
     } finally {
       setSaving(false)
     }
-  }, [draft, t, updatePrivacy, updateProfile, view])
+  }, [draft, profile.id, t, updatePrivacy, updateProfile, view])
+
+  // Link fields that hold something stay open; the rest wait behind "Add a link", so four empty fields do not
+  // fill half the form.
+  const shownPlatforms = linksOpen
+    ? SOCIAL_PLATFORMS
+    : SOCIAL_PLATFORMS.filter((p) => draft.social[p].length > 0 || (profile.socialLinks?.[p] ?? "").length > 0)
 
   const lockedDate = handleChangeableAt
     ? dayLabel(handleChangeableAt, {
@@ -296,7 +326,9 @@ function ProfileEditor({
               <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert">
                 {avatarState.error}
               </Text>
-            ) : null}
+            ) : (
+              <Text variant="footnote">{t("avatar.saves_now")}</Text>
+            )}
           </View>
         </View>
 
@@ -317,6 +349,7 @@ function ProfileEditor({
         <Field>
           <TextField
             label={t("handle.label")}
+            prefix="@"
             value={draft.handle}
             onChangeText={(v) => set("handle", stripHandleAt(v))}
             maxLength={HANDLE_MAX_LENGTH}
@@ -354,7 +387,7 @@ function ProfileEditor({
           </Text>
         </Field>
 
-        {SOCIAL_PLATFORMS.map((platform) => (
+        {shownPlatforms.map((platform) => (
           <Field key={platform}>
             <TextField
               label={SOCIAL_PLATFORM_LABELS[platform]}
@@ -372,6 +405,17 @@ function ProfileEditor({
             {view.invalidSocial.includes(platform) ? <FieldLine tone="danger" text={t("links.invalid")} /> : null}
           </Field>
         ))}
+        {shownPlatforms.length < SOCIAL_PLATFORMS.length ? (
+          <View style={styles.addLink}>
+            <Button
+              variant="secondary"
+              size="compact"
+              label={t("links.add")}
+              onPress={() => setLinksOpen(true)}
+              disabled={saving}
+            />
+          </View>
+        ) : null}
         <Field>
           <TextField
             label={t("donation.label")}
@@ -404,12 +448,18 @@ function ProfileEditor({
             {saveError}
           </Text>
         ) : null}
-        <Button
-          label={saving ? t("saving") : t("save")}
-          onPress={() => void onSave()}
-          loading={saving}
-          disabled={!view.canSave}
-        />
+        <View style={styles.footerRow}>
+          {view.dirty ? (
+            <Button variant="secondary" label={t("discard")} onPress={discard} disabled={saving} style={styles.footerButton} />
+          ) : null}
+          <Button
+            label={saving ? t("saving") : t("save")}
+            onPress={() => void onSave()}
+            loading={saving}
+            disabled={!view.canSave}
+            style={styles.footerButton}
+          />
+        </View>
       </KeyboardPinnedFooter>
     </KeyboardPinnedSurface>
   )
@@ -513,6 +563,16 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
+  },
+  addLink: {
+    alignItems: "flex-start",
+  },
+  footerRow: {
+    flexDirection: "row",
+    gap: t.space["2"],
+  },
+  footerButton: {
+    flex: 1,
   },
   footer: {
     gap: t.space["2"],

@@ -1,22 +1,32 @@
 {
   "title": "Konto löschen?",
+  "done": "Dein Konto ist gelöscht.",
   "lede": "Dein Konto wird endgültig gelöscht und du wirst auf allen Geräten abgemeldet.",
   "consequence": {
     "identity": "Name, Foto, Handle, Bio und Links werden entfernt.",
     "events": "Deine Events gehen an einen Co-Host oder deine Organisation oder werden abgesagt, wenn niemand sie übernehmen kann.",
-    "messages": "Gesendete Nachrichten bleiben in ihren Chats."
+    "messages": "Gesendete Nachrichten bleiben in ihren Chats.",
+    "organizations": "Organisationen, die dir gehören, gehen an die dienstälteste Admin-Person oder werden geschlossen, wenn es keine gibt.",
+    "transcripts": "Deine Nachweise über Freiwilligenstunden werden widerrufen.",
+    "invitations": "Offene Einladungen, die du gesendet oder bekommen hast, werden zurückgezogen."
   },
   "intro": {
     "sendPre": "Zur Bestätigung geht ein 6-stelliger Code an ",
     "sendPost": "."
   },
   "noEmail": {
-    "body": "Zum Löschen braucht es einen Code an die E-Mail-Adresse des Kontos. Dieses Konto hat keine, daher kann es nicht in der App gelöscht werden."
+    "body": "Das Löschen in der App braucht einen Code an die E-Mail des Kontos, und dieses Konto hat keine. Schick stattdessen eine Löschanfrage an den Datenschutzkontakt aus der Datenschutzerklärung."
+  },
+  "request": {
+    "title": "Kontolöschung anfragen",
+    "action": "Anfrage per E-Mail",
+    "mail_subject": "Mein civfix-Konto löschen",
+    "mail_body": "Bitte löscht mein civfix-Konto (@{{handle}}).",
+    "open_error": "Deine Mail-App ließ sich nicht öffnen. Versuch es nochmal."
   },
   "verify": {
     "enterPre": "Gib den 6-stelligen Code ein, der an ",
-    "enterPost": " ging.",
-    "final": "Ein gelöschtes Konto lässt sich nicht wiederherstellen."
+    "enterPost": " ging."
   },
   "actions": {
     "cancel": "Abbrechen",

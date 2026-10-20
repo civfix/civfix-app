@@ -11,6 +11,7 @@
     "change": "사진 변경",
     "uploading": "업로드 중…",
     "change_a11y": "프로필 사진 변경",
+    "saves_now": "새 사진은 고르는 즉시 저장돼요.",
     "error": {
       "rejected": "이 사진은 사용할 수 없어요. 다른 이미지를 선택해 주세요.",
       "rate_limited": "시도가 너무 잦아요. 잠시 후 다시 시도해 주세요.",
@@ -44,6 +45,7 @@
   "links": {
     "placeholder_handle": "사용자 이름",
     "placeholder_phone": "82 10 1234 5678",
+    "add": "링크 추가",
     "invalid": "링크나 공백 없이 사용자 이름만 입력해 주세요."
   },
   "donation": {
@@ -59,6 +61,7 @@
     "automatic_sub": "가장 먼저 가입한 단체"
   },
   "save": "변경사항 저장",
+  "discard": "취소",
   "saving": "저장 중…",
   "save_error": {
     "generic": "프로필을 저장하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",

@@ -48,6 +48,11 @@ export interface ButtonProps {
    * label in `danger`, so it never reads as a heading or a neutral link. The confirm itself is `destructive`.
    */
   danger?: boolean
+  /**
+   * `grouped` when the button sits on the grouped ground (`bgGrouped`): the secondary and disabled fill is then the
+   * surface, because `fill` on that ground is ~1:1 and the button reads as bare text.
+   */
+  ground?: "plain" | "grouped"
   accessibilityLabel?: string
   accessibilityHint?: string
   testID?: string
@@ -59,15 +64,16 @@ interface Ink {
   label: string
 }
 
-function inkFor(variant: ButtonVariant, disabled: boolean, t: Theme): Ink {
-  if (disabled) return { fill: variant === "tertiary" ? undefined : t.colors.fill, label: t.colors.text3 }
+function inkFor(variant: ButtonVariant, disabled: boolean, t: Theme, grouped: boolean): Ink {
+  const quietFill = grouped ? t.colors.surface : t.colors.fill
+  if (disabled) return { fill: variant === "tertiary" ? undefined : quietFill, label: t.colors.text3 }
   switch (variant) {
     case "primary":
       return { fill: t.colors.action, label: t.colors.onAction }
     case "destructive":
       return { fill: t.colors.danger, label: t.colors.onDanger }
     case "secondary":
-      return { fill: t.colors.fill, label: t.colors.text }
+      return { fill: quietFill, label: t.colors.text }
     case "tertiary":
       return { fill: undefined, label: t.colors.text }
   }
@@ -91,6 +97,7 @@ export function Button({
   selected,
   edge,
   danger = false,
+  ground = "plain",
   accessibilityLabel,
   accessibilityHint,
   testID,
@@ -100,7 +107,7 @@ export function Button({
   const t = useTheme()
   const resolved: ButtonVariant = selected === undefined ? variant : selected ? "primary" : "secondary"
   const inert = disabled || loading
-  const base = inkFor(resolved, disabled, t)
+  const base = inkFor(resolved, disabled, t, ground === "grouped")
   const ink = danger && resolved === "tertiary" && !disabled ? { ...base, label: t.colors.danger } : base
   const compact = size === "compact"
   return (

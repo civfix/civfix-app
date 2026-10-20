@@ -98,6 +98,8 @@ export type { SettingsSectionProps } from "./SettingsSection"
 
 export {
   DONATE_URL,
+  PRIVACY_CONTACT_EMAIL,
+  privacyRequestMailto,
   TERMS_URL,
   PRIVACY_URL,
   managePath,

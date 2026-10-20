@@ -15,3 +15,6 @@ export function sourceLink(rawCommit: string | null | undefined): SourceLink {
   const commit = rawCommit && COMMIT_SHA.test(rawCommit) ? rawCommit.toLowerCase() : ""
   return { commit, url: commit ? `${SOURCE_REPO_URL}/tree/${commit}` : SOURCE_REPO_URL }
 }
+
+/** The privacy contact the privacy policy names for exercising data rights (deletion and access requests). */
+export const PRIVACY_CONTACT_EMAIL = "roman@reachoutla.org"

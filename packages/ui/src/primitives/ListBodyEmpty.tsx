@@ -32,6 +32,8 @@ export interface ListBodyEmptyProps<P extends ListBodyPhase> {
    * a whole-page state stays centred.
    */
   noMatchPlacement?: "centred" | "inline"
+  /** `grouped` on a settings page's grouped ground, so a state's action keeps a visible fill. */
+  ground?: "plain" | "grouped"
 }
 
 export function ListBodyEmpty<P extends ListBodyPhase>({
@@ -41,6 +43,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
   skeletonRows,
   onRetry,
   noMatchPlacement = "centred",
+  ground = "plain",
 }: ListBodyEmptyProps<P>) {
   const copies = copy as Partial<ListBodyCopies>
   if (phase === "loading") {
@@ -59,6 +62,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         title={copies.error.title}
         body={copies.error.body}
         onRetry={onRetry}
+        ground={ground}
       />
     )
   }
@@ -71,6 +75,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         title={copies.noMatch.title}
         body={copies.noMatch.body}
         cta={copies.noMatch.cta}
+        ground={ground}
       />
     )
   }
@@ -82,6 +87,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         title={copies.empty.title}
         body={copies.empty.body}
         cta={copies.empty.cta}
+        ground={ground}
       />
     )
   }

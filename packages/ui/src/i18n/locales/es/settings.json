@@ -12,7 +12,7 @@
     "account": "Cuenta"
   },
   "notifications": {
-    "label": "Notificaciones"
+    "label": "Configuración de notificaciones"
   },
   "privacy": {
     "label": "Privacidad y seguridad"
@@ -30,10 +30,12 @@
   "data_export": {
     "label": "Obtener una copia de tus datos",
     "sub": "Llega por correo como archivo",
-    "sub_no_email": "Tu cuenta necesita un correo",
+    "sub_no_email": "Esta cuenta no tiene correo. Pide la copia por correo.",
+    "mail_subject": "Copia de mis datos de civfix",
+    "mail_body": "Envíenme una copia de los datos que civfix guarda de mi cuenta (@{{handle}}).",
     "sending": "Solicitando…",
-    "sent": "Enviado a {{email}}",
-    "sent_no_email": "Enviado a tu correo",
+    "sent": "En camino a {{email}}",
+    "sent_no_email": "En camino a tu correo",
     "error": {
       "no_email": "Tu cuenta no tiene un correo al que enviarla.",
       "rate_limited": "Lo pediste hace poco. Inténtalo más tarde.",
@@ -41,6 +43,7 @@
     }
   },
   "delete_account": "Eliminar cuenta",
+  "delete_no_email": "Esta cuenta no tiene correo: se elimina por solicitud",
   "support_civfix": "Donar a civfix",
   "terms": "Términos del servicio",
   "privacy_policy": "Política de privacidad",

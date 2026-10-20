@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { View } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
-import { ModalCardSheet, Button, SegmentedCodeInput, type SegmentedCodeInputHandle } from "../primitives"
+import { ModalCardSheet, Button, SegmentedCodeInput, privacyRequestMailto, useToast, type SegmentedCodeInputHandle } from "../primitives"
+import { useOpenExternal } from "../capabilities"
 import { MODAL_DISMISS_FOCUS_DELAY_MS } from "./modalFocusDelay"
 import { useRequestEmailCode, useDeleteAccount } from "../data"
 import { EMAIL_OTP_CODE_LENGTH, ErrorCode, errorCopyKey, type ErrorCodeTable } from "@civfix/contract"
@@ -13,6 +14,7 @@ type TFn = (key: string, opts?: Record<string, unknown>) => string
 export interface DeleteAccountModalProps {
   visible: boolean
   email: string | null | undefined
+  handle: string | null | undefined
   onClose: () => void
 }
 
@@ -36,21 +38,33 @@ function deleteErrorMessage(err: unknown, t: TFn): string {
 }
 
 /**
- * What deletion does, in the order a person weighs it. `contentRemains` is the one line product and counsel
- * still have to settle: it says reports and posts stay visible, while the erasure code unlists them.
+ * What deletion does, in the order a person weighs it, each line one step of the erasure transaction
+ * (civfix-backend `auth/pg-stores.ts` runErasure, `services/erasure-repository.drizzle.ts`). `contentRemains`
+ * is the one line product and counsel still have to settle: it says reports and posts stay visible, while the
+ * erasure code sets both to hidden.
  */
-const CONSEQUENCE_KEYS = ["consequence.identity", "warn.contentRemains", "consequence.events", "consequence.messages"] as const
+const CONSEQUENCE_KEYS = [
+  "consequence.identity",
+  "warn.contentRemains",
+  "consequence.events",
+  "consequence.organizations",
+  "consequence.transcripts",
+  "consequence.invitations",
+  "consequence.messages",
+] as const
 
 /**
  * Delete account in two steps: what happens and where the code goes, then the code. Only the last button is
  * drawn as destructive; the first one sends an email and changes nothing.
  */
-export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountModalProps) {
+export function DeleteAccountModal({ visible, email, handle, onClose }: DeleteAccountModalProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("account-delete")
   const requestCode = useRequestEmailCode()
   const del = useDeleteAccount()
+  const openExternal = useOpenExternal()
+  const toast = useToast()
   const [step, setStep] = useState<"intro" | "verify">("intro")
   const [code, setCode] = useState("")
   const [sendError, setSendError] = useState<string | null>(null)
@@ -93,11 +107,29 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
   const confirmDelete = () => {
     if (code.length !== EMAIL_OTP_CODE_LENGTH || del.isPending) return
     setDeleteError(null)
-    del.mutate({ emailOtp: code }, { onError: (e) => setDeleteError(deleteErrorMessage(e, t)) })
+    // Read from the promise, not mutate's callbacks: the dialog unmounts as the session ends, and the person
+    // lands on signed-out Settings, so the toast is the one place that says the deletion happened.
+    del.mutateAsync({ emailOtp: code }).then(
+      () => toast.show(t("done")),
+      (e: unknown) => setDeleteError(deleteErrorMessage(e, t)),
+    )
+  }
+
+  // No email means no code, so in-app deletion cannot be confirmed; the privacy contact the policy names takes a
+  // deletion request instead (a real path today; an in-app one needs another verification, see the proposal).
+  const requestByEmail = () => {
+    const showOpenError = () => setSendError(t("request.open_error"))
+    if (!openExternal) return showOpenError()
+    openExternal
+      .open(privacyRequestMailto(t("request.mail_subject"), t("request.mail_body", { handle: handle ?? "" })))
+      .then(onClose, showOpenError)
   }
 
   const actions = !email ? (
-    <Button variant="secondary" label={t("actions.close")} onPress={onClose} />
+    <>
+      <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
+      <Button label={t("request.action")} onPress={requestByEmail} />
+    </>
   ) : step === "intro" ? (
     <>
       <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
@@ -127,12 +159,19 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
       visible={visible}
       onClose={onClose}
       onCommit={step === "verify" ? confirmDelete : undefined}
-      title={t("title")}
+      title={email ? t("title") : t("request.title")}
       dismissLabel={t("a11y.dismiss")}
       actions={actions}
     >
       {!email ? (
-        <Text variant="body">{t("noEmail.body")}</Text>
+        <>
+          <Text variant="body">{t("noEmail.body")}</Text>
+          {sendError ? (
+            <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
+              {sendError}
+            </Text>
+          ) : null}
+        </>
       ) : step === "intro" ? (
         <>
           <Text variant="body">{t("lede")}</Text>
@@ -187,7 +226,7 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
               </Text>
             ) : null}
           </View>
-          <Text variant="footnote">{t("verify.final")}</Text>
+          <Text variant="footnote">{t("lede")}</Text>
           <View style={styles.resend}>
             <Button
               variant="tertiary"

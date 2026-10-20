@@ -1,4 +1,4 @@
-import { stripTrailingSlashes, SOURCE_REPO_URL, sourceLink } from "../helpers"
+import { stripTrailingSlashes, PRIVACY_CONTACT_EMAIL, SOURCE_REPO_URL, sourceLink } from "../helpers"
 
 export const WEB_ORIGIN = "https://civfix.org"
 
@@ -48,6 +48,12 @@ export function offProductionApiHost(): string {
 }
 
 export const DONATE_URL = "https://reachoutla.org/help"
+
+export { PRIVACY_CONTACT_EMAIL }
+
+export function privacyRequestMailto(subject: string, body: string): string {
+  return `mailto:${PRIVACY_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
 
 export const TERMS_URL = `${WEB_ORIGIN}/legal/terms`
 export const PRIVACY_URL = `${WEB_ORIGIN}/legal/privacy`

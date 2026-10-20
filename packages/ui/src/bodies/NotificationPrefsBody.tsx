@@ -42,7 +42,7 @@ export function NotificationPrefsBody() {
     [],
   )
   const subFor = (key: PrefKey, helper: string) =>
-    failedKey === key ? { sub: t("save_error"), subTone: "danger" as const } : { sub: helper }
+    ({ sub: helper, error: failedKey === key ? t("save_error") : undefined })
 
   const onTogglePush = useCallback(
     (next: boolean) => {
@@ -100,6 +100,7 @@ export function NotificationPrefsBody() {
           title={t("error.title")}
           body={t("error.body")}
           onRetry={() => void query.refetch()}
+          ground="grouped"
         />
       </View>
     )

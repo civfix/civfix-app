@@ -58,8 +58,13 @@ export interface ListRowProps {
   title: string
   titleLines?: 1 | 2
   sub?: React.ReactNode
-  /** `danger` when the sub line reports a failure on this row (a save that didn't go through). */
+  /** `danger` when the sub line itself is the row's answer and it failed (a request whose result is the line). */
   subTone?: "default" | "danger"
+  /**
+   * A failure on this row (a switch whose save did not go through), in danger under the sub line, which stays: the
+   * person retrying still reads what the setting does.
+   */
+  error?: string
   trailing?: React.ReactNode
   footer?: React.ReactNode
   onPress?: () => void
@@ -86,6 +91,7 @@ export function ListRow({
   titleLines,
   sub,
   subTone = "default",
+  error,
   trailing,
   footer,
   onPress,
@@ -118,6 +124,11 @@ export function ListRow({
     ) : (
       (sub ?? null)
     )
+  const errorNode = error ? (
+    <Text variant="footnote" color={t.colors.danger} accessibilityLiveRegion="polite">
+      {error}
+    </Text>
+  ) : null
   const titleNode = (
     <Text
       variant={setting ? "body" : "headline"}
@@ -148,6 +159,7 @@ export function ListRow({
           <View style={styles.meta}>
             {titleNode}
             {subNode}
+            {errorNode}
           </View>
         </ToggleRowContent>
       </View>
@@ -161,6 +173,7 @@ export function ListRow({
         <View style={styles.meta}>
           {titleNode}
           {subNode}
+          {errorNode}
         </View>
         {trailing ? (
           <View style={[styles.trailing, setting ? styles.settingTrailing : null]}>
