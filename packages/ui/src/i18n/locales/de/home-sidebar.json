@@ -37,7 +37,9 @@
     "see_all": "Alle anzeigen",
     "see_all_events_a11y": "Alle Events anzeigen",
     "see_on_map": "Auf der Karte",
-    "see_on_map_a11y": "Meldungen in deiner Nähe auf der Karte ansehen"
+    "see_on_map_a11y": "Meldungen in deiner Nähe auf der Karte ansehen",
+    "empty_title": "Meldungen, Veranstaltungen und Personen suchen",
+    "empty_body": "Gib eine Straße, einen Meldungstitel oder einen @Namen ein."
   },
   "reports": {
     "empty": "Noch keine Meldungen. Tippe auf „Problem melden“, um zu starten."

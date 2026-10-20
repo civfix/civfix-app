@@ -22,7 +22,6 @@
     "decline_a11y": "Rechazar la invitación a {{title}}",
     "error": "No se pudo responder a la invitación. Inténtalo de nuevo.",
     "error_title": "No se pudieron cargar tus invitaciones",
-    "error_body": "Revisa tu conexión e inténtalo de nuevo.",
-    "retry": "Reintentar"
+    "error_body": "Revisa tu conexión e inténtalo de nuevo."
   }
 }

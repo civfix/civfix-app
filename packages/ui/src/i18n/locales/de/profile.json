@@ -22,7 +22,6 @@
     "decline_a11y": "Einladung zu {{title}} ablehnen",
     "error": "Die Einladung konnte nicht beantwortet werden. Versuche es erneut.",
     "error_title": "Deine Einladungen konnten nicht geladen werden",
-    "error_body": "Prüfe deine Verbindung und versuche es erneut.",
-    "retry": "Erneut versuchen"
+    "error_body": "Prüfe deine Verbindung und versuche es erneut."
   }
 }

@@ -37,7 +37,7 @@ export function PersonActions({
     <>
       {profile.blockedByMe ? (
         <View style={styles.blocked}>
-          <Text variant="footnote" color={th.colors.text2}>
+          <Text variant="footnote" color={th.colors.text2} style={styles.blockedText}>
             {t("blocked.label")}
           </Text>
           <Button
@@ -80,6 +80,9 @@ export function PersonActions({
 
 const useStyles = makeThemedStyles((t) => ({
   grow: {
+    flex: 1,
+  },
+  blockedText: {
     flex: 1,
   },
   blocked: {

@@ -14,10 +14,11 @@
     "flag": "Flag profile"
   },
   "block": {
-    "confirm_message": "Block {{name}}? They won't be able to message you, and this profile will be hidden.",
     "cancel": "Cancel",
     "confirm": "Block",
-    "error": "Couldn't block this person. Try again."
+    "error": "Couldn't block this person. Try again.",
+    "title": "Block {{name}}?",
+    "body": "They won't be able to message you, and their profile will be hidden from you. You can unblock them later."
   },
   "blocked": {
     "label": "You blocked this person.",

@@ -197,7 +197,6 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
             <ProfileHeader
               profile={profile}
               onOpenConnections={onOpenConnections}
-              headingLevelOverride={2}
               actions={
                 <PersonActions
                   profile={profile}

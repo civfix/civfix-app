@@ -29,8 +29,6 @@ export interface ProfileHeaderProps {
   onOpenConnections?: (which: ProfileConnectionKey) => void
   /** Follow, Message and the overflow on someone else's profile; nothing on your own. */
   actions?: React.ReactNode
-  /** Your own profile names you as the page's subject; another person's profile is reached through them. */
-  headingLevelOverride?: 1 | 2
 }
 
 /**
@@ -39,7 +37,7 @@ export interface ProfileHeaderProps {
  * people links and their reporting record). No stat tiles: each fact is a phrase, and the two that lead
  * somewhere are links.
  */
-export function ProfileHeader({ profile, onOpenConnections, actions, headingLevelOverride = 1 }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, onOpenConnections, actions }: ProfileHeaderProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("profile-view")
@@ -65,7 +63,7 @@ export function ProfileHeader({ profile, onOpenConnections, actions, headingLeve
               style={styles.name}
               numberOfLines={2}
               accessibilityRole="header"
-              {...headingLevel(headingLevelOverride)}
+              {...headingLevel(2)}
             >
               {profile.name}
             </Text>

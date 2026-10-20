@@ -14,10 +14,11 @@
     "flag": "Denunciar perfil"
   },
   "block": {
-    "confirm_message": "¿Bloquear a {{name}}? No podrá enviarte mensajes y su perfil quedará oculto.",
     "cancel": "Cancelar",
     "confirm": "Bloquear",
-    "error": "No se pudo bloquear a esta persona. Inténtalo de nuevo."
+    "error": "No se pudo bloquear a esta persona. Inténtalo de nuevo.",
+    "title": "¿Bloquear a {{name}}?",
+    "body": "No podrá enviarte mensajes y su perfil quedará oculto para ti. Puedes desbloquearla más tarde."
   },
   "blocked": {
     "label": "Bloqueaste a esta persona.",

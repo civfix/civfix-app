@@ -14,10 +14,11 @@
     "flag": "Profil melden"
   },
   "block": {
-    "confirm_message": "{{name}} blockieren? Er/sie kann dir dann keine Nachrichten mehr senden und das Profil wird ausgeblendet.",
     "cancel": "Abbrechen",
     "confirm": "Blockieren",
-    "error": "Die Person konnte nicht blockiert werden. Versuch es erneut."
+    "error": "Die Person konnte nicht blockiert werden. Versuch es erneut.",
+    "title": "{{name}} blockieren?",
+    "body": "Die Person kann dir keine Nachrichten mehr schicken, und ihr Profil wird für dich ausgeblendet. Du kannst die Blockierung später aufheben."
   },
   "blocked": {
     "label": "Du hast diese Person blockiert.",

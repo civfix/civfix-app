@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native"
-import { makeThemedStyles, space } from "../theme"
+import { inputFocusedStyle, makeThemedStyles, space } from "../theme"
 
 const DOCK_CONTROL_SIZE = space["10"]
 
@@ -19,6 +19,7 @@ export const useSearchHeaderStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.md,
     backgroundColor: t.chrome.sheet.input,
   },
+  focused: inputFocusedStyle(t),
   input: {
     flex: 1,
     ...t.type.body,

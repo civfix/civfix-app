@@ -22,7 +22,6 @@
     "decline_a11y": "Decline the invitation to {{title}}",
     "error": "Couldn't answer the invitation. Try again.",
     "error_title": "Couldn't load your invitations",
-    "error_body": "Check your connection and try again.",
-    "retry": "Try again"
+    "error_body": "Check your connection and try again."
   }
 }

@@ -1,8 +1,8 @@
 import React, { useMemo } from "react"
 import { View } from "react-native"
 import type { CleanupDTO, PersonDTO, ReportPinDTO } from "@civfix/contract"
-import { Text } from "../../typography"
-import { Button, FollowButton, PersonRow, SectionHeader } from "../../primitives"
+import { Text, iconMap } from "../../typography"
+import { Button, EmptyState, FollowButton, PersonRow, SectionHeader } from "../../primitives"
 import {
   useAuthState,
   useFollowSuggestions,
@@ -109,6 +109,7 @@ export function Discovery({ expanded }: { expanded: boolean }) {
     sections.people.length > 0 ? "people" : null,
   ].filter((id): id is "reports" | "events" | "people" => id !== null)
   const isFirst = (id: (typeof order)[number]) => order[0] === id
+  const settled = !cleanupsQuery.isPending && !(location && pinsQuery.isPending) && !(isAuthenticated && suggestionsQuery.isPending)
 
   return (
     <>
@@ -156,6 +157,10 @@ export function Discovery({ expanded }: { expanded: boolean }) {
             <EventHitRow key={cleanup.id} cleanup={cleanup} divider={index < sections.events.length - 1} />
           ))}
         </DiscoverySection>
+      ) : null}
+
+      {order.length === 0 && settled ? (
+        <EmptyState variant="inline" icon={iconMap.Search} title={t("search_page.empty_title")} body={t("search_page.empty_body")} />
       ) : null}
 
       {sections.people.length > 0 ? (
