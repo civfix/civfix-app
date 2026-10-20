@@ -102,8 +102,8 @@ const useStyles = makeThemedStyles((t) => ({
   },
   thumbRemove: {
     position: "absolute",
-    top: t.space["1"],
-    right: t.space["1"],
+    top: 0,
+    right: 0,
     width: THUMB_REMOVE_SIZE,
     height: THUMB_REMOVE_SIZE,
     borderRadius: THUMB_REMOVE_SIZE / 2,
