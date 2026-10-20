@@ -4,10 +4,11 @@ import type { PostDTO } from "@civfix/contract"
 import type { MentionCandidate } from "../primitives"
 import { useComposerAttachments } from "../primitives/useComposerAttachments"
 import { Text } from "../typography"
-import { useAuthState, useMyProfile } from "../data"
+import { useAuthState, useMyProfile, useRequireAuth } from "../data"
+import { SignInPrompt } from "../primitives/StateView"
 import { useT } from "../i18n"
 import { usePost } from "../data/hooks/posts"
-import { useNavStore } from "../nav"
+import { pathForEntry, useNavStore } from "../nav"
 import { makeKeyboardAwareScrollHost } from "../shell/KeyboardAwareScroll"
 import { PLAIN_SCROLL_HOST, useScrollHost } from "../shell/ScrollHost"
 import { useListTimeAgo } from "./useListTimeAgo"
@@ -100,6 +101,7 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
     : inheritedScrollHost
   const profile = useMyProfile().data?.profile
   const { isAuthenticated } = useAuthState()
+  const requireAuth = useRequireAuth()
   const { create, submit: submitPost } = useSubmitPost()
   const draft = usePostComposerStore(selectPostComposerDraft)
   // The store ignores writes to a hidden draft, so the composer goes read-only instead of eating input.
@@ -248,6 +250,32 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
     draftHidden || !profile || resolution.action !== "submit" || create.isPending
 
   const toolbarVisible = attachPlan.variant === "pills"
+
+  // A guest has no name to post under, so the screen says so instead of offering a Post that cannot work.
+  if (!isAuthenticated) {
+    return (
+      <View style={styles.root}>
+        <ComposerHeader
+          presentation={presentation}
+          t={t}
+          onClose={closeComposer}
+          onSubmit={submit}
+          submitDisabled
+          posting={false}
+        />
+        <SignInPrompt
+          variant="detail"
+          title={t("signed_out.title")}
+          body={t("signed_out.body")}
+          onSignIn={() =>
+            requireAuth(() => undefined, {
+              next: pathForEntry({ kind: "composer", composerMode: mode, targetPostId }),
+            })
+          }
+        />
+      </View>
+    )
+  }
 
   return (
     <View style={styles.root}>

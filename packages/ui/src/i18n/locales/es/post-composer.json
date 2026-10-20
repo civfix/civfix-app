@@ -61,5 +61,9 @@
     "group_a11y": "Elige de quién es esta publicación"
   },
   "submit_error_restored": "Tu publicación no se pudo enviar. El borrador quedó guardado en el editor.",
-  "launcher_a11y": "Escribir una publicación"
+  "launcher_a11y": "Escribir una publicación",
+  "signed_out": {
+    "title": "Inicia sesión para publicar",
+    "body": "Las publicaciones aparecen con tu nombre en el feed de tus vecinos."
+  }
 }

@@ -61,5 +61,9 @@
     "group_a11y": "Wähle, von wem dieser Beitrag kommt"
   },
   "submit_error_restored": "Dein Beitrag konnte nicht veröffentlicht werden. Dein Entwurf ist im Editor gespeichert.",
-  "launcher_a11y": "Beitrag schreiben"
+  "launcher_a11y": "Beitrag schreiben",
+  "signed_out": {
+    "title": "Melde dich an, um zu posten",
+    "body": "Beiträge erscheinen unter deinem Namen im Feed deiner Nachbarn."
+  }
 }

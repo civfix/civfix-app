@@ -267,24 +267,18 @@ describe("an optimistic send is drawn by the same tree the ack will confirm, so 
   })
 })
 
-describe("the post card byline gives the name the first line and moves the handle beneath it", () => {
+describe("a post in a chat wears the quote embed's face", () => {
   const postCard = () => EMBEDS.slice(EMBEDS.indexOf("function PostEmbedCard("), EMBEDS.indexOf("function PostEmbed("))
 
-  it("stacks name (+ org badge) over handle · time in the identity column the person and org cards already use", () => {
+  it("draws who and when through EmbeddedPostHeader, with no handle and no middot string", () => {
     const card = postCard()
-    expect(card).toContain("const byline = identity.handleLabel ?? identity.viaLabel")
-    expect(card).toMatch(/<View style=\{styles\.identityRow\}>\s*<Avatar[\s\S]*?size=\{40\}[\s\S]*?<View style=\{styles\.identityCol\}>/)
-    const nameRow = card.slice(card.indexOf("<View style={styles.identityCol}>"), card.indexOf("{byline ? ("))
-    expect(nameRow).toContain("{identity.name}")
-    expect(nameRow).toContain('<OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />')
-    expect(nameRow).not.toContain("byline")
-    expect(nameRow).not.toContain("timeAgo")
-    expect(card).toMatch(/<Text(?: variant="\w+")? style=\{\[styles\.meta, styles\.metaFixed\]\}>\{byline \? `· \$\{time\}` : time\}<\/Text>/)
+    expect(card).toContain("<EmbeddedPostHeader identity={identity} createdAt={post.createdAt} timeAgo={timeAgo} />")
+    expect(card).not.toContain("handleLabel")
+    expect(card).not.toContain("`· ")
+    expect(card).toContain("radius={th.radius.sm}")
   })
 
-  it("lets the handle truncate but never the time", () => {
-    expect(EMBEDS).toMatch(/meta: \{\s*flexShrink: 1,/)
-    expect(EMBEDS).toMatch(/metaFixed: \{\s*flexShrink: 0,\s*\}/)
+  it("keeps the person and org cards' identity column shrinkable", () => {
     expect(EMBEDS).toMatch(/identityCol: \{\s*flex: 1,\s*minWidth: 0,/)
   })
 
@@ -320,7 +314,7 @@ describe("a shared post still previews the event or report attached to it", () =
 
   it("hangs the attachment below the body and the photos, never above the byline", () => {
     const card = postCard()
-    const identityAt = card.indexOf("<View style={styles.identityRow}>")
+    const identityAt = card.indexOf("<EmbeddedPostHeader")
     const mediaAt = card.indexOf("<PostMediaGrid")
     const eventAt = card.indexOf("<LinkedEventCard")
     const reportAt = card.indexOf("<LinkedReportCard")

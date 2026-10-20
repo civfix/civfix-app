@@ -16,7 +16,7 @@ import { Avatar } from "../primitives/Avatar"
 import { OrgAffiliationBadge } from "../primitives/OrgAffiliationBadge"
 import { VerifiedBadge } from "../primitives/VerifiedBadge"
 import { PostMediaGrid } from "./PostMediaGrid"
-import { buildPostIdentity } from "./postCardModel"
+import { buildPostIdentity, type PostIdentity } from "./postCardModel"
 import { embeddedPostA11yLabel } from "./embeddedPostLabel"
 import { EMBED_AVATAR, POST_AVATAR } from "./post/postLayout"
 
@@ -33,18 +33,27 @@ export interface EmbeddedPostProps {
   onPress?: () => void
 }
 
-export function EmbeddedPost({ post, t, timeAgo, prominent = false, showMedia = true, onPress }: EmbeddedPostProps) {
+/**
+ * Who and when on a post shown inside another surface (a quote, an open reply's parent, a chat): a small
+ * avatar, the name and the age on one line, so an embedded post is recognisable as one at a glance.
+ */
+export function EmbeddedPostHeader({
+  identity,
+  showAvatar = true,
+  createdAt,
+  timeAgo,
+  prominent = false,
+}: {
+  identity: PostIdentity
+  showAvatar?: boolean
+  createdAt: string
+  timeAgo: (iso: string) => string
+  prominent?: boolean
+}) {
   const styles = useStyles()
-  const th = useTheme()
-  const identity = React.useMemo(
-    () => buildPostIdentity(post.author, post.organization, t, t("post_card.deleted_account")),
-    [post.author, post.organization, t],
-  )
-
-  const content = (
-    <>
+  return (
       <View style={styles.header}>
-        {post.author || identity.organization ? (
+        {showAvatar ? (
           <Avatar
             name={identity.avatarName}
             seed={identity.avatarSeed}
@@ -67,8 +76,28 @@ export function EmbeddedPost({ post, t, timeAgo, prominent = false, showMedia = 
             {identity.viaLabel}
           </Text>
         ) : null}
-        <Text variant="footnote" numeric style={styles.time}>{timeAgo(post.createdAt)}</Text>
+        <Text variant="footnote" numeric style={styles.time}>{timeAgo(createdAt)}</Text>
       </View>
+  )
+}
+
+export function EmbeddedPost({ post, t, timeAgo, prominent = false, showMedia = true, onPress }: EmbeddedPostProps) {
+  const styles = useStyles()
+  const th = useTheme()
+  const identity = React.useMemo(
+    () => buildPostIdentity(post.author, post.organization, t, t("post_card.deleted_account")),
+    [post.author, post.organization, t],
+  )
+
+  const content = (
+    <>
+      <EmbeddedPostHeader
+        identity={identity}
+        showAvatar={post.author != null || identity.organization != null}
+        createdAt={post.createdAt}
+        timeAgo={timeAgo}
+        prominent={prominent}
+      />
       <Text
         variant="body"
         {...(prominent ? {} : { numberOfLines: EMBEDDED_POST_BODY_CLAMP_LINES })}
