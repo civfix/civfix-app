@@ -13,5 +13,5 @@
   "private_label": "Private",
   "private_hint": "Only people you add can see it",
   "public_label": "Public",
-  "public_hint": "Anyone can find and join it"
+  "public_hint": "Anyone with the link can find and join it"
 }

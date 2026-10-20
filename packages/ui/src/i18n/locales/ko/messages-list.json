@@ -4,11 +4,11 @@
     "a11y_muted": "음소거됨",
     "a11y_channel": "채널",
     "action": {
-      "mute": "음소거",
+      "mute": "채팅 음소거",
       "unmute": "음소거 해제",
       "mark_read": "읽음으로 표시",
       "more": "대화 작업",
-      "hide": "숨기기",
+      "hide": "채팅 숨기기",
       "hide_a11y": "대화 숨기기"
     },
     "hidden_toast": "대화를 숨겼습니다. 누군가 메시지를 보내면 다시 나타납니다.",

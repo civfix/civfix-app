@@ -16,8 +16,8 @@
     "going_other": "{{count}} van"
   },
   "action": {
-    "mute": "Silenciar",
-    "unmute": "Activar sonido",
+    "mute": "Silenciar chat",
+    "unmute": "Reactivar chat",
     "leave": "Salir del chat"
   },
   "section": {},

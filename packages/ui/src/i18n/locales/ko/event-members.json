@@ -16,7 +16,7 @@
     "going_other": "{{count}}명 참가"
   },
   "action": {
-    "mute": "음소거",
+    "mute": "채팅 음소거",
     "unmute": "음소거 해제",
     "leave": "채팅 나가기"
   },

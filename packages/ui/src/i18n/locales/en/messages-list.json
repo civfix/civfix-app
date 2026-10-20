@@ -4,11 +4,11 @@
     "a11y_muted": "Muted",
     "a11y_channel": "Channel",
     "action": {
-      "mute": "Mute",
-      "unmute": "Unmute",
+      "mute": "Mute chat",
+      "unmute": "Unmute chat",
       "mark_read": "Mark read",
       "more": "Conversation actions",
-      "hide": "Hide",
+      "hide": "Hide chat",
       "hide_a11y": "Hide conversation"
     },
     "hidden_toast": "Conversation hidden. It comes back when someone writes.",

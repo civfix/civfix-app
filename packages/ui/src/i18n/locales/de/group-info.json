@@ -1,7 +1,7 @@
 {
   "members_one": "{{count}} Mitglied",
   "members_other": "{{count}} Mitglieder",
-  "mute": "Stummschalten",
+  "mute": "Chat stummschalten",
   "unmute": "Stummschaltung aufheben",
   "add_members": "Mitglieder hinzufügen",
   "add": "Hinzufügen",

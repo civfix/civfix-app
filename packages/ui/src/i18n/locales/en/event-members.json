@@ -16,8 +16,8 @@
     "going_other": "{{count}} going"
   },
   "action": {
-    "mute": "Mute",
-    "unmute": "Unmute",
+    "mute": "Mute chat",
+    "unmute": "Unmute chat",
     "leave": "Leave chat"
   },
   "section": {},

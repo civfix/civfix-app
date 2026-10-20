@@ -4,11 +4,11 @@
     "a11y_muted": "Stummgeschaltet",
     "a11y_channel": "Kanal",
     "action": {
-      "mute": "Stummschalten",
+      "mute": "Chat stummschalten",
       "unmute": "Stummschaltung aufheben",
       "mark_read": "Als gelesen markieren",
       "more": "Unterhaltungsaktionen",
-      "hide": "Ausblenden",
+      "hide": "Chat ausblenden",
       "hide_a11y": "Unterhaltung ausblenden"
     },
     "hidden_toast": "Unterhaltung ausgeblendet. Sie kommt zurück, sobald jemand schreibt.",

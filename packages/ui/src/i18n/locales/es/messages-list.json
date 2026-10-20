@@ -4,11 +4,11 @@
     "a11y_muted": "Silenciado",
     "a11y_channel": "Canal",
     "action": {
-      "mute": "Silenciar",
-      "unmute": "Reactivar",
+      "mute": "Silenciar chat",
+      "unmute": "Reactivar chat",
       "mark_read": "Marcar como leído",
       "more": "Acciones de la conversación",
-      "hide": "Ocultar",
+      "hide": "Ocultar chat",
       "hide_a11y": "Ocultar conversación"
     },
     "hidden_toast": "Conversación oculta. Volverá cuando alguien escriba.",

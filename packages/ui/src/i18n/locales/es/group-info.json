@@ -1,8 +1,8 @@
 {
   "members_one": "{{count}} miembro",
   "members_other": "{{count}} miembros",
-  "mute": "Silenciar",
-  "unmute": "Activar sonido",
+  "mute": "Silenciar chat",
+  "unmute": "Reactivar chat",
   "add_members": "Agregar miembros",
   "add": "Agregar",
   "add_error": "No se pudieron añadir miembros. Inténtalo de nuevo.",

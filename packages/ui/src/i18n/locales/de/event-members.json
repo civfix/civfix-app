@@ -16,7 +16,7 @@
     "going_other": "{{count}} dabei"
   },
   "action": {
-    "mute": "Stummschalten",
+    "mute": "Chat stummschalten",
     "unmute": "Stummschaltung aufheben",
     "leave": "Chat verlassen"
   },

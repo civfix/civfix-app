@@ -13,5 +13,5 @@
   "private_label": "Privat",
   "private_hint": "Nur Personen, die du hinzufügst, können ihn sehen",
   "public_label": "Öffentlich",
-  "public_hint": "Alle können ihn finden und beitreten"
+  "public_hint": "Alle mit dem Link können ihn finden und beitreten"
 }

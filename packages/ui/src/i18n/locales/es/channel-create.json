@@ -13,5 +13,5 @@
   "private_label": "Privado",
   "private_hint": "Solo las personas que agregues pueden verlo",
   "public_label": "Público",
-  "public_hint": "Cualquiera puede encontrarlo y unirse"
+  "public_hint": "Cualquiera con el enlace puede encontrarlo y unirse"
 }
