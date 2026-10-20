@@ -245,6 +245,7 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
         {calendarSaveAvailable({ writer: calendarWriter }) ? (
           <Button
             variant="secondary"
+            size="compact"
             label={t("calendar.add")}
             icon={iconMap.Calendar}
             loading={icsDocument.isFetching}
@@ -319,6 +320,7 @@ const useStyles = makeThemedStyles((t) => ({
   },
   actions: {
     gap: t.space["2"],
+    alignItems: "flex-start",
   },
   error: {
     color: t.colors.danger,

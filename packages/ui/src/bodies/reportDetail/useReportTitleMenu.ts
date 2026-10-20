@@ -42,12 +42,6 @@ export function useReportTitleMenu(
 
   const titleMenuItems: PopoverMenuItem[] = [
     {
-      key: "share",
-      label: t("common-share:button.label"),
-      icon: "Share",
-      onPress: onShare,
-    },
-    {
       key: "host-event",
       label: t("actions.host_event"),
       icon: "Megaphone",
@@ -92,6 +86,7 @@ export function useReportTitleMenu(
   const closeTitleMenu = useCallback(() => setTitleMenuOpen(false), [])
 
   return {
+    onShare,
     titleMenuItems,
     titleMenuOpen,
     titleMenuRect,

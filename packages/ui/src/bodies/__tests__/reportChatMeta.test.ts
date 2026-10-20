@@ -1,5 +1,5 @@
 /**
- * The report detail's "View chat" row reads "{members} · {messages}". i18next pluralizes on `count`
+ * The report detail's "Report chat" button announces "{members} · {messages}". i18next pluralizes on `count`
  * only, so each count is its own `_one`/`_other` key and the row joins them; a single key carrying both
  * counts can never say "1 member".
  *
@@ -12,7 +12,7 @@ import { loadCatalog } from "../../i18n/bundledCatalogs"
 import { createI18n } from "../../i18n/config"
 import { makeLocaleSwitcher } from "../../i18n/localeSwitcher"
 
-const body = readFileSync(new URL("../reportDetail/ViewChatRow.tsx", import.meta.url), "utf8")
+const body = readFileSync(new URL("../reportDetail/ReportActions.tsx", import.meta.url), "utf8")
 
 // Only English is bundled, so the instance is switched the way I18nProvider switches it.
 async function meta(lng: "en" | "es" | "de" | "ko", members: number, messages: number): Promise<string> {
@@ -27,8 +27,8 @@ async function meta(lng: "en" | "es" | "de" | "ko", members: number, messages: n
 
 describe("report chat row counts", () => {
   it("pluralizes each count on its own key", () => {
-    expect(body).toContain('t("chat.view_chat_members", { count: members })')
-    expect(body).toContain('t("chat.view_chat_messages", { count: messages })')
+    expect(body).toContain('t("chat.view_chat_members", { count: report.chatMemberCount ?? 0 })')
+    expect(body).toContain('t("chat.view_chat_messages", { count: report.chatMessageCount ?? 0 })')
     expect(body).not.toContain("view_chat_meta")
   })
 

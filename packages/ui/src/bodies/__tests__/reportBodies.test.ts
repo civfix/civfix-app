@@ -140,15 +140,15 @@ describe("your-reports search", () => {
   })
 })
 
-describe("report detail: share and host-an-event live in the overflow menu", () => {
+describe("report detail: Share is in the action row, host-an-event in the overflow menu", () => {
   const SRC = reportDetailSource().replace(/\/\*[\s\S]*?\*\//g, "")
 
-  it("carries both as PopoverMenu items with the house icons, ahead of the report-content item", () => {
+  it("carries host-an-event as a PopoverMenu item ahead of the report-content item, and Share in the row", () => {
     expect(SRC).toContain("const titleMenuItems: PopoverMenuItem[] = [")
     expect(SRC).toContain('items={titleMenu.titleMenuItems}')
-    expect(SRC).toMatch(/key: "share",[\s\S]*?icon: "Share",[\s\S]*?onPress: onShare,/)
+    expect(SRC).not.toContain('key: "share"')
+    expect(SRC).toContain("<ReportActions report={report} onShare={titleMenu.onShare} />")
     expect(SRC).toMatch(/key: "host-event",[\s\S]*?icon: "Megaphone",[\s\S]*?onPress: onHostEvent,/)
-    expect(SRC.indexOf('key: "share"')).toBeLessThan(SRC.indexOf('key: "host-event"'))
     expect(SRC.indexOf('key: "host-event"')).toBeLessThan(SRC.indexOf('"relist" : "unlist"'))
     expect(SRC.indexOf('"relist" : "unlist"')).toBeLessThan(SRC.indexOf('key: "report"'))
   })

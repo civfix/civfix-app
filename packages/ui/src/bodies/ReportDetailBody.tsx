@@ -25,8 +25,7 @@ import { useMapFocus } from "../map"
 import { useT, useRelativeTime } from "../i18n"
 import { TimelineRow } from "./reportDetail/TimelineRow"
 import { buildTimeline } from "./reportDetail/timelineModel"
-import { ResolveButton } from "./reportDetail/ResolveButton"
-import { ViewChatRow } from "./reportDetail/ViewChatRow"
+import { ReportActions } from "./reportDetail/ReportActions"
 import { ReportLinkedEvents } from "./reportDetail/ReportLinkedEvents"
 import { ReportGallery } from "./reportDetail/ReportGallery"
 import { HostDraftBar } from "./reportDetail/HostDraftBar"
@@ -118,13 +117,11 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
         ) : null}
       </View>
 
-      {report.mine ? <ResolveButton report={report} /> : null}
+      <ReportActions report={report} onShare={titleMenu.onShare} />
 
       {report.description ? <Text variant="body" style={styles.description}>{report.description}</Text> : null}
 
       <ReportLinkedEvents events={report.linkedEvents} />
-
-      <ViewChatRow report={report} />
 
       <View>
         <SectionHeader title={t("updates_label")} />

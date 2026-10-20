@@ -110,7 +110,9 @@
     "view_chat_members_other": "{{count}} Mitglieder",
     "view_chat_messages_one": "{{count}} Nachricht",
     "view_chat_messages_other": "{{count}} Nachrichten",
-    "view_chat_a11y": "Chat zu dieser Meldung ansehen"
+    "view_chat_a11y": "Chat zu dieser Meldung ansehen",
+    "button": "Meldungs-Chat",
+    "button_a11y": "Meldungs-Chat, {{meta}}"
   },
   "reference": "Referenz {{code}}"
 }
