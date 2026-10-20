@@ -46,8 +46,9 @@
     "event_total": "{{total}} registered across the whole event"
   },
   "empty": {
-    "title": "Nobody here yet",
-    "body": "Registrations appear here as soon as people sign up."
+    "title": "No one has signed up yet",
+    "body": "Share the event page to get sign-ups.",
+    "view_page": "View the event page"
   },
   "source": {
     "self": "Signed up",
@@ -94,7 +95,7 @@
     "title": "Remove this registration?",
     "body": "{{name}} will lose their seats. They can sign up again unless registration is closed.",
     "reason": "Reason",
-    "confirm": "Remove"
+    "confirm": "Remove sign-up"
   },
   "no_show": {
     "title": "Mark as no-show?",

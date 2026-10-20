@@ -1,7 +1,5 @@
-import { coordsLabel } from "@civfix/contract"
 import * as React from "react"
 import maplibregl from "maplibre-gl"
-import { shadowSchemes } from "@civfix/tokens"
 import { useTheme, EASE_STANDARD_CSS, type ColorSchemeName, type Theme } from "../theme"
 import { useT } from "../i18n"
 import { useCartoApiKey } from "../data"
@@ -248,39 +246,26 @@ function MainMapLocationPicker({ value, onChange, onClear, pin, headless = false
   const [resetHovered, setResetHovered] = React.useState(false)
 
   if (headless) return null
+  // One line under the address search: what the map click does, and Clear once a pin is down. No tinted
+  // box and no coordinates: the address field below is where the pin's place is read.
   return (
     <div style={styles.overlay}>
-      <div style={styles.overlayRow}>
-        <span style={styles.overlayLead}>
-          <span style={styles.overlayIcon} aria-hidden>
-            <span style={styles.overlayDot} />
-          </span>
-          <span style={styles.overlayInstruction}>
-            {point ? t("hint.moveMainMap") : t("hint.place")}
-          </span>
-        </span>
+      <span style={styles.overlayInstruction}>{point ? t("hint.moveMainMap") : t("hint.placeMainMap")}</span>
+      {point ? (
         <button
           type="button"
           onClick={onReset}
-          disabled={point == null}
           data-focus-ring=""
           onPointerEnter={(e) => {
             if (e.pointerType !== "touch") setResetHovered(true)
           }}
           onPointerLeave={() => setResetHovered(false)}
           onPointerCancel={() => setResetHovered(false)}
-          style={{
-            ...styles.overlayReset,
-            ...(resetHovered && point != null ? styles.overlayResetHovered : null),
-            ...(point == null ? styles.overlayResetDisabled : null),
-          }}
+          style={{ ...styles.overlayReset, ...(resetHovered ? styles.overlayResetHovered : null) }}
         >
-          {t("actions.reset")}
+          {t("actions.clear_pin")}
         </button>
-      </div>
-      <div style={styles.overlayCoord}>
-        {point ? coordsLabel(point) : t("hint.empty")}
-      </div>
+      ) : null}
     </div>
   )
 }
@@ -336,67 +321,31 @@ function makeStyles(t: Theme): Record<string, React.CSSProperties> {
 
     overlay: {
       display: "flex",
-      flexDirection: "column",
-      gap: t.space["3"],
-      padding: t.space["4"],
-      borderRadius: t.radius.lg,
-      backgroundColor: t.colors.fill,
-      border: `1px solid ${t.colors.separator}`,
-    },
-    overlayRow: {
-      display: "flex",
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       gap: t.space["3"],
-    },
-    overlayLead: {
-      display: "flex",
-      flexDirection: "row",
-      alignItems: "center",
-      gap: t.space["2"],
-      minWidth: 0,
-    },
-    overlayIcon: {
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    overlayDot: {
-      width: 12,
-      height: 12,
-      borderRadius: t.radius.pill,
-      background: t.colors.action,
-      border: `2px solid ${t.colors.onAction}`,
-      boxShadow: shadowSchemes[t.scheme].pin,
-      display: "inline-block",
+      minHeight: 36,
     },
     overlayInstruction: {
-      font: `600 ${t.type.footnote.fontSize}px/${t.type.footnote.lineHeight}px ${t.fontFamily.bodySemiBold}, system-ui, sans-serif`,
-      color: t.colors.text,
-    },
-    overlayCoord: {
-      font: `400 ${t.type.caption.fontSize}px/${t.type.caption.lineHeight}px ${t.fontFamily.bodyRegular}, system-ui, sans-serif`,
-      color: t.colors.text3,
+      font: `400 ${t.type.footnote.fontSize}px/${t.type.footnote.lineHeight}px ${t.fontFamily.bodyRegular}, system-ui, sans-serif`,
+      color: t.colors.text2,
     },
     overlayReset: {
       flex: "0 0 auto",
       height: 36,
-      padding: `0 ${t.space["4"]}px`,
+      padding: `0 ${t.space["3"]}px`,
+      marginRight: -t.space["3"],
       borderRadius: t.radius.pill,
-      backgroundColor: t.colors.fill,
+      backgroundColor: "transparent",
       border: "none",
       color: t.colors.text,
-      font: `600 ${t.type.headline.fontSize}px/${t.type.headline.lineHeight}px ${t.fontFamily.bodySemiBold}, system-ui, sans-serif`,
+      font: `600 ${t.type.footnote.fontSize}px/${t.type.footnote.lineHeight}px ${t.fontFamily.bodySemiBold}, system-ui, sans-serif`,
       cursor: "pointer",
       transition: RESET_TRANSITION_PROPS.map((prop) => `${prop} ${t.motion.dur.d1}ms ${EASE_STANDARD_CSS}`).join(", "),
     },
     overlayResetHovered: {
-      backgroundColor: t.colors.fillPressed,
-    },
-    overlayResetDisabled: {
-      color: t.colors.text3,
-      cursor: "default",
+      backgroundColor: t.colors.fill,
     },
   }
 }

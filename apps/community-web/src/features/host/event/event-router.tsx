@@ -19,15 +19,15 @@ import { useT } from "@civfix/ui/i18n"
 import { hrefForRoute, railSectionForRoute } from "@/components/console/route"
 import type { ConsoleRoute, EventSection } from "@/components/console/route"
 import { useGate } from "@/components/console/query-state"
-import { LoadingState, NoAccessState, NotFoundState, StateGate } from "@/components/console/states"
-import { Chip } from "@/components/console/chips/chip"
+import { LoadingState, NoAccessState, StateGate } from "@/components/console/states"
 
 import { ConsoleShell } from "../layout/console-shell"
-import { Breadcrumbs } from "../layout/breadcrumbs"
 import { EventSwitcher } from "../layout/event-switcher"
 import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import type { ConsoleNavItem } from "../layout/nav-items"
 import { ConsoleEventProvider, useConsoleNavigation } from "../console-context"
+import { ConsolePageState } from "../console-page-state"
+import { EventStatusLine } from "./event-status-line"
 import { useConsoleFormat } from "../format"
 
 const OverviewScreen = lazy(() =>
@@ -95,7 +95,6 @@ export function noAccessExitRoute(canViewOverview: boolean, eventId: string): Co
 
 export function EventRouter({ route }: { route: ConsoleRoute }) {
   const { t } = useT("host-event")
-  const { t: tc } = useT("host-common")
   const { go } = useConsoleNavigation()
 
   const eventId =
@@ -140,46 +139,38 @@ export function EventRouter({ route }: { route: ConsoleRoute }) {
   const allowed =
     section !== null && event !== null && hasHostCapability(standing, SECTION_CAPABILITY[section])
 
+  // A link to an event the console cannot show at all (gone, or you are not on its team) gets the app's
+  // page outside the shell, never the shell with an empty rail and a "Loading…" title over a card.
+  if (gate.notFound) {
+    return (
+      <ConsolePageState
+        title={t("not_found_title")}
+        body={t("not_found_body")}
+        actions={[{ label: t("back_to_your_events"), onPress: () => go({ kind: "portfolio" }) }]}
+      />
+    )
+  }
+  if (event !== null && navItems.length === 0) {
+    return (
+      <ConsolePageState
+        title={t("not_on_team_title")}
+        body={t("not_on_team_body")}
+        actions={[{ label: t("view_event"), onPress: () => window.location.assign(`/cleanups/${eventId}/`) }]}
+      />
+    )
+  }
+
   return (
     <ConsoleShell
       navItems={navItems}
       bottomTabs={bottomTabs.length > 0 ? bottomTabs : navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId={section}
-      title={event?.title ?? tc("state.loading")}
+      back={{ label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) }}
+      title={event?.title ?? ""}
       headerActions={<EventSwitcher eventId={eventId} section={section} />}
-      breadcrumbs={
-        <Breadcrumbs
-          items={[
-            { label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) },
-            { label: event?.title ?? "…" },
-          ]}
-        />
-      }
-      subtitle={
-        event ? (
-          <>
-            <span>{format.whenLabel(event.scheduledAt)}</span>
-            <Chip kind="event-status" value={event.status} size="sm" />
-            <Chip kind="event-visibility" value={event.visibility} size="sm" />
-            {event.registrationState ? (
-              <Chip kind="registration-state" value={event.registrationState} size="sm" />
-            ) : null}
-          </>
-        ) : undefined
-      }
+      subtitle={event ? <EventStatusLine event={event} whenLabel={format.whenLabel(event.scheduledAt)} /> : undefined}
     >
-      <StateGate
-        {...gate}
-        onRetry={() => void cleanup.refetch()}
-        skeleton={<LoadingState count={6} />}
-        notFoundState={
-          <NotFoundState
-            title={t("not_found_title")}
-            body={t("not_found_body")}
-            onExit={() => go({ kind: "portfolio" })}
-          />
-        }
-      >
+      <StateGate {...gate} onRetry={() => void cleanup.refetch()} skeleton={<LoadingState count={6} />}>
         {event === null ? null : !allowed ? (
           <NoAccessState
             title={t("no_access_title")}

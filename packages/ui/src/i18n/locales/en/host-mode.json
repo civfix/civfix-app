@@ -1,9 +1,9 @@
 {
   "state": {
-    "error_title": "Host mode is unavailable",
-    "error_body": "We could not load this event. Check your connection and try again.",
-    "denied_title": "Not a host here",
-    "denied_body": "Only the event's hosts and staff can open host mode.",
+    "error_title": "Couldn't load this event",
+    "error_body": "Check your connection and try again.",
+    "denied_title": "You can't manage this event",
+    "denied_body": "Only its hosts and team can open host tools.",
     "insights_error_title": "Numbers are unavailable",
     "insights_error_body": "We could not load this event's numbers. Everything else still works.",
     "cancel_error": "This event could not be cancelled.",
@@ -17,8 +17,7 @@
     "cancelled": "Cancelled",
     "starts": "Starts in {{when}}",
     "started": "Started {{when}} ago",
-    "ended_on": "Ended {{when}} ago",
-    "called_off": "No longer happening"
+    "ended_on": "Ended {{when}} ago"
   },
   "cta": {
     "share": "Share event",
@@ -41,7 +40,7 @@
     "stale": "Could not refresh just now. These are the last numbers we have."
   },
   "shifts": {
-    "section": "Shifts",
+    "section": "Sign-up slots",
     "of": "{{claimed}} of {{capacity}}",
     "signed_up": "{{count}} signed up",
     "row_a11y": "{{title}}, {{range}}, {{claimed}} of {{capacity}}",
@@ -93,12 +92,8 @@
     "pending": "Not sent yet"
   },
   "section": {
-    "grow": "Grow",
-    "communicate": "Communicate",
-    "operate": "Operate",
-    "configure": "Configure",
-    "danger": "Danger zone",
-    "attendees": "Attendees"
+    "going": "Going ({{count}})",
+    "manage": "Manage"
   },
   "row": {
     "share": "Share link",
@@ -112,7 +107,7 @@
     "mark_no_shows_sub_other": "{{count}} seats were never marked",
     "edit": "Edit event",
     "team": "Team",
-    "tickets": "Tickets",
+    "tickets": "Tickets and sign-up page",
     "resources": "Request city resources",
     "resources_no_city": "No city is linked to this location yet.",
     "duplicate": "Duplicate event",
@@ -121,42 +116,43 @@
     "log_hours_sub_one": "{{count}} checked in",
     "log_hours_sub_other": "{{count}} checked in",
     "log_hours_none": "No one was checked in",
-    "linked_reports": "Linked reports",
+    "linked_reports": "Reports this event covers",
     "linked_reports_sub": "Reports this cleanup will handle",
     "linked_reports_none": "None linked yet",
     "chat": "Open group chat",
     "chat_sub": "Talk with everyone at the event",
     "announce": "Make announcement",
-    "announce_sub": "Notifies the people you pick, by email and push"
+    "announce_sub": "Notifies the people you pick, by email and push",
+    "none": "None",
+    "analytics": "Numbers"
   },
   "no_shows": {
-    "title": "Mark the rest as no-shows?",
-    "body_one": "{{count}} seat that was never checked in will be marked as a no-show.",
-    "body_other": "{{count}} seats that were never checked in will be marked as no-shows.",
-    "confirm": "Mark no-shows",
-    "cancel": "Keep as is",
+    "cancel": "Cancel",
     "dismiss_a11y": "Close the no-show confirmation",
     "success_one": "{{count}} seat marked as a no-show.",
     "success_other": "{{count}} seats marked as no-shows.",
-    "error": "Those seats could not be marked."
+    "error": "Those seats could not be marked.",
+    "title_one": "Mark {{count}} person as a no-show?",
+    "title_other": "Mark {{count}} people as no-shows?",
+    "body_one": "They signed up but weren't checked in. This only changes your records.",
+    "body_other": "They signed up but weren't checked in. This only changes your records.",
+    "confirm_one": "Mark {{count}} no-show",
+    "confirm_other": "Mark {{count}} no-shows"
   },
-  "cancelled_notice": "This event was cancelled.",
   "walkup": {
-    "title": "Walk-up registration",
-    "caption": "Register someone at the door. They are checked in straight away.",
+    "title": "Add a walk-up",
+    "caption": "For someone who shows up without signing up. They're checked in at once; no email or phone is stored.",
     "dismiss_a11y": "Close walk-up registration",
     "name_label": "Name",
-    "name_placeholder": "Their name",
     "type_label": "Ticket type",
     "cancel": "Cancel",
     "submit": "Add and check in",
-    "success": "{{name}} is checked in.",
-    "error": "That walk-up could not be added.",
+    "error": "The walk-up wasn't added. Try again.",
     "error_forbidden": "You do not have permission to add a walk-up."
   },
   "linked_reports_sheet": {
-    "title": "Linked reports",
-    "caption": "Add or remove the reports this cleanup handles. Reporters see the event on their report.",
+    "title": "Reports this event covers",
+    "caption": "Add or remove the reports this event covers. Reporters see the event on their report.",
     "caption_readonly": "This event has ended. Its linked reports can't be changed.",
     "caption_pin_first": "Set the event's meeting point first. Reports are picked on the map around it.",
     "save": "Save",
@@ -166,5 +162,41 @@
     "saved": "Linked reports updated",
     "error": "Couldn't update the linked reports. Try again.",
     "error_forbidden": "Only hosts who can manage this event can change its reports."
+  },
+  "status": {
+    "cancelled": "Cancelled by the host",
+    "starts_in": "Starts in {{span}}",
+    "started_ago": "Started {{span}} ago",
+    "ended_ago": "Ended {{span}} ago"
+  },
+  "span": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  },
+  "facts": {
+    "going_no_limit": "{{count}} going · No limit",
+    "going_of": "{{count}} of {{capacity}} spots taken",
+    "waitlist": "{{count}} on the waitlist",
+    "checked_in": "{{checked}} of {{registered}} checked in",
+    "came": "{{came}} of {{registered}} came",
+    "hours_one": "{{count}} hour credited",
+    "hours_other": "{{count}} hours credited"
+  },
+  "button": {
+    "share": "Share",
+    "announce": "Announce",
+    "chat": "Event chat",
+    "edit": "Edit",
+    "check_in": "Check in",
+    "scan": "Scan tickets",
+    "walkup": "Add walk-up",
+    "log_hours": "Log hours",
+    "duplicate": "Duplicate",
+    "mark_no_shows_one": "Mark {{count}} no-show",
+    "mark_no_shows_other": "Mark {{count}} no-shows"
   }
 }

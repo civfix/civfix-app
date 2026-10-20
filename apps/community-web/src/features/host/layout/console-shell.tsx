@@ -21,7 +21,8 @@ export interface ConsoleShellProps {
   subtitle?: ReactNode
   headerActions?: ReactNode
   headerExtra?: ReactNode
-  breadcrumbs?: ReactNode
+  /** The way up from an event or an organization: the first rail entry, and the header's back link on a phone. */
+  back?: { label: string; href: string }
   children: ReactNode
 }
 
@@ -33,7 +34,7 @@ export function ConsoleShell({
   subtitle,
   headerActions,
   headerExtra,
-  breadcrumbs,
+  back,
   children,
 }: ConsoleShellProps) {
   const { t } = useT("host-common")
@@ -61,14 +62,14 @@ export function ConsoleShell({
       </a>
       <div className="flex min-h-screen w-full">
         {railMode !== "bottom-tabs" ? (
-          <ConsoleRail items={navItems} activeId={activeId} compact={railMode === "icon"} />
+          <ConsoleRail items={navItems} activeId={activeId} compact={railMode === "icon"} back={back} />
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <ConsoleTopbar
             title={title}
             subtitle={subtitle}
             actions={headerActions}
-            breadcrumbs={breadcrumbs}
+            back={railMode === "bottom-tabs" ? back : undefined}
             extra={headerExtra}
           />
           <main

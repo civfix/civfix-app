@@ -10,11 +10,11 @@
     "move_up": "Nach oben",
     "move_down": "Nach unten",
     "delete": "Löschen",
-    "sold": "{{sold}} von {{capacity}} vergeben",
-    "unlimited": "unbegrenzt",
-    "party": "bis zu {{max}} pro Anmeldung",
-    "empty_title": "Noch keine Ticketarten",
-    "empty_body": "Leg eine an, damit Leute wählen können, wie sie mitmachen. Ohne Ticketarten läuft die Veranstaltung über eine einfache Zusage.",
+    "sold": "{{sold}} von {{capacity}} Plätzen belegt",
+    "unlimited": "kein Limit",
+    "party": "bis zu {{max}} Plätze pro Anmeldung",
+    "empty_title": "Keine Ticketarten",
+    "empty_body": "Ohne Ticketarten melden sich Leute mit einem Tipp an.",
     "move_up_named": "{{name}} nach oben verschieben",
     "move_down_named": "{{name}} nach unten verschieben",
     "delete_named": "{{name}} löschen"
@@ -26,10 +26,10 @@
   "field": {
     "name": "Name",
     "description": "Beschreibung",
-    "capacity": "Kapazität",
-    "capacity_hint": "Leer lassen für unbegrenzt viele Plätze.",
-    "sales_opens": "Vergabe startet",
-    "sales_closes": "Vergabe endet",
+    "capacity": "Plätze",
+    "capacity_hint": "Leer lassen für kein Limit.",
+    "sales_opens": "Verfügbar ab",
+    "sales_closes": "Verfügbar bis",
     "visibility": "Sichtbarkeit",
     "access_code": "Zugangscode",
     "access_code_hint": "Ohne diesen Code sieht und bekommt niemand diese Ticketart.",
@@ -40,23 +40,23 @@
     "waitlist_hint": "Lass Leute auf eine Warteliste, sobald diese Art ausgebucht ist.",
     "accessCode": "Zugangscode",
     "maxPartySize": "Plätze pro Anmeldung",
-    "salesOpensAt": "Vergabe startet",
-    "salesClosesAt": "Vergabe endet",
+    "salesOpensAt": "Verfügbar ab",
+    "salesClosesAt": "Verfügbar bis",
     "ticketTypeIds": "Reihenfolge",
-    "sales_zone_hint": "Die Vergabezeiten gelten in der Zeitzone der Veranstaltung ({{zone}}).",
+    "sales_zone_hint": "Zeiten in der Zeitzone des Events ({{zone}}).",
     "sales_time_not_in_zone": "Diese Uhrzeit gibt es in {{zone}} wegen der Zeitumstellung nicht. Wähle eine andere."
   },
   "visibility": {
     "public": "Öffentlich",
-    "hidden": "Versteckt",
-    "access_code": "Zugangscode"
+    "hidden": "Versteckt: nur per Direktlink",
+    "access_code": "Mit Code"
   },
   "delete": {
     "title": "Diese Ticketart löschen?",
-    "body": "{{name}} verschwindet von der Anmeldeseite.",
-    "banner": "Eine Ticketart mit Anmeldungen lässt sich nicht löschen. Beende stattdessen ihre Vergabe.",
-    "confirm": "Löschen",
-    "in_use": "Für diese Art haben sich schon Leute angemeldet. Beende ihre Vergabe, statt sie zu löschen."
+    "body": "{{name}} wird von der Anmeldeseite entfernt.",
+    "banner": "Eine Ticketart mit Anmeldungen kann nicht gelöscht werden. Mach sie stattdessen unverfügbar.",
+    "confirm": "Ticketart löschen",
+    "in_use": "Für diese Art gibt es schon Anmeldungen. Mach sie unverfügbar statt sie zu löschen."
   },
   "questions": {
     "title": "Fragen bei der Anmeldung",

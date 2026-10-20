@@ -52,7 +52,7 @@
     "move_up": "Move up",
     "move_down": "Move down",
     "remove": "Remove this block",
-    "fix_errors": "Some blocks need attention before the page can be saved.",
+    "fix_errors": "Fix the highlighted blocks to save the page.",
     "item_name": "{{kind}} block {{n}}",
     "move_up_named": "Move {{name}} up",
     "move_down_named": "Move {{name}} down",
@@ -61,7 +61,7 @@
   "block": {
     "title": "Heading",
     "kind": {
-      "hero": "Hero",
+      "hero": "Header",
       "about": "About",
       "agenda": "Agenda",
       "hosts": "Hosts",
@@ -74,7 +74,7 @@
     },
     "hero": {
       "headline": "Headline",
-      "subhead": "Sub-headline"
+      "subhead": "Subtitle"
     },
     "about": {
       "body": "Body"
@@ -115,7 +115,7 @@
       "url_hint": "Leave empty to use your organization's civfix donation page."
     },
     "registration": {
-      "note": "Note above the signup form"
+      "note": "Note above the sign-up form"
     },
     "contact": {
       "body": "Contact details",
@@ -134,7 +134,7 @@
     "title": "Preview",
     "empty": "Add a block to see the page take shape.",
     "map_placeholder": "A map of the event location appears here.",
-    "registration_placeholder": "The signup form appears here."
+    "registration_placeholder": "The sign-up form appears here."
   },
   "unpublish_confirm": {
     "title": "Unpublish this page?",

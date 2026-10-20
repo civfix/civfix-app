@@ -1,5 +1,7 @@
 import React, { useCallback } from "react"
-import { nextEventBoundaryMs, hasEventEnded } from "@civfix/contract/host"
+import { View } from "react-native"
+import { eventEndsAtMs, nextEventBoundaryMs, hasEventEnded } from "@civfix/contract/host"
+import { timeLabel } from "@civfix/contract/datetime"
 import {
   cleanupHostStanding,
   managesEvent,
@@ -9,17 +11,18 @@ import {
   useNow,
   NOW_TICK_MS,
 } from "../../data"
-import { useT } from "../../i18n"
+import { useLocale, useT } from "../../i18n"
+import { EmptyState } from "../../primitives"
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
 import { LogHoursEditor } from "../LogHoursEditor"
 import { hostLogHoursGate } from "./hostLogHoursGate"
 import { HostBodyState, useHostBodyStyles } from "./HostBodyState"
-import { HostStateNotice } from "./HostStateNotice"
 
 export function HostLogHoursBody({ id }: { id: string }) {
   const styles = useHostBodyStyles()
   const { t } = useT("host-common")
+  const { locale } = useLocale()
   const { ScrollView } = useScrollHost()
 
   const cleanup = useCleanup(id)
@@ -49,17 +52,39 @@ export function HostLogHoursBody({ id }: { id: string }) {
   }
 
   if (gate === "error" || event === null) {
-    return <HostBodyState state="error" t={t} />
+    return <HostBodyState state="error" t={t} onRetry={() => void cleanup.refetch()} />
   }
 
   if (gate === "denied") {
     return (
-      <HostStateNotice icon="Lock" title={t("state.no_access_title")} body={t("state.no_access_body")} />
+      <View style={styles.fill}>
+        <EmptyState
+          variant="detail"
+          title={t("hours.denied_title")}
+          body={t("hours.denied_body")}
+          cta={{ label: t("state.open_event"), onPress: () => useNavStore.getState().push({ kind: "cleanup", id }) }}
+        />
+      </View>
     )
   }
 
+  // Before the end there is nothing to log yet: the state says when it opens and leads back to host tools.
   if (gate === "not-yet") {
-    return <HostStateNotice icon="Clock" title={t("hours.not_yet_title")} body={t("hours.not_yet_body")} />
+    const endsAt = eventEndsAtMs(event)
+    return (
+      <View style={styles.fill}>
+        <EmptyState
+          variant="detail"
+          title={t("hours.not_yet_title")}
+          body={
+            endsAt === null
+              ? t("hours.not_yet_body")
+              : t("hours.not_yet_body_at", { when: timeLabel(new Date(endsAt).toISOString(), locale, event.timezone ?? undefined) })
+          }
+          cta={{ label: t("hours.back_to_tools"), onPress: onClose }}
+        />
+      </View>
+    )
   }
 
   return (

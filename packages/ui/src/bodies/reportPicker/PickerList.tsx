@@ -140,7 +140,7 @@ function stateCopy(
 
 const useStyles = makeThemedStyles((t) => ({
   listContent: {
-    paddingHorizontal: t.space["3"],
+    paddingHorizontal: t.space["4"],
     paddingBottom: t.space["3"],
     gap: PICKER_ROW_GAP,
   },
@@ -149,9 +149,10 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["1"],
   },
   sectionHeader: {
-    ...t.type.captionStrong,
-    color: t.colors.text3,
-    paddingTop: t.space["2"],
+    ...t.type.footnoteStrong,
+    color: t.colors.text2,
+    paddingTop: t.space["3"],
+    paddingBottom: t.space["1"],
   },
   stateBox: {
     flex: 1,

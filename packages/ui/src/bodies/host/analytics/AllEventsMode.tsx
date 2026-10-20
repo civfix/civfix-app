@@ -8,7 +8,7 @@ import {
 import { visibleValue } from "@civfix/contract/host"
 import { focusRingProps, useTheme, webCursor, webHover } from "../../../theme"
 import { Text } from "../../../typography"
-import { SectionCard, StatTile, StatTileRow, statTileColumns } from "../../../primitives"
+import { SectionCard } from "../../../primitives"
 import { BarChart, barFraction, chartMax } from "../../../charts"
 import { EMPTY_VALUE, useT } from "../../../i18n"
 import { byEventRowA11y, hasSeriesData, ratePercent, weeklyXLabels } from "../analyticsModel"
@@ -30,7 +30,6 @@ export function AllEventsMode({
   const th = useTheme()
   const { t } = useT("host-analytics")
   const weekLabel = useWeekLabel()
-  const columns = statTileColumns(width)
   const held = data.eventsHeld
   const checkIn = held.count > 0 ? ratePercent(held.checkInRate) : null
   const daily = data.signupsDaily
@@ -39,31 +38,18 @@ export function AllEventsMode({
 
   return (
     <>
-      <StatTileRow columns={columns}>
-        <StatTile label={t("kpi.signups")} value={String(data.activity.signups)} />
-        <StatTile
-          label={t("kpi.check_in_rate")}
-          value={checkIn === null ? null : `${checkIn}%`}
-          hint={t("kpi.checked_in_held", {
-            checkIns: held.checkIns,
-            registered: held.registered,
-            count: held.count,
-          })}
-        />
-        <StatTile
-          label={t("kpi.hours")}
-          value={t("card.hours_value", { hours: Math.round(data.activity.hoursTotal) })}
-          hint={t("kpi.hours_people", { people: data.activity.hoursVolunteers })}
-        />
-        <StatTile label={t("kpi.events_held")} value={String(held.count)} />
-        <StatTile label={t("kpi.reports_linked")} value={String(data.activity.reportsLinked)} />
-        {data.activity.donationClicks > 0 ? (
-          <StatTile
-            label={t("kpi.donation_clicks")}
-            value={String(data.activity.donationClicks)}
-          />
-        ) : null}
-      </StatTileRow>
+      {/* The range's totals as one sentence a host reads, not five tiles to compare. */}
+      <Text variant="body" numeric>
+        {[
+          t("summary.signups", { count: data.activity.signups }),
+          t("summary.held", { count: held.count }),
+          checkIn === null ? null : t("summary.checked_in", { rate: checkIn }),
+          t("summary.hours", { hours: Math.round(data.activity.hoursTotal), count: data.activity.hoursVolunteers }),
+          data.activity.reportsLinked > 0 ? t("summary.reports", { count: data.activity.reportsLinked }) : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </Text>
 
       <SectionCard label={t("page.signups_over_time")}>
         {hasSeriesData(daily) ? (
@@ -76,13 +62,13 @@ export function AllEventsMode({
             accessibilityLabel={t("page.signups_over_time")}
           />
         ) : (
-          <Text variant="caption">{t("page.signups_empty")}</Text>
+          <Text variant="footnote">{t("page.signups_empty")}</Text>
         )}
       </SectionCard>
 
       <SectionCard label={t("page.by_event_section")}>
         {rows.length === 0 ? (
-          <Text variant="caption">{t("page.by_event_empty")}</Text>
+          <Text variant="footnote">{t("page.by_event_empty")}</Text>
         ) : (
           <View style={styles.block}>
             {rows.map((row, index) => (

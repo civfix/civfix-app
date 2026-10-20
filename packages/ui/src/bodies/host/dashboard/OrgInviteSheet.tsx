@@ -1,8 +1,7 @@
 import React from "react"
-import { View } from "react-native"
-import { makeThemedStyles, useTheme } from "../../../theme"
+import { useTheme } from "../../../theme"
 import { Text } from "../../../typography"
-import { FilterChip, ModalCardSheet, Button } from "../../../primitives"
+import { Button, ChoiceField, ModalCardSheet } from "../../../primitives"
 import { useT } from "../../../i18n"
 import { useInviteOrganizationMember } from "../../../data/hooks/orgs"
 import { InviteIdentifierFields } from "../InviteIdentifierFields"
@@ -23,7 +22,6 @@ export interface OrgInviteSheetProps {
 }
 
 export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps) {
-  const styles = useStyles()
   const th = useTheme()
   const { t } = useT("event-dashboard")
   const { t: tEnums } = useT("enums")
@@ -34,7 +32,6 @@ export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps)
     t,
     identifierErrorKey: orgInviteIdentifierErrorKey,
     errorKey: orgInviteErrorKey,
-    sentMessage: () => t("team.invite_sent"),
     onClose,
   })
   const { role, setRole } = form
@@ -51,7 +48,8 @@ export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps)
       error={form.errorText}
       actions={
         <>
-          <Button variant="secondary"
+          <Button
+            variant="secondary"
             label={t("common:cancel")}
             onPress={onClose}
             disabled={invite.isPending}
@@ -82,30 +80,23 @@ export function OrgInviteSheet({ visible, orgId, onClose }: OrgInviteSheetProps)
         disabled={invite.isPending}
       />
 
-      <Text variant="footnoteStrong">{t("team.invite_role")}</Text>
-      <View style={styles.roles} accessibilityRole="radiogroup" accessibilityLabel={t("team.invite_role")}>
-        {ORG_SETTABLE_ROLES.map((option) => (
-          <FilterChip
-            key={option}
-            label={tEnums(`organizationMemberRole.${option}`)}
-            selected={option === role}
-            onPress={() => setRole(option)}
-          />
-        ))}
-      </View>
-      <Text variant="caption">{t(`team.role_hint_${role}`)}</Text>
+      <ChoiceField
+        label={t("team.invite_role")}
+        options={ORG_SETTABLE_ROLES.map((option) => ({
+          key: option,
+          label: tEnums(`organizationMemberRole.${option}`),
+          sub: t(`team.role_hint_${option}`),
+        }))}
+        value={role}
+        onChange={setRole}
+        disabled={invite.isPending}
+      />
 
-      <Text variant="caption" color={th.colors.text3}>
-        {t("team.invite_privacy_note")}
-      </Text>
+      {form.identifierKind === "email" ? (
+        <Text variant="footnote" color={th.colors.text2}>
+          {t("team.invite_privacy_note")}
+        </Text>
+      ) : null}
     </ModalCardSheet>
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  roles: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: t.space["2"],
-  },
-}))

@@ -1,236 +1,90 @@
 "use client"
 
-import { ExternalLink, Ticket, Users } from "lucide-react"
 import { useHostCounters, useEventTicketTypes } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
 import { hrefForRoute } from "@/components/console/route"
-import { useGate } from "@/components/console/query-state"
-import { LoadingState, StateGate } from "@/components/console/states"
-import { Chip } from "@/components/console/chips/chip"
-import { Donut } from "@/components/console/charts"
+import { SettingRows, type SettingRowItem } from "@/components/console/setting-rows"
 
-import { ConsoleLink } from "../layout/console-link"
 import { useConsoleEvent } from "../console-context"
 import { useConsoleFormat } from "../format"
-import { CountersStrip, type CounterCell } from "./counters-strip"
 
-const QUICK_LINK_CLASS =
-  "inline-flex min-h-11 items-center gap-token-2 rounded-sm border border-console-line bg-console-surface px-token-4 text-body font-semibold text-console-ink shadow-console-1 transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring"
-
-const OVERVIEW_COUNTER_CELLS: readonly CounterCell[] = [
-  "registered",
-  "checked_in",
-  "waitlist",
-  "no_show",
-  "capacity",
-]
-
-function ArrivalsSummary({ eventId, timeZone }: { eventId: string; timeZone?: string }) {
-  const format = useConsoleFormat(timeZone)
-  const counters = useHostCounters(eventId)
-  const gate = useGate(counters)
-  const data = counters.data
-
-  return (
-    <StateGate
-      {...gate}
-      onRetry={() => void counters.refetch()}
-      skeleton={<LoadingState shape="kpi" count={1} />}
-    >
-      {data ? (
-        <CountersStrip
-          counters={data}
-          cells={OVERVIEW_COUNTER_CELLS}
-          namespace="host-event"
-          format={format}
-          className="w-full"
-        />
-      ) : null}
-    </StateGate>
-  )
-}
-
+/**
+ * The event at a glance, in the app's Host tools order: the number that matters before the day (who is
+ * signed up, against what limit), when and where, then the event's settings as one list. No counters strip,
+ * label/value table or shortcut buttons repeating the rail.
+ */
 export function OverviewScreen() {
   const { t } = useT("host-event")
   const { eventId, event, can } = useConsoleEvent()
   const eventTimeZone = event.timezone ?? undefined
   const format = useConsoleFormat(eventTimeZone)
   const zoneShort = event.scheduledAt ? format.zoneLabel(event.scheduledAt) : null
+  const counters = useHostCounters(eventId)
   const ticketTypes = useEventTicketTypes(eventId)
-  const ticketsGate = useGate(ticketTypes)
   const types = ticketTypes.data ?? []
+  const data = counters.data
+
+  const facts = data
+    ? [
+        t("facts.signed_up", { count: data.registered }),
+        data.capacity == null ? t("facts.no_limit") : t("facts.of_capacity", { capacity: data.capacity }),
+        data.waitlisted > 0 ? t("facts.waitlist", { count: data.waitlisted }) : null,
+        data.checkedIn > 0 ? t("facts.checked_in", { count: data.checkedIn }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null
+
+  const when = event.endsAt
+    ? t("details.when_range", { start: format.dateTime(event.scheduledAt), end: format.time(event.endsAt) })
+    : format.dateTime(event.scheduledAt)
+
+  const items: SettingRowItem[] = [
+    ...(can("view_roster")
+      ? [{ key: "attendees", label: t("rows.attendees"), value: data ? format.number(data.registered) : undefined, href: hrefForRoute({ kind: "event", eventId, section: "attendees" }) }]
+      : []),
+    ...(can("manage_page")
+      ? [{
+          key: "page",
+          label: t("page.title"),
+          value: event.pageStatus ? t(`rows.page_${event.pageStatus}`) : t("rows.page_none"),
+          href: hrefForRoute({ kind: "event", eventId, section: "page" }),
+        }]
+      : []),
+    ...(can("manage_tickets")
+      ? [{
+          key: "tickets",
+          label: t("tickets.title"),
+          value: ticketTypes.isSuccess ? (types.length === 0 ? t("rows.none") : format.number(types.length)) : undefined,
+          href: hrefForRoute({ kind: "event", eventId, section: "tickets" }),
+        }]
+      : []),
+    ...(can("manage_team")
+      ? [{ key: "team", label: t("rows.team"), value: format.number(Math.max(1, event.teamCount ?? 1)), href: hrefForRoute({ kind: "event", eventId, section: "team" }) }]
+      : []),
+    { key: "public", label: t("rows.public_view"), href: `/cleanups/${eventId}/`, external: true },
+  ]
 
   return (
-    <div className="flex flex-col gap-token-6">
-      <section aria-labelledby="overview-counters">
-        <h2 id="overview-counters" className="sr-only">
-          {t("counters.heading")}
-        </h2>
-        <ArrivalsSummary eventId={eventId} {...(eventTimeZone ? { timeZone: eventTimeZone } : {})} />
+    <div className="flex max-w-[672px] flex-col gap-token-6">
+      <section className="flex flex-col gap-token-1">
+        {counters.isError ? (
+          <p className="text-footnote text-console-ink-2">{t("facts.error")}</p>
+        ) : (
+          <p className="min-h-[25px] text-title3 font-semibold tabular-nums text-console-ink">{facts}</p>
+        )}
+        <p className="text-headline font-semibold text-console-ink">
+          {when}
+          {zoneShort ? ` ${zoneShort}` : ""}
+        </p>
+        <p className="text-footnote text-console-ink-2">
+          {event.address ?? t("details.no_address")}
+          {event.organization ? ` · ${event.organization.name}` : ""}
+        </p>
       </section>
 
-      <section
-        aria-labelledby="overview-details"
-        className="grid gap-token-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-      >
-        <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-          <h2
-            id="overview-details"
-            className="mb-token-3 font-display text-title3 font-bold text-console-ink"
-          >
-            {t("details.title")}
-          </h2>
-          <dl className="flex flex-col gap-token-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-footnote text-console-ink-3">{t("details.when")}</dt>
-              <dd className="text-body font-semibold text-console-ink">
-                {event.endsAt
-                  ? t("details.when_range", {
-                      start: format.dateTime(event.scheduledAt),
-                      end: format.time(event.endsAt),
-                    })
-                  : format.dateTime(event.scheduledAt)}
-                {zoneShort ? ` ${zoneShort}` : ""}
-              </dd>
-            </div>
-            {event.timezone && zoneShort ? (
-              <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-                <dt className="text-footnote text-console-ink-3">{t("details.timezone")}</dt>
-                <dd className="text-body text-console-ink-2">
-                  {`${zoneShort} (${event.timezone})`}
-                </dd>
-              </div>
-            ) : null}
-            <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-footnote text-console-ink-3">{t("details.where")}</dt>
-              <dd className="max-w-[60%] text-right text-body text-console-ink-2">
-                {event.address ?? t("details.no_address")}
-              </dd>
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-footnote text-console-ink-3">{t("details.registration")}</dt>
-              <dd className="text-body text-console-ink-2">
-                {event.registrationClosesAt
-                  ? event.registrationOpensAt
-                    ? t("details.registration_range", {
-                        opens: format.dateTime(event.registrationOpensAt),
-                        closes: format.dateTime(event.registrationClosesAt),
-                      })
-                    : t("details.registration_open_until", {
-                        closes: format.dateTime(event.registrationClosesAt),
-                      })
-                  : event.registrationOpensAt
-                    ? format.dateTime(event.registrationOpensAt)
-                    : t("details.registration_open")}
-              </dd>
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-              <dt className="text-footnote text-console-ink-3">{t("details.team")}</dt>
-              <dd className="text-body text-console-ink-2">
-                {format.number(event.teamCount ?? 0)}
-              </dd>
-            </div>
-            {event.organization ? (
-              <div className="flex flex-wrap items-baseline justify-between gap-token-2">
-                <dt className="text-footnote text-console-ink-3">{t("details.organization")}</dt>
-                <dd className="text-body text-console-ink-2">{event.organization.name}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </div>
-
-        <div className="flex flex-col gap-token-4">
-          <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-            <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
-              {t("page.title")}
-            </h2>
-            <div className="flex flex-wrap items-center gap-token-3">
-              {event.pageStatus ? (
-                <Chip kind="page-state" value={event.pageStatus} />
-              ) : (
-                <span className="text-footnote text-console-ink-3">{t("page.none")}</span>
-              )}
-              {event.pageSlug ? (
-                <a
-                  href={`/e/${event.pageSlug}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
-                >
-                  {`/e/${event.pageSlug}`}
-                  <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-                </a>
-              ) : null}
-              {can("manage_page") ? (
-                <ConsoleLink
-                  href={hrefForRoute({ kind: "event", eventId, section: "page" })}
-                  className="rounded-xs text-footnote font-semibold text-console-ink-2 underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
-                >
-                  {t("page.edit")}
-                </ConsoleLink>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-            <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
-              {t("tickets.title")}
-            </h2>
-            <StateGate
-              {...ticketsGate}
-              onRetry={() => void ticketTypes.refetch()}
-              skeleton={<LoadingState count={2} />}
-              empty={types.length === 0}
-              emptyState={
-                <p className="text-footnote text-console-ink-3">{t("tickets.none")}</p>
-              }
-            >
-              <Donut
-                summary={t("tickets.a11y")}
-                centerValue={format.number(types.reduce((sum, type) => sum + type.sold, 0))}
-                centerLabel={t("tickets.sold")}
-                segments={types.map((type) => ({
-                  id: type.id,
-                  label: type.name,
-                  value: type.sold,
-                }))}
-              />
-            </StateGate>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="overview-quick" className="flex flex-wrap gap-token-3">
-        <h2 id="overview-quick" className="sr-only">
-          {t("quick.heading")}
-        </h2>
-        {can("view_roster") ? (
-          <ConsoleLink
-            href={hrefForRoute({ kind: "event", eventId, section: "attendees" })}
-            className={QUICK_LINK_CLASS}
-          >
-            <Users aria-hidden className="h-4 w-4" />
-            {t("quick.attendees")}
-          </ConsoleLink>
-        ) : null}
-        {can("manage_tickets") ? (
-          <ConsoleLink
-            href={hrefForRoute({ kind: "event", eventId, section: "tickets" })}
-            className={QUICK_LINK_CLASS}
-          >
-            <Ticket aria-hidden className="h-4 w-4" />
-            {t("quick.tickets")}
-          </ConsoleLink>
-        ) : null}
-        <a
-          href={`/cleanups/${eventId}/`}
-          className={QUICK_LINK_CLASS}
-        >
-          <ExternalLink aria-hidden className="h-4 w-4" />
-          {t("quick.public_view")}
-        </a>
-      </section>
+      <SettingRows items={items} />
     </div>
   )
 }

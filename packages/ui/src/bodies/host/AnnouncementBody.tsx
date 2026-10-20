@@ -1,15 +1,14 @@
 import React, { useCallback } from "react"
 import { View } from "react-native"
-import { eventWhenLabel } from "@civfix/contract/datetime"
 import { headingLevel, makeThemedStyles } from "../../theme"
 import { Text } from "../../typography"
-import { Avatar, Markdown, Button, SkeletonDetail, SkeletonGroup } from "../../primitives"
+import { Avatar, EmptyState, Markdown, SkeletonDetail, SkeletonGroup } from "../../primitives"
 import { useCleanup } from "../../data/hooks/cleanups"
 import { useAnnouncement } from "../../data/hooks/announcements"
-import { useLocale, useRelativeTime, useT, useViewerTimeZone } from "../../i18n"
+import { useRelativeTime, useT } from "../../i18n"
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
-import { FeedNotice } from "../FeedNotice"
+import { EventRowView } from "../EventRow"
 import {
   announcementByline,
   announcementCounts,
@@ -29,9 +28,7 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
   const { ScrollView } = useScrollHost()
   const { t } = useT("host-broadcasts")
   const { t: tEnums } = useT("enums")
-  const { locale } = useLocale()
-  const { relative, weekdays } = useRelativeTime()
-  const viewerTimeZone = useViewerTimeZone()
+  const { relative } = useRelativeTime()
 
   const cleanup = useCleanup(id)
   const query = useAnnouncement(id, announcementId)
@@ -53,13 +50,12 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
   if (query.isError || !query.data) {
     return (
       <View style={styles.fill}>
-        <FeedNotice
-          plain
-          icon="CloudOff"
+        <EmptyState
+          kind="error"
+          variant="detail"
           title={t("announce.detail_error_title")}
           body={t("announce.detail_error_body")}
-          actionLabel={t("announce.retry")}
-          onAction={() => void query.refetch()}
+          onRetry={() => void query.refetch()}
         />
       </View>
     )
@@ -70,9 +66,6 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
   const byline = announcementByline(announcement, t("announce.byline_host"))
   const counts = announcementCounts(announcement)
   const event = cleanup.data
-  const eventWhen = event
-    ? eventWhenLabel(event, { locale, weekdays, viewerTimeZone })
-    : null
 
   return (
     <ScrollView
@@ -80,13 +73,8 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {event ? (
-        <View style={styles.eventChip}>
-          <Text variant="caption" numberOfLines={1}>
-            {eventWhen ? `${event.title} · ${eventWhen}` : event.title}
-          </Text>
-        </View>
-      ) : null}
+      {/* The event it was sent for, as the one event row (it opens the event); once, at the top. */}
+      {event ? <EventRowView event={event} onPress={onOpenEvent} /> : null}
 
       <View style={styles.byline}>
         <Avatar
@@ -101,7 +89,7 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
           <Text variant="headline" style={styles.bylineName} numberOfLines={1}>
             {byline.name}
           </Text>
-          <Text variant="caption" numberOfLines={1}>
+          <Text variant="footnote" numberOfLines={1}>
             {t("announce.sent_when", { when: relative(announcementSentAt(announcement)) })}
           </Text>
         </View>
@@ -116,15 +104,13 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
       <Markdown source={announcement.bodyMd} />
 
       {counts && announcement.audience ? (
-        <Text variant="caption" style={styles.delivery}>
+        <Text variant="footnote" style={styles.delivery}>
           {t("announce.delivery_line", {
             audience: tEnums(`broadcastSegment.${announcement.audience.kind}`),
             notified: counts.sent,
           })}
         </Text>
       ) : null}
-
-      <Button variant="secondary" label={t("announce.open_event")} onPress={onOpenEvent} size="compact" />
     </ScrollView>
   )
 }
@@ -141,13 +127,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["3"],
     paddingBottom: t.space["10"],
     gap: t.space["3"],
-  },
-  eventChip: {
-    alignSelf: "flex-start",
-    paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
   },
   byline: {
     flexDirection: "row",

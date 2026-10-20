@@ -29,7 +29,7 @@ export function KpiCell({
         "flex h-full min-h-11 min-w-24 flex-col items-start justify-center px-token-4",
         hot && "bg-console-bloom-soft",
       )
-    : "flex flex-col items-start gap-token-1 rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
+    : "flex flex-col items-start gap-token-1 rounded-md bg-console-surface p-token-4"
 
   return (
     <div className={cn(base, className)}>
@@ -64,7 +64,7 @@ export function StatStrip({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        "flex h-11 items-stretch divide-x divide-console-line overflow-x-auto rounded-sm border border-console-line bg-console-surface shadow-console-1",
+        "flex h-11 items-stretch divide-x divide-console-line overflow-x-auto rounded-sm bg-console-surface",
         className,
       )}
     >

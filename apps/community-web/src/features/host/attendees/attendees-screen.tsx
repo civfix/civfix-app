@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useMemo } from "react"
-import { Megaphone } from "lucide-react"
 import type { EventRegistrationDTO, RegistrationRosterFilter, RegistrationRosterSort } from "@civfix/contract"
 import { useEventTicketTypes } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
@@ -119,6 +118,19 @@ export function AttendeesScreen() {
   const nameOf = (row: EventRegistrationDTO) => attendeeDisplayName(row, nameFallbacks)
   const columns = attendeeColumns({ t, format, waitlistView, nameOf })
 
+  // Nobody has signed up at all: tabs, search and a table of nothing would only frame the emptiness.
+  const nobodyYet =
+    eventTotal === 0 && filter === "all" && search === "" && ticketTypeId === null && !roster.isPending
+  if (nobodyYet) {
+    return (
+      <EmptyState
+        title={t("empty.title")}
+        body={t("empty.body")}
+        cta={{ label: t("empty.view_page"), onPress: () => window.location.assign(`/cleanups/${eventId}/`) }}
+      />
+    )
+  }
+
   return (
     <div className="flex flex-col gap-token-4">
       <div className="flex flex-wrap items-center justify-between gap-token-3">
@@ -135,7 +147,6 @@ export function AttendeesScreen() {
               size="sm"
               onClick={() => go({ kind: "broadcast-new", eventId })}
             >
-              <Megaphone aria-hidden className="h-4 w-4" />
               {t("action.message")}
             </ConsoleButton>
           ) : null}
@@ -156,10 +167,7 @@ export function AttendeesScreen() {
       </p>
 
       {waitlistView ? (
-        <p
-          role="status"
-          className="rounded-sm border border-console-sky-strong/40 bg-console-sky-soft px-token-3 py-token-2 text-caption text-console-sky-strong"
-        >
+        <p role="status" className="text-footnote text-console-ink-2">
           {t("waitlist_notice")}
         </p>
       ) : null}

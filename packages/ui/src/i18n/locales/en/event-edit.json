@@ -1,27 +1,26 @@
 {
   "save": {
     "button": "Save changes",
-    "saving": "Saving...",
+    "saving": "Saving…",
     "error": {
-      "validation": "Please double-check the event details and try again.",
+      "validation": "Some event details aren't valid. Fix them and save again.",
       "rate_limited": "Too many attempts. Please wait a moment and try again.",
       "forbidden": "Only hosts who can manage this event can edit it.",
-      "generic": "We could not save right now. Please try again."
+      "generic": "Changes weren't saved. Check your connection and try again."
     }
   },
-  "validation": {
-    "incomplete": "An event needs a title, a meeting point, a date, and a time."
-  },
+  "validation": {},
   "unavailable": {
-    "title": "Event unavailable",
-    "body": "We could not load this event. It may have been removed, or you may be offline."
+    "title": "Couldn't load this event",
+    "body": "It may have been removed, or you may be offline."
   },
   "denied": {
-    "title": "Only hosts who can manage this event can edit it",
-    "body": "Ask the host to update the details, or sign up for a slot from the event page."
+    "title": "You can't edit this event",
+    "body": "Only its hosts can change the details.",
+    "open_event": "Open event"
   },
   "signIn": {
     "title": "Sign in to edit this event",
-    "body": "Hosts who manage this event can change its details after signing in."
+    "body": "Only the event's hosts can change its details."
   }
 }

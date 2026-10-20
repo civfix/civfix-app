@@ -67,12 +67,13 @@
     "split_count_a11y": "Dividir el evento en {{count}} turnos iguales",
     "generated_title_prefix": "Turno",
     "generated_title": "{{prefix}} {{n}}",
-    "prefix_a11y": "Prefijo para el nombre de los turnos generados",
     "window_outside_event": "Los turnos deben caber dentro del horario del evento.",
     "suggest_general": "Voluntariado general",
     "suggest_general_a11y": "Usar «Voluntariado general» como nombre del primer puesto",
     "title_placeholder_first": "p. ej. Voluntariado general",
-    "remove_last_hint": "Todo evento necesita al menos un puesto."
+    "remove_last_hint": "Todo evento necesita al menos un puesto.",
+    "split_count_one": "{{count}} turno",
+    "split_count_other": "{{count}} turnos"
   },
   "error": {
     "empty_title": "Ponle un nombre a este puesto.",

@@ -1,11 +1,11 @@
 {
   "breadcrumb": {
-    "events": "행사"
+    "events": "주최 이벤트"
   },
-  "not_found_title": "행사를 찾을 수 없습니다",
-  "not_found_body": "이 행사가 존재하지 않거나, 더 이상 접근 권한이 없습니다.",
-  "no_access_title": "이 섹션에 접근할 수 없습니다",
-  "no_access_body": "권한이 필요하면 주최자에게 역할 변경을 요청하세요.",
+  "not_found_title": "이벤트를 찾을 수 없어요",
+  "not_found_body": "링크가 잘못됐거나 이벤트가 삭제됐을 수 있어요.",
+  "no_access_title": "이 역할로는 이 영역을 열 수 없어요",
+  "no_access_body": "주최자에게 역할 변경을 요청하세요.",
   "nav": {
     "overview": "개요",
     "page": "신청 페이지",
@@ -17,51 +17,49 @@
     "team": "팀",
     "settings": "설정"
   },
-  "counters": {
-    "heading": "실시간 집계",
-    "registered": "등록",
-    "checked_in": "체크인",
-    "waitlist": "대기자",
-    "no_show": "불참",
-    "capacity": "정원",
-    "unlimited": "제한 없음",
-    "as_of": "{{time}} 기준",
-    "units": "등록과 대기자는 자리 수, 체크인과 불참은 사람 수로 셉니다."
-  },
   "details": {
-    "title": "행사 정보",
-    "when": "일시",
-    "when_range": "{{start}} ~ {{end}}",
-    "timezone": "시간대",
-    "where": "장소",
-    "no_address": "주소가 없습니다",
-    "registration": "등록 기간",
-    "registration_open": "현재 접수 중",
-    "registration_range": "{{opens}} ~ {{closes}}",
-    "registration_open_until": "현재 접수 중, {{closes}}까지",
-    "team": "팀 구성원",
-    "organization": "단체"
+    "when_range": "{{start}} – {{end}}",
+    "no_address": "주소가 없습니다"
   },
   "page": {
-    "title": "신청 페이지",
-    "none": "아직 신청 페이지가 없습니다",
-    "edit": "페이지 편집"
+    "title": "신청 페이지"
   },
   "tickets": {
-    "title": "티켓",
-    "none": "이 행사에는 티켓 종류가 없습니다.",
-    "sold": "확보됨",
-    "a11y": "티켓 종류별 확보된 자리"
-  },
-  "quick": {
-    "heading": "바로가기",
-    "attendees": "참가자",
-    "tickets": "티켓",
-    "public_view": "참가자 화면으로 보기"
+    "title": "티켓"
   },
   "switcher": {
     "label": "행사 전환",
     "empty": "예정된 다른 행사가 없습니다.",
     "personal": "개인 행사"
+  },
+  "back_to_your_events": "내 이벤트",
+  "not_on_team_title": "이 이벤트의 팀원이 아니에요",
+  "not_on_team_body": "주최 도구는 주최자와 팀을 위한 거예요. 주최자에게 추가를 요청하세요.",
+  "view_event": "이벤트 보기",
+  "header": {
+    "visibility_unlisted": "목록 비공개",
+    "visibility_private": "비공개",
+    "registration_not_yet_open": "신청 아직 안 열림",
+    "registration_closed": "신청 마감",
+    "registration_full": "마감됨",
+    "registration_waitlist": "대기만 가능"
+  },
+  "facts": {
+    "no_limit": "인원 제한 없음",
+    "of_capacity": "{{capacity}}자리",
+    "waitlist": "대기 {{count}}명",
+    "checked_in": "{{count}}명 체크인",
+    "error": "신청 인원을 불러오지 못했어요.",
+    "signed_up_other": "{{count}}명 신청"
+  },
+  "rows": {
+    "attendees": "신청",
+    "page_none": "만들지 않음",
+    "page_draft": "초안",
+    "page_published": "게시됨",
+    "page_unpublished": "게시 중단",
+    "none": "없음",
+    "team": "팀",
+    "public_view": "이벤트 페이지"
   }
 }

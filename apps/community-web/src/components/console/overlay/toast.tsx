@@ -45,11 +45,6 @@ export function useConsoleToast(): ConsoleToastApi {
   return api
 }
 
-const TONE_ACCENT: Record<ToastTone, string> = {
-  default: "bg-console-sky-strong",
-  success: "bg-console-moss-strong",
-  danger: "bg-console-bloom-strong",
-}
 
 export function ConsoleToastProvider({ children }: { children: ReactNode }) {
   const { t } = useT("host-common")
@@ -209,10 +204,6 @@ export function ConsoleToastProvider({ children }: { children: ReactNode }) {
               "animate-in fade-in slide-in-from-bottom-2 duration-d2 ease-out",
             )}
           >
-            <span
-              aria-hidden
-              className={cn("absolute inset-y-0 left-0 w-1", TONE_ACCENT[item.tone ?? "default"])}
-            />
             <div className="min-w-0 flex-1">
               <p className="text-footnote font-semibold">{item.title}</p>
               {item.description ? (

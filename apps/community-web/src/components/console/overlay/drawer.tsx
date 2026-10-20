@@ -82,7 +82,7 @@ export function Drawer({
           ) : null}
           <h2
             id={titleId}
-            className="min-w-0 flex-1 truncate font-display text-title3 font-bold text-console-ink"
+            className="min-w-0 flex-1 truncate text-headline font-semibold text-console-ink"
           >
             {title}
           </h2>

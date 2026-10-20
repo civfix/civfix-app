@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react"
 import type { HostedEventDTO } from "@civfix/contract"
 import { useTheme } from "../../../theme"
 import { Text } from "../../../typography"
-import { ModalCardSheet, Button, useToast } from "../../../primitives"
+import { ModalCardSheet, Button } from "../../../primitives"
 import { useT, viewerTimeZone } from "../../../i18n"
 import { useNavStore } from "../../../nav"
 import { useDuplicateCleanup } from "../../../data/hooks/cleanups"
@@ -20,7 +20,6 @@ export interface DuplicateEventSheetProps {
 export function DuplicateEventSheet({ event, onClose }: DuplicateEventSheetProps) {
   const th = useTheme()
   const { t } = useT("event-dashboard")
-  const toast = useToast()
   const duplicate = useDuplicateCleanup()
 
   const [date, setDate] = useState<Date | null>(null)
@@ -68,18 +67,13 @@ export function DuplicateEventSheet({ event, onClose }: DuplicateEventSheetProps
       },
       {
         onSuccess: (created) => {
-          toast.show(t("events.duplicate_created"), { variant: "success" })
           onClose()
           useNavStore.getState().push({ kind: "edit-cleanup", id: created.id })
         },
-        onError: (err) => {
-          const message = t(duplicateErrorKey(appErrorCode(err)))
-          setErrorText(message)
-          toast.show(message, { variant: "error" })
-        },
+        onError: (err) => setErrorText(t(duplicateErrorKey(appErrorCode(err)))),
       },
     )
-  }, [busy, date, duplicate, event, onClose, t, time, timeZone, toast])
+  }, [busy, date, duplicate, event, onClose, t, time, timeZone])
 
   return (
     <ModalCardSheet
@@ -103,7 +97,12 @@ export function DuplicateEventSheet({ event, onClose }: DuplicateEventSheetProps
         </>
       }
     >
-      <Text variant="caption" color={th.colors.text3}>
+      {event ? (
+        <Text variant="headline" numberOfLines={2}>
+          {t("events.duplicate_of", { title: event.title })}
+        </Text>
+      ) : null}
+      <Text variant="body" color={th.colors.text2}>
         {t("events.duplicate_hint")}
       </Text>
       <InlineDateTimePicker

@@ -1,9 +1,9 @@
 {
   "state": {
-    "error_title": "호스트 모드를 사용할 수 없습니다",
-    "error_body": "이 행사를 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.",
-    "denied_title": "이 행사의 호스트가 아닙니다",
-    "denied_body": "행사의 호스트와 스태프만 호스트 모드를 열 수 있습니다.",
+    "error_title": "이벤트를 불러오지 못했어요",
+    "error_body": "연결을 확인하고 다시 시도해 주세요.",
+    "denied_title": "이 이벤트를 관리할 수 없어요",
+    "denied_body": "주최자와 팀만 주최 도구를 열 수 있어요.",
     "insights_error_title": "수치를 불러올 수 없습니다",
     "insights_error_body": "이 행사의 수치를 불러오지 못했습니다. 나머지 기능은 그대로 사용할 수 있습니다.",
     "cancel_error": "이 행사를 취소하지 못했습니다.",
@@ -17,8 +17,7 @@
     "cancelled": "취소됨",
     "starts": "{{when}} 후 시작",
     "started": "{{when}} 전 시작",
-    "ended_on": "{{when}} 전 종료",
-    "called_off": "더 이상 열리지 않음"
+    "ended_on": "{{when}} 전 종료"
   },
   "cta": {
     "share": "행사 공유",
@@ -41,7 +40,7 @@
     "stale": "지금은 새로 고칠 수 없습니다. 마지막으로 받은 수치입니다."
   },
   "shifts": {
-    "section": "교대 시간",
+    "section": "신청 역할",
     "of": "{{capacity}}명 중 {{claimed}}명",
     "signed_up": "{{count}}명 신청",
     "row_a11y": "{{title}}, {{range}}, {{capacity}}명 중 {{claimed}}명",
@@ -93,12 +92,8 @@
     "pending": "아직 발송되지 않음"
   },
   "section": {
-    "grow": "알리기",
-    "communicate": "소통",
-    "operate": "현장 운영",
-    "configure": "설정",
-    "danger": "위험 구역",
-    "attendees": "참가자"
+    "going": "참석 ({{count}})",
+    "manage": "관리"
   },
   "row": {
     "share": "링크 공유",
@@ -110,53 +105,51 @@
     "mark_no_shows": "불참 처리",
     "mark_no_shows_sub_one": "{{count}}석이 표시되지 않았습니다",
     "mark_no_shows_sub_other": "{{count}}석이 표시되지 않았습니다",
-    "edit": "행사 수정",
+    "edit": "이벤트 수정",
     "team": "팀",
-    "tickets": "티켓",
-    "resources": "지자체 지원 요청",
+    "tickets": "티켓과 신청 페이지",
+    "resources": "시에 지원 요청",
     "resources_no_city": "이 위치에 연결된 지자체가 아직 없습니다.",
-    "duplicate": "행사 복제",
-    "cancel": "행사 취소",
+    "duplicate": "이벤트 복제",
+    "cancel": "이벤트 취소",
     "log_hours": "봉사 시간 기록",
     "log_hours_sub_one": "{{count}}명 체크인",
     "log_hours_sub_other": "{{count}}명 체크인",
     "log_hours_none": "체크인한 사람이 없습니다",
-    "linked_reports": "연결된 제보",
+    "linked_reports": "다루는 신고",
     "linked_reports_sub": "이 정리 활동에서 처리할 제보",
     "linked_reports_none": "아직 연결된 제보가 없어요",
     "chat": "그룹 채팅 열기",
     "chat_sub": "행사에 참여하는 사람들과 대화하기",
     "announce": "공지 작성",
-    "announce_sub": "선택한 사람들에게 이메일과 푸시로 알립니다"
+    "announce_sub": "선택한 사람들에게 이메일과 푸시로 알립니다",
+    "none": "없음",
+    "analytics": "숫자"
   },
   "no_shows": {
-    "title": "나머지를 불참으로 표시할까요?",
-    "body_one": "체크인하지 않은 {{count}}석이 불참으로 표시됩니다.",
-    "body_other": "체크인하지 않은 {{count}}석이 불참으로 표시됩니다.",
-    "confirm": "불참으로 표시",
-    "cancel": "그대로 두기",
+    "cancel": "취소",
     "dismiss_a11y": "불참 처리 확인 닫기",
     "success_one": "{{count}}석을 불참으로 표시했습니다.",
     "success_other": "{{count}}석을 불참으로 표시했습니다.",
-    "error": "해당 좌석을 표시하지 못했습니다."
+    "error": "해당 좌석을 표시하지 못했습니다.",
+    "title_other": "{{count}}명을 불참으로 표시할까요?",
+    "body_other": "신청했지만 체크인하지 않았어요. 기록만 바뀌어요.",
+    "confirm_other": "불참 {{count}}명 표시"
   },
-  "cancelled_notice": "이 행사는 취소되었습니다.",
   "walkup": {
-    "title": "현장 등록",
-    "caption": "현장에서 참가자를 등록합니다. 등록과 동시에 체크인됩니다.",
+    "title": "현장 참가 추가",
+    "caption": "신청 없이 온 사람을 위한 거예요. 바로 체크인되고 이메일이나 전화번호는 저장하지 않아요.",
     "dismiss_a11y": "현장 등록 닫기",
     "name_label": "이름",
-    "name_placeholder": "참가자 이름",
     "type_label": "티켓 종류",
     "cancel": "취소",
     "submit": "추가하고 체크인",
-    "success": "{{name}} 님이 체크인되었습니다.",
-    "error": "현장 등록을 추가하지 못했습니다.",
+    "error": "추가하지 못했어요. 다시 시도해 주세요.",
     "error_forbidden": "현장 등록을 추가할 권한이 없습니다."
   },
   "linked_reports_sheet": {
-    "title": "연결된 제보",
-    "caption": "이 정리 활동이 처리할 제보를 추가하거나 뺄 수 있어요. 제보한 사람에게 이 이벤트가 표시돼요.",
+    "title": "이 이벤트가 다루는 신고",
+    "caption": "이 이벤트가 다루는 신고를 추가하거나 빼세요. 신고자는 신고에서 이벤트를 봐요.",
     "caption_readonly": "이미 끝난 이벤트예요. 연결된 제보는 바꿀 수 없어요.",
     "caption_pin_first": "먼저 이벤트 집합 장소를 정해 주세요. 제보는 그 주변 지도에서 선택해요.",
     "save": "저장",
@@ -166,5 +159,36 @@
     "saved": "연결된 제보를 업데이트했어요",
     "error": "연결된 제보를 업데이트하지 못했어요. 다시 시도해 주세요.",
     "error_forbidden": "이 이벤트를 관리할 수 있는 주최자만 제보를 바꿀 수 있어요."
+  },
+  "status": {
+    "cancelled": "주최자가 취소함",
+    "starts_in": "{{span}} 후 시작",
+    "started_ago": "{{span}} 전 시작",
+    "ended_ago": "{{span}} 전 종료"
+  },
+  "span": {
+    "days_other": "{{count}}일",
+    "hours_other": "{{count}}시간",
+    "minutes_other": "{{count}}분"
+  },
+  "facts": {
+    "going_no_limit": "{{count}}명 참석 · 인원 제한 없음",
+    "going_of": "{{capacity}}자리 중 {{count}}자리 참",
+    "waitlist": "대기 {{count}}명",
+    "checked_in": "{{registered}}명 중 {{checked}}명 체크인",
+    "came": "{{registered}}명 중 {{came}}명 참석",
+    "hours_other": "{{count}}시간 인정"
+  },
+  "button": {
+    "share": "공유",
+    "announce": "공지",
+    "chat": "이벤트 채팅",
+    "edit": "수정",
+    "check_in": "체크인",
+    "scan": "티켓 스캔",
+    "walkup": "현장 참가 추가",
+    "log_hours": "시간 기록",
+    "duplicate": "복제",
+    "mark_no_shows_other": "불참 {{count}}명 표시"
   }
 }

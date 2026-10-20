@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from "react"
 import { MAX_EVENT_RESOURCES_MESSAGE } from "@civfix/contract"
-import { TextInput } from "./TextInput"
-import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../theme"
+import { TextField } from "./TextField"
+import { useTheme } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
 import { Button } from "./Button"
-import { ModalCardSheet, modalSheetInputStyle } from "./ModalCardSheet"
+import { ModalCardSheet } from "./ModalCardSheet"
 import { useResetOnOpen } from "./useModalClosed"
 
 export interface RequestResourcesSheetProps {
@@ -25,16 +25,11 @@ export function RequestResourcesSheet({
   onSubmit,
   onClose,
 }: RequestResourcesSheetProps) {
-  const styles = useStyles()
   const th = useTheme()
   const { t } = useT("event-resources")
   const [message, setMessage] = useState("")
-  const [focused, setFocused] = useState(false)
 
-  useResetOnOpen(visible, () => {
-    setMessage("")
-    setFocused(false)
-  })
+  useResetOnOpen(visible, () => setMessage(""))
 
   const canSubmit = !pending && message.trim().length > 0
 
@@ -58,32 +53,18 @@ export function RequestResourcesSheet({
         </>
       }
     >
-      <Text variant="caption" color={th.colors.text3}>
+      <Text variant="body" color={th.colors.text2}>
         {t("caption", { city: cityName ?? t("city_fallback") })}
       </Text>
 
-      <TextInput
+      <TextField
+        label={t("message_label")}
         value={message}
         onChangeText={(next) => setMessage(next.slice(0, MAX_EVENT_RESOURCES_MESSAGE))}
         editable={!pending}
         multiline
         maxLength={MAX_EVENT_RESOURCES_MESSAGE}
-        placeholder={t("message_placeholder")}
-        placeholderTextColor={th.colors.text3}
-        accessibilityLabel={t("message_a11y")}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={[webInputReset, styles.input, focused ? inputFocusedStyle(th) : null]}
       />
     </ModalCardSheet>
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  input: {
-    ...modalSheetInputStyle(t),
-    minHeight: 96,
-    maxHeight: 240,
-    textAlignVertical: "top",
-  },
-}))

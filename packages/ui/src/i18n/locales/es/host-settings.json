@@ -24,7 +24,7 @@
     "offset_10080": "1 semana antes",
     "reply_to": "Dirección de respuesta",
     "reply_to_placeholder": "tu@ejemplo.org",
-    "reply_to_unverified": "Las respuestas todavía no llegan a una dirección del anfitrión; esto se guarda para cuando esa función esté lista.",
+    "reply_to_unverified": "Las respuestas aún no se reenvían a esta dirección.",
     "reminders_max_one": "Elige hasta {{count}}.",
     "reminders_max_other": "Elige hasta {{count}}."
   },
@@ -35,14 +35,12 @@
     "org_fallback": "Déjalo en blanco para usar el enlace de donación de {{org}}."
   },
   "danger": {
-    "title": "Zona de riesgo",
-    "body": "Cancelar avisa a todas las personas inscritas y no se puede deshacer.",
-    "cancel_event": "Cancelar el evento",
+    "body": "Se avisa a todos los apuntados. No se puede deshacer.",
+    "cancel_event": "Cancelar evento",
     "cancelled": "Evento cancelado",
-    "reason": "Motivo (se comparte con los asistentes)",
+    "reason": "Mensaje para los apuntados (opcional)",
     "confirm_title": "¿Cancelar este evento?",
-    "confirm_body": "Se avisa a todas las personas inscritas. El evento sigue visible como cancelado.",
-    "confirm_banner": "Esto no se puede deshacer.",
-    "agreement": "Entiendo que esto avisa a todas las personas inscritas."
+    "confirm_body": "Se avisa a todos los apuntados y el evento aparece como cancelado. No se puede deshacer.",
+    "keep": "Mantener evento"
   }
 }

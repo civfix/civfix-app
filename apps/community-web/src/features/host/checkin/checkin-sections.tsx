@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { UserPlus } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import {
   MAX_ATTENDEE_NAME,
@@ -23,8 +22,7 @@ import { useT } from "@civfix/ui/i18n"
 
 import { useGate } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
-import { EmptyState, LoadingState, StateGate } from "@/components/console/states"
-import { Chip } from "@/components/console/chips/chip"
+import { LoadingState, StateGate } from "@/components/console/states"
 import { QRow } from "@/components/console/qrow"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, Select } from "@/components/console/forms/inputs"
@@ -33,7 +31,7 @@ import { useConsoleToast } from "@/components/console/overlay/toast"
 import { Donut, Histogram } from "@/components/console/charts"
 
 import { useConsoleErrors } from "../error-copy"
-import { EMPTY_VALUE, type ConsoleFormatters } from "../format"
+import type { ConsoleFormatters } from "../format"
 import { checkInSeats } from "../attendees/check-in-seats"
 import type { useConsoleRoster } from "../attendees/use-roster"
 import {
@@ -58,17 +56,18 @@ const OUTCOME_TONE: Record<CheckinResultDTO["outcome"], ResultTone> = {
   unknown_token: "bloom",
 }
 
-const TONE_CLASSES: Record<ResultTone, string> = {
-  moss: "border-console-moss-strong/40 bg-console-moss-soft text-console-moss-strong",
-  sky: "border-console-sky-strong/40 bg-console-sky-soft text-console-sky-strong",
-  sun: "border-console-sun-strong/40 bg-console-sun-soft text-console-sun-strong",
-  bloom: "border-console-bloom-strong/40 bg-console-bloom-soft text-console-bloom-strong",
+const PANEL_CLASS =
+  "rounded-md bg-console-surface p-token-4"
+const PANEL_HEADING_CLASS = "mb-token-3 text-headline font-semibold text-console-ink"
+
+const OUTCOME_TEXT: Record<ResultTone, string> = {
+  moss: "text-console-moss-strong",
+  sky: "text-console-ink",
+  sun: "text-console-sun-strong",
+  bloom: "text-console-bloom-strong",
 }
 
-const PANEL_CLASS =
-  "rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
-const PANEL_HEADING_CLASS = "mb-token-3 font-display text-title3 font-bold text-console-ink"
-
+/** The answer to the last code, as a line under the form: the outcome in its tone, then who it was. */
 export function ScanResultCard({
   result,
   onDismiss,
@@ -78,22 +77,32 @@ export function ScanResultCard({
 }) {
   const { t } = useT("host-checkin")
   const { titleKey, bodyKey } = checkinResultRender(result.outcome, true)
+  const who = [result.attendeeName, result.ticketTypeName].filter(Boolean).join(" · ")
   return (
-    <div
-      role="status"
-      className={`flex items-start gap-token-3 rounded-md border p-token-4 ${TONE_CLASSES[OUTCOME_TONE[result.outcome]]}`}
-    >
+    <div role="status" className="flex items-center gap-token-3">
       <div className="min-w-0 flex-1">
-        <p className="text-body font-bold">{t(titleKey)}</p>
-        <p className="text-footnote">{t(bodyKey)}</p>
-        {result.attendeeName ? (
-          <p className="mt-token-1 text-body font-semibold">{result.attendeeName}</p>
-        ) : null}
-        {result.ticketTypeName ? <p className="text-caption">{result.ticketTypeName}</p> : null}
+        <p className={`text-headline font-semibold ${OUTCOME_TEXT[OUTCOME_TONE[result.outcome]]}`}>{t(titleKey)}</p>
+        <p className="text-footnote text-console-ink-2">{who.length > 0 ? who : t(bodyKey)}</p>
       </div>
       <ConsoleButton variant="ghost" size="sm" onClick={onDismiss}>
         {t("result.dismiss")}
       </ConsoleButton>
+    </div>
+  )
+}
+
+/** The desk's one number, large enough to read across a table. */
+export function DoorCount({ counters }: { counters: EventCheckinCountersDTO | undefined }) {
+  const { t } = useT("host-checkin")
+  if (!counters) return <p className="min-h-[25px]" />
+  return (
+    <div>
+      <p className="text-title2 font-bold tabular-nums text-console-ink">
+        {t("counters.line", { checked: counters.checkedIn, registered: counters.registered })}
+      </p>
+      {counters.waitlisted > 0 ? (
+        <p className="text-footnote text-console-ink-2">{t("counters.waitlist_line", { count: counters.waitlisted })}</p>
+      ) : null}
     </div>
   )
 }
@@ -110,26 +119,23 @@ export function ManualCheckinForm({
   const { t } = useT("host-checkin")
   const api = useApi()
   const qc = useQueryClient()
-  const toast = useConsoleToast()
   const errors = useConsoleErrors()
   const [code, setCode] = useState("")
+  const [error, setError] = useState<string | null>(null)
 
   const scan = useMutation({
     mutationFn: (token: string) => api.scanEventTicket({ id: eventId, token }),
     onSuccess: (res) => {
+      setError(null)
       onResult(res)
       setCode("")
       invalidateRoster(qc, eventId)
     },
-    onError: (err) => toast.toast({ title: errors.message(err), tone: "danger" }),
+    onError: (err) => setError(errors.message(err)),
   })
 
   return (
-    <section aria-labelledby="checkin-manual" className={PANEL_CLASS}>
-      <h2 id="checkin-manual" className={PANEL_HEADING_CLASS}>
-        {t("manual.title")}
-      </h2>
-      <p className="mb-token-3 text-footnote text-console-ink-3">{t("manual.hint")}</p>
+    <section aria-label={t("manual.title")}>
       <form
         className="flex flex-wrap items-end gap-token-3"
         onSubmit={(event) => {
@@ -146,7 +152,6 @@ export function ManualCheckinForm({
               autoComplete="off"
               spellCheck={false}
               inputMode="text"
-              placeholder={t("manual.placeholder")}
               onBlur={() => setCode(formatTicketCode(code))}
               onChange={(event) => setCode(event.target.value)}
             />
@@ -159,10 +164,14 @@ export function ManualCheckinForm({
           {t("manual.submit")}
         </ConsoleButton>
         <ConsoleButton variant="outline" onClick={onOpenWalkup}>
-          <UserPlus aria-hidden className="h-4 w-4" />
           {t("walkup.open")}
         </ConsoleButton>
       </form>
+      {error ? (
+        <p role="alert" className="mt-token-2 text-footnote text-console-bloom-strong">
+          {error}
+        </p>
+      ) : null}
     </section>
   )
 }
@@ -174,16 +183,16 @@ export function DoorRoster({
   search,
   onSearchChange,
   canCheckIn,
-  format,
   onResult,
+  registered,
 }: {
   eventId: string
+  registered: number
   roster: ReturnType<typeof useConsoleRoster>
   rows: readonly EventRegistrationDTO[]
   search: string
   onSearchChange: (value: string) => void
   canCheckIn: boolean
-  format: ConsoleFormatters
   onResult: (result: CheckinResultDTO) => void
 }) {
   const { t } = useT("host-checkin")
@@ -214,13 +223,13 @@ export function DoorRoster({
   return (
     <section
       aria-labelledby="checkin-roster"
-      className="rounded-md border border-console-line bg-console-surface shadow-console-1"
+      className="rounded-md bg-console-surface"
     >
       <div className="flex flex-wrap items-center justify-between gap-token-3 border-b border-console-line px-token-4 py-token-3">
-        <h2 id="checkin-roster" className="font-display text-title3 font-bold text-console-ink">
-          {t("roster.title")}
+        <h2 id="checkin-roster" className="text-footnote font-semibold text-console-ink">
+          {t("roster.title_count", { count: rows.length })}
         </h2>
-        <TextInput
+        {registered === 0 ? null : <TextInput
           leadingIcon="search"
           type="search"
           className="w-56"
@@ -228,7 +237,7 @@ export function DoorRoster({
           placeholder={t("roster.search")}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-        />
+        />}
       </div>
       <StateGate
         {...rosterGate}
@@ -236,9 +245,13 @@ export function DoorRoster({
         skeleton={<LoadingState count={6} className="p-token-4" />}
         empty={rows.length === 0}
         emptyState={
-          <div className="p-token-4">
-            <EmptyState tone="moss" title={t("roster.empty_title")} body={t("roster.empty_body")} />
-          </div>
+          <p className="px-token-4 py-token-4 text-footnote text-console-ink-2">
+            {registered === 0
+              ? t("roster.empty_none")
+              : search.trim().length > 0
+                ? t("roster.no_match", { query: search.trim() })
+                : t("roster.empty_title")}
+          </p>
         }
       >
         {rows.map((row) => {
@@ -251,8 +264,9 @@ export function DoorRoster({
             <QRow
               key={row.id}
               title={name}
-              sub={`${row.ticketTypeName ?? EMPTY_VALUE} · ${format.number(row.seatCount)}`}
-              chips={<Chip kind="attendee-kind" value={row.kind} size="sm" />}
+              sub={[row.ticketTypeName, row.kind === "guest" ? t("roster.guest") : null, row.seatCount > 1 ? t("result.party", { count: row.seatCount }) : null]
+                .filter(Boolean)
+                .join(" · ") || undefined}
               trailing={
                 canCheckIn && seats.length > 0 ? (
                   <ConsoleButton
@@ -261,9 +275,7 @@ export function DoorRoster({
                     disabled={checkInParty.isPending}
                     onClick={() => checkInParty.mutate({ seatIds: seats, registrationId: row.id })}
                   >
-                    {seats.length > 1
-                      ? `${t("roster.check_in")} · ${t("result.party", { count: seats.length })}`
-                      : t("roster.check_in")}
+                    {t("roster.check_in")}
                   </ConsoleButton>
                 ) : null
               }

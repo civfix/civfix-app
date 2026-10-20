@@ -437,3 +437,111 @@ export function hostedEventFromCleanup(
     pageStatus: cleanup.pageStatus ?? null,
   }
 }
+
+export type HostButtonKey =
+  | "share"
+  | "announce"
+  | "chat"
+  | "edit"
+  | "check_in"
+  | "scan"
+  | "walkup"
+  | "log_hours"
+  | "mark_no_shows"
+  | "duplicate"
+
+export interface HostButton {
+  key: HostButtonKey
+  primary: boolean
+}
+
+export interface HostButtonsInput {
+  stage: HostStage
+  can: HostSurfaceCapabilities
+  scannerAvailable: boolean
+  unmarked: number
+}
+
+/**
+ * The row of buttons under the event's facts: what a host does at this point of the event, the day-of act
+ * filled (Check in while it runs, Log hours after), everything else secondary. Before the event nothing is
+ * filled: sharing, announcing and editing weigh the same.
+ */
+export function hostButtons({ stage, can, scannerAvailable, unmarked }: HostButtonsInput): HostButton[] {
+  const out: HostButton[] = []
+  const add = (key: HostButtonKey, primary = false, when = true) => {
+    if (when) out.push({ key, primary })
+  }
+  const checkIn: HostButtonKey = scannerAvailable ? "scan" : "check_in"
+  if (stage === "cancelled") {
+    add("duplicate", false, can.manageEvent)
+    return out
+  }
+  if (stage === "upcoming") {
+    add("share")
+    add("announce", false, can.broadcast)
+    add("chat")
+    add("edit", false, can.manageEvent)
+    return out
+  }
+  if (stage === "soon" || stage === "underway") {
+    add(checkIn, true, can.checkIn)
+    add("walkup", false, can.manageTickets)
+    add("announce", false, can.broadcast)
+    add("chat")
+    return out
+  }
+  if (stage === "wrapping_up") {
+    add("log_hours", true, can.logHours)
+    add(checkIn, false, can.checkIn)
+    add("mark_no_shows", false, can.checkIn && unmarked > 0)
+    add("chat")
+    return out
+  }
+  add("log_hours", true, can.logHours)
+  add("mark_no_shows", false, can.checkIn && unmarked > 0)
+  add("chat")
+  add("duplicate", false, can.manageEvent)
+  return out
+}
+
+export type HostManageRowKey =
+  | "linked_reports"
+  | "team"
+  | "tickets"
+  | "analytics"
+  | "resources"
+  | "edit"
+  | "duplicate"
+  | "cancel"
+
+export interface HostManageInput {
+  stage: HostStage
+  can: HostSurfaceCapabilities
+  hasOrganization: boolean
+  consoleReachable: boolean
+  linkReports: boolean
+  shownAsButtons: readonly HostButtonKey[]
+}
+
+/**
+ * The event's settings, one list under the roster, cancelling last. A row that is already a button above
+ * is left out, so nothing is offered twice.
+ */
+export function hostManageRows(input: HostManageInput): HostManageRowKey[] {
+  const { can, stage } = input
+  const cancelled = stage === "cancelled"
+  const before = stage === "upcoming" || stage === "soon"
+  const editable = before || stage === "underway"
+  const rows: HostManageRowKey[] = []
+  const shown = new Set<string>(input.shownAsButtons)
+  if (editable && can.manageEvent && !shown.has("edit")) rows.push("edit")
+  if (input.linkReports) rows.push("linked_reports")
+  if (!cancelled && can.manageTeam) rows.push("team")
+  if (before && can.manageTickets && input.consoleReachable) rows.push("tickets")
+  if (can.viewAnalytics && !cancelled) rows.push("analytics")
+  if (before && can.requestResources && input.hasOrganization) rows.push("resources")
+  if ((stage === "past" || cancelled) && can.manageEvent && !shown.has("duplicate")) rows.push("duplicate")
+  if (editable && can.cancelEvent) rows.push("cancel")
+  return rows
+}

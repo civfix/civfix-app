@@ -1,24 +1,33 @@
 {
   "state": {
     "loading": "Loading the team…",
-    "error_title": "The team is unavailable",
-    "error_body": "We could not load this event's team. Check your connection and try again.",
-    "denied_title": "Not a host here",
-    "denied_body": "Only hosts who can manage the team can open this screen."
+    "error_title": "Couldn't load the team",
+    "error_body": "Check your connection and try again.",
+    "denied_title": "You can't manage this team",
+    "denied_body": "Only the event's host and co-hosts can."
   },
   "accept": {
-    "joined": "You joined the team as {{role}}",
     "error_invalid": "That invitation is no longer valid. It may have been used, withdrawn, or sent to a different account.",
     "error_unavailable": "That invitation can no longer be accepted. Ask the host to send a new one.",
     "error_removed": "A host removed you from this event, so you can't rejoin it.",
-    "error_generic": "We could not accept that invitation. Open the link again."
+    "error_generic": "Couldn't accept the invitation. Open the link again.",
+    "title": "Join this event's team?",
+    "title_named": "Join the team for {{title}}?",
+    "body": "A host invited you to help run this event. You'll get its host tools; what you can do depends on the role they chose.",
+    "join": "Join team",
+    "not_now": "Not now",
+    "close": "Close",
+    "sign_in": "Sign in",
+    "signed_out_title": "Sign in to join the team",
+    "dismiss_a11y": "Close the team invitation"
   },
   "members": {
     "title": "Team",
     "joined": "Joined {{when}}",
     "empty_title": "No team members yet",
     "empty_body": "Invite a co-host to share the work, or staff to help at the door.",
-    "role_joined": "{{role}}, joined {{when}}"
+    "role_joined": "{{role}}, joined {{when}}",
+    "title_count": "On the team ({{count}})"
   },
   "role": {
     "cohost": "Co-host",
@@ -40,26 +49,26 @@
     "error_generic": "That change did not go through. Try again.",
     "error_conflict": "This team changed before you did. Reload it and try again.",
     "error_forbidden": "You cannot make that change on this event.",
-    "error_gone": "That is no longer on this team."
+    "error_gone": "That person is no longer on this team."
   },
   "invite": {
     "action": "Invite",
-    "title": "Invite someone",
-    "identifier_kind": "Invite by",
+    "title": "Invite to the team",
+    "identifier_kind": "Handle or email",
     "by_handle": "Handle",
     "by_email": "Email",
-    "handle": "Handle",
+    "handle": "@handle or name@example.org",
     "email": "Email address",
     "role": "Role",
-    "send": "Send the invite",
+    "send": "Send invite",
     "sent": "Invite sent",
     "revoked": "Invite revoked",
-    "privacy_note": "An invited email is stored masked. You will never see the full address.",
+    "privacy_note": "An invited email is stored masked; you won't see the full address.",
     "dismiss_a11y": "Close the invite form",
     "limit_reached": "This event already has the maximum number of open invitations.",
     "handle_invalid": "A handle is 3 to 20 letters, numbers or underscores.",
     "email_invalid": "Enter a complete email address.",
-    "error_generic": "That invite could not be sent.",
+    "error_generic": "Couldn't send the invite. Try again.",
     "error_no_account": "No account matches that handle.",
     "error_conflict": "That person is already on the team, or already has an open invite.",
     "error_forbidden": "That person cannot be invited to this event.",
@@ -78,6 +87,9 @@
     "status_revoked": "Revoked",
     "status_declined": "Declined",
     "status_expired": "Expired",
-    "expires": "Expires {{when}}"
+    "expires": "Expires {{when}}",
+    "title_count": "Invited ({{count}})",
+    "as_role": "Invited as {{role}}",
+    "revoke_confirm": "Revoke invite"
   }
 }

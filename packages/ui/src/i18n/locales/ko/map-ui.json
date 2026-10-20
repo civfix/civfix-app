@@ -22,7 +22,8 @@
   "actions": {
     "locate": "내 위치로 이동",
     "notifications": "알림",
-    "reset": "초기화"
+    "reset": "초기화",
+    "clear_pin": "핀 지우기"
   },
   "appearance": {
     "toggle": "화면 모드",
@@ -53,10 +54,11 @@
   "hint": {
     "place": "지도를 탭하여 핀을 놓으세요",
     "move": "탭하여 핀을 이동하세요",
-    "moveMainMap": "지도를 탭하여 핀을 이동하세요",
+    "moveMainMap": "핀을 놓았어요. 지도를 눌러 옮길 수 있어요.",
     "empty": "아직 설정된 위치가 없습니다",
     "pending": "내 지역을 찾는 중이에요. 주소를 검색해서 핀을 놓을 수도 있어요.",
-    "search_address": "내 지역을 찾지 못했어요. 주소를 검색해서 핀을 놓아 주세요."
+    "search_address": "내 지역을 찾지 못했어요. 주소를 검색해서 핀을 놓아 주세요.",
+    "placeMainMap": "또는 지도를 눌러 핀을 놓으세요."
   },
   "pickStep": {
     "title": "위치 설정",

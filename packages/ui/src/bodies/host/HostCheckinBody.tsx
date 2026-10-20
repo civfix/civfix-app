@@ -2,7 +2,7 @@ import React from "react"
 import { View } from "react-native"
 import type { EventSlotDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../../theme"
-import { Text, iconMap } from "../../typography"
+import { iconMap } from "../../typography"
 import { Button } from "../../primitives"
 import { useScannerAvailable } from "../../primitives/useScannerAvailable"
 import { useAuthState, useCleanup } from "../../data"
@@ -51,11 +51,11 @@ export function HostCheckinBody({ id }: { id: string }) {
   }
 
   if (cleanup.isError || !cleanup.data) {
-    return <HostBodyState state="error" t={t} />
+    return <HostBodyState state="error" t={t} onRetry={() => void cleanup.refetch()} />
   }
 
   if (!canCheckIn) {
-    return <HostBodyState state="denied" t={t} />
+    return <HostBodyState state="denied" t={t} eventId={id} />
   }
 
   const { outbox } = desk
@@ -84,6 +84,26 @@ export function HostCheckinBody({ id }: { id: string }) {
 
           {outbox.report ? <ReplayReportCard report={outbox.report} onDismiss={outbox.dismissReport} /> : null}
 
+          {canScan ? (
+            <Button
+              label={t("action.scan")}
+              icon={iconMap.ScanLine}
+              onPress={desk.onScan}
+              loading={desk.scan.isPending}
+            />
+          ) : null}
+
+          <ManualCodeEntry
+            code={desk.code}
+            onChangeCode={desk.setCode}
+            onSubmit={desk.onSubmitCode}
+            busy={desk.scan.isPending}
+            focused={desk.codeFocused}
+            onFocusChange={desk.setCodeFocused}
+            error={desk.errorText}
+            secondary={canScan}
+          />
+
           {desk.state ? (
             <CheckinResultCard
               state={desk.state}
@@ -93,32 +113,6 @@ export function HostCheckinBody({ id }: { id: string }) {
             />
           ) : null}
 
-          {canScan ? (
-            <Button
-              label={t("action.scan")}
-              icon={iconMap.ScanLine}
-              onPress={desk.onScan}
-              loading={desk.scan.isPending}
-            />
-          ) : (
-            <Text variant="footnote" style={styles.muted}>{t("action.scan_unavailable")}</Text>
-          )}
-
-          <ManualCodeEntry
-            code={desk.code}
-            onChangeCode={desk.setCode}
-            onSubmit={desk.onSubmitCode}
-            busy={desk.scan.isPending}
-            focused={desk.codeFocused}
-            onFocusChange={desk.setCodeFocused}
-          />
-
-          {desk.errorText ? (
-            <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
-              {desk.errorText}
-            </Text>
-          ) : null}
-
           <CheckinRosterSection
             search={rosterState.rosterSearch}
             onSearchChange={rosterState.setRosterSearch}
@@ -126,6 +120,7 @@ export function HostCheckinBody({ id }: { id: string }) {
             onSearchFocusChange={rosterState.setRosterFocused}
             roster={rosterState.roster}
             waiting={rosterState.waiting}
+            registered={counters.data?.registered ?? rosterState.waiting.length}
           />
         </View>
       }
@@ -140,19 +135,13 @@ const useStyles = makeThemedStyles((t) => ({
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
+    paddingTop: t.space["4"],
     paddingBottom: t.space["10"],
   },
   desk: {
-    gap: t.space["4"],
+    gap: t.space["5"],
   },
   deskAboveRoster: {
     paddingBottom: t.space["2"],
-  },
-  muted: {
-    color: t.colors.text3,
-  },
-  error: {
-    color: t.colors.danger,
   },
 }))

@@ -24,7 +24,7 @@
     "offset_10080": "1주 전",
     "reply_to": "회신 주소",
     "reply_to_placeholder": "you@example.org",
-    "reply_to_unverified": "아직 회신이 호스트 주소로 전달되지는 않습니다. 해당 기능이 준비될 때를 대비해 저장해 둡니다.",
+    "reply_to_unverified": "답장은 아직 이 주소로 전달되지 않아요.",
     "reminders_max_other": "최대 {{count}}개까지 선택하세요."
   },
   "donations": {
@@ -34,14 +34,12 @@
     "org_fallback": "비워 두면 {{org}}의 기부 링크를 사용합니다."
   },
   "danger": {
-    "title": "위험 구역",
-    "body": "행사를 취소하면 등록한 모든 분께 알림이 가며, 되돌릴 수 없습니다.",
-    "cancel_event": "행사 취소",
+    "body": "신청한 모든 사람에게 알림이 가요. 되돌릴 수 없어요.",
+    "cancel_event": "이벤트 취소",
     "cancelled": "행사를 취소했습니다",
-    "reason": "사유 (참가자에게 공유됩니다)",
+    "reason": "신청자에게 보낼 메시지 (선택)",
     "confirm_title": "이 행사를 취소할까요?",
-    "confirm_body": "등록한 모든 분께 알림이 갑니다. 행사는 취소됨 상태로 계속 표시됩니다.",
-    "confirm_banner": "되돌릴 수 없습니다.",
-    "agreement": "등록한 모든 분께 알림이 간다는 점을 이해합니다."
+    "confirm_body": "신청자 모두에게 알림이 가고 이벤트가 취소로 표시돼요. 되돌릴 수 없어요.",
+    "keep": "이벤트 유지"
   }
 }

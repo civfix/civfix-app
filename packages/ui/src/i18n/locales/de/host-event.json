@@ -1,11 +1,11 @@
 {
   "breadcrumb": {
-    "events": "Veranstaltungen"
+    "events": "Deine Events"
   },
-  "not_found_title": "Veranstaltung nicht gefunden",
-  "not_found_body": "Diese Veranstaltung existiert nicht, oder du hast keinen Zugriff mehr darauf.",
-  "no_access_title": "Du hast keinen Zugriff auf diesen Bereich",
-  "no_access_body": "Bitte eine organisierende Person, deine Rolle zu ändern, wenn du ihn brauchst.",
+  "not_found_title": "Event nicht gefunden",
+  "not_found_body": "Der Link ist vielleicht falsch, oder das Event wurde gelöscht.",
+  "no_access_title": "Deine Rolle kann diesen Bereich nicht öffnen",
+  "no_access_body": "Bitte einen Gastgeber, deine Rolle zu ändern.",
   "nav": {
     "overview": "Überblick",
     "page": "Anmeldeseite",
@@ -17,51 +17,50 @@
     "team": "Team",
     "settings": "Einstellungen"
   },
-  "counters": {
-    "heading": "Live-Zähler",
-    "registered": "Angemeldet",
-    "checked_in": "Eingecheckt",
-    "waitlist": "Warteliste",
-    "no_show": "Nicht erschienen",
-    "capacity": "Kapazität",
-    "unlimited": "Unbegrenzt",
-    "as_of": "Stand {{time}}",
-    "units": "Angemeldet und Warteliste zählen Plätze; eingecheckt und nicht erschienen zählen Personen."
-  },
   "details": {
-    "title": "Details zur Veranstaltung",
-    "when": "Wann",
-    "when_range": "{{start}} bis {{end}}",
-    "timezone": "Zeitzone",
-    "where": "Wo",
-    "no_address": "Keine Adresse hinterlegt",
-    "registration": "Anmeldezeitraum",
-    "registration_open": "Jetzt geöffnet",
-    "registration_range": "{{opens}} bis {{closes}}",
-    "registration_open_until": "Jetzt geöffnet bis {{closes}}",
-    "team": "Teammitglieder",
-    "organization": "Organisation"
+    "when_range": "{{start}} – {{end}}",
+    "no_address": "Keine Adresse hinterlegt"
   },
   "page": {
-    "title": "Anmeldeseite",
-    "none": "Noch keine Anmeldeseite",
-    "edit": "Seite bearbeiten"
+    "title": "Anmeldeseite"
   },
   "tickets": {
-    "title": "Tickets",
-    "none": "Diese Veranstaltung hat keine Ticketarten.",
-    "sold": "vergeben",
-    "a11y": "Vergebene Plätze nach Ticketart"
-  },
-  "quick": {
-    "heading": "Schnellzugriff",
-    "attendees": "Teilnehmende",
-    "tickets": "Tickets",
-    "public_view": "Als teilnehmende Person ansehen"
+    "title": "Tickets"
   },
   "switcher": {
     "label": "Veranstaltung wechseln",
     "empty": "Keine weiteren anstehenden Veranstaltungen.",
     "personal": "Persönliche Veranstaltung"
+  },
+  "back_to_your_events": "Deine Events",
+  "not_on_team_title": "Du bist nicht im Team dieses Events",
+  "not_on_team_body": "Gastgeber-Tools sind für Gastgeber und Team. Bitte einen Gastgeber, dich hinzuzufügen.",
+  "view_event": "Event ansehen",
+  "header": {
+    "visibility_unlisted": "Nicht gelistet",
+    "visibility_private": "Privat",
+    "registration_not_yet_open": "Anmeldung noch nicht offen",
+    "registration_closed": "Anmeldung geschlossen",
+    "registration_full": "Voll",
+    "registration_waitlist": "Nur Warteliste"
+  },
+  "facts": {
+    "no_limit": "Kein Limit",
+    "of_capacity": "{{capacity}} Plätze",
+    "waitlist": "{{count}} auf der Warteliste",
+    "checked_in": "{{count}} eingecheckt",
+    "error": "Anmeldezahl konnte nicht geladen werden.",
+    "signed_up_one": "{{count}} angemeldet",
+    "signed_up_other": "{{count}} angemeldet"
+  },
+  "rows": {
+    "attendees": "Anmeldungen",
+    "page_none": "Nicht erstellt",
+    "page_draft": "Entwurf",
+    "page_published": "Veröffentlicht",
+    "page_unpublished": "Nicht veröffentlicht",
+    "none": "Keine",
+    "team": "Team",
+    "public_view": "Event-Seite"
   }
 }

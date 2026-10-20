@@ -255,13 +255,13 @@ export function QuestionsEditor({
   return (
     <section
       aria-labelledby="questions-heading"
-      className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
+      className="rounded-md bg-console-surface p-token-4"
     >
       <div className="mb-token-3 flex flex-wrap items-center justify-between gap-token-2">
         <div>
           <h2
             id="questions-heading"
-            className="font-display text-title3 font-bold text-console-ink"
+            className="text-headline font-semibold text-console-ink"
           >
             {t("questions.title")}
           </h2>

@@ -1,73 +1,36 @@
 {
   "signIn": {
     "title": "Anmelden, um ein Event zu erstellen",
-    "body": "Ort wählen, Uhrzeit festlegen und Nachbarn einladen. Du bist der Organisator."
-  },
-  "followersNote": "Deine Follower werden beim Veröffentlichen benachrichtigt.",
-  "wizard": {
-    "back": "Zurück",
-    "next": "Weiter",
-    "edit": "Bearbeiten",
-    "editA11y": "{{section}} bearbeiten",
-    "empty": "Nicht festgelegt",
-    "announceStep": "Schritt {{current}} von {{total}}. {{title}}",
-    "basics": {
-      "title": "Was ist geplant?",
-      "help": "Gib dem Event einen Namen und wähle die Art.",
-      "error": "Gib deinem Event einen Titel."
-    },
-    "when": {
-      "title": "Wann ist es?",
-      "help": "Wähle einen Tag, eine Startzeit und die Dauer.",
-      "error": "Wähle Datum und Startzeit in der Zukunft.",
-      "error_end": "Wähle eine Endzeit nach dem Beginn."
-    },
-    "where": {
-      "title": "Wo trefft ihr euch?",
-      "help": "Setze den Pin dorthin, wo alle hinkommen sollen.",
-      "error": "Setze den Treffpunkt auf der Karte.",
-      "error_address": "Bestätige die Treffpunkt-Adresse, bevor du fortfährst."
-    },
-    "details": {
-      "title": "Wen brauchst du?",
-      "help": "Lege mindestens eine Aufgabe an. Man nimmt an deiner Veranstaltung teil, indem man sich für eine einträgt.",
-      "error": "Benenne mindestens eine Aufgabe.",
-      "error_invalid": "Gib jeder Aufgabe einen Namen und eine gültige Platzzahl."
-    },
-    "review": {
-      "title": "Bereit zum Veröffentlichen?",
-      "help": "Details prüfen, dann veröffentlichen.",
-      "error": "Titel, Treffpunkt, Datum und Uhrzeit angeben, um zu veröffentlichen."
-    },
-    "summary": {
-      "what": "Was",
-      "when": "Wann",
-      "extras": "Details",
-      "noExtras": "Nichts weiter",
-      "slots": "Aufgaben",
-      "reports": "Meldungen",
-      "reports_count_one": "{{count}} Meldung",
-      "reports_count_other": "{{count}} Meldungen",
-      "noReports": "Keine verknüpft"
-    }
+    "body": "Du wirst als Gastgeber*in des Events angezeigt."
   },
   "publish": {
     "label": "Event veröffentlichen",
-    "pending": "Wird veröffentlicht..."
+    "pending": "Wird veröffentlicht…"
   },
   "announce": {
-    "publishFailed": "Event konnte nicht veröffentlicht werden. {{error}}"
+    "publishFailed": "Das Event wurde nicht veröffentlicht. {{error}}"
   },
   "error": {
-    "validation": "Bitte die Event-Details prüfen und erneut versuchen.",
-    "rateLimited": "Zu viele Versuche. Kurz warten und erneut versuchen.",
+    "validation": "Einige Angaben sind ungültig. Prüf das Formular und veröffentliche erneut.",
+    "rateLimited": "Zu viele Versuche. Warte kurz und versuch es nochmal.",
     "session": "Deine Sitzung ist möglicherweise abgelaufen. Erneut anmelden und wiederholen.",
-    "generic": "Veröffentlichen gerade nicht möglich. Bitte erneut versuchen."
+    "generic": "Das Event wurde nicht veröffentlicht. Prüf deine Verbindung und versuch es nochmal."
   },
   "host_as": {
-    "label": "Veranstalten als",
+    "label": "Gastgeber",
     "personal": "Du",
     "a11y": "Als {{name}} veranstalten",
-    "group_a11y": "Wähle, wer diese Veranstaltung ausrichtet"
+    "group_a11y": "Wähle, wer diese Veranstaltung ausrichtet",
+    "helper": "Events einer Organisation zeigen ihren Namen und ihr Abzeichen."
+  },
+  "missing": {
+    "line": "Zum Veröffentlichen fehlt: {{list}}.",
+    "title": "ein Titel",
+    "date": "ein Datum",
+    "time": "eine Startzeit",
+    "end": "ein Ende nach dem Beginn",
+    "where": "ein Treffpunkt",
+    "address": "die Adresse",
+    "slots": "eine benannte Aufgabe"
   }
 }

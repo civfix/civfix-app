@@ -1,10 +1,10 @@
 import React from "react"
 import { View } from "react-native"
 import type { EventRegistrationDTO } from "@civfix/contract"
-import { headingLevel, makeThemedStyles } from "../../../theme"
+import { makeThemedStyles } from "../../../theme"
 import { Text } from "../../../typography"
 import { useT } from "../../../i18n"
-import { FeedNotice } from "../../FeedNotice"
+import { SectionHeader } from "../../../primitives"
 import { RosterSearchField } from "../RosterPagedList"
 
 export interface CheckinRosterSectionProps {
@@ -14,6 +14,8 @@ export interface CheckinRosterSectionProps {
   onSearchFocusChange: (focused: boolean) => void
   roster: { isLoading: boolean; isError: boolean }
   waiting: readonly EventRegistrationDTO[]
+  /** Everyone signed up, checked in or not: zero means nobody to wait for, not everybody arrived. */
+  registered: number
 }
 
 /** The roster's head. Its rows are the check-in screen's own list rows, so it renders none itself. */
@@ -24,31 +26,37 @@ export function CheckinRosterSection({
   onSearchFocusChange,
   roster,
   waiting,
+  registered,
 }: CheckinRosterSectionProps) {
   const styles = useStyles()
   const { t } = useT("host-checkin")
   const { t: tRoster } = useT("host-common")
   return (
     <View style={styles.roster}>
-      <Text variant="title3" style={styles.rosterTitle} accessibilityRole="header" {...headingLevel(2)}>
-        {t("roster.title")}
-      </Text>
-      <RosterSearchField
-        value={search}
-        onChangeText={onSearchChange}
-        placeholder={t("roster.search")}
-        accessibilityLabel={t("roster.search")}
-        focused={searchFocused}
-        onFocusChange={onSearchFocusChange}
-      />
-      {roster.isLoading ? (
+      <SectionHeader title={t("roster.title_count", { count: waiting.length })} />
+      {registered === 0 && !roster.isLoading ? (
+        <Text variant="footnote" style={styles.muted}>{t("roster.empty_none")}</Text>
+      ) : null}
+      {registered > 0 ? (
+        <RosterSearchField
+          value={search}
+          onChangeText={onSearchChange}
+          placeholder={t("roster.search")}
+          accessibilityLabel={t("roster.search")}
+          focused={searchFocused}
+          onFocusChange={onSearchFocusChange}
+        />
+      ) : null}
+      {registered === 0 ? null : roster.isLoading ? (
         <Text variant="footnote" style={styles.muted}>{tRoster("roster.loading")}</Text>
       ) : roster.isError ? (
         <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
           {tRoster("roster.error")}
         </Text>
       ) : waiting.length === 0 ? (
-        <FeedNotice plain icon="UserCheck" title={t("roster.empty_title")} body={t("roster.empty_body")} />
+        <Text variant="footnote" style={styles.muted}>
+          {search.trim().length > 0 ? t("roster.no_match", { query: search.trim() }) : t("roster.empty_title")}
+        </Text>
       ) : null}
     </View>
   )
@@ -58,11 +66,8 @@ const useStyles = makeThemedStyles((t) => ({
   roster: {
     gap: t.space["2"],
   },
-  rosterTitle: {
-    color: t.colors.text,
-  },
   muted: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   error: {
     color: t.colors.danger,

@@ -10,15 +10,18 @@
   "notification_action_view_ticket": "Ver entrada",
   "notification_action_open_event": "Abrir evento",
   "scan": {
-    "title": "Escanear una entrada",
-    "hint": "Apunta la cámara al código QR de la entrada de la persona asistente.",
+    "title": "Escanear entradas",
+    "hint": "Pon el código QR dentro del marco.",
     "gate": {
-      "title": "Acceso a la cámara",
-      "body": "civfix usa la cámara para leer el código QR de la entrada al hacer el registro.",
+      "title": "Permite la cámara para escanear entradas",
+      "body": "civfix lee el código QR de cada entrada en la puerta. No se graba nada.",
       "continue": "Permitir la cámara",
       "open_settings": "Abrir ajustes",
       "no_camera_title": "No se encontró ninguna cámara",
-      "no_camera_body": "Este dispositivo no tiene ninguna cámara disponible. Escribe el código de la entrada."
+      "no_camera_body": "Este dispositivo no tiene cámara disponible. Escribe el código en la pantalla de entrada.",
+      "blocked_title": "La cámara está desactivada para civfix",
+      "blocked_body": "Actívala en Configuración o escribe el código en la pantalla de entrada.",
+      "type_code": "Escribir el código"
     }
   }
 }

@@ -2,8 +2,7 @@ import React from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import type { AnnouncementDTO } from "@civfix/contract"
 import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import { Avatar } from "../../primitives"
+import { Text } from "../../typography"
 import { useRelativeTime, useT } from "../../i18n"
 import {
   ANNOUNCEMENT_PREVIEW_LINES,
@@ -13,8 +12,6 @@ import {
   announcementPreview,
   announcementSentAt,
 } from "./announcementModel"
-
-const AVATAR_SIZE = 24
 
 export interface AnnouncementCardProps {
   announcement: AnnouncementDTO
@@ -40,58 +37,35 @@ export function AnnouncementCard({
   const byline = announcementByline(announcement, t("announce.byline_host"))
   const when = relative(announcementSentAt(announcement))
 
+  // A flat row in the post rhythm: what it says first (title, then the opening of the message), then one
+  // footnote line of who sent it and when, and, for its sender, who it reached. No card, chip or avatar tile.
+  const facts = [
+    t("announce.byline_line", { name: byline.name, when }),
+    audience ? tEnums(`broadcastSegment.${audience.kind}`) : null,
+    counts ? t("announce.notified", { sent: counts.sent, total: counts.recipients }) : null,
+  ].filter(Boolean)
   const body = (
     <View style={styles.card}>
-      <View style={styles.byline}>
-        <Avatar
-          name={byline.name}
-          seed={byline.seed}
-          photoUrl={byline.photoUrl}
-          gradient={byline.gradient}
-          size={AVATAR_SIZE}
-          decorative
-        />
-        <Text variant="caption" numberOfLines={1} style={styles.bylineText}>
-          {t("announce.byline", { name: byline.name, when })}
-        </Text>
-      </View>
-
       {heading ? (
-        <Text variant="headline" style={styles.title} numberOfLines={2}>
+        <Text variant="headline" numberOfLines={2}>
           {heading}
         </Text>
       ) : null}
 
       {preview.length > 0 ? (
-        <Text variant="caption" numberOfLines={ANNOUNCEMENT_PREVIEW_LINES} style={styles.preview}>
+        <Text variant="footnote" numberOfLines={ANNOUNCEMENT_PREVIEW_LINES} color={th.colors.text2}>
           {preview}
         </Text>
       ) : null}
 
-      {audience || counts ? (
-        <View style={styles.meta}>
-          {audience ? (
-            <View style={styles.chip}>
-              <Text variant="captionStrong" style={styles.chipText} numberOfLines={1}>
-                {tEnums(`broadcastSegment.${audience.kind}`)}
-              </Text>
-            </View>
-          ) : null}
-          {counts ? (
-            <Text variant="caption" numberOfLines={1}>
-              {t("announce.notified", { sent: counts.sent, total: counts.recipients })}
-            </Text>
-          ) : null}
-          {counts && counts.failed > 0 ? (
-            <View style={styles.failedChip}>
-              <Icon icon={iconMap.TriangleAlert} size="sm" color={th.colors.danger} />
-              <Text variant="captionStrong" style={styles.failedText}>
-                {t("announce.failed", { failed: counts.failed })}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
+      <Text variant="footnote" numberOfLines={2} color={th.colors.text2}>
+        {facts.join(" · ")}
+        {counts && counts.failed > 0 ? (
+          <Text variant="footnoteStrong" color={th.colors.danger}>
+            {` · ${t("announce.failed", { failed: counts.failed })}`}
+          </Text>
+        ) : null}
+      </Text>
     </View>
   )
 
@@ -118,7 +92,7 @@ export function AnnouncementCard({
 
 const useStyles = makeThemedStyles((t) => ({
   press: {
-    borderRadius: t.radius.lg,
+    borderRadius: t.radius.sm,
   },
   pressHovered: {
     backgroundColor: t.colors.fill,
@@ -127,49 +101,9 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.9,
   },
   card: {
-    gap: t.space["1"],
-    padding: t.space["3"],
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-  },
-  byline: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
-  bylineText: {
-    flexShrink: 1,
-  },
-  title: {
-    color: t.colors.text,
-  },
-  preview: {
-    color: t.colors.text2,
-  },
-  meta: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: t.space["2"],
-    marginTop: t.space["1"],
-  },
-  chip: {
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space.hair,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-  },
-  chipText: {
-    color: t.colors.text2,
-  },
-  failedChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  failedText: {
-    color: t.colors.danger,
+    gap: t.space.hair,
+    paddingVertical: t.space["3"],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.separator,
   },
 }))

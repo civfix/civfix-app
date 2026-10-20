@@ -3,9 +3,7 @@
 import { Suspense, lazy, useMemo } from "react"
 import {
   BadgeCheck,
-  Building2,
   CalendarDays,
-  ExternalLink,
   LayoutDashboard,
   Settings,
   Users,
@@ -19,10 +17,8 @@ import { ORG_MANAGE_SECTIONS, ORG_SECTIONS, hrefForRoute } from "@/components/co
 import type { OrgSection } from "@/components/console/route"
 import { useGate } from "@/components/console/query-state"
 import { LoadingState, NoAccessState, NotFoundState, StateGate } from "@/components/console/states"
-import { Chip } from "@/components/console/chips/chip"
 
 import { ConsoleShell } from "../layout/console-shell"
-import { Breadcrumbs } from "../layout/breadcrumbs"
 import { OrgSwitcher } from "../layout/org-switcher"
 import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import type { ConsoleNavItem } from "../layout/nav-items"
@@ -57,7 +53,6 @@ export interface OrgScreenProps {
 
 export function OrgScreen({ orgId, section }: OrgScreenProps) {
   const { t } = useT("host-org")
-  const { t: tc } = useT("host-common")
   const { go } = useConsoleNavigation()
 
   const orgs = useMyOrganizations()
@@ -67,14 +62,7 @@ export function OrgScreen({ orgId, section }: OrgScreenProps) {
   const { canManage } = orgRoleFlags(org?.myRole)
 
   const navItems = useMemo<ConsoleNavItem[]>(() => {
-    const items: ConsoleNavItem[] = [
-      {
-        id: "portfolio",
-        label: t("nav.events"),
-        icon: Building2,
-        href: hrefForRoute({ kind: "portfolio" }),
-      },
-    ]
+    const items: ConsoleNavItem[] = []
     for (const id of ORG_SECTIONS) {
       if (ORG_MANAGE_SECTIONS.includes(id) && !canManage) continue
       items.push({
@@ -106,7 +94,8 @@ export function OrgScreen({ orgId, section }: OrgScreenProps) {
       navItems={navItems}
       bottomTabs={bottomTabs.length > 0 ? bottomTabs : navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId={section}
-      title={org?.name ?? tc("state.loading")}
+      back={{ label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) }}
+      title={org?.name ?? ""}
       headerActions={
         <>
           {org ? (
@@ -114,31 +103,21 @@ export function OrgScreen({ orgId, section }: OrgScreenProps) {
               href={publicOrgPath(org.slug)}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-9 items-center gap-1.5 rounded-sm border border-console-line bg-console-surface px-token-3 text-footnote font-semibold text-console-ink-2 transition-colors duration-d1 hover:bg-console-surface-alt hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring md:inline-flex"
+              className="hidden min-h-9 items-center rounded-sm px-token-2 text-footnote font-semibold text-console-ink underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring md:inline-flex"
             >
-              <ExternalLink aria-hidden className="h-3.5 w-3.5" />
               {t("header.public_page", { defaultValue: "Public page" })}
             </a>
           ) : null}
           <OrgSwitcher orgId={orgId} section={section} />
         </>
       }
-      breadcrumbs={
-        <Breadcrumbs
-          items={[
-            { label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) },
-            { label: org?.name ?? "…" },
-          ]}
-        />
-      }
       subtitle={
         org ? (
-          <>
-            <span>{`@${org.slug}`}</span>
-            <Chip kind="org-verification" value={org.verifiedStatus} size="sm" />
-            {org.verifiedKind ? <Chip kind="org-kind" value={org.verifiedKind} size="sm" /> : null}
-            {org.myRole ? <Chip kind="org-role" value={org.myRole} size="sm" /> : null}
-          </>
+          <span>
+            {[`@${org.slug}`, t(`overview.verification_${org.verifiedStatus}`), org.myRole ? t(`overview.role_${org.myRole}`) : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
         ) : undefined
       }
     >
@@ -159,11 +138,9 @@ export function OrgScreen({ orgId, section }: OrgScreenProps) {
       >
         {org === null ? null : !allowed ? (
           <NoAccessState
-            title={t("no_access_title", { defaultValue: "Owners and admins only" })}
-            body={t("no_access_body", {
-              defaultValue: "Ask an owner or admin of this organization to make the change.",
-            })}
-            exitLabel={t("nav.overview")}
+            title={t("no_access_title")}
+            body={t("no_access_body", { org: org.name })}
+            exitLabel={t("no_access_exit")}
             onExit={() => go({ kind: "org", orgId, section: "overview" })}
           />
         ) : (

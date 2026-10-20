@@ -53,7 +53,7 @@ import { suspendedForbiddenCopy } from "./org-copy"
 import type { Translate } from "@civfix/ui/i18n"
 
 const SECTION_CLASSES =
-  "rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
+  "rounded-md bg-console-surface p-token-4"
 const PREFIX_BOX_CLASSES =
   "inline-flex items-center rounded-l-xs border border-r-0 border-console-line bg-console-surface-alt"
 
@@ -592,7 +592,7 @@ function FormSection({
   return (
     <section className={SECTION_CLASSES}>
       <h2
-        className={`${intro === undefined ? "mb-token-4" : "mb-token-1"} font-display text-title3 font-bold text-console-ink`}
+        className={`${intro === undefined ? "mb-token-4" : "mb-token-1"} text-headline font-semibold text-console-ink`}
       >
         {title}
       </h2>

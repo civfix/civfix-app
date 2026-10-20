@@ -236,7 +236,9 @@ export function EventSlotsBlock({
       <View>
         {ordered.map((slot, index) => {
           const state = slotRowState(slot, mine, readonly)
-          const interactive = showButton && (state === "open" || state === "switch" || state === "mine")
+          // A host manages the board from host tools; it offers them only their own slot back, never Sign up.
+          const interactive =
+            showButton && (state === "mine" || (!viewer.actsAsHost && (state === "open" || state === "switch")))
           const people = claimants.get(slot.id) ?? NO_ATTENDEES
           return (
             <SlotRow

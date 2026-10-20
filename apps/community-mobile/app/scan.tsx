@@ -47,7 +47,7 @@ export default function ScanScreen() {
         onBack={onCancel}
         title={t("scan.title")}
       />
-      <TicketScanner active={active} onScanned={onScanned} />
+      <TicketScanner active={active} onScanned={onScanned} onTypeCode={onCancel} />
     </View>
   )
 }

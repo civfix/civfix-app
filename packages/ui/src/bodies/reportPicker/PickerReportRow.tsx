@@ -61,7 +61,7 @@ export const PickerReportRow = memo(function PickerReportRow({
     <View style={[styles.wrap, focused ? styles.focused : null]}>
       <LinkedReportCard
         report={card}
-        layout="list"
+        layout="row"
         headline="title"
         subtitle={view.subtitle}
         code={view.code}
@@ -76,11 +76,13 @@ export const PickerReportRow = memo(function PickerReportRow({
 })
 
 const useStyles = makeThemedStyles((t) => ({
+  // A flat picker row with a rule under it (the picker row decision); the focus ring still draws on it.
   wrap: {
     width: "100%",
-    borderRadius: t.radius.lg + FOCUS_BORDER_WIDTH,
+    borderRadius: t.radius.sm,
     borderWidth: FOCUS_BORDER_WIDTH,
     borderColor: "transparent",
+    borderBottomColor: t.colors.separator,
   },
   focused: {
     borderColor: t.colors.action,

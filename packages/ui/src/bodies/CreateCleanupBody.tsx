@@ -1,29 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { View, Pressable, StyleSheet, ActivityIndicator } from "react-native"
-import {
-  makeThemedStyles,
-  useTheme,
-  noShadow,
-  focusRingProps,
-  webCursor,
-  webCursorPointer,
-  webTransition,
-  webHover,
-} from "../theme"
-import { Text, Icon, iconMap, type LucideIcon } from "../typography"
+import { StyleSheet, View } from "react-native"
+import { makeThemedStyles } from "../theme"
+import { Text, iconMap } from "../typography"
 import { ErrorCode, errorCopyKey, type ErrorCodeTable } from "@civfix/contract"
 import { type LatLng } from "@civfix/contract/geocode"
-import { timeRangeLabel } from "@civfix/contract/datetime"
-import { SignInPrompt, useToast } from "../primitives"
-import {
-  useCreateCleanup,
-  useAuthState,
-  useRequireAuth,
-  useReport,
-  useReverseLabel,
-  useUserLocation,
-  reverseLabelText,
-} from "../data"
+import { Button, KeyboardPinnedFooter, KeyboardPinnedSurface, SignInPrompt, useToast } from "../primitives"
+import { useCreateCleanup, useAuthState, useRequireAuth, useReport, useUserLocation } from "../data"
 import { useCreatePost } from "../data/hooks/posts"
 import { buildFeedShareInput, buildOptimisticFeedSharePost } from "./feedShare"
 import { useHaptics } from "../capabilities"
@@ -31,14 +13,10 @@ import { announce } from "../announce"
 import { useNavStore } from "../nav"
 import { PLAIN_SCROLL_HOST, ScrollHostProvider, useScrollHost } from "../shell/ScrollHost"
 import { makeKeyboardAwareScrollHost } from "../shell/KeyboardAwareScroll"
-import { StepTransition } from "../shell/StepTransition"
-import { WizardStepHeader } from "../shell/WizardStepHeader"
-import { useStackDirection } from "../shell/useStackDirection"
-import { useLocale, useT } from "../i18n"
+import { useT } from "../i18n"
 import { pushCleanup } from "../nav/verbs"
 import { useCleanupDraft } from "./cleanupDraftStore"
 import { useLinkedReportCards } from "./linkedReportCards"
-import { linkedReportsSummary } from "./linkReportsModel"
 import {
   commitHostDraftMount,
   isGenuineHostExit,
@@ -48,64 +26,25 @@ import {
 } from "./cleanupDraftExit"
 import { stackAfterFlowPublished } from "./composerCreateFlow"
 import { useDroppedPin } from "../map/droppedPinStore"
-import { CleanupForm, type CleanupFormSection } from "./CleanupForm"
-import { emptyCleanupForm, isCleanupFormComplete, type CleanupFormValue } from "./cleanupFormModel"
+import { CleanupForm } from "./CleanupForm"
+import {
+  emptyCleanupForm,
+  isCleanupFormComplete,
+  missingCleanupFields,
+  type CleanupFormValue,
+  type MissingEventField,
+} from "./cleanupFormModel"
 import { composeEventAddress } from "./eventAddressField"
-import {
-  draftWhenLabel,
-  formEndInstantMs,
-  formInstantMs,
-  isScheduleInFutureInZone,
-} from "./calendarModel"
-import { buildSlotInputs } from "./eventSlotsForm"
-import { EventFormSkeleton, FORM_CONTROL_HEIGHT, FormValidationRow } from "./eventFormParts"
-import {
-  EVENT_WIZARD_STEPS,
-  eventStepErrorKey,
-  eventStepIndex,
-  eventStepSatisfied,
-  firstIncompleteEventStep,
-  isFinalEventStep,
-  nextEventStep,
-  prevEventStep,
-  type EventWizardDraft,
-  type EventWizardStep,
-} from "./eventWizard"
+import { formEndInstantMs, formInstantMs, isScheduleInFutureInZone } from "./calendarModel"
+import { buildSlotInputs, isBlankSlotDraft } from "./eventSlotsForm"
+import { EventFormSkeleton } from "./eventFormParts"
 
 let draftSeedReportId: string | undefined
 
 const STANDALONE_SCROLL_HOST = makeKeyboardAwareScrollHost(PLAIN_SCROLL_HOST)
 
-const STEP_SECTIONS: Record<EventWizardStep, readonly CleanupFormSection[]> = {
-  basics: ["basics"],
-  when: ["when"],
-  where: ["where"],
-  details: ["extras"],
-  review: ["share"],
-}
-
-const STEP_ICONS: Record<Exclude<EventWizardStep, "review">, LucideIcon> = {
-  basics: iconMap.Leaf,
-  when: iconMap.Calendar,
-  where: iconMap.MapPin,
-  details: iconMap.Users,
-}
-
 function mergeIntoDraft(partial: Partial<CleanupFormValue>) {
   useCleanupDraft.getState().merge(partial)
-}
-
-function wizardDraftOf(value: CleanupFormValue): EventWizardDraft {
-  return {
-    title: value.title,
-    date: value.date,
-    time: value.time,
-    endTime: value.endTime,
-    timezone: value.timezone,
-    coords: value.coords,
-    address: value.address,
-    slots: value.slots,
-  }
 }
 
 const HOST_ERROR_KEYS: ErrorCodeTable<string> = {
@@ -138,148 +77,6 @@ function SeedLocationFromReport({ reportId }: { reportId: string }) {
     })
   }, [query.data])
   return null
-}
-
-function SummaryRow({
-  icon,
-  label,
-  value,
-  sub,
-  onEdit,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  sub?: string | null
-  onEdit: () => void
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  const { t } = useT("event-create")
-  return (
-    <View style={styles.summaryRow}>
-      <Icon icon={icon} size="sm" color={th.colors.text2} />
-      <View style={styles.summaryMeta}>
-        <Text variant="captionStrong" style={styles.summaryLabel}>{label}</Text>
-        <Text variant="headline" style={styles.summaryValue} numberOfLines={2}>
-          {value}
-        </Text>
-        {sub ? (
-          <Text variant="caption" style={styles.summarySub} numberOfLines={2}>
-            {sub}
-          </Text>
-        ) : null}
-      </View>
-      <Pressable
-        onPress={onEdit}
-        accessibilityRole="button"
-        accessibilityLabel={t("wizard.editA11y", { section: label })}
-        hitSlop={10}
-        {...focusRingProps}
-        style={(state) => [
-          styles.editBtn,
-          webCursorPointer,
-          webTransition,
-          webHover(state) ? styles.editBtnHovered : null,
-          state.pressed ? styles.pressed : null,
-        ]}
-      >
-        <Text variant="footnoteStrong" style={styles.editText}>{t("wizard.edit")}</Text>
-      </Pressable>
-    </View>
-  )
-}
-
-function ReviewSummary({
-  value,
-  onEdit,
-}: {
-  value: CleanupFormValue
-  onEdit: (step: EventWizardStep) => void
-}) {
-  const styles = useStyles()
-  const { t } = useT("event-create")
-  const { t: tForm } = useT("event-form")
-  const { t: tEnums } = useT("enums")
-  const { locale } = useLocale()
-  const label = useReverseLabel(value.coords)
-
-  const empty = t("wizard.empty")
-  const startMs =
-    value.date && value.time ? formInstantMs(value.date, value.time, value.timezone) : null
-  const whenText =
-    startMs !== null ? draftWhenLabel(new Date(startMs), locale, value.timezone) : empty
-  const endMs =
-    value.date && value.time && value.endTime
-      ? formEndInstantMs(value.date, value.time, value.endTime, value.timezone)
-      : null
-  const whenRange =
-    startMs !== null && endMs !== null
-      ? timeRangeLabel(
-          new Date(startMs).toISOString(),
-          new Date(endMs).toISOString(),
-          locale,
-          value.timezone,
-        )
-      : null
-  const verified = value.address.trim()
-  const addr = verified.length > 0 ? verified : value.coords ? reverseLabelText(label.data, value.coords) : null
-  const spot = value.spot.trim()
-  const bring = value.bring.join(", ")
-  const slots = value.slots
-    .map((slot) => slot.title.trim())
-    .filter((title) => title.length > 0)
-    .join(", ")
-  const reportsSummary = linkedReportsSummary({
-    eventKind: value.eventKind,
-    linkedCount: value.linkedReportIds.length,
-  })
-
-  return (
-    <View style={styles.summaryCard}>
-      <SummaryRow
-        icon={STEP_ICONS.basics}
-        label={t("wizard.summary.what")}
-        value={value.title.trim() || empty}
-        sub={tEnums(`eventKind.${value.eventKind}`)}
-        onEdit={() => onEdit("basics")}
-      />
-      <SummaryRow
-        icon={STEP_ICONS.when}
-        label={t("wizard.summary.when")}
-        value={whenText}
-        sub={whenRange}
-        onEdit={() => onEdit("when")}
-      />
-      <SummaryRow
-        icon={STEP_ICONS.where}
-        label={tForm("field.meetLocation")}
-        value={addr ?? empty}
-        sub={spot.length > 0 ? spot : null}
-        onEdit={() => onEdit("where")}
-      />
-      {reportsSummary ? (
-        <SummaryRow
-          icon={STEP_ICONS.where}
-          label={t(reportsSummary.labelKey)}
-          value={t(reportsSummary.valueKey, { count: reportsSummary.count })}
-          onEdit={() => onEdit("where")}
-        />
-      ) : null}
-      <SummaryRow
-        icon={STEP_ICONS.details}
-        label={t("wizard.summary.slots")}
-        value={slots.length > 0 ? slots : empty}
-        onEdit={() => onEdit("details")}
-      />
-      <SummaryRow
-        icon={STEP_ICONS.details}
-        label={t("wizard.summary.extras")}
-        value={bring.length > 0 ? bring : t("wizard.summary.noExtras")}
-        onEdit={() => onEdit("details")}
-      />
-    </View>
-  )
 }
 
 interface HostSeed {
@@ -461,178 +258,29 @@ function usePublishEvent(form: CleanupFormValue, standalone: CreateCleanupStanda
   return { create, submitError, canPublish, onPublish }
 }
 
-/**
- * The wizard's position. An edit started from the review summary returns to review on both Next and Back
- * instead of walking the steps in between.
- */
-function useEventWizard({
-  form,
-  initial,
-  standalone,
-}: {
-  form: CleanupFormValue
-  initial: CleanupFormValue
-  standalone: CreateCleanupStandaloneHost | undefined
-}) {
-  const { t } = useT("event-create")
-  const haptics = useHaptics()
-  const [step, setStep] = useState<EventWizardStep>(() => firstIncompleteEventStep(wizardDraftOf(initial)))
-  const stepIndex = eventStepIndex(step)
-  const stepDirection = useStackDirection(stepIndex)
-  const isReview = isFinalEventStep(step)
-  const [editingFromReview, setEditingFromReview] = useState(false)
-  const canAdvance = eventStepSatisfied(step, wizardDraftOf(form))
-  const stepErrorKey = eventStepErrorKey(step, wizardDraftOf(form))
-  const showWizardBack =
-    editingFromReview || prevEventStep(step) !== null || standalone === undefined
-
-  useEffect(() => {
-    announce(
-      t("wizard.announceStep", {
-        current: stepIndex + 1,
-        total: EVENT_WIZARD_STEPS.length,
-        title: t(`wizard.${step}.title`),
-      }),
-    )
-  }, [step, stepIndex, t])
-
-  const editStep = useCallback((target: EventWizardStep) => {
-    setEditingFromReview(true)
-    setStep(target)
-  }, [])
-
-  const goNext = useCallback(() => {
-    if (!canAdvance) return
-    haptics.selection()
-    if (editingFromReview) {
-      setEditingFromReview(false)
-      setStep("review")
-      return
-    }
-    const next = nextEventStep(step)
-    if (next) setStep(next)
-  }, [canAdvance, editingFromReview, haptics, step])
-
-  const goBack = useCallback(() => {
-    haptics.selection()
-    if (editingFromReview) {
-      setEditingFromReview(false)
-      setStep("review")
-      return
-    }
-    const previous = prevEventStep(step)
-    if (previous) {
-      setStep(previous)
-      return
-    }
-    if (!standalone) useNavStore.getState().back()
-  }, [editingFromReview, haptics, standalone, step])
-
-  return {
-    step,
-    stepIndex,
-    stepDirection,
-    isReview,
-    canAdvance,
-    stepErrorKey,
-    showWizardBack,
-    editStep,
-    goNext,
-    goBack,
-  }
+const MISSING_ORDER: Record<MissingEventField, string> = {
+  title: "missing.title",
+  date: "missing.date",
+  time: "missing.time",
+  end: "missing.end",
+  where: "missing.where",
+  address: "missing.address",
+  slots: "missing.slots",
 }
 
-function WizardFooter({
-  showBack,
-  isReview,
-  canAdvance,
-  canPublish,
-  publishPending,
-  onBack,
-  onNext,
-  onPublish,
-}: {
-  showBack: boolean
-  isReview: boolean
-  canAdvance: boolean
-  canPublish: boolean
-  publishPending: boolean
-  onBack: () => void
-  onNext: () => void
-  onPublish: () => void
-}) {
+/**
+ * One line above Publish that names what is still missing, so a disabled button never leaves the host
+ * guessing which part of a long form is incomplete.
+ */
+function MissingLine({ missing }: { missing: readonly MissingEventField[] }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-create")
+  if (missing.length === 0) return null
+  const list = missing.map((field) => t(MISSING_ORDER[field])).join(", ")
   return (
-    <View style={styles.wizardFooter}>
-      {showBack ? (
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("wizard.back")}
-          {...focusRingProps}
-          style={(state) => [
-            styles.backBtn,
-            webCursorPointer,
-            webTransition,
-            webHover(state) ? styles.backBtnHovered : null,
-            state.pressed ? styles.pressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.ArrowLeft} size="sm" color={th.colors.text2} />
-          <Text variant="headline" style={styles.backText}>{t("wizard.back")}</Text>
-        </Pressable>
-      ) : null}
-
-      {isReview ? (
-        <Pressable
-          onPress={onPublish}
-          disabled={!canPublish}
-          accessibilityRole="button"
-          accessibilityLabel={t("publish.label")}
-          accessibilityState={{ disabled: !canPublish }}
-          {...focusRingProps}
-          style={(state) => [
-            styles.publishBtn,
-            webCursor(!canPublish),
-            webTransition,
-            !canPublish ? styles.publishDisabled : null,
-            webHover(state) && canPublish ? styles.publishHovered : null,
-            state.pressed && canPublish ? styles.pressed : null,
-          ]}
-        >
-          {publishPending ? (
-            <ActivityIndicator size="small" color={th.colors.onAction} />
-          ) : (
-            <Icon icon={iconMap.Megaphone} size="md" color={th.colors.onAction} />
-          )}
-          <Text variant="headline" style={styles.publishText}>
-            {publishPending ? t("publish.pending") : t("publish.label")}
-          </Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          onPress={onNext}
-          disabled={!canAdvance}
-          accessibilityRole="button"
-          accessibilityLabel={t("wizard.next")}
-          accessibilityState={{ disabled: !canAdvance }}
-          {...focusRingProps}
-          style={(state) => [
-            styles.publishBtn,
-            webCursor(!canAdvance),
-            webTransition,
-            !canAdvance ? styles.publishDisabled : null,
-            webHover(state) && canAdvance ? styles.publishHovered : null,
-            state.pressed && canAdvance ? styles.pressed : null,
-          ]}
-        >
-          <Text variant="headline" style={styles.publishText}>{t("wizard.next")}</Text>
-          <Icon icon={iconMap.ChevronRight} size="md" color={th.colors.onAction} />
-        </Pressable>
-      )}
-    </View>
+    <Text variant="footnote" style={styles.missing} accessibilityLiveRegion="polite">
+      {t("missing.line", { list })}
+    </Text>
   )
 }
 
@@ -646,7 +294,6 @@ function HostForm({
 }) {
   const { ScrollView } = useScrollHost()
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-create")
   const userLocation = useUserLocation()
   const initialCenter = useMemo<LatLng | null>(
@@ -655,93 +302,75 @@ function HostForm({
   )
   const centerSettled = seedPoint != null || !userLocation.isPending
 
-  const { mountPlan, startedFresh, draftCommitted, form } = useHostDraft({
+  const { startedFresh, draftCommitted, form } = useHostDraft({
     seedReportId,
     seedPoint,
     seedOrganizationId,
   })
   const setForm = (next: CleanupFormValue) => useCleanupDraft.getState().patch(next)
+  useDefaultSlotName(form)
 
   const { create, submitError, canPublish, onPublish } = usePublishEvent(form, standalone)
-  const wizard = useEventWizard({ form, initial: mountPlan.value, standalone })
-  const { step, stepIndex, isReview } = wizard
-
-  const scrollRef = useRef<{ scrollTo?: (opts: { y: number; animated?: boolean }) => void } | null>(null)
-  const revealShareBlock = useCallback((y: number) => {
-    scrollRef.current?.scrollTo?.({ y, animated: true })
-  }, [])
+  const missing = missingCleanupFields(form)
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      {seedReportId && startedFresh && draftCommitted ? (
-        <SeedLocationFromReport reportId={seedReportId} />
-      ) : null}
+    <KeyboardPinnedSurface style={styles.fill}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {seedReportId && startedFresh && draftCommitted ? (
+          <SeedLocationFromReport reportId={seedReportId} />
+        ) : null}
 
-      <WizardStepHeader
-        step={stepIndex + 1}
-        total={EVENT_WIZARD_STEPS.length}
-        title={t(`wizard.${step}.title`)}
-        help={t(`wizard.${step}.help`)}
-      />
+        <CleanupForm
+          value={form}
+          onChange={setForm}
+          onPatch={mergeIntoDraft}
+          initialCenter={initialCenter}
+          centerSettled={centerSettled}
+          showFeedShare
+          feedShareBusy={create.isPending}
+        />
+      </ScrollView>
 
-      <StepTransition transitionKey={step} direction={wizard.stepDirection} style={styles.stepHost}>
-        {isReview ? (
-          <>
-            <ReviewSummary value={form} onEdit={wizard.editStep} />
-
-            <CleanupForm
-              value={form}
-              onChange={setForm}
-              onPatch={mergeIntoDraft}
-              initialCenter={initialCenter}
-              centerSettled={centerSettled}
-              sections={STEP_SECTIONS.review}
-              showFeedShare
-              feedShareBusy={create.isPending}
-              onRequestFeedShareReveal={revealShareBlock}
-            />
-
-            <View style={styles.note}>
-              <Icon icon={iconMap.Users} size="sm" color={th.colors.action} />
-              <Text variant="footnoteStrong" style={styles.noteText}>{t("followersNote")}</Text>
-            </View>
-          </>
+      <KeyboardPinnedFooter style={styles.footer}>
+        {submitError ? (
+          <Text variant="footnote" style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {submitError}
+          </Text>
         ) : (
-          <CleanupForm
-            value={form}
-            onChange={setForm}
-            onPatch={mergeIntoDraft}
-            initialCenter={initialCenter}
-            centerSettled={centerSettled}
-            sections={STEP_SECTIONS[step]}
-            showFeedShare={false}
-          />
+          <MissingLine missing={missing} />
         )}
-      </StepTransition>
-
-      <FormValidationRow
-        error={submitError}
-        hint={!wizard.canAdvance && !create.isPending ? t(wizard.stepErrorKey) : null}
-      />
-
-      <WizardFooter
-        showBack={wizard.showWizardBack}
-        isReview={isReview}
-        canAdvance={wizard.canAdvance}
-        canPublish={canPublish}
-        publishPending={create.isPending}
-        onBack={wizard.goBack}
-        onNext={wizard.goNext}
-        onPublish={onPublish}
-      />
-    </ScrollView>
+        <Button
+          label={create.isPending ? t("publish.pending") : t("publish.label")}
+          onPress={onPublish}
+          loading={create.isPending}
+          disabled={!canPublish}
+        />
+      </KeyboardPinnedFooter>
+    </KeyboardPinnedSurface>
   )
+}
+
+/**
+ * Most events need one general slot; naming it up front means a minimal event publishes with no slot
+ * typing. Only a slot list nobody touched is filled, so a host who cleared the name keeps it cleared.
+ */
+function useDefaultSlotName(form: CleanupFormValue) {
+  const { t } = useT("event-slots")
+  const filled = useRef(false)
+  useEffect(() => {
+    if (filled.current) return
+    filled.current = true
+    const first = form.slots[0]
+    if (form.slots.length !== 1 || !first || !isBlankSlotDraft(first)) return
+    useCleanupDraft.getState().merge({
+      slots: [{ ...first, title: t("editor.suggest_general") }],
+    })
+  }, [form.slots, t])
 }
 
 export interface CreateCleanupStandaloneHost {
@@ -809,122 +438,35 @@ export function CreateCleanupBody({ standalone }: CreateCleanupBodyProps = {}) {
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  fill: {
+    flex: 1,
+  },
   scroll: {
     flex: 1,
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["10"],
-    gap: t.space["4"],
+    paddingTop: t.space["4"],
+    paddingBottom: t.space["8"],
   },
   stateFill: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  note: {
-    flexDirection: "row",
-    alignItems: "center",
+  footer: {
     gap: t.space["2"],
-    backgroundColor: t.colors.fill,
-    borderRadius: t.radius.md,
     paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["3"],
+    paddingTop: t.space["3"],
+    paddingBottom: t.space["4"],
+    backgroundColor: t.colors.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: t.colors.separator,
   },
-  noteText: {
-    flex: 1,
-    color: t.colors.action,
-  },
-  stepHost: {
-    gap: t.space["4"],
-  },
-  summaryCard: {
-    gap: t.space["3"],
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["4"],
-  },
-  summaryRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: t.space["3"],
-  },
-  summaryMeta: {
-    flex: 1,
-    minWidth: 0,
-    gap: t.space.hair,
-  },
-  summaryLabel: {
-    color: t.colors.text3,
-  },
-  summaryValue: {
-    color: t.colors.text,
-  },
-  summarySub: {
+  missing: {
     color: t.colors.text2,
   },
-  editBtn: {
-    minHeight: 32,
-    justifyContent: "center",
-    paddingHorizontal: t.space["2"],
-    borderRadius: t.radius.pill,
-  },
-  editBtnHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  editText: {
-    color: t.colors.text,
-  },
-  wizardFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
-  backBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    height: FORM_CONTROL_HEIGHT,
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-  },
-  backBtnHovered: {
-    backgroundColor: t.colors.fill,
-    borderColor: t.colors.outline,
-  },
-  backText: {
-    color: t.colors.text2,
-  },
-  publishBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    height: FORM_CONTROL_HEIGHT,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.action,
-    ...t.shadows.pin,
-  },
-  publishHovered: {
-    backgroundColor: t.colors.action,
-  },
-  publishDisabled: {
-    backgroundColor: t.colors.outline,
-    ...noShadow,
-  },
-  publishText: {
-    color: t.colors.onAction,
-  },
-  pressed: {
-    opacity: 0.9,
+  error: {
+    color: t.colors.danger,
   },
 }))

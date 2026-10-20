@@ -118,10 +118,10 @@ export function MembersScreen() {
 
   return (
     <div className="flex flex-col gap-token-5">
-      <section className="rounded-md border border-console-line bg-console-surface shadow-console-1">
+      <section className="rounded-md bg-console-surface">
         <div className="flex flex-wrap items-center justify-between gap-token-3 border-b border-console-line px-token-4 py-token-3">
           <div>
-            <h2 className="font-display text-title3 font-bold text-console-ink">
+            <h2 className="text-headline font-semibold text-console-ink">
               {t("members.title")}
             </h2>
             <p className="text-caption text-console-ink-3">

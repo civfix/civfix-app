@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from "react"
+import React, { useCallback, useMemo, useRef, useState } from "react"
 import { useTheme, typeScale } from "../theme"
 import { iconMap } from "../typography"
 import { DateTimeFieldRow, fieldRowChrome } from "./DateTimeFieldRow"
@@ -43,6 +43,7 @@ function useNativeInputStyle(): React.CSSProperties {
     () => ({
       flex: 1,
       minWidth: 0,
+      outline: "none",
       appearance: "none",
       background: "transparent",
       border: "none",
@@ -59,6 +60,11 @@ function useNativeInputStyle(): React.CSSProperties {
 
 function useNativeInput() {
   const ref = useRef<HTMLInputElement | null>(null)
+  const [focused, setFocused] = useState(false)
+  const focusHandlers = useMemo(
+    () => ({ onFocus: () => setFocused(true), onBlur: () => setFocused(false) }),
+    [],
+  )
   const open = useCallback(() => {
     const input = ref.current
     if (input === null) return
@@ -70,24 +76,27 @@ function useNativeInput() {
       // landed on the input, which still opens from the keyboard or a direct click.
     }
   }, [])
-  return { ref, open }
+  return { ref, open, focused, focusHandlers }
 }
 
 export function DateFieldRow(props: DateFieldRowProps) {
   const { value, accessibilityLabel, onChange, minDate } = props
   const style = useNativeInputStyle()
-  const { ref, open } = useNativeInput()
+  const { ref, open, focused, focusHandlers } = useNativeInput()
 
+  // The row draws the focus border (the shared field's 2pt action edge); a ring on the bare input inside
+  // it drew a second box around the value.
   return (
     <DateTimeFieldRow
       icon={iconMap.Calendar}
       {...fieldRowChrome(props)}
+      focused={focused}
       onPress={open}
       valueSlot={
         <input
           ref={ref}
           type="date"
-          data-focus-ring=""
+          {...focusHandlers}
           value={dateInputValue(value)}
           min={dateInputValue(minDate)}
           aria-label={accessibilityLabel}
@@ -106,18 +115,19 @@ export function DateFieldRow(props: DateFieldRowProps) {
 export function TimeFieldRow(props: TimeFieldRowProps) {
   const { value, accessibilityLabel, onChange, day, minTime, maxTime, minuteInterval } = props
   const style = useNativeInputStyle()
-  const { ref, open } = useNativeInput()
+  const { ref, open, focused, focusHandlers } = useNativeInput()
 
   return (
     <DateTimeFieldRow
       icon={iconMap.Clock}
       {...fieldRowChrome(props)}
+      focused={focused}
       onPress={open}
       valueSlot={
         <input
           ref={ref}
           type="time"
-          data-focus-ring=""
+          {...focusHandlers}
           step={(minuteInterval ?? TIME_PICKER_MINUTE_INTERVAL) * 60}
           value={timeInputValue(value)}
           min={timeInputValue(minTime)}

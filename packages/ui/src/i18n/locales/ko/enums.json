@@ -23,7 +23,7 @@
   },
   "eventKind": {
     "cleanup": "청소 활동",
-    "other_volunteer": "기타 봉사"
+    "other_volunteer": "봉사 이벤트"
   },
   "reportType": {
     "dump": "불법 투기",
@@ -138,9 +138,9 @@
     "sms": "문자"
   },
   "broadcastSegment": {
-    "all_registered": "등록자 전체",
+    "all_registered": "참석하는 모든 사람",
     "ticket_types": "티켓 종류별",
-    "slots": "교대별",
+    "slots": "특정 역할의 사람",
     "waitlist": "대기자",
     "checked_in": "체크인 완료",
     "not_checked_in": "미체크인",

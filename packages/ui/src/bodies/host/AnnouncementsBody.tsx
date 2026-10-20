@@ -1,8 +1,8 @@
 import React, { useMemo } from "react"
 import { View } from "react-native"
 import { makeThemedStyles, MIN_TOUCH_TARGET } from "../../theme"
-import { Text, TextLink } from "../../typography"
-import { SkeletonGroup, SkeletonList } from "../../primitives"
+import { TextLink } from "../../typography"
+import { EmptyState, SkeletonGroup, SkeletonList } from "../../primitives"
 import { useCleanup } from "../../data/hooks/cleanups"
 import { announcementRows, useEventAnnouncements } from "../../data/hooks/announcements"
 import { cleanupHostStanding, hasHostCapability } from "../../data/hooks/host"
@@ -10,7 +10,6 @@ import { useAuthState } from "../../data"
 import { useT } from "../../i18n"
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
-import { FeedNotice } from "../FeedNotice"
 import { AnnouncementCard } from "./AnnouncementCard"
 
 export function AnnouncementsBody({ id }: { id: string }) {
@@ -28,7 +27,7 @@ export function AnnouncementsBody({ id }: { id: string }) {
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <SkeletonGroup>
-          <SkeletonList kind="report" rows={3} />
+          <SkeletonList kind="person" rows={3} />
         </SkeletonGroup>
       </ScrollView>
     )
@@ -37,13 +36,32 @@ export function AnnouncementsBody({ id }: { id: string }) {
   if (query.isError) {
     return (
       <View style={styles.fill}>
-        <FeedNotice
-          plain
-          icon="CloudOff"
+        <EmptyState
+          kind="error"
+          variant="detail"
           title={t("announce.list_error_title")}
           body={t("announce.list_error_body")}
-          actionLabel={t("announce.retry")}
-          onAction={() => void query.refetch()}
+          onRetry={() => void query.refetch()}
+        />
+      </View>
+    )
+  }
+
+  if (rows.length === 0) {
+    return (
+      <View style={styles.fill}>
+        <EmptyState
+          variant="detail"
+          title={t("announce.empty")}
+          body={t("announce.empty_body")}
+          {...(showDelivery
+            ? {
+                cta: {
+                  label: t("announce.send"),
+                  onPress: () => useNavStore.getState().push({ kind: "host-announce", id }),
+                },
+              }
+            : {})}
         />
       </View>
     )
@@ -55,11 +73,6 @@ export function AnnouncementsBody({ id }: { id: string }) {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {rows.length === 0 ? (
-        <Text variant="footnoteStrong" style={styles.empty}>
-          {t("announce.empty")}
-        </Text>
-      ) : null}
 
       {rows.map((announcement) => (
         <AnnouncementCard
@@ -107,9 +120,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingTop: t.space["3"],
     paddingBottom: t.space["10"],
     gap: t.space["3"],
-  },
-  empty: {
-    paddingVertical: t.space["4"],
   },
   moreRow: {
     alignItems: "center",

@@ -1,24 +1,33 @@
 {
   "state": {
     "loading": "Cargando el equipo…",
-    "error_title": "El equipo no está disponible",
-    "error_body": "No pudimos cargar el equipo de este evento. Revisa tu conexión e inténtalo de nuevo.",
-    "denied_title": "No eres anfitrión aquí",
-    "denied_body": "Solo los anfitriones que pueden gestionar el equipo abren esta pantalla."
+    "error_title": "No se pudo cargar el equipo",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo.",
+    "denied_title": "No puedes gestionar este equipo",
+    "denied_body": "Solo el anfitrión y los coanfitriones pueden."
   },
   "accept": {
-    "joined": "Te has unido al equipo como {{role}}",
     "error_invalid": "Esa invitación ya no es válida. Puede que se haya usado, se haya retirado o se haya enviado a otra cuenta.",
     "error_unavailable": "Esa invitación ya no se puede aceptar. Pide al anfitrión que te envíe otra.",
     "error_removed": "Un anfitrión te expulsó de este evento, así que no puedes volver a unirte.",
-    "error_generic": "No pudimos aceptar esa invitación. Vuelve a abrir el enlace."
+    "error_generic": "No se pudo aceptar la invitación. Abre el enlace de nuevo.",
+    "title": "¿Unirte al equipo de este evento?",
+    "title_named": "¿Unirte al equipo de {{title}}?",
+    "body": "Un anfitrión te invitó a ayudar con este evento. Tendrás sus herramientas; lo que puedas hacer depende del rol elegido.",
+    "join": "Unirme al equipo",
+    "not_now": "Ahora no",
+    "close": "Cerrar",
+    "sign_in": "Iniciar sesión",
+    "signed_out_title": "Inicia sesión para unirte al equipo",
+    "dismiss_a11y": "Cerrar la invitación al equipo"
   },
   "members": {
     "title": "Equipo",
     "joined": "Se unió {{when}}",
     "empty_title": "Todavía no hay nadie en el equipo",
-    "empty_body": "Invita a un coanfitrión para repartir el trabajo, o a personal para echar una mano en la puerta.",
-    "role_joined": "{{role}}, se unió el {{when}}"
+    "empty_body": "Invita a un coanfitrión para repartir el trabajo, o a staff para la entrada.",
+    "role_joined": "{{role}}, se unió el {{when}}",
+    "title_count": "En el equipo ({{count}})"
   },
   "role": {
     "cohost": "Coanfitrión",
@@ -40,26 +49,26 @@
     "error_generic": "Ese cambio no se aplicó. Inténtalo de nuevo.",
     "error_conflict": "Este equipo cambió antes que tú. Recárgalo e inténtalo de nuevo.",
     "error_forbidden": "No puedes hacer ese cambio en este evento.",
-    "error_gone": "Eso ya no está en este equipo."
+    "error_gone": "Esa persona ya no está en el equipo."
   },
   "invite": {
     "action": "Invitar",
-    "title": "Invitar a alguien",
-    "identifier_kind": "Invitar por",
+    "title": "Invitar al equipo",
+    "identifier_kind": "Usuario o correo",
     "by_handle": "Handle",
     "by_email": "Correo",
-    "handle": "Handle",
+    "handle": "@usuario o nombre@ejemplo.org",
     "email": "Dirección de correo",
     "role": "Rol",
-    "send": "Enviar la invitación",
+    "send": "Enviar invitación",
     "sent": "Invitación enviada",
     "revoked": "Invitación revocada",
-    "privacy_note": "El correo al que invitas se guarda enmascarado. Nunca verás la dirección completa.",
+    "privacy_note": "El correo invitado se guarda oculto; no verás la dirección completa.",
     "dismiss_a11y": "Cerrar el formulario de invitación",
     "limit_reached": "Este evento ya tiene el máximo de invitaciones abiertas.",
     "handle_invalid": "Un handle son de 3 a 20 letras, números o guiones bajos.",
     "email_invalid": "Escribe una dirección de correo completa.",
-    "error_generic": "No se pudo enviar la invitación.",
+    "error_generic": "No se pudo enviar la invitación. Inténtalo de nuevo.",
     "error_no_account": "Ninguna cuenta coincide con ese handle.",
     "error_conflict": "Esa persona ya está en el equipo o ya tiene una invitación abierta.",
     "error_forbidden": "No se puede invitar a esa persona a este evento.",
@@ -78,6 +87,9 @@
     "status_revoked": "Revocada",
     "status_declined": "Rechazada",
     "status_expired": "Caducada",
-    "expires": "Caduca el {{when}}"
+    "expires": "Caduca el {{when}}",
+    "title_count": "Invitados ({{count}})",
+    "as_role": "Invitado como {{role}}",
+    "revoke_confirm": "Retirar invitación"
   }
 }

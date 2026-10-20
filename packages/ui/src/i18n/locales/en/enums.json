@@ -23,7 +23,7 @@
   },
   "eventKind": {
     "cleanup": "Cleanup",
-    "other_volunteer": "Other Volunteer"
+    "other_volunteer": "Volunteer event"
   },
   "reportType": {
     "dump": "Dump",
@@ -91,7 +91,7 @@
     "waitlist": "Waitlist"
   },
   "cleanupMemberRole": {
-    "organizer": "Organizer",
+    "organizer": "Host",
     "cohost": "Co-host",
     "member": "Attendee",
     "staff": "Staff",
@@ -138,9 +138,9 @@
     "sms": "Text"
   },
   "broadcastSegment": {
-    "all_registered": "Everyone registered",
+    "all_registered": "Everyone going",
     "ticket_types": "By ticket type",
-    "slots": "By shift",
+    "slots": "People in a slot",
     "waitlist": "Waitlist",
     "checked_in": "Checked in",
     "not_checked_in": "Not checked in",

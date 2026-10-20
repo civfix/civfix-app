@@ -95,8 +95,8 @@ function PanelBars({
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">{title}</h2>
+    <section className="rounded-md bg-console-surface p-token-4">
+      <h2 className="mb-token-3 text-headline font-semibold text-console-ink">{title}</h2>
       {children}
     </section>
   )

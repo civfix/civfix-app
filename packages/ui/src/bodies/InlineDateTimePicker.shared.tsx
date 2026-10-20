@@ -2,18 +2,8 @@ import React from "react"
 import { View } from "react-native"
 import { makeThemedStyles } from "../theme"
 import { Text } from "../typography"
-import { FilterChip } from "../primitives"
 import { useT, useLocale } from "../i18n"
-import {
-  DURATION_CHIP_HOURS,
-  durationChipFor,
-  endsNextDay,
-  endTimeAfterInZone,
-  nowClockInZone,
-  sameDay,
-  todayInZone,
-  type DurationChipHours,
-} from "./calendarModel"
+import { endsNextDay, nowClockInZone, sameDay, todayInZone } from "./calendarModel"
 import {
   TIME_PICKER_MINUTE_INTERVAL,
   type DateFieldRowProps,
@@ -62,92 +52,84 @@ export function InlineDateTimePickerLayout({
   const rollsOver = time != null && endTime != null && endsNextDay(time, endTime)
   const dateText = dateValue ?? t("placeholder.pick_date")
   const timeText = timeValue ?? t("placeholder.pick_time")
-  const endText =
-    endClock === null
-      ? t("placeholder.pick_end_time")
-      : rollsOver
-        ? t("value.end_next_day", { time: endClock })
-        : endClock
+  const endText = endClock === null ? t("placeholder.pick_end_time") : endClock
 
   const earliestDate = minDate ?? todayInZone(timeZone)
   const startFloor =
     date !== null && sameDay(date, todayInZone(timeZone)) ? nowClockInZone(timeZone) : null
-  const activeDuration = durationChipFor(date, time, endTime, timeZone)
 
-  const selectDuration = (hours: DurationChipHours) => {
-    if (!date || !time || !onEndTimeChange) return
-    onEndTimeChange(endTimeAfterInZone(date, time, hours * 3_600_000, timeZone))
-  }
-
+  // Date on its own line, then start and end side by side: the end already follows the start (+2 h), so a
+  // row of duration chips was a second way to set one value.
   return (
-    <View>
-      <DateRow
-        value={date}
-        displayValue={dateText}
-        placeholder={dateValue === null}
-        accessibilityLabel={t("a11y.date_field", { value: dateText })}
-        onChange={onDateChange}
-        minDate={earliestDate}
-        error={errors?.date ?? null}
-      />
+    <View style={styles.stack}>
+      <View style={styles.field}>
+        <Text variant="footnoteStrong" style={styles.label}>{tForm("field.date")}</Text>
+        <DateRow
+          value={date}
+          displayValue={dateText}
+          placeholder={dateValue === null}
+          accessibilityLabel={t("a11y.date_field", { value: dateText })}
+          onChange={onDateChange}
+          minDate={earliestDate}
+          error={errors?.date ?? null}
+        />
+      </View>
 
-      <TimeRow
-        value={time}
-        displayValue={timeText}
-        placeholder={timeValue === null}
-        accessibilityLabel={t("a11y.time_field", { value: timeText })}
-        onChange={onTimeChange}
-        label={tForm("field.startTime")}
-        day={date}
-        minTime={startFloor}
-        minuteInterval={TIME_PICKER_MINUTE_INTERVAL}
-        error={errors?.time ?? null}
-        spaced
-      />
-
-      {onEndTimeChange ? (
-        <>
-          <View style={styles.durationRow}>
-            <Text variant="captionStrong" style={styles.durationLabel}>{tForm("field.runsFor")}</Text>
-            {DURATION_CHIP_HOURS.map((hours) => (
-              <FilterChip
-                key={hours}
-                label={tForm("field.duration_hours", { count: hours })}
-                selected={activeDuration === hours}
-                disabled={date === null || time === null}
-                onPress={() => selectDuration(hours)}
-              />
-            ))}
-          </View>
-
+      <View style={styles.pair}>
+        <View style={[styles.field, styles.half]}>
+          <Text variant="footnoteStrong" style={styles.label}>{tForm("field.startTime")}</Text>
           <TimeRow
-            value={endTime}
-            displayValue={endText}
-            placeholder={endClock === null}
-            accessibilityLabel={t("a11y.end_time_field", { value: endText })}
-            onChange={onEndTimeChange}
-            label={tForm("field.endTime")}
+            value={time}
+            displayValue={timeText}
+            placeholder={timeValue === null}
+            accessibilityLabel={t("a11y.time_field", { value: timeText })}
+            onChange={onTimeChange}
             day={date}
+            minTime={startFloor}
             minuteInterval={TIME_PICKER_MINUTE_INTERVAL}
-            suffix={rollsOver ? t("value.next_day") : null}
-            error={errors?.endTime ?? null}
-            spaced
+            error={errors?.time ?? null}
           />
-        </>
+        </View>
+
+        {onEndTimeChange ? (
+          <View style={[styles.field, styles.half]}>
+            <Text variant="footnoteStrong" style={styles.label}>{tForm("field.endTime")}</Text>
+            <TimeRow
+              value={endTime}
+              displayValue={endText}
+              placeholder={endClock === null}
+              accessibilityLabel={t("a11y.end_time_field", { value: endText })}
+              onChange={onEndTimeChange}
+              day={date}
+              minuteInterval={TIME_PICKER_MINUTE_INTERVAL}
+              error={errors?.endTime ?? null}
+            />
+          </View>
+        ) : null}
+      </View>
+      {rollsOver ? (
+        <Text variant="footnote" style={styles.label}>{tForm("field.endsNextDay")}</Text>
       ) : null}
     </View>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  durationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: t.space["2"],
-    marginTop: t.space["2"],
+  stack: {
+    gap: t.space["4"],
   },
-  durationLabel: {
-    color: t.colors.text3,
+  pair: {
+    flexDirection: "row",
+    gap: t.space["3"],
+  },
+  field: {
+    gap: t.space["2"],
+  },
+  half: {
+    flex: 1,
+    minWidth: 0,
+  },
+  label: {
+    color: t.colors.text2,
   },
 }))

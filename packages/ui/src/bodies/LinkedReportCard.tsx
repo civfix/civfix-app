@@ -30,7 +30,8 @@ export function LinkedReportCard({
 }: {
   report: LinkedReportCardData
   onPress?: () => void
-  layout?: "strip" | "list"
+  /** `row` is the flat face for pickers: no frame, the list draws the rules between rows. */
+  layout?: "strip" | "list" | "row"
   headline?: LinkedReportHeadline
   selectable?: boolean
   selected?: boolean
@@ -61,7 +62,7 @@ export function LinkedReportCard({
       title={title}
       thumbUrl={report.thumbUrl ?? null}
       subtitle={place || null}
-      card
+      card={layout !== "row"}
       selectable={selectable}
       selected={selected}
       disabled={disabled}

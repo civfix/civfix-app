@@ -1,10 +1,7 @@
 import React from "react"
-import { Linking, Pressable, View } from "react-native"
-import Ionicons from "@expo/vector-icons/Ionicons"
-import { Text, Button } from "@civfix/ui"
+import { Linking, View } from "react-native"
+import { Button, Icon, Text, iconMap } from "@civfix/ui"
 import { makeThemedStyles, useTheme } from "@/theme"
-
-const GATE_ICON_SIZE = 30
 
 export interface CameraPermissionGateCopy {
   title: string
@@ -15,6 +12,11 @@ export interface CameraPermissionGateCopy {
 
 export interface CameraPermissionGateProps {
   denied: boolean
+  /**
+   * The person already said no: the system will not ask again, so Settings is the one way forward and
+   * becomes the primary action (a first ask leads with Allow camera instead).
+   */
+  blocked?: boolean
   copy: CameraPermissionGateCopy
   onRequestPermission: () => void
   secondaryAction?: React.ReactNode
@@ -22,6 +24,7 @@ export interface CameraPermissionGateProps {
 
 export function CameraPermissionGate({
   denied,
+  blocked = false,
   copy,
   onRequestPermission,
   secondaryAction,
@@ -29,41 +32,36 @@ export function CameraPermissionGate({
   const th = useTheme()
   const styles = useStyles()
 
+  // A permission request is not an error: a quiet glyph in the app's own icon set, no red, no tile.
   return (
     <View style={styles.gate}>
-      <View style={styles.gateIcon}>
-        <Ionicons
-          name={denied ? "camera-outline" : "alert-circle-outline"}
-          size={GATE_ICON_SIZE}
-          color={th.colors.danger}
-        />
-      </View>
+      <Icon icon={denied ? iconMap.Camera : iconMap.AlertCircle} size="lg" color={th.colors.text2} />
       <Text variant="title2" style={styles.gateTitle}>
         {copy.title}
       </Text>
       <Text variant="body" color={th.colors.text2} style={styles.gateBody}>
         {copy.body}
       </Text>
-      {denied ? (
+      {denied && !blocked ? (
         <Button label={copy.continueLabel} onPress={onRequestPermission} style={styles.gateBtn} />
       ) : null}
+      {denied && blocked ? (
+        <Button label={copy.openSettingsLabel} onPress={() => void Linking.openSettings()} style={styles.gateBtn} />
+      ) : null}
       {secondaryAction}
-      {denied ? (
-        <Pressable
+      {denied && !blocked ? (
+        <Button
+          variant="tertiary"
+          label={copy.openSettingsLabel}
           onPress={() => void Linking.openSettings()}
-          accessibilityRole="button"
-          hitSlop={8}
-          style={({ pressed }) => [styles.settingsLink, pressed ? styles.pressed : null]}
-        >
-          <Text variant="footnoteStrong" style={styles.settingsLinkText}>{copy.openSettingsLabel}</Text>
-        </Pressable>
+          style={styles.settingsLink}
+        />
       ) : null}
     </View>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  pressed: { opacity: 0.6 },
   gate: {
     flex: 1,
     alignItems: "center",
@@ -71,20 +69,8 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["6"],
     backgroundColor: t.colors.bg,
   },
-  gateIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: t.space["4"],
-  },
-  gateTitle: { marginBottom: t.space["2"], textAlign: "center" },
+  gateTitle: { marginTop: t.space["4"], marginBottom: t.space["2"], textAlign: "center" },
   gateBody: { textAlign: "center", marginBottom: t.space["5"] },
   gateBtn: { width: "100%" },
-  settingsLink: { marginTop: t.space["4"], paddingVertical: t.space["2"] },
-  settingsLinkText: {
-    color: t.colors.text2,
-  },
+  settingsLink: { marginTop: t.space["3"] },
 }))

@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { View } from "react-native"
 import { MAX_LINKED_REPORTS } from "@civfix/contract"
 import type { LatLng } from "@civfix/contract/geocode"
-import { makeThemedStyles, useTheme } from "../theme"
-import { Text } from "../typography"
-import { RowIcon, ListRow, MetaDot, SkeletonGroup, SkeletonList } from "../primitives"
+import { makeThemedStyles } from "../theme"
+import { Text, iconMap } from "../typography"
+import { Button, SkeletonGroup, SkeletonList } from "../primitives"
 import { useNearbyReports, NEARBY_RADIUS_KM } from "../data"
 import { useHaptics } from "../capabilities"
 import { announce } from "../announce"
@@ -37,7 +37,6 @@ export function ReportLinkPicker({
   readonly = false,
 }: ReportLinkPickerProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-form")
   const haptics = useHaptics()
   const [picking, setPicking] = useState(false)
@@ -98,24 +97,12 @@ export function ReportLinkPicker({
 
   return (
     <View style={styles.block}>
-      <View style={styles.labelRow}>
-        <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("linkedReports.label")}</Text>
-        {readonly ? null : (
-          <>
-            <MetaDot color={th.colors.text3} style={styles.labelDot} />
-            <Text variant="caption" style={styles.optional}>{t("field.optional")}</Text>
-          </>
-        )}
-        <View style={styles.labelSpacer} />
-        {value.length > 0 ? (
-          <Text variant="captionStrong" style={styles.count}>{t("linkedReports.linked_count", { count: value.length })}</Text>
-        ) : null}
-      </View>
-
-      <Text variant="caption" style={styles.fieldHelp}>{t("linkedReports.help")}</Text>
+      {value.length > 0 ? (
+        <Text variant="footnoteStrong" style={styles.count}>{t("linkedReports.linked_count", { count: value.length })}</Text>
+      ) : null}
 
       {state === "pin_first" ? (
-        <Text variant="caption" style={styles.fieldHelp}>{t("linkedReports.pin_first")}</Text>
+        <Text variant="footnote" style={styles.fieldHelp}>{t("linkedReports.pin_first")}</Text>
       ) : (
         <>
           {value.length > 0 ? (
@@ -153,10 +140,10 @@ export function ReportLinkPicker({
                   <SkeletonList kind="report" rows={NEARBY_PREVIEW} />
                 </SkeletonGroup>
               ) : rows.length === 0 ? (
-                <Text variant="caption" style={styles.fieldHelp}>{t("linkedReports.nearby_empty")}</Text>
+                <Text variant="footnote" style={styles.fieldHelp}>{t("linkedReports.nearby_empty")}</Text>
               ) : (
                 <View style={[styles.rows, nearby.isPlaceholderData ? styles.rowsStale : null]}>
-                  <Text variant="captionStrong" style={styles.eyebrow}>{t("linkedReports.nearby_heading")}</Text>
+                  <Text variant="footnoteStrong" style={styles.fieldHelp}>{t("linkedReports.nearby_heading")}</Text>
                   {rows.map((row) => (
                     <ReportLinkRow
                       key={row.pin.id}
@@ -171,14 +158,16 @@ export function ReportLinkPicker({
                 </View>
               )}
 
-              <ListRow
-                leading={<RowIcon icon="Map" />}
-                title={t("linkedReports.pick_on_map")}
-                sub={t("linkedReports.pick_on_map_sub")}
-                accessibilityLabel={t("linkedReports.pick_on_map_a11y")}
-                onPress={() => setPicking(true)}
-                chevron
-              />
+              <View style={styles.pickRow}>
+                <Button
+                  variant="secondary"
+                  size="compact"
+                  icon={iconMap.Map}
+                  label={t("linkedReports.pick_on_map")}
+                  accessibilityLabel={t("linkedReports.pick_on_map_a11y")}
+                  onPress={() => setPicking(true)}
+                />
+              </View>
 
               {picking ? (
                 <ReportPicker
@@ -201,40 +190,25 @@ export function ReportLinkPicker({
 
 const useStyles = makeThemedStyles((t) => ({
   block: {
-    gap: t.space["2"],
-  },
-  labelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  labelDot: {
-    marginHorizontal: t.space["1"],
-  },
-  labelSpacer: {
-    flex: 1,
-  },
-  fieldLabel: {
-    color: t.colors.text2,
-  },
-  optional: {
-    color: t.colors.text3,
+    gap: t.space["3"],
   },
   count: {
-    color: t.colors.text2,
+    color: t.colors.text,
   },
   fieldHelp: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   limit: {
     color: t.colors.text,
   },
-  eyebrow: {
-    color: t.colors.text3,
-  },
+  // Flat report rows with a rule between them (the picker row decision), not a stack of cards.
   rows: {
-    gap: t.space["2"],
+    gap: 0,
   },
   rowsStale: {
     opacity: 0.55,
+  },
+  pickRow: {
+    flexDirection: "row",
   },
 }))

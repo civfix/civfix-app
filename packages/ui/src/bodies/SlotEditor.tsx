@@ -125,9 +125,6 @@ function SlotCardHeader({
 
   return (
     <View style={styles.cardHead}>
-      <View style={styles.indexBadge}>
-        <Text variant="captionStrong" style={styles.indexBadgeText}>{String(position)}</Text>
-      </View>
       <TextInput
         value={draft.title}
         onChangeText={(title) => onPatch(draft.key, { title })}
@@ -140,77 +137,81 @@ function SlotCardHeader({
         onBlur={() => setFocusedField(null)}
         style={[styles.titleInput, webInputReset, focusedField === "title" ? WEB_FIELD_RING : null]}
       />
-      <View style={styles.reorder}>
-        <Pressable
-          onPress={() => onMove(draft.key, -1)}
-          disabled={!canMoveUp}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canMoveUp }}
-          accessibilityLabel={t("editor.move_up_a11y", { index: position })}
-          hitSlop={MOVE_UP_HIT_SLOP}
-          {...focusRingProps}
-          style={(state) => [
-            styles.reorderBtn,
-            webCursorPointer,
-            webTransition,
-            !canMoveUp ? styles.disabled : null,
-            webHover(state) && canMoveUp ? styles.iconBtnHovered : null,
-            state.pressed && canMoveUp ? styles.pressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.ChevronUp} size="sm" color={th.colors.text3} />
-        </Pressable>
-        <Pressable
-          onPress={() => onMove(draft.key, 1)}
-          disabled={!canMoveDown}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canMoveDown }}
-          accessibilityLabel={t("editor.move_down_a11y", { index: position })}
-          hitSlop={MOVE_DOWN_HIT_SLOP}
-          {...focusRingProps}
-          style={(state) => [
-            styles.reorderBtn,
-            webCursorPointer,
-            webTransition,
-            !canMoveDown ? styles.disabled : null,
-            webHover(state) && canMoveDown ? styles.iconBtnHovered : null,
-            state.pressed && canMoveDown ? styles.pressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.ChevronDown} size="sm" color={th.colors.text3} />
-        </Pressable>
-      </View>
-      <Pressable
-        onPress={() => onRemove(draft.key)}
-        disabled={total === 1}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: total === 1 }}
-        accessibilityLabel={t("editor.remove_a11y", { index: position })}
-        {...(total === 1 ? { accessibilityHint: t("editor.remove_last_hint") } : {})}
-        {...focusRingProps}
-        style={(state) => [
-          styles.discTarget,
-          webCursorPointer,
-          total === 1 ? styles.disabled : null,
-          state.pressed && total > 1 ? styles.pressed : null,
-        ]}
-      >
-        {(state) => (
-          <View
-            style={[
-              styles.removeBtn,
+      {total > 1 ? (
+        <View style={styles.reorder}>
+          <Pressable
+            onPress={() => onMove(draft.key, -1)}
+            disabled={!canMoveUp}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canMoveUp }}
+            accessibilityLabel={t("editor.move_up_a11y", { index: position })}
+            hitSlop={MOVE_UP_HIT_SLOP}
+            {...focusRingProps}
+            style={(state) => [
+              styles.reorderBtn,
+              webCursorPointer,
               webTransition,
-              webHover(state) && total > 1 ? styles.discHovered : null,
+              !canMoveUp ? styles.disabled : null,
+              webHover(state) && canMoveUp ? styles.iconBtnHovered : null,
+              state.pressed && canMoveUp ? styles.pressed : null,
             ]}
           >
-            <Icon
-              icon={iconMap.Close}
-              size="sm"
-              color={total === 1 ? th.colors.text3 : th.colors.text2}
-            />
-          </View>
-        )}
-      </Pressable>
+            <Icon icon={iconMap.ChevronUp} size="sm" color={th.colors.text3} />
+          </Pressable>
+          <Pressable
+            onPress={() => onMove(draft.key, 1)}
+            disabled={!canMoveDown}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canMoveDown }}
+            accessibilityLabel={t("editor.move_down_a11y", { index: position })}
+            hitSlop={MOVE_DOWN_HIT_SLOP}
+            {...focusRingProps}
+            style={(state) => [
+              styles.reorderBtn,
+              webCursorPointer,
+              webTransition,
+              !canMoveDown ? styles.disabled : null,
+              webHover(state) && canMoveDown ? styles.iconBtnHovered : null,
+              state.pressed && canMoveDown ? styles.pressed : null,
+            ]}
+          >
+            <Icon icon={iconMap.ChevronDown} size="sm" color={th.colors.text3} />
+          </Pressable>
+        </View>
+      ) : null}
+      {total > 1 ? (
+        <Pressable
+          onPress={() => onRemove(draft.key)}
+          disabled={total === 1}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: total === 1 }}
+          accessibilityLabel={t("editor.remove_a11y", { index: position })}
+          {...(total === 1 ? { accessibilityHint: t("editor.remove_last_hint") } : {})}
+          {...focusRingProps}
+          style={(state) => [
+            styles.discTarget,
+            webCursorPointer,
+            total === 1 ? styles.disabled : null,
+            state.pressed && total > 1 ? styles.pressed : null,
+          ]}
+        >
+          {(state) => (
+            <View
+              style={[
+                styles.removeBtn,
+                webTransition,
+                webHover(state) && total > 1 ? styles.discHovered : null,
+              ]}
+            >
+              <Icon
+                icon={iconMap.Close}
+                size="sm"
+                color={total === 1 ? th.colors.text3 : th.colors.text2}
+              />
+            </View>
+          )}
+        </Pressable>
+      ) : null}
     </View>
   )
 }
@@ -467,8 +468,6 @@ export function SlotEditor({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("event-slots")
-  const [shiftPrefix, setShiftPrefix] = useState("")
-  const [prefixFocused, setPrefixFocused] = useState(false)
   const prefixPlaceholder = t("editor.generated_title_prefix")
 
   const onAdd = useCallback(() => {
@@ -501,10 +500,9 @@ export function SlotEditor({
 
   const shiftTitle = useCallback(
     (position: number) => {
-      const prefix = shiftPrefix.trim() === "" ? prefixPlaceholder : shiftPrefix.trim()
-      return t("editor.generated_title", { prefix, n: position })
+      return t("editor.generated_title", { prefix: prefixPlaceholder, n: position })
     },
-    [prefixPlaceholder, shiftPrefix, t],
+    [prefixPlaceholder, t],
   )
 
   const onSplit = useCallback(
@@ -539,7 +537,7 @@ export function SlotEditor({
         {SHIFT_SPLIT_COUNTS.map((count) => (
           <FilterChip
             key={count}
-            label={String(count)}
+            label={t("editor.split_count", { count })}
             selected={false}
             selection="action"
             disabled={!offeredSplits.includes(count)}
@@ -547,18 +545,6 @@ export function SlotEditor({
             accessibilityLabel={t("editor.split_count_a11y", { count })}
           />
         ))}
-        <TextInput
-          value={shiftPrefix}
-          onChangeText={setShiftPrefix}
-          accessibilityLabel={t("editor.prefix_a11y")}
-          placeholder={prefixPlaceholder}
-          placeholderTextColor={th.colors.text3}
-          selectionColor={th.colors.action}
-          maxLength={MAX_SLOT_TITLE}
-          onFocus={() => setPrefixFocused(true)}
-          onBlur={() => setPrefixFocused(false)}
-          style={[styles.prefixInput, webInputReset, prefixFocused ? WEB_FIELD_RING : null]}
-        />
       </View>
     ) : null
 
@@ -701,17 +687,6 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["2"],
   },
-  indexBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
-  },
-  indexBadgeText: {
-    color: t.colors.text3,
-  },
   titleInput: {
     flex: 1,
     minWidth: 0,
@@ -811,17 +786,6 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     flexWrap: "wrap",
     gap: t.space["2"],
-  },
-  prefixInput: {
-    flexGrow: 1,
-    flexBasis: 96,
-    minWidth: 0,
-    height: FILTER_CHIP_HEIGHT,
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-    ...t.type.footnoteStrong,
-    color: t.colors.text,
   },
 
   addMore: {

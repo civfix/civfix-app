@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { Megaphone, Plus } from "lucide-react"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { BroadcastDTO, ListEventBroadcastsResponse } from "@civfix/contract"
 import { useApi } from "@civfix/ui/data"
@@ -65,18 +64,15 @@ function BroadcastsList() {
 
   return (
     <div className="flex flex-col gap-token-4">
-      <div className="flex flex-wrap items-center justify-between gap-token-3">
-        <div>
-          <h2 className="font-display text-title3 font-bold text-console-ink">
-            {t("list.title")}
-          </h2>
-          <p className="text-caption text-console-ink-3">{t("list.hint")}</p>
+      {/* The empty list offers New message itself; the header repeats it only once there are messages. */}
+      {rows.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-token-3">
+          <h2 className="text-footnote font-semibold text-console-ink">{t("list.title")}</h2>
+          <ConsoleButton size="sm" onClick={() => go({ kind: "broadcast-new", eventId })}>
+            {t("list.new")}
+          </ConsoleButton>
         </div>
-        <ConsoleButton size="sm" onClick={() => go({ kind: "broadcast-new", eventId })}>
-          <Plus aria-hidden className="h-4 w-4" />
-          {t("list.new")}
-        </ConsoleButton>
-      </div>
+      ) : null}
 
       <StateGate
         {...gate}
@@ -85,14 +81,13 @@ function BroadcastsList() {
         empty={rows.length === 0}
         emptyState={
           <EmptyState
-            icon={Megaphone}
             title={t("list.empty_title")}
             body={t("list.empty_body")}
             cta={{ label: t("list.new"), onPress: () => go({ kind: "broadcast-new", eventId }) }}
           />
         }
       >
-        <div className="overflow-hidden rounded-md border border-console-line bg-console-surface shadow-console-1">
+        <div className="overflow-hidden rounded-md bg-console-surface">
           {rows.map((row) => {
             const gates = broadcastCan(row.status)
             return (

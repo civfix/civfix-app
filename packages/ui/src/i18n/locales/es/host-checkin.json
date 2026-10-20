@@ -1,21 +1,18 @@
 {
   "state": {
     "loading": "Cargando el registro de entrada…",
-    "error_title": "El registro de entrada no está disponible",
-    "error_body": "No pudimos cargar este evento. Revisa tu conexión e inténtalo de nuevo.",
-    "denied_title": "No estás en el equipo de puerta",
-    "denied_body": "Solo los anfitriones y el personal del evento pueden registrar asistentes."
+    "error_title": "No se pudo cargar el registro de entrada",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo.",
+    "denied_title": "No puedes registrar entradas aquí",
+    "denied_body": "Pide a un anfitrión que te añada al equipo como staff."
   },
   "action": {
-    "scan": "Escanear una entrada",
-    "scan_unavailable": "El escaneo no está disponible en este dispositivo. Escribe el código de la entrada."
+    "scan": "Escanear entradas"
   },
   "manual": {
     "label": "Código de la entrada",
-    "placeholder": "Escribe el código de la entrada",
     "submit": "Registrar",
-    "title": "Registrar a alguien",
-    "hint": "Escribe el código completo impreso en la entrada. El escaneo se hace en la app de civfix."
+    "title": "Registrar por código"
   },
   "outbox": {
     "queued": "Guardado. Se enviará cuando vuelvas a tener conexión.",
@@ -24,7 +21,7 @@
     "retry": "Reintentar ahora"
   },
   "replay": {
-    "title": "Informe de envío",
+    "title": "Entradas sin conexión",
     "sent_one": "{{count}} registro pendiente se completó.",
     "sent_other": "{{count}} registros pendientes se completaron.",
     "refused_line_one": "{{count}} entrada: {{label}}",
@@ -43,7 +40,7 @@
     "already_title": "Ya estaba registrada",
     "already_body": "Esta entrada se escaneó antes.",
     "waitlisted_title": "En lista de espera",
-    "waitlisted_body": "Esta persona está en lista de espera y todavía no tiene plaza.",
+    "waitlisted_body": "Esta persona está en lista de espera y aún no tiene lugar.",
     "cancelled_title": "Entrada cancelada",
     "cancelled_body": "Esta inscripción se canceló.",
     "no_show_title": "Marcada como no asistida",
@@ -51,25 +48,26 @@
     "wrong_event_title": "No es de este evento",
     "wrong_event_body": "Esta entrada pertenece a otro evento.",
     "unknown_title": "Entrada no reconocida",
-    "unknown_body": "No reconocemos este código para este evento.",
-    "party_one": "{{count}} plaza",
-    "party_other": "{{count}} plazas",
+    "unknown_body": "Este código no corresponde a ninguna entrada de este evento.",
     "undo": "Deshacer",
     "undo_done": "Registro deshecho.",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "party_one": "{{count}} lugar",
+    "party_other": "{{count}} lugares"
   },
   "error": {
-    "code_length": "Ese código no parece correcto. Revísalo e inténtalo de nuevo.",
-    "generic": "Algo salió mal. Inténtalo de nuevo."
+    "code_length": "Los códigos tienen al menos 8 caracteres. Revísalo e inténtalo de nuevo.",
+    "generic": "No se registró la entrada. Inténtalo de nuevo."
   },
   "counters": {
-    "heading": "Contadores en vivo",
     "registered": "Inscritos",
     "checked_in": "Registrados",
     "waitlist": "Lista de espera",
     "no_show": "No asistieron",
     "as_of": "A las {{time}}",
-    "units": "Los inscritos y la lista de espera cuentan plazas; los registrados y las ausencias cuentan personas."
+    "line": "{{checked}} de {{registered}} han entrado",
+    "waitlist_line": "{{count}} en lista de espera",
+    "error": "No se pudo cargar el recuento."
   },
   "roster": {
     "title": "Aún sin registrar",
@@ -77,8 +75,10 @@
     "check_in": "Registrar",
     "guest": "Invitado",
     "deleted": "Usuario eliminado",
-    "empty_title": "Ya está todo el mundo",
-    "empty_body": "Nadie de la lista queda por registrar."
+    "empty_title": "Todos los apuntados han entrado.",
+    "title_count": "Sin registrar ({{count}})",
+    "empty_none": "Nadie se ha apuntado todavía.",
+    "no_match": "Nadie pendiente coincide con «{{query}}»."
   },
   "arrivals": {
     "title": "Llegadas",
@@ -93,7 +93,7 @@
     "empty": "Este evento no tiene tipos de entrada."
   },
   "walkup": {
-    "open": "En la puerta",
+    "open": "Añadir sin registro",
     "title": "Añadir a alguien que llega sin inscripción",
     "notice": "Esto crea una inscripción en la puerta y la registra al momento. civfix no guarda ningún dato de contacto de estas personas.",
     "name": "Nombre",

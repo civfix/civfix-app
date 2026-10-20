@@ -102,12 +102,12 @@ export function PendingInvites() {
   return (
     <section
       aria-labelledby="org-pending-invites-title"
-      className="rounded-md border border-console-line bg-console-surface shadow-console-1"
+      className="rounded-md bg-console-surface"
     >
       <div className="border-b border-console-line px-token-4 py-token-3">
         <h2
           id="org-pending-invites-title"
-          className="font-display text-title3 font-bold text-console-ink"
+          className="text-headline font-semibold text-console-ink"
         >
           {t("invites.title", { defaultValue: "Pending invites" })}
         </h2>

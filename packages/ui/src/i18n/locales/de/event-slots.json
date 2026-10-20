@@ -63,16 +63,17 @@
     "ends_a11y": "Ende der Aufgabe {{index}}",
     "time_needs_event_end": "Lege zuerst eine Endzeit für die Veranstaltung fest.",
     "time_stores_event_end": "Beim Speichern wird auch die Endzeit der Veranstaltung auf {{time}} gesetzt.",
-    "split_label": "In Schichten aufteilen",
+    "split_label": "In Schichten teilen",
     "split_count_a11y": "Die Veranstaltung in {{count}} gleiche Schichten aufteilen",
     "generated_title_prefix": "Schicht",
     "generated_title": "{{prefix}} {{n}}",
-    "prefix_a11y": "Namenspräfix für erzeugte Schichten",
     "window_outside_event": "Schichten müssen in die Zeiten der Veranstaltung passen.",
     "suggest_general": "Allgemeine Helfer",
     "suggest_general_a11y": "„Allgemeine Helfer“ als Namen der ersten Aufgabe verwenden",
     "title_placeholder_first": "z. B. Allgemeine Helfer",
-    "remove_last_hint": "Jede Veranstaltung braucht mindestens eine Aufgabe."
+    "remove_last_hint": "Jede Veranstaltung braucht mindestens eine Aufgabe.",
+    "split_count_one": "{{count}} Schicht",
+    "split_count_other": "{{count}} Schichten"
   },
   "error": {
     "empty_title": "Gib dieser Aufgabe einen Namen.",

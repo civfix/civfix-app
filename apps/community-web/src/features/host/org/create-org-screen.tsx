@@ -3,10 +3,8 @@
 import { useMyOrganizations } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
-import { hrefForRoute } from "@/components/console/route"
 
 import { ConsoleShell } from "../layout/console-shell"
-import { Breadcrumbs } from "../layout/breadcrumbs"
 import { OrgSwitcher } from "../layout/org-switcher"
 import { useConsoleHomeNav } from "../layout/home-nav"
 import { MAX_BOTTOM_TABS } from "../layout/nav-items"
@@ -32,18 +30,8 @@ export function CreateOrgScreen() {
       bottomTabs={navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId="org-new"
       title={t("create.title", { defaultValue: "New organization" })}
-      subtitle={t("create.subtitle", {
-        defaultValue: "Host events under a shared name, invite teammates and get verified.",
-      })}
+      subtitle={t("create.subtitle")}
       headerActions={<OrgSwitcher orgId={null} />}
-      breadcrumbs={
-        <Breadcrumbs
-          items={[
-            { label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) },
-            { label: t("create.title", { defaultValue: "New organization" }) },
-          ]}
-        />
-      }
     >
       <div className="mx-auto w-full max-w-3xl">
         <OrgProfileForm

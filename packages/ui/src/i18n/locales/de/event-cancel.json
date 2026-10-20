@@ -1,9 +1,9 @@
 {
   "title": "Event absagen?",
-  "caption": "Teilnehmer werden benachrichtigt und es wird von der Karte entfernt. Dies kann nicht rückgängig gemacht werden.",
+  "caption": "Alle Teilnehmenden werden benachrichtigt, und das Event verschwindet von der Karte. Das lässt sich nicht rückgängig machen.",
   "reason": {
-    "placeholder": "Grund angeben (optional)",
-    "a11y": "Absagegrund (optional)"
+    "a11y": "Absagegrund (optional)",
+    "label": "Nachricht an Teilnehmende (optional)"
   },
   "actions": {
     "keep": "Behalten",

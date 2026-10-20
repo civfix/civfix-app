@@ -1,24 +1,33 @@
 {
   "state": {
     "loading": "Team wird geladen …",
-    "error_title": "Das Team ist nicht verfügbar",
-    "error_body": "Wir konnten das Team dieses Events nicht laden. Prüfe deine Verbindung und versuche es erneut.",
-    "denied_title": "Hier kein*e Host",
-    "denied_body": "Nur Hosts, die das Team verwalten dürfen, öffnen diesen Bildschirm."
+    "error_title": "Team konnte nicht geladen werden",
+    "error_body": "Prüf deine Verbindung und versuch es nochmal.",
+    "denied_title": "Du kannst dieses Team nicht verwalten",
+    "denied_body": "Nur Gastgeber und Co-Gastgeber können das."
   },
   "accept": {
-    "joined": "Du bist dem Team als {{role}} beigetreten",
     "error_invalid": "Diese Einladung ist nicht mehr gültig. Sie wurde möglicherweise bereits verwendet, zurückgezogen oder an ein anderes Konto gesendet.",
     "error_unavailable": "Diese Einladung kann nicht mehr angenommen werden. Bitte den Host um eine neue.",
     "error_removed": "Ein Host hat dich aus diesem Event entfernt, daher kannst du ihm nicht erneut beitreten.",
-    "error_generic": "Die Einladung konnte nicht angenommen werden. Öffne den Link erneut."
+    "error_generic": "Einladung konnte nicht angenommen werden. Öffne den Link erneut.",
+    "title": "Dem Team dieses Events beitreten?",
+    "title_named": "Dem Team von {{title}} beitreten?",
+    "body": "Ein Gastgeber hat dich eingeladen, bei diesem Event mitzuhelfen. Du bekommst die Gastgeber-Tools; was du tun kannst, hängt von der Rolle ab.",
+    "join": "Team beitreten",
+    "not_now": "Nicht jetzt",
+    "close": "Schließen",
+    "sign_in": "Anmelden",
+    "signed_out_title": "Melde dich an, um dem Team beizutreten",
+    "dismiss_a11y": "Teameinladung schließen"
   },
   "members": {
     "title": "Team",
     "joined": "Dabei seit {{when}}",
     "empty_title": "Noch keine Teammitglieder",
-    "empty_body": "Lade eine*n Co-Host ein, um dir die Arbeit zu teilen, oder Team-Leute, die an der Tür helfen.",
-    "role_joined": "{{role}}, dabei seit {{when}}"
+    "empty_body": "Lade einen Co-Gastgeber ein, der mithilft, oder Helfer für den Einlass.",
+    "role_joined": "{{role}}, dabei seit {{when}}",
+    "title_count": "Im Team ({{count}})"
   },
   "role": {
     "cohost": "Co-Host",
@@ -40,26 +49,26 @@
     "error_generic": "Diese Änderung ist nicht durchgegangen. Versuche es erneut.",
     "error_conflict": "Dieses Team wurde vor dir geändert. Lade es neu und versuche es erneut.",
     "error_forbidden": "Du kannst diese Änderung bei diesem Event nicht vornehmen.",
-    "error_gone": "Das gehört nicht mehr zu diesem Team."
+    "error_gone": "Diese Person ist nicht mehr im Team."
   },
   "invite": {
     "action": "Einladen",
-    "title": "Jemanden einladen",
-    "identifier_kind": "Einladen per",
+    "title": "Ins Team einladen",
+    "identifier_kind": "Handle oder E-Mail",
     "by_handle": "Handle",
     "by_email": "E-Mail",
-    "handle": "Handle",
+    "handle": "@handle oder name@beispiel.de",
     "email": "E-Mail-Adresse",
     "role": "Rolle",
     "send": "Einladung senden",
     "sent": "Einladung gesendet",
     "revoked": "Einladung zurückgezogen",
-    "privacy_note": "Eine eingeladene E-Mail-Adresse wird maskiert gespeichert. Du siehst nie die vollständige Adresse.",
+    "privacy_note": "Eine eingeladene E-Mail wird maskiert gespeichert; du siehst die volle Adresse nicht.",
     "dismiss_a11y": "Einladungsformular schließen",
     "limit_reached": "Dieses Event hat bereits die maximale Zahl offener Einladungen.",
     "handle_invalid": "Ein Handle besteht aus 3 bis 20 Buchstaben, Ziffern oder Unterstrichen.",
     "email_invalid": "Gib eine vollständige E-Mail-Adresse ein.",
-    "error_generic": "Diese Einladung konnte nicht gesendet werden.",
+    "error_generic": "Einladung konnte nicht gesendet werden. Versuch es nochmal.",
     "error_no_account": "Zu diesem Handle gibt es kein Konto.",
     "error_conflict": "Diese Person ist schon im Team oder hat schon eine offene Einladung.",
     "error_forbidden": "Diese Person kann nicht zu diesem Event eingeladen werden.",
@@ -78,6 +87,9 @@
     "status_revoked": "Zurückgezogen",
     "status_declined": "Abgelehnt",
     "status_expired": "Abgelaufen",
-    "expires": "Läuft am {{when}} ab"
+    "expires": "Läuft am {{when}} ab",
+    "title_count": "Eingeladen ({{count}})",
+    "as_role": "Eingeladen als {{role}}",
+    "revoke_confirm": "Einladung zurückziehen"
   }
 }

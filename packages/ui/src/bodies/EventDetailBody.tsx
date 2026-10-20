@@ -488,6 +488,16 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
 
       {hasActions ? (
         <View style={styles.actions}>
+          {actsAsHost ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              icon={iconMap.ClipboardList}
+              label={t("host.dashboard")}
+              accessibilityLabel={t("host.dashboard_a11y")}
+              onPress={onOpenHostDashboard}
+            />
+          ) : null}
           {showTicket ? (
             <Button
               variant="secondary"
@@ -505,15 +515,6 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
               label={t("actions.message_crew")}
               accessibilityLabel={t("actions.message_crew_a11y")}
               onPress={onOpenChat}
-            />
-          ) : null}
-          {actsAsHost ? (
-            <Button
-              variant="secondary"
-              size="compact"
-              label={t("host.dashboard")}
-              accessibilityLabel={t("host.dashboard_a11y")}
-              onPress={onOpenHostDashboard}
             />
           ) : null}
           {showCheckin ? (

@@ -32,27 +32,33 @@
     "load_more_a11y": "Load more attendees",
     "empty": "Nobody matches this filter yet.",
     "error": "The roster could not be loaded.",
-    "error_forbidden": "You do not have permission to do that."
+    "error_forbidden": "You do not have permission to do that.",
+    "empty_none": "No one has signed up yet."
   },
   "state": {
     "loading": "Loading…",
-    "empty_title": "Nothing here yet",
+    "empty_title": "Nothing to show",
     "empty_body": "There is nothing to show on this screen.",
     "empty_filtered_title": "No matches",
-    "empty_filtered_body": "No results match the filters you have applied.",
-    "error_title": "Something went wrong",
-    "error_body": "We could not load this. Try again in a moment.",
-    "offline_title": "You are offline",
-    "offline_body": "Reconnect and we will pick up where you left off.",
+    "empty_filtered_body": "Change or clear the filters.",
+    "error_title": "Couldn't load this page",
+    "error_body": "Check your connection and try again.",
+    "offline_title": "You're offline",
+    "offline_body": "Reconnect to load this page.",
     "no_access_title": "You do not have access",
-    "no_access_body": "Ask an organizer to give you the right role.",
+    "no_access_body": "Ask a host to change your role.",
     "not_found_title": "Not found",
     "not_found_body": "This page does not exist, or it has been removed.",
-    "no_value": "None"
+    "no_value": "None",
+    "open_event": "Open event"
   },
   "hours": {
-    "not_yet_title": "This event has not ended yet",
-    "not_yet_body": "You can log hours once the event ends."
+    "not_yet_title": "You can log hours after the event ends",
+    "not_yet_body": "Come back once it's over.",
+    "not_yet_body_at": "It ends at {{when}}.",
+    "back_to_tools": "Back to host tools",
+    "denied_title": "You can't log hours for this event",
+    "denied_body": "Ask a host to make you a co-host."
   },
   "action": {
     "back": "Back",
@@ -71,8 +77,9 @@
   },
   "auth": {
     "signed_out_title": "Sign in to manage your events",
-    "signed_out_body": "The host console is only available to people who host events.",
-    "go_home": "Go to civfix"
+    "signed_out_body": "Use the account you host events with.",
+    "go_home": "Go to civfix",
+    "sign_in": "Sign in"
   },
   "common": {
     "yes": "Yes",
@@ -81,7 +88,8 @@
   "shell": {
     "skip_to_content": "Skip to content",
     "sections": "Console sections",
-    "breadcrumbs": "Breadcrumbs"
+    "breadcrumbs": "Breadcrumbs",
+    "home": "civfix home"
   },
   "table": {
     "select_all": "Select every row",
@@ -135,7 +143,7 @@
     "show_more_other": "Show {{count}} more"
   },
   "error": {
-    "generic": "Something went wrong. Please try again.",
+    "generic": "That didn't go through. Check your connection and try again.",
     "validation": "Some of the details are not valid. Check the highlighted fields.",
     "rate_limited": "That is a lot of activity at once. Wait a moment and try again.",
     "unauthorized": "Sign in again to continue.",
@@ -145,8 +153,8 @@
     "abuse_held": "This is being reviewed before it goes out."
   },
   "crash": {
-    "title": "The console hit a problem",
-    "body": "Nothing you did was lost on the server. Reload this screen to carry on.",
+    "title": "This screen stopped working",
+    "body": "Changes you saved are safe. Reload to continue.",
     "retry": "Reload this screen"
   },
   "toast": {

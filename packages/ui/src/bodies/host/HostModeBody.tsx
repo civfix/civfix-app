@@ -1,24 +1,18 @@
-import React, { useCallback, useState } from "react"
-import { View, type LayoutChangeEvent } from "react-native"
-import type { CleanupDTO, EventInsights, EventPhase, EventSlotDTO } from "@civfix/contract"
+import React, { useCallback } from "react"
+import { StyleSheet, View } from "react-native"
+import type { CleanupDTO, EventInsights, EventPhase } from "@civfix/contract"
 import { eventWhenLabel } from "@civfix/contract/datetime"
-import { eventPhase, eventEndsAtMs, hostStage, nextEventBoundaryMs } from "@civfix/contract/host"
-import { makeThemedStyles } from "../../theme"
-import { iconMap, type LucideIcon } from "../../typography"
+import { eventPhase, eventEndsAtMs, hostStage, nextEventBoundaryMs, type HostStage } from "@civfix/contract/host"
+import { makeThemedStyles, useTheme } from "../../theme"
+import { Text, iconMap } from "../../typography"
 import {
-  RowIcon,
+  Button,
   ListRow,
-  SectionCard,
-  SettingsSection,
+  SectionHeader,
   shareLink,
   useToast,
 } from "../../primitives"
 import { useScannerAvailable } from "../../primitives/useScannerAvailable"
-import {
-  statTileColumns,
-  STAT_TILE_WIDE_AT,
-  type StatTileColumns,
-} from "../../primitives/statTileModel"
 import { cleanupSharePath } from "../../primitives/cleanupSharePath"
 import { managePath } from "../../primitives/externalUrls"
 import { consoleReachable, openConsolePath } from "../../primitives/consoleReach"
@@ -28,99 +22,97 @@ import { cleanupHostStanding, useEventInsights } from "../../data/hooks/host"
 import { useLocale, useRelativeTime, useT, useViewerTimeZone } from "../../i18n"
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
-import { FeedNotice } from "../FeedNotice"
 import { EventRosterBlock } from "./EventRosterBlock"
 import { HostAnnouncementsBlock } from "./HostAnnouncementsBlock"
-import { HeroSkeleton, RowsSkeleton, TilesSkeleton } from "./HostSkeletons"
-import { HostInsightsPanels } from "./HostInsightsPanels"
+import { RowsSkeleton } from "./HostSkeletons"
 import { HostModeSheets } from "./HostModeSheets"
 import { useHostSheetActions } from "./useHostSheetActions"
 import { useHostSheetsOpen } from "./useHostSheetsOpen"
 import { HostBodyState } from "./HostBodyState"
-import { PhaseHeader, type PhaseHeaderAction } from "./PhaseHeader"
+import { ShiftRow } from "./ShiftRow"
 import { linkSheetMode } from "../linkReportsModel"
-import { hostRelativeLine, hostRowSub, hostRowValue, type HostRowCounts } from "./hostModeCopy"
+import { hostFactsLine, hostStatusWhen } from "./hostModeCopy"
 import {
-  HOST_ROW_ICONS,
-  hostActionCards,
-  hostPrimaryCta,
-  hostSecondaryCta,
+  hostButtons,
+  hostManageRows,
   hostSurfaceCapabilities,
-  type HostCtaKey,
-  type HostRowKey,
-  type HostSurfaceInput,
+  type HostButtonKey,
+  type HostManageRowKey,
 } from "./hostSurfaceModel"
 
 const PHASE_TICK_MS = 60_000
 
-const CTA_ICONS: Readonly<Record<HostCtaKey, LucideIcon>> = {
-  share: iconMap.Share,
-  announce: iconMap.Megaphone,
+/** The column the event page reads in; host tools sit in the same frame on a wide window. */
+const HOST_COLUMN_MAX = 672
+
+const BUTTON_ICONS: Partial<Record<HostButtonKey, typeof iconMap.Share>> = {
   check_in: iconMap.QrCode,
   scan: iconMap.ScanLine,
-  log_hours: iconMap.Clock,
-  duplicate: iconMap.Copy,
-  edit: iconMap.Pencil,
 }
 
-function whenLine(
-  cleanup: CleanupDTO,
-  weekdays: readonly string[],
-  locale: string,
-  viewerTimeZone: string,
-): string {
-  const when = eventWhenLabel(cleanup, { locale, weekdays, viewerTimeZone })
-  return cleanup.address ? `${when} · ${cleanup.address}` : when
+function StatusLine({ phase, when }: { phase: EventPhase; when: string | null }) {
+  const th = useTheme()
+  const { t } = useT("host-mode")
+  const color = phase === "cancelled" ? th.colors.danger : phase === "ended" ? th.colors.text2 : th.colors.text
+  return (
+    <Text variant="footnote" numeric>
+      <Text variant="footnoteStrong" color={color}>
+        {t(phase === "cancelled" ? "status.cancelled" : `phase.${phase}`)}
+      </Text>
+      {when ? <Text variant="footnote" color={th.colors.text2}>{` · ${when}`}</Text> : null}
+    </Text>
+  )
 }
 
-function InsightsSection({
-  insights,
+function HostHead({
+  event,
   phase,
-  columns,
-  slots,
+  stage,
   now,
-  timeZone,
-  loading,
-  failed,
+  insights,
 }: {
-  insights: EventInsights | undefined
+  event: CleanupDTO
   phase: EventPhase
-  columns: StatTileColumns
-  slots: readonly EventSlotDTO[]
+  stage: HostStage
   now: number
-  timeZone: string | undefined
-  loading: boolean
-  failed: boolean
+  insights: EventInsights | undefined
 }) {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("host-mode")
-  if (insights) {
-    return (
-      <HostInsightsPanels
-        insights={insights}
-        phase={phase}
-        columns={columns}
-        slots={slots}
-        now={now}
-        stale={failed}
-        timeZone={timeZone}
-      />
-    )
-  }
-  if (failed) {
-    return (
-      <FeedNotice
-        icon="CloudOff"
-        title={t("state.insights_error_title")}
-        body={t("state.insights_error_body")}
-      />
-    )
-  }
-  if (!loading) return null
+  const { locale } = useLocale()
+  const { weekdays } = useRelativeTime()
+  const viewerTimeZone = useViewerTimeZone()
+  const when = eventWhenLabel(event, { locale, weekdays, viewerTimeZone })
+  const facts = hostFactsLine({ phase, event, insights }, t)
+  const relative = hostStatusWhen(
+    {
+      stage,
+      now,
+      startsAt: Date.parse(event.scheduledAt),
+      endsAt: eventEndsAtMs(event),
+    },
+    t,
+  )
   return (
-    <View style={styles.sections}>
-      <HeroSkeleton />
-      <TilesSkeleton columns={columns} count={4} />
+    <View style={styles.head}>
+      <Text variant="title2" accessibilityRole="header">
+        {event.title}
+      </Text>
+      <StatusLine phase={phase} when={relative} />
+      <View style={styles.whenBlock}>
+        <Text variant="headline">{when}</Text>
+        {event.address ? (
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={2}>
+            {event.address}
+          </Text>
+        ) : null}
+      </View>
+      {facts ? (
+        <Text variant="body" numeric>
+          {facts}
+        </Text>
+      ) : null}
     </View>
   )
 }
@@ -128,10 +120,6 @@ function InsightsSection({
 export function HostModeBody({ id }: { id: string }) {
   const styles = useStyles()
   const { t } = useT("host-mode")
-  const { t: tAnalytics } = useT("host-analytics")
-  const { locale } = useLocale()
-  const { relative, weekdays } = useRelativeTime()
-  const viewerTimeZone = useViewerTimeZone()
   const { ScrollView } = useScrollHost()
   const toast = useToast()
   const openExternal = useOpenExternal()
@@ -157,11 +145,6 @@ export function HostModeBody({ id }: { id: string }) {
   })
   const phase = insights.data?.phase ?? clockPhase
 
-  const [contentWidth, setContentWidth] = useState(0)
-  const onContentLayout = useCallback((layout: LayoutChangeEvent) => {
-    setContentWidth(layout.nativeEvent.layout.width)
-  }, [])
-
   const { open: sheetsOpen, openSheet, closeSheet } = useHostSheetsOpen()
   const sheetActions = useHostSheetActions(id, closeSheet)
 
@@ -175,65 +158,35 @@ export function HostModeBody({ id }: { id: string }) {
     })
   }, [sharePath, shareTitle, t, toast])
 
-  const onAnnounce = useCallback(() => {
-    useNavStore.getState().push({ kind: "host-announce", id })
-  }, [id])
-
-  const onOpenChat = useCallback(() => {
-    useNavStore.getState().push({
-      kind: "thread",
-      id,
-      roomKind: "cleanup",
-      ...(shareTitle ? { title: shareTitle } : {}),
-    })
-  }, [id, shareTitle])
-
-  const onCheckin = useCallback(() => {
-    useNavStore.getState().push({ kind: "host-checkin", id })
-  }, [id])
-
-  const onTeam = useCallback(() => {
-    useNavStore.getState().push({ kind: "host-team", id })
-  }, [id])
-
-  const onEdit = useCallback(() => {
-    useNavStore.getState().push({ kind: "edit-cleanup", id })
-  }, [id])
-
-  const onLogHours = useCallback(() => {
-    useNavStore.getState().push({ kind: "host-log-hours", id })
-  }, [id])
-
-  const onTickets = useCallback(() => {
-    openConsolePath(managePath(id), openExternal)
-  }, [id, openExternal])
-
   const actionFor = useCallback(
-    (key: HostCtaKey | HostRowKey): (() => void) => {
+    (key: HostButtonKey | HostManageRowKey): (() => void) => {
       switch (key) {
         case "share":
           return onShare
         case "announce":
-          return onAnnounce
+          return () => useNavStore.getState().push({ kind: "host-announce", id })
         case "chat":
-          return onOpenChat
+          return () =>
+            useNavStore.getState().push({ kind: "thread", id, roomKind: "cleanup", ...(shareTitle ? { title: shareTitle } : {}) })
         case "check_in":
         case "scan":
-          return onCheckin
+          return () => useNavStore.getState().push({ kind: "host-checkin", id })
         case "log_hours":
-          return onLogHours
+          return () => useNavStore.getState().push({ kind: "host-log-hours", id })
+        case "edit":
+          return () => useNavStore.getState().push({ kind: "edit-cleanup", id })
+        case "team":
+          return () => useNavStore.getState().push({ kind: "host-team", id })
+        case "analytics":
+          return () => useNavStore.getState().push({ kind: "event-analytics", id })
+        case "tickets":
+          return () => openConsolePath(managePath(id), openExternal)
         case "duplicate":
           return () => openSheet("duplicate")
-        case "edit":
-          return onEdit
-        case "team":
-          return onTeam
         case "walkup":
           return () => openSheet("walkup")
         case "mark_no_shows":
           return () => openSheet("noShows")
-        case "tickets":
-          return onTickets
         case "linked_reports":
           return () => openSheet("linking")
         case "resources":
@@ -242,78 +195,54 @@ export function HostModeBody({ id }: { id: string }) {
           return () => openSheet("cancel")
       }
     },
-    [onAnnounce, onCheckin, onEdit, onLogHours, onOpenChat, onShare, onTeam, onTickets, openSheet],
+    [id, onShare, openExternal, openSheet, shareTitle],
   )
 
   if (cleanup.isLoading) {
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <HeroSkeleton />
-        <RowsSkeleton rows={4} />
+        <View style={styles.column}>
+          <RowsSkeleton rows={4} />
+        </View>
       </ScrollView>
     )
   }
 
   if (cleanup.isError || !event) {
-    return <HostBodyState state="error" t={t} />
+    return <HostBodyState state="error" t={t} onRetry={() => void cleanup.refetch()} />
   }
 
   if (!can.viewRoster && !can.checkIn) {
-    return <HostBodyState state="denied" t={t} />
+    return <HostBodyState state="denied" t={t} eventId={id} />
   }
 
-  const startsAt = Date.parse(event.scheduledAt)
-  const endsAt = eventEndsAtMs(event)
-  const checkedInSeats = insights.data?.seats.checkedIn ?? event.checkedInCount ?? 0
-  const surface: HostSurfaceInput = {
-    stage,
-    now,
-    startsAt: Number.isFinite(startsAt) ? startsAt : null,
-    registeredSeats: insights.data?.seats.registered ?? event.registeredCount ?? 0,
-    hoursCredited: insights.data?.hours.credited ?? 0,
-    scannerAvailable,
-    can,
-  }
-  const primary = hostPrimaryCta(surface)
-  const secondary = hostSecondaryCta(surface)
   const unmarked = insights.data?.seats.unmarked ?? 0
-  const stillToCheckIn = insights.data
-    ? Math.max(0, insights.data.seats.registered - insights.data.seats.checkedIn)
-    : 0
   const isCleanupEvent = event.eventKind === "cleanup"
   const linkedReportCount = event.linkedReports.length
-  const rowCounts: HostRowCounts = { stillToCheckIn, unmarked, checkedInSeats, linkedReportCount }
   const linkMode = linkSheetMode({
     stage,
     canManage: can.manageEvent,
     isCleanup: isCleanupEvent,
     linkedCount: linkedReportCount,
   })
-  const cards = hostActionCards({
+  const buttons = hostButtons({ stage, can, scannerAvailable, unmarked })
+  const rows = hostManageRows({
     stage,
-    ctas: [primary, secondary],
     can,
-    unmarked,
-    scannerAvailable,
     hasOrganization: !!event.organization,
     consoleReachable,
-    isCleanup: isCleanupEvent,
-    linkedReportCount,
+    linkReports: linkMode !== "hidden",
+    shownAsButtons: buttons.map((button) => button.key),
   })
-  const columns = statTileColumns(contentWidth)
-  const wide = contentWidth >= STAT_TILE_WIDE_AT
+  const slots = event.slots ?? []
+  const showSlots = phase !== "cancelled" && (slots.length > 1 || slots.some((slot) => slot.capacity != null))
+  const going = insights.data?.seats.registered ?? event.registeredCount ?? 0
 
-  const ctaFor = (key: HostCtaKey): PhaseHeaderAction => ({
-    label: t(`cta.${key}`),
-    icon: CTA_ICONS[key],
-    onPress: actionFor(key),
-  })
-
-  const relativeLine = hostRelativeLine(
-    { stage, now, startsAt, endsAt, scheduledAt: event.scheduledAt },
-    t,
-    relative,
-  )
+  const rowValue = (row: HostManageRowKey): string | undefined => {
+    if (row === "linked_reports") return linkedReportCount > 0 ? String(linkedReportCount) : t("row.none")
+    if (row === "team" && event.teamCount != null) return String(event.teamCount)
+    return undefined
+  }
 
   return (
     <ScrollView
@@ -322,76 +251,63 @@ export function HostModeBody({ id }: { id: string }) {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.body} onLayout={onContentLayout}>
-        <PhaseHeader
-          phase={phase}
-          title={event.title}
-          when={whenLine(event, weekdays, locale, viewerTimeZone)}
-          relative={relativeLine}
-          wide={wide}
-          cta={primary ? ctaFor(primary) : undefined}
-          secondary={secondary ? ctaFor(secondary) : undefined}
-        />
+      <View style={styles.column}>
+        <HostHead event={event} phase={phase} stage={stage} now={now} insights={insights.data} />
 
-        {phase === "cancelled" ? <FeedNotice icon="Ban" title={t("cancelled_notice")} /> : null}
-
-        {can.viewAnalytics ? (
-          <SectionCard variant="list">
-            <ListRow
-              leading={<RowIcon icon="BarChart3" />}
-              title={tAnalytics("card.view_full")}
-              titleLines={1}
-              chevron
-              onPress={() => useNavStore.getState().push({ kind: "event-analytics", id })}
-            />
-          </SectionCard>
+        {buttons.length > 0 ? (
+          <View style={styles.actions}>
+            {buttons.map((button) => (
+              <Button
+                key={button.key}
+                variant={button.primary ? "primary" : "secondary"}
+                size="compact"
+                label={t(`button.${button.key}`, { count: unmarked })}
+                {...(BUTTON_ICONS[button.key] ? { icon: BUTTON_ICONS[button.key] } : {})}
+                onPress={actionFor(button.key)}
+              />
+            ))}
+          </View>
         ) : null}
 
-        {can.viewAnalytics ? (
-          <InsightsSection
-            insights={insights.data}
-            phase={phase}
-            columns={columns}
-            slots={event.slots ?? []}
-            now={now}
-            timeZone={event.timezone ?? undefined}
-            loading={insights.isLoading}
-            failed={insights.isError}
-          />
+        {showSlots ? (
+          <View>
+            <SectionHeader title={t("shifts.section")} />
+            <View style={styles.slots}>
+              {slots.map((slot) => (
+                <ShiftRow key={slot.id} slot={slot} timeZone={event.timezone ?? undefined} />
+              ))}
+            </View>
+          </View>
         ) : null}
 
-        {cards.map((card) => (
-          <SettingsSection
-            key={card.key}
-            label={t(`section.${card.key}`)}
-            dividerInset="icon"
-            style={card.key === "danger" ? styles.danger : undefined}
-          >
-            {card.rows.map((row) => {
-              const onPress = actionFor(row)
-              const cancel = row === "cancel"
-              return (
-                <ListRow
-                  key={row}
-                  title={t(`row.${row}`)}
-                  leading={<RowIcon icon={HOST_ROW_ICONS[row]} tone={cancel ? "danger" : "neutral"} />}
-                  sub={hostRowSub(row, event, rowCounts, t)}
-                  trailing={hostRowValue(row, event, rowCounts)}
-                  onPress={onPress}
-                  chevron={Boolean(onPress) && !cancel}
-                  destructive={cancel}
-                />
-              )
-            })}
-          </SettingsSection>
-        ))}
+        {can.viewRoster ? (
+          <View>
+            <SectionHeader title={t("section.going", { count: going })} />
+            <EventRosterBlock cleanupId={id} canCheckIn={can.checkIn && phase === "live"} />
+          </View>
+        ) : null}
 
         {can.broadcast ? <HostAnnouncementsBlock cleanupId={id} /> : null}
 
-        {can.viewRoster ? (
-          <SectionCard label={t("section.attendees")}>
-            <EventRosterBlock cleanupId={id} canCheckIn={can.checkIn && phase !== "cancelled"} />
-          </SectionCard>
+        {rows.length > 0 ? (
+          <View>
+            <SectionHeader title={t("section.manage")} />
+            {rows.map((row, index) => (
+              <React.Fragment key={row}>
+                {index > 0 ? <View style={styles.rule} /> : null}
+                <ListRow
+                  variant="setting"
+                  inset="none"
+                  title={t(`row.${row}`)}
+                  trailing={rowValue(row)}
+                  onPress={actionFor(row)}
+                  chevron={row !== "cancel" && row !== "tickets" && row !== "duplicate" && row !== "resources"}
+                  external={row === "tickets"}
+                  destructive={row === "cancel"}
+                />
+              </React.Fragment>
+            ))}
+          </View>
         ) : null}
       </View>
 
@@ -415,16 +331,32 @@ const useStyles = makeThemedStyles((t) => ({
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
+    paddingTop: t.space["4"],
     paddingBottom: t.space["10"],
   },
-  body: {
+  column: {
+    width: "100%",
+    maxWidth: HOST_COLUMN_MAX,
+    alignSelf: "center",
     gap: t.space["6"],
   },
-  sections: {
-    gap: t.space["6"],
+  head: {
+    gap: t.space["2"],
   },
-  danger: {
-    marginTop: t.space["2"],
+  whenBlock: {
+    gap: t.space["1"],
+    marginTop: t.space["1"],
+  },
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: t.space["2"],
+  },
+  slots: {
+    gap: t.space["3"],
+  },
+  rule: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: t.colors.separator,
   },
 }))

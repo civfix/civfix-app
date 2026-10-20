@@ -60,6 +60,16 @@ export function EventRosterBlock({ cleanupId, canCheckIn = false, enabled = true
     [onError, undo],
   )
 
+  // With nobody on the roster yet, search and filters have nothing to act on: the list says so in one line.
+  const untouched = filter === "all" && search.trim() === ""
+  if (untouched && !roster.isLoading && !roster.isError && rows.length === 0) {
+    return (
+      <Text variant="footnote" style={styles.state}>
+        {t("roster.empty_none")}
+      </Text>
+    )
+  }
+
   return (
     <View style={styles.block}>
       <RosterSearchField
@@ -116,7 +126,6 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   state: {
-    color: t.colors.text3,
-    paddingVertical: t.space["2"],
+    color: t.colors.text2,
   },
 }))

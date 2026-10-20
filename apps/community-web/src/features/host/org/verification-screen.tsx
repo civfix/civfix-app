@@ -116,14 +116,14 @@ function StatusPanel({
   const body = t(presentation.bodyKey, { defaultValue: presentation.bodyDefault })
 
   return (
-    <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
+    <section className="rounded-md bg-console-surface p-token-4">
       <div className="flex items-start gap-token-3">
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill ${presentation.tone}`}>
           <Icon aria-hidden className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-token-2">
-            <h2 className="font-display text-title3 font-bold text-console-ink">{title}</h2>
+            <h2 className="text-headline font-semibold text-console-ink">{title}</h2>
             <Chip kind="org-verification" value={status} size="sm" />
             {verification.kind ? <Chip kind="org-kind" value={verification.kind} size="sm" /> : null}
           </div>
@@ -267,8 +267,8 @@ function ApplyForm({ orgId, onSubmitted }: { orgId: string; onSubmitted: () => v
     >
       <ErrorSummary errors={submitCount > 0 ? summary : []} submitCount={submitCount} />
 
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("verification.apply_title", { defaultValue: "Apply for verification" })}
         </h2>
         <div className="flex flex-col gap-token-4">

@@ -32,27 +32,33 @@
     "load_more_a11y": "Weitere Teilnehmende laden",
     "empty": "Zu diesem Filter passt noch niemand.",
     "error": "Die Teilnehmerliste konnte nicht geladen werden.",
-    "error_forbidden": "Dazu hast du keine Berechtigung."
+    "error_forbidden": "Dazu hast du keine Berechtigung.",
+    "empty_none": "Noch niemand hat sich eingetragen."
   },
   "state": {
     "loading": "Wird geladen…",
-    "empty_title": "Hier ist noch nichts",
+    "empty_title": "Nichts anzuzeigen",
     "empty_body": "Auf diesem Bildschirm gibt es nichts anzuzeigen.",
     "empty_filtered_title": "Keine Treffer",
-    "empty_filtered_body": "Zu den gesetzten Filtern passen keine Ergebnisse.",
-    "error_title": "Etwas ist schiefgelaufen",
-    "error_body": "Wir konnten das nicht laden. Versuche es gleich noch einmal.",
+    "empty_filtered_body": "Ändere oder lösche die Filter.",
+    "error_title": "Seite konnte nicht geladen werden",
+    "error_body": "Prüf deine Verbindung und versuch es nochmal.",
     "offline_title": "Du bist offline",
-    "offline_body": "Verbinde dich wieder, dann machen wir dort weiter, wo du aufgehört hast.",
+    "offline_body": "Verbinde dich, um die Seite zu laden.",
     "no_access_title": "Du hast keinen Zugriff",
-    "no_access_body": "Bitte eine organisierende Person, dir die passende Rolle zu geben.",
+    "no_access_body": "Bitte einen Gastgeber, deine Rolle zu ändern.",
     "not_found_title": "Nicht gefunden",
     "not_found_body": "Diese Seite existiert nicht oder wurde entfernt.",
-    "no_value": "Keine Angabe"
+    "no_value": "Keine Angabe",
+    "open_event": "Event öffnen"
   },
   "hours": {
-    "not_yet_title": "Diese Veranstaltung ist noch nicht vorbei",
-    "not_yet_body": "Du kannst Stunden erfassen, sobald die Veranstaltung vorbei ist."
+    "not_yet_title": "Stunden kannst du nach dem Event eintragen",
+    "not_yet_body": "Komm zurück, wenn es vorbei ist.",
+    "not_yet_body_at": "Es endet um {{when}}.",
+    "back_to_tools": "Zurück zu den Gastgeber-Tools",
+    "denied_title": "Du kannst für dieses Event keine Stunden eintragen",
+    "denied_body": "Bitte einen Gastgeber, dich zum Co-Gastgeber zu machen."
   },
   "action": {
     "back": "Zurück",
@@ -70,9 +76,10 @@
     "undo": "Rückgängig"
   },
   "auth": {
-    "signed_out_title": "Melde dich an, um deine Veranstaltungen zu verwalten",
-    "signed_out_body": "Die Host-Konsole steht nur Menschen offen, die selbst Veranstaltungen ausrichten.",
-    "go_home": "Zu civfix"
+    "signed_out_title": "Melde dich an, um deine Events zu verwalten",
+    "signed_out_body": "Nutze das Konto, mit dem du Events veranstaltest.",
+    "go_home": "Zu civfix",
+    "sign_in": "Anmelden"
   },
   "common": {
     "yes": "Ja",
@@ -81,7 +88,8 @@
   "shell": {
     "skip_to_content": "Zum Inhalt springen",
     "sections": "Bereiche der Konsole",
-    "breadcrumbs": "Navigationspfad"
+    "breadcrumbs": "Navigationspfad",
+    "home": "civfix-Startseite"
   },
   "table": {
     "select_all": "Alle Zeilen auswählen",
@@ -135,7 +143,7 @@
     "show_more_other": "Noch {{count}} anzeigen"
   },
   "error": {
-    "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "generic": "Das hat nicht geklappt. Prüf deine Verbindung und versuch es nochmal.",
     "validation": "Einige Angaben sind nicht gültig. Prüfe die markierten Felder.",
     "rate_limited": "Das ist viel Aktivität auf einmal. Warte einen Moment und versuche es erneut.",
     "unauthorized": "Melde dich erneut an, um fortzufahren.",
@@ -145,8 +153,8 @@
     "abuse_held": "Das wird geprüft, bevor es rausgeht."
   },
   "crash": {
-    "title": "In der Konsole ist ein Fehler aufgetreten",
-    "body": "Auf dem Server ging nichts verloren. Lade diese Ansicht neu, um weiterzumachen.",
+    "title": "Diese Ansicht funktioniert nicht mehr",
+    "body": "Gespeicherte Änderungen sind sicher. Lade neu, um weiterzumachen.",
     "retry": "Ansicht neu laden"
   },
   "toast": {

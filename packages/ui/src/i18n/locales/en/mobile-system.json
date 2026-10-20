@@ -10,15 +10,18 @@
   "notification_action_view_ticket": "View ticket",
   "notification_action_open_event": "Open event",
   "scan": {
-    "title": "Scan a ticket",
-    "hint": "Point the camera at the QR code on the attendee's ticket.",
+    "title": "Scan tickets",
+    "hint": "Hold the QR code inside the frame.",
     "gate": {
-      "title": "Camera access",
-      "body": "civfix uses the camera to read the QR code on an attendee's ticket at check-in.",
+      "title": "Allow the camera to scan tickets",
+      "body": "civfix reads the QR code on each ticket at the door. Nothing is recorded.",
       "continue": "Allow camera",
       "open_settings": "Open settings",
       "no_camera_title": "No camera found",
-      "no_camera_body": "This device has no available camera. Type the ticket code instead."
+      "no_camera_body": "This device has no camera to use. Type the ticket code on the check-in screen.",
+      "blocked_title": "The camera is off for civfix",
+      "blocked_body": "Turn it on in Settings to scan tickets, or type the code on the check-in screen.",
+      "type_code": "Type the code instead"
     }
   }
 }

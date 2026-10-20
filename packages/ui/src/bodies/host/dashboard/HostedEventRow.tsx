@@ -1,24 +1,14 @@
 import React, { memo, useCallback, useState } from "react"
-import { Image, View } from "react-native"
 import type { CleanupMemberRole, HostedEventDTO } from "@civfix/contract"
-import { safeDateFormat } from "@civfix/contract/datetime"
-import { makeThemedStyles, useTheme } from "../../../theme"
-import { Text, iconMap } from "../../../typography"
+import { eventChip } from "@civfix/contract/datetime"
+import { useTheme } from "../../../theme"
+import { iconMap } from "../../../typography"
 import type { IconName } from "../../../typography"
-import {
-  DateBadge,
-  IconButton,
-  LIST_LEADING,
-  ListRow,
-  MetaDot,
-  PopoverMenu,
-  usePopoverAnchor,
-} from "../../../primitives"
+import { Button, IconButton, PopoverMenu, usePopoverAnchor } from "../../../primitives"
 import type { AnchorRect, PopoverMenuItem } from "../../../primitives"
-import { useEventWhen, useLocale, useRelativeTime, useT } from "../../../i18n"
-import { RoleChip } from "../../RoleChip"
+import { useEventWhen, useLocale, useT } from "../../../i18n"
+import { EventRowFace } from "../../EventRow"
 import { formatHoursDisplay } from "../../formatHours"
-import { PhaseDot } from "../PhaseHeader"
 import {
   hostedEventActions,
   hostedEventHasActions,
@@ -41,14 +31,6 @@ interface MenuEntry {
   action: (event: HostedEventDTO) => void
 }
 
-type MetaTone = "warn" | "muted"
-
-interface MetaPart {
-  key: string
-  text: string
-  tone?: MetaTone
-}
-
 export interface HostedEventRowProps {
   event: HostedEventDTO
   window: HostedEventWindow
@@ -62,66 +44,6 @@ export interface HostedEventRowProps {
   onAnnounce: (event: HostedEventDTO) => void
   onDuplicate: (event: HostedEventDTO) => void
   onEdit: (event: HostedEventDTO) => void
-}
-
-const PAST_DATE_OPTIONS: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" }
-
-function MetaLine({
-  parts,
-  chip,
-  leading,
-}: {
-  parts: readonly MetaPart[]
-  chip?: React.ReactNode
-  leading?: React.ReactNode
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  return (
-    <View style={styles.subRow}>
-      {leading ? <View style={styles.subLead}>{leading}</View> : null}
-      {parts.map((part, index) => (
-        <React.Fragment key={part.key}>
-          {index > 0 ? <MetaDot color={th.colors.text3} /> : null}
-          <Text
-            variant="caption"
-            numberOfLines={1}
-            style={[
-              index === parts.length - 1 && !chip ? styles.subLast : styles.subFixed,
-              part.tone === "warn" ? styles.subWarn : null,
-              part.tone === "muted" ? styles.subMuted : null,
-            ]}
-          >
-            {part.text}
-          </Text>
-        </React.Fragment>
-      ))}
-      {chip ? (
-        <>
-          {parts.length > 0 ? <MetaDot color={th.colors.text3} /> : null}
-          {chip}
-        </>
-      ) : null}
-    </View>
-  )
-}
-
-function EventBadge({
-  startsAt,
-  timeZone,
-  coverThumbUrl,
-}: {
-  startsAt: string
-  timeZone: string | undefined
-  coverThumbUrl?: string | null
-}) {
-  const styles = useStyles()
-  if (coverThumbUrl) {
-    return (
-      <Image source={{ uri: coverThumbUrl }} style={styles.cover} accessibilityIgnoresInvertColors />
-    )
-  }
-  return <DateBadge iso={startsAt} timeZone={timeZone} />
 }
 
 export const HostedEventRow = memo(function HostedEventRow({
@@ -138,11 +60,9 @@ export const HostedEventRow = memo(function HostedEventRow({
   onDuplicate,
   onEdit,
 }: HostedEventRowProps) {
-  const styles = useStyles()
   const th = useTheme()
   const { t } = useT("event-dashboard")
   const { locale } = useLocale()
-  const { relative } = useRelativeTime()
   const [menuOpen, setMenuOpen] = useState<string>(CLOSED)
   const [menuRect, setMenuRect] = useState<AnchorRect | null>(null)
   const { ref: menuAnchorRef, measure: measureMenu } = usePopoverAnchor(setMenuRect)
@@ -171,100 +91,41 @@ export const HostedEventRow = memo(function HostedEventRow({
   const past = pastRowMeta(event)
   const underway = hostedEventStatus(event, now) === "active"
   const when = useEventWhen(hostedEventWhen(event))
-  const metaParts: MetaPart[] =
+  const { day, month } = eventChip(event.startsAt, locale, when.timeZone)
+  const time = [when.dow, when.timeWithZone].filter(Boolean).join(" ")
+
+  // The canonical event row, its info line leading with the host's part in it (or that it is running,
+  // or cancelled), then the one number this list is read for: sign-ups before, attendance and hours after.
+  const lead = past.cancelled
+    ? t("events.meta_cancelled")
+    : underway
+      ? t("events.meta_now")
+      : event.myRole === "organizer"
+        ? t("events.role_hosting")
+        : event.myRole
+          ? roleLabel(event.myRole)
+          : null
+  const fact =
     eventWindow === "past"
-      ? [
-          { key: "when", text: safeDateFormat(event.startsAt, locale, PAST_DATE_OPTIONS, event.timezone) },
-          ...(past.cancelled
-            ? [{ key: "cancelled", text: t("events.meta_cancelled"), tone: "muted" as const }]
-            : []),
-          ...(past.showedUp
-            ? [
-                {
-                  key: "showed_up",
-                  text: t("events.meta_showed_up", {
-                    checkedIn: event.checkedInCount,
-                    registered: event.registeredCount,
-                  }),
-                },
-              ]
-            : []),
-          ...(past.hoursToken === "hours"
-            ? [
-                {
-                  key: "hours",
-                  text: t("events.meta_hours", {
-                    hours: formatHoursDisplay(event.hoursCredited ?? 0, locale),
-                  }),
-                },
-              ]
-            : []),
-          ...(past.hoursToken === "not_logged"
-            ? [{ key: "hours", text: t("events.meta_hours_not_logged"), tone: "warn" as const }]
-            : []),
-        ]
-      : [
-          {
-            key: "when",
-            text: underway
-              ? t("events.meta_underway", { ago: relative(event.startsAt, now) })
-              : `${when.dow} ${when.timeWithZone}`,
-          },
-          {
-            key: "seats",
-            text:
-              capacity !== null
-                ? t("events.meta_capacity", { registered: event.registeredCount, capacity })
-                : t("events.meta_signed_up", { count: event.registeredCount }),
-          },
-          ...(event.waitlistCount > 0
-            ? [{ key: "waiting", text: t("events.meta_waiting", { count: event.waitlistCount }) }]
-            : []),
-        ]
-
-  const dot = underway ? <PhaseDot phase="live" /> : null
-
-  const chip =
-    eventWindow === "upcoming" && event.myRole && event.myRole !== "organizer" ? (
-      <RoleChip tone="neutral" label={roleLabel(event.myRole)} />
-    ) : null
+      ? past.hoursToken === "not_logged"
+        ? t("events.meta_hours_not_logged")
+        : past.hoursToken === "hours"
+          ? t("events.meta_hours", { hours: formatHoursDisplay(event.hoursCredited ?? 0, locale) })
+          : past.showedUp
+            ? t("events.meta_showed_up", { checkedIn: event.checkedInCount, registered: event.registeredCount })
+            : null
+      : underway
+        ? t("events.meta_checked_in", { checkedIn: event.checkedInCount, registered: event.registeredCount })
+        : capacity !== null
+          ? t("events.meta_capacity", { registered: event.registeredCount, capacity })
+          : t("events.meta_signed_up", { count: event.registeredCount })
 
   const menuEntries: readonly MenuEntry[] = [
-    {
-      flag: "hostTools",
-      key: "host-tools",
-      label: t("events.host_tools"),
-      icon: "Building",
-      action: onHostTools,
-    },
-    {
-      flag: "chat",
-      key: "chat",
-      label: t("events.open_chat"),
-      icon: "MessageCircle",
-      action: onOpenChat,
-    },
-    {
-      flag: "announce",
-      key: "announce",
-      label: t("events.announce"),
-      icon: "Megaphone",
-      action: onAnnounce,
-    },
-    {
-      flag: "duplicate",
-      key: "duplicate",
-      label: t("events.duplicate"),
-      icon: "Copy",
-      action: onDuplicate,
-    },
-    {
-      flag: "edit",
-      key: "edit",
-      label: t("events.edit"),
-      icon: "Pencil",
-      action: onEdit,
-    },
+    { flag: "edit", key: "edit", label: t("events.edit"), icon: "Pencil", action: onEdit },
+    { flag: "hostTools", key: "host-tools", label: t("events.host_tools"), icon: "ClipboardList", action: onHostTools },
+    { flag: "chat", key: "chat", label: t("events.open_chat"), icon: "MessageCircle", action: onOpenChat },
+    { flag: "announce", key: "announce", label: t("events.announce"), icon: "Megaphone", action: onAnnounce },
+    { flag: "duplicate", key: "duplicate", label: t("events.duplicate"), icon: "Copy", action: onDuplicate },
   ]
   const items: PopoverMenuItem[] = menuEntries
     .filter((entry) => actions[entry.flag])
@@ -272,40 +133,34 @@ export const HostedEventRow = memo(function HostedEventRow({
 
   return (
     <>
-      <ListRow
-        leading={
-          <EventBadge
-            startsAt={event.startsAt}
-            timeZone={when.timeZone}
-            coverThumbUrl={event.coverThumbUrl ?? null}
-          />
-        }
+      <EventRowFace
         title={event.title}
-        sub={<MetaLine parts={metaParts} chip={chip} leading={dot} />}
-        accessibilityLabel={t("events.open_a11y", { title: event.title })}
+        day={day}
+        month={month}
+        lead={lead}
+        leadTone={past.cancelled ? "danger" : "default"}
+        time={time}
+        fact={fact}
         onPress={open}
+        accessibilityLabel={[event.title, lead, time, fact].filter(Boolean).join(", ")}
         trailing={
-          canCheckIn || hasMenu ? (
-            <View style={styles.actions}>
-              {canCheckIn ? (
-                <IconButton
-                  icon={iconMap.QrCode}
-                  color={th.colors.text2}
-                  onPress={checkIn}
-                  accessibilityLabel={t("events.check_in_a11y", { title: event.title })}
-                />
-              ) : null}
-              {hasMenu ? (
-                <IconButton
-                  ref={menuAnchorRef}
-                  icon={iconMap.Ellipsis}
-                  color={th.colors.text3}
-                  onPress={openMenu}
-                  accessibilityLabel={t("events.actions_a11y", { title: event.title })}
-                  accessibilityState={{ expanded: menuOpen !== CLOSED }}
-                />
-              ) : null}
-            </View>
+          canCheckIn ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              label={t("events.check_in")}
+              accessibilityLabel={t("events.check_in_a11y", { title: event.title })}
+              onPress={checkIn}
+            />
+          ) : hasMenu ? (
+            <IconButton
+              ref={menuAnchorRef}
+              icon={iconMap.Ellipsis}
+              color={th.colors.text2}
+              onPress={openMenu}
+              accessibilityLabel={t("events.actions_a11y", { title: event.title })}
+              accessibilityState={{ expanded: menuOpen !== CLOSED }}
+            />
           ) : null
         }
       />
@@ -320,41 +175,3 @@ export const HostedEventRow = memo(function HostedEventRow({
     </>
   )
 })
-
-const useStyles = makeThemedStyles((t) => ({
-  actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  cover: {
-    width: LIST_LEADING,
-    height: LIST_LEADING,
-    flexShrink: 0,
-    borderRadius: t.radius.sm,
-    backgroundColor: t.colors.fill,
-  },
-  subRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  subLead: {
-    flexShrink: 0,
-    marginRight: t.space["1"],
-  },
-  subLast: {
-    flexShrink: 1,
-  },
-  subFixed: {
-    flexShrink: 0,
-  },
-  subMuted: {
-    flexShrink: 0,
-    color: t.colors.text3,
-  },
-  subWarn: {
-    flexShrink: 0,
-    ...t.type.captionStrong,
-    color: t.colors.warning,
-  },
-}))

@@ -1,17 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react"
-import { View, Pressable } from "react-native"
+import { View, StyleSheet } from "react-native"
 import { COMMON_TIMEZONES, supportedTimeZones } from "@civfix/contract/datetime"
-import {
-  makeThemedStyles,
-  useTheme,
-  focusRingProps,
-  webCursorPointer,
-  webTransition,
-  webHover,
-  MIN_TOUCH_TARGET,
-} from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { makeThemedStyles, focusRingProps, webCursorPointer } from "../theme"
+import { Text } from "../typography"
 import { TextField } from "../primitives"
+import { RadioOptionRow } from "../primitives/RadioOptionRow"
 import { useLocale, useT, useViewerTimeZone } from "../i18n"
 import { makeZoneDisplayNameCache, warmZoneDisplayNames } from "./calendarModel"
 
@@ -63,7 +56,6 @@ export interface TimezoneFieldProps {
 
 export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-form")
   const { locale } = useLocale()
   const deviceZone = useViewerTimeZone()
@@ -89,33 +81,27 @@ export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
     setOpen(false)
   }
 
+  const choices = value === deviceZone ? rows : [deviceZone, ...rows.filter((zone) => zone !== deviceZone)]
+
   return (
     <View style={styles.wrap}>
-      <View style={styles.captionRow}>
-        <Icon icon={iconMap.Globe} size="sm" color={th.colors.text3} />
-        <Text variant="caption" numberOfLines={2} style={styles.caption}>
-          {t("timezone.caption", { zone: zoneLabel })}
-        </Text>
+      <Text variant="footnote" style={styles.caption}>
+        {t("timezone.caption", { zone: zoneLabel })}
+        {value !== deviceZone ? ` ${t("timezone.device_hint", { deviceZone: deviceLabel })}` : ""}
+        {onChange ? " " : ""}
         {onChange ? (
-          <Pressable
+          <Text
+            variant="footnote"
             onPress={() => setOpen((prev) => !prev)}
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
             {...focusRingProps}
-            style={(state) => [webCursorPointer, state.pressed ? styles.pressed : null]}
+            style={[styles.changeLink, webCursorPointer]}
           >
-            <Text variant="caption" style={styles.changeLink}>
-              {t("timezone.change")}
-            </Text>
-          </Pressable>
+            {t("timezone.change")}
+          </Text>
         ) : null}
-      </View>
-
-      {value !== deviceZone ? (
-        <Text variant="caption" numberOfLines={2} style={styles.caption}>
-          {t("timezone.device_hint", { deviceZone: deviceLabel })}
-        </Text>
-      ) : null}
+      </Text>
 
       {open && onChange ? (
         <View style={styles.panel}>
@@ -128,123 +114,59 @@ export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
             autoCorrect={false}
           />
 
-          <ZoneRow
-            title={t("timezone.use_device", { deviceZone: deviceLabel })}
-            subtitle={deviceZone}
-            selected={value === deviceZone}
-            onPress={() => pick(deviceZone)}
-          />
-
-          {rows.map((zone) => (
-            <ZoneRow
-              key={zone}
-              title={displayNames.get(zone, locale)}
-              subtitle={zone}
-              selected={value === zone}
-              onPress={() => pick(zone)}
-            />
-          ))}
-
-          {rows.length === 0 ? <Text variant="caption" style={styles.caption}>{t("timezone.no_match")}</Text> : null}
+          {choices.length > 0 ? (
+            <View style={styles.box} accessibilityRole="radiogroup">
+              {choices.map((zone, index) => (
+                <React.Fragment key={zone}>
+                  {index > 0 ? <View style={styles.divider} /> : null}
+                  <RadioOptionRow
+                    label={
+                      zone === deviceZone && value !== deviceZone
+                        ? t("timezone.use_device", { deviceZone: deviceLabel })
+                        : displayNames.get(zone, locale)
+                    }
+                    sub={zone.replace(/_/g, " ")}
+                    selected={value === zone}
+                    pending={false}
+                    onPress={() => pick(zone)}
+                  />
+                </React.Fragment>
+              ))}
+            </View>
+          ) : (
+            <Text variant="footnote" style={styles.caption}>{t("timezone.no_match")}</Text>
+          )}
         </View>
       ) : null}
     </View>
   )
 }
 
-function ZoneRow({
-  title,
-  subtitle,
-  selected,
-  onPress,
-}: {
-  title: string
-  subtitle: string
-  selected: boolean
-  onPress: () => void
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityLabel={title}
-      accessibilityState={{ checked: selected }}
-      {...focusRingProps}
-      style={(state) => [
-        styles.zoneRow,
-        webCursorPointer,
-        webTransition,
-        webHover(state) ? styles.zoneRowHovered : null,
-        state.pressed ? styles.pressed : null,
-      ]}
-    >
-      <View style={styles.zoneMeta}>
-        <Text variant="footnoteStrong" numberOfLines={1} style={styles.zoneTitle}>
-          {title}
-        </Text>
-        <Text variant="caption" numberOfLines={1} style={styles.zoneSub}>
-          {subtitle}
-        </Text>
-      </View>
-      {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.action} /> : null}
-    </Pressable>
-  )
-}
-
 const useStyles = makeThemedStyles((t) => ({
   wrap: {
-    gap: t.space["1"],
-    marginTop: t.space["2"],
-  },
-  captionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: t.space["1"],
+    gap: t.space["3"],
   },
   caption: {
-    flexShrink: 1,
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   changeLink: {
+    color: t.colors.text,
     fontFamily: t.fontFamily.bodySemiBold,
-    color: t.colors.text2,
     textDecorationLine: "underline",
   },
   panel: {
-    marginTop: t.space["1"],
-    gap: t.space["1"],
+    gap: t.space["3"],
+  },
+  box: {
+    borderWidth: 1,
+    borderColor: t.colors.outline,
+    borderRadius: t.radius.md,
+    overflow: "hidden",
     backgroundColor: t.colors.surface,
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["3"],
   },
-  zoneRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["2"],
-    borderRadius: t.radius.md,
-  },
-  zoneRowHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  zoneMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  zoneTitle: {
-    color: t.colors.text,
-  },
-  zoneSub: {
-    color: t.colors.text3,
-  },
-  pressed: {
-    opacity: 0.85,
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: t.colors.separator,
+    marginLeft: t.space["4"],
   },
 }))

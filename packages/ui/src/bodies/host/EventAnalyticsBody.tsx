@@ -1,10 +1,10 @@
 import React, { useState } from "react"
 import { View } from "react-native"
 import type { AnalyticsRange } from "@civfix/contract"
-import { headingLevel, makeThemedStyles } from "../../theme"
+import { makeThemedStyles } from "../../theme"
 import { Text } from "../../typography"
 import type { AnchorRect } from "../../primitives"
-import { PopoverMenu, Button, SegmentedControl, usePopoverAnchor } from "../../primitives"
+import { Button, EmptyState, PopoverMenu, SegmentedControl, usePopoverAnchor } from "../../primitives"
 import { useMeasuredWidth } from "../../charts"
 import { useCleanup } from "../../data/hooks/cleanups"
 import { cleanupHostStanding, hasHostCapability } from "../../data/hooks/host"
@@ -12,7 +12,7 @@ import { useAuthState } from "../../data"
 import { useEventAnalytics, useHostAnalyticsSummary } from "../../data/hooks/analytics"
 import { useRelativeTime, useT } from "../../i18n"
 import { useScrollHost } from "../../shell/ScrollHost"
-import { FeedNotice } from "../FeedNotice"
+import { useNavStore } from "../../nav"
 import { HeroSkeleton, TilesSkeleton } from "./HostSkeletons"
 import {
   ALL_EVENTS_RANGE_PRESETS,
@@ -93,30 +93,25 @@ export function EventAnalyticsBody({ id }: { id: string }) {
           }}
         />
       </View>
-      <SegmentedControl
-        size="sm"
-        label={t("range.label")}
-        selected={active}
-        onSelect={(key) => setPreset(key as AnalyticsRangePreset)}
-        options={presets.map((key) => ({ key, label: t(`range.${key}`) }))}
-      />
+      {/* One event's numbers cover the whole event; a range only means something across events. */}
+      {all ? (
+        <SegmentedControl
+          size="sm"
+          label={t("range.label")}
+          selected={active}
+          onSelect={(key) => setPreset(key as AnalyticsRangePreset)}
+          options={presets.map((key) => ({ key, label: t(`range.${key}`) }))}
+        />
+      ) : null}
     </View>
   )
 
-  const header = (
-    <View style={styles.header}>
-      <Text variant="title2" accessibilityRole="header" {...headingLevel(1)}>
-        {all ? t("page.all_title") : t("page.title")}
+  const header =
+    updatedAgo === null ? null : (
+      <Text variant="footnote">
+        {updatedAgo === justNow ? t("page.updated_just_now") : t("page.updated", { when: updatedAgo })}
       </Text>
-      {updatedAgo === null ? null : (
-        <Text variant="caption">
-          {updatedAgo === justNow
-            ? t("page.updated_just_now")
-            : t("page.updated", { when: updatedAgo })}
-        </Text>
-      )}
-    </View>
-  )
+    )
 
   const picker = (
     <PopoverMenu
@@ -169,8 +164,8 @@ export function EventAnalyticsBody({ id }: { id: string }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.stack} onLayout={onLayout}>
-        {header}
         {filters}
+        {header}
         {content}
       </View>
       {picker}
@@ -185,14 +180,7 @@ export function EventAnalyticsBody({ id }: { id: string }) {
   )
 
   const errorState = (retry: () => void) => (
-    <FeedNotice
-      plain
-      icon="CloudOff"
-      title={t("state.error_title")}
-      body={t("state.error_body")}
-      actionLabel={t("card.retry")}
-      onAction={retry}
-    />
+    <EmptyState kind="error" variant="list" title={t("state.error_title")} body={t("state.error_body")} onRetry={retry} />
   )
 
   if (all) {
@@ -218,9 +206,17 @@ export function EventAnalyticsBody({ id }: { id: string }) {
 
   if (cleanup.isError) return frame(errorState(() => void cleanup.refetch()))
 
+  // Closed to this viewer: the state alone, without an event picker or range that would act on nothing.
   if (!canView) {
-    return frame(
-      <FeedNotice plain icon="Lock" title={t("state.denied_title")} body={t("state.denied_body")} />,
+    return (
+      <View style={styles.fill}>
+        <EmptyState
+          variant="detail"
+          title={t("state.denied_title")}
+          body={t("state.denied_body")}
+          {...(picked ? { cta: { label: t("host-common:state.open_event"), onPress: () => useNavStore.getState().push({ kind: "cleanup", id: picked }) } } : {})}
+        />
+      </View>
     )
   }
 
@@ -229,11 +225,14 @@ export function EventAnalyticsBody({ id }: { id: string }) {
   if (event.isError || !event.data) return frame(errorState(() => void event.refetch()))
 
   return frame(
-    <SingleEventMode data={event.data} width={stackWidth} days={presetDays(active)} now={now} />,
+    <SingleEventMode data={event.data} days={presetDays(active)} now={now} />,
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  fill: {
+    flex: 1,
+  },
   scroll: {
     flex: 1,
   },

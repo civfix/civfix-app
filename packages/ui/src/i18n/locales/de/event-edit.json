@@ -1,27 +1,26 @@
 {
   "save": {
     "button": "Änderungen speichern",
-    "saving": "Wird gespeichert...",
+    "saving": "Wird gespeichert…",
     "error": {
-      "validation": "Bitte überprüfe die Veranstaltungsdetails und versuche es erneut.",
+      "validation": "Einige Angaben sind ungültig. Korrigiere sie und speichere erneut.",
       "rate_limited": "Zu viele Versuche. Warte kurz und versuche es erneut.",
       "forbidden": "Nur Hosts, die diese Veranstaltung verwalten dürfen, können sie bearbeiten.",
-      "generic": "Speichern fehlgeschlagen. Bitte versuche es erneut."
+      "generic": "Änderungen wurden nicht gespeichert. Prüf deine Verbindung und versuch es nochmal."
     }
   },
-  "validation": {
-    "incomplete": "Eine Veranstaltung braucht Titel, Treffpunkt, Datum und Uhrzeit."
-  },
+  "validation": {},
   "unavailable": {
-    "title": "Veranstaltung nicht verfügbar",
-    "body": "Diese Veranstaltung konnte nicht geladen werden. Sie wurde möglicherweise entfernt, oder du bist offline."
+    "title": "Event konnte nicht geladen werden",
+    "body": "Es wurde vielleicht entfernt, oder du bist offline."
   },
   "denied": {
-    "title": "Nur Hosts, die diese Veranstaltung verwalten dürfen, können sie bearbeiten",
-    "body": "Bitte den Gastgeber, die Angaben zu ändern, oder trag dich auf der Veranstaltungsseite für eine Aufgabe ein."
+    "title": "Du kannst dieses Event nicht bearbeiten",
+    "body": "Nur die Gastgeber können die Details ändern.",
+    "open_event": "Event öffnen"
   },
   "signIn": {
     "title": "Melde dich an, um diese Veranstaltung zu bearbeiten",
-    "body": "Hosts, die diese Veranstaltung verwalten, können ihre Details nach der Anmeldung ändern."
+    "body": "Nur die Gastgeber des Events können die Details ändern."
   }
 }

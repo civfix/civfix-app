@@ -519,7 +519,7 @@ export function BroadcastComposer({ broadcast }: BroadcastComposerProps) {
 }
 
 const SECTION_CLASS =
-  "rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
+  "rounded-md bg-console-surface p-token-4"
 
 type PatchDraft = (patch: Partial<ComposerDraft>) => void
 
@@ -622,7 +622,7 @@ function AudienceSection({
   const { t } = useT("host-broadcasts")
   return (
     <section id="broadcast-audience" className={SECTION_CLASS}>
-      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
+      <h2 className="mb-token-3 text-headline font-semibold text-console-ink">
         {t("composer.audience")}
       </h2>
       <SegmentedControl
@@ -677,7 +677,7 @@ function ChannelsSection({
   const { t } = useT("host-broadcasts")
   return (
     <section id="broadcast-channels" className={SECTION_CLASS}>
-      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
+      <h2 className="mb-token-3 text-headline font-semibold text-console-ink">
         {t("composer.channels")}
       </h2>
       <ChipMultiSelect
@@ -715,7 +715,7 @@ function ScheduleSection({
   const { t } = useT("host-broadcasts")
   return (
     <section className={SECTION_CLASS}>
-      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
+      <h2 className="mb-token-3 text-headline font-semibold text-console-ink">
         {t("composer.schedule")}
       </h2>
       <Field
@@ -765,7 +765,7 @@ function PreviewSection({
   const { t } = useT("host-broadcasts")
   return (
     <section aria-live="polite" className={SECTION_CLASS}>
-      <h2 className="mb-token-2 font-display text-title3 font-bold text-console-ink">
+      <h2 className="mb-token-2 text-headline font-semibold text-console-ink">
         {t("composer.preview")}
       </h2>
       <p className="mb-token-2 text-footnote text-console-ink-2">

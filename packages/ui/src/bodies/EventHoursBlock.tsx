@@ -1,9 +1,8 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { MIN_TOUCH_TARGET } from "../theme/touchTarget"
-import { Avatar, ListRow, SectionHeader } from "../primitives"
+import { View } from "react-native"
+import { makeThemedStyles } from "../theme"
+import { Text } from "../typography"
+import { Button, ListRow, PersonRow, SectionHeader } from "../primitives"
 import { useAuthState, useCleanupAttendees, useEventHours } from "../data"
 import { useNavStore } from "../nav"
 import { useLocale, useT } from "../i18n"
@@ -75,32 +74,53 @@ function HostHours({
   const stopEditing = useCallback(() => setEditing(false), [])
   const startEditing = useCallback(() => setEditing(true), [])
 
-  if (entries.length === 0) return <LogHoursEditor cleanupId={cleanupId} cleanup={cleanup} />
-  if (editing) {
-    return (
-      <LogHoursEditor
-        cleanupId={cleanupId}
-        cleanup={cleanup}
-        initialEntries={entries}
-        openOnMount
-        onClose={stopEditing}
+  const styles = useStyles()
+  const { t } = useT("event-detail")
+  // One "Hours" section whatever its state: the editor before anything is credited, the people and their
+  // hours after, with Edit beside the heading.
+  const showSummary = entries.length > 0 && !editing
+  return (
+    <View style={styles.receipt}>
+      <SectionHeader
+        title={t("log_hours.section")}
+        trailing={
+          showSummary ? (
+            <Button
+              variant="tertiary"
+              size="compact"
+              edge="end"
+              label={t("log_hours.summary_edit")}
+              accessibilityLabel={t("log_hours.summary_edit_a11y")}
+              onPress={startEditing}
+            />
+          ) : undefined
+        }
       />
-    )
-  }
-  return <HoursSummaryCard cleanupId={cleanupId} entries={entries} onEdit={startEditing} />
+      {entries.length === 0 ? (
+        <LogHoursEditor cleanupId={cleanupId} cleanup={cleanup} openOnMount />
+      ) : editing ? (
+        <LogHoursEditor
+          cleanupId={cleanupId}
+          cleanup={cleanup}
+          initialEntries={entries}
+          openOnMount
+          onClose={stopEditing}
+        />
+      ) : (
+        <HoursSummaryCard cleanupId={cleanupId} entries={entries} />
+      )}
+    </View>
+  )
 }
 
 function HoursSummaryCard({
   cleanupId,
   entries,
-  onEdit,
 }: {
   cleanupId: string
   entries: readonly LoggedHoursEntry[]
-  onEdit: () => void
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-detail")
   const { locale } = useLocale()
   const { user } = useAuthState()
@@ -115,35 +135,15 @@ function HoursSummaryCard({
   const total = useMemo(() => entries.reduce((sum, entry) => sum + entry.hours, 0), [entries])
 
   return (
-    <View style={styles.card}>
-      <Text variant="captionStrong" style={styles.eyebrow}>{t("log_hours.summary_eyebrow")}</Text>
-
-      <View style={styles.totalRow}>
-        <View style={styles.tile}>
-          <Icon icon={iconMap.Award} size="sm" color={th.colors.success} />
-        </View>
-        <View style={styles.totalCol}>
-          <Text variant="headline" style={styles.totalValue}>
-            {t("log_hours.summary_total", { hours: formatHoursDisplay(total, locale) })}
-          </Text>
-          <Text variant="caption" style={styles.totalCount}>
-            {t("log_hours.summary_count", { count: entries.length })}
-          </Text>
-        </View>
-        <Pressable
-          onPress={onEdit}
-          accessibilityRole="button"
-          accessibilityLabel={t("log_hours.summary_edit_a11y")}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.editTarget, pressed ? styles.pressed : null]}
-        >
-          <Text variant="footnoteStrong" style={styles.editText}>{t("log_hours.summary_edit")}</Text>
-        </Pressable>
-      </View>
-
-      {rosterSettled ? (
-        <View style={styles.people}>
-          {entries.map((entry) => {
+    <View>
+      <Text variant="body" style={styles.total}>
+        {t("log_hours.summary_line", {
+          hours: t("volunteer-hours:ledger.hours_unit", { count: total, hours: formatHoursDisplay(total, locale) }),
+          count: entries.length,
+        })}
+      </Text>
+      {rosterSettled
+        ? entries.map((entry) => {
             const subject = hoursRowSubject(entry, byId)
             const attendee = subject.kind === "attendee" ? subject.attendee : undefined
             const name = attendee
@@ -153,26 +153,18 @@ function HoursSummaryCard({
               : subject.kind === "official"
                 ? t("log_hours.row_official")
                 : t("log_hours.row_unknown")
-            return (
-              <View key={entry.userId} style={styles.personRow}>
-                <Avatar
-                  name={name}
-                  seed={entry.userId}
-                  photoUrl={attendee?.avatarUrl ?? null}
-                  gradient={attendee?.avatar ?? null}
-                  size={24}
-                />
-                <Text variant="footnoteStrong" style={styles.personName} numberOfLines={1}>
-                  {name}
-                </Text>
-                <Text variant="footnoteStrong" style={styles.personHours}>
-                  {t("volunteer-hours:ledger.hours_unit", { count: entry.hours, hours: formatHoursDisplay(entry.hours, locale) })}
-                </Text>
-              </View>
+            const hours = (
+              <Text variant="headline" numeric>
+                {t("volunteer-hours:ledger.hours_unit", { count: entry.hours, hours: formatHoursDisplay(entry.hours, locale) })}
+              </Text>
             )
-          })}
-        </View>
-      ) : null}
+            return attendee ? (
+              <PersonRow key={entry.userId} person={attendee} nameLabel={name} trailing={hours} />
+            ) : (
+              <ListRow key={entry.userId} title={name} trailing={hours} inset="none" />
+            )
+          })
+        : null}
     </View>
   )
 }
@@ -232,76 +224,14 @@ function AttendeeReceipt({
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  card: {
-    marginTop: t.space["3"],
-    padding: t.space["4"],
-    gap: t.space["2"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-  },
-  eyebrow: {
-    color: t.colors.text3,
-  },
-  totalRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-  },
-  tile: {
-    width: 34,
-    height: 34,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
-  },
-  totalCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  totalValue: {
-    color: t.colors.text,
-  },
-  totalCount: {
+  total: {
     color: t.colors.text2,
+    marginBottom: t.space["1"],
   },
-  editTarget: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  editText: {
-    color: t.colors.text,
-  },
-  people: {
-    gap: t.space["2"],
-  },
-  personRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
-  personName: {
-    flex: 1,
-    minWidth: 0,
-    color: t.colors.text,
-  },
-  personHours: {
-    flexShrink: 0,
-    color: t.colors.text2,
-  },
-
   receipt: {
     marginTop: t.space["6"],
   },
   flatRowText: {
     color: t.colors.text2,
-  },
-
-  pressed: {
-    opacity: 0.85,
   },
 }))

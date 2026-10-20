@@ -110,7 +110,7 @@ function ConfirmPanel({
         )}
       >
         <div className="flex flex-col gap-token-3 p-token-5">
-          <h2 id={titleId} className="font-display text-title3 font-bold text-console-ink">
+          <h2 id={titleId} className="text-title3 font-semibold text-console-ink">
             {title}
           </h2>
           {banner ? (
@@ -169,8 +169,8 @@ function ConfirmPanel({
             </label>
           ) : null}
         </div>
-        <footer className="flex items-center justify-end gap-token-2 border-t border-console-line bg-console-tint px-token-5 py-token-3">
-          <ConsoleButton variant="ghost" size="sm" onClick={onCancel}>
+        <footer className="flex items-center justify-end gap-token-2 px-token-5 pb-token-5">
+          <ConsoleButton variant="outline" size="sm" onClick={onCancel}>
             {cancelLabel ?? t("action.cancel")}
           </ConsoleButton>
           <ConsoleButton

@@ -178,8 +178,8 @@ export function SettingsScreen() {
 
   return (
     <div className="flex flex-col gap-token-5">
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("registration.title")}
         </h2>
         <div className="flex flex-col gap-token-4">
@@ -231,8 +231,8 @@ export function SettingsScreen() {
         </div>
       </section>
 
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("messaging.title")}
         </h2>
         <div className="flex flex-col gap-token-4">
@@ -276,8 +276,8 @@ export function SettingsScreen() {
       </section>
 
       {canLinkOrg ? (
-        <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-          <h2 className="mb-token-1 font-display text-title3 font-bold text-console-ink">
+        <section className="rounded-md bg-console-surface p-token-4">
+          <h2 className="mb-token-1 text-headline font-semibold text-console-ink">
             {to("event_link.title", { defaultValue: "Organization" })}
           </h2>
           <p className="mb-token-4 text-footnote text-console-ink-3">
@@ -339,8 +339,8 @@ export function SettingsScreen() {
         </section>
       ) : null}
 
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("donations.title")}
         </h2>
         <Field
@@ -371,29 +371,22 @@ export function SettingsScreen() {
         </ConsoleButton>
       </div>
 
-      <section className="rounded-md border border-console-bloom-strong/40 bg-console-bloom-soft p-token-4">
-        <h2 className="mb-token-2 font-display text-title3 font-bold text-console-bloom-strong">
-          {t("danger.title")}
-        </h2>
-        <p className="mb-token-3 text-footnote text-console-ink-2">{t("danger.body")}</p>
-        <ConsoleButton
-          variant="destructive"
-          size="sm"
-          disabled={event.status === "cancelled"}
-          onClick={() => setConfirmCancel(true)}
-        >
-          {t("danger.cancel_event")}
-        </ConsoleButton>
-      </section>
+      {event.status === "cancelled" ? null : (
+        <section className="flex flex-col items-start gap-token-1">
+          <ConsoleButton variant="ghost" size="sm" className="-ml-token-3 text-console-bloom-strong" onClick={() => setConfirmCancel(true)}>
+            {t("danger.cancel_event")}
+          </ConsoleButton>
+          <p className="text-footnote text-console-ink-2">{t("danger.body")}</p>
+        </section>
+      )}
 
       <ConfirmModal
         open={confirmCancel}
         severity="danger"
         title={t("danger.confirm_title")}
         body={t("danger.confirm_body")}
-        banner={t("danger.confirm_banner")}
         reasonField={{ label: t("danger.reason"), required: false }}
-        agreement={{ label: t("danger.agreement") }}
+        cancelLabel={t("danger.keep")}
         confirmLabel={t("danger.cancel_event")}
         busy={cancelEvent.isPending}
         onCancel={() => setConfirmCancel(false)}

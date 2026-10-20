@@ -25,7 +25,7 @@
     "share_a11y": "Einen Link zu dieser Organisation teilen"
   },
   "breadcrumb": {
-    "events": "Veranstaltungen"
+    "events": "Deine Events"
   },
   "not_found_title": "Organisation nicht gefunden",
   "not_found_body": "Diese Organisation existiert nicht, oder du bist kein Mitglied mehr.",
@@ -42,18 +42,20 @@
     "title": "Organisation",
     "events": "Veranstaltungen",
     "members": "Mitglieder",
-    "created": "Erstellt",
     "donation_link": "Spendenlink",
-    "no_donation_link": "Kein Spendenlink",
-    "add_donation_link": "Link hinzufügen",
-    "edit_donation_link": "Link bearbeiten",
+    "no_donation_link": "Nicht festgelegt",
     "verification": "Verifizierung",
-    "about": "Über uns",
-    "edit": "Profil bearbeiten",
     "no_description": "Noch keine Beschreibung. Erzähl, was diese Organisation macht.",
     "public_title": "Öffentliche Seite",
-    "public_body": "Alle mit dem Link sehen euer Logo, eure Beschreibung, eure Links und das Verifizierungsabzeichen.",
-    "your_role": "Deine Rolle"
+    "verification_unverified": "Nicht verifiziert",
+    "verification_pending": "Verifizierung läuft",
+    "verification_verified": "Verifiziert",
+    "verification_rejected": "Verifizierung abgelehnt",
+    "role_owner": "Du bist Inhaber*in",
+    "role_admin": "Du bist Admin",
+    "role_member": "Du bist Mitglied",
+    "members_count_one": "{{count}} Mitglied",
+    "members_count_other": "{{count}} Mitglieder"
   },
   "members": {
     "title": "Mitglieder",
@@ -62,7 +64,7 @@
     "subtitle": "Inhaber*innen verwalten Rollen, Admins kümmern sich um Profil und Veranstaltungen, Mitglieder sehen die Mitgliederliste.",
     "you": "Du",
     "empty_title": "Noch keine Mitglieder",
-    "empty_body": "Lade dein Team ein, damit ihr unter dieser Organisation gemeinsam Veranstaltungen ausrichten könnt."
+    "empty_body": "Lade Mitglieder ein, damit sie unter dieser Organisation veranstalten können."
   },
   "events": {
     "upcoming": "Kommende Veranstaltungen",
@@ -76,7 +78,7 @@
     "load_more_upcoming_a11y": "Mehr kommende Veranstaltungen laden",
     "load_more_past_a11y": "Mehr vergangene Veranstaltungen laden",
     "title": "Veranstaltungen",
-    "subtitle": "Mit dieser Organisation verknüpfte Veranstaltungen. Verknüpfen kannst du eine in ihren Einstellungen unter Organisation.",
+    "subtitle": "Verknüpfe ein Event in seinen Einstellungen unter Organisation.",
     "empty_title": "Noch keine verknüpften Veranstaltungen",
     "empty_body": "Erstelle eine Veranstaltung, öffne ihre Einstellungen und wähle unter Organisation diese Organisation aus. Verknüpfte Veranstaltungen zeigen Namen und Verifizierungsabzeichen der Organisation."
   },
@@ -106,7 +108,7 @@
     "website_hint": "Muss mit https:// beginnen",
     "website_invalid": "Gib eine vollständige https://-Adresse ein.",
     "social_title": "Social-Media-Links",
-    "social_body": "Nur der Handle; den Link bauen wir. Alles optional.",
+    "social_body": "Gib nur den Handle ein; civfix baut den Link. Alles optional.",
     "whatsapp_invalid": "Nummer mit Ländervorwahl eingeben, nur Ziffern.",
     "handle_invalid": "Handles bestehen aus Buchstaben, Zahlen, Punkten und Unterstrichen.",
     "create_action": "Organisation erstellen",
@@ -125,7 +127,7 @@
     "description_hint": "Was ihr tut und für wen. Erscheint auf eurer öffentlichen Seite.",
     "website": "Website",
     "https_hint": "Muss mit https:// beginnen",
-    "social_hint": "Nur der Handle; den Link bauen wir. Alles optional.",
+    "social_hint": "Gib nur den Handle ein; civfix baut den Link. Alles optional.",
     "logo_change": "Logo ändern",
     "logo_uploading": "Wird hochgeladen…",
     "logo_remove": "Logo entfernen",
@@ -136,7 +138,7 @@
     "discard": "Verwerfen",
     "saved": "Organisation gespeichert",
     "retry": "Erneut versuchen",
-    "denied_title": "Kein Admin hier",
+    "denied_title": "Nur Inhaber und Admins können Einstellungen ändern",
     "denied_body": "Nur Inhaberin und Admins einer Organisation können ihre Einstellungen ändern.",
     "error_name": "Ein Name ist erforderlich.",
     "error_description": "Diese Beschreibung ist zu lang.",
@@ -169,25 +171,27 @@
     "footer_console": "Du leitest eine Organisation? <0>Host-Konsole öffnen</0>."
   },
   "accept": {
-    "signed_out_title": "Melde dich an, um deine Einladung anzunehmen",
-    "signed_out_body": "Verwende die E-Mail-Adresse, an die die Einladung ging. Nach der Anmeldung kommst du direkt hierher zurück.",
+    "signed_out_title": "Melde dich an, um die Einladung anzunehmen",
+    "signed_out_body": "Nutze die E-Mail-Adresse, an die die Einladung ging. Danach kommst du hierher zurück.",
     "sign_in": "Anmelden",
     "title": "Einladung zur Organisation",
-    "heading": "Du wurdest eingeladen, einer Organisation beizutreten",
-    "body": "Wenn du annimmst, wirst du Teil des Teams: Du siehst die Veranstaltungen und die Konsole der Organisation und kannst in ihrem Namen Veranstaltungen ausrichten.",
+    "heading": "Diese Einladung annehmen?",
+    "body": "Du kannst unter ihrem Namen veranstalten und ihre Mitglieder sehen.",
     "not_now": "Nicht jetzt",
     "action": "Einladung annehmen",
     "joined": "Du bist {{name}} beigetreten",
     "joined_as_owner": "Du bist Inhaber*in.",
     "joined_as_admin": "Du bist Admin.",
     "joined_as_member": "Du bist Mitglied.",
-    "error_invalid_title": "Diese Einladung ist ungültig oder wurde zurückgezogen",
-    "error_invalid_body": "Prüfe, ob du mit der E-Mail-Adresse angemeldet bist, an die die Einladung ging, oder bitte die Organisation um eine neue.",
+    "error_invalid_title": "Diese Einladung gilt nicht mehr",
+    "error_invalid_body": "Sie wurde benutzt, zurückgezogen oder an ein anderes Konto geschickt. Bitte die Organisation um eine neue.",
     "error_expired_title": "Diese Einladung ist abgelaufen",
     "error_expired_body": "Bitte die Organisation um eine neue Einladung.",
     "error_wrong_email_title": "Diese Einladung ging an eine andere E-Mail-Adresse",
     "error_wrong_email_body": "Melde dich mit der Adresse an, an die sie ging, und öffne den Link dann erneut.",
-    "error_other_body": "Es wurde nichts geändert. Du kannst es erneut versuchen."
+    "error_other_body": "Die Einladung wurde nicht angenommen. Versuch es nochmal.",
+    "error_incomplete_title": "Dieser Einladungslink ist unvollständig",
+    "error_incomplete_body": "Öffne den Link aus der Einladungs-E-Mail erneut."
   },
   "switcher": {
     "label": "Organisationen",
@@ -196,7 +200,7 @@
   },
   "create": {
     "title": "Neue Organisation",
-    "subtitle": "Richte Veranstaltungen unter einem gemeinsamen Namen aus, lade dein Team ein und lass dich verifizieren."
+    "subtitle": "Events einer Organisation zeigen ihren Namen und ihr Abzeichen."
   },
   "invite": {
     "action": "Einladen",
@@ -206,7 +210,7 @@
     "by_email": "E-Mail",
     "handle": "Handle",
     "email": "E-Mail-Adresse",
-    "email_hint": "Wir schicken der Person eine Einladung per E-Mail. Sie läuft in {{days}} Tagen ab.",
+    "email_hint": "Sie bekommen eine E-Mail-Einladung. Sie läuft in {{days}} Tagen ab.",
     "handle_hint": "Der @Handle in ihrem civfix-Profil.",
     "role": "Rolle",
     "role_admin_hint": "Admins bearbeiten das Profil, beantragen die Verifizierung und laden Mitglieder ein.",
@@ -222,7 +226,7 @@
     "sent_hint": "Zum Annehmen meldet sich die Person mit der eingeladenen Adresse bei civfix an. Du kannst die Einladung in der Liste der offenen Einladungen zurückziehen.",
     "another": "Weitere Person einladen",
     "done": "Fertig",
-    "error_not_found": "Zu diesem Handle haben wir niemanden gefunden.",
+    "error_not_found": "Kein Konto passt zu diesem Handle.",
     "error_conflict": "Diese Person ist schon Mitglied oder hat schon eine offene Einladung."
   },
   "role": {
@@ -259,21 +263,21 @@
   },
   "next": {
     "title": "Nächste Schritte",
-    "welcome_title": "{{name}} ist startklar. Nächste Schritte:",
+    "welcome_title": "{{name}} einrichten",
     "progress": "{{done}} von {{total}} erledigt",
     "dismiss": "Ausblenden",
     "done": "Erledigt",
     "profile_title": "Profil vervollständigen",
     "profile_body": "Füge ein Logo und eine Beschreibung hinzu, damit man euch auf der öffentlichen Seite erkennt.",
-    "members_title": "Lade dein Team ein",
+    "members_title": "Mitglieder einladen",
     "members_body": "Admins können Veranstaltungen leiten und das Profil bearbeiten, Mitglieder sehen die Mitgliederliste.",
     "verification_title": "Verifizierung beantragen",
     "verification_body": "Ein Abzeichen bei jeder Veranstaltung, die ihr ausrichtet.",
     "events_title": "Veranstaltung verknüpfen",
     "events_body": "Öffne die Einstellungen einer Veranstaltung und wähle unter Organisation diese Organisation aus."
   },
-  "no_access_title": "Nur für Inhaber*innen und Admins",
-  "no_access_body": "Bitte Inhaber*innen oder Admins dieser Organisation, die Änderung vorzunehmen.",
+  "no_access_title": "Nur Inhaber und Admins können das ändern",
+  "no_access_body": "Frag eine*n Inhaber*in oder Admin von {{org}}.",
   "settings": {
     "intro": "Änderungen erscheinen auf der öffentlichen Seite und bei jeder Veranstaltung, die mit dieser Organisation verknüpft ist."
   },
@@ -284,13 +288,13 @@
   },
   "verification": {
     "verified_title": "Diese Organisation ist verifiziert",
-    "verified_body": "Eure Veranstaltungen tragen ein Verifizierungsabzeichen, dem man vertrauen kann.",
+    "verified_body": "Deine Events zeigen ein Verifiziert-Abzeichen.",
     "pending_title": "Antrag in Prüfung",
-    "pending_body": "Wir prüfen deine Dokumente und benachrichtigen dich, sobald eine Entscheidung vorliegt, meist innerhalb weniger Werktage.",
+    "pending_body": "civfix prüft deine Unterlagen. Du bekommst eine Benachrichtigung mit der Entscheidung, meist innerhalb weniger Werktage.",
     "rejected_title": "Antrag nicht genehmigt",
     "rejected_body": "Sieh dir den Grund unten an, ergänze, was fehlt, und beantrage die Verifizierung mit aktualisierten Dokumenten erneut.",
     "unverified_title": "Noch nicht verifiziert",
-    "unverified_body": "Mit der Verifizierung bekommen eure Veranstaltungen ein Abzeichen. Sag uns, welche Art von Organisation ihr seid, und hänge einen Nachweis an.",
+    "unverified_body": "Verifizierung fügt deinen Events ein Abzeichen hinzu. Wähle die Art der Organisation und füge Nachweise bei.",
     "submitted": "Eingereicht",
     "reviewed": "Geprüft",
     "reason": "Grund",
@@ -305,10 +309,10 @@
     "ein_hint": "Format XX-XXXXXXX. Beschleunigt die Prüfung.",
     "ein_invalid": "Gib die 9-stellige EIN im Format XX-XXXXXXX ein.",
     "field_documents": "Dokumente",
-    "documents_hint": "Fotos oder Scans (Bilder) von IRS-Bescheid, Satzung, Briefkopf oder Behördenausweis, bis zu {{max}}. Nur unser Prüfteam sieht sie.",
+    "documents_hint": "Fotos oder Scans deines Steuerbescheids, deiner Satzung, deines Briefkopfs oder eines amtlichen Ausweises, bis zu {{max}}. Nur civfix-Prüfer sehen sie.",
     "documents_required": "Hänge mindestens ein Dokument an.",
     "field_note": "Hinweis für das Prüfteam",
-    "note_placeholder": "Alles, was uns hilft, die Dokumente dieser Organisation zuzuordnen.",
+    "note_placeholder": "Alles, was Prüfern hilft, die Unterlagen zuzuordnen.",
     "submit": "Zur Prüfung einreichen",
     "confirm_title": "Zur Prüfung einreichen?",
     "confirm_body_one": "Art der Organisation: {{kind}}, mit {{count}} angehängtem Dokument. Während der Prüfung kannst du den Antrag nicht bearbeiten.",
@@ -316,8 +320,8 @@
     "submitted_toast": "Antrag eingereicht"
   },
   "portfolio": {
-    "empty_title": "Als Organisation ausrichten",
-    "empty_body": "Eine Organisation ist eine gemeinsame Identität für einen Verein, eine Behörde oder eine Gemeinschaftsgruppe: Veranstaltungen tragen ihren Namen und ihr Abzeichen, und dein Team richtet sie gemeinsam aus.",
+    "empty_title": "Organisationen",
+    "empty_body": "Unter gemeinsamem Namen veranstalten: Events zeigen Namen und Abzeichen, Mitglieder können mit veranstalten.",
     "empty_cta": "Organisation erstellen"
   },
   "event_link": {
@@ -330,5 +334,6 @@
     "personal_hint": "Persönliche Veranstaltungen laufen unter deinem eigenen Namen.",
     "none": "Du bist noch nicht Inhaber*in oder Admin einer Organisation.",
     "create": "Organisation erstellen"
-  }
+  },
+  "no_access_exit": "Zur Übersicht"
 }
