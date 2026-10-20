@@ -84,16 +84,16 @@ describe("edit profile: one form, one Save", () => {
 })
 
 describe("settings feedback stays where it happened", () => {
-  it("keeps a failed privacy save under the switch that failed", () => {
+  it("keeps a failed privacy save under the switch that failed, with its helper still there", () => {
     const src = read("../SettingsPrivacyBody.tsx")
-    expect(src).toContain('failedKey === key ? { sub: t("save_error"), subTone: "danger" as const }')
+    expect(src).toContain('({ sub: helper, error: failedKey === key ? t("save_error") : undefined })')
     expect(src).not.toContain("toast")
   })
 
   it("keeps a failed notification save on screen until the next save succeeds", () => {
     const src = read("../NotificationPrefsBody.tsx")
     expect(src).toContain("onError: () => setFailedKey(key), onSuccess: () => setFailedKey(null)")
-    expect(src).toContain('failedKey === key ? { sub: t("save_error"), subTone: "danger" as const }')
+    expect(src).toContain('({ sub: helper, error: failedKey === key ? t("save_error") : undefined })')
   })
 
   it("handles an About link that rejects or has no host capability", () => {
@@ -139,6 +139,18 @@ describe("delete-account dialog", () => {
 
   it("keeps the contested copy line as its own key for product and counsel", () => {
     expect(src).toContain('"warn.contentRemains"')
+  })
+
+  it("lists every consequence the erasure performs, and says the deletion happened", () => {
+    for (const key of ["identity", "events", "organizations", "transcripts", "invitations", "messages"]) {
+      expect(src).toContain(`"consequence.${key}"`)
+    }
+    expect(src).toContain('() => toast.show(t("done"))')
+  })
+
+  it("gives an account with no email a way out instead of a dead end", () => {
+    expect(src).toContain("privacyRequestMailto(")
+    expect(src).toContain('label={t("request.action")}')
   })
 })
 

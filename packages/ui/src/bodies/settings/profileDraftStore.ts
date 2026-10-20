@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { registerViewerScopedDrafts } from "../../viewerScope"
 import type { ProfileDraft } from "./profileEditorModel"
 
 /**
@@ -21,3 +22,7 @@ export const useProfileDraftStore = create<ProfileDraftState>((set) => ({
       return { drafts: rest }
     }),
 }))
+
+registerViewerScopedDrafts(useProfileDraftStore, {
+  discard: () => useProfileDraftStore.setState({ drafts: {} }),
+})
