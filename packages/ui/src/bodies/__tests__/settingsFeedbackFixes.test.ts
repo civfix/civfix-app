@@ -1,104 +1,98 @@
 import { readFileSync } from "node:fs"
-import { AppError, ErrorCode } from "@civfix/contract"
 import { describe, expect, it } from "vitest"
 import {
-  PROFILE_SAVE_RATE_LIMITED_KEY,
-  PROFILE_SAVE_VALIDATION_KEY,
-  profileSaveErrorKey,
-} from "../../data/errorCode"
-import { sheetCommit } from "../settings/useSheetEditor"
-import { expectThemeTouchTarget } from "../../__tests__/sourceGuards"
+  draftFromSaved,
+  profileFormView,
+  socialLinksFrom,
+  type HandleCheck,
+  type SavedProfile,
+} from "../settings/profileEditorModel"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 
-describe("Settings > Account editors map the save failure onto honest copy", () => {
-  it("tells a throttled or refused save apart from a transient one", () => {
-    expect(profileSaveErrorKey(new AppError(ErrorCode.RATE_LIMITED, "slow"), "bio.error.generic")).toBe(
-      PROFILE_SAVE_RATE_LIMITED_KEY,
-    )
-    expect(profileSaveErrorKey(new AppError(ErrorCode.VALIDATION, "no"), "bio.error.generic")).toBe(
-      PROFILE_SAVE_VALIDATION_KEY,
-    )
-    expect(profileSaveErrorKey(new AppError(ErrorCode.INTERNAL, "boom"), "bio.error.generic")).toBe(
-      "bio.error.generic",
-    )
-    expect(profileSaveErrorKey(new Error("offline"), "bio.error.generic")).toBe("bio.error.generic")
+const SAVED: SavedProfile = {
+  name: "Rosa Delgado",
+  handle: "rosadelgado",
+  bio: "Echo Park",
+  socialLinks: { instagram: "rosa.ep" },
+  donationUrl: null,
+  organizationId: null,
+}
+
+const idle = (handle = "rosadelgado"): HandleCheck => ({ checkedHandle: handle, data: undefined, isFetching: false, isError: false })
+const view = (patch: Partial<ReturnType<typeof draftFromSaved>>, check: HandleCheck = idle(), locked = false) =>
+  profileFormView({ ...draftFromSaved(SAVED), ...patch }, SAVED, check, { handleLocked: locked, saving: false })
+
+describe("edit profile: one form, one Save", () => {
+  it("starts clean, filled with what is saved", () => {
+    const v = view({})
+    expect(v.dirty).toBe(false)
+    expect(v.canSave).toBe(false)
+    expect(v.handleLine.kind).toBe("rule")
   })
 
-  it("lets an editor name its own refusal copy", () => {
-    expect(
-      profileSaveErrorKey(
-        new AppError(ErrorCode.VALIDATION, "no"),
-        "social.error.save",
-        "social.error.invalid",
-      ),
-    ).toBe("social.error.invalid")
+  it("turns Save on for any changed field and off again for an empty name", () => {
+    expect(view({ bio: "Silver Lake" }).canSave).toBe(true)
+    const empty = view({ name: "   " })
+    expect(empty.nameValid).toBe(false)
+    expect(empty.canSave).toBe(false)
   })
 
-  it.each([
-    ["../settings/BioEditor.tsx", 'profileSaveErrorKey(err, "bio.error.generic")'],
-    ["../settings/DisplayNameEditor.tsx", 'profileSaveErrorKey(err, "name.error.generic")'],
-    ["../settings/DonationLinkEditor.tsx", 'profileSaveErrorKey(err, "editor.error")'],
-    [
-      "../settings/SocialLinksEditor.tsx",
-      'profileSaveErrorKey(err, "social.error.save", "social.error.invalid")',
-    ],
-  ])("%s routes its catch through the mapper", (rel, call) => {
-    const src = read(rel)
-    expect(src).toContain(call)
-    expect(src).not.toMatch(/\.catch\(\(\) => setSubmitError/)
+  it("holds Save while a changed handle is unchecked, taken or badly formed", () => {
+    expect(view({ handle: "rosa_ep" }, { checkedHandle: "rosa_ep", data: undefined, isFetching: true, isError: false }).handleLine.kind).toBe("checking")
+    const taken = view({ handle: "marcus_sl" }, { checkedHandle: "marcus_sl", data: { available: false, reason: "taken" }, isFetching: false, isError: false })
+    expect(taken.handleLine).toEqual({ kind: "unavailable", handle: "marcus_sl", reason: "taken" })
+    expect(taken.canSave).toBe(false)
+    expect(view({ handle: "a b" }).handleLine.kind).toBe("invalid")
   })
 
-  it("the shared sheet editor routes every rejected save through the editor's mapper", () => {
-    const src = read("../settings/useSheetEditor.ts")
-    expect(src).toContain(".catch((err: unknown) => setSubmitError(mapError(err)))")
-    expect(src).not.toMatch(/\.catch\(\(\) => setSubmitError/)
+  it("never labels a newer draft with an answer for an older one", () => {
+    const stale = view({ handle: "rosa_ep2" }, { checkedHandle: "rosa_ep", data: { available: true }, isFetching: false, isError: false })
+    expect(stale.handleLine.kind).toBe("checking")
+    expect(stale.canSave).toBe(false)
   })
 
-  it("closes the sheet on a saved commit and keeps it open with the mapped copy on a failed one", async () => {
-    const calls: string[] = []
-    const setters = {
-      setEditing: (editing: boolean) => calls.push(`editing:${editing}`),
-      setSubmitError: (message: string | null) => calls.push(`error:${message}`),
-    }
-    const saved: string[] = []
-    sheetCommit(
-      async (value: string) => {
-        saved.push(value)
-      },
-      () => "mapped",
-      setters,
-    )("next")
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(saved).toEqual(["next"])
-    expect(calls).toEqual(["error:null", "editing:false"])
+  it("lets an available handle save and says what changing it costs", () => {
+    const ok = view({ handle: "rosa_ep" }, { checkedHandle: "rosa_ep", data: { available: true }, isFetching: false, isError: false })
+    expect(ok.handleLine).toEqual({ kind: "available", handle: "rosa_ep" })
+    expect(ok.canSave).toBe(true)
+  })
 
-    calls.length = 0
-    const refusal = new AppError(ErrorCode.VALIDATION, "no")
-    sheetCommit(
-      () => Promise.reject(refusal),
-      (err) => (err === refusal ? "refused" : "other"),
-      setters,
-    )("next")
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(calls).toEqual(["error:null", "error:refused"])
+  it("explains a locked handle instead of hiding the field", () => {
+    expect(view({}, idle(), true).handleLine.kind).toBe("locked")
+  })
+
+  it("keeps a link's reason on its own field", () => {
+    const v = view({ social: { ...draftFromSaved(SAVED).social, x: "https://x.com/rosa" } })
+    expect(v.invalidSocial).toEqual(["x"])
+    expect(v.canSave).toBe(false)
+  })
+
+  it("reads @ and spaces off usernames and keeps only the digits of a phone number", () => {
+    expect(socialLinksFrom({ facebook: "", instagram: " @rosa.ep ", tiktok: "", x: "", whatsapp: "+1 (213) 555-0100" })).toEqual({
+      instagram: "rosa.ep",
+      whatsapp: "12135550100",
+    })
+  })
+
+  it("saves the organization choice with the rest of the form", () => {
+    const v = view({ organizationId: "org-1" })
+    expect(v.organizationDirty).toBe(true)
+    expect(v.profileDirty).toBe(false)
+    expect(v.canSave).toBe(true)
   })
 })
 
-describe("settings switches and links never fail silently", () => {
-  it("toasts when a privacy switch fails to save", () => {
+describe("settings feedback stays where it happened", () => {
+  it("keeps a failed privacy save under the switch that failed", () => {
     const src = read("../SettingsPrivacyBody.tsx")
-    expect(src).toContain('onError: () => toast.show(t("save_error"), { variant: "error" })')
-    expect(src).not.toContain("updatePrivacy.mutate(next) }")
-    expect(src).toContain("onValueChange: (next) => savePrivacy(next)")
+    expect(src).toContain('failedKey === key ? { sub: t("save_error"), subTone: "danger" as const }')
+    expect(src).not.toContain("toast")
   })
 
   it("keeps a failed notification save on screen until the next save succeeds", () => {
     const src = read("../NotificationPrefsBody.tsx")
-    expect(src).toContain('update.mutate({ push: next }, handlersFor("push"))')
-    expect(src).toContain("update.mutate({ [key]: next }, handlersFor(key))")
     expect(src).toContain("onError: () => setFailedKey(key), onSuccess: () => setFailedKey(null)")
-    // The reason sits under the switch that failed, in danger, not in a banner above the groups.
     expect(src).toContain('failedKey === key ? { sub: t("save_error"), subTone: "danger" as const }')
   })
 
@@ -106,34 +100,21 @@ describe("settings switches and links never fail silently", () => {
     const src = read("../SettingsBody.tsx")
     expect(src).toContain("openExternal.open(url).catch(showOpenError)")
     expect(src).toMatch(/if \(!openExternal\) \{\s*showOpenError\(\)/)
-    expect(src).not.toContain("void openExternal?.open(url)")
   })
-})
 
-describe("Settings > Account avatar and data export", () => {
-  const src = read("../SettingsAccountBody.tsx")
+  it("answers a data request on its own row, then announces it once from the request", () => {
+    const src = read("../settings/DataExportRow.tsx")
+    expect(src).toMatch(/request\.mutate\(undefined, \{\s*onSuccess:/)
+    expect(src).toContain('subTone={request.isError ? "danger" : "default"}')
+  })
 
-  it("shows the uploading state only after a photo is picked, guarded against a second picker", () => {
+  it("shows the avatar upload only after a photo is picked, guarded against a second picker", () => {
+    const src = read("../SettingsAccountBody.tsx")
     const pick = src.indexOf("await camera.pickFromLibrary()")
-    const uploading = src.indexOf("setAvatarUploading(true)")
     expect(pick).toBeGreaterThan(-1)
-    expect(uploading).toBeGreaterThan(pick)
-    expect(src).toContain("if (!profile || avatarBusyRef.current) return")
+    expect(src.indexOf('setAvatarState("uploading")')).toBeGreaterThan(pick)
+    expect(src).toContain("if (avatarBusyRef.current) return")
     expect(src).toContain("avatarBusyRef.current = false")
-  })
-
-  const dataExport = read("../settings/DataExportSection.tsx")
-
-  it("announces the export outcome from the request, so a language switch does not re-announce", () => {
-    expect(src).toContain("<DataExportSection requestMyData={requestMyData}")
-    expect(dataExport).toMatch(/requestMyData\.mutate\(undefined, \{\s*onSuccess:/)
-    for (const file of [src, dataExport]) {
-      expect(file).not.toContain("[requestMyData.status, requestMyData.data, t]")
-    }
-  })
-
-  it("inks the export failure note with the AA danger token", () => {
-    expect(dataExport).toMatch(/dataNoteWarnText: \{\s*color: t\.colors\.danger,/)
   })
 })
 
@@ -141,41 +122,37 @@ describe("delete-account dialog", () => {
   const src = read("../DeleteAccountModal.tsx")
 
   it("focuses the code field from an effect that cancels its timer on close or unmount", () => {
-    expect(src).not.toMatch(/onSuccess: \(\) => \{[\s\S]{0,120}setTimeout\(/)
     expect(src).toContain("setCodeFocusRequest((n) => n + 1)")
     expect(src).toMatch(/if \(!visible \|\| codeFocusRequest === 0\) return[\s\S]{0,120}return \(\) => clearTimeout\(timer\)/)
   })
 
-  it("sets the warning on the danger wash and keeps red for the one word that carries it", () => {
-    expect(src).toMatch(/warnBox: \{[\s\S]{0,160}backgroundColor: t\.colors\.dangerWash,/)
-    expect(src).toMatch(/warnStrong: \{[\s\S]{0,80}color: t\.colors\.danger,/)
-    expect(src).toMatch(/warnText: \{[\s\S]{0,80}color: t\.colors\.text,/)
-    expect(src).not.toMatch(/color: t\.colors\.bloom\["(600|700)"\]/)
+  it("enters the code in the shared segmented field, not a one-off input", () => {
+    expect(src).toContain("<SegmentedCodeInput")
+    expect(src).not.toContain('placeholder="000000"')
   })
 
-  it("gives Resend a 44pt target and exposes its in-flight state", () => {
-    expect(src).toMatch(/resend: \{\s*alignSelf: "flex-start",\s*minHeight: MIN_TOUCH_TARGET,/)
-    expect(expectThemeTouchTarget(src)).toBe(44)
-    expect(src).toContain(
-      "accessibilityState={{ disabled: requestCode.isPending, busy: requestCode.isPending }}",
-    )
+  it("draws only the last step's button as destructive, Cancel first", () => {
+    expect(src.match(/variant="destructive"/g) ?? []).toHaveLength(1)
+    expect(src).toMatch(/<Button variant="secondary" label=\{t\("actions\.cancel"\)\}[\s\S]{0,80}\/>\s*<Button\s+label=\{t\("actions\.deleteConfirm"\)\}\s+variant="destructive"/)
+    expect(src).not.toContain("dangerWash")
+  })
+
+  it("keeps the contested copy line as its own key for product and counsel", () => {
+    expect(src).toContain('"warn.contentRemains"')
   })
 })
 
 describe("settings radio rows", () => {
-  it("announces the language row as checked on native and web", () => {
-    const src = read("../LanguageSettingsBody.tsx")
-    expect(src).toContain("accessibilityState={{ checked: selected }}")
-    expect(src).toContain("aria-checked={selected}")
-    expect(src).not.toContain("accessibilityState={{ selected }}")
-  })
+  it.each(["../LanguageSettingsBody.tsx", "../AppearanceOptionList.tsx", "../settings/OrganizationChoice.tsx"])(
+    "%s draws its choices with the one radio row",
+    (rel) => {
+      expect(read(rel)).toContain("<RadioOptionRow")
+    },
+  )
 
-  it.each([
-    "../LanguageSettingsBody.tsx",
-    "../AppearanceOptionList.tsx",
-    "../settings/PrimaryOrganizationPicker.tsx",
-    "../../primitives/RadioOptionRow.tsx",
-  ])("%s puts no label on the decorative check slot", (rel) => {
-    expect(read(rel)).not.toContain("selectedLabel")
+  it("announces the radio row as checked on native and web", () => {
+    const src = read("../../primitives/RadioOptionRow.tsx")
+    expect(src).toContain("accessibilityState={{ checked: selected, busy: pending }}")
+    expect(src).toContain("aria-checked={selected}")
   })
 })

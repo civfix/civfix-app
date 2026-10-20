@@ -9,7 +9,6 @@ import {
   RowIcon,
   ListRow,
   SectionCard,
-  SettingsRow,
   SettingsSection,
   shareLink,
   useToast,
@@ -365,20 +364,25 @@ export function HostModeBody({ id }: { id: string }) {
           <SettingsSection
             key={card.key}
             label={t(`section.${card.key}`)}
+            dividerInset="icon"
             style={card.key === "danger" ? styles.danger : undefined}
           >
-            {card.rows.map((row) => (
-              <SettingsRow
-                key={row}
-                label={t(`row.${row}`)}
-                icon={HOST_ROW_ICONS[row]}
-                sub={hostRowSub(row, event, rowCounts, t)}
-                value={hostRowValue(row, event, rowCounts)}
-                onPress={actionFor(row)}
-                variant={row === "cancel" ? "destructive" : "default"}
-                chevron={row === "cancel" ? false : undefined}
-              />
-            ))}
+            {card.rows.map((row) => {
+              const onPress = actionFor(row)
+              const cancel = row === "cancel"
+              return (
+                <ListRow
+                  key={row}
+                  title={t(`row.${row}`)}
+                  leading={<RowIcon icon={HOST_ROW_ICONS[row]} tone={cancel ? "danger" : "neutral"} />}
+                  sub={hostRowSub(row, event, rowCounts, t)}
+                  trailing={hostRowValue(row, event, rowCounts)}
+                  onPress={onPress}
+                  chevron={Boolean(onPress) && !cancel}
+                  destructive={cancel}
+                />
+              )
+            })}
           </SettingsSection>
         ))}
 

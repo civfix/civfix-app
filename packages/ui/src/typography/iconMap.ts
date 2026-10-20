@@ -103,6 +103,7 @@ import {
   TrendingUp,
   CalendarCheck,
   Repeat2,
+  ArrowUpRight,
 } from "lucide-react-native/icons"
 import type { LucideIcon } from "./Icon"
 
@@ -207,6 +208,7 @@ export type IconName =
   | "Hourglass"
   | "HandHeart"
   | "ExternalLink"
+  | "ArrowUpRight"
   | "ReceiptText"
   | "Radio"
   | "TrendingUp"
@@ -319,4 +321,5 @@ export const iconMap: Record<IconName, LucideIcon> = {
   TrendingUp,
   CalendarCheck,
   Repeat2,
+  ArrowUpRight,
 }

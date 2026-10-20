@@ -1,24 +1,21 @@
 {
+  "profile": {
+    "a11y": "프로필 편집, {{name}}"
+  },
   "signedOut": {
     "title": "civfix에 로그인",
-    "body": "로그인하면 계정, 알림, 개인정보 설정을 관리할 수 있어요."
+    "body": "프로필, 알림, 개인정보 보호"
   },
   "section": {
-    "account": "계정",
     "app": "앱",
-    "about": "civfix 소개"
-  },
-  "account": {
-    "label": "계정",
-    "sub": "@핸들, 소셜 링크, 내 데이터"
+    "about": "civfix 정보",
+    "account": "계정"
   },
   "notifications": {
-    "label": "알림",
-    "sub": "푸시 알림과 받을 소식"
+    "label": "알림"
   },
   "privacy": {
-    "label": "개인정보 및 안전",
-    "sub": "메시지, 봉사 기록, 차단한 계정"
+    "label": "개인정보 보호 및 안전"
   },
   "language": {
     "label": "언어"
@@ -26,11 +23,25 @@
   "appearance": {
     "label": "화면 모드"
   },
-  "tour": {
-    "label": "둘러보기",
-    "sub": "환영 안내를 다시 봐요"
+  "email": {
+    "label": "이메일",
+    "none": "없음"
   },
-  "support_civfix": "civfix 후원하기",
+  "data_export": {
+    "label": "내 데이터 사본 받기",
+    "sub": "{{email}}(으)로 전송",
+    "sub_no_email": "계정에 이메일 주소가 필요해요",
+    "sending": "요청 중…",
+    "sent": "{{email}}(으)로 보냈어요",
+    "sent_no_email": "이메일로 보냈어요",
+    "error": {
+      "no_email": "보낼 이메일 주소가 계정에 없어요.",
+      "rate_limited": "최근에 요청했어요. 나중에 다시 시도해 주세요.",
+      "generic": "데이터를 요청하지 못했어요. 다시 시도해 주세요."
+    }
+  },
+  "delete_account": "계정 삭제",
+  "support_civfix": "civfix에 기부하기",
   "terms": "서비스 약관",
   "privacy_policy": "개인정보 처리방침",
   "source_code": "소스 코드",

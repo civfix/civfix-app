@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react"
-import { View, StyleSheet } from "react-native"
 import {
   APPEARANCE_PREFERENCES,
-  makeThemedStyles,
   setAppearancePreference,
   useAppearancePreference,
   type AppearancePreference,
 } from "../theme"
+import { View } from "react-native"
 import { useHaptics } from "../capabilities"
+import { SettingsSection } from "../primitives"
 import { RadioOptionRow } from "../primitives/RadioOptionRow"
 import { useT } from "../i18n"
 import {
@@ -36,7 +36,6 @@ const AppearanceRow = React.memo(function AppearanceRow({
   const onPress = useCallback(() => onSelect(code), [onSelect, code])
   return (
     <RadioOptionRow
-      layout="flush"
       label={label}
       sub={sub}
       selected={selected}
@@ -46,8 +45,8 @@ const AppearanceRow = React.memo(function AppearanceRow({
   )
 })
 
-export function AppearanceOptionList() {
-  const styles = useStyles()
+/** `framed` false inside a surface that is already a card (the map's appearance popover). */
+export function AppearanceOptionList({ framed = true }: { framed?: boolean }) {
   const preference = useAppearancePreference()
   const haptics = useHaptics()
   const { t } = useT("appearance-settings")
@@ -73,34 +72,23 @@ export function AppearanceOptionList() {
     return scheduleAfterPaint(() => setAppearancePreference(commit.preference))
   }, [pending, preference])
 
-  return (
-    <View style={styles.list} accessibilityRole="radiogroup">
-      {APPEARANCE_PREFERENCES.map((code, index) => {
+  const rows = APPEARANCE_PREFERENCES.map((code) => {
         const row = appearanceRowState(code, pending, preference)
         return (
-          <React.Fragment key={code}>
-            {index === 0 ? null : <View style={styles.divider} />}
-            <AppearanceRow
-              code={code}
-              label={t(`option.${code}`)}
-              sub={code === "system" ? t("option.system_sub") : undefined}
-              selected={row.selected}
-              pending={row.pending}
-              onSelect={onSelect}
-            />
-          </React.Fragment>
+          <AppearanceRow
+            key={code}
+            code={code}
+            label={t(`option.${code}`)}
+            sub={code === "system" ? t("option.system_sub") : undefined}
+            selected={row.selected}
+            pending={row.pending}
+            onSelect={onSelect}
+          />
         )
-      })}
+      })
+  return (
+    <View accessibilityRole="radiogroup">
+      {framed ? <SettingsSection>{rows}</SettingsSection> : <View>{rows}</View>}
     </View>
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  list: {
-    alignSelf: "stretch",
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.separator,
-  },
-}))

@@ -10,11 +10,14 @@ import {
   webTransition,
 } from "../theme"
 import { Icon, Text, iconMap, type IconName } from "../typography"
+import { ToggleRowContent } from "./ToggleRowContent"
 
 export const LIST_LEADING = 40
 export const LIST_ROW_MIN_HEIGHT = 56
 /** A row with a meta line: two lines of text plus the 12pt vertical padding. */
 export const LIST_ROW_META_MIN_HEIGHT = 64
+/** A one-line setting (label and value in body), the grouped-list density of the platform settings apps. */
+export const SETTING_ROW_MIN_HEIGHT = 52
 export const LIST_DIVIDER_INSET = space["4"] + LIST_LEADING + space["3"]
 
 export type RowIconTone = "neutral" | "danger"
@@ -25,8 +28,8 @@ export interface RowIconProps {
 }
 
 /**
- * The leading glyph for settings and action rows that have no photo, avatar or category mark: a bare
- * icon in the secondary ink. No tinted tile, because a tint that is not the report category encodes nothing.
+ * The leading glyph for action rows that have no photo, avatar or category mark: a bare icon in the
+ * secondary ink. No tinted tile, because a tint that is not the report category encodes nothing.
  */
 export function RowIcon({ icon, tone = "neutral" }: RowIconProps) {
   const styles = useStyles()
@@ -38,15 +41,35 @@ export function RowIcon({ icon, tone = "neutral" }: RowIconProps) {
   )
 }
 
+export interface ListRowToggle {
+  value: boolean
+  onValueChange: (next: boolean) => void
+}
+
+/**
+ * `item` names a thing (a person, a place, an event): the title is `headline`. `setting` names a choice on a
+ * grouped settings list: the label is `body`, a value sits at the trailing edge in `body` `text2`, and a
+ * helper line wraps in full, because it states a consequence the person has to read.
+ */
+export type ListRowVariant = "item" | "setting"
+
 export interface ListRowProps {
   leading?: React.ReactNode
   title: string
   titleLines?: 1 | 2
   sub?: React.ReactNode
+  /** `danger` when the sub line reports a failure on this row (a save that didn't go through). */
+  subTone?: "default" | "danger"
   trailing?: React.ReactNode
   footer?: React.ReactNode
   onPress?: () => void
+  /** Only for a row that opens another screen of the app. */
   chevron?: boolean
+  /** The row leaves the app (a browser, the mail app): an outward arrow instead of the chevron. */
+  external?: boolean
+  /** A switch at the trailing edge; the whole row flips it and the switch is the one screen-reader stop. */
+  toggle?: ListRowToggle
+  variant?: ListRowVariant
   destructive?: boolean
   disabled?: boolean
   pressedHighlight?: boolean
@@ -62,10 +85,14 @@ export function ListRow({
   title,
   titleLines,
   sub,
+  subTone = "default",
   trailing,
   footer,
   onPress,
   chevron,
+  external = false,
+  toggle,
+  variant = "item",
   destructive = false,
   disabled = false,
   pressedHighlight = true,
@@ -76,30 +103,73 @@ export function ListRow({
 }: ListRowProps) {
   const styles = useStyles()
   const t = useTheme()
+  const setting = variant === "setting"
+  const subDanger = subTone === "danger"
+  const subNode =
+    typeof sub === "string" ? (
+      <Text
+        variant="footnote"
+        numberOfLines={setting ? undefined : 1}
+        color={subDanger ? t.colors.danger : undefined}
+        accessibilityLiveRegion={subDanger ? "polite" : undefined}
+      >
+        {sub}
+      </Text>
+    ) : (
+      (sub ?? null)
+    )
+  const titleNode = (
+    <Text
+      variant={setting ? "body" : "headline"}
+      color={destructive ? t.colors.danger : undefined}
+      numberOfLines={titleLines ?? 2}
+    >
+      {title}
+    </Text>
+  )
+  const rowStyle = [
+    styles.row,
+    setting ? styles.settingRow : null,
+    inset === "none" ? styles.flush : null,
+  ]
+
+  if (toggle) {
+    return (
+      <View style={[rowStyle, styles.line, disabled ? styles.disabled : null]} testID={testID}>
+        <ToggleRowContent
+          label={accessibilityLabel ?? title}
+          hint={typeof sub === "string" ? sub : accessibilityHint}
+          value={toggle.value}
+          onValueChange={toggle.onValueChange}
+          columnStyle={styles.toggleColumn}
+        >
+          {leading ? <View style={styles.leading}>{leading}</View> : null}
+          <View style={styles.meta}>
+            {titleNode}
+            {subNode}
+          </View>
+        </ToggleRowContent>
+      </View>
+    )
+  }
+
   const content = (
     <>
       <View style={styles.line}>
         {leading ? <View style={styles.leading}>{leading}</View> : null}
         <View style={styles.meta}>
-          <Text
-            variant="headline"
-            color={destructive ? t.colors.danger : undefined}
-            numberOfLines={titleLines ?? 2}
-          >
-            {title}
-          </Text>
-          {typeof sub === "string" ? (
-            <Text variant="footnote" numberOfLines={1}>
-              {sub}
-            </Text>
-          ) : (
-            (sub ?? null)
-          )}
+          {titleNode}
+          {subNode}
         </View>
         {trailing ? (
-          <View style={styles.trailing}>
+          <View style={[styles.trailing, setting ? styles.settingTrailing : null]}>
             {typeof trailing === "string" ? (
-              <Text variant="footnote" numberOfLines={1} style={styles.rowValue}>
+              <Text
+                variant={setting ? "body" : "footnote"}
+                color={setting ? t.colors.text2 : undefined}
+                numberOfLines={1}
+                style={setting ? styles.settingValue : styles.rowValue}
+              >
                 {trailing}
               </Text>
             ) : (
@@ -107,7 +177,9 @@ export function ListRow({
             )}
           </View>
         ) : null}
-        {chevron ? (
+        {external ? (
+          <Icon icon={iconMap.ArrowUpRight} size="sm" color={t.colors.text3} />
+        ) : chevron ? (
           <Icon icon={iconMap.ChevronRight} size="sm" color={t.colors.text3} />
         ) : null}
       </View>
@@ -117,7 +189,7 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View style={[styles.row, inset === "none" ? styles.flush : null, disabled ? styles.disabled : null]} testID={testID}>
+      <View style={[rowStyle, disabled ? styles.disabled : null]} testID={testID}>
         {content}
       </View>
     )
@@ -127,15 +199,14 @@ export function ListRow({
     <Pressable
       onPress={disabled ? undefined : onPress}
       disabled={disabled}
-      accessibilityRole="button"
+      accessibilityRole={external ? "link" : "button"}
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       testID={testID}
       {...focusRingProps}
       style={(state) => [
-        styles.row,
-        inset === "none" ? styles.flush : null,
+        rowStyle,
         webTransition,
         webCursor(disabled),
         disabled ? styles.disabled : null,
@@ -155,6 +226,9 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: LIST_ROW_MIN_HEIGHT,
     paddingVertical: t.space["3"],
     paddingHorizontal: t.space["4"],
+  },
+  settingRow: {
+    minHeight: SETTING_ROW_MIN_HEIGHT,
   },
   line: {
     flexDirection: "row",
@@ -188,10 +262,24 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
     gap: t.space.hair,
   },
+  toggleColumn: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["3"],
+  },
   trailing: {
     flexShrink: 0,
   },
+  settingTrailing: {
+    flexShrink: 1,
+    maxWidth: "60%",
+  },
   rowValue: {
     maxWidth: 160,
+  },
+  settingValue: {
+    textAlign: "right",
   },
 }))

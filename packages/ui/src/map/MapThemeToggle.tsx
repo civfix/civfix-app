@@ -106,7 +106,7 @@ export function MapThemeToggle({ variant }: MapThemeToggleProps) {
       >
         <ChromeSurface kind="popover" style={[styles.card, th.shadows.overlay]}>
           <Text variant="headline" style={styles.cardTitle}>{tAppearance("title")}</Text>
-          <AppearanceOptionList />
+          <AppearanceOptionList framed={false} />
         </ChromeSurface>
       </AnchoredPopover>
     </View>
@@ -120,7 +120,6 @@ const useStyles = makeThemedStyles((t) => ({
   card: {
     alignSelf: "stretch",
     borderRadius: t.radius.md,
-    paddingHorizontal: t.space["3"],
     paddingTop: t.space["3"],
     paddingBottom: t.space["1"],
     overflow: "hidden",
@@ -129,6 +128,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   cardTitle: {
     color: t.colors.text,
-    paddingHorizontal: t.space["1"],
+    paddingHorizontal: t.space["4"],
   },
 }))

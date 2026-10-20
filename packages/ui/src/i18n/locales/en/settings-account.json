@@ -1,21 +1,15 @@
 {
   "signedOut": {
-    "title": "Sign in to manage your account",
-    "body": "Your handle, social links, data export and account deletion live here."
+    "title": "Sign in to edit your profile",
+    "body": "Your name, handle, photo and links are what neighbors see."
   },
   "error": {
-    "title": "Could not load your account",
-    "body": "We could not reach civfix. Check your connection and try again."
-  },
-  "section": {
-    "identity": "Identity",
-    "data": "Your data",
-    "affiliation": "Organization"
+    "title": "Couldn't load your profile",
+    "body": "Check your connection and try again."
   },
   "avatar": {
-    "change": "Profile photo",
-    "sub": "Tap to choose a new photo",
-    "uploading": "Uploading...",
+    "change": "Change photo",
+    "uploading": "Uploading…",
     "change_a11y": "Change profile photo",
     "error": {
       "rejected": "That photo couldn't be used. Try a different image.",
@@ -24,115 +18,53 @@
     }
   },
   "name": {
-    "change": "Display name",
-    "note": "This is the name neighbors see on your profile.",
-    "placeholder": "Your name",
-    "field_label": "Display name",
-    "save": "Save name",
-    "cancel": "Cancel",
-    "hint": {
-      "length": "Use 1-80 characters.",
-      "current": "This is your current name."
+    "label": "Name",
+    "empty": "Enter a name."
+  },
+  "handle": {
+    "label": "Handle",
+    "rule": "3–20 letters, numbers or underscores. You can change it once every 30 days.",
+    "locked": "You can change your handle again on {{date}}.",
+    "invalid": "Use 3–20 letters, numbers or underscores.",
+    "checking": "Checking…",
+    "available": "@{{handle}} is available. After you save, you can't change it again for 30 days.",
+    "unavailable": {
+      "taken": "@{{handle}} is taken. Try another.",
+      "reserved": "@{{handle}} is reserved. Try another.",
+      "invalid": "@{{handle}} isn't allowed. Try another."
     },
-    "error": {
-      "generic": "Couldn't save your name. Try again."
-    },
-    "dismiss": "Close the display name editor"
+    "check_failed": "Couldn't check that handle.",
+    "rate_limited": "You changed your handle recently. You can change it once every 30 days."
   },
   "bio": {
     "label": "Bio",
-    "add": "Add a bio",
-    "note": "Tell your neighbors a little about yourself.",
-    "placeholder": "Tell your neighbors a little about yourself.",
-    "field_label": "Bio",
-    "count": "{{current}}/{{max}}",
-    "save": "Save bio",
-    "cancel": "Cancel",
-    "dismiss": "Close the bio editor",
-    "error": {
-      "generic": "Couldn't save your bio. Try again."
-    }
+    "placeholder": "A line or two about you",
+    "count": "{{current}}/{{max}}"
   },
-  "email": {
-    "label": "Email",
-    "none": "No email on file"
-  },
-  "handle": {
-    "change": "Change handle",
-    "set": "Set a handle",
-    "placeholder": "handle",
-    "field_label": "Handle",
-    "save": "Save handle",
-    "cancel": "Cancel",
-    "cooldown_note": "You can only change your handle once every 30 days.",
-    "cooldown_locked": "You can change your handle once every 30 days - next change on {{date}}.",
-    "hint": {
-      "choose": "Choose a handle 3-20 characters.",
-      "invalid_format": "Use 3-20 letters, numbers, or underscores.",
-      "current": "This is your current handle.",
-      "checking": "Checking availability...",
-      "available": "Available"
-    },
-    "availability": {
-      "reserved": "That handle is reserved.",
-      "invalid": "That handle isn't allowed.",
-      "taken": "That handle is taken."
-    },
-    "error": {
-      "rate_limited": "You can only change your handle once every 30 days. Try again later.",
-      "taken": "That handle is taken.",
-      "not_allowed": "That handle isn't allowed.",
-      "generic": "We couldn't change your handle right now. Please try again."
-    },
-    "dismiss": "Close the handle editor"
-  },
-  "social": {
-    "title": "Social links",
-    "add": "Add your social links",
-    "count_one": "{{count}} link added",
-    "count_other": "{{count}} links added",
-    "note": "Enter just your username for each (number for WhatsApp) - we'll build the link.",
+  "links": {
+    "title": "Links",
+    "note": "Enter only your username (your phone number for WhatsApp). civfix builds the link.",
     "placeholder_handle": "username",
     "placeholder_phone": "phone number",
-    "save": "Save links",
-    "error": {
-      "invalid": "Check your entries - use just your username, no links or spaces.",
-      "save": "Could not save your links. Check your connection and try again."
-    },
-    "dismiss": "Close the social links editor"
+    "invalid": "Enter only the username, with no link or spaces."
   },
-  "data_export": {
-    "request": "Request my data",
-    "requesting": "Requesting...",
-    "request_a11y": "Request a copy of my data",
-    "sub": "We'll email you a copy",
-    "note": {
-      "success_email": "We emailed a copy of your data to {{email}}.",
-      "success": "We'll email you a copy of your data."
-    },
-    "announce": {
-      "success_email": "We've emailed a copy of your data to {{email}}.",
-      "success": "We've emailed a copy of your data.",
-      "failed": "Data export failed."
-    },
-    "error": {
-      "no_email": "Add and verify an email address to your account first, then try again.",
-      "rate_limited": "Too many requests. Please wait a bit and try again.",
-      "generic": "We couldn't send your data export right now. Please try again."
-    }
+  "donation": {
+    "label": "Donation link",
+    "placeholder": "https://",
+    "hint": "A donation or fundraiser page of your own, shown on your profile and on events you host. civfix never handles the money.",
+    "invalid": "Enter a full link that starts with https://"
   },
-  "delete_account": {
-    "label": "Delete account",
-    "sub": "Permanently remove your civfix account"
-  },
-  "affiliation": {
-    "label": "Organization on profile",
-    "helper": "Pick which organization shows next to your name.",
+  "organization": {
+    "label": "Organization on your profile",
+    "footer": "Shown next to your name.",
     "automatic": "Automatic",
-    "automatic_sub": "Use the organization you joined first.",
-    "error": "Couldn't save your organization. Try again."
+    "automatic_sub": "The organization you joined first"
   },
+  "save": "Save changes",
+  "saving": "Saving…",
   "save_error": {
+    "generic": "Couldn't save your profile. Check your connection and try again.",
+    "organization": "Your profile was saved, but the organization wasn't. Try again.",
     "rate_limited": "Too many changes in a row. Wait a moment and try again.",
     "validation": "That wasn't accepted. Check what you entered and try again."
   }

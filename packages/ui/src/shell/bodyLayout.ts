@@ -37,7 +37,7 @@ export const BODY_LAYOUT: Record<DetailKind | "home-view", BodyLayout> = {
   "language-settings": "scroll",
   "appearance-settings": "scroll",
   settings: "scroll",
-  "settings-account": "scroll",
+  "settings-account": "full",
   "settings-privacy": "scroll",
   "drop-pin": "scroll",
   "host-mode": "scroll",

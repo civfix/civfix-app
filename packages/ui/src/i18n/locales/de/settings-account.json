@@ -1,22 +1,16 @@
 {
   "signedOut": {
-    "title": "Anmelden, um dein Konto zu verwalten",
-    "body": "Handle, soziale Links, Datenexport und Kontolöschung findest du hier."
+    "title": "Melde dich an, um dein Profil zu bearbeiten",
+    "body": "Name, Handle, Foto und Links sehen deine Nachbarn."
   },
   "error": {
-    "title": "Konto konnte nicht geladen werden",
-    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
-  },
-  "section": {
-    "identity": "Identität",
-    "data": "Deine Daten",
-    "affiliation": "Organisation"
+    "title": "Dein Profil konnte nicht geladen werden",
+    "body": "Prüf deine Verbindung und versuch es nochmal."
   },
   "avatar": {
-    "change": "Profilbild",
-    "sub": "Tippen, um ein neues Foto zu wählen",
+    "change": "Foto ändern",
     "uploading": "Wird hochgeladen…",
-    "change_a11y": "Profilbild ändern",
+    "change_a11y": "Profilfoto ändern",
     "error": {
       "rejected": "Dieses Foto konnte nicht verwendet werden. Probier ein anderes Bild.",
       "rate_limited": "Zu viele Versuche. Warte kurz und versuch es nochmal.",
@@ -24,115 +18,53 @@
     }
   },
   "name": {
-    "change": "Anzeigename",
-    "note": "Diesen Namen sehen Nachbarn in deinem Profil.",
-    "placeholder": "Dein Name",
-    "field_label": "Anzeigename",
-    "save": "Namen speichern",
-    "cancel": "Abbrechen",
-    "hint": {
-      "length": "Verwende 1-80 Zeichen.",
-      "current": "Das ist dein aktueller Name."
+    "label": "Name",
+    "empty": "Gib einen Namen ein."
+  },
+  "handle": {
+    "label": "Handle",
+    "rule": "3–20 Buchstaben, Zahlen oder Unterstriche. Du kannst ihn alle 30 Tage einmal ändern.",
+    "locked": "Du kannst deinen Handle am {{date}} wieder ändern.",
+    "invalid": "Nutze 3–20 Buchstaben, Zahlen oder Unterstriche.",
+    "checking": "Wird geprüft…",
+    "available": "@{{handle}} ist frei. Nach dem Speichern kannst du ihn 30 Tage lang nicht ändern.",
+    "unavailable": {
+      "taken": "@{{handle}} ist vergeben. Probier einen anderen.",
+      "reserved": "@{{handle}} ist reserviert. Probier einen anderen.",
+      "invalid": "@{{handle}} ist nicht erlaubt. Probier einen anderen."
     },
-    "error": {
-      "generic": "Name konnte nicht gespeichert werden. Versuch es nochmal."
-    },
-    "dismiss": "Anzeigename-Editor schließen"
+    "check_failed": "Der Handle konnte nicht geprüft werden.",
+    "rate_limited": "Du hast deinen Handle gerade erst geändert. Das geht alle 30 Tage einmal."
   },
   "bio": {
     "label": "Bio",
-    "add": "Bio hinzufügen",
-    "note": "Erzähl deinen Nachbar*innen etwas über dich.",
-    "placeholder": "Erzähl deinen Nachbar*innen etwas über dich.",
-    "field_label": "Bio",
-    "count": "{{current}}/{{max}}",
-    "save": "Bio speichern",
-    "cancel": "Abbrechen",
-    "dismiss": "Bio-Editor schließen",
-    "error": {
-      "generic": "Bio konnte nicht gespeichert werden. Versuch es nochmal."
-    }
+    "placeholder": "Ein, zwei Sätze über dich",
+    "count": "{{current}}/{{max}}"
   },
-  "email": {
-    "label": "E-Mail",
-    "none": "Keine E-Mail hinterlegt"
-  },
-  "handle": {
-    "change": "Handle ändern",
-    "set": "Handle festlegen",
-    "placeholder": "handle",
-    "field_label": "Handle",
-    "save": "Handle speichern",
-    "cancel": "Abbrechen",
-    "cooldown_note": "Du kannst deinen Handle nur einmal alle 30 Tage ändern.",
-    "cooldown_locked": "Handle-Änderung einmal alle 30 Tage – nächste Änderung am {{date}}.",
-    "hint": {
-      "choose": "Wähle einen Handle mit 3–20 Zeichen.",
-      "invalid_format": "Nur 3–20 Buchstaben, Zahlen oder Unterstriche.",
-      "current": "Das ist dein aktueller Handle.",
-      "checking": "Verfügbarkeit prüfen...",
-      "available": "Verfügbar"
-    },
-    "availability": {
-      "reserved": "Dieser Handle ist reserviert.",
-      "invalid": "Dieser Handle ist nicht erlaubt.",
-      "taken": "Dieser Handle ist bereits vergeben."
-    },
-    "error": {
-      "rate_limited": "Du kannst deinen Handle nur einmal alle 30 Tage ändern. Versuche es später.",
-      "taken": "Dieser Handle ist bereits vergeben.",
-      "not_allowed": "Dieser Handle ist nicht erlaubt.",
-      "generic": "Handle konnte gerade nicht geändert werden. Bitte versuche es erneut."
-    },
-    "dismiss": "Handle-Editor schließen"
-  },
-  "social": {
-    "title": "Soziale Links",
-    "add": "Füge deine sozialen Links hinzu",
-    "count_one": "{{count}} Link hinzugefügt",
-    "count_other": "{{count}} Links hinzugefügt",
-    "note": "Gib für jede nur deinen Nutzernamen ein (Nummer für WhatsApp) - wir erstellen den Link.",
-    "placeholder_handle": "Nutzername",
+  "links": {
+    "title": "Links",
+    "note": "Gib nur deinen Benutzernamen ein (bei WhatsApp deine Telefonnummer). civfix baut den Link.",
+    "placeholder_handle": "Benutzername",
     "placeholder_phone": "Telefonnummer",
-    "save": "Links speichern",
-    "error": {
-      "invalid": "Prüfe deine Eingaben - nur den Nutzernamen verwenden, keine Links oder Leerzeichen.",
-      "save": "Deine Links konnten nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut."
-    },
-    "dismiss": "Editor für soziale Links schließen"
+    "invalid": "Nur den Benutzernamen, ohne Link oder Leerzeichen."
   },
-  "data_export": {
-    "request": "Meine Daten anfordern",
-    "requesting": "Wird angefordert...",
-    "request_a11y": "Kopie meiner Daten anfordern",
-    "sub": "Wir schicken dir eine Kopie per E-Mail",
-    "note": {
-      "success_email": "Wir haben eine Kopie deiner Daten an {{email}} gesendet.",
-      "success": "Wir schicken dir eine Kopie deiner Daten per E-Mail."
-    },
-    "announce": {
-      "success_email": "Eine Kopie deiner Daten wurde an {{email}} gesendet.",
-      "success": "Eine Kopie deiner Daten wurde per E-Mail gesendet.",
-      "failed": "Datenexport fehlgeschlagen."
-    },
-    "error": {
-      "no_email": "Füge zuerst eine verifizierte E-Mail-Adresse hinzu und versuche es erneut.",
-      "rate_limited": "Zu viele Anfragen. Bitte warte kurz und versuche es erneut.",
-      "generic": "Datenexport gerade nicht möglich. Bitte versuche es erneut."
-    }
+  "donation": {
+    "label": "Spendenlink",
+    "placeholder": "https://",
+    "hint": "Eine eigene Spenden- oder Fundraising-Seite, gezeigt auf deinem Profil und bei deinen Events. civfix fasst das Geld nie an.",
+    "invalid": "Gib einen vollständigen Link ein, der mit https:// beginnt"
   },
-  "delete_account": {
-    "label": "Konto löschen",
-    "sub": "civfix-Konto dauerhaft entfernen"
-  },
-  "affiliation": {
-    "label": "Organisation im Profil",
-    "helper": "Wähle, welche Organisation neben deinem Namen erscheint.",
+  "organization": {
+    "label": "Organisation in deinem Profil",
+    "footer": "Wird neben deinem Namen angezeigt.",
     "automatic": "Automatisch",
-    "automatic_sub": "Die zuerst beigetretene Organisation verwenden.",
-    "error": "Deine Organisation konnte nicht gespeichert werden. Versuche es erneut."
+    "automatic_sub": "Die Organisation, der du zuerst beigetreten bist"
   },
+  "save": "Änderungen speichern",
+  "saving": "Wird gespeichert…",
   "save_error": {
+    "generic": "Dein Profil konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es nochmal.",
+    "organization": "Dein Profil ist gespeichert, die Organisation nicht. Versuch es nochmal.",
     "rate_limited": "Zu viele Änderungen hintereinander. Warte kurz und versuche es erneut.",
     "validation": "Das wurde nicht akzeptiert. Prüfe deine Eingabe und versuche es erneut."
   }

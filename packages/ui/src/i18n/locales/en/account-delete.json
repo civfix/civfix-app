@@ -1,47 +1,48 @@
 {
-  "title": "Delete account",
-  "emailFallback": "your account email",
-  "warn": {
-    "permanentPre": "This ",
-    "permanentEmphasis": "permanently",
-    "permanentPost": " deletes your account. Your profile, name, and photo are removed and you'll be signed out. This can't be undone.",
-    "contentRemains": "Your past reports and posts stay, shown as \"Deleted User.\""
+  "title": "Delete your account?",
+  "lede": "Your account is deleted for good, and you're signed out on every device.",
+  "consequence": {
+    "identity": "Your name, photo, handle, bio and links are removed.",
+    "events": "Events you host pass to a co-host or your organization, or are cancelled if no one can take them over.",
+    "messages": "Messages you sent stay in their chats."
   },
   "intro": {
-    "sendPre": "To confirm it's really you, we'll email a 6-digit code to ",
+    "sendPre": "To confirm, a 6-digit code goes to ",
     "sendPost": "."
   },
   "noEmail": {
-    "body": "Your account has no email address, so we can't verify deletion. Add and verify an email first, then delete your account."
+    "body": "Deleting an account needs a code sent to its email address. This account has no email address, so it can't be deleted from the app."
   },
   "verify": {
-    "enterPre": "Enter the 6-digit code we emailed to ",
-    "enterPost": "."
+    "enterPre": "Enter the 6-digit code sent to ",
+    "enterPost": ".",
+    "final": "Once deleted, your account can't be restored."
   },
   "actions": {
     "cancel": "Cancel",
     "close": "Close",
     "emailCode": "Email me a code",
     "resend": "Resend code",
-    "sending": "Sending...",
-    "deleteConfirm": "Permanently delete"
+    "sending": "Sending…",
+    "deleteConfirm": "Delete account"
   },
   "a11y": {
-    "dismiss": "Dismiss",
+    "dismiss": "Close",
     "emailCode": "Email me a verification code",
-    "verificationCode": "Verification code",
-    "resend": "Resend code",
-    "deleteConfirm": "Permanently delete my account"
+    "deleteConfirm": "Delete my account for good"
   },
   "sendError": {
-    "rateLimited": "Please wait a bit before requesting another code.",
-    "validation": "We couldn't send a code to your account email. Try again.",
-    "generic": "We couldn't send a code right now. Please try again."
+    "rateLimited": "Wait a minute before asking for another code.",
+    "validation": "Couldn't send a code to your account email. Try again.",
+    "generic": "Couldn't send the code. Check your connection and try again."
   },
   "deleteError": {
-    "unauthorized": "That code isn't right or has expired. Check it and try again, or resend a new one.",
-    "rateLimited": "Too many attempts. Please wait a bit and try again.",
-    "validation": "Your account has no email address to verify deletion with.",
-    "generic": "We couldn't delete your account right now. Please try again."
+    "unauthorized": "That code isn't right or has expired. Check it, or resend a new one.",
+    "rateLimited": "Too many tries. Wait a minute and try again.",
+    "validation": "This account has no email address to confirm deletion with.",
+    "generic": "Your account wasn't deleted. Check your connection and try again."
+  },
+  "warn": {
+    "contentRemains": "Your past reports and posts stay, shown as \"Deleted User.\""
   }
 }

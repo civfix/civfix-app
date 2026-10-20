@@ -1,41 +1,74 @@
 import React, { useCallback, useRef, useState } from "react"
-import { View } from "react-native"
-import type { SocialLinks, UpdateProfileRequest } from "@civfix/contract"
-import { makeThemedStyles } from "../theme"
-import { iconMap } from "../typography"
+import { ActivityIndicator, StyleSheet, View } from "react-native"
 import {
+  DISPLAY_NAME_MAX_LENGTH,
+  ErrorCode,
+  HANDLE_MAX_LENGTH,
+  HTTPS_URL_MAX_LENGTH,
+  MAX_BIO_LENGTH,
+  SOCIAL_PLATFORMS,
+  SOCIAL_PLATFORM_LABELS,
+  errorCopyKey,
+  type ErrorCodeTable,
+  type UserProfileDTO,
+} from "@civfix/contract"
+import { makeThemedStyles, useTheme } from "../theme"
+import { Text, iconMap } from "../typography"
+import {
+  Avatar,
+  AVATAR_SIZE,
+  Button,
   EmptyState,
-  SettingsRow,
-  SettingsSection,
+  KeyboardPinnedFooter,
+  KeyboardPinnedSurface,
+  SectionHeader,
   SignInPrompt,
   SkeletonGroup,
   SkeletonList,
   SkeletonRow,
-  SkeletonText,
-  useToast,
+  TextField,
 } from "../primitives"
 import {
   useApi,
   useAuthState,
+  useHandleAvailabilityCheck,
   useMyProfile,
-  useRequestMyData,
   useRequireAuth,
+  useUpdatePrivacySettings,
   useUpdateProfile,
 } from "../data"
 import { useCamera } from "../capabilities"
+import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
-import { useT } from "../i18n"
-import { DeleteAccountModal } from "./DeleteAccountModal"
-import { AvatarSettingRow } from "./settings/AvatarSettingRow"
+import { useLocale, useT } from "../i18n"
+import { dayLabel, todayKey } from "./relativeTime"
 import { avatarErrorMessage, uploadAvatar } from "./settings/avatarUpload"
-import { BioEditor } from "./settings/BioEditor"
-import { ChangeUsernameEditor } from "./settings/ChangeUsernameEditor"
-import { DataExportSection } from "./settings/DataExportSection"
-import { DisplayNameEditor } from "./settings/DisplayNameEditor"
-import { DonationLinkEditor } from "./settings/DonationLinkEditor"
-import { PrimaryOrganizationPicker } from "./settings/PrimaryOrganizationPicker"
-import { SocialLinksEditor } from "./settings/SocialLinksEditor"
+import { OrganizationChoice } from "./settings/OrganizationChoice"
+import {
+  draftFromSaved,
+  normalizeSocialValue,
+  profileFormView,
+  socialLinksFrom,
+  stripHandleAt,
+  type HandleLine,
+  type ProfileDraft,
+  type SavedProfile,
+} from "./settings/profileEditorModel"
+import { normalizeDonationLink } from "./settings/donationLinkField"
 
+type Translate = (key: string, options?: Record<string, unknown>) => string
+
+const SAVE_ERROR_KEYS: ErrorCodeTable<string> = {
+  [ErrorCode.CONFLICT]: "handle.unavailable.taken",
+  [ErrorCode.RATE_LIMITED]: "save_error.rate_limited",
+  [ErrorCode.VALIDATION]: "save_error.validation",
+}
+
+/**
+ * Edit profile: everything other people see about you on one page, each field labelled and filled with what is
+ * saved, one Save for the lot. The handle is checked as you type and says what changing it costs (a 30-day
+ * wait) before you commit to it.
+ */
 export function SettingsAccountBody() {
   const styles = useStyles()
   const { ScrollView } = useScrollHost()
@@ -44,76 +77,10 @@ export function SettingsAccountBody() {
   const requireAuth = useRequireAuth()
   const query = useMyProfile()
   const profile = query.data?.profile
-  const updateProfile = useUpdateProfile()
-  const requestMyData = useRequestMyData()
-  const api = useApi()
-  const camera = useCamera()
-  const toast = useToast()
-  const [deleteOpen, setDeleteOpen] = useState(false)
-  const [avatarUploading, setAvatarUploading] = useState(false)
-  // Guards the whole pick-then-upload run; the visible uploading state only starts once a photo is
-  // chosen, so a second tap while the OS picker is open must not open a second picker.
-  const avatarBusyRef = useRef(false)
-
-  // Every save re-sends the current handle and display name, which the request requires.
-  const saveProfile = useCallback(
-    (patch: Partial<UpdateProfileRequest>): Promise<void> => {
-      if (!profile) return Promise.resolve()
-      return updateProfile
-        .mutateAsync({ handle: profile.handle ?? "", displayName: profile.name, ...patch })
-        .then(() => undefined)
-    },
-    [profile, updateProfile],
-  )
-
-  const onSaveName = useCallback(
-    (displayName: string): Promise<void> => saveProfile({ displayName }),
-    [saveProfile],
-  )
-
-  const onSaveBio = useCallback(
-    (bio: string): Promise<void> => saveProfile({ bio: bio.length > 0 ? bio : null }),
-    [saveProfile],
-  )
-
-  const onChangeAvatar = useCallback(() => {
-    if (!profile || avatarBusyRef.current) return
-    avatarBusyRef.current = true
-    void (async () => {
-      try {
-        const picked = await camera.pickFromLibrary()
-        if (!picked || picked.kind !== "image") return
-        setAvatarUploading(true)
-        const avatarUploadId = await uploadAvatar(api, camera, picked)
-        await saveProfile({ avatarUploadId })
-      } catch (err) {
-        toast.show(avatarErrorMessage(err, t), { variant: "error" })
-      } finally {
-        avatarBusyRef.current = false
-        setAvatarUploading(false)
-      }
-    })()
-  }, [api, camera, profile, saveProfile, toast, t])
-
-  const onSaveHandle = useCallback(
-    (handle: string): Promise<void> =>
-      saveProfile({ handle, bio: profile?.bio && profile.bio.length > 0 ? profile.bio : null }),
-    [profile, saveProfile],
-  )
-
-  const onSaveSocialLinks = useCallback(
-    (socialLinks: SocialLinks): Promise<void> => saveProfile({ socialLinks }),
-    [saveProfile],
-  )
-
-  const onSaveDonationUrl = useCallback(
-    (donationUrl: string | null): Promise<void> => saveProfile({ donationUrl }),
-    [saveProfile],
-  )
 
   if (!isAuthenticated && !isPending) {
     return (
-      <View style={styles.stateFill}>
+      <View style={styles.fill}>
         <SignInPrompt
           icon={iconMap.User}
           variant="detail"
@@ -127,31 +94,18 @@ export function SettingsAccountBody() {
 
   if (isPending || query.isLoading) {
     return (
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={styles.ground} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <SkeletonGroup>
-          <SkeletonText width="34%" height={11} style={styles.skeletonLabel} />
           <SkeletonRow kind="person" />
-          <SkeletonList rows={3} kind="settings" />
-        </SkeletonGroup>
-        <SkeletonGroup style={styles.sectionGap}>
-          <SkeletonText width="26%" height={11} style={styles.skeletonLabel} />
-          <SkeletonList rows={3} kind="settings" />
-        </SkeletonGroup>
-        <SkeletonGroup style={styles.sectionGap}>
-          <SkeletonText width="30%" height={11} style={styles.skeletonLabel} />
-          <SkeletonList rows={2} kind="settings" />
+          <SkeletonList rows={4} kind="settings" />
         </SkeletonGroup>
       </ScrollView>
     )
   }
 
-  if (query.isError || !profile) {
+  if (query.isError || !profile || !user) {
     return (
-      <View style={styles.stateFill}>
+      <View style={[styles.fill, styles.ground]}>
         <EmptyState
           kind="error"
           variant="detail"
@@ -165,86 +119,418 @@ export function SettingsAccountBody() {
   }
 
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <SettingsSection label={t("section.identity")}>
-        <AvatarSettingRow
-          profile={profile}
-          uploading={avatarUploading}
-          onPress={onChangeAvatar}
-        />
-        <DisplayNameEditor
-          currentName={profile.name}
-          saving={updateProfile.isPending}
-          onSave={onSaveName}
-        />
-        <BioEditor
-          currentBio={profile.bio}
-          saving={updateProfile.isPending}
-          onSave={onSaveBio}
-        />
-        <SettingsRow icon="Mail" label={t("email.label")} sub={user?.email ?? t("email.none")} />
-        <ChangeUsernameEditor
-          currentHandle={profile.handle}
-          lockedUntil={user?.handleChangeableAt}
-          saving={updateProfile.isPending}
-          onSave={onSaveHandle}
-        />
-        <SocialLinksEditor
-          socialLinks={profile.socialLinks}
-          saving={updateProfile.isPending}
-          onSave={onSaveSocialLinks}
-        />
-        <DonationLinkEditor
-          currentUrl={profile.donationUrl}
-          saving={updateProfile.isPending}
-          onSave={onSaveDonationUrl}
-        />
-      </SettingsSection>
-
-      <PrimaryOrganizationPicker style={styles.sectionGap} />
-
-      <DataExportSection requestMyData={requestMyData} style={styles.sectionGap} />
-
-      <SettingsSection style={styles.sectionGap}>
-        <SettingsRow
-          icon="Trash2"
-          label={t("delete_account.label")}
-          sub={t("delete_account.sub")}
-          variant="destructive"
-          onPress={() => setDeleteOpen(true)}
-        />
-      </SettingsSection>
-
-      <DeleteAccountModal
-        visible={deleteOpen}
-        email={user?.email}
-        onClose={() => setDeleteOpen(false)}
-      />
-    </ScrollView>
+    <ProfileEditor
+      key={profile.id}
+      profile={profile}
+      organizationId={user.primaryOrganizationId ?? null}
+      handleChangeableAt={user.handleChangeableAt ?? null}
+    />
   )
 }
 
+function savedFrom(profile: UserProfileDTO, organizationId: string | null): SavedProfile {
+  return {
+    name: profile.name,
+    handle: profile.handle,
+    bio: profile.bio,
+    socialLinks: profile.socialLinks,
+    donationUrl: profile.donationUrl,
+    organizationId,
+  }
+}
+
+function ProfileEditor({
+  profile,
+  organizationId,
+  handleChangeableAt,
+}: {
+  profile: UserProfileDTO
+  organizationId: string | null
+  handleChangeableAt: string | null
+}) {
+  const styles = useStyles()
+  const th = useTheme()
+  const { ScrollView } = useScrollHost()
+  const { t } = useT("settings-account")
+  const { t: tDate } = useT("common-datetime")
+  const { locale } = useLocale()
+  const updateProfile = useUpdateProfile()
+  const updatePrivacy = useUpdatePrivacySettings()
+  const api = useApi()
+  const camera = useCamera()
+
+  const saved = savedFrom(profile, organizationId)
+  const [draft, setDraft] = useState<ProfileDraft>(() => draftFromSaved(saved))
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [handleError, setHandleError] = useState<string | null>(null)
+  const [avatarState, setAvatarState] = useState<"idle" | "uploading" | { error: string }>("idle")
+  const avatarBusyRef = useRef(false)
+
+  const lockMs = handleChangeableAt ? new Date(handleChangeableAt).getTime() : NaN
+  const handleLocked = !Number.isNaN(lockMs) && lockMs > Date.now()
+  const { availability, checkedHandle } = useHandleAvailabilityCheck(draft.handle, profile.handle)
+  const view = profileFormView(
+    draft,
+    saved,
+    {
+      checkedHandle,
+      data: availability.data,
+      isFetching: availability.isFetching,
+      isError: availability.isError,
+    },
+    { handleLocked, saving },
+  )
+
+  const set = useCallback(<K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => {
+    setSaveError(null)
+    if (key === "handle") setHandleError(null)
+    setDraft((prev) => ({ ...prev, [key]: value }))
+  }, [])
+
+  const onChangeAvatar = useCallback(() => {
+    if (avatarBusyRef.current) return
+    avatarBusyRef.current = true
+    void (async () => {
+      try {
+        const picked = await camera.pickFromLibrary()
+        if (!picked || picked.kind !== "image") return
+        setAvatarState("uploading")
+        const avatarUploadId = await uploadAvatar(api, camera, picked)
+        await updateProfile.mutateAsync({
+          handle: profile.handle ?? "",
+          displayName: profile.name,
+          avatarUploadId,
+        })
+        setAvatarState("idle")
+      } catch (err) {
+        setAvatarState({ error: avatarErrorMessage(err, t) })
+      } finally {
+        avatarBusyRef.current = false
+      }
+    })()
+  }, [api, camera, profile.handle, profile.name, t, updateProfile])
+
+  const onSave = useCallback(async () => {
+    if (!view.canSave) return
+    setSaving(true)
+    setSaveError(null)
+    try {
+      if (view.profileDirty) {
+        try {
+          await updateProfile.mutateAsync({
+            handle: view.handleTrimmed,
+            displayName: view.nameTrimmed,
+            bio: view.bioTrimmed.length > 0 ? view.bioTrimmed : null,
+            socialLinks: socialLinksFrom(draft.social),
+            donationUrl: normalizeDonationLink(draft.donationUrl),
+          })
+        } catch (err) {
+          const key = errorCopyKey(err, SAVE_ERROR_KEYS, "save_error.generic")
+          // A handle the server refuses belongs under the handle field, like the live check's answer.
+          if (view.handleChanged && (key === "handle.unavailable.taken" || key === "save_error.rate_limited")) {
+            setHandleError(key === "save_error.rate_limited" ? t("handle.rate_limited") : t(key, { handle: view.handleTrimmed }))
+          } else {
+            setSaveError(t(key))
+          }
+          return
+        }
+      }
+      if (view.organizationDirty) {
+        try {
+          await updatePrivacy.mutateAsync({ primaryOrganizationId: draft.organizationId })
+        } catch {
+          setSaveError(t("save_error.organization"))
+          return
+        }
+      }
+      useNavStore.getState().back()
+    } finally {
+      setSaving(false)
+    }
+  }, [draft, t, updatePrivacy, updateProfile, view])
+
+  const lockedDate = handleChangeableAt
+    ? dayLabel(handleChangeableAt, {
+        today: tDate("day.today"),
+        yesterday: tDate("day.yesterday"),
+        locale,
+        now: todayKey(),
+      })
+    : ""
+
+  return (
+    <KeyboardPinnedSurface style={[styles.fill, styles.ground]}>
+      <ScrollView
+        style={styles.fill}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.photoRow}>
+          <View>
+            <Avatar
+              name={draft.name || profile.name}
+              seed={profile.id}
+              photoUrl={profile.avatarUrl}
+              gradient={profile.avatar ?? null}
+              size={AVATAR_SIZE.hero}
+              decorative
+            />
+            {avatarState === "uploading" ? (
+              <View style={styles.avatarBusy}>
+                <ActivityIndicator size="small" color={th.colors.onMedia} />
+              </View>
+            ) : null}
+          </View>
+          <View style={styles.photoText}>
+            <Button
+              variant="secondary"
+              size="compact"
+              label={avatarState === "uploading" ? t("avatar.uploading") : t("avatar.change")}
+              onPress={onChangeAvatar}
+              disabled={avatarState === "uploading" || saving}
+              accessibilityLabel={t("avatar.change_a11y")}
+            />
+            {typeof avatarState === "object" ? (
+              <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert">
+                {avatarState.error}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+
+        <Field>
+          <TextField
+            label={t("name.label")}
+            value={draft.name}
+            onChangeText={(v) => set("name", v)}
+            maxLength={DISPLAY_NAME_MAX_LENGTH}
+            invalid={!view.nameValid}
+            editable={!saving}
+            autoComplete="name"
+            textContentType="name"
+          />
+          {!view.nameValid ? <FieldLine tone="danger" text={t("name.empty")} /> : null}
+        </Field>
+
+        <Field>
+          <TextField
+            label={t("handle.label")}
+            value={draft.handle}
+            onChangeText={(v) => set("handle", stripHandleAt(v))}
+            maxLength={HANDLE_MAX_LENGTH}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="off"
+            spellCheck={false}
+            editable={!saving && !handleLocked}
+            invalid={handleError !== null || view.handleLine.kind === "invalid" || view.handleLine.kind === "unavailable"}
+          />
+          {handleError ? (
+            <FieldLine tone="danger" text={handleError} />
+          ) : (
+            <HandleLineView
+              line={view.handleLine}
+              lockedDate={lockedDate}
+              onRetry={() => void availability.refetch()}
+              t={t}
+            />
+          )}
+        </Field>
+
+        <Field>
+          <TextField
+            label={t("bio.label")}
+            placeholder={t("bio.placeholder")}
+            value={draft.bio}
+            onChangeText={(v) => set("bio", v)}
+            multiline
+            maxLength={MAX_BIO_LENGTH}
+            editable={!saving}
+          />
+          <Text variant="footnote" style={styles.count}>
+            {t("bio.count", { current: view.bioCount, max: MAX_BIO_LENGTH })}
+          </Text>
+        </Field>
+
+        <View style={styles.group}>
+          <SectionHeader title={t("links.title")} />
+          <Text variant="footnote">{t("links.note")}</Text>
+        </View>
+        {SOCIAL_PLATFORMS.map((platform) => (
+          <Field key={platform}>
+            <TextField
+              label={SOCIAL_PLATFORM_LABELS[platform]}
+              placeholder={platform === "whatsapp" ? t("links.placeholder_phone") : t("links.placeholder_handle")}
+              value={draft.social[platform]}
+              onChangeText={(v) => set("social", { ...draft.social, [platform]: v })}
+              onBlur={() => set("social", { ...draft.social, [platform]: normalizeSocialValue(platform, draft.social[platform]) })}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType={platform === "whatsapp" ? "phone-pad" : "default"}
+              editable={!saving}
+              invalid={view.invalidSocial.includes(platform)}
+            />
+            {view.invalidSocial.includes(platform) ? <FieldLine tone="danger" text={t("links.invalid")} /> : null}
+          </Field>
+        ))}
+        <Field>
+          <TextField
+            label={t("donation.label")}
+            placeholder={t("donation.placeholder")}
+            value={draft.donationUrl}
+            onChangeText={(v) => set("donationUrl", v)}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            maxLength={HTTPS_URL_MAX_LENGTH}
+            editable={!saving}
+            invalid={view.donationInvalid}
+          />
+          <FieldLine
+            tone={view.donationInvalid ? "danger" : "muted"}
+            text={view.donationInvalid ? t("donation.invalid") : t("donation.hint")}
+          />
+        </Field>
+
+        <View style={styles.organization}>
+          <OrganizationChoice
+            value={draft.organizationId}
+            onChange={(v) => set("organizationId", v)}
+            disabled={saving}
+          />
+        </View>
+      </ScrollView>
+
+      <KeyboardPinnedFooter style={styles.footer}>
+        {saveError ? (
+          <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {saveError}
+          </Text>
+        ) : null}
+        <Button
+          label={saving ? t("saving") : t("save")}
+          onPress={() => void onSave()}
+          loading={saving}
+          disabled={!view.canSave}
+        />
+      </KeyboardPinnedFooter>
+    </KeyboardPinnedSurface>
+  )
+}
+
+function Field({ children }: { children: React.ReactNode }) {
+  const styles = useStyles()
+  return <View style={styles.field}>{children}</View>
+}
+
+function FieldLine({ text, tone }: { text: string; tone: "muted" | "danger" | "success" }) {
+  const th = useTheme()
+  const color = tone === "danger" ? th.colors.danger : tone === "success" ? th.colors.success : undefined
+  return (
+    <Text variant="footnote" color={color} accessibilityLiveRegion={tone === "muted" ? undefined : "polite"}>
+      {text}
+    </Text>
+  )
+}
+
+function HandleLineView({
+  line,
+  lockedDate,
+  onRetry,
+  t,
+}: {
+  line: HandleLine
+  lockedDate: string
+  onRetry: () => void
+  t: Translate
+}) {
+  const styles = useStyles()
+  const th = useTheme()
+  switch (line.kind) {
+    case "rule":
+      return <FieldLine tone="muted" text={t("handle.rule")} />
+    case "locked":
+      return <FieldLine tone="muted" text={t("handle.locked", { date: lockedDate })} />
+    case "invalid":
+      return <FieldLine tone="danger" text={t("handle.invalid")} />
+    case "checking":
+      return (
+        <View style={styles.inline}>
+          <ActivityIndicator size="small" color={th.colors.text2} />
+          <FieldLine tone="muted" text={t("handle.checking")} />
+        </View>
+      )
+    case "available":
+      return <FieldLine tone="success" text={t("handle.available", { handle: line.handle })} />
+    case "unavailable":
+      return <FieldLine tone="danger" text={t(`handle.unavailable.${line.reason}`, { handle: line.handle })} />
+    case "check_failed":
+      return (
+        <View style={styles.inline}>
+          <FieldLine tone="danger" text={t("handle.check_failed")} />
+          <Button variant="tertiary" size="compact" label={t("common:try_again")} onPress={onRetry} />
+        </View>
+      )
+  }
+}
+
 const useStyles = makeThemedStyles((t) => ({
-  scroll: {
+  fill: {
     flex: 1,
+  },
+  ground: {
     backgroundColor: t.colors.bgGrouped,
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["10"],
+    paddingTop: t.space["4"],
+    paddingBottom: t.space["8"],
+    gap: t.space["5"],
   },
-  stateFill: {
+  photoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["4"],
+  },
+  photoText: {
     flex: 1,
+    alignItems: "flex-start",
+    gap: t.space["1"],
   },
-  sectionGap: {
-    marginTop: t.space["6"],
+  avatarBusy: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.scrim,
   },
-  skeletonLabel: {
-    marginBottom: t.space["3"],
+  field: {
+    gap: t.space["2"],
+  },
+  count: {
+    textAlign: "right",
+  },
+  group: {
+    marginTop: t.space["3"],
+    marginBottom: -t.space["2"],
+  },
+  inline: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+  },
+  organization: {
+    marginTop: t.space["3"],
+  },
+  footer: {
+    gap: t.space["2"],
+    paddingHorizontal: t.space["4"],
+    paddingTop: t.space["3"],
+    paddingBottom: t.space["4"],
+    backgroundColor: t.colors.bgGrouped,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: t.colors.separator,
   },
 }))

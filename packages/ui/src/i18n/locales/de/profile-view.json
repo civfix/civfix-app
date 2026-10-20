@@ -60,5 +60,6 @@
     "fixed": "behoben",
     "fixed_a11y_one": "{{count}} Meldung behoben",
     "fixed_a11y_other": "{{count}} Meldungen behoben"
-  }
+  },
+  "edit_profile": "Profil bearbeiten"
 }

@@ -1,24 +1,21 @@
 {
+  "profile": {
+    "a11y": "Edit profile, {{name}}"
+  },
   "signedOut": {
     "title": "Sign in to civfix",
-    "body": "Sign in to manage your account, notifications and privacy."
+    "body": "Your profile, notifications and privacy"
   },
   "section": {
-    "account": "Account",
     "app": "App",
-    "about": "About"
-  },
-  "account": {
-    "label": "Account",
-    "sub": "@handle, social links, your data"
+    "about": "About civfix",
+    "account": "Account"
   },
   "notifications": {
-    "label": "Notifications",
-    "sub": "Push alerts and what you hear about"
+    "label": "Notifications"
   },
   "privacy": {
-    "label": "Privacy & safety",
-    "sub": "Messages, your record and blocked accounts"
+    "label": "Privacy & safety"
   },
   "language": {
     "label": "Language"
@@ -26,11 +23,25 @@
   "appearance": {
     "label": "Appearance"
   },
-  "tour": {
-    "label": "Take the tour",
-    "sub": "Replay the welcome walkthrough"
+  "email": {
+    "label": "Email",
+    "none": "None"
   },
-  "support_civfix": "Support civfix",
+  "data_export": {
+    "label": "Get a copy of your data",
+    "sub": "Emailed to {{email}}",
+    "sub_no_email": "Needs an email address on your account",
+    "sending": "Requesting…",
+    "sent": "Sent to {{email}}",
+    "sent_no_email": "Sent to your email",
+    "error": {
+      "no_email": "Your account has no email address to send it to.",
+      "rate_limited": "Requested recently. Try again later.",
+      "generic": "Couldn't request your data. Try again."
+    }
+  },
+  "delete_account": "Delete account",
+  "support_civfix": "Donate to civfix",
   "terms": "Terms of service",
   "privacy_policy": "Privacy policy",
   "source_code": "Source code",

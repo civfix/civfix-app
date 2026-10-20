@@ -1,23 +1,18 @@
 {
   "signedOut": {
-    "title": "Inicia sesión para gestionar la privacidad",
-    "body": "Elige quién puede escribirte, qué muestra tu perfil y a quién has bloqueado."
-  },
-  "section": {
-    "visibility": "Visibilidad",
-    "safety": "Seguridad"
+    "title": "Inicia sesión para gestionar tu privacidad",
+    "body": "Elige quién puede escribirte, qué muestra tu perfil y a quién bloqueaste."
   },
   "allowDms": {
     "label": "Permitir mensajes directos",
-    "helper": "Si está desactivado, no apareces en las búsquedas y nadie puede iniciar nuevas conversaciones contigo. Los chats existentes permanecen abiertos."
+    "helper": "Si está desactivado, nadie puede iniciar una conversación nueva contigo y no apareces en la búsqueda de personas. Tus chats actuales siguen abiertos."
   },
   "showHours": {
-    "label": "Mostrar mi registro de servicio",
-    "helper": "Cuando está activado, tu perfil público muestra cada evento acreditado: la fecha, la comunidad y quién lo acreditó. Cuando está desactivado, tu total de horas también se oculta de tu perfil y sales de las clasificaciones de la comunidad."
+    "label": "Mostrar mis horas de voluntariado",
+    "helper": "Tu perfil muestra cada evento en el que te acreditaron horas, con la fecha y quién las acreditó. Si está desactivado, tu total también se oculta y no apareces en las clasificaciones."
   },
   "blocked": {
-    "label": "Cuentas bloqueadas",
-    "sub": "Personas que has bloqueado"
+    "label": "Cuentas bloqueadas"
   },
   "save_error": "No se pudo guardar el cambio. Inténtalo de nuevo."
 }

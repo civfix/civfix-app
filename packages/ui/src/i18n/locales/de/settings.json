@@ -1,24 +1,21 @@
 {
+  "profile": {
+    "a11y": "Profil bearbeiten, {{name}}"
+  },
   "signedOut": {
     "title": "Bei civfix anmelden",
-    "body": "Melde dich an, um Konto, Benachrichtigungen und Datenschutz zu verwalten."
+    "body": "Dein Profil, Benachrichtigungen und Datenschutz"
   },
   "section": {
-    "account": "Konto",
     "app": "App",
-    "about": "Über civfix"
-  },
-  "account": {
-    "label": "Konto",
-    "sub": "@handle, soziale Links, deine Daten"
+    "about": "Über civfix",
+    "account": "Konto"
   },
   "notifications": {
-    "label": "Benachrichtigungen",
-    "sub": "Push-Hinweise und worüber du hörst"
+    "label": "Benachrichtigungen"
   },
   "privacy": {
-    "label": "Privatsphäre & Sicherheit",
-    "sub": "Nachrichten, dein Nachweis und blockierte Konten"
+    "label": "Datenschutz & Sicherheit"
   },
   "language": {
     "label": "Sprache"
@@ -26,14 +23,28 @@
   "appearance": {
     "label": "Erscheinungsbild"
   },
-  "tour": {
-    "label": "Tour ansehen",
-    "sub": "Die Willkommenstour erneut abspielen"
+  "email": {
+    "label": "E-Mail",
+    "none": "Keine"
   },
-  "support_civfix": "civfix unterstützen",
+  "data_export": {
+    "label": "Kopie deiner Daten anfordern",
+    "sub": "Wird an {{email}} gesendet",
+    "sub_no_email": "Dein Konto braucht dafür eine E-Mail-Adresse",
+    "sending": "Wird angefordert…",
+    "sent": "An {{email}} gesendet",
+    "sent_no_email": "An deine E-Mail gesendet",
+    "error": {
+      "no_email": "Dein Konto hat keine E-Mail-Adresse, an die sie gehen kann.",
+      "rate_limited": "Gerade erst angefordert. Versuch es später nochmal.",
+      "generic": "Deine Daten konnten nicht angefordert werden. Versuch es nochmal."
+    }
+  },
+  "delete_account": "Konto löschen",
+  "support_civfix": "An civfix spenden",
   "terms": "Nutzungsbedingungen",
   "privacy_policy": "Datenschutzerklärung",
   "source_code": "Quellcode",
   "sign_out": "Abmelden",
-  "open_error": "Dieser Link konnte nicht geöffnet werden. Versuche es erneut."
+  "open_error": "Der Link konnte nicht geöffnet werden. Versuch es nochmal."
 }

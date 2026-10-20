@@ -60,5 +60,6 @@
     "fixed": "해결됨",
     "fixed_a11y_one": "신고 {{count}}건 해결됨",
     "fixed_a11y_other": "신고 {{count}}건 해결됨"
-  }
+  },
+  "edit_profile": "프로필 편집"
 }

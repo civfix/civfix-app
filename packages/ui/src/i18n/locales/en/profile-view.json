@@ -60,5 +60,6 @@
     "fixed": "fixed",
     "fixed_a11y_one": "{{count}} report fixed",
     "fixed_a11y_other": "{{count}} reports fixed"
-  }
+  },
+  "edit_profile": "Edit profile"
 }

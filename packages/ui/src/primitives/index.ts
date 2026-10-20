@@ -93,8 +93,8 @@ export type { SegmentedCodeInputProps, SegmentedCodeInputHandle } from "./Segmen
 export { Toggle } from "./Toggle"
 export type { ToggleProps } from "./Toggle"
 
-export { SettingsRow, SettingsSection, SETTINGS_ROW_MIN_HEIGHT } from "./SettingsRow"
-export type { SettingsRowProps, SettingsSectionProps, SettingsToggleBinding } from "./SettingsRow"
+export { SettingsSection } from "./SettingsSection"
+export type { SettingsSectionProps } from "./SettingsSection"
 
 export {
   DONATE_URL,
@@ -273,8 +273,8 @@ export type {
 export { SectionCard } from "./SectionCard"
 export type { SectionCardProps, SectionCardVariant } from "./SectionCard"
 
-export { ListRow, RowIcon, LIST_LEADING, LIST_ROW_MIN_HEIGHT, LIST_ROW_META_MIN_HEIGHT, LIST_DIVIDER_INSET } from "./ListRow"
-export type { ListRowProps, RowIconProps, RowIconTone } from "./ListRow"
+export { ListRow, RowIcon, LIST_LEADING, LIST_ROW_MIN_HEIGHT, LIST_ROW_META_MIN_HEIGHT, SETTING_ROW_MIN_HEIGHT, LIST_DIVIDER_INSET } from "./ListRow"
+export type { ListRowProps, ListRowToggle, ListRowVariant, RowIconProps, RowIconTone } from "./ListRow"
 export { PersonRow, PersonRowSkeleton, AVATAR_SIZE } from "./PersonRow"
 export type { PersonRowProps, PersonRowPerson } from "./PersonRow"
 
