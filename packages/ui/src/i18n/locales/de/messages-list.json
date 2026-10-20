@@ -2,51 +2,64 @@
   "row": {
     "a11y_unread": "{{title}}, {{count}} ungelesen",
     "a11y_muted": "Stummgeschaltet",
-    "members_one": "{{count}} Mitglied",
-    "members_other": "{{count}} Mitglieder",
-    "subscribers_one": "{{count}} Abonnent",
-    "subscribers_other": "{{count}} Abonnenten",
     "a11y_channel": "Kanal",
     "action": {
       "mute": "Stummschalten",
       "unmute": "Stummschaltung aufheben",
       "mark_read": "Als gelesen markieren",
       "more": "Unterhaltungsaktionen",
-      "delete": "Löschen",
-      "delete_a11y": "Unterhaltung löschen"
-    }
+      "hide": "Ausblenden",
+      "hide_a11y": "Unterhaltung ausblenden"
+    },
+    "hidden_toast": "Unterhaltung ausgeblendet. Sie kommt zurück, sobald jemand schreibt.",
+    "hide_undo": "Rückgängig",
+    "hide_error": "Die Unterhaltung konnte nicht ausgeblendet werden. Versuche es erneut.",
+    "report_kind_place": "{{kind}} · {{place}}"
   },
   "preview": {
     "new_conversation": "Neue Unterhaltung",
-    "from_me": "Du: {{text}}"
+    "from_me": "Du: {{text}}",
+    "no_messages": "Noch keine Nachrichten"
   },
   "search": {
     "placeholder": "Nachrichten durchsuchen",
     "a11y": "Nachrichten durchsuchen",
-    "clear_a11y": "Suche löschen"
+    "clear_a11y": "Suche löschen",
+    "clear": "Suche löschen"
   },
   "signed_out": {
-    "title": "Melde dich an, um Nachrichten zu senden",
-    "body_before": "Deine Event-Chats und Direktnachrichten erscheinen hier nach der ",
-    "body_link": "Anmeldung",
-    "body_after": "."
+    "title": "Melde dich an, um deine Nachrichten zu sehen",
+    "body": "Event-Chats und Direktnachrichten erscheinen hier, sobald du angemeldet bist."
   },
   "error": {
     "title": "Nachrichten konnten nicht geladen werden",
-    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "empty": {
     "title": "Noch keine Nachrichten",
-    "body": "Melde dich für ein Event an, um dem Chat beizutreten, oder schreib einem Nachbarn über sein Profil.",
+    "body": "Der Chat eines Events erscheint hier, sobald du teilnimmst. Um jemandem zu schreiben, starte eine neue Nachricht.",
     "no_match": {
-      "title": "Keine Unterhaltungen gefunden",
-      "body": "Keine Unterhaltung passt zu „{{query}}“. Versuche einen Namen oder ein Wort aus der Nachricht."
+      "title": "Keine Unterhaltung passt zu „{{query}}“",
+      "body": "Versuche einen Namen oder ein Wort aus einer Nachricht."
     }
   },
   "new_menu": {
     "message": "Neue Nachricht",
     "group": "Neue Gruppe",
     "channel": "Neuer Kanal",
-    "a11y": "Neue Unterhaltung beginnen"
+    "a11y": "Neue Nachricht"
+  },
+  "new_message": {
+    "search_placeholder": "Nach @Handle suchen",
+    "recent": "Zuletzt",
+    "following": "Personen, denen du folgst",
+    "group_sub": "Ein privater Chat für Personen, die du auswählst",
+    "channel_sub": "Du postest, Abonnenten lesen",
+    "person_hint": "Öffnet eure Unterhaltung",
+    "open_error": "Die Unterhaltung konnte nicht geöffnet werden. Versuche es erneut.",
+    "search_error_title": "Personensuche fehlgeschlagen",
+    "search_error_body": "Prüfe deine Verbindung und versuche es erneut.",
+    "no_results_title": "Niemand gefunden",
+    "no_results_body": "Niemand hat das Handle @{{handle}}."
   }
 }

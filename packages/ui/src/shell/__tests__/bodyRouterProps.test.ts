@@ -178,6 +178,7 @@ const BODY_CASES = {
     },
   ],
   newGroup: [{ entry: full("new-group"), renders: "NewGroupBody", props: {} }],
+  newMessage: [{ entry: { kind: "new-msg" }, renders: "NewMessageBody", props: {} }],
   newChannel: [{ entry: full("new-channel"), renders: "NewChannelBody", props: {} }],
   groupInfo: [
     { entry: full("group-info"), renders: "GroupInfoBody", props: { id: "x1" } },
@@ -285,10 +286,7 @@ const BODY_CASES = {
     { entry: full("announcements"), renders: "AnnouncementsBody", props: { id: "x1" } },
     { entry: { kind: "announcements" }, renders: "AnnouncementsBody", props: { id: "" } },
   ],
-  stub: [
-    { entry: full("new-msg"), renders: "Stub", props: { label: "new-msg #x1" } },
-    { entry: { kind: "new-msg" }, renders: "Stub", props: { label: "new-msg" } },
-  ],
+  stub: [],
 } satisfies Record<BodyId, BodyCase[]>
 
 function routedBodyId(c: BodyCase): BodyId {
@@ -306,8 +304,8 @@ const CASES = (Object.entries(BODY_CASES) as [BodyId, BodyCase[]][]).flatMap(([b
 )
 
 describe("BodyRouter body table", () => {
-  it("covers exactly the body ids the routing tables produce", () => {
-    const routed = new Set<string>([...Object.values(VIEW_BODY), ...Object.values(DETAIL_BODY)])
+  it("covers exactly the body ids the routing tables produce, plus the placeholder kept for dead kinds", () => {
+    const routed = new Set<string>([...Object.values(VIEW_BODY), ...Object.values(DETAIL_BODY), "stub"])
     expect(Object.keys(BODY_CASES).sort()).toEqual([...routed].sort())
   })
 

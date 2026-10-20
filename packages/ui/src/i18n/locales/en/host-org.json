@@ -117,7 +117,7 @@
     "action": "Manage",
     "action_a11y": "Manage {{name}}",
     "title": "Organization settings",
-    "handle_locked": "@{{slug}} · handles are permanent. Contact CivFix support to change one.",
+    "handle_locked": "@{{slug}}. Handles are permanent; contact civfix support to change one.",
     "profile_section": "Profile",
     "links_section": "Links",
     "name": "Name",
@@ -125,7 +125,7 @@
     "description_hint": "What you do and who you serve. Shown on your public page.",
     "website": "Website",
     "https_hint": "Must start with https://",
-    "social_hint": "Just the handle: we build the link. All optional.",
+    "social_hint": "Enter only the handle; civfix builds the link. All optional.",
     "logo_change": "Change logo",
     "logo_uploading": "Uploading…",
     "logo_remove": "Remove logo",
@@ -135,9 +135,8 @@
     "save": "Save changes",
     "discard": "Discard",
     "saved": "Organization saved",
-    "retry": "Try again",
-    "denied_title": "Not an admin here",
-    "denied_body": "Only an organization's owner and admins can change its settings.",
+    "denied_title": "Owners and admins only",
+    "denied_body": "Ask an owner or admin of this organization to make the change.",
     "error_name": "Name is required.",
     "error_description": "That description is too long.",
     "error_https": "Must start with https://",
@@ -147,26 +146,14 @@
     "error_forbidden": "You do not have permission to change this organization.",
     "error_validation": "Please check the fields and try again.",
     "error_rate_limited": "Too many changes just now. Please wait and try again.",
-    "error_generic": "That change could not be saved. Please try again."
+    "error_generic": "That change could not be saved. Please try again.",
+    "social_section": "Social profiles"
   },
   "public": {
     "kind_nonprofit": "Verified nonprofit",
     "kind_government": "Verified government",
     "kind_community": "Verified community group",
-    "loading_title": "Loading",
-    "loading_body": "Fetching this organization.",
-    "not_found_title": "We couldn't find that organization",
-    "invalid_link_body": "This link is not valid. Check the link you followed, or find organizations on <0>civfix</0>.",
-    "not_found_body": "It may have been renamed or removed. Find organizations on <0>civfix</0>.",
-    "error_title": "We couldn't load this page",
-    "retry": "Try again",
-    "error_body": "Check your connection and try again.",
-    "at_a_glance": "At a glance",
-    "donate": "Donate to {{name}}",
-    "about": "About",
-    "links": "Links",
-    "footer_hosts": "{{name}} hosts volunteer events on <0>civfix</0>.",
-    "footer_console": "Run an organization? <0>Open the host console</0>."
+    "donate": "Donate to {{name}}"
   },
   "accept": {
     "signed_out_title": "Sign in to accept your invitation",
@@ -330,5 +317,19 @@
     "personal_hint": "Personal events are hosted under your own name.",
     "none": "You are not an owner or admin of any organization yet.",
     "create": "Create one"
+  },
+  "page": {
+    "events_label_one": "event",
+    "events_label_other": "events",
+    "members_label_one": "member",
+    "members_label_other": "members",
+    "hours_label": "volunteer hours",
+    "share": "Share",
+    "donate": "Donate",
+    "not_found_title": "Organization not found",
+    "not_found_body": "It may have been renamed or removed.",
+    "back_to_map": "Go to the map",
+    "error_title": "Couldn't load this organization",
+    "error_body": "Couldn't reach civfix. Check your connection and try again."
   }
 }

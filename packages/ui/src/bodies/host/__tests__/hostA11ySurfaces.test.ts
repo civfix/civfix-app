@@ -29,9 +29,12 @@ describe("the audience picker's radios", () => {
 })
 
 describe("small controls reach 44 px on native and at least 24 px on web", () => {
+  it("OrgManageBody's Remove logo is the shared tertiary Button, which carries the 44pt target itself", () => {
+    expect(manage).toMatch(/<Button\s+variant="tertiary"\s+danger\s+size="compact"\s+label=\{t\("manage\.logo_remove"\)\}/)
+  })
+
   it.each([
     ["HostAnnounceBody Preview toggle", announce, "TOGGLE"],
-    ["OrgManageBody Remove logo", manage, "GHOST"],
   ])("%s", (_name, src, prefix) => {
     const height = constant(src, `${prefix}_MIN_HEIGHT`)
     expect(height).toBeGreaterThanOrEqual(24)

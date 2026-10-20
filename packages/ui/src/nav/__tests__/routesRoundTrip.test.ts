@@ -54,7 +54,7 @@ const ROUTES = {
     { entry: { kind: "messages" }, path: "/messages", title: "title.messages", parentView: "messaging", view: "messaging" },
   ],
   "new-msg": [
-    { entry: { kind: "new-msg" }, path: "/messages", parsed: { kind: "messages" }, title: "title.new_msg", parentView: null, view: null },
+    { entry: { kind: "new-msg" }, path: "/messages", parsed: { kind: "messages" }, title: "title.new_msg", parentView: "messaging", view: null },
   ],
   activity: [
     { entry: { kind: "activity" }, path: "/notifications", title: "title.activity", parentView: null, view: null },

@@ -1,12 +1,13 @@
 import React from "react"
 import { View } from "react-native"
-import { makeThemedStyles, MIN_TOUCH_TARGET, useTheme, webInputReset, inputFocusedStyle } from "../../theme"
+import { makeThemedStyles, MIN_TOUCH_TARGET, useTheme, webInputReset } from "../../theme"
 import { Text } from "../../typography"
 import { TextInput } from "../../primitives/TextInput"
 import { useT } from "../../i18n"
 import { counterVisible } from "./orgManageModel"
 
 const MULTILINE_MIN_HEIGHT = 110
+const FIELD_HEIGHT = 48
 
 export interface OrgFieldProps {
   id: string
@@ -51,8 +52,15 @@ export function OrgField({
           <Text variant="caption">{t("manage.counter", { used: value.length, max })}</Text>
         ) : null}
       </View>
-      <View style={styles.inputRow}>
-        {prefix ? <Text variant="caption" style={styles.prefix}>{prefix}</Text> : null}
+      <View
+        style={[
+          styles.inputRow,
+          multiline ? styles.inputRowMultiline : null,
+          focused ? styles.inputRowFocused : null,
+          error ? styles.inputInvalid : null,
+        ]}
+      >
+        {prefix ? <Text variant="body" style={styles.prefix}>{prefix}</Text> : null}
         <TextInput
           value={value}
           onChangeText={(next) => onChange(next.slice(0, max))}
@@ -66,13 +74,7 @@ export function OrgField({
           placeholderTextColor={th.colors.text3}
           onFocus={() => onFocusChange(id)}
           onBlur={() => onFocusChange(null)}
-          style={[
-            webInputReset,
-            styles.input,
-            multiline ? styles.inputMultiline : null,
-            focused ? inputFocusedStyle(th) : null,
-            error ? styles.inputInvalid : null,
-          ]}
+          style={[webInputReset, styles.input, multiline ? styles.inputMultiline : null]}
         />
       </View>
       {error ? (
@@ -99,23 +101,34 @@ const useStyles = makeThemedStyles((t) => ({
   label: {
     color: t.colors.text,
   },
+  // The outline is the field: a social handle's "facebook.com/" prefix sits inside it, before the typed value
+  // (DECISIONS form field outline: 1px outline, 2px action on focus, danger when invalid).
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    minHeight: FIELD_HEIGHT,
+    paddingHorizontal: t.space["3"],
+    borderRadius: t.radius.md,
+    borderWidth: 1,
+    borderColor: t.colors.outline,
+    backgroundColor: t.colors.surface,
+  },
+  inputRowMultiline: {
+    alignItems: "flex-start",
+  },
+  inputRowFocused: {
+    borderWidth: 2,
+    borderColor: t.colors.action,
+    paddingHorizontal: t.space["3"] - 1,
   },
   prefix: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
     ...t.type.body,
     color: t.colors.text,
   },

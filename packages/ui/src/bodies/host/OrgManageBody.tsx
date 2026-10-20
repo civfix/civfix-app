@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 import type { SocialPlatform } from "@civfix/contract"
 import {
   MAX_ORG_DESCRIPTION,
@@ -11,18 +11,12 @@ import {
   appErrorCode,
   appErrorFields,
 } from "@civfix/contract"
+import { headingLevel, makeThemedStyles, useTheme } from "../../theme"
+import { Text, iconMap } from "../../typography"
 import {
-  focusRingProps,
-  headingLevel,
-  makeThemedStyles,
-  hitSlopToTarget,
-  webCursor,
-} from "../../theme"
-import { Text } from "../../typography"
-import {
-  Avatar,
+  AVATAR_SIZE,
   Button,
-  SectionCard,
+  EmptyState,
   SkeletonGroup,
   useToast,
 } from "../../primitives"
@@ -32,7 +26,7 @@ import { uploadMedia } from "../../data/uploadMedia"
 import { useOrganization, useUpdateOrganization } from "../../data/hooks/orgs"
 import { useT } from "../../i18n"
 import { useScrollHost } from "../../shell/ScrollHost"
-import { FeedNotice } from "../FeedNotice"
+import { OrgLogo } from "./OrgLogo"
 import { RowsSkeleton } from "./HostSkeletons"
 import { CollaboratorsSection } from "./dashboard/CollaboratorsSection"
 import { OrgField } from "./OrgField"
@@ -53,18 +47,11 @@ import {
   type OrgProfileDraft,
 } from "./orgManageModel"
 
-const LOGO_SIZE = 96
-
-const GHOST_MIN_HEIGHT = 28
-
 const HTTPS_PLACEHOLDER = "https://"
-
-const GHOST_SLOP_Y = hitSlopToTarget(GHOST_MIN_HEIGHT)
-
-const GHOST_HIT_SLOP = { top: GHOST_SLOP_Y, bottom: GHOST_SLOP_Y }
 
 export function OrgManageBody({ slug }: { slug: string }) {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("host-org")
   const { ScrollView } = useScrollHost()
   const toast = useToast()
@@ -164,30 +151,19 @@ export function OrgManageBody({ slug }: { slug: string }) {
 
   if (query.isError || !org) {
     return (
-      <View style={styles.fill}>
-        <FeedNotice
-          plain
-          icon="CloudOff"
-          title={t("state.error_title")}
-          body={t("state.error_body")}
-          actionLabel={t("manage.retry")}
-          onAction={() => void query.refetch()}
-        />
-      </View>
+      <EmptyState
+        kind="error"
+        variant="detail"
+        icon={iconMap.CloudOff}
+        title={t("page.error_title")}
+        body={t("page.error_body")}
+        onRetry={() => void query.refetch()}
+      />
     )
   }
 
   if (!canOpenOrgManage(org)) {
-    return (
-      <View style={styles.fill}>
-        <FeedNotice
-          plain
-          icon="Lock"
-          title={t("manage.denied_title")}
-          body={t("manage.denied_body")}
-        />
-      </View>
-    )
+    return <EmptyState variant="detail" icon={iconMap.Lock} title={t("manage.denied_title")} body={t("manage.denied_body")} />
   }
 
   const problem = (section: "profile" | "links", field: string): string | undefined => {
@@ -211,22 +187,10 @@ export function OrgManageBody({ slug }: { slug: string }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.scrollBody}>
-        <View style={styles.header}>
-          <Text variant="title2" accessibilityRole="header" {...headingLevel(1)}>
-            {t("manage.title")}
-          </Text>
-          <Text variant="caption">{t("manage.handle_locked", { slug: org.slug })}</Text>
-        </View>
-
-        <SectionCard label={t("manage.profile_section")}>
+        <View style={styles.section}>
+          <Text variant="title3" accessibilityRole="header" {...headingLevel(2)}>{t("manage.profile_section")}</Text>
           <View style={styles.logoRow}>
-            <Avatar
-              name={profile.name || org.name}
-              seed={org.id}
-              photoUrl={logoPreview ?? org.logoUrl ?? null}
-              size={LOGO_SIZE}
-              decorative
-            />
+            <OrgLogo name={profile.name || org.name} logoUrl={logoPreview ?? org.logoUrl ?? null} size={AVATAR_SIZE.hero} />
             <View style={styles.logoActions}>
               <Button variant="secondary"
                 size="compact"
@@ -235,22 +199,22 @@ export function OrgManageBody({ slug }: { slug: string }) {
                 disabled={uploading || save.isPending}
               />
               {profile.logoMediaId ? (
-                <Pressable
+                <Button
+                  variant="tertiary"
+                  danger
+                  size="compact"
+                  label={t("manage.logo_remove")}
                   onPress={() => {
                     setProfile((current) => ({ ...current, logoMediaId: null }))
                     setLogoPreview(null)
                   }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("manage.logo_remove")}
-                  hitSlop={GHOST_HIT_SLOP}
-                  {...focusRingProps}
-                  style={(state) => [styles.ghost, webCursor(), state.pressed ? styles.pressed : null]}
-                >
-                  <Text variant="captionStrong" style={styles.ghostText}>{t("manage.logo_remove")}</Text>
-                </Pressable>
+                />
               ) : null}
             </View>
           </View>
+          <Text variant="footnote" color={th.colors.text2}>
+            {t("manage.handle_locked", { slug: org.slug })}
+          </Text>
 
           <OrgField
             {...fieldState("name")}
@@ -289,9 +253,10 @@ export function OrgManageBody({ slug }: { slug: string }) {
               />
             </View>
           ) : null}
-        </SectionCard>
+        </View>
 
-        <SectionCard label={t("manage.links_section")}>
+        <View style={styles.section}>
+          <Text variant="title3" accessibilityRole="header" {...headingLevel(2)}>{t("manage.links_section")}</Text>
           <OrgField
             {...fieldState("websiteUrl")}
             value={links.websiteUrl}
@@ -314,7 +279,12 @@ export function OrgManageBody({ slug }: { slug: string }) {
             error={problem("links", "donationUrl")}
           />
 
-          <Text variant="caption">{t("manage.social_hint")}</Text>
+          <View style={styles.subsection}>
+            <Text variant="headline" accessibilityRole="header" {...headingLevel(3)}>
+              {t("manage.social_section")}
+            </Text>
+            <Text variant="footnote" color={th.colors.text2}>{t("manage.social_hint")}</Text>
+          </View>
           {SOCIAL_PLATFORMS.map((platform: SocialPlatform) => (
             <OrgField
               key={platform}
@@ -339,7 +309,7 @@ export function OrgManageBody({ slug }: { slug: string }) {
               <Button label={t("manage.save")} onPress={saveLinks} loading={save.isPending} />
             </View>
           ) : null}
-        </SectionCard>
+        </View>
 
         <CollaboratorsSection org={org} />
       </View>
@@ -360,10 +330,14 @@ const useStyles = makeThemedStyles((t) => ({
     paddingBottom: t.space["10"],
   },
   scrollBody: {
-    gap: t.space["6"],
+    gap: t.space["8"],
   },
-  header: {
+  section: {
+    gap: t.space["4"],
+  },
+  subsection: {
     gap: t.space["1"],
+    marginTop: t.space["2"],
   },
   logoRow: {
     flexDirection: "row",
@@ -371,22 +345,10 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["4"],
   },
   logoActions: {
-    flex: 1,
-    minWidth: 0,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
     gap: t.space["2"],
-    alignItems: "flex-start",
-  },
-  ghost: {
-    minHeight: GHOST_MIN_HEIGHT,
-    justifyContent: "center",
-    paddingHorizontal: t.space["2"],
-    borderRadius: t.radius.sm,
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-  ghostText: {
-    color: t.colors.danger,
   },
   saveBar: {
     flexDirection: "row",

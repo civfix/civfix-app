@@ -117,7 +117,7 @@
     "action": "Gestionar",
     "action_a11y": "Gestionar {{name}}",
     "title": "Ajustes de la organización",
-    "handle_locked": "@{{slug}} · los identificadores son permanentes. Escribe al soporte de CivFix para cambiarlo.",
+    "handle_locked": "@{{slug}}. Los identificadores son permanentes; contacta con el soporte de civfix para cambiarlo.",
     "profile_section": "Perfil",
     "links_section": "Enlaces",
     "name": "Nombre",
@@ -125,7 +125,7 @@
     "description_hint": "Qué hacéis y a quién servís. Se muestra en vuestra página pública.",
     "website": "Sitio web",
     "https_hint": "Debe empezar por https://",
-    "social_hint": "Solo el nombre de usuario; nosotros creamos el enlace. Todo es opcional.",
+    "social_hint": "Escribe solo el usuario; civfix crea el enlace. Todo es opcional.",
     "logo_change": "Cambiar el logo",
     "logo_uploading": "Subiendo…",
     "logo_remove": "Quitar el logo",
@@ -135,9 +135,8 @@
     "save": "Guardar cambios",
     "discard": "Descartar",
     "saved": "Organización guardada",
-    "retry": "Reintentar",
-    "denied_title": "No eres administrador aquí",
-    "denied_body": "Solo el propietario y los administradores pueden cambiar los ajustes de la organización.",
+    "denied_title": "Solo propietarios y administradores",
+    "denied_body": "Pide a un propietario o administrador de esta organización que haga el cambio.",
     "error_name": "El nombre es obligatorio.",
     "error_description": "Esa descripción es demasiado larga.",
     "error_https": "Debe empezar por https://",
@@ -147,26 +146,14 @@
     "error_forbidden": "No tienes permiso para cambiar esta organización.",
     "error_validation": "Revisa los campos e inténtalo de nuevo.",
     "error_rate_limited": "Demasiados cambios seguidos. Espera un momento e inténtalo de nuevo.",
-    "error_generic": "No se pudo guardar el cambio. Inténtalo de nuevo."
+    "error_generic": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "social_section": "Perfiles sociales"
   },
   "public": {
     "kind_nonprofit": "Organización sin fines de lucro verificada",
     "kind_government": "Entidad gubernamental verificada",
     "kind_community": "Grupo comunitario verificado",
-    "loading_title": "Cargando",
-    "loading_body": "Cargando esta organización.",
-    "not_found_title": "No encontramos esa organización",
-    "invalid_link_body": "Este enlace no es válido. Revisa el enlace que seguiste o busca organizaciones en <0>civfix</0>.",
-    "not_found_body": "Puede que haya cambiado de nombre o se haya eliminado. Busca organizaciones en <0>civfix</0>.",
-    "error_title": "No pudimos cargar esta página",
-    "retry": "Intentar de nuevo",
-    "error_body": "Revisa tu conexión e inténtalo de nuevo.",
-    "at_a_glance": "De un vistazo",
-    "donate": "Donar a {{name}}",
-    "about": "Acerca de",
-    "links": "Enlaces",
-    "footer_hosts": "{{name}} organiza eventos de voluntariado en <0>civfix</0>.",
-    "footer_console": "¿Diriges una organización? <0>Abre la consola de anfitrión</0>."
+    "donate": "Donar a {{name}}"
   },
   "accept": {
     "signed_out_title": "Inicia sesión para aceptar tu invitación",
@@ -330,5 +317,19 @@
     "personal_hint": "Los eventos personales se organizan con tu propio nombre.",
     "none": "Todavía no eres propietario ni administrador de ninguna organización.",
     "create": "Crear una"
+  },
+  "page": {
+    "events_label_one": "evento",
+    "events_label_other": "eventos",
+    "members_label_one": "miembro",
+    "members_label_other": "miembros",
+    "hours_label": "horas de voluntariado",
+    "share": "Compartir",
+    "donate": "Donar",
+    "not_found_title": "Organización no encontrada",
+    "not_found_body": "Puede que se haya renombrado o eliminado.",
+    "back_to_map": "Ir al mapa",
+    "error_title": "No se pudo cargar esta organización",
+    "error_body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
   }
 }

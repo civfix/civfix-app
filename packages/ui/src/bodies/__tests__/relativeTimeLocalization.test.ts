@@ -183,7 +183,8 @@ describe("clock, focal and distance labels follow the APP locale", () => {
   })
 
   it("hands the app locale to every caller, not the device default", () => {
-    expect(read("../conversation/MessageBubble.tsx")).toContain("clockTime(message.createdAt, locale)")
+    expect(read("../conversation/useMessageStamp.ts")).toContain("time: clockTime(iso, locale)")
+    expect(read("../conversation/MessageBubble.tsx")).toContain("const stamp = useMessageStamp()")
     expect(read("../thread/ThreadFocalPost.tsx")).toContain("focalTimestamp(post.createdAt, locale)")
     expect(read("../EventsBody.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")
     expect(read("../EventDetailBody.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")

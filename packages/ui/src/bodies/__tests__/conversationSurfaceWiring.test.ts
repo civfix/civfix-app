@@ -105,7 +105,7 @@ describe("the inbox list", () => {
 describe("the typing indicator", () => {
   it("is rendered from the live WS typing state, never from a room subscription the inbox lacks", () => {
     expect(CONVERSATION).toContain("chat.typingUserIds.length === 0")
-    expect(CONVERSATION).toContain("<TypingBubble name={item.name} color={item.color} />")
+    expect(CONVERSATION).toContain("<TypingBubble name={item.name} />")
     expect(INBOX, "an inbox row holds no room subscription to learn typing from").not.toContain("typing")
   })
 

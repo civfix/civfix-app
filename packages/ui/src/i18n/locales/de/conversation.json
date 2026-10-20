@@ -1,19 +1,22 @@
 {
   "header": {
     "back": "Zurück",
-    "view_members": "Mitglieder",
     "more_options": "Mehr",
-    "crew_chat": "Gruppen-Chat",
+    "crew_chat": "Event-Chat",
     "direct_message": "Direktnachricht",
     "members_one": "{{count}} Mitglied",
     "members_other": "{{count}} Mitglieder",
-    "members_with_online_one": "{{count}} Mitglied · {{online}} online",
-    "members_with_online_other": "{{count}} Mitglieder · {{online}} online",
-    "crew_chat_with_online": "Gruppen-Chat · {{online}} online",
+    "members_with_online_one": "{{count}} Mitglied, {{online}} online",
+    "members_with_online_other": "{{count}} Mitglieder, {{online}} online",
     "online": "Online",
     "report_chat": "Meldungs-Chat",
     "group_chat": "Gruppen-Chat",
-    "open_group_info": "Gruppeninfo öffnen"
+    "subscribers_one": "{{count}} Abonnent",
+    "subscribers_other": "{{count}} Abonnenten",
+    "event_when": "{{day}}, {{date}}, {{time}}",
+    "open_profile_a11y": "{{name}}, Profil öffnen",
+    "open_group_info_a11y": "{{name}}, Gruppeninfo öffnen",
+    "open_chat_info_a11y": "{{name}}, Chat-Info öffnen"
   },
   "typing": {
     "indicator": "Tippt",
@@ -28,9 +31,9 @@
     "group_no_access": "Du hast keinen Zugriff auf diese Unterhaltung.",
     "dm_unavailable": "{{name}} ist nicht mehr verfügbar.",
     "group_unavailable": "Diese Unterhaltung ist nicht mehr verfügbar.",
-    "generic": "Hier können gerade keine Nachrichten gesendet werden.",
+    "generic": "Hier können keine Nachrichten gesendet werden. Lade die Unterhaltung neu und versuche es erneut.",
     "transient": "Nachricht nicht gesendet. Prüfe deine Verbindung und versuche es erneut.",
-    "rate_limited": "Du sendest Nachrichten zu schnell. Bitte etwas langsamer.",
+    "rate_limited": "Zu viele Nachrichten auf einmal. Warte ein paar Sekunden und sende dann erneut.",
     "blocked": "Diese Nachricht enthält Sprache, die nicht erlaubt ist.",
     "read_only": "In diesem Kanal können nur Inhaber und Admins posten.",
     "reply_unavailable": "Auf diese Nachricht kann nicht mehr geantwortet werden.",
@@ -38,7 +41,7 @@
   },
   "attachment": {
     "view": "Anhang öffnen",
-    "report_photo": "Foto melden"
+    "report_photo": "Dieses Foto melden"
   },
   "attach": {
     "photo": "Fotomediathek",
@@ -48,10 +51,10 @@
   },
   "bubble": {
     "removed": "Nachricht gelöscht",
-    "failed_retry": "Fehler · tippen zum Wiederholen",
+    "failed_retry": "Nicht gesendet. Tippe, um es erneut zu versuchen.",
     "sending": "Wird gesendet",
     "attachment_processing": "Anhang wird verarbeitet…",
-    "edited": "(bearbeitet)",
+    "edited": "Bearbeitet",
     "retry_sending": "Erneut senden",
     "message_actions": "Nachrichtenoptionen",
     "link_failed": "Link konnte nicht geöffnet werden",
@@ -59,7 +62,10 @@
     "reply_deleted": "Nachricht gelöscht",
     "reply_media": "Foto",
     "reply_unknown_author": "Gelöschtes Konto",
-    "reply_quote_a11y": "Antwort auf {{name}}: {{excerpt}}"
+    "reply_quote_a11y": "Antwort auf {{name}}: {{excerpt}}",
+    "you": "Du",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "Vorschau wird geladen",
@@ -75,52 +81,54 @@
     "delete_failed": "Nachricht konnte nicht gelöscht werden. Versuche es erneut."
   },
   "overflow": {
-    "open_profile": "Profil öffnen",
+    "open_profile": "Profil ansehen",
     "block": "Blockieren",
-    "open_profile_label": "Profil öffnen",
-    "block_label": "Person blockieren",
-    "close_menu": "Menü schließen",
     "view_report": "Meldung ansehen",
-    "view_report_label": "Meldung öffnen",
     "mute": "Chat stummschalten",
     "unmute": "Stummschaltung aufheben",
     "mute_label": "Diesen Chat stummschalten",
     "unmute_label": "Stummschaltung dieses Chats aufheben",
     "leave": "Chat verlassen",
-    "leave_label": "Diesen Chat verlassen"
+    "group_info": "Gruppeninfo",
+    "channel_info": "Kanalinfo",
+    "chat_info": "Chat-Info",
+    "view_event": "Event ansehen"
   },
   "join": {
-    "prompt": "Tritt bei, um in diesem Chat zu antworten",
+    "prompt": "Tritt dem Chat dieser Meldung bei, um zu antworten.",
     "action": "Chat beitreten"
   },
   "block_confirm": {
-    "prompt_dm": "{{name}} blockieren? Die Person kann dir nicht mehr schreiben und diese Unterhaltung wird ausgeblendet.",
-    "prompt_group": "{{name}} blockieren? Die Person kann dir nicht mehr schreiben.",
     "this_person": "diese Person",
     "cancel": "Abbrechen",
-    "block": "Blockieren"
+    "block": "Blockieren",
+    "title": "{{name}} blockieren?",
+    "body_dm": "Die Person kann dir keine Nachrichten mehr senden, und diese Unterhaltung wird ausgeblendet. Du kannst sie in den Einstellungen wieder freigeben.",
+    "body_group": "Die Person kann dir keine Nachrichten mehr senden. Du kannst sie in den Einstellungen wieder freigeben."
   },
   "list": {
-    "loading": "Lädt...",
-    "error_title": "Chat konnte nicht geladen werden",
-    "error_body": "civfix ist nicht erreichbar. Nachrichten werden gespeichert und zugestellt, sobald du wieder online bist.",
-    "empty_title": "Sag Hallo",
-    "empty_body_group": "Hier beginnt euer Gruppen-Chat. Teilt Pläne, Ausrüstung und Updates.",
-    "empty_body_dm": "Hier beginnt eure Unterhaltung. Schreib einfach Hallo.",
+    "error_title": "Dieser Chat konnte nicht geladen werden",
+    "error_body": "Prüfe deine Verbindung und versuche es erneut.",
+    "empty_title": "Noch keine Nachrichten",
+    "empty_body_group": "Nachrichten hier gehen an alle in der Gruppe.",
+    "empty_body_dm": "Sende eine Nachricht, um die Unterhaltung zu beginnen.",
     "new_messages": "Neue Nachrichten",
-    "jump_to_newest": "Zu neuen Nachrichten"
+    "jump_to_newest": "Zu neuen Nachrichten",
+    "day_time": "{{day}}, {{time}}",
+    "empty_body_event": "Nachrichten hier gehen an alle, die zu diesem Event kommen.",
+    "empty_body_report": "Nachrichten hier gehen an alle im Chat dieser Meldung."
   },
   "jump": {
     "back_to_latest": "Zurück zum Neuesten",
     "failed": "Sprung zur Nachricht nicht möglich"
   },
   "connection": {
-    "reconnecting": "Verbinde neu · Nachrichten werden gesendet, sobald du online bist.",
-    "offline": "Offline · Nachrichten werden gesendet, wenn du dich verbindest."
+    "reconnecting": "Verbindung wird wiederhergestellt. Nachrichten werden gesendet, sobald du online bist.",
+    "offline": "Offline. Nachrichten werden gesendet, sobald du wieder verbunden bist."
   },
   "composer": {
     "placeholder_unavailable": "Nachrichtenversand nicht verfügbar",
-    "placeholder_group": "Gruppe schreiben",
+    "placeholder_group": "Nachricht an alle",
     "placeholder_dm": "{{name}} schreiben",
     "attach": "Foto oder Video anhängen",
     "input": "Nachrichteneingabe",
@@ -130,13 +138,14 @@
     "save_error": "Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "reply_title": "Antwort an {{name}}",
     "cancel_reply": "Antwort abbrechen",
-    "edit_unavailable": "Diese Nachricht ist nicht mehr verfügbar."
+    "edit_unavailable": "Diese Nachricht ist nicht mehr verfügbar.",
+    "editing": "Bearbeiten"
   },
   "report": {
     "subject_message": "diese Nachricht",
     "subject_photo": "dieses Foto",
-    "submitted": "Meldung eingereicht · danke",
-    "submit_error": "Meldung konnte nicht gesendet werden. Bitte erneut versuchen."
+    "submitted": "An die Moderation gesendet",
+    "submit_error": "Melden fehlgeschlagen. Versuche es erneut."
   },
   "context_menu": {
     "reply": "Antworten",
@@ -159,12 +168,24 @@
     "action_failed": "Anheften konnte nicht aktualisiert werden. Versuche es erneut.",
     "view_title": "Angeheftete Nachrichten",
     "empty": "Keine angehefteten Nachrichten",
-    "jump": "Zur Nachricht"
+    "jump": "Zur Nachricht",
+    "empty_body": "Angeheftete Nachrichten erscheinen hier.",
+    "bar_label_of": "Angeheftet {{index}} von {{count}}"
   },
   "channel": {
     "join": "Kanal beitreten",
     "mute": "Stummschalten",
     "unmute": "Stummschaltung aufheben",
-    "read_only": "Nur Admins können posten"
+    "read_only": "Nur Inhaber und Admins können posten",
+    "join_prompt": "Tritt bei, um die Beiträge dieses Kanals zu bekommen."
+  },
+  "leave_confirm": {
+    "title": "Diesen Chat verlassen?",
+    "body": "Du bekommst keine Nachrichten mehr daraus. Über die Meldung kannst du wieder beitreten.",
+    "action": "Chat verlassen",
+    "error": "Der Chat konnte nicht verlassen werden. Versuche es erneut."
+  },
+  "system": {
+    "status_line": "Status: {{status}}"
   }
 }

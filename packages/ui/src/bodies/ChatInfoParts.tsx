@@ -1,57 +1,55 @@
 import React from "react"
-import { View, Pressable, Image } from "react-native"
-import { makeThemedStyles, useTheme, focusRingProps, headingLevel } from "../theme"
+import { View, Image, StyleSheet } from "react-native"
+import { makeThemedStyles, useTheme, headingLevel } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import type { IconName } from "../typography"
+import { AVATAR_SIZE, ListRow, RowIcon, SectionHeader } from "../primitives"
 
-export interface ChatInfoHeroProps {
+/**
+ * One info screen for every room. From the top: what the room is (a group's own identity, or the event or
+ * report it belongs to drawn as that entity's canonical row), the room's actions as plain rows, then the
+ * people in it under a heading that carries the count, and the one destructive action last. A DM's info is
+ * the other person's profile, which reads in the same order (who, actions, people).
+ */
+export interface ChatInfoIdentityProps {
   imageUrl: string | null
   glyph: IconName
   title: string
-  badge?: React.ReactNode
-  subtitle: string | null
-  subtitleLines?: number
-  memberLine: string
-  footer?: React.ReactNode
+  description?: string | null
+  /** One line of facts under the description ("Private group"). */
+  facts?: string | null
 }
 
-export function ChatInfoHero({
-  imageUrl,
-  glyph,
-  title,
-  badge,
-  subtitle,
-  subtitleLines,
-  memberLine,
-  footer,
-}: ChatInfoHeroProps) {
+/** A group's or channel's identity: its photo or mark at the profile size, name, description, facts. */
+export function ChatInfoIdentity({ imageUrl, glyph, title, description, facts }: ChatInfoIdentityProps) {
   const styles = useStyles()
   const th = useTheme()
   return (
-    <View style={styles.hero}>
-      <View style={[styles.heroAvatar, imageUrl ? styles.heroAvatarFramed : null]}>
+    <View style={styles.identityBlock}>
+      <View style={styles.identity}>
         {imageUrl ? (
-          <Image source={{ uri: imageUrl }} style={styles.heroAvatarImage} resizeMode="cover" />
+          <Image source={{ uri: imageUrl }} style={styles.mark} resizeMode="cover" accessibilityIgnoresInvertColors />
         ) : (
-          <Icon icon={iconMap[glyph]} size="lg" color={th.colors.onAction} />
+          <View style={styles.mark} aria-hidden importantForAccessibility="no">
+            <Icon icon={iconMap[glyph]} size="lg" color={th.colors.text2} />
+          </View>
         )}
+        <View style={styles.identityText}>
+          <Text variant="title2" numberOfLines={2} accessibilityRole="header" {...headingLevel(2)}>
+            {title}
+          </Text>
+          {facts ? (
+            <Text variant="footnote" color={th.colors.text2}>
+              {facts}
+            </Text>
+          ) : null}
+        </View>
       </View>
-      <Text variant="title2"
-        style={styles.heroName}
-        numberOfLines={2}
-        accessibilityRole="header"
-        {...headingLevel(2)}
-      >
-        {title}
-      </Text>
-      {badge}
-      {subtitle ? (
-        <Text variant="footnote" style={styles.heroSubtitle} numberOfLines={subtitleLines}>
-          {subtitle}
+      {description ? (
+        <Text variant="body" style={styles.description}>
+          {description}
         </Text>
       ) : null}
-      <Text variant="captionStrong" style={styles.heroMembers}>{memberLine}</Text>
-      {footer}
     </View>
   )
 }
@@ -60,92 +58,79 @@ export function ChatInfoActionRow({
   icon,
   label,
   a11y,
-  destructive,
   disabled,
+  destructive = false,
   onPress,
 }: {
   icon: IconName
   label: string
   a11y?: string
-  destructive?: boolean
   disabled?: boolean
+  /** Leave and the like: the label and glyph in the danger ink; the row opens a confirm, never acts at once. */
+  destructive?: boolean
   onPress: () => void
 }) {
-  const styles = useStyles()
-  const th = useTheme()
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
+    <ListRow
+      inset="none"
+      leading={<RowIcon icon={icon} tone={destructive ? "danger" : "neutral"} />}
+      title={label}
+      titleLines={1}
+      destructive={destructive}
       accessibilityLabel={a11y ?? label}
-      {...focusRingProps}
-      style={({ pressed }) => [
-        styles.actionRow,
-        pressed ? styles.rowPressed : null,
-        disabled ? styles.actionDisabled : null,
-      ]}
-    >
-      <Icon
-        icon={iconMap[icon]}
-        size="md"
-        color={destructive ? th.colors.danger : th.colors.text}
-      />
-      <Text variant="headline" style={[styles.actionLabel, destructive ? styles.actionLabelDestructive : null]}>
-        {label}
-      </Text>
-    </Pressable>
+      disabled={disabled}
+      onPress={onPress}
+    />
   )
 }
 
+/** The action rows as one group with rules above and below, so the people list starts on its own. */
+export function ChatInfoActions({ children }: { children: React.ReactNode }) {
+  const styles = useStyles()
+  return <View style={styles.actions}>{children}</View>
+}
+
+export function ChatInfoPeopleHeader({ title }: { title: string }) {
+  const styles = useStyles()
+  return <SectionHeader title={title} style={styles.peopleHeader} />
+}
+
 const useStyles = makeThemedStyles((t) => ({
-  hero: {
-    alignItems: "center",
+  identityBlock: {
     paddingTop: t.space["2"],
     paddingBottom: t.space["4"],
-    gap: t.space["2"],
+    gap: t.space["3"],
   },
-  heroAvatar: {
-    width: 84,
-    height: 84,
+  identity: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["4"],
+  },
+  description: {
+    color: t.colors.text,
+  },
+  mark: {
+    width: AVATAR_SIZE.hero,
+    height: AVATAR_SIZE.hero,
     borderRadius: t.radius.pill,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
-  heroAvatarFramed: t.imageFrame,
-  heroAvatarImage: {
-    width: "100%",
-    height: "100%",
+  identityText: {
+    flex: 1,
+    minWidth: 0,
+    gap: t.space["1"],
   },
-  heroName: {
-    color: t.colors.text,
-    textAlign: "center",
+  actions: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: t.colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.separator,
+    marginBottom: t.space["6"],
   },
-  heroSubtitle: {
-    color: t.colors.text2,
-    textAlign: "center",
-  },
-  heroMembers: {
-    color: t.colors.text3,
-  },
-  actionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["3"],
-  },
-  actionDisabled: {
-    opacity: 0.5,
-  },
-  actionLabel: {
-    color: t.colors.text,
-  },
-  actionLabelDestructive: {
-    color: t.colors.danger,
-  },
-  rowPressed: {
-    opacity: 0.7,
+  peopleHeader: {
+    marginBottom: 0,
   },
 }))

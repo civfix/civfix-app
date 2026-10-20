@@ -54,7 +54,7 @@ function TypingDots() {
   )
 }
 
-export const TypingBubble = React.memo(function TypingBubble({ name, color }: { name: string | null; color: string }) {
+export const TypingBubble = React.memo(function TypingBubble({ name }: { name: string | null }) {
   const styles = useBubbleStyles()
   const { t } = useT("conversation")
   return (
@@ -65,7 +65,7 @@ export const TypingBubble = React.memo(function TypingBubble({ name, color }: { 
       accessibilityLabel={name ? t("typing.indicator_named", { name }) : t("typing.indicator")}
     >
       {name ? (
-        <Text variant="captionStrong" style={[styles.who, { color }]} numberOfLines={1}>
+        <Text variant="captionStrong" style={styles.who} numberOfLines={1}>
           {name}
         </Text>
       ) : null}

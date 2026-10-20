@@ -69,11 +69,12 @@ describe("clipboard failures are told, not swallowed", () => {
   })
 })
 
-describe("MembersBody renderItem follows the colour scheme", () => {
-  it("lists the themed styles in the renderItem dependencies", () => {
-    const renderItem = sliceBetween(MEMBERS, "const renderItem = useCallback(", "const linkedRow")
-    expect(renderItem).toContain("styles.slotEmpty")
-    expect(renderItem).toMatch(/cleanupTimeZone,\s*styles,\s*\]/)
+describe("MembersBody renderItem draws one flat roster", () => {
+  it("renders every person as a MemberRow, with no themed style to go stale in its memo", () => {
+    const renderItem = sliceBetween(MEMBERS, "const renderItem = useCallback(", "const entityRow")
+    expect(renderItem).toContain("<MemberRow")
+    expect(renderItem).not.toContain("styles.")
+    expect(renderItem).toMatch(/managePending,\s*\]/)
   })
 })
 
@@ -143,14 +144,12 @@ describe("the group edit sheet can discard a newly picked photo", () => {
 })
 
 describe("the inbox row menu is reachable without hover on web", () => {
-  it("always mounts the More chip on web and reveals it on hover, focus, open menu or touch", () => {
+  it("always mounts the actions button on web, draws it on hover, focus or an open menu, and opens it on a long press", () => {
     expect(INBOX).not.toContain("{IS_WEB && (hovered || menuOpen) ? (")
-    expect(INBOX).toContain(
-      "rowMenuChipShown(state, hovered || menuOpen, coarsePointer) ? null : styles.menuChipConcealed",
-    )
-    expect(INBOX).toContain("const coarsePointer = useCoarsePointer()")
-    expect(INBOX).toMatch(/if \(hoveredOrOpen \|\| coarsePointer\) return true/)
+    expect(INBOX).toContain("rowMenuButtonShown(state, hovered || menuOpen) ? null : styles.menuButtonConcealed")
     expect(INBOX).toMatch(/\.focused === true/)
+    expect(INBOX).toContain("onLongPress={IS_WEB ? openMenu : undefined}")
+    expect(INBOX).not.toContain("useCoarsePointer")
   })
 })
 
@@ -161,7 +160,7 @@ describe("status and errors are announced", () => {
   })
 
   it("marks every inline create, attach and send error as an alert", () => {
-    expect(NEW_GROUP).toMatch(/<Text(?: variant="\w+")? style=\{styles\.errorText\} accessibilityRole="alert">\s*\{t\("create_error"\)\}/)
+    expect(NEW_GROUP).toMatch(/style=\{styles\.errorText\} accessibilityRole="alert">\s*\{t\("create_error"\)\}/)
     expect(NEW_CHANNEL).toMatch(/accessibilityRole="alert">\s*\{t\("create_error"\)\}/)
     expect(IDENTITY).toMatch(/accessibilityRole="alert">\s*\{avatar\.attachError\}/)
     expect(REPLY_COMPOSER).toMatch(/accessibilityRole="alert">\s*\{attachments\.attachError\}/)
@@ -172,19 +171,17 @@ describe("status and errors are announced", () => {
 
 describe("visibility options form a labelled radio group", () => {
   it("wraps the channel wizard and group edit options", () => {
-    expect(NEW_CHANNEL).toContain('<View accessibilityRole="radiogroup" accessibilityLabel={t("visibility_title")}>')
+    expect(NEW_CHANNEL).toContain('<View accessibilityRole="radiogroup" accessibilityLabel={t("visibility_title")} style={styles.visibility}>')
     expect(GROUP_INFO).toMatch(/accessibilityRole="radiogroup"\s*accessibilityLabel=\{t\("visibility_label"\)\}/)
   })
 })
 
 describe("the conversation header exposes one title control", () => {
-  it("hides the avatar tap from assistive tech and the Tab order", () => {
-    const avatarTap = sliceBetween(CONVO_BAR, "onPress={onTitlePress}", "<ThreadAvatar")
-    expect(avatarTap).toContain("accessible={false}")
-    expect(avatarTap).toContain("focusable={false}")
-    expect(avatarTap).toContain('importantForAccessibility="no-hide-descendants"')
-    expect(avatarTap).not.toContain("accessibilityLabel={titlePressLabel}")
-    expect(CONVO_BAR.match(/accessibilityLabel=\{onTitlePress \? titlePressLabel : undefined\}/g)).toHaveLength(1)
+  it("wraps the mark and both lines in one labelled pressable, so there is one stop for assistive tech", () => {
+    expect(CONVO_BAR.match(/accessibilityLabel=\{titlePressLabel\}/g)).toHaveLength(1)
+    const tap = sliceBetween(CONVO_BAR, "onPress={onTitlePress}", "{identity}")
+    expect(tap).toContain('accessibilityRole="button"')
+    expect(CONVO_BAR).toContain("<ThreadAvatar thread={avatarThread} size={CONVO_MARK_SIZE} photoUrl={photoUrl} />")
   })
 })
 

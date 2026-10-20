@@ -2,38 +2,30 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { View, ActivityIndicator, RefreshControl, StyleSheet } from "react-native"
 import type { MessageThreadDTO } from "@civfix/contract"
 import { makeThemedStyles, useLayoutMode, useTheme } from "../theme"
-import { Text, type IconName } from "../typography"
+import { Text, iconMap } from "../typography"
 import {
+  EmptyState,
   ListBodyEmpty,
   ListSearchField,
-  PopoverMenu,
-  usePopoverAnchor,
+  SignInPrompt,
+  useToast,
   useRefreshControlProps,
   closeOpenSwipeActions,
   useListBodyStyles,
   useListEndReached,
 } from "../primitives"
-import type { PopoverMenuItem, AnchorRect } from "../primitives"
 import { useThreads, useAuthState, useRequireAuth, useToggleMute, useMarkThreadRead, useHideConversation } from "../data"
-import { useNavStore } from "../nav"
+import type { ThreadRoomVars } from "../data"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
-import { FeedNotice } from "./FeedNotice"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
 import { HeaderIconButton } from "./HeaderIconButton"
 import { HeaderProfileButton } from "./HeaderProfileButton"
 import { matchesThreadQuery } from "./messagesListModel"
 import { idKeyExtractor } from "../primitives/listKeys"
-import { openThread, openNewGroup, openNewChannel } from "../nav/verbs"
-import { useCoarsePointer } from "../shell/useCoarsePointer"
+import { openThread, openNewMessage } from "../nav/verbs"
 import { ThreadRow } from "./inbox/ThreadRow"
-import { IS_WEB, ROW_GUTTER, SEPARATOR_INSET } from "./inbox/inboxLayout"
-
-const COMPOSE_MENU_ITEMS: ReadonlyArray<{ key: "message" | "group" | "channel"; icon: IconName; labelKey: string }> = [
-  { key: "message", icon: "MessageCircle", labelKey: "new_menu.message" },
-  { key: "group", icon: "Users", labelKey: "new_menu.group" },
-  { key: "channel", icon: "Megaphone", labelKey: "new_menu.channel" },
-]
+import { ROW_GUTTER } from "./inbox/inboxLayout"
 
 const EMPTY_FILL_MIN_HEIGHT = 300
 const SEARCH_FIELD_FLUSH = { marginTop: 0 }
@@ -56,39 +48,7 @@ function InboxHeader({ showCompose }: { showCompose: boolean }) {
 
 function ComposeButton() {
   const { t } = useT("messages-list")
-  const [open, setOpen] = useState(false)
-  const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null)
-  const { ref, measure } = usePopoverAnchor(setAnchorRect)
-
-  const items = useMemo<PopoverMenuItem[]>(
-    () =>
-      COMPOSE_MENU_ITEMS.map((item) => ({
-        key: item.key,
-        label: t(item.labelKey),
-        icon: item.icon,
-        onPress: () => {
-          if (item.key === "message") useNavStore.getState().push({ kind: "people" })
-          else if (item.key === "channel") openNewChannel()
-          else openNewGroup()
-        },
-      })),
-    [t],
-  )
-
-  return (
-    <View>
-      <HeaderIconButton
-        ref={ref}
-        icon="SquarePen"
-        label={t("new_menu.a11y")}
-        onPress={() => {
-          measure()
-          setOpen(true)
-        }}
-      />
-      <PopoverMenu visible={open} onClose={() => setOpen(false)} anchorRect={anchorRect} items={items} />
-    </View>
-  )
+  return <HeaderIconButton icon="SquarePen" label={t("new_menu.a11y")} onPress={openNewMessage} />
 }
 
 function ThreadSeparator() {
@@ -103,6 +63,7 @@ function InboxEmptyState({
   searchQuery,
   onSignIn,
   onRetry,
+  onClearSearch,
 }: {
   signedOut: boolean
   loading: boolean
@@ -110,37 +71,38 @@ function InboxEmptyState({
   searchQuery: string | null
   onSignIn: () => void
   onRetry: () => void
+  onClearSearch: () => void
 }) {
   const styles = useStyles()
   const { t } = useT("messages-list")
   if (signedOut) {
     return (
       <View style={styles.emptyFill}>
-        <FeedNotice
-          plain
-          icon="MessagesSquare"
+        <SignInPrompt
+          icon={iconMap.MessageCircle}
           title={t("signed_out.title")}
-          link={{
-            before: t("signed_out.body_before"),
-            label: t("signed_out.body_link"),
-            after: t("signed_out.body_after"),
-            onPress: onSignIn,
-          }}
+          body={t("signed_out.body")}
+          onSignIn={onSignIn}
         />
       </View>
     )
   }
   if (loading || error || searchQuery !== null) {
     return (
-      <View style={styles.emptyFill}>
+      // The inbox's rows carry their own gutter, so a state placed inline under the field needs it too.
+      <View style={searchQuery !== null && !loading && !error ? styles.inlineState : styles.emptyFill}>
         <ListBodyEmpty
           phase={loading ? "loading" : error ? "error" : "noMatch"}
+          skeleton="person"
+          skeletonRows={8}
           onRetry={onRetry}
+          noMatchPlacement="inline"
           copy={{
             error: { title: t("error.title"), body: t("error.body") },
             noMatch: {
-              title: t("empty.no_match.title"),
-              body: t("empty.no_match.body", { query: searchQuery ?? "" }),
+              title: t("empty.no_match.title", { query: searchQuery ?? "" }),
+              body: t("empty.no_match.body"),
+              cta: { label: t("search.clear"), onPress: onClearSearch },
             },
           }}
         />
@@ -149,7 +111,12 @@ function InboxEmptyState({
   }
   return (
     <View style={styles.emptyFill}>
-      <FeedNotice plain icon="MessageCircle" title={t("empty.title")} body={t("empty.body")} />
+      <EmptyState
+        icon={iconMap.MessageCircle}
+        title={t("empty.title")}
+        body={t("empty.body")}
+        cta={{ label: t("new_menu.message"), onPress: openNewMessage }}
+      />
     </View>
   )
 }
@@ -180,13 +147,27 @@ export function MessagingListBody() {
   )
 
   const onPressItem = useCallback((thread: MessageThreadDTO) => openThread(thread), [])
-  const coarsePointer = useCoarsePointer()
 
   // One observer per mutation for the whole inbox, not three per mounted row; `mutate` is stable, so the
   // memoized rows keep their props.
   const { mutate: toggleMute } = useToggleMute()
   const { mutate: markRead } = useMarkThreadRead()
-  const { mutate: hideConversation } = useHideConversation()
+  const { mutateAsync: setHidden } = useHideConversation()
+  const toast = useToast()
+  // Hiding deletes nothing, so it acts at once and offers Undo instead of asking first. The toast is read
+  // from the request's promise, so it shows even if the row's menu has already unmounted.
+  const hideConversation = useCallback(
+    (vars: ThreadRoomVars & { hidden: boolean }) => {
+      setHidden(vars).then(
+        () =>
+          toast.show(t("row.hidden_toast"), {
+            action: { label: t("row.hide_undo"), onPress: () => void setHidden({ ...vars, hidden: false }).catch(() => {}) },
+          }),
+        () => toast.show(t("row.hide_error"), { variant: "error" }),
+      )
+    },
+    [setHidden, toast, t],
+  )
 
   const renderItem = useCallback(
     ({ item }: { item: MessageThreadDTO }) => (
@@ -196,10 +177,9 @@ export function MessagingListBody() {
         onToggleMute={toggleMute}
         onMarkRead={markRead}
         onHide={hideConversation}
-        coarsePointer={coarsePointer}
       />
     ),
-    [onPressItem, toggleMute, markRead, hideConversation, coarsePointer],
+    [onPressItem, toggleMute, markRead, hideConversation],
   )
 
   const threads = useMemo(() => (query.data?.pages ?? []).flatMap((p) => p.items), [query.data])
@@ -233,6 +213,7 @@ export function MessagingListBody() {
       searchQuery={filtering ? search.trim() : null}
       onSignIn={() => requireAuth(() => {}, { next: "/messages" })}
       onRetry={() => void refetch()}
+      onClearSearch={() => setSearch("")}
     />
   )
 
@@ -286,6 +267,9 @@ const useStyles = makeThemedStyles((t) => ({
     flexGrow: 1,
   },
   contentExpanded: { paddingTop: t.space["4"] },
+  inlineState: {
+    paddingHorizontal: ROW_GUTTER,
+  },
   emptyFill: {
     flexGrow: 1,
     minHeight: EMPTY_FILL_MIN_HEIGHT,
@@ -303,9 +287,10 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["2"],
   },
+  // Gutter to gutter, the rule every flat list in the app draws (PersonRow, notifications).
   separator: {
-    marginLeft: SEPARATOR_INSET,
-    height: IS_WEB ? 1 : StyleSheet.hairlineWidth,
-    backgroundColor: IS_WEB ? t.colors.separator : t.colors.outline,
+    marginHorizontal: ROW_GUTTER,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: t.colors.separator,
   },
 }))

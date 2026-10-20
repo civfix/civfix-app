@@ -804,12 +804,12 @@ describe("the pinned wizard footers reserve for the Android keyboard nothing els
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8")
 
   it.each([
-    ["../../bodies/NewGroupBody.tsx", 2],
-    ["../../bodies/NewChannelBody.tsx", 3],
+    ["../../bodies/NewGroupBody.tsx", 1],
+    ["../../bodies/NewChannelBody.tsx", 1],
   ])("%s lifts every pinned footer", (rel, footers) => {
     const text = read(rel)
     expect(text).toMatch(
-      /import \{ KeyboardPinnedFooter, KeyboardPinnedSurface, Button \} from "\.\.\/primitives"/,
+      /import \{ KeyboardPinnedFooter, KeyboardPinnedSurface, Button, SectionHeader \} from "\.\.\/primitives"/,
     )
     expect(text).not.toMatch(/useKeyboardReserve/)
     expect(text.match(/<KeyboardPinnedFooter style=\{styles\.footer\}>/g)).toHaveLength(footers)

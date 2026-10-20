@@ -17,6 +17,7 @@ export type BodyId =
   | "conversation"
   | "pinnedMessages"
   | "newGroup"
+  | "newMessage"
   | "newChannel"
   | "groupInfo"
   | "reportFlow"
@@ -71,7 +72,7 @@ export const DETAIL_BODY: Record<DetailKind, BodyId> = {
   cleanups: "events",
   people: "social",
   messages: "messagingList",
-  "new-msg": "stub",
+  "new-msg": "newMessage",
   activity: "notifications",
   "notification-prefs": "notificationPrefs",
   profile: "profile",

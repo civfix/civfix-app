@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native"
-import { makeThemedStyles, inputFocusedStyle } from "../../theme"
+import { makeThemedStyles, inputFocusedStyle, PRESSED_OPACITY } from "../../theme"
 import { COMPOSER_MAX, CONTROL } from "./styleParts"
 
 const CONTROL_RADIUS = CONTROL / 2
@@ -30,39 +30,15 @@ export const useComposerStyles = makeThemedStyles((t) => {
   } as const
   return {
     composer: composerBar,
-    channelPillBar: {
+    channelBar: {
       ...composerBar,
-      alignItems: "center",
-      gap: t.space["2"],
-    },
-    channelPillCaption: {
-      ...t.type.caption,
-      color: t.colors.text3,
-      textAlign: "center",
-    },
-    channelPill: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "center",
-      gap: t.space["1"],
-      alignSelf: "stretch",
-      height: 40,
-      borderRadius: t.radius.pill,
-      backgroundColor: t.colors.fill,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.colors.separator,
+      gap: t.space["3"],
     },
-    channelPillText: {
-      ...t.type.headline,
-      color: t.colors.text,
-    },
-    channelPillJoin: {
-      backgroundColor: t.colors.action,
-      borderColor: t.colors.action,
-    },
-    channelPillJoinText: {
-      ...t.type.headline,
-      color: t.colors.onAction,
+    channelCaption: {
+      flex: 1,
+      minWidth: 0,
     },
     composerField: {
       flexDirection: "row",
@@ -86,10 +62,10 @@ export const useComposerStyles = makeThemedStyles((t) => {
       flex: 1,
       minHeight: CONTROL,
       maxHeight: COMPOSER_MAX,
-      paddingHorizontal: t.space["3"],
+      paddingHorizontal: t.space["4"],
       paddingTop: COMPOSER_VPAD,
       paddingBottom: COMPOSER_VPAD,
-      borderRadius: t.radius.md,
+      borderRadius: CONTROL_RADIUS,
       backgroundColor: t.colors.fill,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: t.colors.separator,
@@ -100,15 +76,13 @@ export const useComposerStyles = makeThemedStyles((t) => {
     sendBtn: roundControl,
     sendBtnActive: {
       backgroundColor: t.colors.action,
-      ...t.shadows.pin,
     },
+    // Nothing to send yet: a quiet disc, not a faded copy of the action colour.
     sendBtnIdle: {
-      backgroundColor: t.colors.action,
-      opacity: 0.4,
+      backgroundColor: t.colors.fill,
     },
     sendBtnPressed: {
-      opacity: 0.9,
-      transform: [{ scale: 0.92 }],
+      opacity: PRESSED_OPACITY,
     },
     pressed: {
       opacity: 0.85,

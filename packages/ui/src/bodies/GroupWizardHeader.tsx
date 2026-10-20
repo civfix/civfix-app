@@ -1,8 +1,7 @@
 import React from "react"
 import { View } from "react-native"
 import { makeThemedStyles } from "../theme"
-import { Text } from "../typography"
-import { BackButton } from "../shell/ScreenHeader"
+import { ScreenHeader } from "../shell/ScreenHeader"
 
 export interface GroupWizardHeaderProps {
   title: string
@@ -11,44 +10,20 @@ export interface GroupWizardHeaderProps {
   trailing?: React.ReactNode
 }
 
-
+/** The create pages own their header (they are full-screen), drawn with the shared detail toolbar. */
 export function GroupWizardHeader({ title, backLabel, onBack, trailing }: GroupWizardHeaderProps) {
-  const styles = useGroupWizardHeaderStyles()
+  const styles = useStyles()
   return (
     <View style={styles.header}>
-      <BackButton onPress={onBack} accessibilityLabel={backLabel} />
-      <Text variant="title3" style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
-        {title}
-      </Text>
-      {trailing}
+      <ScreenHeader title={title} onBack={onBack} backLabel={backLabel} trailing={trailing} />
     </View>
   )
 }
 
-export const useGroupWizardHeaderStyles = makeThemedStyles((t) => ({
+const useStyles = makeThemedStyles((t) => ({
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["2"],
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: -t.space["2"],
-  },
-  backPressed: {
-    opacity: 0.6,
-    backgroundColor: t.colors.fill,
-  },
-  headerTitle: {
-    flex: 1,
-    minWidth: 0,
-    color: t.colors.text,
+    paddingTop: t.space["1"],
+    paddingBottom: t.space["1"],
   },
 }))

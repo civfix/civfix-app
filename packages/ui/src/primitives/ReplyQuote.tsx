@@ -1,10 +1,10 @@
 import React from "react"
 import { View, Pressable } from "react-native"
-import { avatarGradient, type ReplyToDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, webCursorPointer, focusRingProps, PRESSED_OPACITY, type Theme } from "../theme"
+import { type ReplyToDTO } from "@civfix/contract"
+import { makeThemedStyles, useTheme, webCursorPointer, focusRingProps, PRESSED_OPACITY } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
-import { QUOTE_ACCENT_LINE, excerptOf } from "./quoteStrip"
+import { excerptOf } from "./quoteStrip"
 
 export interface ReplyQuoteProps {
   replyTo: ReplyToDTO
@@ -13,12 +13,10 @@ export interface ReplyQuoteProps {
   loading?: boolean
 }
 
-function quoteAccent(replyTo: ReplyToDTO, mine: boolean, th: Theme): string {
-  if (mine) return th.colors.onAction
-  if (replyTo.from) return avatarGradient(replyTo.from.id)[0]
-  return th.colors.text2
-}
-
+/**
+ * The message a bubble answers, drawn as a quiet block at the top of the bubble: who, then one line of
+ * what they said. The block's own fill sets it apart; no side stripe and no per-author hue.
+ */
 export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuoteProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -27,12 +25,10 @@ export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuo
   const deleted = replyTo.deleted === true
   const excerptBody = excerptOf(replyTo.excerpt)
   const excerpt = deleted ? t("bubble.reply_deleted") : excerptBody || t("bubble.reply_media")
-  const accent = quoteAccent(replyTo, mine, th)
   const inner = (
     <>
-      <View style={[styles.accentLine, { backgroundColor: accent }]} />
       <View style={styles.textCol}>
-        <Text variant="captionStrong" style={[styles.author, { color: accent }]} numberOfLines={1}>
+        <Text variant="captionStrong" style={[styles.author, { color: mine ? th.colors.onAction : th.colors.text }]} numberOfLines={1}>
           {author}
         </Text>
         <Text variant="caption"
@@ -87,8 +83,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignSelf: "stretch",
     gap: t.space["2"],
     paddingVertical: t.space["1"],
-    paddingLeft: t.space["2"],
-    paddingRight: t.space["3"],
+    paddingHorizontal: t.space["2"],
     borderRadius: t.radius.sm,
     marginBottom: t.space["1"],
     overflow: "hidden",
@@ -99,7 +94,6 @@ const useStyles = makeThemedStyles((t) => ({
   rootMine: {
     backgroundColor: t.colors.onActionFill,
   },
-  accentLine: QUOTE_ACCENT_LINE,
   textCol: {
     flex: 1,
     minWidth: 0,

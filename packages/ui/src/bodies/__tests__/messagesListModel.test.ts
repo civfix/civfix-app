@@ -55,15 +55,15 @@ describe("unreadBadgeLabel", () => {
 })
 
 describe("threadRowActions", () => {
-  const labels = { mute: "Mute", markRead: "Mark read", delete: "Delete", deleteA11y: "Delete conversation" }
+  const labels = { mute: "Mute", markRead: "Mark read", hide: "Hide", hideA11y: "Hide conversation" }
 
   it("offers mark-read ONLY where there is something to clear", () => {
     expect(threadRowActions({ unread: true, muted: false, labels }).map((a) => a.key)).toEqual([
       "mute",
       "markRead",
-      "delete",
+      "hide",
     ])
-    expect(threadRowActions({ unread: false, muted: false, labels }).map((a) => a.key)).toEqual(["mute", "delete"])
+    expect(threadRowActions({ unread: false, muted: false, labels }).map((a) => a.key)).toEqual(["mute", "hide"])
   })
 
   it("swaps the mute glyph with the muted state", () => {
@@ -71,19 +71,19 @@ describe("threadRowActions", () => {
     expect(threadRowActions({ unread: false, muted: true, labels })[0]?.icon).toBe("Bell")
   })
 
-  it("makes delete the destructive Trash2 action with its own accessible label", () => {
-    const del = threadRowActions({ unread: true, muted: false, labels }).at(-1)
-    expect(del).toEqual({
-      key: "delete",
-      label: "Delete",
-      a11yLabel: "Delete conversation",
-      icon: "Trash2",
-      tone: "delete",
-      destructive: true,
+  it("makes hide a neutral EyeOff action with its own accessible label: hiding deletes nothing", () => {
+    const hide = threadRowActions({ unread: true, muted: false, labels }).at(-1)
+    expect(hide).toEqual({
+      key: "hide",
+      label: "Hide",
+      a11yLabel: "Hide conversation",
+      icon: "EyeOff",
+      tone: "hide",
+      destructive: false,
     })
   })
 
-  it("announces mute and mark-read by their visible labels, and nothing else is destructive", () => {
+  it("announces mute and mark-read by their visible labels, and none of the row actions is destructive", () => {
     const [mute, markRead] = threadRowActions({ unread: true, muted: false, labels })
     expect(mute).toMatchObject({ a11yLabel: "Mute", tone: "mute", destructive: false })
     expect(markRead).toMatchObject({ a11yLabel: "Mark read", icon: "CheckCheck", tone: "read", destructive: false })

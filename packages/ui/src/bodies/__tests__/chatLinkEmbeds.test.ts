@@ -234,7 +234,7 @@ describe("an optimistic send is drawn by the same tree the ack will confirm, so 
   })
 
   it("tints only a real bubble on failure; a bare card keeps the neutral surface", () => {
-    expect(BUBBLE).toContain("const bubbleTint = failed && !bare ? styles.bubbleFailed : null")
+    expect(BUBBLE).toContain("const bubbleTint = failed && !bare ? styles.bubbleFailed : editing ? styles.bubbleEditing : null")
     expect(BUBBLE).not.toMatch(/failed \? styles\.bubbleFailed/)
   })
 
@@ -244,7 +244,7 @@ describe("an optimistic send is drawn by the same tree the ack will confirm, so 
     const statusAt = content.indexOf("{inFlight ? <SendStatusLine failed={failed} onRetry={retrySend} /> : null}")
     expect(attachmentsAt).toBeGreaterThan(0)
     expect(statusAt).toBeGreaterThan(attachmentsAt)
-    expect(content).toContain("{(groupEnd || edited) && !inFlight ? (")
+    expect(content).toContain("{(pinnedOnlyView || edited) && !inFlight ? (")
     const status = BUBBLE.slice(BUBBLE.indexOf("function SendStatusLine("), BUBBLE.indexOf("export interface BubbleProps"))
     expect(status).toMatch(/accessibilityLabel=\{t\("bubble\.retry_sending"\)\}/)
     expect(status).toMatch(/\{t\("bubble\.failed_retry"\)\}/)

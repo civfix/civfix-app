@@ -4,30 +4,28 @@
     "moreOptionsA11y": "Más opciones para {{name}}"
   },
   "cta": {
-    "view_report": "Ver reporte",
     "view_report_a11y": "Ver el reporte vinculado",
-    "view_event": "Ver evento",
     "view_event_a11y": "Ver el evento vinculado"
   },
   "hero": {
     "report_fallback": "Chat del reporte",
     "members_one": "{{count}} miembro",
     "members_other": "{{count}} miembros",
-    "members_partial": "Mostrando {{shown}} de {{going}} asistentes"
+    "members_partial": "Mostrando {{shown}} de {{going}} asistentes",
+    "going_one": "{{count}} va",
+    "going_other": "{{count}} van"
   },
   "action": {
     "mute": "Silenciar",
     "unmute": "Activar sonido",
     "leave": "Salir del chat"
   },
-  "section": {
-    "members": "Miembros"
-  },
+  "section": {},
   "leave": {
-    "confirm": "Dejarás de recibir mensajes del chat de este reporte. Puedes volver a unirte cuando quieras.",
-    "action": "Salir",
+    "confirm": "Dejarás de recibir sus mensajes. Puedes volver a unirte desde el reporte.",
+    "action": "Salir del chat",
     "cancel": "Cancelar",
-    "dismiss": "Descartar"
+    "title": "¿Salir de este chat?"
   },
   "block": {
     "action": "Bloquear",
@@ -35,8 +33,8 @@
     "confirm": "Bloquear a esta persona"
   },
   "error": {
-    "title": "No se pudo cargar",
-    "body": "No pudimos conectar con civfix. Comprueba tu conexión e inténtalo de nuevo."
+    "title": "No se pudieron cargar los miembros",
+    "body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
   },
   "empty": {
     "title": "Aún no hay miembros",
@@ -48,7 +46,8 @@
     "empty_body": "Todavía no asiste nadie a quien sigas. Inscríbete en un puesto para ver a todos los asistentes."
   },
   "role": {
-    "host": "Anfitrión"
+    "host": "Anfitrión",
+    "going": "Vas"
   },
   "manage": {
     "make_role": "Hacer {{role}}",

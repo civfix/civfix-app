@@ -73,8 +73,7 @@
 /manage/*     /manage/_/     200
 /e/*          /e/_/          200
 
-# /orgs/<slug> is the PUBLIC organization page (src/app/orgs/[...slug]); the in-app nav also maps
-# /orgs/<slug> to the shared org panel, so a cold load boots this standalone shell and a warm click
-# stays inside the app. No browse page, so no protective rule; routed through functions/orgs/[[path]].ts
+# /orgs/<slug> cold-loads the app shell (src/app/orgs/[...slug]), which opens the shared organization
+# panel from the URL, the same panel an in-app click opens. No browse page, so no protective rule; routed through functions/orgs/[[path]].ts
 # for per-organization link previews, hence the _routes.json include.
 /orgs/*       /orgs/_/       200

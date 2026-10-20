@@ -132,6 +132,7 @@ export { TypingBubble } from "./conversation/TypingBubble"
 
 export type { MemberPickerProps } from "./MemberPicker"
 export { NewGroupBody } from "./NewGroupBody"
+export { NewMessageBody } from "./NewMessageBody"
 export { NewChannelBody } from "./NewChannelBody"
 export { GroupInfoBody } from "./GroupInfoBody"
 export type { GroupInfoBodyProps } from "./GroupInfoBody"

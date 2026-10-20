@@ -4,7 +4,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context"
 import type { PersonDTO, RoomKind } from "@civfix/contract"
 import { space, useLayoutMode, useTheme, focusRingProps, type LayoutMode } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
-import { ReportContentSheet, PinnedBar, SystemMessageRow, useToast, usePopoverAnchor } from "../primitives"
+import { Button, EmptyState, LoadingState, ReportContentSheet, ReportMetaLine, PinnedBar, SystemMessageRow, useToast, usePopoverAnchor } from "../primitives"
 import type { AnchorRect } from "../primitives"
 import { canPinIn, canDeleteOthersIn } from "./chatPowers"
 import { resolveChannelComposerMode, resolveGroupInfoGate } from "./channelComposerMode"
@@ -13,20 +13,23 @@ import { useChat, useCleanup, useCleanupAttendees, useAuthState, useReport, useJ
 import type { UseChatResult } from "../data"
 import { cleanupHostStanding, hasHostCapability } from "../data/hooks/host"
 import { useNavStore } from "../nav"
-import { useLocale, useT } from "../i18n"
+import { useEventWhen, useLocale, useT } from "../i18n"
 import { IosKeyboardAvoidingView } from "../shell/IosKeyboardAvoidingView"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useKeyboardVisible } from "../shell/useKeyboardVisible"
 import { useKeyboardReserve } from "../shell/useKeyboardReserve"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { clearThreadJumpParam } from "../nav/verbs"
-import { todayKey, withinEditWindow, type DayLabelOptions } from "./relativeTime"
-import { ConvoBar, ConvoOverflowMenu, BlockConfirmCard } from "./conversation/ConvoBar"
+import { clockTime, todayKey, withinEditWindow, type DayLabelOptions } from "./relativeTime"
+import { ConvoBar, ConvoOverflowMenu, CONVO_MARK_SIZE, type ConvoMenuSpec } from "./conversation/ConvoBar"
+import { ChatConfirmSheet } from "./conversation/ChatConfirmSheet"
+import { ReportMark } from "./ReportRow"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { Bubble, DaySeparator } from "./conversation/MessageBubble"
 import { TypingBubble } from "./conversation/TypingBubble"
 import { ConversationComposer, ChannelPillBar } from "./conversation/ConversationComposer"
-import { buildRenderItems, pinnedRenderRows, roomErrorCopy, transientErrorCopyKey, senderNameColor, typingNames, useConvoMeta, type ConvoMeta, type RenderItem } from "./conversation/conversationModel"
-import { convoHeaderTargets } from "./conversation/headerTargets"
+import { buildRenderItems, pinnedRenderRows, roomErrorCopy, transientErrorCopyKey, typingNames, useConvoMeta, type BreakLabel, type ConvoMeta, type RenderItem } from "./conversation/conversationModel"
+import { convoHeaderTargetEnabled, convoHeaderTargets } from "./conversation/headerTargets"
 import { useComposerMode } from "./conversation/useComposerMode"
 import { canReactIn, canReplyIn, canVoteIn } from "./conversation/liveGates"
 import { aroundWindowState } from "./conversation/aroundWindowState"
@@ -65,14 +68,10 @@ function PinnedOnlyHeader({ mode, onBack }: { mode: LayoutMode; onBack: () => vo
   const styles = useConvoHeaderStyles()
   const { t } = useT("conversation")
   return (
-    <View style={styles.convoBar}>
+    <View style={[styles.convoBar, mode === "expanded" ? styles.convoBarExpanded : null]}>
       <BackButton onPress={onBack} accessibilityLabel={t("header.back")} />
       <View style={styles.convoTitles}>
-        <Text variant="body"
-          style={[styles.convoTitle, mode === "expanded" ? styles.convoTitleExpanded : null]}
-          numberOfLines={1}
-          accessibilityRole="header"
-        >
+        <Text variant="title3" style={styles.convoTitle} numberOfLines={1} accessibilityRole="header">
           {t("pins.view_title")}
         </Text>
       </View>
@@ -84,42 +83,46 @@ function PinnedOnlyHeader({ mode, onBack }: { mode: LayoutMode; onBack: () => vo
 // `onLayout`), so both have to reach the root view.
 function TranscriptEmpty({
   pinnedOnly,
-  isGroup,
+  roomKind,
   style,
   onLayout,
 }: {
   pinnedOnly: boolean
-  isGroup: boolean
+  roomKind: RoomKind
   style?: StyleProp<ViewStyle>
   onLayout?: ViewProps["onLayout"]
 }) {
   const styles = useTranscriptStyles()
-  const th = useTheme()
   const { t } = useT("conversation")
-  if (pinnedOnly) {
-    return (
-      <View style={[styles.center, style]} onLayout={onLayout}>
-        <View style={[styles.emptyIcon, styles.emptyIconMoss]}>
-          <Icon icon={iconMap.Pin} size="lg" color={th.colors.action} />
-        </View>
-        <Text variant="title2" style={styles.emptyTitle}>
-          {t("pins.empty")}
-        </Text>
-      </View>
-    )
-  }
+  const body = pinnedOnly
+    ? t("pins.empty_body")
+    : roomKind === "dm"
+      ? t("list.empty_body_dm")
+      : roomKind === "cleanup"
+        ? t("list.empty_body_event")
+        : roomKind === "report"
+          ? t("list.empty_body_report")
+          : t("list.empty_body_group")
   return (
     <View style={[styles.center, style]} onLayout={onLayout}>
-      <View style={[styles.emptyIcon, styles.emptyIconMoss]}>
-        <Icon icon={iconMap.MessageCircle} size="lg" color={th.colors.action} />
-      </View>
-      <Text variant="title2" style={styles.emptyTitle}>
-        {t("list.empty_title")}
-      </Text>
-      <Text variant="body" color={th.colors.text2} style={styles.emptyBody}>
-        {isGroup ? t("list.empty_body_group") : t("list.empty_body_dm")}
-      </Text>
+      <EmptyState
+        variant="detail"
+        icon={pinnedOnly ? iconMap.Pin : iconMap.MessageCircle}
+        title={pinnedOnly ? t("pins.empty") : t("list.empty_title")}
+        body={body}
+      />
     </View>
+  )
+}
+
+function EventContext({ cleanup }: { cleanup: { scheduledAt: string; endsAt?: string | null; timezone?: string | null } }) {
+  const { t } = useT("conversation")
+  const th = useTheme()
+  const when = useEventWhen(cleanup)
+  return (
+    <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+      {t("header.event_when", { day: when.dow, date: when.date, time: when.timeWithZone })}
+    </Text>
   )
 }
 
@@ -303,9 +306,18 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
     setMenuOpen(false)
     mutateMute({ roomKind, roomId: id, muted: !meta.muted })
   }, [mutateMute, roomKind, id, meta.muted])
-  const onLeaveChat = useCallback(() => {
+  const [leaveOpen, setLeaveOpen] = useState(false)
+  const startLeave = useCallback(() => {
     setMenuOpen(false)
-    leaveChat.mutate(id, { onSuccess: () => onBack() })
+    setLeaveOpen(true)
+  }, [])
+  const onLeaveChat = useCallback(() => {
+    leaveChat.mutate(id, {
+      onSuccess: () => {
+        setLeaveOpen(false)
+        onBack()
+      },
+    })
   }, [leaveChat, id, onBack])
 
   const errorBanner = useMemo(() => roomErrorCopy(chat.roomError, meta, t), [chat.roomError, meta, t])
@@ -323,18 +335,23 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
     [tDate, locale, now],
   )
 
+  const breakLabel = useCallback<BreakLabel>(
+    (day, iso) => t("list.day_time", { day, time: clockTime(iso, locale) }),
+    [t, locale],
+  )
+
   const inverted = useMemo(
-    () => buildRenderItems(chat.items, isGroup, dayLabels).reverse(),
-    [chat.items, isGroup, dayLabels],
+    () => buildRenderItems(chat.items, isGroup, dayLabels, breakLabel).reverse(),
+    [chat.items, isGroup, dayLabels, breakLabel],
   )
 
   const windowState = aroundWindowState(chat.aroundWindow)
   const windowRows = useMemo<RenderItem[] | null>(
     () =>
       windowState === "active" && chat.aroundWindow
-        ? buildRenderItems(chat.aroundWindow, isGroup, dayLabels).reverse()
+        ? buildRenderItems(chat.aroundWindow, isGroup, dayLabels, breakLabel).reverse()
         : null,
-    [windowState, chat.aroundWindow, isGroup, dayLabels],
+    [windowState, chat.aroundWindow, isGroup, dayLabels, breakLabel],
   )
   const windowActive = windowRows !== null
 
@@ -351,9 +368,8 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
   const typingItem = useMemo<RenderItem | null>(() => {
     if (errorBanner || chat.typingUserIds.length === 0) return null
     const name = isGroup ? typingNames(chat.typingUserIds, memberNames, t) : null
-    const color = senderNameColor(chat.typingUserIds[0] ?? "", th.scheme)
-    return { type: "typing", id: "typing", name, color }
-  }, [errorBanner, chat.typingUserIds, memberNames, isGroup, t, th.scheme])
+    return { type: "typing", id: "typing", name }
+  }, [errorBanner, chat.typingUserIds, memberNames, isGroup, t])
 
   const pins = chat.pins
   const pinnedRows = useMemo<RenderItem[]>(
@@ -413,6 +429,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
   })
 
   const onRetry = useCallback((clientId: string) => chatRef.current.retry(clientId), [])
+  const editingId = composer.composerMode?.kind === "edit" ? composer.composerMode.message.id : null
 
   const onEndReached = useCallback(() => {
     if (pinnedOnly) return
@@ -447,7 +464,9 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
     hasCityMention: cityMentionCandidate != null,
   })
   const composerSlotMode = composerSlot.mode
-  const composerDisabled = composerSlot.disabled
+  // A room whose history never loaded has nothing to send into yet: the composer waits for the first page.
+  const historyUnavailable = chat.items.length === 0 && (chat.isLoading || chat.isError)
+  const composerDisabled = composerSlot.disabled || historyUnavailable
   const composerNotice =
     composerSlot.showForwardNotice && cityMentionCandidate
       ? tComposer("forward_disclaimer", {
@@ -472,7 +491,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
       item.type === "sep" ? (
         <DaySeparator label={item.label} />
       ) : item.type === "typing" ? (
-        <TypingBubble name={item.name} color={item.color} />
+        <TypingBubble name={item.name} />
       ) : item.item.message.kind === "system" ? (
         <SystemMessageRow message={item.item.message} />
       ) : (
@@ -514,9 +533,10 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
           jumpLoading={jumpLoadingId !== null && item.item.message.replyTo?.id === jumpLoadingId}
           pinnedOnlyView={pinnedOnly}
           onJumpFromPinned={jumpFromPinned}
+          editing={editingId !== null && item.item.message.id === editingId}
         />
       ),
-    [onRetry, isGroup, composer.onOpenEdit, composer.onOpenReply, onDeleteMessage, onSetPinned, onVotePoll, onStopPoll, canModeratePoll, onReportMessage, onReportPhoto, onBlockAuthor, canReact, canReply, canVote, canPinHere, canDeleteOthers, toggleReaction, onOpenPerson, flashMessageId, onJumpToMessage, jumpLoadingId, pinnedOnly, jumpFromPinned],
+    [editingId, onRetry, isGroup, composer.onOpenEdit, composer.onOpenReply, onDeleteMessage, onSetPinned, onVotePoll, onStopPoll, canModeratePoll, onReportMessage, onReportPhoto, onBlockAuthor, canReact, canReply, canVote, canPinHere, canDeleteOthers, toggleReaction, onOpenPerson, flashMessageId, onJumpToMessage, jumpLoadingId, pinnedOnly, jumpFromPinned],
   )
 
   const slotBottomStyle = fullScreen
@@ -528,32 +548,103 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
       ? { marginBottom: kbReserve }
       : null
 
+  const online = chat.onlineCount > 0
+  const memberLine = (count: number) =>
+    meta.channel
+      ? t("header.subscribers", { count })
+      : online
+        ? t("header.members_with_online", { count, online: chat.onlineCount })
+        : t("header.members", { count })
+  const headerContext: React.ReactNode = isDm
+    ? online
+      ? t("header.online")
+      : meta.peerHandle
+        ? `@${meta.peerHandle}`
+        : null
+    : isReport && report.data
+      ? (
+          <ReportMetaLine
+            status={report.data.status ?? null}
+            kind={t(reportKindLabelKey(report.data.category, report.data.type))}
+          />
+        )
+      : roomKind === "cleanup" && cleanup.data?.scheduledAt
+        ? <EventContext cleanup={cleanup.data} />
+        : barMeta.members > 0
+          ? memberLine(barMeta.members)
+          : null
+  const headerMark =
+    isReport && report.data ? (
+      <ReportMark category={report.data.category} thumbUrl={report.data.media?.[0]?.thumbUrl ?? report.data.media?.[0]?.url ?? null} size="compact" />
+    ) : undefined
+  void CONVO_MARK_SIZE
+
+  const infoTarget: { label: string; onPress: () => void } | null = isDm
+    ? meta.peerId
+      ? { label: t("overflow.open_profile"), onPress: openProfile }
+      : null
+    : roomKind === "group"
+      ? headerTargets.groupInfo
+        ? { label: meta.channel ? t("overflow.channel_info") : t("overflow.group_info"), onPress: onGroupInfo }
+        : null
+      : headerTargets.members
+        ? { label: t("overflow.chat_info"), onPress: onMembers }
+        : null
+  const canViewEvent = roomKind === "cleanup" && convoHeaderTargetEnabled({ fullScreen, hasHostHandler: false })
+  const menuSpec: ConvoMenuSpec = {
+    ...(infoTarget
+      ? {
+          info: {
+            label: infoTarget.label,
+            onPress: () => {
+              setMenuOpen(false)
+              infoTarget.onPress()
+            },
+          },
+        }
+      : {}),
+    muted: !!meta.muted,
+    onToggleMute,
+    ...(isReport && headerTargets.viewReport
+      ? { entity: { label: t("overflow.view_report"), icon: "MapPin" as const, onPress: viewReport } }
+      : canViewEvent
+        ? {
+            entity: {
+              label: t("overflow.view_event"),
+              icon: "Calendar" as const,
+              onPress: () => {
+                setMenuOpen(false)
+                useNavStore.getState().push({ kind: "cleanup", id })
+              },
+            },
+          }
+        : {}),
+    ...(isDm && meta.peerId
+      ? { destructive: { label: t("overflow.block"), icon: "Ban" as const, onPress: startBlock } }
+      : isReport && joined === true
+        ? { destructive: { label: t("overflow.leave"), icon: "LogOut" as const, onPress: startLeave } }
+        : {}),
+  }
+
   const content = (
     <ChatEmbedScopeProvider value={embedScope}>
       {chat.isLoading && chat.items.length === 0 ? (
-        <View style={styles.center}>
-          <Text variant="body" color={th.colors.text2}>
-            {t("list.loading")}
-          </Text>
-        </View>
+        <LoadingState variant="detail" />
       ) : chat.isError && chat.items.length === 0 && !errorBanner ? (
-        <View style={styles.center}>
-          <View style={styles.emptyIcon}>
-            <Icon icon={iconMap.CloudOff} size="lg" color={th.colors.text3} />
-          </View>
-          <Text variant="title2" style={styles.emptyTitle}>
-            {t("list.error_title")}
-          </Text>
-          <Text variant="body" color={th.colors.text2} style={styles.emptyBody}>
-            {t("list.error_body")}
-          </Text>
-        </View>
+        <EmptyState
+          kind="error"
+          variant="detail"
+          icon={iconMap.CloudOff}
+          title={t("list.error_title")}
+          body={t("list.error_body")}
+          onRetry={chat.reload}
+        />
       ) : (
         <View style={styles.listHost}>
           <FlatList
             ref={listRef}
             data={data}
-            inverted
+            inverted={!pinnedOnly}
             keyExtractor={idKeyExtractor}
             renderItem={renderItem}
             style={styles.list}
@@ -572,7 +663,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
             viewabilityConfig={EMBED_VIEWABILITY}
             onViewableItemsChanged={onViewableItemsChanged}
             maintainVisibleContentPosition={MAINTAIN_VISIBLE_CONTENT_POSITION}
-            ListEmptyComponent={<TranscriptEmpty pinnedOnly={pinnedOnly} isGroup={isGroup} />}
+            ListEmptyComponent={<TranscriptEmpty pinnedOnly={pinnedOnly} roomKind={roomKind} />}
           />
           {pinnedOnly ? null : windowActive ? (
             <Pressable
@@ -603,23 +694,11 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
       {pinnedOnly ? null : <ConversationStatusRows errorBanner={errorBanner} connection={chat.connection} />}
 
       {showJoinBanner && !pinnedOnly ? (
-        <View style={styles.joinBanner}>
-          <View style={styles.joinBannerText}>
-            <Icon icon={iconMap.MessageCircle} size="sm" color={th.colors.action} />
-            <Text variant="caption" color={th.colors.text} style={styles.joinBannerLabel} numberOfLines={2}>
-              {t("join.prompt")}
-            </Text>
-          </View>
-          <Pressable
-            onPress={onJoin}
-            disabled={joinChat.isPending}
-            accessibilityRole="button"
-            accessibilityLabel={t("join.action")}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.joinBannerBtn, pressed || joinChat.isPending ? styles.pressed : null]}
-          >
-            <Text variant="footnoteStrong" style={styles.joinBannerBtnText}>{t("join.action")}</Text>
-          </Pressable>
+        <View style={[styles.joinBanner, slotBottomStyle]}>
+          <Text variant="footnote" color={th.colors.text2} style={styles.joinBannerLabel}>
+            {t("join.prompt")}
+          </Text>
+          <Button label={t("join.action")} size="compact" onPress={onJoin} loading={joinChat.isPending} disabled={joinChat.isPending} />
         </View>
       ) : null}
 
@@ -633,7 +712,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
           joinPending={joinGroup.isPending}
           style={slotBottomStyle}
         />
-      ) : composerSlotMode === "none" ? null : (
+      ) : composerSlotMode === "none" || showJoinBanner ? null : (
         <ConversationComposer
           composer={composer}
           disabled={composerDisabled}
@@ -664,37 +743,18 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
         ) : (
           <ConvoBar
             meta={barMeta}
-            onlineCount={chat.onlineCount}
             mode={mode}
             onBack={onBack}
-            onMenu={
-              (isDm && meta.peerId) || isReport
-                ? () => (menuOpen ? setMenuOpen(false) : measureMenu())
-                : undefined
-            }
+            onMenu={() => (menuOpen ? setMenuOpen(false) : measureMenu())}
             menuOpen={menuOpen}
             menuAnchorRef={menuAnchorRef}
-            onMembers={isGroup && !isReport && headerTargets.members ? onMembers : undefined}
-            onTitlePress={
-              isDm && meta.peerId
-                ? openProfile
-                : roomKind === "group" && headerTargets.groupInfo
-                  ? onGroupInfo
-                  : (isReport || roomKind === "cleanup") && headerTargets.members
-                    ? onMembers
-                    : undefined
-            }
+            onTitlePress={infoTarget?.onPress}
+            titleOverride={isReport ? report.data?.title : null}
+            context={headerContext}
+            mark={headerMark}
+            photoUrl={roomKind === "group" ? groupInfo.data?.avatar?.url ?? null : null}
           />
         )}
-        {blockTarget ? (
-          <BlockConfirmCard
-            name={blockTarget.name}
-            isDm={blockTarget.isDm}
-            pending={blockPending}
-            onCancel={cancelBlock}
-            onConfirm={confirmBlock}
-          />
-        ) : null}
       </View>
 
       {pinnedOnly ? null : (
@@ -714,20 +774,31 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
         content
       )}
 
-      {(isDm && meta.peerId) || isReport ? (
-        <ConvoOverflowMenu
-          visible={menuOpen}
-          isReport={isReport}
-          muted={!!meta.muted}
-          anchorRect={menuRect}
-          onClose={() => setMenuOpen(false)}
-          {...(headerTargets.viewReport ? { onViewReport: viewReport } : {})}
-          onToggleMute={onToggleMute}
-          onLeaveChat={onLeaveChat}
-          onOpenProfile={openProfile}
-          onBlock={startBlock}
-        />
-      ) : null}
+      {pinnedOnly ? null : (
+        <ConvoOverflowMenu visible={menuOpen} anchorRect={menuRect} onClose={() => setMenuOpen(false)} spec={menuSpec} />
+      )}
+
+      <ChatConfirmSheet
+        visible={blockTarget !== null}
+        title={t("block_confirm.title", { name: blockTarget?.name ?? "" })}
+        body={blockTarget?.isDm ? t("block_confirm.body_dm") : t("block_confirm.body_group")}
+        confirmLabel={t("block_confirm.block")}
+        cancelLabel={t("block_confirm.cancel")}
+        pending={blockPending}
+        onCancel={cancelBlock}
+        onConfirm={confirmBlock}
+      />
+      <ChatConfirmSheet
+        visible={leaveOpen}
+        title={t("leave_confirm.title")}
+        body={t("leave_confirm.body")}
+        confirmLabel={t("leave_confirm.action")}
+        cancelLabel={t("block_confirm.cancel")}
+        pending={leaveChat.isPending}
+        error={leaveChat.isError ? t("leave_confirm.error") : null}
+        onCancel={() => setLeaveOpen(false)}
+        onConfirm={onLeaveChat}
+      />
 
       <ReportContentSheet
         visible={reportTarget !== null}

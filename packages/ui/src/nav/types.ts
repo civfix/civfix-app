@@ -116,7 +116,7 @@ export const ALL_DETAIL_KINDS = [
   "org-manage",
 ] as const satisfies readonly DetailKind[]
 
-export const DEAD_DETAIL_KINDS = ["new-msg"] as const satisfies readonly DetailKind[]
+export const DEAD_DETAIL_KINDS = [] as const satisfies readonly DetailKind[]
 
 type AssertExhaustive<Union extends string, Arr extends readonly string[]> = [Union] extends [Arr[number]]
   ? [Arr[number]] extends [Union]

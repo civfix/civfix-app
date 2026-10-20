@@ -90,10 +90,10 @@ describe("the hoisted head's scroll edge", () => {
     expect(searchBody).toMatch(
       /expandedHead: \{[\s\S]{0,400}?borderBottomWidth: 1, borderBottomColor: t\.colors\.separator/,
     )
+    // The conversation bar draws the hairline on every layout: its header sits over a transcript, not over map.
     expect(convoStyles).toMatch(
-      /headerHostExpanded: \{[\s\S]{0,300}?borderBottomWidth: 1, borderBottomColor: t\.colors\.separator/,
+      /headerHost: \{[\s\S]{0,200}?borderBottomWidth: StyleSheet\.hairlineWidth,\s*borderBottomColor: t\.colors\.separator/,
     )
-    expect(convoStyles).not.toMatch(/headerHostCompact: \{[\s\S]{0,200}?borderBottom/)
   })
 })
 

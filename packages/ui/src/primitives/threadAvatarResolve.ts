@@ -5,7 +5,10 @@ export type ThreadAvatarPeer = Pick<PersonDTO, "id" | "name" | "avatarUrl" | "av
 
 export type ThreadAvatarInput = Pick<MessageThreadDTO, "id" | "kind" | "title" | "refId"> & {
   peer?: ThreadAvatarPeer | null
+  channel?: boolean
 }
+
+export type ThreadMarkGlyph = "Users" | "Megaphone" | "Calendar" | "MapPin"
 
 export interface ResolvedThreadAvatar {
   isGroup: boolean
@@ -14,6 +17,14 @@ export interface ResolvedThreadAvatar {
   seed: string
   gradient: readonly [string, string] | null
   color: string
+  /** The room-kind glyph a room's mark draws. */
+  glyph: ThreadMarkGlyph
+}
+
+export function threadMarkGlyph(kind: MessageThreadDTO["kind"], channel = false): ThreadMarkGlyph {
+  if (kind === "cleanup") return "Calendar"
+  if (kind === "report") return "MapPin"
+  return channel ? "Megaphone" : "Users"
 }
 
 export function resolveThreadAvatar(thread: ThreadAvatarInput): ResolvedThreadAvatar {
@@ -30,5 +41,6 @@ export function resolveThreadAvatar(thread: ThreadAvatarInput): ResolvedThreadAv
     seed,
     gradient,
     color,
+    glyph: threadMarkGlyph(thread.kind, thread.channel === true),
   }
 }

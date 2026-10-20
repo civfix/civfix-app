@@ -4,30 +4,28 @@
     "moreOptionsA11y": "More options for {{name}}"
   },
   "cta": {
-    "view_report": "View report",
     "view_report_a11y": "View the linked report",
-    "view_event": "View event",
     "view_event_a11y": "View the linked event"
   },
   "hero": {
     "report_fallback": "Report chat",
     "members_one": "{{count}} member",
     "members_other": "{{count}} members",
-    "members_partial": "Showing {{shown}} of {{going}} going"
+    "members_partial": "Showing {{shown}} of {{going}} going",
+    "going_one": "{{count}} going",
+    "going_other": "{{count}} going"
   },
   "action": {
     "mute": "Mute",
     "unmute": "Unmute",
     "leave": "Leave chat"
   },
-  "section": {
-    "members": "Members"
-  },
+  "section": {},
   "leave": {
-    "confirm": "You will stop receiving messages from this report's chat. You can join again at any time.",
-    "action": "Leave",
+    "confirm": "You'll stop getting its messages. You can join again from the report.",
+    "action": "Leave chat",
     "cancel": "Cancel",
-    "dismiss": "Dismiss"
+    "title": "Leave this chat?"
   },
   "block": {
     "action": "Block",
@@ -35,8 +33,8 @@
     "confirm": "Block this person"
   },
   "error": {
-    "title": "Could not load",
-    "body": "We could not reach civfix. Check your connection and try again."
+    "title": "Couldn't load members",
+    "body": "Couldn't reach civfix. Check your connection and try again."
   },
   "empty": {
     "title": "No members yet",
@@ -48,7 +46,8 @@
     "empty_body": "No one you follow is going yet. Sign up for a slot to see everyone going."
   },
   "role": {
-    "host": "Host"
+    "host": "Host",
+    "going": "Going"
   },
   "manage": {
     "make_role": "Make {{role}}",

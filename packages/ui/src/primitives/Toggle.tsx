@@ -22,9 +22,9 @@ export function Toggle({ label, value, onValueChange, helper }: ToggleProps) {
         onValueChange={onValueChange}
         columnStyle={styles.textCol}
       >
-        <Text variant="headline">{label}</Text>
+        <Text variant="body">{label}</Text>
         {helper ? (
-          <Text variant="caption" style={styles.helper}>
+          <Text variant="footnote" style={styles.helper}>
             {helper}
           </Text>
         ) : null}
@@ -34,17 +34,13 @@ export function Toggle({ label, value, onValueChange, helper }: ToggleProps) {
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  // A switch is a row in its list, like a settings row: no card around one control.
   row: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["3"],
-    minHeight: 56,
+    paddingVertical: t.space["2"],
+    minHeight: 52,
   },
   textCol: {
     flex: 1,
@@ -52,5 +48,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   helper: {
     marginTop: t.space.hair,
+    color: t.colors.text2,
   },
 }))

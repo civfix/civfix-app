@@ -1,5 +1,10 @@
-import { Platform, StyleSheet } from "react-native"
+import { Platform } from "react-native"
 import { makeThemedStyles } from "../../theme"
+import { AVATAR_SIZE } from "../../primitives/PersonRow"
+
+const AVATAR_INLINE = AVATAR_SIZE.inline
+/** Drawn 28pt; the web-only hover controls sit beside a bubble, where a pointer reaches them. */
+const HOVER_BUTTON = 28
 
 export const useBubbleStyles = makeThemedStyles((t) => {
   const mutedPill = {
@@ -10,8 +15,6 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     paddingVertical: t.space["2"],
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.fill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
   } as const
   const mutedPillText = {
     fontStyle: "italic",
@@ -20,7 +23,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
   } as const
   const metaText = {
     ...t.type.caption,
-    color: t.colors.text3,
+    color: t.colors.text2,
     marginTop: t.space["1"],
     marginHorizontal: t.space["1"],
   } as const
@@ -75,7 +78,8 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     },
     who: {
       ...t.type.captionStrong,
-      marginLeft: t.space["1"],
+      color: t.colors.text2,
+      marginLeft: t.space["3"],
       marginBottom: t.space.hair,
     },
     whoRow: {
@@ -103,15 +107,19 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       borderBottomRightRadius: t.radius.xs,
     },
     bubbleTheirs: {
-      backgroundColor: t.colors.surface,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.colors.separator,
+      backgroundColor: t.colors.fill,
       borderBottomLeftRadius: t.radius.xs,
     },
     bubbleBare: {
       paddingHorizontal: 0,
       paddingVertical: 0,
       borderRadius: t.radius.lg,
+    },
+    bubbleEditing: {
+      borderWidth: 2,
+      borderColor: t.colors.outline,
+      paddingHorizontal: t.space["3"] - 2,
+      paddingVertical: t.space["2"] - 2,
     },
     bubbleFailed: {
       backgroundColor: t.colors.danger,
@@ -127,13 +135,15 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     bubbleBodyTheirs: {
       color: t.colors.text,
     },
+    // A link or a resolved @mention is underlined in the bubble's own ink (DECISIONS: an inline link is
+    // underlined), at body weight, so it reads as tappable on either fill.
     mentionToken: {
-      fontFamily: t.fontFamily.bodySemiBold,
       color: t.colors.text,
+      textDecorationLine: "underline",
     },
     mentionTokenMine: {
-      fontFamily: t.fontFamily.bodyBold,
       color: t.colors.onAction,
+      textDecorationLine: "underline",
     },
     attachments: {
       gap: t.space["1"],
@@ -192,14 +202,48 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       backgroundColor: t.colors.text3,
     },
 
+    // Capped to the bubble's column: a one-line excerpt (a reply quote) is as wide as its whole text at
+    // min-content, which would otherwise size the row past the 80% cap and the screen edge.
     bubbleRow: {
       flexDirection: "row",
       alignItems: "flex-end",
+      position: "relative",
+      maxWidth: "100%",
+    },
+    // Beside the bubble, outside its width: hidden hover buttons must not narrow the text column on a
+    // touch browser, where they never show.
+    hoverActions: {
+      position: "absolute",
+      bottom: 0,
+      flexDirection: "row",
       gap: t.space["1"],
     },
+    hoverActionsMine: {
+      right: "100%",
+      marginRight: t.space["1"],
+    },
+    hoverActionsTheirs: {
+      left: "100%",
+      marginLeft: t.space["1"],
+    },
+    withAvatar: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      gap: t.space["2"],
+      maxWidth: "100%",
+    },
+    avatarSlot: {
+      width: AVATAR_INLINE,
+      flexShrink: 0,
+    },
+    withAvatarBody: {
+      flexShrink: 1,
+      minWidth: 0,
+      alignItems: "flex-start",
+    },
     hoverActionBtn: {
-      width: 22,
-      height: 22,
+      width: HOVER_BUTTON,
+      height: HOVER_BUTTON,
       borderRadius: t.radius.pill,
       alignItems: "center",
       justifyContent: "center",
@@ -219,7 +263,6 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       ...metaText,
     },
     timeText: {
-      fontFamily: t.fontFamily.bodySemiBold,
       ...metaText,
     },
     statusLine: {
@@ -233,17 +276,16 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       color: t.colors.danger,
     },
 
+    // Day and time breaks are a line of type in the transcript, not a chip.
     sepRow: {
       alignSelf: "center",
-      marginVertical: t.space["2"],
-      paddingHorizontal: t.space["2"],
-      paddingVertical: t.space["1"],
-      borderRadius: t.radius.sm,
-      backgroundColor: t.colors.fill,
+      marginTop: t.space["4"],
+      marginBottom: t.space["2"],
     },
     sepText: {
       ...t.type.captionStrong,
-      color: t.colors.text3,
+      color: t.colors.text2,
+      textAlign: "center",
     },
 
     forwardPill: {
@@ -251,15 +293,19 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       alignItems: "center",
       alignSelf: "flex-start",
       gap: t.space["1"],
-      paddingHorizontal: t.space["2"],
-      paddingVertical: t.space["1"],
+      marginLeft: t.space["3"],
       marginBottom: t.space.hair,
-      borderRadius: t.radius.pill,
-      backgroundColor: t.colors.fill,
     },
     forwardPillText: {
       ...t.type.captionStrong,
-      color: t.colors.action,
+      color: t.colors.text2,
+    },
+    srOnly: {
+      position: "absolute",
+      width: 1,
+      height: 1,
+      overflow: "hidden",
+      opacity: 0,
     },
     pressed: {
       opacity: 0.85,

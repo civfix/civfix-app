@@ -4,30 +4,28 @@
     "moreOptionsA11y": "Weitere Optionen für {{name}}"
   },
   "cta": {
-    "view_report": "Meldung ansehen",
     "view_report_a11y": "Die verknüpfte Meldung ansehen",
-    "view_event": "Event ansehen",
     "view_event_a11y": "Das verknüpfte Event ansehen"
   },
   "hero": {
     "report_fallback": "Meldungs-Chat",
     "members_one": "{{count}} Mitglied",
     "members_other": "{{count}} Mitglieder",
-    "members_partial": "{{shown}} von {{going}} dabei werden angezeigt"
+    "members_partial": "{{shown}} von {{going}} dabei werden angezeigt",
+    "going_one": "{{count}} dabei",
+    "going_other": "{{count}} dabei"
   },
   "action": {
     "mute": "Stummschalten",
     "unmute": "Stummschaltung aufheben",
     "leave": "Chat verlassen"
   },
-  "section": {
-    "members": "Mitglieder"
-  },
+  "section": {},
   "leave": {
-    "confirm": "Du erhältst keine Nachrichten mehr aus dem Chat dieser Meldung. Du kannst jederzeit wieder beitreten.",
-    "action": "Verlassen",
+    "confirm": "Du bekommst keine Nachrichten mehr daraus. Über die Meldung kannst du wieder beitreten.",
+    "action": "Chat verlassen",
     "cancel": "Abbrechen",
-    "dismiss": "Schließen"
+    "title": "Diesen Chat verlassen?"
   },
   "block": {
     "action": "Blockieren",
@@ -35,8 +33,8 @@
     "confirm": "Person blockieren"
   },
   "error": {
-    "title": "Laden fehlgeschlagen",
-    "body": "civfix konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
+    "title": "Mitglieder konnten nicht geladen werden",
+    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
   },
   "empty": {
     "title": "Noch keine Mitglieder",
@@ -48,7 +46,8 @@
     "empty_body": "Von den Personen, denen du folgst, kommt noch niemand. Trag dich für eine Aufgabe ein, um alle Teilnehmenden zu sehen."
   },
   "role": {
-    "host": "Host"
+    "host": "Host",
+    "going": "Dabei"
   },
   "manage": {
     "make_role": "Zu {{role}} machen",

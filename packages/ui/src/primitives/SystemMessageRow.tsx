@@ -1,5 +1,5 @@
 import React from "react"
-import { View, StyleSheet } from "react-native"
+import { View } from "react-native"
 import type { ChatMessageDTO, ReportStatus } from "@civfix/contract"
 import type { TFunction } from "i18next"
 import { makeThemedStyles, useTheme } from "../theme"
@@ -24,6 +24,7 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({ message }
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("report-detail")
+  const { t: tc } = useT("conversation")
   const sys = message.system ?? null
   const status = (sys?.status ?? "") as ReportStatus
   const visibility = visibilityKindOf(sys?.kind)
@@ -46,12 +47,13 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({ message }
   const label = systemRowLabel(t, visibility, sys, status)
   const color = nodeColor(nodeKind, th.scheme)
   if (!label) return null
+  // A status change says it is one in words ("Status: In progress"); a glyph beside it read as a message.
+  const line = sys?.status && !visibility ? tc("system.status_line", { status: label }) : label
   return (
     <View style={styles.row} accessibilityRole="text">
       <View style={styles.pill}>
-        <Icon icon={iconMap[NODE_GLYPH[nodeKind]]} size="sm" color={color} />
         <Text variant="captionStrong" style={[styles.text, { color }]} numberOfLines={2}>
-          {label}
+          {line}
         </Text>
       </View>
     </View>
@@ -60,16 +62,11 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({ message }
 
 const useStyles = makeThemedStyles((t) => ({
   row: { alignSelf: "center", marginVertical: t.space["2"], maxWidth: "88%" },
+  // A status change is a line of type between messages, like a day break: glyph and words, no chip.
   pill: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["1"],
-    paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
   },
   text: { color: t.colors.text, textAlign: "center" },
   reply: {
@@ -78,8 +75,6 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
     backgroundColor: t.colors.fill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
   },
   replyHead: { flexDirection: "row", alignItems: "center", gap: t.space["2"] },
   replyBody: { color: t.colors.text },

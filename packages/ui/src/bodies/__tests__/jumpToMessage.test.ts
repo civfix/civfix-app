@@ -39,7 +39,7 @@ function sep(dk: string): RenderItem {
 }
 
 const rows: RenderItem[] = [
-  { type: "typing", id: "typing", name: null, color: "#000" },
+  { type: "typing", id: "typing", name: null },
   row("m4"),
   row("m3"),
   sep("2026-07-18"),
