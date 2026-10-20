@@ -4,7 +4,7 @@ import { Suspense, lazy, useEffect, useState } from "react"
 import { useAuthState } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
-import { AuthModal } from "@/components/auth/auth-modal"
+import { LazyAuthModal } from "@/components/auth/lazy-auth-modal"
 import { ConsoleToastProvider } from "@/components/console/overlay/toast"
 import { hrefForRoute, parseConsoleRoute } from "@/components/console/route"
 import type { ConsoleRoute } from "@/components/console/route"
@@ -83,7 +83,7 @@ function ConsoleSignedOut() {
         >
           {t("auth.go_home")}
         </button>
-        <AuthModal oauthReturnPath={INVITE_ACCEPT_RETURN_PATH} />
+        <LazyAuthModal oauthReturnPath={INVITE_ACCEPT_RETURN_PATH} />
       </div>
     )
   }

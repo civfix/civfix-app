@@ -6,7 +6,7 @@ import { SafeAreaProvider, type Metrics } from "react-native-safe-area-context"
 import { useLayoutMode } from "@civfix/ui/theme"
 import { useT } from "@civfix/ui/i18n"
 
-import { AuthModal } from "@/components/auth/auth-modal"
+import { LazyAuthModal } from "@/components/auth/lazy-auth-modal"
 import { useWebNavAdapter } from "@/components/home/use-web-nav-adapter"
 import { useTeamInviteAccept } from "@/components/home/use-team-invite-accept"
 
@@ -182,7 +182,7 @@ export function AppShellFrame() {
             }
             authOverlay={
               <>
-                <AuthModal />
+                <LazyAuthModal />
                 <WebBrandAbout />
               </>
             }

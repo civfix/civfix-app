@@ -8,6 +8,24 @@ vi.mock("@civfix/ui/i18n", async () => {
   return makeI18nMock()
 })
 
+// The real sheet is a react-native-web body loaded on open; this suite tests that the console opens it.
+vi.mock("@/components/auth/lazy-auth-modal", async () => {
+  const { useUiStore: store } = await import("@/store/ui-store")
+  return {
+    LazyAuthModal: () => {
+      const open = store((s) => s.authModalOpen)
+      const setOpen = store((s) => s.setAuthModalOpen)
+      return open ? (
+        <div role="dialog">
+          <button type="button" onClick={() => setOpen(false)}>
+            close
+          </button>
+        </div>
+      ) : null
+    },
+  }
+})
+
 import { renderConsole } from "@/components/console/__testing__/harness"
 import { useUiStore } from "@/store/ui-store"
 import { ConsoleApp } from "./console-app"
