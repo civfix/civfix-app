@@ -78,7 +78,7 @@ export function NewChannelBody() {
           {VISIBILITY_OPTIONS.map((value) => (
             <RadioOptionRow
               key={value}
-              layout="flush"
+              inset="none"
               label={t(`${value}_label`)}
               sub={t(`${value}_hint`)}
               selected={visibility === value}

@@ -311,7 +311,7 @@ function EditGroupSheet({
           {(["private", "public"] as const).map((v) => (
             <RadioOptionRow
               key={v}
-              layout="flush"
+              inset="none"
               label={t(v === "public" ? "visibility_public" : "visibility_private")}
               sub={t(v === "public" ? "visibility_public_hint" : "visibility_private_hint")}
               selected={sheet.visibility === v}

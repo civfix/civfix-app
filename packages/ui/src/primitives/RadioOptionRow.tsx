@@ -15,6 +15,8 @@ export interface RadioOptionRowProps {
   leading?: React.ReactNode
   /** A choice that exists but cannot be taken now (a full ticket type): shown, in secondary ink, not pressable. */
   disabled?: boolean
+  /** `none` when the list already sits in a page gutter (a create form, a sheet), so the text lines up with its header. */
+  inset?: "gutter" | "none"
 }
 
 /**
@@ -31,6 +33,7 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
   onPress,
   leading,
   disabled = false,
+  inset = "gutter",
 }: RadioOptionRowProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -47,6 +50,7 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
       {...focusRingProps}
       style={(state) => [
         styles.row,
+        inset === "none" ? styles.rowFlush : null,
         webTransition,
         webCursor(disabled),
         !disabled && webHover(state) ? styles.rowPressed : null,
@@ -79,6 +83,9 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: SETTING_ROW_MIN_HEIGHT,
     paddingHorizontal: t.space["4"],
     paddingVertical: t.space["3"],
+  },
+  rowFlush: {
+    paddingHorizontal: 0,
   },
   rowPressed: {
     backgroundColor: t.colors.fill,

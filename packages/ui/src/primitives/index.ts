@@ -55,9 +55,6 @@ export { StatusBadge, statusTone } from "./StatusBadge"
 export { ReportMetaLine } from "./ReportMetaLine"
 export type { ReportMetaLineProps } from "./ReportMetaLine"
 
-export { SuccessCheck } from "./SuccessCheck"
-export type { SuccessCheckProps } from "./SuccessCheck"
-
 export { SocialGlyph } from "./SocialGlyph"
 export type { SocialGlyphProps } from "./SocialGlyph"
 
