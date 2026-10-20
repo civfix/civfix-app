@@ -8,6 +8,7 @@ import {
   MAX_BIO_LENGTH,
   SOCIAL_PLATFORMS,
   SOCIAL_PLATFORM_LABELS,
+  SOCIAL_HANDLE_PREFIX,
   errorCopyKey,
   type ErrorCodeTable,
   type UserProfileDTO,
@@ -21,7 +22,6 @@ import {
   EmptyState,
   KeyboardPinnedFooter,
   KeyboardPinnedSurface,
-  SectionHeader,
   SignInPrompt,
   SkeletonGroup,
   SkeletonList,
@@ -354,14 +354,11 @@ function ProfileEditor({
           </Text>
         </Field>
 
-        <View style={styles.group}>
-          <SectionHeader title={t("links.title")} />
-          <Text variant="footnote">{t("links.note")}</Text>
-        </View>
         {SOCIAL_PLATFORMS.map((platform) => (
           <Field key={platform}>
             <TextField
               label={SOCIAL_PLATFORM_LABELS[platform]}
+              prefix={SOCIAL_HANDLE_PREFIX[platform]}
               placeholder={platform === "whatsapp" ? t("links.placeholder_phone") : t("links.placeholder_handle")}
               value={draft.social[platform]}
               onChangeText={(v) => set("social", { ...draft.social, [platform]: v })}
@@ -394,13 +391,11 @@ function ProfileEditor({
           />
         </Field>
 
-        <View style={styles.organization}>
-          <OrganizationChoice
+        <OrganizationChoice
             value={draft.organizationId}
             onChange={(v) => set("organizationId", v)}
             disabled={saving}
           />
-        </View>
       </ScrollView>
 
       <KeyboardPinnedFooter style={styles.footer}>
@@ -480,8 +475,10 @@ const useStyles = makeThemedStyles((t) => ({
   fill: {
     flex: 1,
   },
+  // A form sits on the plain ground, like the first-run profile form: the outlined fields carry their own
+  // edges, and a grouped grey ground would swallow the secondary and disabled buttons' fill.
   ground: {
-    backgroundColor: t.colors.bgGrouped,
+    backgroundColor: t.colors.bg,
   },
   content: {
     paddingHorizontal: t.space["4"],
@@ -512,24 +509,17 @@ const useStyles = makeThemedStyles((t) => ({
   count: {
     textAlign: "right",
   },
-  group: {
-    marginTop: t.space["3"],
-    marginBottom: -t.space["2"],
-  },
   inline: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-  },
-  organization: {
-    marginTop: t.space["3"],
   },
   footer: {
     gap: t.space["2"],
     paddingHorizontal: t.space["4"],
     paddingTop: t.space["3"],
     paddingBottom: t.space["4"],
-    backgroundColor: t.colors.bgGrouped,
+    backgroundColor: t.colors.bg,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: t.colors.separator,
   },

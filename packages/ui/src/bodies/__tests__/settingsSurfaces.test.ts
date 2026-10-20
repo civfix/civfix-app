@@ -3,122 +3,52 @@ import { describe, expect, it } from "vitest"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 
-const EDITORS = [
-  "../settings/DisplayNameEditor.tsx",
-  "../settings/BioEditor.tsx",
-  "../settings/ChangeUsernameEditor.tsx",
-  "../settings/SocialLinksEditor.tsx",
-  "../settings/DonationLinkEditor.tsx",
-]
+const PAGE = "../SettingsAccountBody.tsx"
+const MODEL = "../settings/profileEditorModel.ts"
 
-const SHEET = "../settings/SettingsEditorSheet.tsx"
+describe("Edit profile is one page of labelled fields with one Save", () => {
+  const page = read(PAGE)
 
-describe("every Settings > Account editor is a row that opens a modal", () => {
-  it("the shared editor sheet renders a SettingsRow and edits inside ModalCardSheet", () => {
-    const src = read(SHEET)
-    expect(src).toContain("<SettingsRow")
-    expect(src).toContain("onPress={editor.begin}")
-    expect(src).toContain("<ModalCardSheet")
-    expect(src).toContain("visible={editor.editing}")
-    expect(src).toContain("onClose={editor.cancel}")
-    expect(src).toContain("onCommit={onCommit}")
-  })
-
-  it.each(EDITORS)("%s mounts the shared editor sheet with its own commit", (rel) => {
-    const src = read(rel)
-    expect(src).toContain("<SettingsEditorSheet")
-    expect(src).toContain("editor={editor}")
-    expect(src).toContain("onCommit={save}")
-  })
-
-  it("the shared editor sheet takes the house dialog buttons, not hand-rolled Pressables", () => {
-    const src = read(SHEET)
-    expect(src).toContain('<Button variant="secondary"')
-    expect(src).toMatch(/<Button\s+(?!variant)/)
-    expect(src).toContain("loading={saving}")
-    expect(src).toContain("disabled={!canSave}")
-    expect(src).not.toContain("ActivityIndicator")
-  })
-
-  it.each(EDITORS)("%s hands the sheet its saving and canSave gates", (rel) => {
-    const src = read(rel)
-    expect(src).toContain("saving={saving}")
-    expect(src).toContain("canSave={canSave}")
-    expect(src).not.toContain("ActivityIndicator")
-  })
-
-  it("the shared editor sheet surfaces the mapped submit error in the dialog's error slot", () => {
-    expect(read(SHEET)).toContain("error={editor.submitError}")
-  })
-
-  it.each(EDITORS)("%s names the dialog's dismiss label", (rel) => {
-    expect(read(rel)).toContain("dismissLabel=")
-  })
-
-  it.each(EDITORS)("%s keeps its fields uneditable while a save is in flight", (rel) => {
-    expect(read(rel)).toContain("editable={!saving}")
-  })
-
-  it("gates Save on validity AND on a real change, per editor", () => {
-    expect(read("../settings/DisplayNameEditor.tsx")).toContain(
-      "const canSave = !saving && valid && !unchanged",
-    )
-    expect(read("../settings/BioEditor.tsx")).toContain(
-      "const canSave = !saving && valid && !unchanged",
-    )
-    expect(read("../settings/ChangeUsernameEditor.tsx")).toMatch(
-      /const canSave =\s*!saving && valid && !unchanged && !checking && \(availability\.data\?\.available \?\? false\)/,
-    )
-    const social = read("../settings/SocialLinksEditor.tsx")
-    expect(social).toContain("const canSave = !saving && dirty")
-    expect(social).toContain("SocialLinksSchema.safeParse(normalizedLinks(drafts))")
-    const donation = read("../settings/DonationLinkEditor.tsx")
-    expect(donation).toContain("const canSave = !saving && valid && dirty")
-    expect(donation).toContain("donationLinkFieldError(draft)")
-  })
-
-  it("clears the donation link to NULL when it is emptied or removed, matching UpdateProfileRequest", () => {
-    const donation = read("../settings/DonationLinkEditor.tsx")
-    expect(donation).toContain("commit(normalizeDonationLink(draft))")
-    expect(donation).toContain("commit(null)")
-    expect(read("../SettingsAccountBody.tsx")).toContain(
-      "(donationUrl: string | null): Promise<void> => saveProfile({ donationUrl })",
-    )
-  })
-
-  it("keeps the handle cooldown a DISABLED ROW - a locked field has no dialog to open", () => {
-    const src = read("../settings/ChangeUsernameEditor.tsx")
-    const locked = src.slice(src.indexOf("if (locked) {"), src.indexOf("return (\n    <SettingsEditorSheet"))
-    expect(locked).toContain("<SettingsRow")
-    expect(locked).toContain("disabled")
-    expect(locked).toContain('t("handle.cooldown_locked"')
-    expect(locked).not.toContain("ModalCardSheet")
-    expect(locked).not.toContain("SettingsEditorSheet")
-  })
-
-  it("caps the bio at the contract's own maximum rather than a re-typed 500", () => {
-    const src = read("../settings/BioEditor.tsx")
-    expect(src).toContain('import { MAX_BIO_LENGTH } from "@civfix/contract"')
-    expect(src).toContain("maxLength={MAX_BIO_LENGTH}")
-    expect(src).toContain('t("bio.count", { current: draft.length, max: MAX_BIO_LENGTH })')
-    expect(src).toContain("bio: string")
-  })
-
-  it("clears the bio to NULL when it is emptied, matching UpdateProfileRequest", () => {
-    expect(read("../SettingsAccountBody.tsx")).toContain("bio: bio.length > 0 ? bio : null")
-  })
-
-  it("mounts all five editors in the identity section", () => {
-    const account = read("../SettingsAccountBody.tsx")
-    for (const tag of [
-      "<DisplayNameEditor",
-      "<BioEditor",
-      "<ChangeUsernameEditor",
-      "<SocialLinksEditor",
-      "<DonationLinkEditor",
-    ]) {
-      expect(account).toContain(tag)
+  it("draws every field with the shared TextField and a visible label, never a placeholder alone", () => {
+    for (const label of ['t("name.label")', 't("handle.label")', 't("bio.label")', 'SOCIAL_PLATFORM_LABELS[platform]', 't("donation.label")']) {
+      expect(page).toContain(`label={${label}}`)
     }
+    expect(page).not.toContain("ModalCardSheet")
+  })
+
+  it("pins one Save under the form, inside the surface that scopes the keyboard reserve", () => {
+    expect(page).toContain("<KeyboardPinnedSurface")
+    expect(page).toContain("<KeyboardPinnedFooter style={styles.footer}>")
+    expect(page.match(/label=\{saving \? t\("saving"\) : t\("save"\)\}/g) ?? []).toHaveLength(1)
+    expect(page).toContain("disabled={!view.canSave}")
+  })
+
+  it("keeps the fields uneditable while a save is in flight", () => {
+    expect(page.match(/editable=\{!saving/g)?.length ?? 0).toBeGreaterThanOrEqual(5)
+  })
+
+  it("clears an emptied bio and donation link to NULL, matching UpdateProfileRequest", () => {
+    expect(page).toContain("bio: view.bioTrimmed.length > 0 ? view.bioTrimmed : null")
+    expect(page).toContain("donationUrl: normalizeDonationLink(draft.donationUrl)")
+  })
+
+  it("caps the bio at the contract's own maximum", () => {
+    expect(page).toContain("maxLength={MAX_BIO_LENGTH}")
+    expect(read(MODEL)).toContain("bioTrimmed.length <= MAX_BIO_LENGTH")
+  })
+
+  it("keeps a locked handle on the page, read-only, with the date it opens again", () => {
+    expect(page).toContain("editable={!saving && !handleLocked}")
+    expect(page).toContain('t("handle.locked", { date: lockedDate })')
+  })
+
+  it("puts a handle the server refuses under the handle field, other failures above Save", () => {
+    expect(page).toContain("setHandleError(")
+    expect(page).toContain("setSaveError(t(key))")
+  })
+
+  it("leaves the page for the screen it came from once everything saved", () => {
+    expect(page).toContain("useNavStore.getState().back()")
   })
 })
 
@@ -127,7 +57,7 @@ describe("the cross-fading Collapsible primitive", () => {
     const primitives = readdirSync(new URL("../../primitives/", import.meta.url))
     expect(primitives.filter((name) => name.startsWith("Collapsible"))).toEqual([])
     expect(read("../../primitives/index.ts")).not.toContain("Collapsible")
-    for (const rel of [...EDITORS, SHEET]) expect(read(rel)).not.toContain("Collapsible")
+    for (const rel of [PAGE, "../SettingsBody.tsx"]) expect(read(rel)).not.toContain("Collapsible")
   })
 })
 
@@ -180,8 +110,8 @@ describe("the page-level reassurance footers are gone", () => {
 
   it("keeps the per-toggle helper copy, which is not reassurance but disclosure", () => {
     const src = read("../SettingsPrivacyBody.tsx")
-    expect(src).toContain('sub={t("showHours.helper")}')
-    expect(src).toContain('sub={t("allowDms.helper")}')
+    expect(src).toContain('subFor("showHours", t("showHours.helper"))')
+    expect(src).toContain('subFor("allowDms", t("allowDms.helper"))')
   })
 
   it("drops the footer strings from all four catalogs", () => {

@@ -138,11 +138,11 @@ describe("the toggle label column is not a duplicate screen-reader stop", () => 
     expect(source).toContain("accessibilityHint={hint}")
   })
 
-  it.each(["../Toggle.tsx", "../SettingsRow.tsx"])("%s renders the shared toggle row and hints the switch", (file) => {
+  it.each(["../Toggle.tsx", "../ListRow.tsx"])("%s renders the shared toggle row and hints the switch", (file) => {
     const source = code(file)
     expect(source).toContain("<ToggleRowContent")
     expect(source).not.toContain("<SettingsToggle")
-    expect(source).toMatch(/hint=\{(helper|sub)\}/)
+    expect(source).toMatch(/hint=\{(helper|sub|toggleHint)\}/)
   })
 
   it.each(["../SettingsToggle.web.tsx", "../SettingsToggle.native.tsx"])("%s forwards the hint", (file) => {

@@ -188,14 +188,16 @@ export function DeleteAccountModal({ visible, email, onClose }: DeleteAccountMod
             ) : null}
           </View>
           <Text variant="footnote">{t("verify.final")}</Text>
-          <Button
-            variant="tertiary"
-            size="compact"
-            edge="start"
-            label={requestCode.isPending ? t("actions.sending") : t("actions.resend")}
-            onPress={sendCode}
-            disabled={requestCode.isPending}
-          />
+          <View style={styles.resend}>
+            <Button
+              variant="tertiary"
+              size="compact"
+              edge="start"
+              label={requestCode.isPending ? t("actions.sending") : t("actions.resend")}
+              onPress={sendCode}
+              disabled={requestCode.isPending}
+            />
+          </View>
         </>
       )}
     </ModalCardSheet>
@@ -220,6 +222,9 @@ const useStyles = makeThemedStyles((t) => ({
   },
   itemText: {
     flex: 1,
+  },
+  resend: {
+    alignItems: "flex-start",
   },
   codeBlock: {
     gap: t.space["2"],

@@ -124,10 +124,11 @@ describe("the hero's trailing affordance", () => {
     expect(SOURCE).not.toContain("onChangeAvatar")
     expect(SOURCE).not.toContain("EditableName")
     expect(SOURCE).not.toContain("EditableBio")
-    expect(ACCOUNT).toContain("<AvatarSettingRow")
-    expect(ACCOUNT).toContain("<DisplayNameEditor")
-    expect(ACCOUNT).toContain("<BioEditor")
+    expect(ACCOUNT).toContain('label={t("name.label")}')
+    expect(ACCOUNT).toContain('label={t("bio.label")}')
     expect(ACCOUNT).toContain("uploadAvatar(api, camera, picked)")
+    // The way there from your own profile is the header's one action.
+    expect(SOURCE).toContain('label={t("edit_profile")} onPress={onEditProfile}')
   })
 
   it("keeps Activity off both profiles, hook and all", () => {
@@ -139,7 +140,9 @@ describe("the hero's trailing affordance", () => {
   })
 
   it("keeps sign out reachable - once - from the Settings hub", () => {
-    expect(SETTINGS).toMatch(/icon="LogOut"[\s\S]*?variant="destructive"[\s\S]*?void logout\(\)/)
+    expect(SETTINGS.match(/void logout\(\)/g) ?? []).toHaveLength(1)
+    // Signing out is not destructive: it is undone by signing in, so it is not drawn in danger.
+    expect(SETTINGS).toMatch(/title=\{t\("sign_out"\)\} onPress=\{\(\) => void logout\(\)\}/)
   })
 })
 

@@ -138,7 +138,7 @@ describe("listBodyStyles is the one list scaffold", () => {
   it.each(LIST_BODIES)("%s takes its list scaffold from it", (name) => {
     const src = body(name)
     expect(src).toContain("useListBodyStyles()")
-    expect(src).toContain("style={listStyles.list}")
+    expect(src).toMatch(/style=\{\[?listStyles\.list\b/)
     expect(src).not.toMatch(/\n {2}listEmpty: \{/)
   })
 

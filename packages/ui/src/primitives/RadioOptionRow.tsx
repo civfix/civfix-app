@@ -38,7 +38,8 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
       accessibilityState={{ checked: selected, busy: pending }}
       aria-checked={selected}
       aria-busy={pending}
-      accessibilityLabel={sub ? `${label}, ${sub}` : label}
+      accessibilityLabel={label}
+      accessibilityHint={sub}
       {...focusRingProps}
       style={(state) => [
         styles.row,
@@ -55,7 +56,7 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
       </View>
       <View style={styles.trailing}>
         {pending ? (
-          <ActivityIndicator size="small" color={th.colors.text2} />
+          <ActivityIndicator size="small" color={th.colors.action} />
         ) : selected ? (
           <Icon icon={iconMap.Check} size="md" color={th.colors.action} />
         ) : null}

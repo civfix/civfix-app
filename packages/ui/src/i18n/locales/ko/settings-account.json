@@ -42,10 +42,8 @@
     "count": "{{current}}/{{max}}"
   },
   "links": {
-    "title": "링크",
-    "note": "사용자 이름만 입력하세요(WhatsApp은 전화번호). 링크는 civfix가 만들어요.",
     "placeholder_handle": "사용자 이름",
-    "placeholder_phone": "전화번호",
+    "placeholder_phone": "국가 번호와 전화번호",
     "invalid": "링크나 공백 없이 사용자 이름만 입력해 주세요."
   },
   "donation": {

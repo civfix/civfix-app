@@ -124,7 +124,7 @@ describe("conditional rows keep their own keys", () => {
 
   it.each([
     ["../SectionCard.tsx", "<React.Fragment key={React.isValidElement(row) && row.key != null ? row.key : index}>"],
-    ["../SettingsRow.tsx", "<React.Fragment key={React.isValidElement(row) && row.key != null ? row.key : index}>"],
+    ["../SettingsSection.tsx", "<React.Fragment key={React.isValidElement(row) && row.key != null ? row.key : index}>"],
     ["../StatTile.tsx", "key={React.isValidElement(cell) && cell.key != null ? cell.key : index}"],
   ])("%s keys by the child's own key", (file, line) => {
     const source = code(file)

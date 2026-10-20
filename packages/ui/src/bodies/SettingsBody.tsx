@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react"
 import { View } from "react-native"
 import { useAppearancePreference, makeThemedStyles, useTheme } from "../theme"
-import { Icon, iconMap } from "../typography"
+import { Icon, Text, iconMap } from "../typography"
 import {
   Avatar,
   ListRow,
@@ -96,7 +96,7 @@ export function SettingsBody() {
               </View>
             }
             title={t("signedOut.title")}
-            sub={t("signedOut.body")}
+            sub={<Text variant="footnote">{t("signedOut.body")}</Text>}
             onPress={() => requireAuth(() => {}, { next: "/settings" })}
             chevron
           />

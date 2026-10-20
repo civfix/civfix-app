@@ -16,6 +16,8 @@ export interface TextFieldProps extends Omit<TextInputProps, "style"> {
   containerStyle?: StyleProp<ViewStyle>
   /** Draws the danger outline; the host says why in a line under the field. */
   invalid?: boolean
+  /** Fixed text before what is typed (a link's address up to the username), so the value's role is visible. */
+  prefix?: string
 }
 
 export function TextField({
@@ -24,6 +26,7 @@ export function TextField({
   multiline = false,
   containerStyle,
   invalid = false,
+  prefix,
   onFocus,
   onBlur,
   ...rest
@@ -46,8 +49,14 @@ export function TextField({
           multiline ? styles.fieldMultiline : null,
           focused ? styles.fieldFocused : null,
           invalid ? styles.fieldInvalid : null,
+          prefix ? styles.fieldPrefixed : null,
         ]}
       >
+        {prefix ? (
+          <Text variant="body" color={t.colors.text3} style={styles.prefix} importantForAccessibility="no" accessibilityElementsHidden>
+            {prefix}
+          </Text>
+        ) : null}
         <TextInput
           {...rest}
           multiline={multiline}
@@ -64,7 +73,7 @@ export function TextField({
             setFocused(false)
             onBlur?.(e)
           }}
-          style={[styles.input, multiline ? styles.inputMultiline : null, webInputReset]}
+          style={[styles.input, multiline ? styles.inputMultiline : null, prefix ? styles.inputPrefixed : null, webInputReset]}
         />
       </View>
       {helper ? (
@@ -106,6 +115,17 @@ const useStyles = makeThemedStyles((t) => ({
   },
   fieldInvalid: {
     borderColor: t.colors.danger,
+  },
+  fieldPrefixed: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  prefix: {
+    flexShrink: 0,
+  },
+  inputPrefixed: {
+    flex: 1,
+    minWidth: 0,
   },
   input: {
     ...t.type.body,

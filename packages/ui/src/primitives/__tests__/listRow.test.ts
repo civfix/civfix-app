@@ -49,15 +49,15 @@ describe("ListRow is the one row geometry every list shares", () => {
     expect(src).not.toMatch(/import \{[^}]*\b(theme|colors|chrome|shadows)\b[^}]*\} from "\.\.\/theme"/)
   })
 
-  it("sets the title in the headline style and lets it run to two lines by default", () => {
-    expect(src).toMatch(/<Text\s+variant="headline"/)
+  it("sets an item's title in headline and a setting's label in body, two lines by default", () => {
+    expect(src).toContain('variant={setting ? "body" : "headline"}')
     expect(src).toContain("numberOfLines={titleLines ?? 2}")
     expect(src).not.toMatch(/fontSize:/)
   })
 
-  it("renders a string sub as a one-line footnote meta and a node sub as authored", () => {
+  it("renders a string sub as a footnote meta (one line on an item, wrapped on a setting) and a node sub as authored", () => {
     expect(src).toContain('typeof sub === "string"')
-    expect(src).toContain('<Text variant="footnote" numberOfLines={1}>')
+    expect(src).toContain("numberOfLines={setting ? undefined : 1}")
   })
 
   it("drops an action line beneath the text column when a footer is given", () => {
@@ -70,13 +70,14 @@ describe("ListRow is the one row geometry every list shares", () => {
 
   it("renders a string trailing as a footnote value and a node trailing as authored", () => {
     expect(src).toContain('typeof trailing === "string"')
-    expect(src).toContain('<Text variant="footnote" numberOfLines={1} style={styles.rowValue}>')
+    expect(src).toContain('variant={setting ? "body" : "footnote"}')
+    expect(src).toContain("color={setting ? t.colors.text2 : undefined}")
     expect(styleBlock("trailing")).toContain("flexShrink: 0")
   })
 
   it("is a plain View without onPress and a ringed button with it", () => {
     expect(src).toContain("if (!onPress) {")
-    expect(src).toContain('accessibilityRole="button"')
+    expect(src).toContain('accessibilityRole={external ? "link" : "button"}')
     expect(src).toContain("{...focusRingProps}")
     expect(src).toContain("accessibilityLabel={accessibilityLabel ?? title}")
   })
@@ -112,8 +113,8 @@ describe("RowIcon is the bare leading glyph of a settings or action row", () => 
 describe("the package publishes the row and its geometry", () => {
   it("exports ListRow, RowIcon and the geometry constants", () => {
     expect(index).toContain(
-      'export { ListRow, RowIcon, LIST_LEADING, LIST_ROW_MIN_HEIGHT, LIST_ROW_META_MIN_HEIGHT, LIST_DIVIDER_INSET } from "./ListRow"',
+      'export { ListRow, RowIcon, LIST_LEADING, LIST_ROW_MIN_HEIGHT, LIST_ROW_META_MIN_HEIGHT, SETTING_ROW_MIN_HEIGHT, LIST_DIVIDER_INSET } from "./ListRow"',
     )
-    expect(index).toContain('export type { ListRowProps, RowIconProps, RowIconTone } from "./ListRow"')
+    expect(index).toContain('export type { ListRowProps, ListRowToggle, ListRowVariant, RowIconProps, RowIconTone } from "./ListRow"')
   })
 })

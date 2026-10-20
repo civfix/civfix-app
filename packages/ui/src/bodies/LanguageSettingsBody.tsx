@@ -1,6 +1,6 @@
 import React from "react"
 import { View } from "react-native"
-import { SettingsSection } from "../primitives"
+import { SettingsSection } from "../primitives/SettingsSection"
 import { RadioOptionRow } from "../primitives/RadioOptionRow"
 import { useHaptics } from "../capabilities"
 import { useLocale, useT, supportedLocales } from "../i18n"
@@ -22,8 +22,7 @@ export function LanguageSettingsBody() {
               selected={l.code === locale}
               pending={false}
               onPress={() => {
-                if (l.code === locale) return
-                haptics.selection()
+                if (l.code !== locale) haptics.selection()
                 setLocale(l.code)
               }}
             />

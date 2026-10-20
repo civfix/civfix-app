@@ -95,7 +95,7 @@ describe("service-hours profile surfaces", () => {
     // `?? true` here would opt every existing account into the itemised per-event list on deploy day.
     expect(code(privacy)).toContain("user?.showVolunteerHours === true")
     expect(privacy).not.toContain("user?.showVolunteerHours ?? true")
-    expect(privacy).toContain("savePrivacy({ showVolunteerHours: next })")
+    expect(privacy).toContain('save("showHours", { showVolunteerHours: next })')
     // The switch lives only in the PRIVACY section: in both places, two surfaces would write the same
     // tri-state from two different reads.
     expect(code(prefs)).not.toContain("showVolunteerHours")

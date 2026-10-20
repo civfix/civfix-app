@@ -134,11 +134,12 @@ export function ListRow({
   ]
 
   if (toggle) {
+    const toggleHint = typeof sub === "string" ? sub : accessibilityHint
     return (
       <View style={[rowStyle, styles.line, disabled ? styles.disabled : null]} testID={testID}>
         <ToggleRowContent
           label={accessibilityLabel ?? title}
-          hint={typeof sub === "string" ? sub : accessibilityHint}
+          hint={toggleHint}
           value={toggle.value}
           onValueChange={toggle.onValueChange}
           columnStyle={styles.toggleColumn}

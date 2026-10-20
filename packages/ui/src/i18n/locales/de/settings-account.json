@@ -42,10 +42,8 @@
     "count": "{{current}}/{{max}}"
   },
   "links": {
-    "title": "Links",
-    "note": "Gib nur deinen Benutzernamen ein (bei WhatsApp deine Telefonnummer). civfix baut den Link.",
     "placeholder_handle": "Benutzername",
-    "placeholder_phone": "Telefonnummer",
+    "placeholder_phone": "Ländervorwahl und Nummer",
     "invalid": "Nur den Benutzernamen, ohne Link oder Leerzeichen."
   },
   "donation": {

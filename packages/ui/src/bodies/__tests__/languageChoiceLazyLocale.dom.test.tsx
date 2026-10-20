@@ -9,6 +9,8 @@ import type * as ReactNative from "react-native"
 import type { SupportedLocale } from "@civfix/contract"
 import { I18nProvider, useLocale, useT } from "../../i18n"
 import { LanguageSettingsBody } from "../LanguageSettingsBody"
+import { CapabilitiesProvider } from "../../capabilities/context"
+import { makeFakeCapabilities } from "../../capabilities/fakes"
 
 // The icon set pulls in native-only modules; the rows only need text to be pressed by name.
 vi.mock("../../typography", async () => {
@@ -50,10 +52,12 @@ function Host({ initial, onChoose }: { initial: SupportedLocale; onChoose: (code
     [onChoose],
   )
   return (
-    <I18nProvider locale={locale} setLocale={choose}>
-      <Probe />
-      <LanguageSettingsBody />
-    </I18nProvider>
+    <CapabilitiesProvider value={makeFakeCapabilities()}>
+      <I18nProvider locale={locale} setLocale={choose}>
+        <Probe />
+        <LanguageSettingsBody />
+      </I18nProvider>
+    </CapabilitiesProvider>
   )
 }
 

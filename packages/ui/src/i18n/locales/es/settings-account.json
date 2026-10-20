@@ -42,10 +42,8 @@
     "count": "{{current}}/{{max}}"
   },
   "links": {
-    "title": "Enlaces",
-    "note": "Escribe solo tu nombre de usuario (tu teléfono para WhatsApp). civfix arma el enlace.",
     "placeholder_handle": "usuario",
-    "placeholder_phone": "número de teléfono",
+    "placeholder_phone": "código de país y número",
     "invalid": "Solo el nombre de usuario, sin enlace ni espacios."
   },
   "donation": {
