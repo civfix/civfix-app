@@ -1,5 +1,5 @@
 import React from "react"
-import { Pressable, View } from "react-native"
+import { Pressable, View, useWindowDimensions } from "react-native"
 import { MIN_TOUCH_TARGET, focusRingProps, headingLevel, makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
@@ -17,9 +17,14 @@ export interface NotFoundBodyProps {
  * The page for a link that leads nowhere, the same on web and in the app: what happened in one line and the
  * two ways forward. Nothing here pretends a report was filed; on a civic record that would be a false claim.
  */
+// The web standalone pages (claim, unsubscribe, legal) start their content 24 below the header, 40 from the
+// `sm` breakpoint up; a dead link is one of those pages, so it keeps the same offset.
+const WIDE_MIN_WIDTH = 640
+
 export function NotFoundBody({ onHome, onSearch, topInset = 0 }: NotFoundBodyProps) {
   const styles = useStyles()
   const th = useTheme()
+  const { width } = useWindowDimensions()
   const { t } = useT("not-found")
   return (
     <View style={[styles.page, { paddingTop: topInset }]}>
@@ -29,7 +34,7 @@ export function NotFoundBody({ onHome, onSearch, topInset = 0 }: NotFoundBodyPro
             <Brand size={24} />
           </Pressable>
         </View>
-        <View style={styles.content}>
+        <View style={{ paddingTop: width >= WIDE_MIN_WIDTH ? th.space["10"] : th.space["6"] }}>
           <Text variant="title1" accessibilityRole="header" {...headingLevel(1)}>
             {t("title")}
           </Text>
@@ -68,9 +73,6 @@ const useStyles = makeThemedStyles((t) => ({
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
     borderRadius: t.radius.sm,
-  },
-  content: {
-    paddingTop: t.space["16"],
   },
   body: {
     marginTop: t.space["2"],

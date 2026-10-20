@@ -87,9 +87,9 @@
   },
   "finding_area": "Deine Gegend wird gesucht…",
   "first_run_hint": {
-    "title": "Jede Nadel ist eine Meldung",
-    "body": "Tippe auf eine Nadel, um die Meldung zu sehen. Um ein Problem an einer Stelle zu melden, halte die Karte dort gedrückt.",
-    "body_pointer": "Klicke auf eine Nadel, um die Meldung zu sehen. Um ein Problem an einer Stelle zu melden, klicke dort mit der rechten Maustaste auf die Karte.",
+    "title": "Nadeln sind Meldungen und Events",
+    "body": "Tippe auf eine Nadel, um sie zu öffnen. Um ein Problem an einer Stelle zu melden, halte die Karte dort gedrückt.",
+    "body_pointer": "Klicke auf eine Nadel, um sie zu öffnen. Um ein Problem an einer Stelle zu melden, klicke dort mit der rechten Maustaste auf die Karte.",
     "emergency": "civfix ist nicht für Notfälle. Ruf 911 an.",
     "dismiss": "Hinweis schließen"
   }

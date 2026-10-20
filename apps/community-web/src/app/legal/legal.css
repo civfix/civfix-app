@@ -20,10 +20,6 @@
   margin-bottom: var(--space-4);
 }
 
-.legal-top .cf-logo {
-  font-size: var(--type-title3-size);
-}
-
 /* The four documents are siblings, so the switcher is a quiet row of links: the current one is ink and
    underlined, the rest secondary. No pill chrome, and no action colour on a navigation state. */
 .legal-nav {

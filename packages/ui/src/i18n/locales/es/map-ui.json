@@ -87,9 +87,9 @@
   },
   "finding_area": "Buscando tu zona…",
   "first_run_hint": {
-    "title": "Cada pin es un reporte",
-    "body": "Toca un pin para ver el reporte. Para reportar un problema en un lugar, mantén pulsado el mapa ahí.",
-    "body_pointer": "Haz clic en un pin para ver el reporte. Para reportar un problema en un lugar, haz clic derecho en el mapa ahí.",
+    "title": "Los pines son reportes y eventos",
+    "body": "Toca un pin para abrirlo. Para reportar un problema en un lugar, mantén pulsado el mapa ahí.",
+    "body_pointer": "Haz clic en un pin para abrirlo. Para reportar un problema en un lugar, haz clic derecho en el mapa ahí.",
     "emergency": "civfix no es para emergencias. Llama al 911.",
     "dismiss": "Cerrar consejo"
   }

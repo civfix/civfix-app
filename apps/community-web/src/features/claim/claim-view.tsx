@@ -45,7 +45,7 @@ export function ClaimView() {
   const [claimCode, setClaimCode] = React.useState<string | null>(queryCode)
   const [phase, setPhase] = React.useState<Phase>("intro")
   const [report, setReport] = React.useState<ReportDTO | null>(null)
-  const [error, setError] = React.useState<string | null>(null)
+  const [error, setError] = React.useState<ClaimError | null>(null)
   const [nudgeFailed, setNudgeFailed] = React.useState(false)
   const [nudgeAttempt, setNudgeAttempt] = React.useState(0)
   const claimAttempted = React.useRef(false)
@@ -124,7 +124,7 @@ export function ClaimView() {
         setPhase("done")
       },
       onError: (err) => {
-        setError(claimErrorMessage(err, t))
+        setError(claimError(err, t))
         setPhase("error")
       },
     })
@@ -145,7 +145,8 @@ export function ClaimView() {
         <ClaimingState />
       ) : phase === "error" ? (
         <ErrorState
-          message={error ?? t("error.generic")}
+          message={error?.message ?? t("error.generic")}
+          onYourReports={error?.final ? () => router.push("/reports") : undefined}
           onRetry={() => {
             claimAttempted.current = false
             setPhase("intro")
@@ -262,35 +263,57 @@ function ClaimingState() {
   return <PageState title={t("intro.title")} body={t("linking")} live />
 }
 
+/**
+ * A spent, wrong or already-linked code cannot succeed on a retry, so those offer Your reports instead:
+ * a code this account already used put the report there.
+ */
 function ErrorState({
   title,
   message,
   onRetry,
+  onYourReports,
 }: {
   title?: string
   message: string
   onRetry: () => void
+  onYourReports?: () => void
 }) {
   const { t } = useT("web-claims")
   return (
     <PageState
       title={title ?? t("error.title")}
       body={message}
-      actions={<PageButton label={t("error.retry")} variant="secondary" onPress={onRetry} />}
+      actions={
+        onYourReports ? (
+          <PageButton label={t("linked.yourReports")} variant="secondary" onPress={onYourReports} />
+        ) : (
+          <PageButton label={t("error.retry")} variant="secondary" onPress={onRetry} />
+        )
+      }
     />
   )
 }
 
+interface ClaimError {
+  message: string
+  final: boolean
+}
+
+const FINAL_CLAIM_ERRORS: ReadonlySet<string> = new Set([ErrorCode.NOT_FOUND, ErrorCode.VALIDATION, ErrorCode.CONFLICT])
+
 /** Maps server error codes, never raw server message text, to localized copy. */
-function claimErrorMessage(err: unknown, t: (key: string) => string): string {
-  return errorMessage(
-    err,
-    {
-      NOT_FOUND: t("error.code.notFound"),
-      VALIDATION: t("error.code.validation"),
-      CONFLICT: t("error.code.conflict"),
-      UNAUTHORIZED: t("error.code.unauthorized"),
-    },
-    { fallback: t("error.code.fallback") },
-  )
+function claimError(err: unknown, t: (key: string) => string): ClaimError {
+  return {
+    message: errorMessage(
+      err,
+      {
+        NOT_FOUND: t("error.code.notFound"),
+        VALIDATION: t("error.code.validation"),
+        CONFLICT: t("error.code.conflict"),
+        UNAUTHORIZED: t("error.code.unauthorized"),
+      },
+      { fallback: t("error.code.fallback") },
+    ),
+    final: FINAL_CLAIM_ERRORS.has(toAppError(err).code),
+  }
 }

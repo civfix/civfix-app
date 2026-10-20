@@ -3,9 +3,11 @@
 import * as React from "react"
 
 import { UNSUBSCRIBE_TOKEN_MAX, UNSUBSCRIBE_TOKEN_MIN } from "@civfix/contract"
-import { Trans, useT } from "@civfix/ui/i18n"
+import { useRouter } from "next/navigation"
+import { useT } from "@civfix/ui/i18n"
 
 import { DetailShell } from "@/components/detail-shell"
+import { PageButton } from "@/components/standalone/page-button"
 import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
 
@@ -22,6 +24,7 @@ type Phase = "working" | "done" | "unusable"
 
 export function UnsubscribeView() {
   const { t } = useT("web-unsubscribe")
+  const router = useRouter()
   const [phase, setPhase] = React.useState<Phase>("working")
   const started = React.useRef(false)
 
@@ -45,13 +48,7 @@ export function UnsubscribeView() {
   }, [])
 
   const settings = (
-    <p className="mt-6 text-footnote text-text-2">
-      <Trans
-        t={t}
-        i18nKey="settings_prompt"
-        components={[<a key="settings" className="font-semibold text-text underline" href="/notifications/prefs" />]}
-      />
-    </p>
+    <PageButton label={t("settings_action")} variant="secondary" onPress={() => router.push("/notifications/prefs")} />
   )
 
   return (
@@ -59,13 +56,9 @@ export function UnsubscribeView() {
       {phase === "working" ? (
         <PageState title={t("working.title")} live />
       ) : phase === "done" ? (
-        <PageState title={t("done.title")} body={t("done.body")} live>
-          {settings}
-        </PageState>
+        <PageState title={t("done.title")} body={t("done.body")} actions={settings} live />
       ) : (
-        <PageState title={t("unusable.title")} body={t("unusable.body")} live>
-          {settings}
-        </PageState>
+        <PageState title={t("unusable.title")} body={t("unusable.body")} actions={settings} live />
       )}
     </DetailShell>
   )

@@ -8,7 +8,7 @@
   },
   "unusable": {
     "title": "This link didn't work",
-    "body": "You may still be subscribed. Some mail apps break long links. Open the link from the original email again, or use notification settings below."
+    "body": "You may still be subscribed. Some mail apps break long links. Open the link from the original email again, or turn event messages off in your notification settings."
   },
-  "settings_prompt": "To change what civfix sends you generally, open <0>notification settings</0>."
+  "settings_action": "Notification settings"
 }

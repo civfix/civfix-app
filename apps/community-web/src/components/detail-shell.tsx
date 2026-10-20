@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useT } from "@civfix/ui/i18n"
 
-import { Wordmark } from "@/components/brand"
+import { PAGE_WORDMARK_SIZE, Wordmark } from "@/components/brand"
 
 /**
  * Chrome for the standalone pages that render outside the shared AppShell (claim, service record, guest
@@ -27,7 +27,7 @@ export function DetailShell({
           aria-label={t("detail.home")}
           className="inline-flex min-h-11 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Wordmark className="select-none text-title3" />
+          <Wordmark className="select-none" size={PAGE_WORDMARK_SIZE} />
         </Link>
       </header>
       <main className={`mx-auto w-full ${maxWidth} px-4 pb-12 pt-6 sm:pt-10`}>{children}</main>

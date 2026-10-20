@@ -87,9 +87,9 @@
   },
   "finding_area": "Finding your area…",
   "first_run_hint": {
-    "title": "Each pin is a report",
-    "body": "Tap a pin to see the report. To report a problem at a spot, press and hold the map there.",
-    "body_pointer": "Click a pin to see the report. To report a problem at a spot, right-click the map there.",
+    "title": "Pins are reports and events",
+    "body": "Tap a pin to open it. To report a problem at a spot, press and hold the map there.",
+    "body_pointer": "Click a pin to open it. To report a problem at a spot, right-click the map there.",
     "emergency": "civfix isn't for emergencies. Call 911.",
     "dismiss": "Close tip"
   }

@@ -1,8 +1,18 @@
 import * as React from "react"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const unsubscribeBroadcasts = vi.fn<(...args: unknown[]) => unknown>()
+const push = vi.fn<(href: string) => void>()
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))
+vi.mock("@civfix/ui", () => ({
+  Button: ({ label, onPress }: { label: string; onPress: () => void }) => (
+    <button type="button" onClick={onPress}>
+      {label}
+    </button>
+  ),
+}))
 
 vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
@@ -77,5 +87,11 @@ describe("UnsubscribeView", () => {
     renderAt(`?t=${TOKEN}`, { strict: true })
     expect(await screen.findByText("done.title")).toBeTruthy()
     expect(unsubscribeBroadcasts).toHaveBeenCalledTimes(1)
+  })
+
+  it("offers notification settings as a button once the request has settled", async () => {
+    renderAt(`?t=${TOKEN}`)
+    fireEvent.click(await screen.findByRole("button", { name: "settings_action" }))
+    expect(push).toHaveBeenCalledWith("/notifications/prefs")
   })
 })

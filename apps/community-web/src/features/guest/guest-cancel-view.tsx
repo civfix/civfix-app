@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 
+import { ErrorCode, toAppError } from "@civfix/contract"
 import { useT } from "@civfix/ui/i18n"
 
 
@@ -23,7 +24,7 @@ export function GuestCancelView() {
   const token = readGuestManageToken(searchParams.get("token"))
 
   const [phase, setPhase] = React.useState<Phase>("confirm")
-  const [error, setError] = React.useState<string | null>(null)
+  const [error, setError] = React.useState<CancelError | null>(null)
   const requestSeq = React.useRef(0)
 
   const goHome = React.useCallback(() => router.push("/"), [router])
@@ -40,7 +41,7 @@ export function GuestCancelView() {
       scrubTokenFromUrl()
     } catch (err) {
       if (requestSeq.current !== seq) return
-      setError(cancelErrorMessage(err, t))
+      setError(cancelError(err, t))
       setPhase("error")
     }
   }, [token, t])
@@ -69,9 +70,15 @@ export function GuestCancelView() {
       ) : phase === "error" ? (
         <PageState
           title={t("error.title")}
-          body={error ?? t("error.fallback")}
+          body={error?.message ?? t("error.fallback")}
           live
-          actions={<PageButton label={t("error.retry")} variant="secondary" onPress={() => void cancelRsvp()} />}
+          actions={
+            error?.final ? (
+              <PageButton label={t("invalid.action")} variant="secondary" onPress={goHome} />
+            ) : (
+              <PageButton label={t("error.retry")} variant="secondary" onPress={() => void cancelRsvp()} />
+            )
+          }
         />
       ) : (
         <PageState
@@ -106,14 +113,24 @@ function scrubTokenFromUrl(): void {
   replaceUrlInPlace(window.location.pathname)
 }
 
-function cancelErrorMessage(err: unknown, t: (key: string) => string): string {
-  return errorMessage(
-    err,
-    {
-      NOT_FOUND: t("error.notFound"),
-      VALIDATION: t("error.validation"),
-      RATE_LIMITED: t("error.rateLimited"),
-    },
-    { fallback: t("error.network") },
-  )
+interface CancelError {
+  message: string
+  /** The link itself is spent or wrong, so sending it again cannot work: offer a way out, not a retry. */
+  final: boolean
+}
+
+function cancelError(err: unknown, t: (key: string) => string): CancelError {
+  const { code } = toAppError(err)
+  return {
+    message: errorMessage(
+      err,
+      {
+        NOT_FOUND: t("error.notFound"),
+        VALIDATION: t("error.validation"),
+        RATE_LIMITED: t("error.rateLimited"),
+      },
+      { fallback: t("error.network") },
+    ),
+    final: code === ErrorCode.NOT_FOUND || code === ErrorCode.VALIDATION,
+  }
 }

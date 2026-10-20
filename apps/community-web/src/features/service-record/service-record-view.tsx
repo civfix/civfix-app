@@ -46,7 +46,7 @@ type Phase =
   | { readonly kind: "error"; readonly reason: "notFound" | "badCode" | "network" }
 
 export function ServiceRecordView() {
-  const { t, i18n } = useT("web-service-record")
+  const { i18n } = useT("web-service-record")
   const locale = i18n.language
 
   const [phase, setPhase] = React.useState<Phase>({ kind: "idle" })
@@ -124,34 +124,52 @@ export function ServiceRecordView() {
     }
   }, [])
 
+  const onInput = React.useCallback((next: string) => {
+    setInput(next)
+    setPhase((current) => (current.kind === "error" ? { kind: "idle" } : current))
+  }, [])
+
   return (
     <div className="sr-page">
       <DetailShell maxWidth="max-w-2xl">
-        {phase.kind === "checking" ? (
-          <CheckingState label={t("checking")} />
-        ) : phase.kind === "record" ? (
+        {phase.kind === "record" ? (
           <RecordVerdict record={phase.record} locale={locale} onReset={reset} />
-        ) : phase.kind === "error" ? (
-          <ErrorVerdict reason={phase.reason} onReset={reset} />
         ) : (
-          <CodeForm value={input} onChange={setInput} onSubmit={onSubmit} />
+          <CodeForm
+            value={input}
+            onChange={onInput}
+            onSubmit={onSubmit}
+            checking={phase.kind === "checking"}
+            error={phase.kind === "error" ? phase.reason : null}
+          />
         )}
       </DetailShell>
     </div>
   )
 }
 
+const ERROR_KEY = { notFound: "not_found", badCode: "bad_code", network: "error" } as const
+
+/**
+ * A failed check keeps the form and the typed code, with the reason under the field: "check it for typos"
+ * is only useful while the code is still there to correct.
+ */
 function CodeForm({
   value,
   onChange,
   onSubmit,
+  checking,
+  error,
 }: {
   value: string
   onChange: (next: string) => void
   onSubmit: () => void
+  checking: boolean
+  error: "notFound" | "badCode" | "network" | null
 }) {
   const { t } = useT("web-service-record")
   const inputId = React.useId()
+  const errorId = React.useId()
 
   return (
     <PageState title={t("title")} body={t("subtitle")}>
@@ -159,7 +177,7 @@ function CodeForm({
         className="mt-6 flex max-w-sm flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
-          onSubmit()
+          if (!checking) onSubmit()
         }}
       >
         <label className="text-footnote font-semibold text-text" htmlFor={inputId}>
@@ -167,7 +185,9 @@ function CodeForm({
         </label>
         <input
           id={inputId}
-          className="h-12 w-full rounded-md border border-outline bg-surface px-4 font-mono text-headline text-text placeholder:text-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={`h-12 w-full rounded-md border bg-surface px-4 font-mono text-headline text-text placeholder:text-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            error ? "border-danger" : "border-outline"
+          }`}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={t("code_placeholder")}
@@ -175,17 +195,23 @@ function CodeForm({
           autoCapitalize="characters"
           spellCheck={false}
           maxLength={CODE_INPUT_MAX_LENGTH}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
         />
-        <PageButton label={t("verify")} disabled={value.trim().length === 0} onPress={onSubmit} />
+        {error ? (
+          <p id={errorId} role="alert" className="text-footnote text-danger">
+            {t(ERROR_KEY[error])}
+          </p>
+        ) : null}
+        <PageButton
+          label={checking ? t("checking") : t("verify")}
+          disabled={checking || value.trim().length === 0}
+          onPress={onSubmit}
+        />
       </form>
       <Disclaimer />
     </PageState>
   )
-}
-
-function CheckingState({ label }: { label: string }) {
-  const { t } = useT("web-service-record")
-  return <PageState title={t("title")} body={label} live />
 }
 
 /**
@@ -305,30 +331,6 @@ function Fingerprint({ sha256 }: { sha256: string }) {
         </span>
       </dd>
     </div>
-  )
-}
-
-function ErrorVerdict({
-  reason,
-  onReset,
-}: {
-  reason: "notFound" | "badCode" | "network"
-  onReset: () => void
-}) {
-  const { t } = useT("web-service-record")
-  const body =
-    reason === "notFound" ? t("not_found") : reason === "badCode" ? t("bad_code") : t("error")
-
-  return (
-    // The page keeps a real <h1> in every state, so this publicly linkable document is never headingless.
-    <PageState
-      title={t("title")}
-      body={body}
-      live
-      actions={<PageButton label={t("try_again")} variant="secondary" onPress={onReset} />}
-    >
-      <Disclaimer />
-    </PageState>
   )
 }
 

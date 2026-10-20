@@ -8,7 +8,7 @@
   },
   "unusable": {
     "title": "Dieser Link ließ sich nicht verwenden",
-    "body": "Dieser Abmeldelink konnte nicht verarbeitet werden, daher können wir dir nicht bestätigen, dass es geklappt hat. Manche Mail-Apps kürzen lange Links oder brechen sie um. Öffne den Link noch einmal aus der ursprünglichen E-Mail oder nutze den Link zu den Einstellungen unten."
+    "body": "Du bist vielleicht noch angemeldet. Manche Mail-Apps brechen lange Links um. Öffne den Link noch einmal aus der ursprünglichen E-Mail oder schalte Event-Nachrichten in deinen Benachrichtigungseinstellungen aus."
   },
-  "settings_prompt": "Um allgemein festzulegen, was civfix dir schickt, öffne die <0>Benachrichtigungseinstellungen</0>."
+  "settings_action": "Benachrichtigungseinstellungen"
 }
