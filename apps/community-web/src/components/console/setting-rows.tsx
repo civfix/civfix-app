@@ -29,10 +29,11 @@ export function SettingRows({ items, label }: { items: readonly SettingRowItem[]
         {items.map((item, index) => {
           const body = (
             <>
-              <span className="min-w-0 flex-1 text-body text-console-ink">{item.label}</span>
-              {item.value !== undefined ? (
-                <span className="shrink-0 text-body text-console-ink-2">{item.value}</span>
-              ) : null}
+              <span className="shrink-0 text-body text-console-ink">{item.label}</span>
+              {/* A long value (an address, a URL) gives way to the label and truncates. */}
+              <span className="min-w-0 flex-1 truncate text-right text-body text-console-ink-2">
+                {item.value ?? null}
+              </span>
               {item.href ? (
                 item.external ? (
                   <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-console-ink-3" />
