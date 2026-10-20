@@ -445,7 +445,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
     const done = {
       onSuccess: () => {
         setLeaving(false)
-        toast.show(t("leave.toast"))
+        toast.show(t("leave.toast"), { variant: "success" })
       },
       onError: () => setLeaveError(t("leave.error")),
     }

@@ -108,7 +108,12 @@ function PostOverflowMenuContent({
             () =>
               toast.show(
                 saved ? t("post_card.menu.unsaved") : t("post_card.menu.saved"),
-                saved ? undefined : { action: { label: t("post_card.menu.view_saved"), onPress: () => push({ kind: "saves" }) } },
+                saved
+                  ? { variant: "success" }
+                  : {
+                      variant: "success",
+                      action: { label: t("post_card.menu.view_saved"), onPress: () => push({ kind: "saves" }) },
+                    },
               ),
             () => toast.show(t("post_card.menu.save_failed"), { variant: "error" }),
           )
@@ -125,7 +130,7 @@ function PostOverflowMenuContent({
         {
           onSuccess: () => {
             onReportOpenChange(false)
-            toast.show(t("post_card.menu.reported"))
+            toast.show(t("post_card.menu.reported"), { variant: "success" })
           },
         },
       )
@@ -142,7 +147,7 @@ function PostOverflowMenuContent({
     if (!clipboard) return
     clipboard
       .setString(absoluteUrl(subjectPath))
-      .then(() => toast.show(t("post_card.menu.link_copied")))
+      .then(() => toast.show(t("post_card.menu.link_copied"), { variant: "success" }))
       .catch(() => toast.show(t("post_card.menu.link_copy_failed"), { variant: "error" }))
   }, [clipboard, subjectPath, t, toast])
 

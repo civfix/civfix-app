@@ -145,7 +145,7 @@ describe("delete-account dialog", () => {
     for (const key of ["identity", "events", "organizations", "transcripts", "invitations", "messages"]) {
       expect(src).toContain(`"consequence.${key}"`)
     }
-    expect(src).toContain('() => toast.show(t("done"))')
+    expect(src).toContain('() => toast.show(t("done"), { variant: "success" })')
   })
 
   it("gives an account with no email a way out instead of a dead end", () => {

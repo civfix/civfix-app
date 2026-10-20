@@ -110,7 +110,7 @@ export function DeleteAccountModal({ visible, email, handle, onClose }: DeleteAc
     // Read from the promise, not mutate's callbacks: the dialog unmounts as the session ends, and the person
     // lands on signed-out Settings, so the toast is the one place that says the deletion happened.
     del.mutateAsync({ emailOtp: code }).then(
-      () => toast.show(t("done")),
+      () => toast.show(t("done"), { variant: "success" }),
       (e: unknown) => setDeleteError(deleteErrorMessage(e, t)),
     )
   }

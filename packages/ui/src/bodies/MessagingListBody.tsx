@@ -161,6 +161,7 @@ export function MessagingListBody() {
       setHidden(vars).then(
         () =>
           toast.show(t("row.hidden_toast"), {
+            variant: "info",
             action: { label: t("row.hide_undo"), onPress: () => void setHidden({ ...vars, hidden: false }).catch(() => {}) },
           }),
         () => toast.show(t("row.hide_error"), { variant: "error" }),

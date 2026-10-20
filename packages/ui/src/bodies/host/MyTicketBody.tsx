@@ -126,7 +126,7 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
       {
         onSuccess: () => {
           setConfirmingCancel(false)
-          toast.show(t("event-detail:leave.toast"))
+          toast.show(t("event-detail:leave.toast"), { variant: "success" })
           useNavStore.getState().back()
         },
         onError: (err) => {
