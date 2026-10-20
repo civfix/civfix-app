@@ -55,17 +55,18 @@ describe("small controls reach 44 px on native and at least 24 px on web", () =>
 })
 
 describe("the terms consent row", () => {
-  const termsRow = sliceBetween(consent, "checked={value.terms}", "</Row>")
+  const row = sliceBetween(consent, "function Row(", "export function ConsentChecks(")
 
   it("keeps the checkbox label as plain text, with no link nested inside the checkbox", () => {
-    expect(termsRow).not.toContain('accessibilityRole="link"')
-    expect(termsRow).not.toContain("onPress")
-    expect(termsRow).toContain('{t("consent.terms_link")}')
+    const pressable = sliceBetween(row, "<Pressable", "</Pressable>")
+    expect(pressable).toContain("{children}")
+    expect(pressable).not.toContain("{after}")
+    expect(row).toMatch(/<\/Pressable>\s*\{after\}/)
   })
 
-  it("puts Terms and Privacy Policy in focusable links beside it", () => {
-    expect(consent).toContain('<TextLink variant="caption" standalone onPress={() => openLegal(TERMS_URL)}>')
-    expect(consent).toContain('<TextLink variant="caption" standalone onPress={() => openLegal(PRIVACY_URL)}>')
+  it("puts Terms and Privacy Policy in focusable links that finish the sentence beside it", () => {
+    expect(consent).toContain('<TextLink variant="body" onPress={() => openLegal(TERMS_URL)}>')
+    expect(consent).toContain('<TextLink variant="body" onPress={() => openLegal(PRIVACY_URL)}>')
   })
 })
 

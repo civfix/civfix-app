@@ -45,9 +45,9 @@ describe("the pill's ink separates a pager from an affordance that is not one", 
 
 describe("the credited-hours receipt is readable, not clipped", () => {
   it("lets the shift + time-range sentence wrap instead of clamping it to one line", () => {
-    const at = EVENT_HOURS.indexOf("styles.creditedText")
+    const at = EVENT_HOURS.indexOf('t("receipt.shift", vars)')
     expect(at).toBeGreaterThan(-1)
-    expect(EVENT_HOURS.slice(at, at + 120)).not.toContain("numberOfLines")
+    expect(EVENT_HOURS.slice(at - 200, at + 200)).not.toContain("numberOfLines")
   })
 
   it("keeps the one-line clamp on the affiliation row's person name", () => {

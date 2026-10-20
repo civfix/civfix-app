@@ -1,16 +1,16 @@
 import { useCallback } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
+import { View } from "react-native"
 import type { CleanupDTO, ReportPinDTO } from "@civfix/contract"
-import { cleanupColorFor } from "@civfix/tokens"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { makeThemedStyles } from "../theme"
+import { iconMap } from "../typography"
 import { ListBodyEmpty, useListBodyStyles } from "../primitives"
 import { useReport } from "../data"
 import { useNavStore } from "../nav"
-import { useT, useLocale } from "../i18n"
+import { useT } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { ReportRowView } from "./ReportRow"
+import { EventRowView, useEventRole } from "./EventRow"
 import { reportThumbUrl } from "./reportsListModel"
 import { useListTimeAgo } from "./useListTimeAgo"
 
@@ -37,42 +37,13 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
 }
 
 function ClusterEventRow({ event }: { event: CleanupDTO }) {
-  const styles = useStyles()
-  const th = useTheme()
-  const { locale } = useLocale()
+  const role = useEventRole(event)
   const onPress = useCallback(() => {
     useNavStore
       .getState()
       .push({ kind: "cleanup", id: event.id, title: event.title, lat: event.lat, lng: event.lng })
   }, [event.id, event.title, event.lat, event.lng])
-  const when = new Date(event.scheduledAt).toLocaleDateString(locale, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  })
-  const subtitle = event.address ?? when
-  const tint =
-    event.eventKind === "other_volunteer" ? th.colors.text2 : cleanupColorFor(th.scheme)
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      {...focusRingProps}
-      style={({ pressed }) => [styles.eventRow, pressed ? styles.eventRowPressed : null]}
-    >
-      <View style={[styles.eventIcon, { backgroundColor: tint }]}>
-        <Icon icon={iconMap.Calendar} size="md" color={th.colors.onAction} />
-      </View>
-      <View style={styles.eventMeta}>
-        <Text variant="headline" style={styles.eventTitle} numberOfLines={1}>
-          {event.title}
-        </Text>
-        <Text variant="caption" style={styles.eventSubtitle} numberOfLines={1}>
-          {subtitle}
-        </Text>
-      </View>
-    </Pressable>
-  )
+  return <EventRowView event={event} role={role} showGoing onPress={onPress} />
 }
 
 export function ClusterReportsBody({
@@ -113,38 +84,8 @@ export function ClusterReportsBody({
   )
 }
 
-const useStyles = makeThemedStyles((t) => ({
+const useStyles = makeThemedStyles(() => ({
   stateFill: {
     flex: 1,
-  },
-  eventRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["3"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  eventRowPressed: {
-    backgroundColor: t.colors.fill,
-  },
-  eventIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.lg,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  eventMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  eventTitle: {
-    color: t.colors.text,
-  },
-  eventSubtitle: {
-    color: t.colors.text2,
-    marginTop: t.space["1"],
   },
 }))

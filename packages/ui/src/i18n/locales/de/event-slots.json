@@ -12,7 +12,6 @@
     "remaining_one": "Noch {{count}} Platz frei",
     "remaining_other": "Noch {{count}} Plätze frei",
     "full": "Voll",
-    "full_sub": "Alle Plätze vergeben",
     "you_claimed": "Deine Aufgabe",
     "claimed_count_one": "{{count}} eingetragen",
     "claimed_count_other": "{{count}} eingetragen",
@@ -27,10 +26,10 @@
     "expand_a11y": "{{title}}, {{count}} eingetragen",
     "expand_hint": "Zeigt, wer eingetragen ist",
     "collapse_hint": "Blendet aus, wer eingetragen ist",
-    "faces_more": "+{{count}}",
     "window_count_a11y_one": "{{title}}, {{range}}, {{count}} eingetragen",
     "window_count_a11y_other": "{{title}}, {{range}}, {{count}} eingetragen",
-    "faces_names_more": "{{names}} +{{count}}"
+    "faces_names_more": "{{names}} +{{count}}",
+    "release": "Aufgabe abgeben"
   },
   "editor": {
     "add_first": "Aufgabe hinzufügen",
@@ -89,33 +88,25 @@
   },
   "roster": {
     "unassigned": "Keine Aufgabe",
-    "empty_slot": "Noch niemand",
+    "empty_slot": "Noch niemand eingetragen.",
     "window_a11y": "{{title}} von {{range}}",
     "window_count_a11y_one": "{{title}} von {{range}}, {{count}} eingetragen",
     "window_count_a11y_other": "{{title}} von {{range}}, {{count}} eingetragen",
     "window_capacity_a11y_one": "{{title}} von {{range}}, {{count}} von {{capacity}} eingetragen",
     "window_capacity_a11y_other": "{{title}} von {{range}}, {{count}} von {{capacity}} eingetragen"
   },
-  "toast": {
-    "claimed": "Eingetragen",
-    "released": "Deine Aufgabe wurde freigegeben",
-    "switched": "Zu {{title}} gewechselt"
-  },
   "viewer": {
-    "holds": "Du bist für {{slot}} eingetragen",
-    "held": "Du warst für {{slot}} eingetragen",
-    "going_no_slot": "Du bist dabei. Wähle eine Aufgabe, damit der Gastgeber weiß, wo du hilfst.",
-    "pick_hint": "Wähle eine Aufgabe, um dich einzutragen.",
-    "guest_link": "Kein Konto? Als Gast zusagen",
-    "guest_link_a11y": "Ohne Konto als Gast zusagen",
-    "ticketed_hint": "Plätze werden über die Anmeldung vergeben."
+    "going_no_slot": "Wähl eine Aufgabe, damit der Gastgeber weiß, wo du hilfst.",
+    "guest_link": "Als Gast anmelden",
+    "guest_link_a11y": "Als Gast anmelden, ohne Konto",
+    "ticketed_hint": "Nach der Anmeldung kannst du hier eine Aufgabe wählen.",
+    "guest_lead": "Kein Konto?"
   },
   "people": {
     "you": "Du",
     "view_profile_a11y": "{{name}}, Profil ansehen",
     "error": "Konnte nicht laden, wer eingetragen ist.",
     "retry": "Erneut versuchen",
-    "be_first": "Trag dich als Erste oder Erster ein.",
     "more": "+{{count}} weitere",
     "more_a11y": "Alle Eingetragenen ansehen",
     "partial": "{{shown}} von {{claimed}} werden angezeigt",

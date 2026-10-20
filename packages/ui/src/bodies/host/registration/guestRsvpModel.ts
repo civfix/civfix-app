@@ -16,15 +16,12 @@ import { isEventEndedRefusal } from "../../../data/errorCode"
 import { defaultTicketTypeId, type AnswerMap } from "@civfix/contract/host"
 import { initialAnswers } from "./questionModel"
 
-export type GuestRsvpStep = "choice" | "form" | "code" | "success"
+export type GuestRsvpStep = "form" | "code" | "success"
 
 export type GuestRsvpCommit = "submitForm" | "submitCode" | "startOver" | "close"
 
-/** The choice step has two equal answers and no default, so the commit shortcut must not pick (or dismiss). */
 export function guestRsvpCommitFor(step: GuestRsvpStep, exhausted: boolean): GuestRsvpCommit | null {
   switch (step) {
-    case "choice":
-      return null
     case "form":
       return "submitForm"
     case "code":

@@ -91,15 +91,6 @@ describe("the one-time code field exposes its progress", () => {
   })
 })
 
-describe("EventCard's label keeps the date, place and organizer", () => {
-  it("builds the label from the full detail template", () => {
-    const card = code("../EventCard.tsx")
-    expect(card).not.toContain('t("a11y.card", {')
-    expect(card).toContain('t("a11y.card_detail", {')
-    for (const slot of ["title:", "when:", "location:", "going:", "organizer:"]) expect(card).toContain(slot)
-  })
-})
-
 describe("toasts interrupt only for errors, and hold while in use", () => {
   it("uses status for success and info, alert for errors", () => {
     expect(toastLiveSemantics("success", true)).toEqual({ role: "status", liveRegion: "polite" })

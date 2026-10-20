@@ -2,31 +2,26 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { CalendarPlus } from "lucide-react"
-import { ErrorCode, type PublicEventPageDTO, toAppError } from "@civfix/contract"
+import { ErrorCode, type EventPageBlock, type PublicEventPageDTO, toAppError } from "@civfix/contract"
 import { buildIcs, eventIcsUid } from "@civfix/contract/ics"
 import { Trans, useT } from "@civfix/ui/i18n"
 
-import { PublicPageState, type PublicPageStateClasses } from "@/components/public-page-state"
+import { PAGE_WORDMARK_SIZE, Wordmark } from "@/components/brand"
+import { PageState } from "@/components/standalone/page-state"
 import { api } from "@/lib/api"
 import { downloadBlob } from "@/lib/download-blob"
-import { accentVars } from "./page-theme"
 import { BlockRouter } from "./block-router"
 import { RegistrationWidget } from "./registration-widget"
 import { accessCodeFromSearch, signupSlugFromPath } from "./signup-slug"
-
-const SIGNUP_STATE_CLASSES: PublicPageStateClasses = {
-  page: "signup-page",
-  shell: "signup-shell signup-state",
-  spin: "signup-spin",
-  action: "signup-secondary",
-}
+import { formatEventWhen } from "./event-when"
 
 type ViewState =
   | { readonly kind: "loading" }
   | { readonly kind: "not_found" }
   | { readonly kind: "offline" }
   | { readonly kind: "ready"; readonly page: PublicEventPageDTO }
+
+type HeroBlockData = Extract<EventPageBlock, { kind: "hero" }>
 
 export function SignupView() {
   const { t } = useT("web-signup")
@@ -73,101 +68,156 @@ export function SignupView() {
       .catch(() => undefined)
   }, [viewedSlug])
 
-  if (state.kind === "loading") {
-    return (
-      <PublicPageState classes={SIGNUP_STATE_CLASSES} busy title={t("state.loading_title")}>
-        {t("state.loading_body")}
-      </PublicPageState>
-    )
-  }
-
-  if (state.kind === "not_found") {
-    return (
-      <PublicPageState classes={SIGNUP_STATE_CLASSES} title={t("state.not_found_title")}>
-        <Trans t={t} i18nKey="state.not_found_body" components={[<Link key="home" href="/" />]} />
-      </PublicPageState>
-    )
-  }
-
-  if (state.kind === "offline") {
-    return (
-      <PublicPageState
-        classes={SIGNUP_STATE_CLASSES}
-        title={t("state.offline_title")}
-        action={{ label: t("state.retry"), onClick: () => setReloadKey((key) => key + 1) }}
-      >
-        {t("state.offline_body")}
-      </PublicPageState>
-    )
-  }
-
-  return <SignupDocument page={state.page} initialAccessCode={accessCode} />
-}
-
-function SignupDocument({
-  page,
-  initialAccessCode,
-}: {
-  page: PublicEventPageDTO
-  initialAccessCode: string | null
-}) {
-  const { t } = useT("web-signup")
-  const style = React.useMemo(
-    () => accentVars(page.theme.accent) as React.CSSProperties,
-    [page.theme.accent],
-  )
-  const hasHero = page.blocks.some((block) => block.kind === "hero")
-  const hasRegistration = page.blocks.some((block) => block.kind === "registration")
-
   return (
-    <main className="signup-page" style={style}>
+    <main className="signup-page" aria-busy={state.kind === "loading" ? true : undefined}>
+      <header className="signup-top">
+        <Link href="/map/" aria-label={t("home_a11y")} className="signup-home">
+          <Wordmark size={PAGE_WORDMARK_SIZE} />
+        </Link>
+      </header>
       <div className="signup-shell">
-        {hasHero ? null : <FallbackHero page={page} />}
-
-        {page.blocks.map((block) => (
-          <BlockRouter
-            key={block.id}
-            block={block}
-            page={page}
-            initialAccessCode={initialAccessCode}
+        {state.kind === "loading" ? (
+          <p className="signup-loading" role="status">
+            {t("state.loading_title")}
+          </p>
+        ) : state.kind === "not_found" ? (
+          <PageState
+            title={t("state.not_found_title")}
+            body={t("state.not_found_body")}
+            actions={
+              <Link className="signup-button" data-variant="secondary" href="/cleanups/">
+                {t("state.not_found_cta")}
+              </Link>
+            }
           />
-        ))}
-
-        {hasRegistration ? null : (
-          <div className="signup-block" id="register">
-            <RegistrationWidget page={page} initialAccessCode={initialAccessCode} />
-          </div>
+        ) : state.kind === "offline" ? (
+          <PageState
+            title={t("state.offline_title")}
+            body={t("state.offline_body")}
+            actions={
+              <button
+                type="button"
+                className="signup-button"
+                data-variant="secondary"
+                onClick={() => setReloadKey((key) => key + 1)}
+              >
+                {t("state.retry")}
+              </button>
+            }
+          />
+        ) : (
+          <SignupDocument page={state.page} initialAccessCode={accessCode} />
         )}
-
-        <CalendarButton page={page} />
-
-        <footer className="signup-foot">
-          <Trans
-            t={t}
-            i18nKey="footer"
-            components={[
-              <Link key="home" href="/" />,
-              <a key="terms" href="/legal/terms" />,
-              <a key="privacy" href="/legal/privacy" />,
-            ]}
-          />
-        </footer>
       </div>
     </main>
   )
 }
 
-function FallbackHero({ page }: { page: PublicEventPageDTO }) {
+function SignupDocument({ page, initialAccessCode }: { page: PublicEventPageDTO; initialAccessCode: string | null }) {
+  const { t } = useT("web-signup")
+  const hero = page.blocks.find((block): block is HeroBlockData => block.kind === "hero") ?? null
+  const blocks = page.blocks.filter((block) => block.kind !== "hero")
+  const hasRegistration = blocks.some((block) => block.kind === "registration")
+  // The form sits wherever the host put it; when other sections come first, the facts carry a way straight
+  // to it, so "when, where, sign me up" is answered in the first screen either way.
+  const formLeads = !hasRegistration || blocks[0]?.kind === "registration"
+
   return (
-    <header className="signup-hero">
+    <>
+      <EventFacts page={page} hero={hero} jumpToForm={!formLeads} />
+
+      {hasRegistration ? null : (
+        <div className="signup-block" id="register">
+          <RegistrationWidget page={page} initialAccessCode={initialAccessCode} />
+        </div>
+      )}
+
+      {blocks.map((block) => (
+        <BlockRouter key={block.id} block={block} page={page} initialAccessCode={initialAccessCode} />
+      ))}
+
+      <footer className="signup-foot">
+        <Trans
+          t={t}
+          i18nKey="footer"
+          components={[
+            <Link key="home" href="/" />,
+            <a key="terms" href="/legal/terms" />,
+            <a key="privacy" href="/legal/privacy" />,
+          ]}
+        />
+      </footer>
+    </>
+  )
+}
+
+/**
+ * What a visitor from a shared link needs first, whatever blocks the host added: the event, when, where,
+ * and the way to sign up. The host's hero block, when there is one, supplies the photo, a headline and a
+ * subhead; it no longer decides whether the date is shown.
+ */
+function EventFacts({
+  page,
+  hero,
+  jumpToForm,
+}: {
+  page: PublicEventPageDTO
+  hero: HeroBlockData | null
+  jumpToForm: boolean
+}) {
+  const { t, i18n } = useT("web-signup")
+  const image = hero?.imageUrl ?? page.coverUrl
+  const when = formatEventWhen(page.event.startsAt, page.event.endsAt, page.event.timezone, i18n.language)
+  const address = page.event.address?.trim() || null
+  const mapsHref = mapsLink(page)
+
+  return (
+    <header className="signup-facts">
       {/* eslint-disable-next-line @next/next/no-img-element -- next/image optimization is unavailable under output: "export" */}
-      {page.coverUrl ? <img className="signup-hero-cover" src={page.coverUrl} alt="" /> : null}
-      <div className="signup-hero-body">
-        {page.organization ? <p className="signup-hero-org">{page.organization.name}</p> : null}
-        <h1>{page.event.title}</h1>
+      {image ? <img className="signup-cover" src={image} alt="" /> : null}
+      {page.organization ? (
+        <p className="signup-org">
+          {page.organization.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- next/image optimization is unavailable under output: "export"
+            <img src={page.organization.logoUrl} alt="" width={24} height={24} />
+          ) : null}
+          {page.organization.name}
+        </p>
+      ) : null}
+      <h1>{hero?.headline ?? page.event.title}</h1>
+      {hero?.subhead ? <p className="signup-subhead">{hero.subhead}</p> : null}
+      {page.event.status === "cancelled" ? <p className="signup-status">{t("widget.cancelled_title")}</p> : null}
+      {when ? <p className="signup-when">{when}</p> : null}
+      {address ? (
+        <p className="signup-where">
+          {address}
+          {mapsHref ? (
+            <>
+              {" "}
+              <a href={mapsHref} rel="noreferrer noopener nofollow" target="_blank">
+                {t("blocks.open_in_maps")}
+              </a>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+      <div className="signup-actions">
+        {jumpToForm && page.event.status !== "cancelled" ? (
+          <a className="signup-button" data-variant="primary" href="#register">
+            {t("jump")}
+          </a>
+        ) : null}
+        <CalendarButton page={page} />
       </div>
     </header>
   )
+}
+
+export function mapsLink(page: PublicEventPageDTO): string | null {
+  const hasPoint = typeof page.event.lat === "number" && typeof page.event.lng === "number"
+  if (hasPoint) return `https://www.google.com/maps/search/?api=1&query=${page.event.lat},${page.event.lng}`
+  const address = page.event.address?.trim()
+  return address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : null
 }
 
 function CalendarButton({ page }: { page: PublicEventPageDTO }) {
@@ -188,8 +238,8 @@ function CalendarButton({ page }: { page: PublicEventPageDTO }) {
   }, [page])
 
   return (
-    <button type="button" className="signup-secondary" onClick={download}>
-      <CalendarPlus aria-hidden="true" size={16} /> {t("calendar")}
+    <button type="button" className="signup-button" data-variant="secondary" onClick={download}>
+      {t("calendar")}
     </button>
   )
 }

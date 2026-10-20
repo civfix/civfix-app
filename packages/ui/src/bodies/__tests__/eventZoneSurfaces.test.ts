@@ -9,7 +9,6 @@ const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*
 
 const SURFACES: Record<string, string> = {
   "primitives/DateBadge.tsx": code(read("../../primitives/DateBadge.tsx")),
-  "primitives/EventCard.tsx": code(read("../../primitives/EventCard.tsx")),
   "bodies/EventsBody.tsx": code(read("../EventsBody.tsx")),
   "bodies/PersonDetailBody.tsx": code(surfaceSource("personDetail")),
   "bodies/search/SearchResults.tsx": code(read("../search/SearchResults.tsx")),
@@ -57,10 +56,8 @@ describe("event surfaces render in the event's zone", () => {
   })
 
   it("passes the event's zone into every shared formatter it calls", () => {
-    expect(SURFACES["bodies/EventsBody.tsx"]).toContain(
-      "eventChip(cleanup.scheduledAt, locale, when.timeZone)",
-    )
-    // Profiles (own and other) and search draw events through the one shared row.
+    // The Events tab, profiles (own and other) and search draw events through the one shared row.
+    expect(SURFACES["bodies/EventsBody.tsx"]).toContain("<EventRowView")
     expect(SURFACES["bodies/EventRow.tsx"]).toContain("eventChip(event.scheduledAt, locale, when.timeZone)")
     for (const name of [
       "bodies/PersonDetailBody.tsx",
@@ -75,7 +72,7 @@ describe("event surfaces render in the event's zone", () => {
     expect(SURFACES["bodies/eventSlotsModel.ts"]).toContain(
       "window.end.toISOString(), locale, timeZone)",
     )
-    for (const name of ["bodies/EventSlotsBlock.tsx", "bodies/EventSlotRow.tsx"]) {
+    for (const name of ["bodies/EventSlotRow.tsx"]) {
       expect(SURFACES[name], `${name} must print windows in the event's zone`).toContain(
         "slotWindowRangeLabel(",
       )
@@ -88,9 +85,7 @@ describe("event surfaces render in the event's zone", () => {
 
   it("takes the composite when-line from the shared parts, suffix included", () => {
     for (const name of [
-      "bodies/EventsBody.tsx",
       "bodies/EventRow.tsx",
-      "primitives/EventCard.tsx",
       "bodies/host/dashboard/NextUpCard.tsx",
       "bodies/host/dashboard/HostedEventRow.tsx",
     ]) {
@@ -127,7 +122,6 @@ describe("event surfaces render in the event's zone", () => {
 
   it("gives the date chip the event zone rather than the device's", () => {
     expect(SURFACES["primitives/DateBadge.tsx"]).toContain("wallClockInZone(d.getTime(), zone).day")
-    expect(SURFACES["primitives/EventCard.tsx"]).toContain("timeZone={when.timeZone}")
   })
 
   it("passes a timeZone at every <DateBadge/> mount in the package", () => {
@@ -140,7 +134,7 @@ describe("event surfaces render in the event's zone", () => {
         expect(mount, `${relative} mounts a DateBadge on the device zone`).toContain("timeZone=")
       }
     }
-    expect(mounted).toBeGreaterThanOrEqual(3)
+    expect(mounted).toBeGreaterThanOrEqual(2)
   })
 
   it("prints the volunteer-hours receipt's shift window in the event's zone", () => {

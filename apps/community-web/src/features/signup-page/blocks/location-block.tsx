@@ -8,32 +8,18 @@ type LocationBlockData = Extract<EventPageBlock, { kind: "location" }>
 
 export function LocationBlock({
   block,
-  page,
 }: {
   block: LocationBlockData
   page: PublicEventPageDTO
 }) {
   const { t } = useT("web-signup")
-  const address = page.event.address
-  const hasPoint = typeof page.event.lat === "number" && typeof page.event.lng === "number"
-  const mapsHref = hasPoint
-    ? `https://www.google.com/maps/search/?api=1&query=${page.event.lat},${page.event.lng}`
-    : address
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
-      : null
-
+  // The address and the maps link already sit in the page's facts; this block adds the host's note on
+  // where exactly to meet, and says nothing when there is none.
+  if (!block.note) return null
   return (
     <section className="signup-block">
       <h2>{block.title ?? t("blocks.location")}</h2>
-      {address ? <p className="signup-address">{address}</p> : null}
-      {block.note ? <p>{block.note}</p> : null}
-      {block.showMap && mapsHref !== null ? (
-        <p>
-          <a href={mapsHref} rel="noreferrer noopener nofollow" target="_blank">
-            {t("blocks.open_in_maps")}
-          </a>
-        </p>
-      ) : null}
+      <p>{block.note}</p>
     </section>
   )
 }

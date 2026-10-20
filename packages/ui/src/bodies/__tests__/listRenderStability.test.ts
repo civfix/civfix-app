@@ -254,7 +254,7 @@ describe("slot board rows repaint only when their own props change", () => {
   })
 
   it("depends on the mutations' stable mutate and the query's refetch", () => {
-    expect(BLOCK).toContain("[boardBusy, mutateClaim, cleanupId, general, mutateJoin, onError, requireAuth, slots, t, toast]")
+    expect(BLOCK).toContain("[boardBusy, mutateClaim, cleanupId, general, mutateJoin, onError, requireAuth]")
     expect(BLOCK).toContain("[refetchAttendees]")
   })
 })

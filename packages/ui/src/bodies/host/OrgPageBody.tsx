@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from "react"
+import { EventRowView } from "../EventRow"
 import { View, Pressable, StyleSheet } from "react-native"
 import type { OrganizationDTO } from "@civfix/contract"
 import {
@@ -16,7 +17,6 @@ import { Text, TextLink, Icon, iconMap } from "../../typography"
 import {
   Avatar,
   DonateBlock,
-  EventCard,
   Markdown,
   Button,
   SocialLinksRow,
@@ -95,10 +95,12 @@ function OrgEventsSection({
     </Text>
   ) : (
     <>
-      {rows.map((cleanup) => (
-        <EventCard
+      {rows.map((cleanup, index) => (
+        <EventRowView
           key={cleanup.id}
-          cleanup={cleanup}
+          event={cleanup}
+          showGoing
+          divider={index < rows.length - 1}
           onPress={() => push({ kind: "cleanup", id: cleanup.id })}
         />
       ))}

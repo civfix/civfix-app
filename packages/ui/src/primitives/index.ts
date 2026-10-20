@@ -139,7 +139,6 @@ export type { RsvpPillProps } from "./RsvpPill"
 
 export { usePopScale, POP_ENABLED } from "./usePopScale"
 
-export { EventCard } from "./EventCard"
 
 export { BringInput } from "./BringInput"
 export type { BringInputProps } from "./BringInput"

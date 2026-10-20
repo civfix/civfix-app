@@ -14,5 +14,6 @@
     "a11y_card": "{{month}} {{day}}. {{title}}. {{schedule}}. {{location}}. {{going}}.",
     "a11y_card_compact": "{{month}} {{day}}. {{title}}. {{schedule}}. {{location}}.",
     "a11y_remove": "{{title}} 제거"
-  }
+  },
+  "status_cancelled": "취소됨"
 }

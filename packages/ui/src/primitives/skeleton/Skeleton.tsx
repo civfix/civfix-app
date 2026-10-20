@@ -110,7 +110,7 @@ export function SkeletonText({ width = "100%", height = 10, style }: SkeletonTex
   return <SkeletonBlock width={width} height={height} radius={height / 2} style={style} />
 }
 
-export type SkeletonRowKind = "person" | "report" | "notification" | "settings" | "text"
+export type SkeletonRowKind = "person" | "report" | "event" | "notification" | "settings" | "text"
 
 export interface SkeletonRowKindSpec {
   readonly avatar: number | null
@@ -146,6 +146,17 @@ const SKELETON_ROW_KINDS: Record<SkeletonRowKind, SkeletonRowKindSpec> = {
     paddingVertical: space["3"],
     gap: space["3"],
     align: "flex-start",
+  },
+  event: {
+    avatar: 40,
+    avatarRadius: radiusScale.sm,
+    lines: ["68%", "46%", "58%"],
+    trailing: null,
+    trailingHeight: 0,
+    trailingRadius: 0,
+    paddingVertical: space["3"],
+    gap: space["3"],
+    align: "center",
   },
   notification: {
     avatar: 38,

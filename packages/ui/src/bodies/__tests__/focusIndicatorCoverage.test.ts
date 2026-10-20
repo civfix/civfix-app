@@ -123,9 +123,12 @@ describe("the focused-field recipe is ONE recipe", () => {
   })
 
   it("every tab stop the slot board added carries the ring, and the disclosure announces its state", () => {
-    // Four stops per expanded row: the claim pill, the disclosure, each person row, and the overflow link.
+    // The disclosure carries the ring itself; the sign-up button, each person row and the overflow link are
+    // the shared Button, PersonRow and TextLink, which carry their own.
     const src = strip(read("bodies/EventSlotRow.tsx"))
-    expect((src.match(/\{\.\.\.focusRingProps\}/g) ?? []).length).toBeGreaterThanOrEqual(4)
+    expect(src).toContain("{...focusRingProps}")
+    expect(src).toContain("<Button")
+    expect(src).toContain("<PersonRow")
     expect(src).toContain("accessibilityState={{ expanded }}")
     expect(src).toContain('accessibilityHint={t(expanded ? "row.collapse_hint" : "row.expand_hint")}')
   })
@@ -144,16 +147,9 @@ describe("the ring traces the control, not the hit target", () => {
     expect(page).toMatch(/<Button\s+variant="secondary"\s+size="compact"\s+label=\{avatarState === "uploading"/)
   })
 
-  it("the events list's card tap pushes its ring out to the CARD's edge and curve", () => {
-    const src = strip(read("bodies/EventsBody.tsx"))
-    expect(src).toMatch(/const CARD_RING_INSET = space\["4"\] \+ StyleSheet\.hairlineWidth/)
-    expect(src).toMatch(/outlineOffset: CARD_RING_INSET/)
-    expect(src).toMatch(/borderRadius: t\.radius\.lg - CARD_RING_INSET/)
-  })
-
-  it("the events card ring is INLINE, or the stylesheet's own offset would outrank it", () => {
-    const src = strip(read("bodies/EventsBody.tsx"))
-    expect(src).toMatch(/const WEB_CARD_RING: ViewStyle/)
-    expect(src).toMatch(/styles\.cardTap,\s*WEB_CARD_RING/)
+  it("the events list draws rows, whose ring is the row's own", () => {
+    const src = strip(read("bodies/EventRow.tsx"))
+    expect(src).toContain("{...focusRingProps}")
+    expect(strip(read("bodies/EventsBody.tsx"))).not.toContain("CARD_RING_INSET")
   })
 })

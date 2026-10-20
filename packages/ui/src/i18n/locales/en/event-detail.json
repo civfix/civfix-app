@@ -3,7 +3,16 @@
     "hosting": "You're hosting",
     "cohosting": "You're co-hosting",
     "cancelled": "Cancelled by the host",
-    "ended": "This event has ended"
+    "ended": "This event has ended",
+    "going": "You're going",
+    "slot": "{{slot}}",
+    "no_slot": "No slot yet",
+    "waitlisted": "You're on the waitlist",
+    "waitlist_position": "number {{position}} in line",
+    "now": "Happening now",
+    "you_held": "you signed up for {{slot}}",
+    "spots_one": "{{count}} spot",
+    "spots_other": "{{count}} spots"
   },
   "going": {
     "you": "You"
@@ -13,12 +22,10 @@
     "share_a11y": "Share this event",
     "edit": "Edit event",
     "edit_a11y": "Edit this event",
-    "report": "Report event",
-    "report_a11y": "Report this event",
-    "message_crew": "Message crew",
-    "message_crew_a11y": "Message the event crew",
-    "message_crew_hint": "Sign up for a slot to join the chat",
-    "message_crew_hint_ended": "Only people who signed up can open this chat",
+    "report": "Flag event",
+    "report_a11y": "Flag this event",
+    "message_crew": "Event chat",
+    "message_crew_a11y": "Open the event chat",
     "cancel_event": "Cancel event",
     "cancel_event_a11y": "Cancel this event",
     "invite": "Invite",
@@ -26,9 +33,7 @@
     "repost": "Repost",
     "repost_a11y": "Repost this event",
     "leave": "Leave event",
-    "leave_a11y": "Leave this event",
-    "leave_hint": "You'll leave the chat and give up your slot",
-    "leave_toast": "You left the event"
+    "options_a11y": "Event options"
   },
   "where": {
     "route": "Route cleanup",
@@ -39,8 +44,7 @@
     "heading": "What to bring"
   },
   "linked_reports": {
-    "heading": "Reports we'll handle",
-    "heading_count": "Reports we'll handle · {{count}}"
+    "heading": "Reports this event covers"
   },
   "host": {
     "heading": "Host",
@@ -57,8 +61,8 @@
   },
   "report_sheet": {
     "subject": "this event",
-    "submit_error": "Couldn't submit your report. Try again.",
-    "success_toast": "Report submitted - thanks"
+    "submit_error": "Couldn't flag this event. Try again.",
+    "success_toast": "Sent to moderators"
   },
   "cancel_sheet": {
     "error": "Could not cancel the event. Try again."
@@ -68,16 +72,20 @@
     "success_toast": "Request sent to the city"
   },
   "state": {
-    "unavailable_title": "Event unavailable",
-    "unavailable_body": "Couldn't load this event."
+    "unavailable_title": "This event isn't available",
+    "unavailable_body": "It may have been removed, or you may be offline.",
+    "unavailable_cta": "See all events"
   },
   "receipt": {
-    "pending": "The host hasn't logged volunteer hours yet.",
-    "credited": "You were credited {{hours}} volunteer hours",
+    "pending": "The host hasn't logged hours yet.",
     "credited_a11y": "You were credited {{hours}} volunteer hours. View your service record.",
-    "not_credited": "No volunteer hours were logged for you at this event.",
-    "credited_shift": "You were credited {{hours}} volunteer hours for your {{slot}} shift ({{range}})",
-    "credited_shift_a11y": "You were credited {{hours}} volunteer hours for your {{slot}} shift, {{range}}. View your service record."
+    "not_credited": "No hours were logged for you at this event.",
+    "credited_shift_a11y": "You were credited {{hours}} volunteer hours for your {{slot}} shift, {{range}}. View your service record.",
+    "heading": "Your volunteer hours",
+    "shift": "For your {{slot}} shift, {{range}}",
+    "on_profile": "Listed on your profile",
+    "credited_one": "{{hours}} volunteer hour credited",
+    "credited_other": "{{hours}} volunteer hours credited"
   },
   "log_hours": {
     "action": "Log volunteer hours",
@@ -114,5 +122,22 @@
     "suggest_hint": "Suggestions come from each person's shift and the event's planned length. Confirm what people actually worked.",
     "suggest_chip": "{{hours}} h · {{slot}}",
     "suggest_chip_a11y": "Use {{hours}} hours from the {{slot}} shift for {{name}}"
-  }
+  },
+  "leave": {
+    "title": "Leave this event?",
+    "title_waitlist": "Leave the waitlist?",
+    "body_member": "You'll leave the event chat. You can sign up again while there's room.",
+    "body_slot": "Your spot on {{slot}} goes to the next person, and you'll leave the event chat.",
+    "body_waitlist": "You lose your place in line. Joining again puts you at the back.",
+    "confirm": "Leave event",
+    "confirm_waitlist": "Leave waitlist",
+    "toast": "You left the event",
+    "error": "Couldn't leave the event. Try again.",
+    "body_registration_one": "Your spot goes to the next person. If the event fills up, signing up again puts you on the waitlist.",
+    "body_registration_other": "Your {{count}} spots go to the next people. If the event fills up, signing up again puts you on the waitlist."
+  },
+  "about": {
+    "heading": "About"
+  },
+  "code_line": "Event code {{code}}"
 }

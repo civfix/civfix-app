@@ -5,27 +5,48 @@ import { eventChip } from "@civfix/contract/datetime"
 import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../theme"
 import { Text } from "../typography"
 import { DateTile } from "../primitives/DateBadge"
-import { useEventWhen, useLocale } from "../i18n"
+import { useEventWhen, useLocale, useT } from "../i18n"
+import { useAuthState } from "../data"
 import { pushCleanup } from "../nav/verbs"
+import { eventDistanceLabel } from "./eventDistance"
 
 export interface EventRowViewProps {
   event: CleanupDTO
   /** The viewer's or the profile owner's part in it ("Hosting", "Going", "Went"), read first on the info line. */
   role?: string | null
+  /**
+   * How many are going, read after the time when the row has no role. Lists where people choose an event
+   * (the Events tab, search) show it; a profile's own record does not need it.
+   */
+  showGoing?: boolean
+  /** Metres from the viewer, read after the place: the second thing a resident weighs after the time. */
+  distanceMeters?: number | null
   onPress?: () => void
   divider?: boolean
   accessibilityLabel?: string
 }
 
+/** The viewer's part in an event, read first on its info line: hosting beats going. */
+export function useEventRole(cleanup: CleanupDTO): string | null {
+  const { t } = useT("profile-view")
+  const { user } = useAuthState()
+  if (user && cleanup.organizer.id === user.id) return t("events.role_hosting")
+  return cleanup.joined ? t("events.role_going") : null
+}
+
 /**
- * The event row for lists that are not the Events tab itself (profiles, search, discovery): the date mark,
- * a title of up to two lines, an info line ("Going · Sun 9:00 AM") and the place. It reads like the report
- * row (mark, title, info line, place) so a mixed list scans in one rhythm, and it carries no RSVP control:
- * joining is a decision made on the event page, where the details are.
+ * The one event row, wherever events are listed (the Events tab, profiles, search, a map cluster, an
+ * organization's page, a report's linked events): the date mark, a title of up to two lines, an info line
+ * and the place. It reads like the report row (mark, title, info line, place) so a mixed list scans in one
+ * rhythm. The info line leads with the viewer's part in the event when there is one ("Going · Sun
+ * 9:00 AM"), otherwise the time and how many are going ("Tue 8:30 AM · 2 going"). It carries no RSVP
+ * control: joining is a decision made on the event page, where the slots and details are.
  */
 export const EventRowView = React.memo(function EventRowView({
   event,
   role,
+  showGoing = false,
+  distanceMeters,
   onPress,
   divider = true,
   accessibilityLabel,
@@ -33,11 +54,17 @@ export const EventRowView = React.memo(function EventRowView({
   const styles = useStyles()
   const th = useTheme()
   const { locale } = useLocale()
+  const { t } = useT("event-card")
   const when = useEventWhen(event)
   const { day, month } = eventChip(event.scheduledAt, locale, when.timeZone)
   const time = [when.dow, when.timeWithZone].filter(Boolean).join(" ")
+  const cancelled = event.status === "cancelled"
+  const lead = cancelled ? t("status_cancelled") : (role ?? null)
+  const going = !lead && showGoing ? t("going", { count: event.going }) : null
   const place = event.address?.trim() || null
-  const label = accessibilityLabel ?? [event.title, role, time, place].filter(Boolean).join(", ")
+  const distance = eventDistanceLabel(distanceMeters ?? event.dist ?? null, locale) || null
+  const label =
+    accessibilityLabel ?? [event.title, lead, time, going, place, distance].filter(Boolean).join(", ")
   const press = onPress ?? (() => pushCleanup(event))
 
   return (
@@ -59,19 +86,29 @@ export const EventRowView = React.memo(function EventRowView({
         <Text variant="headline" numberOfLines={2} style={styles.title}>
           {event.title}
         </Text>
-        <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-          {role ? (
-            <Text variant="footnoteStrong" color={th.colors.text}>
-              {role}
+        <Text variant="footnote" numeric color={th.colors.text2} numberOfLines={1}>
+          {lead ? (
+            <Text variant="footnoteStrong" color={cancelled ? th.colors.danger : th.colors.text}>
+              {lead}
             </Text>
           ) : null}
-          {role && time ? " · " : null}
+          {lead && time ? " · " : null}
           {time}
+          {going ? ` · ${going}` : null}
         </Text>
-        {place ? (
-          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-            {place}
-          </Text>
+        {place || distance ? (
+          <View style={styles.placeLine}>
+            {place ? (
+              <Text variant="footnote" color={th.colors.text2} numberOfLines={1} style={styles.place}>
+                {place}
+              </Text>
+            ) : null}
+            {distance ? (
+              <Text variant="footnote" numeric color={th.colors.text2} numberOfLines={1} style={styles.distance}>
+                {place ? ` · ${distance}` : distance}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
       </View>
     </Pressable>
@@ -100,5 +137,16 @@ const useStyles = makeThemedStyles((t) => ({
   },
   title: {
     color: t.colors.text,
+  },
+  placeLine: {
+    flexDirection: "row",
+    minWidth: 0,
+  },
+  place: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  distance: {
+    flexShrink: 0,
   },
 }))

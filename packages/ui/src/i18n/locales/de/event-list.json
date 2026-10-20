@@ -1,31 +1,28 @@
 {
   "section": {
-    "attending": "Du nimmst teil",
-    "inYourArea": "In deiner Nähe"
+    "yours": "Deine Events",
+    "near": "In deiner Nähe",
+    "upcoming": "Demnächst"
   },
   "search": {
     "placeholder": "Events suchen",
     "a11y": "Events suchen",
     "clear_a11y": "Suche löschen"
   },
-  "card": {
-    "going_one": "{{count}} Teilnehmer",
-    "going_other": "{{count}} Teilnehmer",
-    "a11y_one": "{{title}}, {{count}} Teilnehmer",
-    "a11y_other": "{{title}}, {{count}} Teilnehmer"
-  },
   "empty": {
     "error": {
-      "title": "Events konnten nicht geladen werden",
-      "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+      "title": "Events wurden nicht geladen",
+      "body": "Prüf deine Verbindung und versuch es nochmal."
     },
     "search": {
-      "title": "Keine Events gefunden",
-      "body": "Keine bevorstehenden Events für \"{{query}}\". Versuche einen anderen Titel oder Ort."
+      "title": "Keine Events zu „{{query}}“",
+      "clear": "Suche löschen",
+      "body": "Die Suche prüft Titel und Orte."
     },
     "none": {
-      "title": "Noch keine Events in der Nähe",
-      "body": "Sei der Erste und organisiere eines. Wähle einen Ort, lege eine Zeit fest und lade deine Nachbarn ein."
+      "title": "Keine anstehenden Events",
+      "body": "Hier erscheinen Events aus deiner Nachbarschaft.",
+      "host": "Event veranstalten"
     }
   }
 }

@@ -1,182 +1,29 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { View, Pressable, StyleSheet, Platform } from "react-native"
-import type { ViewStyle } from "react-native"
+import { View } from "react-native"
 import { haversineMeters } from "@civfix/contract"
 import type { CleanupDTO } from "@civfix/contract"
-import { eventChip } from "@civfix/contract/datetime"
-import { eventEndsAtMs } from "@civfix/contract/host"
-import {
-  focusRingProps,
-  makeThemedStyles,
-  space,
-  useLayoutMode,
-  useTheme,
-  webTransition,
-} from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import {
-  MetaDot,
-  RsvpPill,
-  EmptyState,
-  ListSearchField,
-  OrgAffiliationBadge,
-  useListBodyStyles,
-} from "../primitives"
-import { DateTile } from "../primitives/DateBadge"
-import {
-  useCleanups,
-  useJoinCleanup,
-  useAttendingCleanups,
-  useUserLocation,
-  useAuthState,
-  useNow,
-} from "../data"
+import { makeThemedStyles, useLayoutMode } from "../theme"
+import { Text, iconMap } from "../typography"
+import { ListBodyEmpty, ListSearchField, SectionHeader, useListBodyStyles } from "../primitives"
+import { useCleanups, useAttendingCleanups, useUserLocation, useAuthState } from "../data"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
-import { useEventWhen, useLocale, useT } from "../i18n"
-import { pushCleanup } from "../nav/verbs"
+import { useT } from "../i18n"
 import { HeaderProfileButton } from "./HeaderProfileButton"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
-import { useRowHover } from "./rowHover"
-import { eventDistanceLabel } from "./eventDistance"
-import { hasEventEnded } from "./eventLifecycle"
-import { eventBlendScore } from "./eventBlendScore"
+import { EventRowView, useEventRole } from "./EventRow"
+import { eventsListSections, type EventsListRow } from "./eventsListModel"
 
-type Row =
-  | { kind: "header"; key: string; title: string; topGap: number }
-  | { kind: "event"; key: string; cleanup: CleanupDTO; topGap: number }
-
-const HEADER_TO_CARD = space["2"]
-const CARD_GAP = space["3"]
-const SECTION_GAP = space["4"]
-
-const IS_WEB = Platform.OS === "web"
-
-/** Room the card's foot row leaves free for the RSVP pill absolutely placed in its corner. */
-const RSVP_PILL_RESERVE = space["16"] + space["6"]
-
-const CARD_RING_INSET = space["4"] + StyleSheet.hairlineWidth
-const WEB_CARD_RING: ViewStyle = IS_WEB
-  ? ({ outlineOffset: CARD_RING_INSET } as unknown as ViewStyle)
-  : {}
-
-const SheetEventCard = React.memo(function SheetEventCard({
-  cleanup,
-  onPress,
-}: {
-  cleanup: CleanupDTO
-  onPress: (cleanup: CleanupDTO) => void
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  const { t } = useT("event-list")
-  const { locale } = useLocale()
-  const when = useEventWhen(cleanup)
-  const { day, month } = eventChip(cleanup.scheduledAt, locale, when.timeZone)
-  const join = useJoinCleanup(cleanup.id)
-  const dist = eventDistanceLabel(cleanup.dist, locale)
-  const where = cleanup.address?.trim()
-  const blurb = cleanup.description?.trim()
-  const { hovered, hoverProps } = useRowHover()
-  const now = useNow(0, { boundaryAt: eventEndsAtMs(cleanup) })
-
+function EventsListRowView({ row, distanceMeters }: { row: Extract<EventsListRow, { kind: "event" }>; distanceMeters: number | null }) {
+  const role = useEventRole(row.cleanup)
   return (
-    <View {...hoverProps} style={[styles.card, webTransition, hovered ? styles.cardHovered : null]}>
-      <Pressable
-        onPress={() => onPress(cleanup)}
-        accessibilityRole="button"
-        accessibilityLabel={t("card.a11y", { title: cleanup.title, count: cleanup.going })}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.cardTap,
-          WEB_CARD_RING,
-          pressed ? styles.cardPressed : null,
-        ]}
-      >
-        <DateTile day={day} month={month} />
-
-        <View style={styles.meta}>
-          <View style={styles.titleRow}>
-            <Text variant="headline" style={styles.title} numberOfLines={1}>
-              {cleanup.title}
-            </Text>
-            {cleanup.organization ? (
-              <OrgAffiliationBadge organization={cleanup.organization} size="sm" interactive={false} />
-            ) : null}
-          </View>
-
-          <View style={styles.sub}>
-            <Icon icon={iconMap.Clock} size="sm" color={th.colors.text3} />
-            <Text variant="caption" style={styles.subText} numberOfLines={1}>
-              {when.dow}
-            </Text>
-            <MetaDot style={styles.metaDot} />
-            <Text variant="caption" style={styles.subText} numberOfLines={1}>
-              {when.timeWithZone}
-            </Text>
-            {where ? (
-              <>
-                <MetaDot style={styles.metaDot} />
-                <Text variant="caption" style={[styles.subText, styles.subWhere]} numberOfLines={1}>
-                  {where}
-                </Text>
-              </>
-            ) : null}
-          </View>
-
-          {blurb ? (
-            <Text variant="caption" style={styles.blurb} numberOfLines={2}>
-              {blurb}
-            </Text>
-          ) : null}
-
-          <View style={styles.foot}>
-            <View style={styles.cnt}>
-              <Icon icon={iconMap.Users} size="sm" color={th.colors.text3} />
-              <Text variant="captionStrong" style={[styles.cntText, dist ? styles.cntTextSep : null]} numberOfLines={2}>
-                {t("card.going", { count: cleanup.going })}
-              </Text>
-              {dist ? (
-                <View style={styles.cntDistGroup}>
-                  <View style={styles.cntSep}>
-                    <MetaDot color={th.colors.text2} style={styles.metaDot} />
-                  </View>
-                  <Text variant="captionStrong" style={styles.cntDist} numberOfLines={1}>
-                    {dist}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-          </View>
-        </View>
-      </Pressable>
-      <View style={styles.rsvpSlot}>
-        <RsvpPill
-          going={cleanup.joined}
-          onToggle={(currentlyGoing) => join.mutate(currentlyGoing)}
-          busy={join.isPending}
-          ended={hasEventEnded(cleanup, now)}
-          nextPath={`/cleanups/${cleanup.id}`}
-          size="sm"
-        />
-      </View>
-    </View>
-  )
-})
-
-function CardSkeleton() {
-  const styles = useStyles()
-  return (
-    <View style={styles.card}>
-      <View style={styles.cardTap}>
-        <View style={styles.skelDate} />
-        <View style={styles.meta}>
-          <View style={[styles.skelLine, { width: "66%" }]} />
-          <View style={[styles.skelLine, styles.skelLineSm, { width: "48%" }]} />
-          <View style={[styles.skelLine, styles.skelLineSm, { width: "34%" }]} />
-        </View>
-      </View>
-    </View>
+    <EventRowView
+      event={row.cleanup}
+      role={row.section === "yours" ? role : null}
+      showGoing={row.section !== "yours"}
+      distanceMeters={row.section === "yours" ? null : distanceMeters}
+      divider={!row.last}
+    />
   )
 }
 
@@ -194,72 +41,44 @@ export function EventsBody() {
   const atViewRoot = useNavStore((s) => s.stack.length === 0)
   const [search, setSearch] = useState("")
   const q = search.trim().toLowerCase()
-  const matchesSearch = useCallback(
-    (c: CleanupDTO) =>
-      !q ||
-      c.title.toLowerCase().includes(q) ||
-      (c.address ?? "").toLowerCase().includes(q) ||
-      (c.description ?? "").toLowerCase().includes(q),
-    [q],
+
+  const metersFrom = useCallback(
+    (c: CleanupDTO) => (location ? (c.dist ?? haversineMeters(location, { lat: c.lat, lng: c.lng })) : null),
+    [location],
   )
-  const events = useMemo(() => all.filter(matchesSearch), [all, matchesSearch])
 
-  const rows = useMemo<Row[]>(() => {
-    const attending = (isAuthenticated ? (attendingQuery.data ?? []) : []).filter(matchesSearch)
-    const attendingIds = new Set(attending.map((c) => c.id))
-
-    const inYourArea = events
-      .filter((c) => !attendingIds.has(c.id))
-      .map((c) => {
-        const meters = location ? (c.dist ?? haversineMeters(location, { lat: c.lat, lng: c.lng })) : null
-        return { c, score: eventBlendScore(meters, c.scheduledAt, now) }
-      })
-      .sort((a, b) => a.score - b.score)
-      .map((x) => x.c)
-
-    const out: Row[] = []
-    if (attending.length) {
-      out.push({ kind: "header", key: "h-attending", title: t("section.attending"), topGap: 0 })
-      attending.forEach((c, i) =>
-        out.push({ kind: "event", key: `a-${c.id}`, cleanup: c, topGap: i === 0 ? HEADER_TO_CARD : CARD_GAP }),
-      )
-    }
-    if (inYourArea.length) {
-      out.push({
-        kind: "header",
-        key: "h-area",
-        title: t("section.inYourArea"),
-        topGap: out.length ? SECTION_GAP : 0,
-      })
-      inYourArea.forEach((c, i) =>
-        out.push({ kind: "event", key: `e-${c.id}`, cleanup: c, topGap: i === 0 ? HEADER_TO_CARD : CARD_GAP }),
-      )
-    }
-    return out
-  }, [events, attendingQuery.data, isAuthenticated, matchesSearch, location, now, t])
-
-  const onOpenEvent = useCallback((cleanup: CleanupDTO) => {
-    pushCleanup(cleanup)
-  }, [])
+  const rows = useMemo(
+    () =>
+      eventsListSections({
+        upcoming: all,
+        yours: isAuthenticated ? (attendingQuery.data ?? []) : [],
+        query: q,
+        metersFrom,
+        now,
+        titles: { yours: t("section.yours"), near: t("section.near"), upcoming: t("section.upcoming") },
+        located: location !== null,
+      }),
+    [all, attendingQuery.data, isAuthenticated, q, metersFrom, now, t, location],
+  )
 
   const renderItem = useCallback(
-    ({ item }: { item: Row }) =>
+    ({ item }: { item: EventsListRow }) =>
       item.kind === "header" ? (
-        <Text variant="footnoteStrong" style={[styles.sectionHeader, { marginTop: item.topGap }]}>{item.title}</Text>
+        <SectionHeader title={item.title} style={item.first ? null : styles.sectionGap} />
       ) : (
-        <View style={{ marginTop: item.topGap }}>
-          <SheetEventCard cleanup={item.cleanup} onPress={onOpenEvent} />
-        </View>
+        <EventsListRowView row={item} distanceMeters={metersFrom(item.cleanup)} />
       ),
-    [onOpenEvent, styles],
+    [metersFrom, styles],
   )
+
+  const phase = query.isLoading ? "loading" : query.isError ? "error" : q ? "noMatch" : "empty"
 
   return (
     <FlatList
       data={rows}
-      keyExtractor={(row: Row) => row.key}
+      keyExtractor={(row: EventsListRow) => row.key}
       style={listStyles.list}
-      contentContainerStyle={rows.length === 0 ? listStyles.listEmpty : listStyles.listContent}
+      contentContainerStyle={rows.length === 0 && phase !== "noMatch" ? listStyles.listEmpty : listStyles.listContent}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
@@ -272,32 +91,29 @@ export function EventsBody() {
       }
       renderItem={renderItem}
       ListEmptyComponent={
-        query.isLoading ? (
-          <View style={styles.skelList}>
-            <CardSkeleton />
-            <CardSkeleton />
-          </View>
-        ) : query.isError ? (
-          <EmptyState
-            kind="error"
-            icon={iconMap.CloudOff}
-            title={t("empty.error.title")}
-            body={t("empty.error.body")}
-            onRetry={() => void query.refetch()}
-          />
-        ) : q ? (
-          <EmptyState
-            icon={iconMap.Search}
-            title={t("empty.search.title")}
-            body={t("empty.search.body", { query: search.trim() })}
-          />
-        ) : (
-          <EmptyState
-            icon={iconMap.Leaf}
-            title={t("empty.none.title")}
-            body={t("empty.none.body")}
-          />
-        )
+        <ListBodyEmpty
+          phase={phase}
+          skeleton="event"
+          skeletonRows={5}
+          noMatchPlacement="inline"
+          onRetry={() => void query.refetch()}
+          copy={{
+            error: { title: t("empty.error.title"), body: t("empty.error.body") },
+            noMatch: {
+              title: t("empty.search.title", { query: search.trim() }),
+              body: t("empty.search.body"),
+              cta: { label: t("empty.search.clear"), onPress: () => setSearch("") },
+            },
+            empty: {
+              icon: iconMap.Calendar,
+              title: t("empty.none.title"),
+              body: t("empty.none.body"),
+              cta: isAuthenticated
+                ? { label: t("empty.none.host"), onPress: () => useNavStore.getState().push({ kind: "create-cleanup" }) }
+                : undefined,
+            },
+          }}
+        />
       }
     />
   )
@@ -319,7 +135,7 @@ function EventsHeader({
   const { t: tNav } = useT("nav")
   const expanded = useLayoutMode() === "expanded"
   return (
-    <View>
+    <View style={styles.header}>
       {showTitle ? (
         <View style={[styles.rootTitleRow, expanded ? styles.rootTitleRowExpanded : null]}>
           <Text variant="title1" accessibilityRole="header" style={styles.rootTitle}>
@@ -342,6 +158,9 @@ function EventsHeader({
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  header: {
+    marginBottom: t.space["4"],
+  },
   rootTitle: {
     flex: 1,
   },
@@ -353,131 +172,11 @@ const useStyles = makeThemedStyles((t) => ({
     marginBottom: t.space["1"],
   },
   // Feed and Messages start their title one 8pt step down on the phone and 16 in the expanded card;
-  // Events is now a tab beside them, so its title sits on the same line.
+  // Events is a tab beside them, so its title sits on the same line.
   rootTitleRowExpanded: {
     marginTop: t.space["4"],
   },
-
-  sectionHeader: {
-    color: t.colors.text3,
-  },
-
-  card: {
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    padding: t.space["4"],
-  },
-  cardTap: {
-    flexDirection: "row",
-    gap: t.space["4"],
-    borderRadius: t.radius.lg - CARD_RING_INSET,
-  },
-  cardHovered: {
-    backgroundColor: t.colors.fill,
-    borderColor: t.colors.outline,
-  },
-  cardPressed: {
-    opacity: 0.92,
-  },
-  meta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    minWidth: 0,
-  },
-  title: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  sub: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    marginTop: t.space["1"],
-  },
-  subText: {
-    flexShrink: 0,
-    color: t.colors.text3,
-  },
-  subWhere: {
-    flexShrink: 1,
-  },
-  blurb: {
-    marginTop: t.space["1"],
-    color: t.colors.text2,
-  },
-  metaDot: {
-    marginHorizontal: 0,
-  },
-  foot: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: t.space["4"],
-    paddingRight: RSVP_PILL_RESERVE,
-  },
-  cnt: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    flexShrink: 1,
-    flexWrap: "wrap",
-    minWidth: 0,
-    overflow: "hidden",
-  },
-  cntText: {
-    flexShrink: 1,
-    color: t.colors.text2,
-  },
-  cntTextSep: {
-    marginRight: t.space["2"],
-  },
-  cntDistGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexShrink: 0,
-  },
-  cntSep: {
-    position: "absolute",
-    left: -8,
-    top: 0,
-    bottom: 0,
-    justifyContent: "center",
-  },
-  cntDist: {
-    flexShrink: 0,
-    color: t.colors.text2,
-  },
-  rsvpSlot: {
-    position: "absolute",
-    right: t.space["4"],
-    bottom: t.space["4"],
-    pointerEvents: "box-none",
-  },
-
-  skelList: {
-    alignSelf: "stretch",
-    gap: CARD_GAP,
-  },
-  skelDate: {
-    width: 50,
-    height: 56,
-    flexShrink: 0,
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.fill,
-  },
-  skelLine: {
-    height: 13,
-    borderRadius: t.radius.sm,
-    backgroundColor: t.colors.fill,
-  },
-  skelLineSm: {
-    height: 10,
-    marginTop: t.space["2"],
+  sectionGap: {
+    marginTop: t.space["6"],
   },
 }))

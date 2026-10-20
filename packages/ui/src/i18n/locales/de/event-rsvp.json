@@ -1,16 +1,16 @@
 {
   "label": {
-    "rsvp": "Zusagen",
+    "rsvp": "Anmelden",
     "going": "Dabei",
     "ended": "Beendet"
   },
   "a11y": {
-    "rsvp": "Zusagen",
+    "rsvp": "Für dieses Event anmelden",
     "going": "Du nimmst teil. Tippe zum Absagen",
     "ended": "Dieses Event ist beendet"
   },
   "error": {
-    "closed": "Dieses Event ist geschlossen.",
+    "closed": "Dieses Event nimmt keine Anmeldungen an.",
     "ended": "Dieses Event ist bereits beendet.",
     "not_allowed": "Du kannst dich für diese Veranstaltung nicht eintragen.",
     "generic": "Deine Eintragung konnte nicht aktualisiert werden. Versuche es erneut."

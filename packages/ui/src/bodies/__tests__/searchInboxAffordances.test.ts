@@ -33,7 +33,6 @@ describe("every row answers the pointer", () => {
   })
 
   it.each([
-    ["EventsBody (the event card)", events],
     ["MessagingListBody (the thread row + its overflow chip)", inbox],
   ])("%s reads its hover from the CONTAINER where the control is a sibling", (_name, src) => {
     expect(src).toContain("useRowHover()")
@@ -59,7 +58,7 @@ describe("every row answers the pointer", () => {
   })
 
   it("tags its Pressables for the keyboard ring instead of Chrome's blue UA outline", () => {
-    for (const src of [searchBody, personRow, eventRow, inbox, reportRow, events, composer]) {
+    for (const src of [searchBody, personRow, eventRow, inbox, reportRow, composer]) {
       expect(src).toContain("focusRingProps")
     }
   })
@@ -100,7 +99,9 @@ describe("the hoisted head's scroll edge", () => {
 describe("the event row is one uniform row", () => {
   it("gives the title two lines and keeps the info and place lines to one each", () => {
     expect(eventRow).toMatch(/numberOfLines=\{2\}/)
-    expect((eventRow.match(/numberOfLines=\{1\}/g) ?? []).length).toBe(2)
+    // Info line, place, and the distance that rides the place line without being cut off.
+    expect((eventRow.match(/numberOfLines=\{1\}/g) ?? []).length).toBe(3)
+    expect(eventRow).toMatch(/distance: \{\s*flexShrink: 0,/)
     expect(eventRow).not.toMatch(/RsvpPill/)
   })
 })

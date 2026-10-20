@@ -3,7 +3,16 @@
     "hosting": "Du bist Gastgeber",
     "cohosting": "Du bist Co-Host",
     "cancelled": "Vom Gastgeber abgesagt",
-    "ended": "Dieses Event ist beendet"
+    "ended": "Dieses Event ist vorbei",
+    "going": "Du bist dabei",
+    "slot": "{{slot}}",
+    "no_slot": "Noch keine Aufgabe",
+    "waitlisted": "Du stehst auf der Warteliste",
+    "waitlist_position": "Platz {{position}}",
+    "now": "Läuft gerade",
+    "you_held": "du warst bei {{slot}}",
+    "spots_one": "{{count}} Platz",
+    "spots_other": "{{count}} Plätze"
   },
   "going": {
     "you": "Du"
@@ -14,21 +23,17 @@
     "edit": "Event bearbeiten",
     "edit_a11y": "Event bearbeiten",
     "report": "Event melden",
-    "report_a11y": "Event melden",
-    "message_crew": "Crew anschreiben",
-    "message_crew_a11y": "Nachricht an Event-Crew senden",
-    "message_crew_hint": "Trag dich für eine Aufgabe ein, um dem Chat beizutreten",
-    "message_crew_hint_ended": "Nur wer zugesagt hatte, kann diesen Chat öffnen",
+    "report_a11y": "Dieses Event melden",
+    "message_crew": "Event-Chat",
+    "message_crew_a11y": "Event-Chat öffnen",
     "cancel_event": "Event absagen",
     "cancel_event_a11y": "Dieses Event absagen",
     "invite": "Einladen",
     "invite_a11y": "Lade Leute zu diesem Event ein",
     "repost": "Reposten",
     "repost_a11y": "Dieses Event reposten",
-    "leave": "Veranstaltung verlassen",
-    "leave_a11y": "Diese Veranstaltung verlassen",
-    "leave_hint": "Du verlässt den Chat und gibst deine Aufgabe ab",
-    "leave_toast": "Du hast die Veranstaltung verlassen"
+    "leave": "Event verlassen",
+    "options_a11y": "Event-Optionen"
   },
   "where": {
     "route": "Säuberungsroute",
@@ -39,8 +44,7 @@
     "heading": "Was mitbringen"
   },
   "linked_reports": {
-    "heading": "Meldungen, die wir angehen",
-    "heading_count": "Meldungen, die wir angehen · {{count}}"
+    "heading": "Meldungen, um die sich das Event kümmert"
   },
   "host": {
     "heading": "Gastgeber",
@@ -57,8 +61,8 @@
   },
   "report_sheet": {
     "subject": "dieses Event",
-    "submit_error": "Meldung konnte nicht gesendet werden. Bitte erneut versuchen.",
-    "success_toast": "Meldung gesendet – danke"
+    "submit_error": "Event konnte nicht gemeldet werden. Versuch es nochmal.",
+    "success_toast": "An die Moderation gesendet"
   },
   "cancel_sheet": {
     "error": "Event konnte nicht abgesagt werden. Bitte erneut versuchen."
@@ -68,16 +72,20 @@
     "success_toast": "Anfrage an die Stadt gesendet"
   },
   "state": {
-    "unavailable_title": "Event nicht verfügbar",
-    "unavailable_body": "Das Event konnte nicht geladen werden."
+    "unavailable_title": "Dieses Event ist nicht verfügbar",
+    "unavailable_body": "Es wurde vielleicht entfernt, oder du bist offline.",
+    "unavailable_cta": "Alle Events ansehen"
   },
   "receipt": {
-    "pending": "Die gastgebende Person hat noch keine Freiwilligenstunden erfasst.",
-    "credited": "Dir wurden {{hours}} Freiwilligenstunden gutgeschrieben",
+    "pending": "Der Gastgeber hat noch keine Stunden eingetragen.",
     "credited_a11y": "Dir wurden {{hours}} Freiwilligenstunden gutgeschrieben. Einsatznachweis ansehen.",
-    "not_credited": "Für dich wurden bei diesem Event keine Freiwilligenstunden erfasst.",
-    "credited_shift": "Dir wurden {{hours}} Freiwilligenstunden für deine Schicht {{slot}} ({{range}}) gutgeschrieben",
-    "credited_shift_a11y": "Dir wurden {{hours}} Freiwilligenstunden für deine Schicht {{slot}}, {{range}}, gutgeschrieben. Deinen Einsatznachweis ansehen."
+    "not_credited": "Für dich wurden bei diesem Event keine Stunden eingetragen.",
+    "credited_shift_a11y": "Dir wurden {{hours}} Freiwilligenstunden für deine Schicht {{slot}}, {{range}}, gutgeschrieben. Deinen Einsatznachweis ansehen.",
+    "heading": "Deine Ehrenamtsstunden",
+    "shift": "Für deine Schicht {{slot}}, {{range}}",
+    "on_profile": "Steht in deinem Profil",
+    "credited_one": "{{hours}} Ehrenamtsstunde gutgeschrieben",
+    "credited_other": "{{hours}} Ehrenamtsstunden gutgeschrieben"
   },
   "log_hours": {
     "action": "Freiwilligenstunden erfassen",
@@ -114,5 +122,22 @@
     "suggest_hint": "Die Vorschläge stammen aus der Schicht der jeweiligen Person und der geplanten Dauer der Veranstaltung. Bestätige, was tatsächlich geleistet wurde.",
     "suggest_chip": "{{hours}} Std. · {{slot}}",
     "suggest_chip_a11y": "{{hours}} Stunden aus der Schicht {{slot}} für {{name}} übernehmen"
-  }
+  },
+  "leave": {
+    "title": "Dieses Event verlassen?",
+    "title_waitlist": "Warteliste verlassen?",
+    "body_member": "Du verlässt den Event-Chat. Solange Platz ist, kannst du dich wieder eintragen.",
+    "body_slot": "Dein Platz bei {{slot}} geht an die nächste Person, und du verlässt den Event-Chat.",
+    "body_waitlist": "Du verlierst deinen Platz. Trägst du dich neu ein, stehst du hinten an.",
+    "confirm": "Event verlassen",
+    "confirm_waitlist": "Warteliste verlassen",
+    "toast": "Du hast das Event verlassen",
+    "error": "Event konnte nicht verlassen werden. Versuch es nochmal.",
+    "body_registration_one": "Dein Platz geht an die nächste Person. Ist das Event voll, kommst du bei einer neuen Anmeldung auf die Warteliste.",
+    "body_registration_other": "Deine {{count}} Plätze gehen an die nächsten Personen. Ist das Event voll, kommst du bei einer neuen Anmeldung auf die Warteliste."
+  },
+  "about": {
+    "heading": "Infos"
+  },
+  "code_line": "Event-Code {{code}}"
 }

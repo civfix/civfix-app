@@ -34,8 +34,8 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
   return (
     <View style={styles.row}>
       <View style={styles.labels}>
-        <Text variant="headline" style={styles.label}>{t("party.label")}</Text>
-        <Text variant="caption" style={styles.hint}>{t("party.hint", { count: ceiling })}</Text>
+        <Text variant="body" style={styles.label}>{t("party.label")}</Text>
+        <Text variant="footnote" style={styles.hint}>{t("party.hint", { count: ceiling })}</Text>
       </View>
       <View style={styles.stepper}>
         <Pressable
@@ -44,6 +44,7 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
           accessibilityRole="button"
           accessibilityState={{ disabled: !canDecrement }}
           accessibilityLabel={t("party.decrement_a11y")}
+          hitSlop={4}
           {...focusRingProps}
           style={(state) => [
             styles.step,
@@ -53,9 +54,9 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
             canDecrement && webHover(state) ? styles.stepHovered : null,
           ]}
         >
-          <Icon icon={iconMap.Minus} size="sm" color={th.colors.text} />
+          <Icon icon={iconMap.Minus} size="sm" color={canDecrement ? th.colors.text : th.colors.text3} />
         </Pressable>
-        <Text variant="title3" style={styles.value} accessibilityLabel={t("party.value_a11y", { count: current })}>
+        <Text variant="headline" numeric style={styles.value} accessibilityLabel={t("party.value_a11y", { count: current })}>
           {current}
         </Text>
         <Pressable
@@ -64,6 +65,7 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
           accessibilityRole="button"
           accessibilityState={{ disabled: !canIncrement }}
           accessibilityLabel={t("party.increment_a11y")}
+          hitSlop={4}
           {...focusRingProps}
           style={(state) => [
             styles.step,
@@ -73,7 +75,7 @@ export function PartySizeStepper({ value, max, onChange, disabled = false }: Par
             canIncrement && webHover(state) ? styles.stepHovered : null,
           ]}
         >
-          <Icon icon={iconMap.Plus} size="sm" color={th.colors.text} />
+          <Icon icon={iconMap.Plus} size="sm" color={canIncrement ? th.colors.text : th.colors.text3} />
         </Pressable>
       </View>
     </View>
@@ -95,7 +97,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text,
   },
   hint: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   stepper: {
     flexDirection: "row",
@@ -114,7 +116,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   stepOff: {
-    opacity: 0.45,
+    backgroundColor: t.colors.fill,
   },
   value: {
     minWidth: 24,

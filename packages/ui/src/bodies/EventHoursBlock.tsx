@@ -1,10 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { View, Pressable, StyleSheet, Animated, Easing } from "react-native"
-import { motion, makeThemedStyles, useTheme, focusRingProps } from "../theme"
+import React, { useCallback, useMemo, useState } from "react"
+import { View, Pressable, StyleSheet } from "react-native"
+import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { MIN_TOUCH_TARGET } from "../theme/touchTarget"
-import { useReducedMotion } from "../theme/useReducedMotion"
-import { Avatar } from "../primitives"
+import { Avatar, ListRow, SectionHeader } from "../primitives"
 import { useAuthState, useCleanupAttendees, useEventHours } from "../data"
 import { useNavStore } from "../nav"
 import { useLocale, useT } from "../i18n"
@@ -36,9 +35,7 @@ export function EventHoursBlock({
   if (actsAsHost) {
     if (data === undefined && !hoursQuery.isError) return null
     return (
-      <FadeUp>
-        <HostHours cleanupId={cleanupId} cleanup={cleanup} entries={entries} />
-      </FadeUp>
+      <HostHours cleanupId={cleanupId} cleanup={cleanup} entries={entries} />
     )
   }
 
@@ -54,51 +51,14 @@ export function EventHoursBlock({
   const mineSlot = cleanup.slots.find((slot) => slot.mine === true)
   const window = mineSlot ? slotWindow(mineSlot) : null
   return (
-    <FadeUp>
-      <AttendeeReceipt
+    <AttendeeReceipt
         state={state}
         hours={myEntry?.hours ?? 0}
         timeZone={cleanup.timezone ?? undefined}
         {...(mineSlot && window
           ? { shift: { title: mineSlot.title, start: window.start, end: window.end } }
           : {})}
-      />
-    </FadeUp>
-  )
-}
-
-function fadeUpTiming(value: Animated.Value, toValue: number): Animated.CompositeAnimation {
-  return Animated.timing(value, {
-    toValue,
-    duration: motion.fadeUp.duration,
-    easing: Easing.bezier(...motion.fadeUp.easing),
-    useNativeDriver: true,
-  })
-}
-
-function FadeUp({ children }: { children: React.ReactNode }) {
-  const opacity = useRef(new Animated.Value(0)).current
-  const translateY = useRef(new Animated.Value(motion.fadeUp.distance)).current
-  // Unanswered (null) plays the rise; a later "reduce" answer settles it at once, fade untouched.
-  const reduceMotion = useReducedMotion() === true
-
-  useEffect(() => {
-    fadeUpTiming(opacity, 1).start()
-    return () => opacity.stopAnimation()
-  }, [opacity])
-
-  useEffect(() => {
-    if (reduceMotion) {
-      translateY.stopAnimation()
-      translateY.setValue(0)
-      return
-    }
-    fadeUpTiming(translateY, 0).start()
-    return () => translateY.stopAnimation()
-  }, [reduceMotion, translateY])
-
-  return (
-    <Animated.View style={{ opacity, transform: [{ translateY }] }}>{children}</Animated.View>
+    />
   )
 }
 
@@ -229,7 +189,6 @@ function AttendeeReceipt({
   timeZone: string | undefined
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-detail")
   const { locale } = useLocale()
   const onOpenHours = useCallback(() => {
@@ -243,26 +202,29 @@ function AttendeeReceipt({
       : null
     const vars = shift && range ? { hours: label, slot: shift.title, range } : { hours: label }
     return (
-      <Pressable
-        onPress={onOpenHours}
-        accessibilityRole="button"
-        accessibilityLabel={t(range ? "receipt.credited_shift_a11y" : "receipt.credited_a11y", vars)}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.credited, pressed ? styles.pressed : null]}
-      >
-        <Icon icon={iconMap.Award} size="sm" color={th.colors.success} />
-        <Text variant="footnoteStrong" style={styles.creditedText}>
-          {t(range ? "receipt.credited_shift" : "receipt.credited", vars)}
-        </Text>
-        <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.success} />
-      </Pressable>
+      <View style={styles.receipt}>
+        <SectionHeader title={t("receipt.heading")} />
+        <ListRow
+          title={t("receipt.credited", { hours: label, count: hours })}
+          // A node, not a string: ListRow clamps a string sub to one line, and the shift sentence must wrap.
+          sub={
+            <Text variant="footnote" style={styles.flatRowText}>
+              {range ? t("receipt.shift", vars) : t("receipt.on_profile")}
+            </Text>
+          }
+          chevron
+          inset="none"
+          onPress={onOpenHours}
+          accessibilityLabel={t(range ? "receipt.credited_shift_a11y" : "receipt.credited_a11y", vars)}
+        />
+      </View>
     )
   }
 
   return (
-    <View style={styles.flatRow} accessibilityRole="text">
-      <Icon icon={iconMap.Clock} size="sm" color={th.colors.text3} />
-      <Text variant="footnote" style={styles.flatRowText}>
+    <View style={styles.receipt}>
+      <SectionHeader title={t("receipt.heading")} />
+      <Text variant="body" style={styles.flatRowText}>
         {state === "not-credited" ? t("receipt.not_credited") : t("receipt.pending")}
       </Text>
     </View>
@@ -332,30 +294,10 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text2,
   },
 
-  credited: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    marginTop: t.space["3"],
-    paddingVertical: t.space["3"],
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
-    borderWidth: 1.5,
-    borderColor: t.colors.fill,
-  },
-  creditedText: {
-    flex: 1,
-    color: t.colors.success,
-  },
-  flatRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    marginTop: t.space["3"],
+  receipt: {
+    marginTop: t.space["6"],
   },
   flatRowText: {
-    flex: 1,
     color: t.colors.text2,
   },
 

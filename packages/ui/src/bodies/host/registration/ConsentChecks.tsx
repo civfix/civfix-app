@@ -1,22 +1,20 @@
-import React, { useMemo } from "react"
+import React from "react"
 import { View, Pressable } from "react-native"
-import { currentVersion } from "@civfix/contract/legal"
 import {
   focusRingProps,
   makeThemedStyles,
   MIN_TOUCH_TARGET,
-  useTheme,
+  HOVERED_OPACITY,
   webCursor,
   webHover,
   webTransition,
 } from "../../../theme"
-import { Text, TextLink, Icon, iconMap } from "../../../typography"
+import { Text, TextLink } from "../../../typography"
 import { useOpenExternal } from "../../../capabilities"
 import { useT } from "../../../i18n"
 import { PRIVACY_URL, TERMS_URL } from "../../../primitives/externalUrls"
+import { CheckboxBox } from "../../../primitives/CheckboxBox"
 import type { ConsentState } from "./consentModel"
-
-const CHECKBOX_SIZE = 20
 
 export interface ConsentChecksProps {
   value: ConsentState
@@ -32,35 +30,39 @@ function Row({
   disabled,
   a11yLabel,
   children,
+  after,
 }: {
   checked: boolean
   onToggle: () => void
   disabled: boolean
   a11yLabel: string
   children: React.ReactNode
+  /** Links that complete the sentence: siblings of the checkbox, so screen readers and keyboards reach them. */
+  after?: React.ReactNode
 }) {
   const styles = useStyles()
-  const th = useTheme()
   return (
-    <Pressable
-      onPress={disabled ? undefined : onToggle}
-      disabled={disabled}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked, disabled }}
-      accessibilityLabel={a11yLabel}
-      {...focusRingProps}
-      style={(state) => [
-        styles.row,
-        webTransition,
-        webCursor(disabled),
-        webHover(state) && !disabled ? styles.rowHovered : null,
-      ]}
-    >
-      <View style={[styles.box, checked ? styles.boxChecked : null]}>
-        {checked ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
-      </View>
-      <Text variant="footnote" style={styles.label}>{children}</Text>
-    </Pressable>
+    <View style={styles.rowLine}>
+      <Pressable
+        onPress={disabled ? undefined : onToggle}
+        disabled={disabled}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked, disabled }}
+        accessibilityLabel={a11yLabel}
+        {...focusRingProps}
+        style={(state) => [
+          styles.row,
+          after ? styles.rowShrink : styles.rowFill,
+          webTransition,
+          webCursor(disabled),
+          webHover(state) && !disabled ? styles.rowHovered : null,
+        ]}
+      >
+        <CheckboxBox checked={checked} />
+        <Text variant="body" style={styles.label}>{children}</Text>
+      </Pressable>
+      {after}
+    </View>
   )
 }
 
@@ -82,8 +84,6 @@ export function ConsentChecks({
     [openExternal],
   )
 
-  const termsVersion = useMemo(() => currentVersion("terms"), [])
-
   return (
     <View style={styles.list}>
       <Row
@@ -91,23 +91,21 @@ export function ConsentChecks({
         disabled={disabled}
         a11yLabel={t("consent.terms_a11y")}
         onToggle={() => onChange({ ...value, terms: !value.terms })}
+        after={
+          <Text variant="body" style={styles.links}>
+            <TextLink variant="body" onPress={() => openLegal(TERMS_URL)}>
+              {t("consent.terms_link")}
+            </TextLink>
+            {t("consent.terms_conjunction")}
+            <TextLink variant="body" onPress={() => openLegal(PRIVACY_URL)}>
+              {t("consent.privacy_link")}
+            </TextLink>
+            {t("consent.terms_trailing")}
+          </Text>
+        }
       >
-        {t("consent.terms_lead")}
-        {t("consent.terms_link")}
-        {t("consent.terms_conjunction")}
-        {t("consent.privacy_link")}
-        {t("consent.terms_trailing")}
+        {t("consent.terms_lead").trim()}
       </Row>
-      {/* The links sit outside the checkbox: a checkbox's children are presentational, so screen
-          readers and keyboards cannot reach a link nested inside it. */}
-      <View style={styles.links}>
-        <TextLink variant="caption" standalone onPress={() => openLegal(TERMS_URL)}>
-          {t("consent.terms_link")}
-        </TextLink>
-        <TextLink variant="caption" standalone onPress={() => openLegal(PRIVACY_URL)}>
-          {t("consent.privacy_link")}
-        </TextLink>
-      </View>
 
       {showHostContact ? (
         <Row
@@ -131,51 +129,42 @@ export function ConsentChecks({
         </Row>
       ) : null}
 
-      <Text variant="caption" style={styles.version}>{t("consent.version", { version: termsVersion })}</Text>
     </View>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
   list: {
-    gap: t.space["2"],
+    gap: t.space["1"],
+  },
+  rowLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: t.space["1"],
   },
   row: {
     minHeight: MIN_TOUCH_TARGET,
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: t.space["1"],
+    borderRadius: t.radius.sm,
+  },
+  rowFill: {
+    flex: 1,
+  },
+  rowShrink: {
+    flexShrink: 1,
   },
   rowHovered: {
-    opacity: 0.92,
-  },
-  box: {
-    width: CHECKBOX_SIZE,
-    height: CHECKBOX_SIZE,
-    marginTop: t.space.hair,
-    borderRadius: t.radius.xs,
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-    backgroundColor: t.colors.bg,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  boxChecked: {
-    backgroundColor: t.colors.action,
-    borderColor: t.colors.action,
+    opacity: HOVERED_OPACITY,
   },
   label: {
-    flex: 1,
+    flexShrink: 1,
     color: t.colors.text,
   },
   links: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    columnGap: t.space["4"],
-    paddingLeft: CHECKBOX_SIZE + t.space["3"],
-  },
-  version: {
-    color: t.colors.text3,
+    flexShrink: 1,
+    color: t.colors.text,
   },
 }))

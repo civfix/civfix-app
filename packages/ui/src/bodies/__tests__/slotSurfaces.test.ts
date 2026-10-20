@@ -54,8 +54,8 @@ describe("slot surfaces render inside their host's scroller", () => {
     })
   }
 
-  it("the slot board plays the SHARED pop spring and imports no reanimated", () => {
-    expect(SOURCES["EventSlotRow.tsx"]).toMatch(/usePopScale/)
+  it("the slot board settles at once (no pop spring on a claim, S51) and imports no reanimated", () => {
+    expect(SOURCES["EventSlotRow.tsx"]).not.toMatch(/usePopScale|Animated/)
     for (const name of ["EventSlotsBlock.tsx", "EventSlotRow.tsx"] as const) {
       expect(SOURCES[name]).not.toMatch(/react-native-reanimated/)
     }
@@ -165,12 +165,12 @@ describe("EventSlotsBlock serialises claims across ALL rows", () => {
   it("keeps the pill for the HOST of a ticketed event, who is never `registered`", () => {
     // The registration gate exists to leave one primary CTA for someone who has not committed; a host
     // has no registration to make and still owns this board.
-    expect(source).toContain("const showPill = !ticketed || viewer.registered || viewer.actsAsHost")
+    expect(source).toContain("const showButton = !ticketed || viewer.registered || viewer.actsAsHost")
   })
 
-  it("nudges only the viewers who have not committed, never a member who simply holds no slot", () => {
+  it("fills the button only when it is the one way in for a viewer who has not committed", () => {
     expect(source).toContain(
-      'showPill && (viewerState === "not_going" || viewerState === "signed_out")',
+      'ordered.length === 1 && (viewerState === "not_going" || viewerState === "signed_out") && showButton',
     )
   })
 
@@ -182,13 +182,10 @@ describe("EventSlotsBlock serialises claims across ALL rows", () => {
     expect(row).not.toContain("slot.claimed - 2")
   })
 
-  it("gives the claim/switch/release pill a 44pt target without growing the 30pt visual", () => {
-    // The row is deliberately NOT pressable, so this pill is the entire tap area - and it is the primary
-    // action of the whole feature. 30 + 7 + 7 = 44 (the package's own rsvpPillModel target), applied as
-    // slop so no slot row gets taller.
-    expect(row).toContain("const PILL_HIT_SLOP = 7")
-    expect(row).toContain("height: 30")
-    expect(row.match(/hitSlop=\{PILL_HIT_SLOP\}/g) ?? []).toHaveLength(2)
+  it("draws sign up, switch and leave with the shared compact Button (36 visual, 44 hit)", () => {
+    expect(row.match(/<Button\b/g) ?? []).toHaveLength(2)
+    expect(row).toContain('size="compact"')
+    expect(row).not.toMatch(/height: 30|PILL_HIT_SLOP/)
   })
 
   it("prints one honest head summary for all three board shapes", () => {
@@ -204,7 +201,7 @@ describe("EventSlotsBlock serialises claims across ALL rows", () => {
   it("keeps the disclosure a SIBLING of the pill, never its parent", () => {
     // RNW renders Pressable as a <button>; nesting one inside another is invalid DOM the browser
     // silently re-parents, which is why the row was never a single tap target.
-    expect(row).toMatch(/<\/Pressable>\s*\{pill \?/)
+    expect(row).toMatch(/<\/Pressable>\s*\{button \?/)
     expect(row).toContain("accessibilityState={{ expanded }}")
   })
 
@@ -229,7 +226,8 @@ describe("an ENDED event's slot board is read-only, not just a DONE one", () => 
   const detail = code(readFileSync(new URL("../EventDetailBody.tsx", import.meta.url), "utf8"))
 
   it("passes readonly for an event whose window has passed, so no pill is tappable", () => {
-    expect(detail).toContain("readonly={isDone || isCancelled || isEnded}")
+    expect(detail).toContain("const boardClosed = isDone || isCancelled || isEnded")
+    expect(detail).toContain("readonly={boardClosed}")
   })
 
   it("takes `ended` from the SHARED lifecycle helper, not a second local clock rule", () => {
@@ -252,13 +250,9 @@ describe("a LIVE event with no slots still has a way in", () => {
     // Reachable for an event the default-slot backfill has not reached, and off any `getCleanup`
     // cached before it. A notice with no pill, no slot and no guest line strands the
     // viewer on a live event they cannot sign up for.
-    expect(detail).toContain(
-      "generalSlotBoard({ title: generalTitle, joined: going, going: goingCount })",
-    )
-    expect(detail).toContain(
-      "cleanup.slots.length === 0 && isLive && !isEnded && !actsAsHost && !hasTicketTypes",
-    )
-    expect(detail).toContain("const boardSlots = cleanup.slots.length > 0 ? cleanup.slots : generalBoard")
+    expect(detail).toContain("generalSlotBoard({ title: generalTitle, joined: going, going: cleanup.going })")
+    expect(detail).toContain("cleanup.slots.length === 0 && isUpcoming && !actsAsHost && !hasTicketTypes")
+    expect(detail).toContain("cleanup.slots.length > 0 ? cleanup.slots : generalBoard")
     expect(detail).toContain(
       'mode={generalBoard ? "general" : hasTicketTypes ? "registration" : "claim"}',
     )
@@ -272,16 +266,15 @@ describe("a LIVE event with no slots still has a way in", () => {
     expect(block).toContain('const general = mode === "general"')
   })
 
-  it("keeps the explicit Leave event row, which is the only place membership is dropped", () => {
-    expect(detail).toContain('label={t("actions.leave")}')
-    expect(detail).toContain("const showLeave = going && !actsAsHost && isLive && !isEnded")
+  it("keeps an explicit Leave event in the title menu, confirmed, the only place membership is dropped", () => {
+    expect(detail).toContain('t("actions.leave")')
+    expect(detail).toMatch(/const canLeave =\s*!actsAsHost && isUpcoming/)
+    expect(detail).toContain("<LeaveEventSheet")
   })
 
-  it("keeps the slot-less rendering for an ENDED or cancelled event", () => {
-    // `boardSlots` is null there (no general board is built), so the region falls through to the
-    // notice-or-nothing arm and the roster section below stays the only "who's going" surface.
+  it("draws no board for a cancelled event, or a closed one nobody claimed a slot on", () => {
     expect(detail).toContain("{boardSlots ? (")
-    expect(detail).toContain("isLive && !isEnded && !actsAsHost ? (")
+    expect(detail).toMatch(/isCancelled \|\| \(boardClosed && !anyClaimed\) \? null/)
     expect(detail).toContain('t("event-slots:block.none_yet")')
   })
 })

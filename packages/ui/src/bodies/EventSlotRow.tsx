@@ -1,54 +1,34 @@
 /**
- * One row of the attendee-facing slot board (`EventSlotsBlock`): the disclosure that expands the slot's
- * people, and beside it the trailing pill that claims, switches or releases.
+ * One row of the attendee-facing slot board (`EventSlotsBlock`): the disclosure that opens the slot's
+ * people, and beside it the one button that signs up, switches or gives the slot up.
  *
- * The disclosure is a sibling of the pill, never its parent: react-native-web renders `Pressable` as a
+ * The disclosure is a sibling of the button, never its parent: react-native-web renders `Pressable` as a
  * `<button>`, and a nested button is invalid DOM the browser silently re-parents.
  */
 import React, { memo, useCallback } from "react"
-import { View, Pressable, StyleSheet, Animated } from "react-native"
+import { View, Pressable, StyleSheet } from "react-native"
 import type { AttendeeDTO, CleanupAttendeesResponse, EventSlotDTO } from "@civfix/contract"
-import {
-  makeThemedStyles,
-  useTheme,
-  webCursorPointer,
-  webHover,
-  webTransition,
-  focusRingProps,
-} from "../theme"
+import { makeThemedStyles, useTheme, webCursorPointer, webHover, webTransition, focusRingProps } from "../theme"
 import { Text, Icon, iconMap, TextLink } from "../typography"
-import { Avatar, MetaDot, SkeletonList } from "../primitives"
-import { POP_ENABLED, usePopScale } from "../primitives/usePopScale"
+import { Avatar, Button, PersonRow, SkeletonList, AVATAR_SIZE } from "../primitives"
 import { useNavStore } from "../nav"
 import { useLocale, useT } from "../i18n"
-import { FeedNotice } from "./FeedNotice"
-import { RoleChip } from "./RoleChip"
 import { FACE_CAP, FACE_NAME_CAP, facePileOverflow, slotPeopleView, type SlotPeopleView } from "./slotPeopleVisibility"
 import { slotRemaining, slotWindowRangeLabel, type SlotRowState } from "./eventSlotsModel"
-
-/**
- * Vertical slop that turns the 30pt pill into a 44pt effective target (30 + 7 + 7). Applied on all four
- * edges: the horizontal padding already clears 44 for every label, and symmetric slop stays inside the
- * row's own 12pt padding, so no row's slop can reach into its neighbour's.
- */
-const PILL_HIT_SLOP = 7
-
-const SLOT_TILE_SIZE = 34
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
 
 /**
- * The row's capacity/status line, or null when the state has nothing to say about counts.
+ * The row's capacity fact, or null when the state has nothing to say about counts.
  *
- * `open`/`switch` prefer the concrete "N spots left" over the vaguer "Open" - a number is what decides
- * whether someone claims now or later - and fall back to "Open" only for an UNLIMITED slot.
+ * `open`/`switch` prefer the concrete "N spots left" over the vaguer "Open": a number is what decides
+ * whether someone signs up now or later. "Open" stays only for a slot with no limit.
  */
-function capacityLine(slot: EventSlotDTO, state: SlotRowState, t: Translate): string | null {
+function capacityLine(slot: EventSlotDTO, state: SlotRowState, owned: boolean, t: Translate): string | null {
+  if (owned) return t("row.you_claimed")
   switch (state) {
-    case "mine":
-      return t("row.you_claimed")
     case "full":
-      return t("row.full_sub")
+      return t("row.full")
     case "readonly":
       return t("row.claimed_count", { count: slot.claimed })
     default: {
@@ -58,7 +38,7 @@ function capacityLine(slot: EventSlotDTO, state: SlotRowState, t: Translate): st
   }
 }
 
-/** The label a facepile prints for one claimant. "You" wins over a real name for the viewer's own row. */
+/** The label a roster prints for one person. "You" wins over a real name for the viewer's own row. */
 function personLabel(person: AttendeeDTO, viewerId: string | null, t: Translate): string {
   if (viewerId !== null && person.id === viewerId) return t("people.you")
   return person.name
@@ -81,74 +61,11 @@ function viewerFirst(people: readonly AttendeeDTO[], viewerId: string | null): A
   return [...mine, ...people.filter((p) => p.id !== viewerId)]
 }
 
-function MetaLine({ parts, trailing }: { parts: readonly string[]; trailing?: React.ReactNode }) {
-  const styles = useStyles()
-  const th = useTheme()
-  return (
-    <View style={styles.subRow}>
-      {parts.map((part, index) => (
-        <React.Fragment key={part}>
-          {index > 0 ? <MetaDot color={th.colors.text3} /> : null}
-          <Text variant="caption" style={index === 0 ? styles.sub : styles.subMeta} numberOfLines={1}>
-            {part}
-          </Text>
-        </React.Fragment>
-      ))}
-      {trailing}
-    </View>
-  )
-}
-
-function PersonRow({ person, label, hostLabel }: { person: AttendeeDTO; label: string; hostLabel: string | null }) {
-  const styles = useStyles()
-  const { t } = useT("event-slots")
-  const onPress = useCallback(() => {
-    useNavStore.getState().push({ kind: "person", id: person.handle ?? person.id })
-  }, [person.handle, person.id])
-
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t("people.view_profile_a11y", { name: person.name })}
-      {...focusRingProps}
-      style={(state) => [
-        styles.personRow,
-        webCursorPointer,
-        webTransition,
-        webHover(state) ? styles.personRowHovered : null,
-        state.pressed ? styles.pressed : null,
-      ]}
-    >
-      <Avatar
-        name={person.name}
-        seed={person.id}
-        photoUrl={person.avatarUrl ?? null}
-        gradient={person.avatar ?? null}
-        size={28}
-        decorative
-      />
-      <View style={styles.personMeta}>
-        <Text variant="footnoteStrong" style={styles.personName} numberOfLines={1}>
-          {label}
-        </Text>
-        {person.handle ? (
-          <Text variant="caption" style={styles.personHandle} numberOfLines={1}>
-            @{person.handle}
-          </Text>
-        ) : null}
-      </View>
-      {hostLabel ? <RoleChip tone="lead" label={hostLabel} /> : null}
-    </Pressable>
-  )
-}
-
 function SlotPeople({
   people,
   view,
   loading,
   errored,
-  nudgeToSignUp,
   viewerId,
   hostLabel,
   onRetry,
@@ -158,8 +75,6 @@ function SlotPeople({
   view: SlotPeopleView
   loading: boolean
   errored: boolean
-  /** An open row the viewer could still take: worth one line of encouragement, never on a past row. */
-  nudgeToSignUp: boolean
   viewerId: string | null
   hostLabel: string
   onRetry: () => void
@@ -171,177 +86,106 @@ function SlotPeople({
   if (loading) return <SkeletonList rows={2} kind="person" />
   if (errored) {
     return (
-      <>
-        <Text variant="caption" style={styles.peopleState}>{t("people.error")}</Text>
+      <View style={styles.peopleNote}>
+        <Text variant="footnote" style={styles.peopleState}>{t("people.error")}</Text>
         <TextLink variant="footnoteStrong" onPress={onRetry} standalone>
           {t("people.retry")}
         </TextLink>
-      </>
+      </View>
     )
   }
   if (view.shown === 0 && view.claimed === 0) {
-    return (
-      <>
-        <Text variant="caption" style={styles.peopleState}>{t("roster.empty_slot")}</Text>
-        {nudgeToSignUp ? <Text variant="caption" style={styles.peopleState}>{t("people.be_first")}</Text> : null}
-      </>
-    )
+    return <Text variant="footnote" style={[styles.peopleState, styles.peopleNote]}>{t("roster.empty_slot")}</Text>
   }
   if (view.shown === 0) {
-    return view.showGate ? (
-      <FeedNotice
-        plain
-        icon="Lock"
-        title={t("people.gated_title")}
-        body={t("people.gated_empty", { count: view.claimed })}
-      />
-    ) : (
-      <>
-        <Text variant="caption" style={styles.peopleState}>
-          {t("people.partial", { shown: 0, claimed: view.claimed })}
+    return (
+      <View style={styles.peopleNote}>
+        <Text variant="footnote" style={styles.peopleState}>
+          {view.showGate ? t("people.gated_empty", { count: view.claimed }) : t("people.partial", { shown: 0, claimed: view.claimed })}
         </Text>
-        <TextLink
-          variant="footnoteStrong"
-          onPress={onViewAll}
-          standalone
-          accessibilityLabel={t("people.more_a11y")}
-        >
-          {t("people.more", { count: view.hidden })}
-        </TextLink>
-      </>
+        {view.showGate ? null : (
+          <TextLink variant="footnoteStrong" onPress={onViewAll} standalone accessibilityLabel={t("people.more_a11y")}>
+            {t("people.more", { count: view.hidden })}
+          </TextLink>
+        )}
+      </View>
     )
   }
 
   const ordered = viewerFirst(people, viewerId)
   return (
     <>
-      {ordered.map((person) => (
+      {ordered.map((person, index) => (
         <PersonRow
           key={person.id}
-          person={person}
-          label={personLabel(person, viewerId, t)}
-          hostLabel={person.role === "organizer" || person.role === "cohost" ? hostLabel : null}
+          person={{
+            id: person.id,
+            name: person.name,
+            handle: person.handle ?? null,
+            avatarUrl: person.avatarUrl ?? null,
+            avatar: person.avatar ?? null,
+          }}
+          nameLabel={personLabel(person, viewerId, t)}
+          meta={person.role === "organizer" || person.role === "cohost" ? hostLabel : null}
+          divider={index < ordered.length - 1}
+          onPress={() => useNavStore.getState().push({ kind: "person", id: person.handle ?? person.id })}
+          accessibilityLabel={t("people.view_profile_a11y", { name: person.name })}
         />
       ))}
       {view.hidden > 0 && view.access === "full" ? (
-        <TextLink
-          variant="footnoteStrong"
-          onPress={onViewAll}
-          standalone
-          accessibilityLabel={t("people.more_a11y")}
-        >
+        <TextLink variant="footnoteStrong" onPress={onViewAll} standalone accessibilityLabel={t("people.more_a11y")}>
           {t("people.more", { count: view.hidden })}
         </TextLink>
       ) : null}
       {view.showGate ? (
-        <>
-          <Text variant="caption" style={styles.peopleState}>
-            {t("people.partial", { shown: view.shown, claimed: view.claimed })}
-          </Text>
-          <FeedNotice
-            plain
-            icon="Lock"
-            title={t("people.gated_title")}
-            body={t("people.gated_hint")}
-          />
-        </>
+        <Text variant="footnote" style={[styles.peopleState, styles.peopleNote]}>
+          {t("people.partial", { shown: view.shown, claimed: view.claimed })}. {t("people.gated_hint")}
+        </Text>
       ) : null}
     </>
   )
 }
 
-function SlotTile({ owned, state }: { owned: boolean; state: SlotRowState }) {
-  const styles = useStyles()
-  const th = useTheme()
-  return (
-    <View style={[styles.tile, owned ? styles.tileMine : null]}>
-      <Icon
-        icon={owned ? iconMap.Check : state === "full" ? iconMap.Users : iconMap.ClipboardList}
-        size="sm"
-        color={
-          owned
-            ? th.colors.action
-            : state === "full"
-              ? th.colors.text3
-              : th.colors.text2
-        }
-      />
-    </View>
-  )
-}
-
-function SlotPill({
+function SlotButton({
   slot,
   state,
   busy,
   pending,
+  primary,
   onPress,
 }: {
   slot: EventSlotDTO
-  state: Exclude<SlotRowState, "readonly">
+  state: Exclude<SlotRowState, "readonly" | "full">
   busy: boolean
   pending: boolean
-  onPress: (() => void) | undefined
+  primary: boolean
+  onPress: () => void
 }) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-slots")
-
-  if (state === "open" || state === "switch") {
-    const switching = state === "switch"
-    return (
-      <Pressable
-        onPress={onPress}
-        disabled={busy}
-        accessibilityRole="button"
-        accessibilityState={{ busy: pending }}
-        accessibilityLabel={t(switching ? "row.switch_a11y" : "row.claim_a11y", { title: slot.title })}
-        // This pill is the row's commitment action and the page's primary one, so the 44pt rule is met
-        // with slop rather than a taller wrapper, which would grow every slot row.
-        hitSlop={PILL_HIT_SLOP}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.pill,
-          switching ? styles.pillSwitch : styles.pillClaim,
-          webCursorPointer,
-          webTransition,
-          pressed || pending ? styles.pressed : null,
-        ]}
-      >
-        <Text variant="captionStrong" style={[styles.pillText, switching ? styles.pillSwitchText : styles.pillClaimText]}>
-          {t(switching ? "row.switch" : "row.claim")}
-        </Text>
-      </Pressable>
-    )
-  }
   if (state === "mine") {
     return (
-      <Pressable
+      <Button
+        variant="tertiary"
+        size="compact"
+        label={t("row.release")}
+        accessibilityLabel={t("row.release_a11y", { title: slot.title })}
         onPress={onPress}
         disabled={busy}
-        accessibilityRole="button"
-        accessibilityState={{ selected: true, busy: pending }}
-        accessibilityLabel={t("row.release_a11y", { title: slot.title })}
-        // Same 30pt visual / 44pt target as the claim pill above.
-        hitSlop={PILL_HIT_SLOP}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.pill,
-          styles.pillMine,
-          webCursorPointer,
-          webTransition,
-          pressed || pending ? styles.pressed : null,
-        ]}
-      >
-        <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
-        <Text variant="captionStrong" style={[styles.pillText, styles.pillMineText]}>{t("row.claimed")}</Text>
-      </Pressable>
+        loading={pending}
+      />
     )
   }
+  const switching = state === "switch"
   return (
-    <View style={styles.fullChip}>
-      <Text variant="captionStrong" style={styles.fullChipText}>{t("row.full")}</Text>
-    </View>
+    <Button
+      variant={primary ? "primary" : "secondary"}
+      size="compact"
+      label={t(switching ? "row.switch" : "row.claim")}
+      accessibilityLabel={t(switching ? "row.switch_a11y" : "row.claim_a11y", { title: slot.title })}
+      onPress={onPress}
+      disabled={busy}
+      loading={pending}
+    />
   )
 }
 
@@ -366,22 +210,22 @@ function SlotFacePreview({
 
   return (
     <View style={styles.facesRow}>
-      {faces.map((person, index) => (
-        <View key={person.id} style={index === 0 ? null : styles.faceOverlap}>
-          <Avatar
-            name={person.name}
-            seed={person.id}
-            photoUrl={person.avatarUrl ?? null}
-            gradient={person.avatar ?? null}
-            size={20}
-            decorative
-          />
-        </View>
-      ))}
-      <Text variant="caption" style={styles.facesNames} numberOfLines={1}>
-        {previewOverflow > 0
-          ? t("row.faces_names_more", { names: previewNames, count: previewOverflow })
-          : previewNames}
+      <View style={styles.faces}>
+        {faces.map((person, index) => (
+          <View key={person.id} style={[styles.faceRing, index === 0 ? null : styles.faceOverlap]}>
+            <Avatar
+              name={person.name}
+              seed={person.id}
+              photoUrl={person.avatarUrl ?? null}
+              gradient={person.avatar ?? null}
+              size={AVATAR_SIZE.inline}
+              decorative
+            />
+          </View>
+        ))}
+      </View>
+      <Text variant="footnote" style={styles.facesNames} numberOfLines={1}>
+        {previewOverflow > 0 ? t("row.faces_names_more", { names: previewNames, count: previewOverflow }) : previewNames}
       </Text>
     </View>
   )
@@ -396,15 +240,16 @@ export const SlotRow = memo(function SlotRow({
   pending,
   mixedBoard,
   timeZone,
-  showPill,
+  showButton,
+  primary = false,
   expanded,
   people,
   peopleScope,
   peopleLoading,
   peopleErrored,
-  nudgeToSignUp,
   viewerId,
   hostLabel,
+  divider,
   onToggle,
   onRetryPeople,
   onViewAll,
@@ -413,25 +258,30 @@ export const SlotRow = memo(function SlotRow({
   slot: EventSlotDTO
   state: SlotRowState
   /**
-   * ANY claim is in flight, so EVERY row's pill is disabled. The viewer's slot is a singular resource:
+   * ANY claim is in flight, so EVERY row's button is disabled. The viewer's slot is a singular resource:
    * two overlapping PUTs resolve last-RESPONSE-wins, not last-request, so the cache can end up marking a
    * slot the server does not hold. Disabling only the tapped row would leave that race one tap wide.
    */
   busy: boolean
-  /** THIS row is the one in flight - the dim and the a11y busy state, so only the tapped pill reacts. */
+  /** THIS row is the one in flight: only its button shows the spinner. */
   pending: boolean
   mixedBoard: boolean
   timeZone: string | undefined
-  /** A ticketed event hides the pill until the viewer has registered; the disclosure stays live. */
-  showPill: boolean
+  /** A ticketed event hides the button until the viewer has registered; the disclosure stays live. */
+  showButton: boolean
+  /**
+   * The board's only way in: one open slot for a viewer who is not going is the page's one primary action.
+   * With several, each is one choice of equal weight, so none is filled (S33).
+   */
+  primary?: boolean
   expanded: boolean
   people: readonly AttendeeDTO[]
   peopleScope: CleanupAttendeesResponse["scope"] | undefined
   peopleLoading: boolean
   peopleErrored: boolean
-  nudgeToSignUp: boolean
   viewerId: string | null
   hostLabel: string
+  divider: boolean
   onToggle: (slotId: string) => void
   onRetryPeople: () => void
   onViewAll: () => void
@@ -443,28 +293,19 @@ export const SlotRow = memo(function SlotRow({
   const { t } = useT("event-slots")
   const { locale } = useLocale()
   const mine = state === "mine"
-  // OWNERSHIP vs INTERACTIVITY. A DONE event renders `readonly`, but the viewer who worked that slot
-  // should still see it marked as theirs - so the moss tile/fill keys off `slot.mine`, while the pill and
-  // the pop spring key off the interactive `mine` state (readonly has neither).
+  // A done event renders `readonly`, but the viewer who worked that slot still sees it named as theirs,
+  // so ownership keys off `slot.mine` while the button keys off the interactive `mine` state.
   const owned = mine || slot.mine === true
-  // The cfPop confirmation spring, shared verbatim with RsvpPill: it plays once when this row becomes the
-  // viewer's (false -> true), never on release, never on web, never under reduce-motion.
-  const popScale = usePopScale(mine)
-
-  const line = capacityLine(slot, state, t)
+  const line = capacityLine(slot, state, owned, t)
   const description = slot.description?.trim() ?? ""
-  const hasDescription = description.length > 0
   const range = slotWindowRangeLabel(slot, locale, timeZone)
   const windowText = range ?? (mixedBoard ? t("row.any_time") : null)
-  const metaParts = [windowText, line].filter((part): part is string => part !== null)
-
-  const tile = <SlotTile owned={owned} state={state} />
   const view = slotPeopleView({ scope: peopleScope, claimed: slot.claimed, shown: people.length })
-  const onDisclosurePress = () => onToggle(slot.id)
+  const onDisclosurePress = useCallback(() => onToggle(slot.id), [onToggle, slot.id])
   const onPress = onClaim ? () => onClaim(mine ? null : slot.id, slot.id, slot.title) : undefined
-  const pill =
-    showPill && state !== "readonly" ? (
-      <SlotPill slot={slot} state={state} busy={busy} pending={pending} onPress={onPress} />
+  const button =
+    showButton && onPress && (state === "open" || state === "switch" || state === "mine") ? (
+      <SlotButton slot={slot} state={state} busy={busy} pending={pending} primary={primary} onPress={onPress} />
     ) : null
 
   const disclosureLabel = range
@@ -472,13 +313,7 @@ export const SlotRow = memo(function SlotRow({
     : t("row.expand_a11y", { title: slot.title, count: slot.claimed })
 
   return (
-    <View
-      style={[
-        styles.row,
-        owned ? styles.rowMine : null,
-        state === "full" ? styles.rowFull : null,
-      ]}
-    >
+    <View style={[styles.row, divider ? styles.divider : null]}>
       <View style={styles.rowMain}>
         <Pressable
           onPress={onDisclosurePress}
@@ -491,52 +326,33 @@ export const SlotRow = memo(function SlotRow({
             styles.disclosure,
             webCursorPointer,
             webTransition,
-            webHover(pressState) ? styles.disclosureHovered : null,
-            pressState.pressed ? styles.pressed : null,
+            webHover(pressState) || pressState.pressed ? styles.disclosureActive : null,
           ]}
         >
-          {POP_ENABLED ? (
-            <Animated.View style={{ transform: [{ scale: popScale }] }}>{tile}</Animated.View>
-          ) : (
-            tile
-          )}
-
-          <View style={styles.meta}>
-            <Text variant="headline" style={styles.title} numberOfLines={1}>
-              {slot.title}
+          <Text variant="headline" style={styles.title} numberOfLines={2}>
+            {slot.title}
+          </Text>
+          {description ? (
+            <Text variant="footnote" style={styles.sub} numberOfLines={2}>
+              {description}
             </Text>
-            {hasDescription ? (
-              <Text variant="caption" style={styles.sub} numberOfLines={metaParts.length > 0 ? 1 : 2}>
-                {description}
+          ) : null}
+          <View style={styles.metaLine}>
+            <Text variant="footnote" numeric style={styles.sub} numberOfLines={1}>
+              {windowText ? `${windowText} · ` : null}
+              <Text
+                variant={owned || state === "full" ? "footnoteStrong" : "footnote"}
+                color={owned || state === "full" ? th.colors.text : th.colors.text2}
+              >
+                {line}
               </Text>
-            ) : null}
-            {metaParts.length > 0 ? (
-              <MetaLine
-                parts={metaParts}
-                trailing={
-                  <Icon
-                    icon={expanded ? iconMap.ChevronUp : iconMap.ChevronDown}
-                    size="sm"
-                    color={th.colors.text3}
-                  />
-                }
-              />
-            ) : null}
-            {!expanded && people.length > 0 ? (
-              <SlotFacePreview slot={slot} people={people} viewerId={viewerId} />
-            ) : null}
+            </Text>
+            <Icon icon={expanded ? iconMap.ChevronUp : iconMap.ChevronDown} size="sm" color={th.colors.text2} />
           </View>
+          {!expanded && people.length > 0 ? <SlotFacePreview slot={slot} people={people} viewerId={viewerId} /> : null}
         </Pressable>
 
-        {pill ? (
-          POP_ENABLED ? (
-            <Animated.View style={styles.pillWrap}>
-              <Animated.View style={{ transform: [{ scale: popScale }] }}>{pill}</Animated.View>
-            </Animated.View>
-          ) : (
-            <View style={styles.pillWrap}>{pill}</View>
-          )
-        ) : null}
+        {button ? <View style={styles.buttonWrap}>{button}</View> : null}
       </View>
 
       {expanded ? (
@@ -546,7 +362,6 @@ export const SlotRow = memo(function SlotRow({
             view={view}
             loading={peopleLoading}
             errored={peopleErrored}
-            nudgeToSignUp={nudgeToSignUp}
             viewerId={viewerId}
             hostLabel={hostLabel}
             onRetry={onRetryPeople}
@@ -560,172 +375,74 @@ export const SlotRow = memo(function SlotRow({
 
 const useStyles = makeThemedStyles((t) => ({
   row: {
-    padding: t.space["3"],
-    borderRadius: t.radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
+    paddingVertical: t.space["3"],
+  },
+  divider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.separator,
   },
   rowMain: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: t.space["3"],
   },
-  rowMine: {
-    backgroundColor: t.colors.fill,
-    borderWidth: 1.5,
-    borderColor: t.colors.fill,
-  },
-  rowFull: {
-    backgroundColor: t.colors.fill,
-    borderColor: "transparent",
-  },
-
   disclosure: {
     flex: 1,
     minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-  },
-  disclosureHovered: {
-    backgroundColor: t.colors.fill,
-    marginHorizontal: -t.space["2"],
-    paddingHorizontal: t.space["2"],
+    gap: t.space.hair,
     borderRadius: t.radius.sm,
   },
-
-  tile: {
-    width: SLOT_TILE_SIZE,
-    height: SLOT_TILE_SIZE,
-    borderRadius: SLOT_TILE_SIZE / 2,
-    alignItems: "center",
-    justifyContent: "center",
+  disclosureActive: {
     backgroundColor: t.colors.fill,
-  },
-  tileMine: {
-    backgroundColor: t.colors.fill,
-  },
-
-  meta: {
-    flex: 1,
-    minWidth: 0,
   },
   title: {
     color: t.colors.text,
-  },
-  subRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space.hair,
-    minWidth: 0,
   },
   sub: {
     flexShrink: 1,
     color: t.colors.text2,
   },
-  subMeta: {
-    flexShrink: 0,
-    ...t.type.caption,
-    color: t.colors.text3,
+  metaLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["1"],
+    minWidth: 0,
   },
-
   facesRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    gap: t.space["1"],
     marginTop: t.space["1"],
+    marginLeft: -t.space.hair,
+  },
+  faces: {
+    flexDirection: "row",
+  },
+  faceRing: {
+    borderRadius: t.radius.pill,
+    borderWidth: 2,
+    borderColor: t.colors.bg,
   },
   faceOverlap: {
     marginLeft: -t.space["2"],
   },
   facesNames: {
     flexShrink: 1,
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
-
+  buttonWrap: {
+    flexShrink: 0,
+  },
+  // The roster is indented one step so its rows read as this slot's people, not as more slots.
   people: {
-    marginTop: t.space["3"],
-    paddingTop: t.space["3"],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.separator,
-    gap: t.space["2"],
+    marginTop: t.space["2"],
+    paddingLeft: t.space["4"],
+  },
+  peopleNote: {
+    paddingVertical: t.space["2"],
+    gap: t.space["1"],
   },
   peopleState: {
-    color: t.colors.text3,
-  },
-  personRow: {
-    minHeight: t.space["10"],
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    borderRadius: t.radius.sm,
-  },
-  personRowHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  personMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  personName: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  personHandle: {
-    color: t.colors.text3,
-  },
-
-  pillWrap: {
-    alignSelf: "flex-start",
-  },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["1"],
-    flexShrink: 0,
-    height: 30,
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.pill,
-  },
-  pillClaim: {
-    backgroundColor: t.colors.action,
-  },
-  pillSwitch: {
-    backgroundColor: t.colors.surface,
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-  },
-  pillMine: {
-    backgroundColor: t.colors.fill,
-  },
-  pillText: {
-    color: t.colors.text,
-  },
-  pillClaimText: {
-    color: t.colors.onAction,
-  },
-  pillSwitchText: {
-    color: t.colors.text,
-  },
-  pillMineText: {
-    color: t.colors.action,
-  },
-
-  fullChip: {
-    flexShrink: 0,
-    height: 30,
-    justifyContent: "center",
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-  },
-  fullChipText: {
-    color: t.colors.text3,
-  },
-
-  pressed: {
-    opacity: 0.85,
+    color: t.colors.text2,
   },
 }))

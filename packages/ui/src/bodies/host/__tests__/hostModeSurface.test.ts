@@ -167,7 +167,8 @@ describe("the dashboard handoff is one file on both platforms", () => {
 
   it("collapses the event detail's host block to the single dashboard row", () => {
     expect(detail).toContain("openHostDashboard({ eventId: cleanup.id })")
-    expect(detail.match(/<EventActionRow\b/g) ?? []).not.toHaveLength(0)
+    expect(detail).toContain('label={t("host.dashboard")}')
+    expect(detail).not.toContain("EventActionRow")
     expect(detail).not.toContain('t("host.request_resources")')
     expect(detail).not.toContain('t("complete.action")')
   })

@@ -12,7 +12,6 @@
     "remaining_one": "Queda {{count}} lugar",
     "remaining_other": "Quedan {{count}} lugares",
     "full": "Completo",
-    "full_sub": "No quedan lugares",
     "you_claimed": "Tu puesto",
     "claimed_count_one": "{{count}} inscrito",
     "claimed_count_other": "{{count}} inscritos",
@@ -27,10 +26,10 @@
     "expand_a11y": "{{title}}, {{count}} inscritos",
     "expand_hint": "Muestra quién se inscribió",
     "collapse_hint": "Oculta quién se inscribió",
-    "faces_more": "+{{count}}",
     "window_count_a11y_one": "{{title}}, {{range}}, {{count}} inscrito",
     "window_count_a11y_other": "{{title}}, {{range}}, {{count}} inscritos",
-    "faces_names_more": "{{names}} +{{count}}"
+    "faces_names_more": "{{names}} +{{count}}",
+    "release": "Dejar puesto"
   },
   "editor": {
     "add_first": "Añadir un puesto",
@@ -89,33 +88,25 @@
   },
   "roster": {
     "unassigned": "Sin puesto",
-    "empty_slot": "Nadie todavía",
+    "empty_slot": "Nadie se ha inscrito aún.",
     "window_a11y": "{{title}} de {{range}}",
     "window_count_a11y_one": "{{title}} de {{range}}, {{count}} inscrito",
     "window_count_a11y_other": "{{title}} de {{range}}, {{count}} inscritos",
     "window_capacity_a11y_one": "{{title}} de {{range}}, {{count}} de {{capacity}} inscritos",
     "window_capacity_a11y_other": "{{title}} de {{range}}, {{count}} de {{capacity}} inscritos"
   },
-  "toast": {
-    "claimed": "Inscripción hecha",
-    "released": "Se liberó tu puesto",
-    "switched": "Cambiaste a {{title}}"
-  },
   "viewer": {
-    "holds": "Estás inscrito en {{slot}}",
-    "held": "Te inscribiste en {{slot}}",
-    "going_no_slot": "Vas a asistir. Elige un puesto para que el anfitrión sepa dónde ayudarás.",
-    "pick_hint": "Elige un puesto para inscribirte.",
-    "guest_link": "¿No tienes cuenta? Confirma como invitado",
-    "guest_link_a11y": "Confirmar asistencia como invitado sin cuenta",
-    "ticketed_hint": "Los lugares se reservan al registrarte."
+    "going_no_slot": "Elige un puesto para que el anfitrión sepa dónde ayudarás.",
+    "guest_link": "Inscríbete como invitado",
+    "guest_link_a11y": "Inscríbete como invitado, sin cuenta",
+    "ticketed_hint": "Cuando estés inscrito, podrás elegir un puesto aquí.",
+    "guest_lead": "¿No tienes cuenta?"
   },
   "people": {
     "you": "Tú",
     "view_profile_a11y": "{{name}}, ver perfil",
     "error": "No se pudo cargar quién se inscribió.",
     "retry": "Reintentar",
-    "be_first": "Sé la primera persona en inscribirte.",
     "more": "+{{count}} más",
     "more_a11y": "Ver a todas las personas inscritas",
     "partial": "Mostrando {{shown}} de {{claimed}}",

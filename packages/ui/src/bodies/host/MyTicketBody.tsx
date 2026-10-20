@@ -8,19 +8,20 @@ import {
 } from "react-native"
 import type { MyEventTicketSeat } from "@civfix/contract"
 import { formatTicketCode } from "@civfix/contract/host"
-import { makeThemedStyles, useTheme } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import { Button, QrTicket, useToast } from "../../primitives"
+import { makeThemedStyles } from "../../theme"
+import { Text, iconMap } from "../../typography"
+import { Button, EmptyState, QrTicket, useToast } from "../../primitives"
 import { calendarSaveAvailable, saveCalendarFile } from "../../primitives/calendarFile"
 import { useCalendarFile } from "../../capabilities"
 import { useCancelEventRegistration, useMyEventTicket } from "../../data/hooks/host"
 import { useCleanup } from "../../data"
 import { useEventIcs } from "../../data/eventIcs"
-import { useLocale, useT } from "../../i18n"
+import { useLocale, useRelativeTime, useT, useViewerTimeZone } from "../../i18n"
+import { eventWhenLabel } from "@civfix/contract/datetime"
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
 import { AddressRow } from "../AddressRow"
-import { CancelRegistrationSheet } from "./registration/RegistrationBlock"
+import { LeaveEventSheet } from "../LeaveEventSheet"
 import { HostBodyState } from "./HostBodyState"
 import { ErrorCode, appErrorCode } from "@civfix/contract"
 import {
@@ -37,10 +38,11 @@ const WEB_PAGE_SCROLL_THROTTLE_MS = 100
 
 export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("host-ticket")
   const { ScrollView } = useScrollHost()
   const { locale } = useLocale()
+  const { weekdays } = useRelativeTime()
+  const viewerTimeZone = useViewerTimeZone()
   const toast = useToast()
   const calendarWriter = useCalendarFile()
   const pagerRef = useRef<RNScrollView | null>(null)
@@ -124,11 +126,10 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
       {
         onSuccess: () => {
           setConfirmingCancel(false)
-          toast.show(t("toast.cancelled"), { variant: "success" })
+          toast.show(t("event-detail:leave.toast"))
           useNavStore.getState().back()
         },
         onError: (err) => {
-          setConfirmingCancel(false)
           setErrorText(appErrorCode(err) === ErrorCode.CONFLICT ? t("outcome.closed") : t("error.generic"))
         },
       },
@@ -140,7 +141,19 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
   }
 
   if (query.isError || !ticket) {
-    return <HostBodyState state="error" t={t} />
+    const missing = appErrorCode(query.error) === ErrorCode.NOT_FOUND
+    return (
+      <EmptyState
+        kind={missing ? "empty" : "error"}
+        variant="detail"
+        icon={iconMap.QrCode}
+        title={missing ? t("state.none_title") : t("state.error_title")}
+        body={missing ? t("state.none_body") : t("state.error_body")}
+        {...(missing
+          ? { cta: { label: t("state.open_event"), onPress: () => useNavStore.getState().push({ kind: "cleanup", id }) } }
+          : { onRetry: () => void query.refetch() })}
+      />
+    )
   }
 
   const waitlisted = ticket.waitlistPosition != null
@@ -153,13 +166,15 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text variant="title2" style={styles.title} numberOfLines={2}>
+        <Text variant="title2" style={styles.title} numberOfLines={3}>
           {ticket.title}
         </Text>
-        <View style={styles.metaRow}>
-          <Icon icon={iconMap.Calendar} size="sm" color={th.colors.text3} />
-          <Text variant="footnote" style={styles.meta}>{ticketWhen(ticket, locale)}</Text>
-        </View>
+        <Text variant="headline" numeric style={styles.when}>
+          {eventWhenLabel(
+            { scheduledAt: ticket.startsAt, endsAt: ticket.endsAt ?? null, timezone: ticket.timezone ?? null },
+            { locale, weekdays, viewerTimeZone },
+          ) || ticketWhen(ticket, locale)}
+        </Text>
         {where?.address ? (
           <AddressRow
             address={where.address}
@@ -169,21 +184,19 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
             numberOfLines={2}
           />
         ) : null}
-        {ticket.ticketTypeName ? (
-          <View style={styles.metaRow}>
-            <Icon icon={iconMap.Ticket} size="sm" color={th.colors.text3} />
-            <Text variant="footnote" style={styles.meta}>{ticket.ticketTypeName}</Text>
-          </View>
+        {ticket.ticketTypeName || seats.length > 1 ? (
+          <Text variant="footnote" numeric style={styles.meta}>
+            {[ticket.ticketTypeName ?? null, seats.length > 1 ? t("mine.seats", { count: seats.length }) : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
         ) : null}
       </View>
 
       {waitlisted ? (
-        <View style={styles.waitlist} accessibilityRole="alert">
-          <Icon icon={iconMap.Hourglass} size="sm" color={th.colors.warning} />
-          <Text variant="footnoteStrong" style={styles.waitlistText}>
-            {t("mine.position", { position: ticket.waitlistPosition as number })}
-          </Text>
-        </View>
+        <Text variant="body" style={styles.meta} accessibilityRole="alert">
+          {t("mine.position", { position: ticket.waitlistPosition as number })}
+        </Text>
       ) : seats.length === 0 ? (
         <Text variant="footnote" style={styles.muted}>{t("state.no_seats")}</Text>
       ) : (
@@ -207,14 +220,14 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
                   caption={
                     seat.checkedInAt
                       ? t("qr.checked_in")
-                      : (seat.holderName ?? t("qr.seat", { index: index + 1 }))
+                      : (seat.holderName ?? (seats.length > 1 ? t("qr.seat", { index: index + 1 }) : undefined))
                   }
                 />
               </View>
             ))}
           </RNScrollView>
           {seats.length > 1 ? (
-            <Text variant="captionStrong" style={styles.pageIndicator}>
+            <Text variant="footnote" numeric style={styles.pageIndicator}>
               {t("qr.page", { index: Math.min(page, seats.length - 1) + 1, total: seats.length })}
             </Text>
           ) : null}
@@ -223,7 +236,7 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
       )}
 
       {errorText ? (
-        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
+        <Text variant="footnote" style={styles.error} accessibilityRole="alert">
           {errorText}
         </Text>
       ) : null}
@@ -231,6 +244,7 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
       <View style={styles.actions}>
         {calendarSaveAvailable({ writer: calendarWriter }) ? (
           <Button
+            variant="secondary"
             label={t("calendar.add")}
             icon={iconMap.Calendar}
             loading={icsDocument.isFetching}
@@ -238,19 +252,22 @@ export function MyTicketBody({ id, seatId }: { id: string; seatId?: string }) {
           />
         ) : null}
         {ticket.canCancel ? (
-          <Button variant="secondary"
-            label={t("mine.cancel")}
+          <Button
+            variant="tertiary"
+            danger
+            label={waitlisted ? t("event-detail:leave.confirm_waitlist") : t("event-detail:actions.leave")}
             onPress={() => setConfirmingCancel(true)}
-            size="compact"
             disabled={cancel.isPending}
           />
         ) : null}
       </View>
 
-      <CancelRegistrationSheet
+      <LeaveEventSheet
         visible={confirmingCancel}
-        waitlisted={waitlisted}
+        kind={waitlisted ? "waitlist" : "registration"}
+        spots={Math.max(1, seats.length)}
         pending={cancel.isPending}
+        error={errorText}
         onConfirm={onCancel}
         onClose={() => setConfirmingCancel(false)}
       />
@@ -271,32 +288,19 @@ const useStyles = makeThemedStyles((t) => ({
   header: {
     gap: t.space["1"],
   },
+  when: {
+    marginTop: t.space["1"],
+    color: t.colors.text,
+  },
   title: {
     color: t.colors.text,
   },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
   meta: {
-    flexShrink: 1,
+    marginTop: t.space["1"],
     color: t.colors.text2,
   },
   muted: {
     color: t.colors.text3,
-  },
-  waitlist: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    padding: t.space["3"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
-  },
-  waitlistText: {
-    flex: 1,
-    color: t.colors.warning,
   },
   pager: {
     marginHorizontal: -t.space["4"],

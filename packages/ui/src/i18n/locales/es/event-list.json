@@ -1,31 +1,28 @@
 {
   "section": {
-    "attending": "Asistirás",
-    "inYourArea": "Cerca de ti"
+    "yours": "Tus eventos",
+    "near": "Cerca de ti",
+    "upcoming": "Próximos"
   },
   "search": {
     "placeholder": "Buscar eventos",
     "a11y": "Buscar eventos",
     "clear_a11y": "Borrar búsqueda"
   },
-  "card": {
-    "going_one": "{{count}} asistente",
-    "going_other": "{{count}} asistentes",
-    "a11y_one": "{{title}}, {{count}} asistente",
-    "a11y_other": "{{title}}, {{count}} asistentes"
-  },
   "empty": {
     "error": {
-      "title": "No se pudieron cargar los eventos",
-      "body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+      "title": "No se cargaron los eventos",
+      "body": "Revisa tu conexión e inténtalo de nuevo."
     },
     "search": {
-      "title": "Ningún evento coincide con tu búsqueda",
-      "body": "No hay eventos próximos que coincidan con \"{{query}}\". Prueba con otro título o lugar."
+      "title": "Ningún evento coincide con «{{query}}»",
+      "clear": "Borrar búsqueda",
+      "body": "La búsqueda mira títulos y lugares."
     },
     "none": {
-      "title": "Aún no hay eventos cerca",
-      "body": "Sé el primero en organizar uno. Elige un lugar, fija una hora e invita a tus vecinos."
+      "title": "No hay eventos próximos",
+      "body": "Aquí aparecen los eventos que publican tus vecinos.",
+      "host": "Organizar un evento"
     }
   }
 }

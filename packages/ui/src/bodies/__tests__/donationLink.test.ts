@@ -92,11 +92,11 @@ describe("the event card shows for every viewer and every status", () => {
 })
 
 describe("event page donation placement", () => {
-  it("renders the donation card between the header and the sign-up blocks, only when a link resolves", () => {
+  it("renders the donation card after the sign-up blocks and the host, only when a link resolves", () => {
     const donate = EVENT_DETAIL.indexOf("<DonateBlock")
-    expect(donate).toBeGreaterThan(EVENT_DETAIL.indexOf("{cleanup.title}"))
-    expect(donate).toBeLessThan(EVENT_DETAIL.indexOf("<RegistrationBlock"))
-    expect(donate).toBeLessThan(EVENT_DETAIL.indexOf("<EventSlotsBlock"))
+    expect(donate).toBeGreaterThan(EVENT_DETAIL.indexOf("<RegistrationBlock"))
+    expect(donate).toBeGreaterThan(EVENT_DETAIL.indexOf("<EventSlotsBlock"))
+    expect(donate).toBeGreaterThan(EVENT_DETAIL.indexOf("<EventHostSection"))
     expect(EVENT_DETAIL).toContain("{donation ? (")
     expect(EVENT_DETAIL.split("<DonateBlock")).toHaveLength(2)
   })

@@ -110,13 +110,11 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
     expect(rsvpPill).toMatch(/POP_ENABLED \?[\s\S]*?fillCell \? styles\.visualFill : null/)
   })
 
-  it("keeps the hugging pill on every event LIST card (search and profile rows carry none)", () => {
+  it("keeps the hugging pill on the linked card, and no event list row carries one", () => {
     const rsvpElements = (src: string) =>
       src.split("<RsvpPill").slice(1).map((seg) => seg.slice(0, seg.indexOf("/>")))
-    const cards: Array<[string, string]> = [
-      ["EventsBody", strip(read("../EventsBody.tsx"))],
-      ["LinkedEventCard", linkedEvent],
-    ]
+    const cards: Array<[string, string]> = [["LinkedEventCard", linkedEvent]]
+    expect(strip(read("../EventsBody.tsx"))).not.toMatch(/RsvpPill/)
     const filled = cards.flatMap(([name, src]) =>
       rsvpElements(src).filter((el) => /\bfill\b/.test(el)).map(() => name),
     )
@@ -131,43 +129,31 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
     expect(eventDetail).not.toMatch(/\bRsvpPill\b/)
   })
 
-  it("reads what the event IS before it asks you to commit, then keeps the board above the host rows", () => {
-    const details = eventDetail.indexOf('t("bring.heading")')
-    const host = eventDetail.indexOf('t("host.heading")')
+  it("answers when, where and am-I-in first, then puts the commitment above what the event is about", () => {
+    const status = eventDetail.indexOf("<EventTitleBlock")
     const board = eventDetail.indexOf("<EventSlotsBlock")
-    expect(details).toBeGreaterThan(-1)
-    expect(details).toBeLessThan(host)
-    expect(host).toBeLessThan(board)
-    expect(board).toBeLessThan(eventDetail.indexOf('t("host.check_in")'))
+    const about = eventDetail.indexOf("<EventAboutSection")
+    const host = eventDetail.indexOf("<EventHostSection")
+    expect(status).toBeGreaterThan(-1)
+    expect(status).toBeLessThan(board)
+    expect(board).toBeLessThan(about)
+    expect(about).toBeLessThan(host)
     expect(eventDetail.match(/<EventSlotsBlock/g) ?? []).toHaveLength(1)
   })
 
-  it("Repost and Share are quiet header icons, so nothing competes with the board", () => {
-    expect(eventDetail).not.toMatch(/styles\.secondaryTall/)
-    expect(eventDetail).not.toMatch(/useLayoutMode/)
-    expect(eventDetail).not.toContain('label={t("actions.repost")}')
-    expect(eventDetail).not.toContain('label={t("actions.share")}')
-    const titleRow = eventDetail.match(/<View style=\{styles\.titleRow\}>[\s\S]*?\n {8}<\/View>/)?.[0] ?? ""
-    expect(titleRow).toContain("onPress={onRepost}")
-    expect(titleRow).toContain("onPress={onShare}")
-    expect(titleRow).toContain("iconMap.RefreshCw")
-    expect(titleRow).toContain("iconMap.Share")
-    expect(titleRow).toContain("hitSlop={6}")
-    expect(titleRow).toContain("focusRingProps")
-    const actionRow = strip(read("../EventActionRow.tsx"))
-    expect(actionRow).toContain("focusRingProps")
-    expect(actionRow).toContain("webTransition")
-    expect(actionRow).toContain("webHover(state)")
-    expect(actionRow).toContain("webCursor(disabled)")
+  it("keeps Share, Repost, Flag and Leave in one title menu, so nothing competes with the board", () => {
+    const titleRow = eventDetail.match(/<View style=\{styles\.titleRow\}>[\s\S]*?\n {6}<\/View>/)?.[0] ?? ""
+    expect(titleRow).toContain("iconMap.Ellipsis")
+    expect(titleRow).toContain("<PopoverMenu")
+    for (const key of ['key: "share"', 'key: "repost"', 'key: "flag"', 'key: "leave"']) {
+      expect(eventDetail).toContain(key)
+    }
   })
 
-  it("gives a member with no slot an explicit, destructive way out", () => {
-    const leave = eventDetail.match(/label=\{t\("actions\.leave"\)\}[\s\S]*?\/>/)?.[0] ?? ""
-    expect(leave).toContain("destructive")
-    expect(leave).toContain('hint={t("actions.leave_hint")}')
-    expect(leave).toContain("onPress={onLeave}")
-    expect(eventDetail).toContain("const showLeave = going && !actsAsHost && isLive && !isEnded")
+  it("gives a member an explicit, destructive way out that asks first", () => {
+    expect(eventDetail).toMatch(/key: "leave",[\s\S]{0,200}destructive: true/)
     expect(eventDetail).toContain("const { mutate: mutateJoin } = join")
-    expect(eventDetail).toContain("mutateJoin(true, {")
+    expect(eventDetail).toContain("else mutateJoin(true, done)")
+    expect(eventDetail).toContain("<LeaveEventSheet")
   })
 })
