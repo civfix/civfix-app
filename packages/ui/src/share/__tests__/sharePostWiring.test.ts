@@ -140,7 +140,7 @@ describe("the sheet is a platform seam: a house dialog on web, a slide-up sheet 
 
   it("native lays the guest prompt out as a row, so its fill-height variant takes its content height inside the content-sized sheet", () => {
     expect(NATIVE_SHEET).toContain("<ShareSignedOut onSignIn={onSignIn} style={styles.signedOut} />")
-    expect(PARTS).toMatch(/<View style=\{style\}>\s*<SignInPrompt/)
+    expect(PARTS).toMatch(/<View style=\{\[styles\.signedOut, style\]\}>\s*<Text variant="footnote"/)
     expect(NATIVE_SHEET).toMatch(/signedOut: \{\s*flexDirection: "row"/)
     expect(NATIVE_SHEET).toContain('bodyLayout="fill"')
   })
@@ -203,7 +203,8 @@ describe("the sheet is a platform seam: a house dialog on web, a slide-up sheet 
 
   it("prompts a signed-out viewer to sign in but still lets them share the link", () => {
     expect(SESSION).toMatch(/requireAuth\(\(\) => undefined, \{ next: target\.path \}\)/)
-    expect(PARTS).toContain("<SignInPrompt")
+    expect(PARTS).toMatch(/<Button variant="secondary" size="compact" label=\{tCommon\("sign_in"\)\} onPress=\{onSignIn\} \/>/)
+    expect(SHEET).toMatch(/<Button label=\{t\("actions\.share_link"\)\} icon=\{iconMap\.Share\} onPress=\{onShareAnotherWay\} \/>/)
     expect(SHEET).toContain("<ShareSignedOut onSignIn={onSignIn}")
     expect(SHEET).toMatch(/isAuthenticated \? \(\s*<>\s*<MemberPicker/)
     expect(SHEET).toMatch(/label=\{t\("actions.more"\)\}/)
@@ -220,7 +221,7 @@ describe("a send in flight can never seal the sheet", () => {
     expect(SESSION).toMatch(
       /const onCancel = useCallback\(\(\): void => \{\s*if \(sending\.current\) \{\s*liveRun\.current = 0\s*share\.abort\(\)/,
     )
-    expect(SHEET).toContain('<Button variant="secondary" label={t("actions.cancel")} onPress={onCancel} />')
+    expect(SHEET).toContain('<Button variant="tertiary" label={t("actions.cancel")} onPress={onCancel} />')
   })
 
   it("parks the OS share sheet while a send is running, so the two cannot race", () => {

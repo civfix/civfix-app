@@ -16,11 +16,11 @@ import { Avatar } from "../primitives/Avatar"
 import { OrgAffiliationBadge } from "../primitives/OrgAffiliationBadge"
 import { VerifiedBadge } from "../primitives/VerifiedBadge"
 import { PostMediaGrid } from "./PostMediaGrid"
-import { buildPostIdentity } from "./postCardModel"
+import { buildPostIdentity, type PostIdentity } from "./postCardModel"
 import { embeddedPostA11yLabel } from "./embeddedPostLabel"
+import { EMBED_AVATAR, POST_AVATAR } from "./post/postLayout"
 
 const EMBEDDED_POST_BODY_CLAMP_LINES = 4
-const MEDIA_RADIUS = 12
 const MEDIA_MAX_HEIGHT = 220
 
 export interface EmbeddedPostProps {
@@ -28,27 +28,38 @@ export interface EmbeddedPostProps {
   t: TFunction
   timeAgo: (iso: string) => string
   prominent?: boolean
+  /** Off where the embed is context for the post below it, so the words lead and the photo is a tap away. */
+  showMedia?: boolean
   onPress?: () => void
 }
 
-export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: EmbeddedPostProps) {
+/**
+ * Who and when on a post shown inside another surface (a quote, an open reply's parent, a chat): a small
+ * avatar, the name and the age on one line, so an embedded post is recognisable as one at a glance.
+ */
+export function EmbeddedPostHeader({
+  identity,
+  showAvatar = true,
+  createdAt,
+  timeAgo,
+  prominent = false,
+}: {
+  identity: PostIdentity
+  showAvatar?: boolean
+  createdAt: string
+  timeAgo: (iso: string) => string
+  prominent?: boolean
+}) {
   const styles = useStyles()
-  const th = useTheme()
-  const identity = React.useMemo(
-    () => buildPostIdentity(post.author, post.organization, t, t("post_card.deleted_account")),
-    [post.author, post.organization, t],
-  )
-
-  const content = (
-    <>
+  return (
       <View style={styles.header}>
-        {post.author || identity.organization ? (
+        {showAvatar ? (
           <Avatar
             name={identity.avatarName}
             seed={identity.avatarSeed}
             photoUrl={identity.avatarUrl}
             gradient={identity.avatarGradient}
-            size={prominent ? 40 : 20}
+            size={prominent ? POST_AVATAR : EMBED_AVATAR}
             {...(identity.organization ? { style: styles.orgAvatar } : {})}
             decorative
           />
@@ -60,18 +71,33 @@ export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: E
         {identity.affiliation ? (
           <OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />
         ) : null}
-        {identity.handleLabel ? (
-          <Text variant="footnote" numberOfLines={1} style={styles.handle}>
-            {identity.handleLabel}
-          </Text>
-        ) : null}
         {identity.viaLabel ? (
           <Text variant="footnote" numberOfLines={1} style={styles.handle}>
             {identity.viaLabel}
           </Text>
         ) : null}
-        <Text variant="footnote" style={styles.time}>{`· ${timeAgo(post.createdAt)}`}</Text>
+        <Text variant="footnote" numeric style={styles.time}>{timeAgo(createdAt)}</Text>
       </View>
+  )
+}
+
+export function EmbeddedPost({ post, t, timeAgo, prominent = false, showMedia = true, onPress }: EmbeddedPostProps) {
+  const styles = useStyles()
+  const th = useTheme()
+  const identity = React.useMemo(
+    () => buildPostIdentity(post.author, post.organization, t, t("post_card.deleted_account")),
+    [post.author, post.organization, t],
+  )
+
+  const content = (
+    <>
+      <EmbeddedPostHeader
+        identity={identity}
+        showAvatar={post.author != null || identity.organization != null}
+        createdAt={post.createdAt}
+        timeAgo={timeAgo}
+        prominent={prominent}
+      />
       <Text
         variant="body"
         {...(prominent ? {} : { numberOfLines: EMBEDDED_POST_BODY_CLAMP_LINES })}
@@ -80,8 +106,8 @@ export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: E
       >
         {post.deleted ? t("post_card.unavailable") : post.excerpt}
       </Text>
-      {post.media.length > 0 && !post.deleted ? (
-        <PostMediaGrid media={post.media} t={t} radius={MEDIA_RADIUS} maxHeight={MEDIA_MAX_HEIGHT} />
+      {showMedia && post.media.length > 0 && !post.deleted ? (
+        <PostMediaGrid media={post.media} t={t} radius={th.radius.sm} maxHeight={MEDIA_MAX_HEIGHT} />
       ) : null}
     </>
   )
@@ -122,7 +148,7 @@ export function EmbeddedPost({ post, t, timeAgo, prominent = false, onPress }: E
 
 const useStyles = makeThemedStyles((t) => ({
   card: {
-    gap: t.space["1"],
+    gap: t.space["2"],
     padding: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
@@ -149,17 +175,17 @@ const useStyles = makeThemedStyles((t) => ({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["1"],
+    gap: t.space["2"],
   },
   author: {
     flexShrink: 1,
-    ...t.type.body,
   },
   handle: {
     flexShrink: 1,
     color: t.colors.text2,
   },
   time: {
+    flexShrink: 0,
     color: t.colors.text2,
   },
   body: {

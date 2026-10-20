@@ -3,9 +3,10 @@ import type { ContentReportReason } from "@civfix/contract"
 import { PopoverMenu, type AnchorRect, type PopoverMenuItem } from "../primitives/PopoverMenu"
 import { ReportContentSheet } from "../primitives/ReportContentSheet"
 import { useToast } from "../primitives/Toast"
+import { useNavStore } from "../nav/useNavStore"
 import { absoluteUrl } from "../primitives/share"
 import { useAuthState, useMyProfile, useReportContent, useRequireAuth } from "../data"
-import { useDeletePost, useRepost } from "../data/hooks/posts"
+import { useDeletePost, useRepost, useSavePost } from "../data/hooks/posts"
 import { useClipboard } from "../capabilities"
 import { useT } from "../i18n"
 import type { PostMenuSubject } from "./postCardModel"
@@ -92,6 +93,30 @@ function PostOverflowMenuContent({
   const canDelete = isOwn && repost === null
   const isOwnRepost = isAuthenticated && viewerId != null && repost !== null && viewerId === repost.authorId
   const undoRepost = useRepost(subjectId)
+  const save = useSavePost(subject.save.id)
+  const saved = subject.save.saved
+  const saveMutate = save.mutateAsync
+  const push = useNavStore((state) => state.push)
+  // Saving changes nothing on the row, so the result is said once, with the way to the list it went to.
+  // Read from the promise: the menu can unmount before the request settles (at once under Reduce Motion),
+  // and TanStack drops per-call callbacks with their observer.
+  const toggleSave = useCallback(
+    () =>
+      requireAuth(
+        () => {
+          saveMutate(saved).then(
+            () =>
+              toast.show(
+                saved ? t("post_card.menu.unsaved") : t("post_card.menu.saved"),
+                saved ? undefined : { action: { label: t("post_card.menu.view_saved"), onPress: () => push({ kind: "saves" }) } },
+              ),
+            () => toast.show(t("post_card.menu.save_failed"), { variant: "error" }),
+          )
+        },
+        { next: subjectPath },
+      ),
+    [requireAuth, saveMutate, saved, subjectPath, toast, t, push],
+  )
 
   const submitReport = useCallback(
     (reason: ContentReportReason, details?: string) => {
@@ -121,11 +146,9 @@ function PostOverflowMenuContent({
       .catch(() => toast.show(t("post_card.menu.link_copy_failed"), { variant: "error" }))
   }, [clipboard, subjectPath, t, toast])
 
-  const undoRepostMutate = undoRepost.mutate
+  const undoRepostMutate = undoRepost.mutateAsync
   const runUndoRepost = useCallback(() => {
-    undoRepostMutate(true, {
-      onError: () => toast.show(t("post_card.menu.undo_repost_failed"), { variant: "error" }),
-    })
+    undoRepostMutate(true).catch(() => toast.show(t("post_card.menu.undo_repost_failed"), { variant: "error" }))
   }, [t, toast, undoRepostMutate])
 
   // The delete's optimistic update removes the row this menu belongs to, and TanStack drops per-call
@@ -135,10 +158,7 @@ function PostOverflowMenuContent({
     onBusyChange(true)
     deletePost(subjectId)
       .then(
-        () => {
-          toast.show(t("post_card.menu.deleted"))
-          onDeleted?.()
-        },
+        () => onDeleted?.(),
         () => toast.show(t("post_card.menu.delete_failed"), { variant: "error" }),
       )
       .finally(() => onBusyChange(false))
@@ -174,6 +194,13 @@ function PostOverflowMenuContent({
             },
           ]
         : []),
+      {
+        key: "save",
+        label: saved ? t("post_card.menu.unsave") : t("post_card.menu.save"),
+        icon: "Bookmark" as const,
+        disabled: save.isPending,
+        onPress: toggleSave,
+      },
       {
         key: "copy",
         label: t("post_card.menu.copy_link"),
@@ -233,8 +260,11 @@ function PostOverflowMenuContent({
       onOpenOriginal,
       onOpenPerson,
       runUndoRepost,
+      save.isPending,
+      saved,
       startReport,
       t,
+      toggleSave,
       undoRepost.isPending,
     ],
   )

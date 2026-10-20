@@ -2,31 +2,30 @@
   "add_media_a11y": "사진 또는 동영상 추가",
   "section": {
     "events": "내 이벤트",
-    "reports": "내 신고",
-    "show_more": "더 보기",
-    "show_more_count": "더 보기 ({{count}})",
-    "show_fewer": "접기"
+    "reports": "내 제보",
+    "show_more": "더 보기"
   },
   "pills": {
     "event": "이벤트",
-    "report": "신고",
-    "event_a11y": "이벤트 첨부",
-    "report_a11y": "신고 첨부"
+    "report": "내 신고",
+    "event_a11y": "내 이벤트 첨부",
+    "report_a11y": "내 신고 첨부",
+    "photo": "사진"
   },
   "empty_events": "참가하거나 주최하는 이벤트가 여기에 표시됩니다.",
   "empty_reports": "내가 제출한 신고가 여기에 표시돼요.",
   "mode": {
     "post": {
       "title": "새 게시물",
-      "placeholder": "우리 동네 소식을 공유해 보세요..."
+      "placeholder": "이웃에게 소식을 전해 보세요…"
     },
     "reply": {
       "title": "답글",
-      "placeholder": "답글을 작성하세요..."
+      "placeholder": "답글 쓰기…"
     },
     "quote": {
       "title": "게시물 인용",
-      "placeholder": "의견을 덧붙여 보세요..."
+      "placeholder": "코멘트 추가…"
     }
   },
   "quote": {
@@ -42,29 +41,29 @@
   "submit_error": "게시하지 못했어요. 다시 시도해 주세요.",
   "media_dropped": "일부 첨부 파일이 업로드를 완료하지 못했어요. 다시 추가해 주세요.",
   "reply": {
-    "placeholder_named": "답글을 남겨 보세요",
+    "placeholder_named": "답글 쓰기…",
     "context": "{{handle}}님에게 답글",
     "signed_out": "답글을 남기려면 로그인하세요",
-    "attach_a11y": "답글에 추가",
     "expand_a11y": "답글 작성",
     "chars_left": "{{count}}자 남음",
     "remove_event_a11y": "첨부한 이벤트 제거",
     "remove_report_a11y": "첨부한 신고 제거"
   },
   "attach": {
-    "title": "답글에 추가",
-    "photo": "사진 또는 동영상",
     "camera": "카메라",
-    "event": "이벤트 첨부",
     "report": "신고 첨부",
-    "back": "뒤로",
     "dismiss": "닫기"
   },
   "post_as": {
-    "label": "게시 주체",
+    "label": "게시자",
     "personal": "나",
     "a11y": "{{name}}(으)로 게시",
-    "group_a11y": "이 게시물의 작성 주체를 선택하세요"
+    "group_a11y": "누구 이름으로 게시할지 선택"
   },
-  "submit_error_restored": "게시물을 올리지 못했어요. 작성하던 내용은 작성 화면에 저장되어 있어요."
+  "submit_error_restored": "게시물을 올리지 못했어요. 작성하던 내용은 작성 화면에 저장되어 있어요.",
+  "launcher_a11y": "게시물 쓰기",
+  "signed_out": {
+    "title": "게시하려면 로그인하세요",
+    "body": "게시물은 내 이름으로 이웃의 피드에 표시돼요."
+  }
 }

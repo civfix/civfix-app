@@ -21,8 +21,14 @@ function tsxFiles(dir: string, out: string[] = []): string[] {
 
 const RESET_DEFINITION_SITES = new Set(["primitives/ModalCardSheet.tsx"])
 
+/**
+ * Frameless writing surfaces: the post composer's body is the screen's only field, autofocused, with no
+ * box to ring, so its insertion caret is the focus indicator (as in every compose screen of the kind).
+ */
+const CARET_ONLY_FIELDS = new Set(["bodies/postComposer/ComposerMessageField.tsx"])
+
 const fieldFiles = tsxFiles(SRC)
-  .filter((rel) => !RESET_DEFINITION_SITES.has(rel))
+  .filter((rel) => !RESET_DEFINITION_SITES.has(rel) && !CARET_ONLY_FIELDS.has(rel))
   .filter((rel) => /webInputReset/.test(strip(read(rel))))
 
 describe("a field that strips the UA focus ring must draw one of its own", () => {
@@ -53,7 +59,7 @@ describe("the focused-field recipe is ONE recipe", () => {
 
   it("no field re-states the recipe", () => {
     const restated = tsxFiles(SRC)
-      .concat(["bodies/search/searchStyles.ts", "bodies/conversation/composerStyles.ts", "bodies/postComposer/postComposerStyleParts.ts"])
+      .concat(["bodies/search/searchStyles.ts", "bodies/conversation/composerStyles.ts"])
       .filter((rel) => HOUSE.test(strip(read(rel))))
     expect(restated).toEqual([])
   })
@@ -66,7 +72,6 @@ describe("the focused-field recipe is ONE recipe", () => {
     ["bodies/DeleteAccountModal.tsx", "codeInputFocused"],
     ["primitives/BringInput.tsx", "inputRowFocused"],
     ["bodies/thread/ReplyComposer.tsx", "inputFocused"],
-    ["bodies/postComposer/postComposerStyleParts.ts", "inputSurfaceFocused"],
   ])("%s's %s takes the shared recipe", (rel, name) => {
     const src = strip(read(rel))
     expect(src).toMatch(new RegExp(`\\b${name}: inputFocusedStyle\\(t\\),`))

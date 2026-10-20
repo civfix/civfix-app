@@ -2,21 +2,14 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { sliceBetween } from "../../__tests__/sourceGuards"
 import type { TFunction } from "i18next"
-import { tokens } from "@civfix/tokens"
 import {
-  FEED_ROW_BATCH_MS,
-  FEED_ROW_ENTER_MS,
-  FEED_ROW_STAGGER_MAX_MS,
-  FEED_ROW_STAGGER_MS,
   buildFeedHeaderModel,
-  createFeedEntranceTracker,
   feedFooterState,
   feedViewState,
-  postDetailViewState,
 } from "../feedModel"
 
 const EN: Record<string, string> = {
-  "feed.title": "Your Feed",
+  "feed.title": "Feed",
 }
 
 const t = ((key: string) => {
@@ -26,47 +19,15 @@ const t = ((key: string) => {
 }) as unknown as TFunction
 
 describe("FeedBody feed model", () => {
-  it("titles the root from the catalog and offers a composer only to a signed-in reader", () => {
-    expect(buildFeedHeaderModel({ isAuthenticated: true, layout: "compact" }, t)).toEqual({
-      title: "Your Feed",
-      showComposer: true,
-      showInlineComposer: false,
-    })
-    for (const layout of ["compact", "expanded"] as const) {
-      const model = buildFeedHeaderModel({ isAuthenticated: false, layout }, t)
-      expect(model.showComposer).toBe(false)
-      expect(model.showInlineComposer).toBe(false)
-    }
+  it("titles the root with the nav label and offers the launcher only to a signed-in reader", () => {
+    expect(buildFeedHeaderModel({ isAuthenticated: true }, t)).toEqual({ title: "Feed", showLauncher: true })
+    expect(buildFeedHeaderModel({ isAuthenticated: false }, t).showLauncher).toBe(false)
   })
 
-  it("swaps the header glyph for the inline card when the shell is expanded", () => {
-    expect(buildFeedHeaderModel({ isAuthenticated: true, layout: "expanded" }, t)).toEqual({
-      title: "Your Feed",
-      showComposer: false,
-      showInlineComposer: true,
-    })
-  })
-
-  it("uses a 200ms ease-out transition unless reduced motion is enabled", () => {
-    expect(FEED_ROW_ENTER_MS).toBe(tokens.motion.dur.d2)
-    expect(tokens.motion.dur.d2).toBe(200)
-    expect(readFileSync(new URL("../feedModel.ts", import.meta.url), "utf8")).toContain(
-      "export const FEED_ROW_ENTER_MS = tokens.motion.dur.d2",
-    )
+  it("draws rows at once: no entrance stagger on the list or its header", () => {
     const feed = readFileSync(new URL("../FeedBody.tsx", import.meta.url), "utf8")
-    const timings = feed.match(/duration: FEED_ROW_ENTER_MS,\s*\n\s*easing: Easing\.out\(Easing\.cubic\)/g) ?? []
-    expect(timings).toHaveLength(1)
-    expect(feed).toMatch(
-      /useEntranceAnimation\(\{\s*\n\s*from: \{ translateY: HEADER_ENTER_RISE \},\s*\n\s*duration: FEED_ROW_ENTER_MS,/,
-    )
-    const entrance = readFileSync(new URL("../useEntranceAnimation.ts", import.meta.url), "utf8")
-    expect(entrance).toMatch(/duration,\s*\n\s*easing: Easing\.out\(Easing\.cubic\)/)
-    expect(entrance).toMatch(/if \(reducedMotion\) \{\s*\n\s*progress\.stopAnimation\(\)\s*\n\s*progress\.setValue\(1\)/)
-    expect(feed).toMatch(/if \(!plan\.animate \|\| reducedMotion\) \{\s*\n\s*progress\.stopAnimation\(\)\s*\n\s*progress\.setValue\(1\)/)
-  })
-
-  it("assembles a whole batch inside the ~350ms 'this list is here' threshold", () => {
-    expect(FEED_ROW_STAGGER_MAX_MS + FEED_ROW_ENTER_MS).toBeLessThanOrEqual(350)
+    expect(feed).not.toContain("useEntranceAnimation")
+    expect(feed).not.toContain("Animated")
   })
 
   it("derives loading, error, empty, and loaded states without hiding loaded posts", () => {
@@ -77,87 +38,13 @@ describe("FeedBody feed model", () => {
   })
 })
 
-describe("feed row entrance tracker", () => {
-  it("animates a post exactly once, however often virtualization remounts its row", () => {
-    const tracker = createFeedEntranceTracker()
-    expect(tracker.hasShown("p1")).toBe(false)
-    expect(tracker.claim("p1", 1_000)).toEqual({ animate: true, delay: 0 })
-    expect(tracker.hasShown("p1")).toBe(true)
-    expect(tracker.claim("p1", 9_000)).toEqual({ animate: false, delay: 0 })
-  })
-
-  it("staggers rows windowed in the same batch", () => {
-    const tracker = createFeedEntranceTracker()
-    expect(tracker.claim("p1", 1_000).delay).toBe(0)
-    expect(tracker.claim("p2", 1_000).delay).toBe(FEED_ROW_STAGGER_MS)
-    expect(tracker.claim("p3", 1_010).delay).toBe(FEED_ROW_STAGGER_MS * 2)
-  })
-
-  it("caps the stagger so no row in one batch waits longer than the cap", () => {
-    const tracker = createFeedEntranceTracker()
-    const delays = Array.from({ length: 12 }, (_, i) => tracker.claim(`p${i}`, 1_000).delay)
-    expect(Math.max(...delays)).toBe(FEED_ROW_STAGGER_MAX_MS)
-  })
-
-  it("restarts the stagger at zero for a batch windowed later in the scroll", () => {
-    const tracker = createFeedEntranceTracker()
-    for (let i = 0; i < 8; i++) tracker.claim(`first-${i}`, 1_000)
-    expect(tracker.claim("later", 1_000 + FEED_ROW_BATCH_MS + 1).delay).toBe(0)
-    expect(tracker.claim("later-2", 1_000 + FEED_ROW_BATCH_MS + 1).delay).toBe(FEED_ROW_STAGGER_MS)
-  })
-})
-
-describe("the feed header's compose control", () => {
+describe("the feed's one way in to writing", () => {
   const FEED_SOURCE = readFileSync(new URL("../FeedBody.tsx", import.meta.url), "utf8")
-  const INBOX_SOURCE = readFileSync(new URL("../MessagingListBody.tsx", import.meta.url), "utf8")
-  const BUTTON_SOURCE = readFileSync(new URL("../HeaderIconButton.tsx", import.meta.url), "utf8")
 
-  const actionsRow = (src: string) => {
-    return sliceBetween(src, "<View style={styles.headerActions}>", "</View>")
-  }
-
-  it("is the shared header icon button on both roots, not a bespoke pill on one of them", () => {
-    expect(FEED_SOURCE).toContain(
-      '<HeaderIconButton icon="Plus" label={composeLabel} onPress={openComposer} />',
-    )
-    expect(INBOX_SOURCE).toContain('icon="SquarePen"')
-    for (const src of [FEED_SOURCE, INBOX_SOURCE]) {
-      expect(src).toContain('import { HeaderIconButton } from "./HeaderIconButton"')
-    }
-    expect(FEED_SOURCE).not.toContain("composeButton")
-    expect(FEED_SOURCE).not.toContain("composeLabel:")
-    expect(FEED_SOURCE).not.toContain("iconMap.Megaphone")
-    expect(INBOX_SOURCE).not.toContain("composeBtn")
-  })
-
-  it("keeps the composer's own label behind the glyph", () => {
-    expect(FEED_SOURCE).toContain('const composeLabel = useT("nav").t("title.post_composer")')
-    expect(INBOX_SOURCE).toContain('label={t("new_menu.a11y")}')
-  })
-
-  it("sits immediately LEFT of the profile button, on Home and in the inbox alike", () => {
-    const roots: ReadonlyArray<[string, string]> = [
-      [FEED_SOURCE, "<HeaderIconButton"],
-      [INBOX_SOURCE, "<ComposeButton />"],
-    ]
-    for (const [src, compose] of roots) {
-      const row = actionsRow(src)
-      expect(row).toContain(compose)
-      expect(row).toContain("<HeaderProfileButton />")
-      expect(row.indexOf(compose)).toBeLessThan(row.indexOf("<HeaderProfileButton />"))
-    }
-  })
-
-  it("draws the one 44pt control the profile button and every other top row use", () => {
-    const controls = readFileSync(new URL("../../primitives/headerControls.ts", import.meta.url), "utf8")
-    expect(controls).toContain("export const HEADER_CONTROL_SIZE = 44")
-    expect(controls).toContain('export const HEADER_GLYPH_SIZE = "lg" satisfies IconSize')
-    expect(controls).toContain("export const HEADER_AVATAR_SIZE = 32")
-    expect(BUTTON_SOURCE).toContain("<IconButton")
-    expect(BUTTON_SOURCE).toContain("glyph={HEADER_GLYPH_SIZE}")
-    const profile = readFileSync(new URL("../HeaderProfileButton.tsx", import.meta.url), "utf8")
-    expect(profile).toContain("HEADER_BADGED_AVATAR_SIZE : HEADER_AVATAR_SIZE")
-    expect(profile).toContain("width: HEADER_CONTROL_SIZE")
+  it("is the launcher row on both layouts, with no glyph-only compose button in the header", () => {
+    expect(FEED_SOURCE).toContain("{headerModel.showLauncher ? (")
+    expect(FEED_SOURCE).toContain("<InlineComposer />")
+    expect(FEED_SOURCE).not.toContain("HeaderIconButton")
     expect(FEED_SOURCE).toContain("minHeight: HEADER_CONTROL_SIZE")
   })
 })
@@ -268,23 +155,7 @@ describe("the feed footer after a failed page", () => {
     const footer = sliceBetween(source, "const footer = useMemo(", "const contentStyle")
     expect(footer).toContain('footerState === "load-more-failed"')
     expect(footer).toContain('title={t("feed.load_more_error")}')
-    expect(footer).toContain("onAction={loadMore}")
+    expect(footer).toContain("onRetry={loadMore}")
     expect(source).toContain("isFetchNextPageError: feed.isFetchNextPageError")
-  })
-})
-
-describe("the post detail screen's states", () => {
-  it("reads a pending query as loading and only a real failure (or no id) as an error", () => {
-    expect(postDetailViewState({ hasId: true, hasData: false, isError: false })).toBe("loading")
-    expect(postDetailViewState({ hasId: true, hasData: false, isError: true })).toBe("error")
-    expect(postDetailViewState({ hasId: false, hasData: false, isError: false })).toBe("error")
-    expect(postDetailViewState({ hasId: true, hasData: true, isError: true })).toBe("ready")
-  })
-
-  it("offers a retry on the error", () => {
-    const source = readFileSync(new URL("../PostDetailBody.tsx", import.meta.url), "utf8")
-    expect(source).toContain("postDetailViewState(")
-    expect(source).toContain("onAction={id ? () => void query.refetch() : undefined}")
-    expect(source).not.toContain("query.isLoading || query.isError || !query.data")
   })
 })

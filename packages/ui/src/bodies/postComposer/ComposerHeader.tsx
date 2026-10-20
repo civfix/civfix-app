@@ -1,11 +1,16 @@
 import React from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 import type { TFunction } from "i18next"
-import { focusRingProps, useTheme } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
+import { makeThemedStyles } from "../../theme"
+import { ScreenHeader } from "../../shell/ScreenHeader"
+import { Button } from "../../primitives/Button"
 import type { PostComposerModel } from "../postComposerModel"
 import { usePostComposerStyles } from "./postComposerStyles"
 
+/**
+ * The composer's toolbar is the shared detail header used as a form header: close at the start, the task
+ * as the title, and the one primary action (Post) at the end where the thumb and eye expect to send.
+ */
 export function ComposerHeader({
   presentation,
   t,
@@ -17,36 +22,38 @@ export function ComposerHeader({
   presentation: PostComposerModel
   t: TFunction
   onClose: () => void
-  onSubmit: () => void
+  /** Absent when posting is impossible (a guest), so the header offers no action that cannot work. */
+  onSubmit?: () => void
   submitDisabled: boolean
   posting: boolean
 }) {
   const styles = usePostComposerStyles()
-  const th = useTheme()
+  const own = useStyles()
   return (
     <View style={styles.header}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("close_a11y")}
-        onPress={onClose}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.closeButton, pressed ? styles.buttonPressed : null]}
-      >
-        <Icon icon={iconMap.Close} size="md" color={th.colors.text} />
-      </Pressable>
-      <View pointerEvents="none" style={styles.headerTitleWrap}>
-        <Text variant="title3" accessibilityRole="header" style={styles.headerTitle}>{presentation.title}</Text>
-      </View>
-      <View style={styles.headerSpacer} />
-      <Pressable
-        accessibilityRole="button"
-        onPress={onSubmit}
-        disabled={submitDisabled}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.postButton, submitDisabled ? styles.postButtonDisabled : null, pressed ? styles.buttonPressed : null]}
-      >
-        <Text style={[styles.postButtonText, submitDisabled ? styles.postButtonTextDisabled : null]}>{posting ? t("action.posting") : presentation.submitLabel}</Text>
-      </Pressable>
+      <ScreenHeader
+        title={presentation.title}
+        leading="close"
+        onBack={onClose}
+        backLabel={t("close_a11y")}
+        trailing={
+          onSubmit ? (
+            <Button
+              label={presentation.submitLabel}
+              onPress={onSubmit}
+              size="compact"
+              loading={posting}
+              disabled={submitDisabled && !posting}
+              style={own.submit}
+            />
+          ) : undefined
+        }
+      />
     </View>
   )
 }
+
+const useStyles = makeThemedStyles((t) => ({
+  // The header's trailing slot hangs icon buttons into the gutter; a labelled button keeps the gutter.
+  submit: { marginRight: t.space["3"] },
+}))

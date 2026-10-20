@@ -49,10 +49,12 @@ describe("the thread surfaces open their photos in the lightbox", () => {
   for (const rel of ["../thread/ThreadFocalPost.tsx", "../thread/ThreadReplyRow.tsx"]) {
     const source = code(read(rel))
 
-    it(`${rel} hands every media grid an onPressItem`, () => {
-      const grids = source.match(/<PostMediaGrid[^>]*\/>/g) ?? []
+    it(`${rel} hands the shared attachments its lightbox opener`, () => {
+      expect(source).toMatch(/<PostAttachments[\s\S]*?onOpenMedia=\{openMedia\}/)
+      const attachments = code(read("../post/PostAttachments.tsx"))
+      const grids = attachments.match(/<PostMediaGrid[\s\S]*?\/>/g) ?? []
       expect(grids.length).toBeGreaterThan(0)
-      for (const grid of grids) expect(grid, rel).toContain("onPressItem={openMedia}")
+      for (const grid of grids) expect(grid).toContain("onPressItem={onOpenMedia}")
     })
 
     it(`${rel} builds the lightbox items once per media array`, () => {

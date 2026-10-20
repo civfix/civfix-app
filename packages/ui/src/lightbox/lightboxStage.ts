@@ -28,9 +28,17 @@ export interface LightboxMediaWidthInput {
   windowHeight: number
 }
 
+/** Below this window width a photo runs edge to edge: on a phone every point of width is detail. */
+export const LIGHTBOX_EDGE_TO_EDGE_BELOW = 600
+
+export function lightboxEdgeToEdge(windowWidth: number): boolean {
+  return windowWidth < LIGHTBOX_EDGE_TO_EDGE_BELOW
+}
+
 export function lightboxMediaWidth({ ratio, windowWidth, windowHeight }: LightboxMediaWidthInput): number {
   const safeRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : LIGHTBOX_FALLBACK_ASPECT_RATIO
-  const byWidth = Math.min(windowWidth, LIGHTBOX_STAGE_MAX_WIDTH) - LIGHTBOX_STAGE_PADDING_X * 2
+  const padX = lightboxEdgeToEdge(windowWidth) ? 0 : LIGHTBOX_STAGE_PADDING_X
+  const byWidth = Math.min(windowWidth, LIGHTBOX_STAGE_MAX_WIDTH) - padX * 2
   const byHeight = (windowHeight - LIGHTBOX_STAGE_PADDING_Y * 2) * safeRatio
   return Math.max(1, Math.min(byWidth, byHeight))
 }

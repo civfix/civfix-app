@@ -1,16 +1,15 @@
 import React from "react"
 import {
   Platform,
-  Pressable,
   StyleSheet,
   View,
   type FlatListProps,
   type LayoutChangeEvent,
   type ListRenderItemInfo,
 } from "react-native"
-import type { PostDTO } from "@civfix/contract"
-import { focusRingProps, makeThemedStyles } from "../theme"
-import { Text, iconMap } from "../typography"
+import { ErrorCode, appErrorCode, type PostDTO } from "@civfix/contract"
+import { makeThemedStyles } from "../theme"
+import { iconMap } from "../typography"
 import { usePost, usePostReplies } from "../data/hooks/posts"
 import { useAuthState, useRequireAuth } from "../data"
 import { useT } from "../i18n"
@@ -23,7 +22,7 @@ import {
   useScrollHost,
   type ScrollHostListHandle,
 } from "../shell/ScrollHost"
-import { SignInPrompt } from "../primitives/StateView"
+import { EmptyState } from "../primitives/StateView"
 import { useViewerDraftGeneration } from "../viewerScope"
 import { ReplyComposer, type ReplyComposerHandle } from "./thread/ReplyComposer"
 import { ThreadEmptyReplies } from "./thread/ThreadEmptyReplies"
@@ -33,6 +32,7 @@ import { buildThreadRows, type ThreadRow } from "./thread/threadModel"
 import { keyboardDismissModeFor } from "./keyboardDismissMode"
 import { POST_LIST_END_REACHED_THRESHOLD } from "./feedModel"
 import { DetailBodyHeader } from "./DetailBodyHeader"
+import { REPLY_AVATAR } from "./post/postLayout"
 
 const KEYBOARD_DISMISS_MODE = keyboardDismissModeFor(Platform.OS)
 
@@ -88,6 +88,7 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
   const styles = useStyles()
   const { t } = useT("home-feed")
   const back = useNavStore((state) => state.back)
+  const collapseToParent = useNavStore((state) => state.collapseToParent)
   const { isAuthenticated } = useAuthState()
   const requireAuth = useRequireAuth()
   const post = usePost(id)
@@ -178,18 +179,17 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
   const listFooter = React.useMemo(
     () =>
       isFetchingNextPage ? (
-        <Text style={styles.footerText}>{t("thread.loading")}</Text>
+        <ThreadRepliesSkeleton />
       ) : replies.isError ? (
-        <View style={styles.errorBlock}>
-          <Text variant="body" style={styles.errorText}>{t("thread.replies_error")}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void refetchReplies()}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.retryPill, pressed ? styles.pressed : null]}
-          >
-            <Text variant="footnoteStrong" style={styles.retryText}>{t("thread.retry")}</Text>
-          </Pressable>
+        <View style={styles.inset}>
+          <EmptyState
+            kind="error"
+            variant="inline"
+            icon={iconMap.CloudOff}
+            title={t("thread.replies_error")}
+            body={t("feed.error_body")}
+            onRetry={() => void refetchReplies()}
+          />
         </View>
       ) : (
         <View style={styles.footerPad} />
@@ -197,14 +197,29 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
     [isFetchingNextPage, replies.isError, refetchReplies, styles, t],
   )
 
+  const signIn = React.useCallback(
+    () => requireAuth(() => undefined, { next: pathForEntry({ kind: "post-thread", id }) }),
+    [requireAuth, id],
+  )
   const listEmpty = React.useMemo(
     () =>
-      replies.isLoading ? (
+      !isAuthenticated ? (
+        post.data ? (
+          <View style={styles.inset}>
+            <EmptyState
+              variant="inline"
+              title={t("thread.signed_out_title")}
+              body={t("thread.signed_out_body")}
+              cta={{ label: t("thread.sign_in"), onPress: signIn }}
+            />
+          </View>
+        ) : null
+      ) : replies.isLoading ? (
         <ThreadRepliesSkeleton />
       ) : post.data && !replies.isError ? (
         <ThreadEmptyReplies />
       ) : null,
-    [replies.isLoading, replies.isError, post.data],
+    [isAuthenticated, signIn, styles, t, replies.isLoading, replies.isError, post.data],
   )
 
   const header = (
@@ -216,16 +231,16 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
     />
   )
 
-  if (!isAuthenticated) {
+  if (post.isError && appErrorCode(post.error) === ErrorCode.NOT_FOUND) {
+    // A retry cannot bring back a deleted post, so the way out is the feed, not "Try again".
     return (
       <View style={styles.root}>
         {header}
-        <SignInPrompt
-          icon={iconMap.MessageCircle}
-          title={t("thread.signed_out_title")}
-          body={t("thread.signed_out_body")}
+        <EmptyState
           variant="detail"
-          onSignIn={() => requireAuth(() => undefined, { next: pathForEntry({ kind: "post-thread", id }) })}
+          title={t("thread.post_gone")}
+          body={t("thread.post_gone_body")}
+          cta={{ label: t("thread.back_to_feed"), onPress: collapseToParent }}
         />
       </View>
     )
@@ -235,17 +250,14 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
     return (
       <View style={styles.root}>
         {header}
-        <View style={styles.errorBlock}>
-          <Text variant="body" style={styles.errorText}>{t("thread.post_error")}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void post.refetch()}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.retryPill, pressed ? styles.pressed : null]}
-          >
-            <Text variant="footnoteStrong" style={styles.retryText}>{t("thread.retry")}</Text>
-          </Pressable>
-        </View>
+        <EmptyState
+          kind="error"
+          variant="detail"
+          icon={iconMap.CloudOff}
+          title={t("thread.post_error")}
+          body={t("thread.post_error_body")}
+          onRetry={() => void post.refetch()}
+        />
       </View>
     )
   }
@@ -272,7 +284,7 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
           windowSize={7}
         />
       </ScrollHostProvider>
-      {post.data ? (
+      {post.data && isAuthenticated ? (
         <ReplyComposer
           key={draftGeneration}
           ref={composerRef}
@@ -290,47 +302,19 @@ const useStyles = makeThemedStyles((t) => ({
   list: { flex: 1, minHeight: 0 },
   listContent: { flexGrow: 1, paddingBottom: t.space["2"] },
   footerPad: { height: t.space["2"] },
-  footerText: {
-    paddingVertical: t.space["4"],
-    textAlign: "center",
-    color: t.colors.text3,
-    fontFamily: t.fontFamily.bodyRegular,
-  },
-  errorBlock: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["4"],
-  },
-  errorText: {
-    flexShrink: 1,
-    color: t.colors.text2,
-  },
-  retryPill: {
-    minHeight: 36,
-    justifyContent: "center",
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-  },
-  retryText: {
-    color: t.colors.text2,
-  },
-  pressed: { opacity: 0.7 },
+  inset: { paddingHorizontal: t.space["4"] },
   skeletonRow: {
     flexDirection: "row",
-    gap: t.space["2"],
+    gap: t.space["3"],
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["3"],
-    paddingBottom: t.space["2"],
+    paddingVertical: t.space["3"],
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.separator,
   },
   skeletonAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.lg,
+    width: REPLY_AVATAR,
+    height: REPLY_AVATAR,
+    borderRadius: t.radius.pill,
     backgroundColor: t.colors.fill,
   },
   skeletonContent: {
@@ -339,10 +323,11 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["1"],
   },
   skeletonBar: {
-    borderRadius: t.radius.sm,
+    height: t.space["3"],
+    borderRadius: t.radius.xs,
     backgroundColor: t.colors.fill,
   },
-  skeletonMeta: { height: 14, width: 100 },
-  skeletonLineFull: { height: 21, width: "100%" },
-  skeletonLineShort: { height: 21, width: "55%" },
+  skeletonMeta: { width: 100 },
+  skeletonLineFull: { width: "100%" },
+  skeletonLineShort: { width: "55%" },
 }))

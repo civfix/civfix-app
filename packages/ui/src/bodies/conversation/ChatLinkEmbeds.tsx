@@ -17,6 +17,7 @@ import { linkedRefToCardData, reportToCardData } from "../linkedReportCards"
 import { localReportThumb } from "../localReportThumbs"
 import { PostMediaGrid } from "../PostMediaGrid"
 import { buildPostIdentity } from "../postCardModel"
+import { EmbeddedPostHeader } from "../EmbeddedPost"
 import { useListTimeAgo } from "../useListTimeAgo"
 import { normalizeHandle } from "../mentionText"
 import { useEmbedGate } from "./chatEmbedScope"
@@ -26,7 +27,7 @@ const EMBED_CARD_WIDTH = 260
 
 const EMBED_RESERVED_HEIGHT: Record<CivfixLinkKind, number> = {
   report: 64,
-  event: 68,
+  event: 64,
   post: 88,
   person: 64,
   org: 64,
@@ -181,8 +182,6 @@ function PostEmbedCard({
   )
   const body = post.body?.trim() || post.repostOf?.excerpt || ""
   const media = post.media ?? []
-  const byline = identity.handleLabel ?? identity.viaLabel
-  const time = timeAgo(post.createdAt)
   const linkedEvent = post.event ?? post.repostOf?.event ?? null
   const linkedReport = post.report ?? post.repostOf?.report ?? null
   const eventCard = linkedEvent && !embeddedKeys.has(`event:${linkedEvent.id}`) ? linkedEvent : null
@@ -209,43 +208,14 @@ function PostEmbedCard({
         state.pressed ? styles.pressed : null,
       ]}
     >
-      <View style={styles.identityRow}>
-        <Avatar
-          name={identity.avatarName}
-          seed={identity.avatarSeed}
-          photoUrl={identity.avatarUrl}
-          gradient={identity.avatarGradient}
-          size={40}
-          {...(identity.organization ? { style: styles.orgAvatar } : {})}
-          decorative
-        />
-        <View style={styles.identityCol}>
-          <View style={styles.headerRow}>
-            <Text variant="headline" numberOfLines={1} style={styles.name}>
-              {identity.name}
-            </Text>
-            {identity.official ? <VerifiedBadge size="sm" /> : null}
-            {identity.affiliation ? (
-              <OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />
-            ) : null}
-          </View>
-          <View style={styles.headerRow}>
-            {byline ? (
-              <Text variant="footnote" numberOfLines={1} style={styles.meta}>
-                {byline}
-              </Text>
-            ) : null}
-            <Text variant="footnote" style={[styles.meta, styles.metaFixed]}>{byline ? `· ${time}` : time}</Text>
-          </View>
-        </View>
-      </View>
+      <EmbeddedPostHeader identity={identity} createdAt={post.createdAt} timeAgo={timeAgo} />
       {body.length > 0 ? (
         <Text variant="body" numberOfLines={4} color={th.colors.text} style={styles.body}>
           {body}
         </Text>
       ) : null}
       {media.length > 0 ? (
-        <PostMediaGrid media={media} radius={th.radius.md} maxHeight={POST_EMBED_MEDIA_MAX_HEIGHT} />
+        <PostMediaGrid media={media} radius={th.radius.sm} maxHeight={POST_EMBED_MEDIA_MAX_HEIGHT} />
       ) : null}
       {eventCard ? (
         <LinkedEventCard
@@ -509,13 +479,6 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 1,
     ...t.type.body,
     color: t.colors.text,
-  },
-  meta: {
-    flexShrink: 1,
-    color: t.colors.text2,
-  },
-  metaFixed: {
-    flexShrink: 0,
   },
   body: {
     ...t.type.body,

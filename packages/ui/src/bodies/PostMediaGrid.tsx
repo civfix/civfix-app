@@ -52,7 +52,7 @@ export function PostMediaGrid({ media, t, radius, maxHeight, onPressItem }: Post
             kind={item.kind}
             posterUri={item.thumbUrl}
             thumbUri={postMediaGridThumbUri(item, split)}
-            aspectRatio={split ? 1 : mediaAspect(item)}
+            aspectRatio={split ? (items.length === 3 && index === 2 ? 2 : 1) : mediaAspect(item)}
             alt={label}
             style={frame}
           />
@@ -94,8 +94,11 @@ const styles = StyleSheet.create({
   mediaCellFull: {
     width: "100%",
   },
+  // Two to a row from a 40% basis, growing into the gap, so a pair always fits; a third photo has the row to
+  // itself (2:1, the height of the squares above). A fixed 49% plus the gap overflowed and stacked every photo.
   mediaCellSplit: {
-    width: "49%",
+    flexGrow: 1,
+    flexBasis: "40%",
   },
   pressed: {
     opacity: 0.86,

@@ -5,18 +5,18 @@ import de from "../../i18n/locales/de/home-feed.json"
 import ko from "../../i18n/locales/ko/home-feed.json"
 
 /**
- * Every `home-feed` key PostDetailBody and SavedPostsBody read must exist in all four shipped locales; a
+ * Every `home-feed` key the post thread and SavedPostsBody read must exist in all four shipped locales; a
  * missing one renders the raw key string to the user.
  */
 const KEYS = [
-  ["thread", "loading_post"],
   ["thread", "post_error"],
-  ["thread", "loading"],
-  ["thread", "view_conversation"],
+  ["thread", "post_error_body"],
+  ["thread", "replies_error"],
   ["saved", "loading"],
   ["saved", "error"],
+  ["saved", "empty_title"],
   ["saved", "empty"],
-  ["saved", "load_more"],
+  ["saved", "load_more_error"],
 ] as const
 
 const CATALOGS: Record<string, Record<string, unknown>> = { en, es, de, ko }

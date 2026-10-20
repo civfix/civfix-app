@@ -10,10 +10,21 @@ export interface ComposerThumbsProps {
   attachments: PendingAttachment[]
   onRemove: (id: string) => void
   singleRow?: boolean
+  /**
+   * `compact` for bars with no room (chat, reply); `preview` on the full composer, large enough to check the
+   * photo the post will show at full width.
+   */
+  size?: "compact" | "preview"
   style?: StyleProp<ViewStyle>
 }
 
-export function ComposerThumbs({ attachments, onRemove, singleRow = false, style }: ComposerThumbsProps) {
+export function ComposerThumbs({
+  attachments,
+  onRemove,
+  singleRow = false,
+  size = "compact",
+  style,
+}: ComposerThumbsProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("common")
@@ -21,13 +32,13 @@ export function ComposerThumbs({ attachments, onRemove, singleRow = false, style
   return (
     <View style={[styles.thumbs, singleRow ? styles.thumbsSingleRow : null, style]}>
       {attachments.map((a, index) => (
-        <View key={a.id} style={styles.thumb}>
+        <View key={a.id} style={size === "preview" ? styles.thumbPreview : styles.thumb}>
           <MediaPreview
             uri={a.uri}
             kind={a.kind}
             posterUri={a.posterUri ?? null}
             aspectRatio={1}
-            style={styles.thumbMedia}
+            style={[styles.thumbMedia, size === "preview" ? styles.thumbPreview : null]}
           />
           {!a.uploadId ? (
             <View style={styles.thumbUploading}>
@@ -51,6 +62,7 @@ export function ComposerThumbs({ attachments, onRemove, singleRow = false, style
 }
 
 const THUMB_SIZE = 64
+const THUMB_PREVIEW_SIZE = 112
 const THUMB_REMOVE_SIZE = 22
 const THUMB_REMOVE_HIT_SLOP = {
   top: 0,
@@ -71,6 +83,10 @@ const useStyles = makeThemedStyles((t) => ({
   thumb: {
     width: THUMB_SIZE,
     height: THUMB_SIZE,
+  },
+  thumbPreview: {
+    width: THUMB_PREVIEW_SIZE,
+    height: THUMB_PREVIEW_SIZE,
   },
   thumbMedia: {
     width: THUMB_SIZE,

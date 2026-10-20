@@ -1,38 +1,25 @@
 import React from "react"
-import { Pressable, StyleSheet, View } from "react-native"
+import { Platform, StyleSheet, View } from "react-native"
 import type { TFunction } from "i18next"
 import type { PostDTO, PostRefDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, categoryColor, categoryWash, focusRingProps } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
+import { makeThemedStyles, useTheme } from "../../theme"
+import { Text, Icon, ICON_SIZE, iconMap } from "../../typography"
 import { useLocale, useT } from "../../i18n"
-import { Avatar } from "../../primitives/Avatar"
-import { OrgAffiliationBadge } from "../../primitives/OrgAffiliationBadge"
-import { VerifiedBadge } from "../../primitives/VerifiedBadge"
 import { PostActionBar } from "../../primitives/PostActionBar"
-import {
-  formatPostActionCount,
-  postActionGlyphInset,
-  postActionLayout,
-} from "../../primitives/postActionModel"
+import { SectionHeader } from "../../primitives/SectionHeader"
 import type { DetailEntry } from "../../nav/types"
 import { EmbeddedPost } from "../EmbeddedPost"
-import { LinkedEventCard } from "../LinkedEventCard"
-import { LinkedReportCard } from "../LinkedReportCard"
-import { localReportThumb } from "../localReportThumbs"
-import { PostMediaGrid } from "../PostMediaGrid"
-import { PostOverflowButton } from "../../primitives/PostOverflowButton"
-import {
-  buildPostCardModel,
-  identityA11yLabel,
-  repostSubjectAuthorId,
-  splitPostBodyMentions,
-} from "../postCardModel"
+import { buildComposerQuoteRef } from "../postComposerModel"
+import { buildPostCardModel, repostSubjectAuthorId } from "../postCardModel"
 import { PostOverflowMenu } from "../PostOverflowMenu"
 import { usePostRowActions } from "../postCardActions"
 import { focalTimestamp } from "../relativeTime"
 import { normalizeHandle } from "../mentionText"
 import { useListTimeAgo } from "../useListTimeAgo"
-import { buildFocalPostStats } from "./threadModel"
+import { PostAttachments } from "../post/PostAttachments"
+import { PostByline } from "../post/PostByline"
+import { PostText } from "../post/PostText"
+import { POST_AVATAR } from "../post/postLayout"
 
 export type ThreadFocalParent = PostDTO | PostRefDTO | null
 
@@ -51,17 +38,19 @@ function parentDeleted(parent: NonNullable<ThreadFocalParent>): boolean {
 function ReplyToLine({
   parent,
   t,
+  timeAgo,
   openEntry,
 }: {
   parent: NonNullable<ThreadFocalParent>
   t: TFunction
+  timeAgo: (iso: string) => string
   openEntry: (entry: DetailEntry) => void
 }) {
   const styles = useStyles()
   const th = useTheme()
   if (parentDeleted(parent)) {
     return (
-      <Text variant="caption" color={th.colors.text3} numberOfLines={1} style={styles.replyToLine}>
+      <Text variant="footnote" numberOfLines={1}>
         {t("thread.parent_unavailable")}
       </Text>
     )
@@ -71,41 +60,38 @@ function ReplyToLine({
   const label = handle
     ? t("thread.replying_to", { handle: `@${handle}` })
     : t("thread.replying_to_name", { name: author?.name ?? t("post_card.deleted_account") })
+  const openParent = () => openEntry({ kind: "post-thread", id: parent.id })
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={12}
-      onPress={() => openEntry({ kind: "post-thread", id: parent.id })}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.replyToPress, pressed ? styles.pressed : null]}
-    >
-      <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
+    <View style={styles.parent}>
+      <View style={styles.replyTo}>
+        <Icon icon={iconMap.CornerUpLeft} size="sm" color={th.colors.text2} />
+        <Text variant="footnote" numberOfLines={1} style={styles.shrink}>
+          {label}
+        </Text>
+      </View>
+      <EmbeddedPost
+        post={"excerpt" in parent ? parent : buildComposerQuoteRef(parent)}
+        t={t}
+        timeAgo={timeAgo}
+        showMedia={false}
+        onPress={openParent}
+      />
+    </View>
   )
 }
 
-export function ThreadFocalPost({
-  post,
-  parent,
-  onFocusComposer,
-  onOpenEntry,
-  onDeleted,
-}: ThreadFocalPostProps) {
+/**
+ * The open post: the same anatomy as its row in the feed (byline, words, attachments, actions), with the
+ * whole body, the exact time instead of an age, and the counts on the actions themselves. A repost opens on
+ * its original, framed as the post it quotes. The replies follow under their own header.
+ */
+export function ThreadFocalPost({ post, parent, onFocusComposer, onOpenEntry, onDeleted }: ThreadFocalPostProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("home-feed")
   const { locale } = useLocale()
   const timeAgo = useListTimeAgo()
   const model = React.useMemo(() => buildPostCardModel(post, t, { timeAgo }), [post, t, timeAgo])
-  const stats = React.useMemo(() => buildFocalPostStats(post.counts, t), [post.counts, t])
-  const bodySegments = React.useMemo(
-    () => splitPostBodyMentions(post.body ?? "", post.mentions),
-    [post.body, post.mentions],
-  )
-  const isFix = model.variant === "fix-confirmed"
   const isRepost = model.variant === "repost" && model.embeddedPost != null
   const identity = model.identity
   const { openEntry, openPerson, onQuote, openIdentity, openActingPerson, menu, media, openMedia } =
@@ -120,190 +106,69 @@ export function ThreadFocalPost({
     [isRepost, embedded, openEntry],
   )
   const timestamp = focalTimestamp(post.createdAt, locale)
-  const timestampLine = post.editedAt != null ? `${timestamp} · ${t("thread.edited")}` : timestamp
 
   return (
     <View style={styles.root}>
-      {parent ? <ReplyToLine parent={parent} t={t} openEntry={openEntry} /> : null}
+      {parent ? <ReplyToLine parent={parent} t={t} timeAgo={timeAgo} openEntry={openEntry} /> : null}
 
       {model.repostAttribution ? (
         <View style={styles.repostAttribution}>
           <Icon icon={iconMap.Repeat2} size="sm" color={th.colors.text2} />
-          <Text variant="caption" color={th.colors.text2} style={styles.repostAttributionText}>
+          <Text variant="footnote" numberOfLines={1} style={styles.shrink}>
             {model.repostAttribution}
           </Text>
         </View>
       ) : null}
 
-      <View style={styles.authorRow}>
-        <Pressable
-          onPress={openIdentity}
-          accessibilityRole="button"
-          accessibilityLabel={identityA11yLabel(identity, t)}
-          hitSlop={5}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.authorTarget, pressed ? styles.pressed : null]}
-        >
-          <Avatar
-            name={identity.avatarName}
-            seed={identity.avatarSeed}
-            photoUrl={identity.avatarUrl}
-            gradient={identity.avatarGradient}
-            size={44}
-            {...(identity.organization ? { style: styles.orgAvatar } : {})}
-            decorative
-          />
-          <View style={styles.authorCopy}>
-            <View style={styles.nameRow}>
-              <Text variant="title3" numberOfLines={1} style={styles.authorName}>
-                {identity.name}
-              </Text>
-              {identity.official ? <VerifiedBadge size="sm" /> : null}
-              {identity.affiliation ? (
-                <OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />
-              ) : null}
-            </View>
-            {identity.handleLabel ? (
-              <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
-                {identity.handleLabel}
-              </Text>
-            ) : null}
-          </View>
-        </Pressable>
+      <PostByline
+        identity={identity}
+        t={t}
+        detail={identity.viaLabel ? null : identity.handleLabel}
+        avatarSize={POST_AVATAR}
+        onOpenIdentity={openIdentity}
+        onOpenActingPerson={openActingPerson}
+        menu={{ label: t("post_card.more_a11y"), onPress: openMenu, buttonRef: menuTrigger.ref, open: menuOpen }}
+      />
 
-        <PostOverflowButton
-          label={t("post_card.more_a11y")}
-          onPress={openMenu}
-          buttonRef={menuTrigger.ref}
-          expanded={menuOpen}
+      {isRepost && embedded ? (
+        <EmbeddedPost
+          post={embedded}
+          t={t}
+          timeAgo={timeAgo}
+          onPress={() => openEntry({ kind: "post-thread", id: embedded.id })}
         />
-      </View>
-
-      {identity.viaLabel ? (
-        <Pressable
-          onPress={openActingPerson}
-          disabled={!identity.personId}
-          accessibilityRole="button"
-          accessibilityLabel={t("post_card.profile_a11y", { name: identity.personName })}
-          hitSlop={5}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.viaRow, pressed ? styles.pressed : null]}
-        >
-          <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
-            {identity.viaLabel}
-          </Text>
-        </Pressable>
-      ) : null}
-
-      {!isFix && !isRepost && bodySegments.length > 0 ? (
-        <Text variant="body" style={styles.body}>
-          {bodySegments.map((segment, index) =>
-            segment.kind === "mention" ? (
-              <Text variant="title2"
-                key={`${segment.userId}-${index}`}
-                style={styles.bodyMention}
-                accessibilityRole="link"
-                onPress={() => openPerson(segment.userId)}
-              >
-                {segment.text}
-              </Text>
-            ) : (
-              segment.text
-            ),
-          )}
-        </Text>
-      ) : null}
-
-      {!isFix && !isRepost && media.length > 0 ? (
-        <View style={styles.block}>
-          <PostMediaGrid media={media} t={t} radius={18} maxHeight={320} onPressItem={openMedia} />
-        </View>
-      ) : null}
-
-      {isFix && post.report ? (
-        <View style={[styles.block, styles.fixBlock]}>
-          <Text variant="title2" style={styles.fixTitle}>
-            {post.report.title}
-          </Text>
-          {model.resolutionLabel ? (
-            <Text variant="footnoteStrong" style={styles.resolutionText}>{model.resolutionLabel}</Text>
-          ) : null}
-          {model.categoryLabel ? (
-            <View
-              style={[
-                styles.categoryPill,
-                { backgroundColor: categoryWash(categoryColor(post.report.category, th.scheme), th) },
-              ]}
-            >
-              <Text variant="captionStrong" style={[styles.categoryPillText, { color: categoryColor(post.report.category, th.scheme) }]}>
-                {model.categoryLabel}
-              </Text>
-            </View>
-          ) : null}
-          <PostMediaGrid media={media} t={t} radius={18} maxHeight={320} onPressItem={openMedia} />
-        </View>
-      ) : null}
-
-      {!isFix && !isRepost && post.event ? (
-        <View style={styles.block}>
-          <LinkedEventCard
-            event={post.event}
-            layout="list"
-            variant="detail"
-            timeZone={post.event.timezone ?? undefined}
-            onPress={() => openEntry({ kind: "cleanup", id: post.event!.id })}
-          />
-        </View>
-      ) : null}
-
-      {!isFix && !isRepost && post.report ? (
-        <View style={styles.block}>
-          <LinkedReportCard
-            report={{ ...post.report, thumbUrl: post.report.thumbUrl ?? localReportThumb(post.report.id) }}
-            layout="list"
-            headline="title"
-            onPress={() => openEntry({ kind: "pin", id: post.report!.id })}
-          />
-        </View>
-      ) : null}
-
-      {model.embeddedPost ? (
-        <View style={styles.block}>
-          <EmbeddedPost
-            post={model.embeddedPost}
-            t={t}
-            timeAgo={timeAgo}
-            prominent={isRepost}
-            onPress={() => openEntry({ kind: "post-thread", id: model.embeddedPost!.id })}
-          />
-        </View>
-      ) : null}
-
-      {timestampLine ? (
-        <Text variant="caption" color={th.colors.text3} style={styles.timestamp}>
-          {timestampLine}
-        </Text>
-      ) : null}
-
-      <View style={styles.divider} />
-
-      {stats.length > 0 ? (
+      ) : (
         <>
-          <View style={styles.statsRow}>
-            {stats.map((stat) => (
-              <Text key={stat.key} variant="caption">
-                <Text variant="headline" style={styles.statCount}>{formatPostActionCount(stat.count)}</Text>
-                {" "}
-                <Text variant="footnote" style={styles.statLabel}>{stat.label}</Text>
-              </Text>
-            ))}
-          </View>
-          <View style={styles.divider} />
+          <PostText body={post.body ?? ""} mentions={post.mentions} t={t} onOpenPerson={openPerson} />
+          {model.resolutionLabel ? <Text variant="footnote">{model.resolutionLabel}</Text> : null}
+          <PostAttachments
+            t={t}
+            density="focal"
+            media={media}
+            onOpenMedia={openMedia}
+            event={post.event ?? null}
+            report={post.report ?? null}
+            quoted={embedded}
+            fixLayout={model.fixLayout}
+            eventVariant="detail"
+            timeAgo={timeAgo}
+            onOpenEvent={(id) => openEntry({ kind: "cleanup", id })}
+            onOpenReport={(id) => openEntry({ kind: "pin", id })}
+            onOpenPost={(id) => openEntry({ kind: "post-thread", id })}
+          />
         </>
+      )}
+
+      {timestamp ? (
+        <View style={styles.timestampRow}>
+          <Text variant="footnote" numeric>
+            {timestamp}
+          </Text>
+          {post.editedAt != null ? <Text variant="footnote">{t("thread.edited")}</Text> : null}
+        </View>
       ) : null}
 
       <PostActionBar
-        variant="focal"
         postId={post.id}
         counts={post.counts}
         viewer={post.viewer}
@@ -311,10 +176,11 @@ export function ThreadFocalPost({
         title={post.report?.title ?? t("post_card.share_title", { name: post.author.name })}
         onComment={onFocusComposer}
         onQuote={onQuote}
-        style={styles.actionBar}
+        style={styles.actions}
       />
 
-      <View style={styles.openingDivider} />
+      <View style={styles.rule} />
+      <SectionHeader title={t("thread.replies")} style={styles.repliesHeader} />
 
       <PostOverflowMenu
         visible={menuOpen}
@@ -333,168 +199,82 @@ export function ThreadFocalSkeleton() {
   const styles = useStyles()
   return (
     <View style={styles.root} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={styles.authorRow}>
+      <View style={styles.skeletonByline}>
         <View style={styles.skeletonAvatar} />
-        <View style={styles.authorCopy}>
+        <View style={styles.skeletonCopy}>
           <View style={[styles.skeletonBar, styles.skeletonName]} />
           <View style={[styles.skeletonBar, styles.skeletonHandle]} />
         </View>
       </View>
-      <View style={styles.skeletonBody}>
-        <View style={[styles.skeletonBar, styles.skeletonLineFull]} />
-        <View style={[styles.skeletonBar, styles.skeletonLineFull]} />
-        <View style={[styles.skeletonBar, styles.skeletonLineShort]} />
-      </View>
-      <View style={styles.openingDivider} />
+      <View style={[styles.skeletonBar, styles.skeletonLineFull]} />
+      <View style={[styles.skeletonBar, styles.skeletonLineFull]} />
+      <View style={[styles.skeletonBar, styles.skeletonLineShort]} />
     </View>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  orgAvatar: {
-    borderRadius: t.radius.sm,
-  },
-  viaRow: {
-    alignSelf: "flex-start",
-    marginTop: t.space.hair,
-  },
   root: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["3"],
+    paddingTop: t.space["2"],
+    gap: t.space["3"],
   },
-  pressed: {
-    opacity: 0.82,
+  shrink: {
+    flexShrink: 1,
   },
-  replyToLine: {
-    height: 18,
-    marginBottom: t.space["2"],
+  parent: {
+    gap: t.space["2"],
   },
-  replyToPress: {
-    marginBottom: t.space["2"],
-    alignSelf: "flex-start",
+  replyTo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
   },
   repostAttribution: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-    paddingBottom: t.space["2"],
+    paddingLeft: POST_AVATAR + t.space["3"] - ICON_SIZE.sm - t.space["2"],
   },
-  repostAttributionText: {
-    fontFamily: t.fontFamily.bodySemiBold,
-  },
-  authorRow: {
+  timestampRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    gap: t.space["3"],
   },
-  authorTarget: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    borderRadius: t.radius.md,
+  actions: {
+    marginTop: -t.space["2"],
   },
-  authorCopy: {
-    flex: 1,
-    minWidth: 0,
-    gap: t.space.hair,
-  },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  authorName: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  body: {
-    marginTop: t.space["3"],
-    color: t.colors.text,
-  },
-  bodyMention: {
-    color: t.colors.text,
-  },
-  block: {
-    marginTop: t.space["3"],
-  },
-  fixBlock: {
-    gap: t.space["2"],
-  },
-  fixTitle: {
-    ...t.type.title3,
-  },
-  resolutionText: {
-    color: t.colors.action,
-  },
-  categoryPill: {
-    alignSelf: "flex-start",
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space.hair,
-    borderRadius: t.radius.pill,
-  },
-  categoryPillText: {
-    color: t.colors.text,
-  },
-  timestamp: {
-    marginTop: t.space["4"],
-  },
-  divider: {
-    marginTop: t.space["3"],
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.separator,
-  },
-  statsRow: {
-    flexDirection: "row",
-    gap: t.space["5"],
-    paddingVertical: t.space["2"],
-  },
-  statCount: {
-    color: t.colors.text,
-  },
-  statLabel: {
-    color: t.colors.text3,
-  },
-  actionBar: {
-    marginTop: t.space.hair,
-    marginHorizontal: -postActionGlyphInset(postActionLayout("focal")),
-  },
-  openingDivider: {
-    marginTop: t.space["2"],
+  rule: {
     marginHorizontal: -t.space["4"],
-    height: StyleSheet.hairlineWidth,
+    height: Platform.OS === "web" ? 1 : StyleSheet.hairlineWidth,
     backgroundColor: t.colors.separator,
+    marginTop: -t.space["3"],
+  },
+  repliesHeader: {
+    marginTop: t.space["1"],
+  },
+  skeletonByline: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["3"],
   },
   skeletonAvatar: {
-    width: 44,
-    height: 44,
+    width: POST_AVATAR,
+    height: POST_AVATAR,
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.fill,
   },
-  skeletonBar: {
-    height: 14,
-    borderRadius: t.radius.sm,
-    backgroundColor: t.colors.fill,
-  },
-  skeletonName: {
-    width: 120,
-  },
-  skeletonHandle: {
-    width: 70,
-  },
-  skeletonBody: {
-    marginTop: t.space["3"],
+  skeletonCopy: {
+    flex: 1,
     gap: t.space["2"],
   },
-  skeletonLineFull: {
-    height: 26,
-    borderRadius: t.radius.md,
-    width: "100%",
+  skeletonBar: {
+    height: t.space["3"],
+    borderRadius: t.radius.xs,
+    backgroundColor: t.colors.fill,
   },
-  skeletonLineShort: {
-    height: 26,
-    borderRadius: t.radius.md,
-    width: "60%",
-  },
+  skeletonName: { width: 120 },
+  skeletonHandle: { width: 72 },
+  skeletonLineFull: { width: "100%" },
+  skeletonLineShort: { width: "60%" },
 }))

@@ -817,7 +817,7 @@ describe("the wiring (source-pinned)", () => {
       /const closeComposer = \(\) => \{\s*\n\s*usePostComposerStore\.getState\(\)\.discardAttachments\(\)\s*\n\s*attachments\.reset\(\)\s*\n\s*setCarriedMedia\(\[\]\)\s*\n\s*setDroppedMedia\(0\)\s*\n\s*;\(onBack \?\? back\)\(\)/,
     )
     expect(source).toMatch(/<ComposerHeader[^>]*?onClose=\{closeComposer\}/)
-    expect(sliceBetween(surfacePart("postComposer", "ComposerHeader.tsx"), "export function ComposerHeader(", "\n}\n")).toMatch(/accessibilityLabel=\{t\("close_a11y"\)\}\s*onPress=\{onClose\}/)
+    expect(sliceBetween(surfacePart("postComposer", "ComposerHeader.tsx"), "export function ComposerHeader(", "\n}\n")).toMatch(/onBack=\{onClose\}\s*backLabel=\{t\("close_a11y"\)\}/)
   })
 
   it("PostComposer drops a stale REPORT create-intent at mount", () => {

@@ -6,7 +6,6 @@ import { attachableEvents, attachableReports } from "../data/composerAttachable"
 import {
   buildComposerEventRef,
   buildPostComposerAttachPlan,
-  postComposerSectionVisible,
   resolveComposerEvent,
   resolveComposerReport,
   shouldClearStaleAttachedEvent,
@@ -30,7 +29,7 @@ export interface PostComposerAttachInput {
 
 /**
  * The event and report candidates the composer can attach, the draft's attached pair resolved against
- * them, and the section / pill-panel state that lists them.
+ * them, and the toolbar panel state that lists them.
  */
 export function usePostComposerAttach({
   mode,
@@ -42,8 +41,6 @@ export function usePostComposerAttach({
   const events = useAttendingCleanups()
   const reports = useMyReports()
   const [attachmentPanel, setAttachmentPanel] = useState<PostComposerAttachmentPanel>(null)
-  const [eventsExpanded, setEventsExpanded] = useState(false)
-  const [reportsExpanded, setReportsExpanded] = useState(false)
 
   const eventItems = useMemo(() => events.data ?? [], [events.data])
   const attachedEvent = useMemo(
@@ -101,63 +98,31 @@ export function usePostComposerAttach({
     events: {
       loaded: events.isSuccess || events.isError,
       count: eventCandidates.length,
-      expanded: eventsExpanded,
-      attached: attachedEvent != null,
     },
     reports: {
       loaded: reports.isSuccess || reports.isError,
       count: reportCandidates.length,
-      expanded: reportsExpanded,
       hasNextPage: reports.hasNextPage === true,
-      attached: attachedReport != null,
     },
   })
-  const eventsSectionVisible =
-    attachPlan.variant === "sections" && postComposerSectionVisible(attachPlan.events.state)
-  const reportsSectionVisible =
-    attachPlan.variant === "sections" && postComposerSectionVisible(attachPlan.reports.state)
 
   const attachEvent = (event: CleanupDTO) => {
     softenLayoutChange()
     setAttachedEvent(buildComposerEventRef(event, new Date().toISOString()))
-    setEventsExpanded(false)
     setAttachmentPanel(null)
   }
   const detachEvent = () => {
     softenLayoutChange()
     setAttachedEvent(null)
-    setEventsExpanded(false)
   }
   const attachReport = (id: string) => {
     softenLayoutChange()
     setAttachedReportId(id)
-    setReportsExpanded(false)
     setAttachmentPanel(null)
   }
   const detachReport = () => {
     softenLayoutChange()
     setAttachedReportId(null)
-    setReportsExpanded(false)
-  }
-  const showMoreEvents = () => {
-    softenLayoutChange()
-    setEventsExpanded(true)
-  }
-  const showFewerEvents = () => {
-    softenLayoutChange()
-    setEventsExpanded(false)
-  }
-  const showMoreReports = () => {
-    const revealsLoaded = reportCandidates.length > attachPlan.reports.visibleCount
-    if (!reportsExpanded) {
-      softenLayoutChange()
-      setReportsExpanded(true)
-    }
-    if (!revealsLoaded && reports.hasNextPage && !reports.isFetchingNextPage) void reports.fetchNextPage()
-  }
-  const showFewerReports = () => {
-    softenLayoutChange()
-    setReportsExpanded(false)
   }
   const fetchMoreReports = () => {
     if (reports.hasNextPage && !reports.isFetchingNextPage) void reports.fetchNextPage()
@@ -166,8 +131,6 @@ export function usePostComposerAttach({
     setAttachmentPanel((current) => togglePostComposerAttachmentPanel(current, panel))
   const resetAttachUi = () => {
     setAttachmentPanel(null)
-    setEventsExpanded(false)
-    setReportsExpanded(false)
   }
 
   return {
@@ -177,19 +140,11 @@ export function usePostComposerAttach({
     attachedReport,
     eventCandidates,
     reportCandidates,
-    eventsExpanded,
-    reportsExpanded,
-    eventsSectionVisible,
-    reportsSectionVisible,
     fetchingMoreReports: reports.isFetchingNextPage,
     attachEvent,
     detachEvent,
     attachReport,
     detachReport,
-    showMoreEvents,
-    showFewerEvents,
-    showMoreReports,
-    showFewerReports,
     fetchMoreReports,
     togglePanel,
     resetAttachUi,

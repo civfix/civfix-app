@@ -32,8 +32,7 @@ const PIN_CYCLE = code(read("../conversation/usePinCycle.ts"))
 const REPLY_COMPOSER = code(read("../thread/ReplyComposer.tsx"))
 const REPLY_SHEET = code(read("../thread/ReplyAttachSheet.tsx"))
 const DOCK_INSET = code(read("../thread/useReplyDockInset.ts"))
-const FOCAL = code(read("../thread/ThreadFocalPost.tsx"))
-const REPLY_ROW = code(read("../thread/ThreadReplyRow.tsx"))
+const POST_TEXT = code(read("../post/PostText.tsx"))
 
 describe("group link copy", () => {
   it("copies an absolute, openable URL built from the router's own path", () => {
@@ -130,9 +129,9 @@ describe("room switch resets the pin cycle without a stale frame", () => {
     expect(PIN_CYCLE).toMatch(/if \(cycleRoom !== roomKey\) \{\s*setCycleRoom\(roomKey\)\s*setPinActiveIndex\(0\)/)
   })
 
-  it("resets the reply attach sheet to its menu the same way", () => {
-    expect(REPLY_SHEET).not.toMatch(/useEffect\(\(\) => \{\s*if \(visible\) setLevel\("menu"\)/)
-    expect(REPLY_SHEET).toMatch(/if \(visible !== shownVisible\) \{\s*setShownVisible\(visible\)\s*if \(visible\) setLevel\("menu"\)/)
+  it("switches the reply attach sheet's list while rendering, so a reopened sheet never paints the last list", () => {
+    expect(REPLY_SHEET).not.toContain("useEffect(")
+    expect(REPLY_SHEET).toMatch(/if \(kind && kind !== shownKind\) setShownKind\(kind\)/)
   })
 })
 
@@ -211,10 +210,10 @@ describe("role chip text sits on the type scale", () => {
 
 describe("loading states are announced", () => {
   it("labels the attach sheet placeholders as busy progress", () => {
-    const placeholders = REPLY_SHEET.match(
-      /style=\{styles\.placeholder\}\s*accessible\s*accessibilityRole="progressbar"\s*accessibilityLabel=\{tCommon\("loading"\)\}\s*accessibilityState=\{\{ busy: true \}\}/g,
+    expect(REPLY_SHEET).toMatch(
+      /style=\{styles\.placeholder\}\s*accessible\s*accessibilityRole="progressbar"\s*accessibilityLabel=\{t\("loading"\)\}\s*accessibilityState=\{\{ busy: true \}\}/,
     )
-    expect(placeholders).toHaveLength(2)
+    expect(REPLY_SHEET.match(/if \((events|reports)\.isLoading\) return <Loading \/>/g)).toHaveLength(2)
   })
 
   it("shows a labelled loading row while a member search is pending", () => {
@@ -227,8 +226,7 @@ describe("loading states are announced", () => {
 describe("pressable mentions announce as links", () => {
   it.each([
     ["MessageBubble", BUBBLE, /accessibilityRole="link"\s*onPress=\{\(\) => onOpenPerson\(\{ id: userId/],
-    ["ThreadFocalPost", FOCAL, /accessibilityRole="link"\s*onPress=\{\(\) => openPerson\(segment\.userId\)\}/],
-    ["ThreadReplyRow", REPLY_ROW, /accessibilityRole="link"\s*onPress=\{\(event\) => \{\s*stopPress\(event\)\s*openPerson\(segment\.userId\)/],
+    ["PostText (every post face)", POST_TEXT, /accessibilityRole="link"[\s\S]{0,160}?onPress=\{\(event\) => \{\s*stopPress\(event\)\s*onOpenPerson\(segment\.userId\)/],
   ])("%s", (_name, source, pattern) => {
     expect(source).toMatch(pattern)
   })

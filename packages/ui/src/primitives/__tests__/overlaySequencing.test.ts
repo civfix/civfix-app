@@ -176,13 +176,15 @@ describe("callers no longer hand-roll the after-dismiss dance", () => {
     }
     expect(COMPOSER_ATTACH).toMatch(/<AnchoredActionSheet\s+visible=\{visible\}\s+onClose=\{onClose\}/)
     expect(COMPOSER_ATTACH).toContain("onPress={() => runAfterDismiss(handlers[key])}")
-    expect(REPLY_ATTACH).toMatch(/<AnchoredActionSheet\s+visible=\{visible\}\s+onClose=\{onClose\}/)
-    expect(REPLY_ATTACH).toContain('runAfterDismiss(key === "photo" ? onPhoto : onCamera)')
+    // The reply bar launches Photo and Camera itself, so no sheet is ever dismissing when a picker opens.
+    expect(REPLY_ATTACH).toMatch(/<ModalCardSheet\s+visible=\{kind != null\}\s+onClose=\{onClose\}/)
+    expect(REPLY_ATTACH).not.toContain("onPhoto")
+    expect(REPLY_ATTACH).not.toContain("onCamera")
     for (const [name, sheet] of [
       ["ComposerAttachSheet", COMPOSER_ATTACH],
       ["ReplyAttachSheet", REPLY_ATTACH],
     ] as const) {
-      expect(sheet, name).not.toContain("<Modal")
+      expect(sheet, name).not.toMatch(/<Modal[\s>]/)
       expect(sheet, name).not.toContain("useDeferredOverlayAction(")
     }
   })

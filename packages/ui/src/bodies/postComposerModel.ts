@@ -80,22 +80,14 @@ export function readyMediaUploadIds(media: readonly PostComposerMedia[]): string
   return media.flatMap((item) => (item.status === "ready" && item.uploadId ? [item.uploadId] : []))
 }
 
-export const POST_COMPOSER_ATTACH_CANDIDATE_CAP = 2
-
-export type PostComposerAttachVariant = "sections" | "pills" | "hidden"
+export type PostComposerAttachVariant = "pills" | "hidden"
 
 export type PostComposerAttachGroupState = "attached" | "list" | "empty" | "loading"
-
-export function postComposerSectionVisible(state: PostComposerAttachGroupState): boolean {
-  return state === "attached" || state === "list"
-}
 
 export interface PostComposerAttachGroupPlan {
   state: PostComposerAttachGroupState
   visibleCount: number
   showMoreVisible: boolean
-  showMoreCount: number | null
-  showFewerVisible: boolean
 }
 
 export interface PostComposerAttachPlan {
@@ -109,28 +101,17 @@ export interface PostComposerAttachPlan {
 interface AttachGroupInput {
   loaded: boolean
   count: number
-  expanded: boolean
   hasNextPage?: boolean
-  attached: boolean
 }
 
-function buildGroupPlan(input: AttachGroupInput, variant: PostComposerAttachVariant): PostComposerAttachGroupPlan {
-  const none = { visibleCount: 0, showMoreVisible: false, showMoreCount: null, showFewerVisible: false }
-  if (input.attached && variant !== "pills") return { state: "attached", ...none }
+function buildGroupPlan(input: AttachGroupInput): PostComposerAttachGroupPlan {
+  const none = { visibleCount: 0, showMoreVisible: false }
   if (!input.loaded) return { state: "loading", ...none }
   if (input.count === 0) return { state: "empty", ...none }
-
-  const visibleCount = variant === "pills" || input.expanded
-    ? input.count
-    : Math.min(input.count, POST_COMPOSER_ATTACH_CANDIDATE_CAP)
-  const hasNextPage = input.hasNextPage === true
-  const hiddenCount = input.count - visibleCount
   return {
     state: "list",
-    visibleCount,
-    showMoreVisible: hiddenCount > 0 || hasNextPage,
-    showMoreCount: hiddenCount > 0 && !hasNextPage ? hiddenCount : null,
-    showFewerVisible: variant === "sections" && input.expanded && input.count > POST_COMPOSER_ATTACH_CANDIDATE_CAP,
+    visibleCount: input.count,
+    showMoreVisible: input.hasNextPage === true,
   }
 }
 
@@ -146,18 +127,17 @@ export function buildPostComposerAttachPlan(args: {
       state: "empty",
       visibleCount: 0,
       showMoreVisible: false,
-      showMoreCount: null,
-      showFewerVisible: false,
     }
     return { variant: "hidden", events: hidden, reports: hidden, eventPanelVisible: false, reportPanelVisible: false }
   }
-  const variant: PostComposerAttachVariant = args.mode === "reply" ? "pills" : "sections"
+  // Linking is one tap behind a labelled toolbar button in every mode: the lists of the author's events
+  // and reports open only when asked for, instead of filling the composer under the field.
   return {
-    variant,
-    events: buildGroupPlan(args.events, variant),
-    reports: buildGroupPlan(args.reports, variant),
-    eventPanelVisible: variant === "pills" && args.attachmentPanel === "events",
-    reportPanelVisible: variant === "pills" && args.attachmentPanel === "reports",
+    variant: "pills",
+    events: buildGroupPlan(args.events),
+    reports: buildGroupPlan(args.reports),
+    eventPanelVisible: args.attachmentPanel === "events",
+    reportPanelVisible: args.attachmentPanel === "reports",
   }
 }
 

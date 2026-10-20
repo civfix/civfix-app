@@ -43,18 +43,19 @@ describe("deleting from the overflow menu", () => {
     expect(runDelete).toContain("deletePost(subjectId)")
     expect(runDelete).not.toMatch(/del\.mutate\(/)
     expect(runDelete).not.toMatch(/onSuccess:|onError:|onSettled:/)
-    expect(runDelete).toMatch(/toast\.show\(t\("post_card\.menu\.deleted"\)\)\s*\n\s*onDeleted\?\.\(\)/)
+    expect(runDelete).toMatch(/\(\) => onDeleted\?\.\(\)/)
+    expect(menu).not.toContain('t("post_card.menu.deleted")')
     expect(runDelete).toContain('toast.show(t("post_card.menu.delete_failed"), { variant: "error" })')
   })
 
   it("always handles the rejection, so a failed delete is never an unhandled promise", () => {
-    expect(runDelete).toMatch(/\.then\(\s*\(\) => \{[\s\S]*?\},\s*\(\) => toast\.show/)
+    expect(runDelete).toMatch(/\.then\(\s*\(\) => onDeleted\?\.\(\),\s*\(\) => toast\.show/)
   })
 })
 
 describe("a failed post keeps its text after the composer is gone", () => {
   it("both post composers submit through the one shared submit hook", () => {
-    for (const source of [code("../PostComposer.tsx"), code("../feed/InlineComposer.tsx")]) {
+    for (const source of [code("../PostComposer.tsx")]) {
       expect(source).toContain("const { create, submit: submitPost } = useSubmitPost()")
       expect(source).not.toMatch(/create\s*\.mutate(Async)?\(/)
       expect(source).not.toContain("restoreFailedPostSubmit")

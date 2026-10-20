@@ -1,480 +1,77 @@
 import React from "react"
+import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
+import type { PostDTO } from "@civfix/contract"
 import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type TextStyle,
-  type View as RNView,
-  type ViewStyle,
-} from "react-native"
-import type { TFunction } from "i18next"
-import type { PostDTO, PostRefDTO } from "@civfix/contract"
-import {
-  POST_SURFACE,
   ROW_A11Y_PROPS,
   WEB_ROW_FOCUS_INSET,
-  space,
-  categoryColor,
   focusRingProps,
   linkKeyProps,
   makeThemedStyles,
   stopPress,
-  categoryWash,
-  useLayoutMode,
   useTheme,
   webCursor,
-  webHover,
   webTransition,
-  type Theme,
 } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { Text, Icon, ICON_SIZE, iconMap } from "../typography"
 import { useT } from "../i18n"
 import { Avatar } from "../primitives/Avatar"
-import { OrgAffiliationBadge } from "../primitives/OrgAffiliationBadge"
-import { VerifiedBadge } from "../primitives/VerifiedBadge"
-import { MediaPreview } from "../primitives/MediaPreview"
 import { PostActionBar } from "../primitives/PostActionBar"
-import { POST_OVERFLOW_ROW_LIFT, PostOverflowButton } from "../primitives/PostOverflowButton"
 import { useNavStore } from "../nav/useNavStore"
 import { usePostMediaLightbox } from "../lightbox/usePostMediaLightbox"
-import { EmbeddedPost } from "./EmbeddedPost"
-import { LinkedEventCard } from "./LinkedEventCard"
-import { LinkedReportCard } from "./LinkedReportCard"
-import { localReportThumb } from "./localReportThumbs"
-import { POST_CARD_RHYTHM } from "../primitives/postCardRhythm"
-import { PostMediaGrid } from "./PostMediaGrid"
 import { PostOverflowMenu } from "./PostOverflowMenu"
 import { usePostOverflowMenuState } from "./postCardActions"
 import { useListTimeAgo } from "./useListTimeAgo"
+import { useRowHover } from "./rowHover"
+import { PostAttachments } from "./post/PostAttachments"
+import { PostByline } from "./post/PostByline"
+import { PostText } from "./post/PostText"
+import { UnsaveButton } from "./post/UnsaveButton"
+import { FEED_POST_LAYOUT, POST_AVATAR, type PostRowLayout } from "./post/postLayout"
 import {
-  POST_BODY_CLAMP_LINES,
   buildPostCardModel,
   buildPostCardView,
   buildPostIdentity,
   identityA11yLabel,
   repostBodyText,
   repostSubjectAuthorId,
-  splitPostBodyMentions,
-  type PostCardModel,
-  type PostCardView,
   type PostIdentity,
 } from "./postCardModel"
 
-export type PostSurface = "flat" | "card"
-
 export interface PostCardProps {
   post: PostDTO
-  surface?: PostSurface
+  layout?: PostRowLayout
   onOpenPost?: (postId: string) => void
   onOpenPerson?: (personId: string) => void
   onOpenEvent?: (eventId: string) => void
   onOpenReport?: (reportId: string) => void
+  /** On the Saved list: an unsave control in the byline. */
+  unsavable?: boolean
   style?: StyleProp<ViewStyle>
 }
 
-const RHYTHM = POST_CARD_RHYTHM
-const AVATAR = RHYTHM.avatar
-const GUTTER_GAP = RHYTHM.gutterGap
-const MEDIA_MAX_HEIGHT = 380
-const POST_MEDIA_RADIUS = 16
-const BEFORE_AFTER_MEDIA_ASPECT = 1.1
-const CLEARED_MEDIA_ASPECT = 2.15
-
-const IS_WEB = Platform.OS === "web"
-
-const AVATAR_WEB_PROPS = IS_WEB ? ({ tabIndex: -1, "aria-hidden": true } as object) : null
-
-function PostBody({
-  post,
-  clamped,
-  onOpenPerson,
-  t,
-}: {
-  post: PostDTO
-  clamped: boolean
-  onOpenPerson: (personId: string) => void
-  t: TFunction
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  const segments = splitPostBodyMentions(post.body ?? "", post.mentions)
-  if (segments.length === 0) return null
-
-  return (
-    <Text
-      variant="body"
-      style={styles.bodyText}
-      numberOfLines={clamped ? POST_BODY_CLAMP_LINES : undefined}
-    >
-      {segments.map((segment, index) =>
-        segment.kind === "mention" ? (
-          <Text
-            key={`${segment.userId}-${index}`}
-            variant="headline"
-            color={th.colors.action}
-            accessibilityRole="link"
-            accessibilityLabel={t("post_card.profile_a11y", { name: segment.handle })}
-            onPress={(event) => {
-              stopPress(event)
-              onOpenPerson(segment.userId)
-            }}
-          >
-            {segment.text}
-          </Text>
-        ) : (
-          segment.text
-        ),
-      )}
-    </Text>
-  )
-}
+const AVATAR_WEB_PROPS = Platform.OS === "web" ? ({ tabIndex: -1, "aria-hidden": true } as object) : null
 
 /**
- * The repost variant names the original's author, who may be a deleted account with nothing to link to,
- * so only it disables the name; the own-post variant keeps the hover dim and transitions.
+ * A post in a list (feed, profile, saved): byline, words, attachments, actions, on the page ground with a
+ * hairline under it. No card: the row is the container, so a linked report or a quoted post is the only
+ * framed thing inside it.
  */
-type PostMetaVariant = "own" | "repost"
-
-function PostMetaRow({
-  variant,
-  identity,
-  timeLabel,
-  t,
-  onOpenIdentity,
-  onOpenPerson,
-  onOpenPost,
-  onOpenMenu,
-  menuRef,
-  menuOpen,
-}: {
-  variant: PostMetaVariant
-  identity: PostIdentity
-  timeLabel: string
-  t: TFunction
-  onOpenIdentity: () => void
-  onOpenPerson: () => void
-  onOpenPost: () => void
-  onOpenMenu: () => void
-  menuRef: React.Ref<RNView>
-  menuOpen: boolean
-}) {
-  const styles = useStyles()
-  const own = variant === "own"
-  const linkable = identity.organization != null || identity.personId != null
-  const transition = own ? webTransition : null
-  return (
-    <View style={[styles.metaRow, POST_OVERFLOW_ROW_LIFT]}>
-      <Pressable
-        onPress={(event) => {
-          stopPress(event)
-          onOpenIdentity()
-        }}
-        {...(own ? null : { disabled: !linkable })}
-        accessibilityRole="link"
-        accessibilityLabel={identityA11yLabel(identity, t)}
-        hitSlop={4}
-        {...focusRingProps}
-        {...linkKeyProps(onOpenIdentity)}
-        style={(state) => [
-          styles.identity,
-          transition,
-          webCursor(!own && !linkable),
-          own && webHover(state) ? styles.identityHovered : null,
-          state.pressed ? styles.pressed : null,
-        ]}
-      >
-        <Text variant="headline" numberOfLines={1} style={styles.authorName}>
-          {identity.name}
-        </Text>
-        {identity.official ? <VerifiedBadge size="sm" /> : null}
-        {identity.affiliation ? (
-          <OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />
-        ) : null}
-        {identity.handleLabel ? (
-          <Text numberOfLines={1} style={styles.handle}>
-            {identity.handleLabel}
-          </Text>
-        ) : null}
-      </Pressable>
-
-      {identity.viaLabel ? (
-        <Pressable
-          onPress={(event) => {
-            stopPress(event)
-            onOpenPerson()
-          }}
-          accessibilityRole="link"
-          accessibilityLabel={t("post_card.profile_a11y", { name: identity.personName })}
-          hitSlop={4}
-          {...focusRingProps}
-          {...linkKeyProps(onOpenPerson)}
-          style={(state) => [
-            styles.identity,
-            transition,
-            webCursor(false),
-            state.pressed ? styles.pressed : null,
-          ]}
-        >
-          <Text numberOfLines={1} style={styles.handle}>
-            {identity.viaLabel}
-          </Text>
-        </Pressable>
-      ) : null}
-
-      <Text style={styles.metaText}>{"·"}</Text>
-
-      <Pressable
-        onPress={(event) => {
-          stopPress(event)
-          onOpenPost()
-        }}
-        accessibilityRole="link"
-        accessibilityLabel={t("post_card.permalink_a11y", { time: timeLabel })}
-        hitSlop={6}
-        {...focusRingProps}
-        {...linkKeyProps(onOpenPost)}
-        style={(state) => [transition, webCursor(false), state.pressed ? styles.pressed : null]}
-      >
-        <Text style={styles.metaText}>{timeLabel}</Text>
-      </Pressable>
-
-      <View style={styles.metaSpacer} />
-
-      <PostOverflowButton label={t("post_card.more_a11y")} onPress={onOpenMenu} buttonRef={menuRef} expanded={menuOpen} />
-    </View>
-  )
-}
-
-function LabeledMedia({
-  media,
-  label,
-  alt,
-  tone,
-  wide = false,
-  onPress,
-}: {
-  media: PostDTO["media"][number]
-  label: string
-  alt: string
-  tone: "before" | "after"
-  wide?: boolean
-  onPress: () => void
-}) {
-  const styles = useStyles()
-  return (
-    <Pressable
-      onPress={(event) => {
-        stopPress(event)
-        onPress()
-      }}
-      accessibilityRole="imagebutton"
-      accessibilityLabel={alt}
-      {...focusRingProps}
-      style={(state) => [styles.fixMediaCell, webCursor(false), state.pressed ? styles.pressed : null]}
-    >
-      <MediaPreview
-        uri={media.url}
-        kind={media.kind}
-        posterUri={media.thumbUrl}
-        thumbUri={wide ? null : media.thumbUrl ?? null}
-        aspectRatio={wide ? CLEARED_MEDIA_ASPECT : BEFORE_AFTER_MEDIA_ASPECT}
-        alt={alt}
-      />
-      <View style={[styles.mediaLabel, tone === "after" ? styles.mediaLabelAfter : styles.mediaLabelBefore]}>
-        <Text variant="captionStrong" style={styles.mediaLabelText}>{label}</Text>
-      </View>
-    </Pressable>
-  )
-}
-
-function FixShowcase({
-  post,
-  model,
-  t,
-  onOpenMedia,
-}: {
-  post: PostDTO
-  model: PostCardModel
-  t: TFunction
-  onOpenMedia: (index: number) => void
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  if (!post.report) return null
-  const color = categoryColor(post.report.category, th.scheme)
-  const media = post.media ?? []
-
-  return (
-    <View style={styles.fixShowcase}>
-      <View style={styles.fixHeaderRow}>
-        <View style={styles.fixCheck}>
-          <Icon icon={iconMap.Check} size="sm" color={th.colors.action} />
-        </View>
-        <Text variant="footnoteStrong" style={styles.fixTitle}>{t("post_card.fix_confirmed")}</Text>
-        {model.categoryLabel ? (
-          <View style={[styles.categoryPill, { backgroundColor: categoryWash(color, th) }]}>
-            <Text variant="captionStrong" style={[styles.categoryPillText, { color }]}>{model.categoryLabel}</Text>
-          </View>
-        ) : null}
-      </View>
-
-      <Text variant="headline" numberOfLines={2} style={styles.reportTitle}>
-        {post.report.title}
-      </Text>
-      {model.resolutionLabel ? (
-        <Text variant="footnote" style={styles.resolutionText}>{model.resolutionLabel}</Text>
-      ) : null}
-
-      {model.fixLayout === "before-after" && media[0] && media[1] ? (
-        <View style={styles.beforeAfterRow}>
-          <LabeledMedia
-            media={media[0]}
-            label={t("post_card.media_before")}
-            alt={t("post_card.media_before_a11y")}
-            onPress={() => onOpenMedia(0)}
-            tone="before"
-          />
-          <LabeledMedia
-            media={media[1]}
-            label={t("post_card.media_after")}
-            alt={t("post_card.media_after_a11y")}
-            onPress={() => onOpenMedia(1)}
-            tone="after"
-          />
-        </View>
-      ) : model.fixLayout === "cleared" && media[0] ? (
-        <LabeledMedia
-          media={media[0]}
-          label={t("post_card.media_cleared")}
-          alt={t("post_card.media_cleared_a11y")}
-          wide
-          onPress={() => onOpenMedia(0)}
-          tone="after"
-        />
-      ) : null}
-    </View>
-  )
-}
-
-function PostCardAttachments({
-  post,
-  model,
-  view,
-  t,
-  timeAgo,
-  onOpenMedia,
-  onOpenPost,
-  onOpenEvent,
-  onOpenReport,
-}: {
-  post: PostDTO
-  model: PostCardModel
-  view: PostCardView
-  t: TFunction
-  timeAgo: (iso: string) => string
-  onOpenMedia: (index: number) => void
-  onOpenPost: (postId: string) => void
-  onOpenEvent: (eventId: string) => void
-  onOpenReport: (reportId: string) => void
-}) {
-  const styles = useStyles()
-  const { isRepost, embedded, media, displayEvent, displayReport } = view
-  return (
-    <>
-      {!model.showFixShowcase && media.length > 0 ? (
-        <View style={styles.attachment}>
-          <PostMediaGrid
-            media={media}
-            t={t}
-            radius={POST_MEDIA_RADIUS}
-            maxHeight={MEDIA_MAX_HEIGHT}
-            onPressItem={onOpenMedia}
-          />
-        </View>
-      ) : null}
-
-      {displayEvent ? (
-        <View style={styles.attachment}>
-          <LinkedEventCard
-            event={displayEvent}
-            layout="list"
-            timeZone={displayEvent.timezone ?? undefined}
-            onPress={() => onOpenEvent(displayEvent.id)}
-          />
-        </View>
-      ) : null}
-
-      {displayReport && !model.showFixShowcase ? (
-        <View style={styles.attachment}>
-          <LinkedReportCard
-            report={{ ...displayReport, thumbUrl: displayReport.thumbUrl ?? localReportThumb(displayReport.id) }}
-            layout="list"
-            headline="title"
-            onPress={() => onOpenReport(displayReport.id)}
-          />
-        </View>
-      ) : null}
-
-      {!isRepost && model.showFixShowcase ? (
-        <View style={styles.attachment}>
-          <FixShowcase post={post} model={model} t={t} onOpenMedia={onOpenMedia} />
-        </View>
-      ) : null}
-
-      {!isRepost && embedded ? (
-        <View style={styles.attachment}>
-          <EmbeddedPost post={embedded} t={t} timeAgo={timeAgo} onPress={() => onOpenPost(embedded.id)} />
-        </View>
-      ) : null}
-    </>
-  )
-}
-
-function RepostBody({
-  embedded,
-  clamped,
-  t,
-}: {
-  embedded: PostRefDTO
-  clamped: boolean
-  t: TFunction
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  if (embedded.deleted) {
-    return (
-      <Text variant="body" color={th.colors.text2} style={styles.bodyText}>
-        {t("post_card.unavailable")}
-      </Text>
-    )
-  }
-  const text = repostBodyText(embedded)
-  if (!text) return null
-  return (
-    <Text variant="body" numberOfLines={clamped ? POST_BODY_CLAMP_LINES : undefined} style={styles.bodyText}>
-      {text}
-    </Text>
-  )
-}
-
 export const PostCard = React.memo(function PostCard({
   post,
-  surface = POST_SURFACE,
+  layout = FEED_POST_LAYOUT,
   onOpenPost,
   onOpenPerson,
   onOpenEvent,
   onOpenReport,
+  unsavable = false,
   style,
 }: PostCardProps) {
   const styles = useStyles()
   const th = useTheme()
   const push = useNavStore((state) => state.push)
   const { t } = useT("home-feed")
-  const layout = useLayoutMode()
-  const [expanded, setExpanded] = React.useState(false)
   const { menuOpen, menuAnchor, menuTrigger, openMenu, closeMenu, menuSubject } = usePostOverflowMenuState(post)
+  const { hovered, hoverProps } = useRowHover()
   const timeAgo = useListTimeAgo()
   const model = React.useMemo(() => buildPostCardModel(post, t, { timeAgo }), [post, t, timeAgo])
   const view = React.useMemo(() => buildPostCardView(post, model), [post, model])
@@ -496,191 +93,176 @@ export const PostCard = React.memo(function PostCard({
     (reportId: string) => (onOpenReport ? onOpenReport(reportId) : push({ kind: "pin", id: reportId })),
     [onOpenReport, push],
   )
-
   const openOriginal = React.useMemo(
     () => (openableOriginalId ? () => openPost(openableOriginalId) : undefined),
     [openableOriginalId, openPost],
   )
   const embeddedIdentity = React.useMemo(
     () =>
-      embedded
-        ? buildPostIdentity(embedded.author, embedded.organization, t, t("post_card.deleted_account"))
-        : null,
+      embedded ? buildPostIdentity(embedded.author, embedded.organization, t, t("post_card.deleted_account")) : null,
     [embedded, t],
   )
-  const rowIdentity = isRepost && embeddedIdentity ? embeddedIdentity : model.identity
-  const openIdentity = React.useCallback(
-    (identity: PostIdentity) => {
-      if (identity.organization) {
-        push({ kind: "org", slug: identity.organization.slug })
-        return
-      }
-      if (identity.personId) openPerson(identity.personId)
-    },
-    [push, openPerson],
-  )
-  const openAuthor = () => openIdentity(rowIdentity)
-  const openRowPerson = () => {
-    if (rowIdentity.personId) openPerson(rowIdentity.personId)
+  const identity: PostIdentity = isRepost && embeddedIdentity ? embeddedIdentity : model.identity
+  const openIdentity = () => {
+    if (identity.organization) {
+      push({ kind: "org", slug: identity.organization.slug })
+      return
+    }
+    if (identity.personId) openPerson(identity.personId)
   }
-
+  const openActingPerson = () => {
+    if (identity.personId) openPerson(identity.personId)
+  }
   const onComment = React.useCallback(() => openPost(actionTargetId), [openPost, actionTargetId])
   const onQuote = React.useCallback(
     () => push({ kind: "composer", composerMode: "quote", targetPostId: actionTargetId }),
     [push, actionTargetId],
   )
-
   const openMedia = usePostMediaLightbox(media)
+  const openReplyParent = () => {
+    if (post.replyToId) openPost(post.replyToId)
+  }
 
-  const clamp = model.bodyExpandable && !expanded
-  const isFlat = surface === "flat"
+  const timeLabel = isRepost && embedded ? timeAgo(embedded.createdAt) : model.timeLabel
+  const gutter = layout === "gutter"
+  const bodyText = isRepost && embedded ? repostBodyText(embedded) : post.body ?? ""
+  const unavailable = isRepost && embedded?.deleted === true
 
-  const [rowHovered, setRowHovered] = React.useState(false)
-  const rowHoverProps = IS_WEB
-    ? ({
-        onPointerEnter: (event: { pointerType?: string }) => {
-          if (event?.pointerType !== "touch") setRowHovered(true)
-        },
-        onPointerLeave: () => setRowHovered(false),
-        onPointerCancel: () => setRowHovered(false),
-      } as object)
-    : null
+  const byline = (
+    <PostByline
+      identity={identity}
+      t={t}
+      detail={timeLabel}
+      {...(gutter ? {} : { avatarSize: POST_AVATAR })}
+      onOpenIdentity={openIdentity}
+      onOpenActingPerson={openActingPerson}
+      onOpenPost={() => openPost(rowPostId)}
+      menu={{ label: t("post_card.more_a11y"), onPress: openMenu, buttonRef: menuTrigger.ref, open: menuOpen }}
+      accessory={unsavable ? <UnsaveButton postId={post.id} /> : undefined}
+    />
+  )
 
-  const pressFill = IS_WEB && layout === "expanded" ? styles.rowFlatPressed : null
+  const content = (
+    <View style={styles.content}>
+      {gutter ? byline : null}
+      {model.replyingToLabel && !isRepost ? (
+        <Pressable
+          onPress={(event) => {
+            stopPress(event)
+            openReplyParent()
+          }}
+          accessibilityRole="link"
+          accessibilityLabel={model.replyingToLabel}
+          hitSlop={4}
+          {...focusRingProps}
+          {...linkKeyProps(openReplyParent)}
+          style={(state) => [styles.replyingTo, webCursor(false), state.pressed ? styles.pressed : null]}
+        >
+          <Text variant="footnote" numberOfLines={1}>
+            {model.replyingToLabel}
+          </Text>
+        </Pressable>
+      ) : null}
+      {unavailable ? (
+        <Text variant="body" color={th.colors.text2}>
+          {t("post_card.unavailable")}
+        </Text>
+      ) : (
+        <PostText
+          body={bodyText}
+          mentions={isRepost ? undefined : post.mentions}
+          t={t}
+          onOpenPerson={openPerson}
+          clamp={model.bodyExpandable}
+        />
+      )}
+      {model.resolutionLabel ? <Text variant="footnote">{model.resolutionLabel}</Text> : null}
+      <PostAttachments
+        t={t}
+        density="row"
+        media={media}
+        onOpenMedia={openMedia}
+        event={view.displayEvent}
+        report={view.displayReport}
+        quoted={!isRepost ? embedded : null}
+        fixLayout={isRepost ? null : model.fixLayout}
+        timeAgo={timeAgo}
+        onOpenEvent={openEvent}
+        onOpenReport={openReport}
+        onOpenPost={openPost}
+      />
+      <PostActionBar
+        postId={post.id}
+        counts={post.counts}
+        viewer={post.viewer}
+        authorId={repostSubjectAuthorId(post)}
+        title={post.report?.title ?? t("post_card.share_title", { name: post.author.name })}
+        onComment={onComment}
+        onQuote={onQuote}
+      />
+    </View>
+  )
 
   return (
     <>
       <Pressable
         onPress={() => openPost(rowPostId)}
         {...ROW_A11Y_PROPS}
-        {...rowHoverProps}
+        {...hoverProps}
         style={(state) => [
-          isFlat ? styles.rowFlat : styles.rowCard,
-          isFlat ? WEB_ROW_FOCUS_INSET : null,
+          styles.row,
+          WEB_ROW_FOCUS_INSET,
           webTransition,
           webCursor(false),
-          rowHovered ? (isFlat ? styles.rowFlatHovered : styles.rowCardHovered) : null,
-          state.pressed && isFlat ? pressFill : null,
+          hovered ? styles.rowHovered : null,
+          state.pressed ? styles.rowPressed : null,
           style,
         ]}
       >
         {model.repostAttribution ? (
           <View style={styles.repostAttribution}>
             <Icon icon={iconMap.Repeat2} size="sm" color={th.colors.text2} />
-            <Text variant="captionStrong" style={styles.repostAttributionText} numberOfLines={1}>
+            <Text variant="footnote" numberOfLines={1} style={styles.shrink}>
               {model.repostAttribution}
             </Text>
           </View>
         ) : null}
 
-        <View style={styles.row}>
-          <Pressable
-            onPress={(event) => {
-              stopPress(event)
-              openAuthor()
-            }}
-            accessibilityRole="link"
-            accessibilityLabel={identityA11yLabel(rowIdentity, t)}
-            {...focusRingProps}
-            {...linkKeyProps(openAuthor)}
-            {...AVATAR_WEB_PROPS}
-            style={(state) => [styles.gutter, webCursor(false), state.pressed ? styles.pressed : null]}
-          >
-            <Avatar
-              name={rowIdentity.avatarName}
-              seed={rowIdentity.avatarSeed}
-              photoUrl={rowIdentity.avatarUrl}
-              gradient={rowIdentity.avatarGradient}
-              size={AVATAR}
-              {...(rowIdentity.organization ? { style: styles.orgAvatar } : {})}
-              decorative
-            />
-          </Pressable>
-
-          <View style={styles.content}>
-            <PostMetaRow
-              variant={isRepost ? "repost" : "own"}
-              identity={rowIdentity}
-              timeLabel={isRepost && embedded ? timeAgo(embedded.createdAt) : model.timeLabel}
-              t={t}
-              onOpenIdentity={openAuthor}
-              onOpenPerson={openRowPerson}
-              onOpenPost={() => openPost(rowPostId)}
-              onOpenMenu={openMenu}
-              menuRef={menuTrigger.ref}
-              menuOpen={menuOpen}
-            />
-
-            {model.replyingToLabel && !isRepost ? (
-              <Pressable
-                onPress={(event) => {
-                  stopPress(event)
-                  if (post.replyToId) openPost(post.replyToId)
-                }}
-                accessibilityRole="link"
-                accessibilityLabel={model.replyingToLabel}
-                hitSlop={4}
-                {...focusRingProps}
-                {...linkKeyProps(() => {
-                  if (post.replyToId) openPost(post.replyToId)
-                })}
-                style={(state) => [styles.replyingTo, webCursor(false), state.pressed ? styles.pressed : null]}
-              >
-                <Text variant="footnote" numberOfLines={1} style={styles.replyingToText}>
-                  {model.replyingToLabel}
-                </Text>
-              </Pressable>
-            ) : null}
-
-            {isRepost && embedded ? (
-              <RepostBody embedded={embedded} clamped={clamp} t={t} />
-            ) : (
-              <PostBody post={post} clamped={clamp} onOpenPerson={openPerson} t={t} />
-            )}
-
-            {clamp ? (
-              <Pressable
-                onPress={(event) => {
-                  stopPress(event)
-                  setExpanded(true)
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t("post_card.show_more")}
-                hitSlop={6}
-                {...focusRingProps}
-                style={(state) => [styles.showMore, webCursor(false), state.pressed ? styles.pressed : null]}
-              >
-                <Text variant="headline" style={styles.showMoreText}>{t("post_card.show_more")}</Text>
-              </Pressable>
-            ) : null}
-
-            <PostCardAttachments
-              post={post}
-              model={model}
-              view={view}
-              t={t}
-              timeAgo={timeAgo}
-              onOpenMedia={openMedia}
-              onOpenPost={openPost}
-              onOpenEvent={openEvent}
-              onOpenReport={openReport}
-            />
-
-            <PostActionBar
-              variant="timeline"
-              postId={post.id}
-              counts={post.counts}
-              viewer={post.viewer}
-              authorId={repostSubjectAuthorId(post)}
-              title={post.report?.title ?? t("post_card.share_title", { name: post.author.name })}
-              onComment={onComment}
-              onQuote={onQuote}
-            />
+        {gutter ? (
+          <View style={styles.gutterRow}>
+            <Pressable
+              onPress={(event) => {
+                stopPress(event)
+                openIdentity()
+              }}
+              accessibilityRole="link"
+              accessibilityLabel={identityA11yLabel(identity, t)}
+              {...focusRingProps}
+              {...linkKeyProps(openIdentity)}
+              {...AVATAR_WEB_PROPS}
+              style={(state) => [styles.gutterAvatar, webCursor(false), state.pressed ? styles.pressed : null]}
+            >
+              <Avatar
+                name={identity.avatarName}
+                seed={identity.avatarSeed}
+                photoUrl={identity.avatarUrl}
+                gradient={identity.avatarGradient}
+                size={POST_AVATAR}
+                {...(identity.organization ? { style: styles.orgAvatar } : {})}
+                decorative
+              />
+            </Pressable>
+            {content}
           </View>
-        </View>
+        ) : (
+          <>
+            {byline}
+            {content}
+          </>
+        )}
       </Pressable>
 
-      {isFlat ? <View style={styles.separator} /> : null}
+      <View style={styles.separator} />
 
       <PostOverflowMenu
         visible={menuOpen}
@@ -694,61 +276,30 @@ export const PostCard = React.memo(function PostCard({
   )
 })
 
-const META_ROW: ViewStyle = {
-  flexDirection: "row",
-  alignItems: "center",
-  gap: space["1"],
-  minHeight: POST_CARD_RHYTHM.metaRowMinHeight,
-}
-
-function metaText(t: Theme): TextStyle {
-  return {
-    ...t.type.body,
-    color: t.colors.text2,
-  }
-}
-
 const useStyles = makeThemedStyles((t) => ({
-  rowFlat: {
-    width: "100%",
-    paddingHorizontal: RHYTHM.rowPaddingH,
-    paddingTop: RHYTHM.rowPaddingTop,
-    paddingBottom: RHYTHM.rowPaddingBottom,
-    backgroundColor: t.colors.bg,
-  },
-  rowFlatHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  rowFlatPressed: {
-    backgroundColor: t.colors.fillPressed,
-  },
-  rowCard: {
+  row: {
     width: "100%",
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["3"],
-    paddingBottom: t.space.hair,
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
+    paddingTop: t.space["4"],
+    gap: t.space["2"],
+    backgroundColor: t.colors.bg,
   },
-  rowCardHovered: {
-    borderColor: t.colors.outline,
+  rowHovered: {
+    backgroundColor: t.colors.fill,
+  },
+  rowPressed: {
+    backgroundColor: t.colors.fillPressed,
   },
   separator: Platform.OS === "web"
     ? { height: 1, backgroundColor: t.colors.separator }
-    : { height: StyleSheet.hairlineWidth, backgroundColor: t.colors.outline },
-  pressed: {
-    opacity: 0.62,
-  },
-  row: {
+    : { height: StyleSheet.hairlineWidth, backgroundColor: t.colors.separator },
+  gutterRow: {
     flexDirection: "row",
     alignItems: "flex-start",
+    gap: t.space["3"],
   },
-  gutter: {
-    width: AVATAR,
-    marginRight: GUTTER_GAP,
-    borderRadius: AVATAR / 2,
+  gutterAvatar: {
+    borderRadius: t.radius.pill,
   },
   orgAvatar: {
     borderRadius: t.radius.sm,
@@ -756,126 +307,21 @@ const useStyles = makeThemedStyles((t) => ({
   content: {
     flex: 1,
     minWidth: 0,
-    gap: RHYTHM.textGap,
-  },
-  metaRow: META_ROW,
-  attachment: {
-    marginTop: RHYTHM.attachmentExtraMargin,
-  },
-  identity: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    flexShrink: 1,
-    minWidth: 0,
-    borderRadius: t.radius.sm,
-  },
-  identityHovered: {
-    opacity: 0.75,
-  },
-  authorName: {
-    flexShrink: 1,
-    ...t.type.headline,
-  },
-  handle: {
-    flexShrink: 1,
-    ...metaText(t),
-  },
-  metaText: metaText(t),
-  metaSpacer: {
-    flex: 1,
-    minWidth: 0,
-  },
-  bodyText: {
-    ...t.type.body,
+    gap: t.space["2"],
   },
   replyingTo: {
     alignSelf: "flex-start",
   },
-  replyingToText: {
-    color: t.colors.text2,
-  },
-  showMore: {
-    alignSelf: "flex-start",
-    paddingVertical: t.space["1"],
-  },
-  showMoreText: {
-    color: t.colors.text,
-  },
   repostAttribution: {
     flexDirection: "row",
     alignItems: "center",
-    gap: RHYTHM.repostGlyphGap,
-    marginLeft: RHYTHM.repostIndent,
-    marginBottom: t.space["1"],
+    gap: t.space["2"],
+    paddingLeft: POST_AVATAR + t.space["3"] - ICON_SIZE.sm - t.space["2"],
   },
-  repostAttributionText: {
+  shrink: {
     flexShrink: 1,
-    color: t.colors.text2,
   },
-  fixShowcase: {
-    gap: t.space["2"],
-    padding: t.space["3"],
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.fill,
-  },
-  fixHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    flexWrap: "wrap",
-  },
-  fixCheck: {
-    width: 22,
-    height: 22,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
-  },
-  fixTitle: {
-    color: t.colors.action,
-  },
-  categoryPill: {
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space.hair,
-    borderRadius: t.radius.pill,
-  },
-  categoryPillText: {
-    color: t.colors.text,
-  },
-  reportTitle: {
-    ...t.type.body,
-  },
-  resolutionText: {
-    color: t.colors.action,
-  },
-  beforeAfterRow: {
-    flexDirection: "row",
-    gap: t.space["2"],
-  },
-  fixMediaCell: {
-    flex: 1,
-    minWidth: 0,
-    position: "relative",
-  },
-  mediaLabel: {
-    position: "absolute",
-    top: t.space["2"],
-    left: t.space["2"],
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.pill,
-  },
-  mediaLabelBefore: {
-    backgroundColor: t.colors.scrim,
-  },
-  mediaLabelAfter: {
-    backgroundColor: t.colors.action,
-  },
-  mediaLabelText: {
-    color: t.colors.onAction,
+  pressed: {
+    opacity: 0.62,
   },
 }))

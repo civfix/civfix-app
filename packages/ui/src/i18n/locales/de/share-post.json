@@ -23,11 +23,11 @@
     "send_count": "An {{count}} senden",
     "more": "Anders teilen",
     "copy_link": "Link kopieren",
-    "copy_failed": "Kopieren fehlgeschlagen"
+    "copy_failed": "Kopieren fehlgeschlagen",
+    "share_link": "Link teilen"
   },
   "signed_out": {
-    "title": "Melde dich an, um das zu senden",
-    "body": "Für Direktnachrichten brauchst du ein Konto. Du kannst den Link trotzdem anders teilen."
+    "body": "Melde dich an, um ihn jemandem als Nachricht zu senden."
   },
   "toast": {
     "sent_one": "An {{count}} Person gesendet",
@@ -38,6 +38,6 @@
     "copy_failed": "Link konnte nicht kopiert werden"
   },
   "os_share": {
-    "message": "Schau dir diesen Beitrag auf civfix an!"
+    "message": "Beitrag auf civfix"
   }
 }

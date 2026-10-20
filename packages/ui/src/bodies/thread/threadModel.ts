@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next"
-import type { PostCounts, PostDTO } from "@civfix/contract"
+import type { PostDTO } from "@civfix/contract"
 import { clamp } from "../../math/clamp"
 
 
@@ -74,25 +74,6 @@ export function threadItems<T extends { id: string }>(
 }
 
 
-export type FocalPostStatKey = "replies" | "reposts" | "likes"
-
-export interface FocalPostStat {
-  key: FocalPostStatKey
-  count: number
-  label: string
-}
-
-export function buildFocalPostStats(counts: PostCounts, t: TFunction): readonly FocalPostStat[] {
-  const order: readonly FocalPostStatKey[] = ["replies", "reposts", "likes"]
-  const value = (key: FocalPostStatKey): number =>
-    key === "replies" ? counts.replies : key === "reposts" ? counts.reposts : counts.likes
-  return order.flatMap((key) => {
-    const count = value(key)
-    if (count <= 0) return []
-    return [{ key, count, label: t(`thread.stats.${key}`, { count }) }]
-  })
-}
-
 export function threadFocalExcerpt(
   post: Pick<PostDTO, "body" | "event" | "report" | "media">,
   t: TFunction,
@@ -129,10 +110,6 @@ export function composerFocusAfterSend(surface: ComposerSurface): ComposerFocusA
   return surface === "chat" ? "keep" : "release"
 }
 
-
-export const THREAD_AVATAR_SIZE = 36
-export const THREAD_RAIL_GAP = 10
-export const THREAD_RAIL_W = 2
 
 const OPTIMISTIC_PREFIX = "optimistic-"
 

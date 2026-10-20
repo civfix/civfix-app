@@ -7,12 +7,15 @@ import {
   type ViewStyle,
 } from "react-native"
 import type { UserSearchResultDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, webCursorPointer, webTransition, focusRingProps } from "../theme"
+import { MIN_TOUCH_TARGET, makeThemedStyles, useTheme, webCursorPointer, webTransition, focusRingProps } from "../theme"
+
 import { Text, Icon, iconMap } from "../typography"
 import { useMentionSearch } from "../data"
 import { useT } from "../i18n"
 import { Avatar } from "./Avatar"
 import { matchesMentionPrefix, MENTION_RESULT_LIMIT } from "./mentionCandidates"
+
+const MENTION_AVATAR = 32
 
 export interface JurisdictionMentionCandidate {
   kind: "jurisdiction"
@@ -89,14 +92,14 @@ function MentionRow({
           seed={candidate.id}
           photoUrl={candidate.avatarUrl ?? null}
           gradient={candidate.avatar ?? null}
-          size={28}
+          size={MENTION_AVATAR}
         />
       )}
       <View style={styles.rowText}>
-        <Text variant="caption" color={th.colors.text} style={styles.rowName} numberOfLines={1}>
+        <Text variant="headline" numberOfLines={1}>
           {candidate.displayName}
         </Text>
-        <Text variant="caption" color={th.colors.text3} numberOfLines={1}>
+        <Text variant="footnote" numberOfLines={1}>
           @{candidate.handle}
         </Text>
       </View>
@@ -169,9 +172,10 @@ const useStyles = makeThemedStyles((t) => ({
     maxHeight: MENTION_TRAY_MAX_HEIGHT,
   },
   row: {
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    gap: t.space["3"],
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
   },
@@ -179,18 +183,13 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   govBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: t.radius.md,
+    width: MENTION_AVATAR,
+    height: MENTION_AVATAR,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.fill,
   },
   rowText: {
     flex: 1,
     minWidth: 0,
-  },
-  rowName: {
-    fontFamily: t.fontFamily.bodySemiBold,
   },
 }))

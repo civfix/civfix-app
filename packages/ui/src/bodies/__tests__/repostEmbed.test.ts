@@ -87,21 +87,25 @@ describe("a repost renders its ORIGINAL, not a truncated preview of it", () => {
 
 describe("the overflow menu's subject is the post the row actually renders", () => {
   it("redirects a REPOST's menu to the original, and keeps a quote's on itself", () => {
-    expect(postMenuSubject(repost(ref()))).toEqual({
+    expect(postMenuSubject(repost(ref()))).toMatchObject({
       id: "post-original",
       authorId: "person-2",
       repost: { id: "post-repost", authorId: "person-1" },
     })
 
     const quote: PostDTO = { ...repost(ref()), kind: "quote", body: "Worth joining." }
-    expect(postMenuSubject(quote)).toEqual({ id: "post-repost", authorId: "person-1", repost: null })
+    expect(postMenuSubject(quote)).toMatchObject({ id: "post-repost", authorId: "person-1", repost: null })
 
     const plain: PostDTO = { ...repost(ref()), kind: "post", repostOf: null }
-    expect(postMenuSubject(plain)).toEqual({ id: "post-repost", authorId: "person-1", repost: null })
+    expect(postMenuSubject(plain)).toMatchObject({ id: "post-repost", authorId: "person-1", repost: null })
+  })
+
+  it("saves the row's own post, whose id the server resolves to the original", () => {
+    expect(postMenuSubject(repost(ref())).save).toEqual({ id: "post-repost", saved: false })
   })
 
   it("reports no author at all when the original's account is gone", () => {
-    expect(postMenuSubject(repost(ref({ author: null })))).toEqual({
+    expect(postMenuSubject(repost(ref({ author: null })))).toMatchObject({
       id: "post-original",
       authorId: null,
       repost: { id: "post-repost", authorId: "person-1" },
@@ -110,10 +114,10 @@ describe("the overflow menu's subject is the post the row actually renders", () 
 
   it("falls back to the WRAPPER when the original post itself is deleted", () => {
     const gone = repost(ref({ deleted: true, body: null, excerpt: "" }))
-    expect(postMenuSubject(gone)).toEqual({ id: "post-repost", authorId: "person-1", repost: null })
+    expect(postMenuSubject(gone)).toMatchObject({ id: "post-repost", authorId: "person-1", repost: null })
 
     const goneAndAuthorless = repost(ref({ deleted: true, author: null, excerpt: "" }))
-    expect(postMenuSubject(goneAndAuthorless)).toEqual({ id: "post-repost", authorId: "person-1", repost: null })
+    expect(postMenuSubject(goneAndAuthorless)).toMatchObject({ id: "post-repost", authorId: "person-1", repost: null })
   })
 
   it("offers no jump to an original that is gone", () => {
@@ -150,16 +154,10 @@ describe("the repost surfaces wire the guard and the embed they are modelled on"
     expect(BAR).toMatch(/onRepost: isOwnPost\s*\?\s*undefined/)
   })
 
-  it("gives the repost meta row the same overflow button the ordinary row has", () => {
-    const metaRows = CARD.split("function ").filter((block) => block.startsWith("PostMetaRow("))
-    expect(metaRows).toHaveLength(1)
-    expect(metaRows[0]).toContain(
-      '<PostOverflowButton label={t("post_card.more_a11y")} onPress={onOpenMenu} buttonRef={menuRef} expanded={menuOpen} />',
-    )
-    expect(CARD.split("<PostMetaRow").length - 1).toBe(1)
-    expect(CARD).toMatch(
-      /<PostMetaRow\s+variant=\{isRepost \? "repost" : "own"\}[\s\S]*?onOpenMenu=\{openMenu\}[\s\S]*?menuRef=\{menuTrigger\.ref\}/,
-    )
+  it("gives a repost the same byline, with its overflow button, as an ordinary row", () => {
+    expect(CARD.split("<PostByline").length - 1).toBe(1)
+    expect(CARD).toMatch(/<PostByline[\s\S]*?menu=\{\{ label: t\("post_card\.more_a11y"\), onPress: openMenu, buttonRef: menuTrigger\.ref, open: menuOpen \}\}/)
+    expect(src("../post/PostByline.tsx")).toContain("<PostOverflowButton")
   })
 
   it("hands the menu the redirected subject and a way back to the original", () => {
@@ -189,7 +187,8 @@ describe("the repost surfaces wire the guard and the embed they are modelled on"
     expect(ownView.displayEvent).toBeNull()
     expect(ownView.displayReport).toBeNull()
 
-    expect(CARD).toContain("const { isRepost, embedded, media, displayEvent, displayReport } = view")
+    expect(CARD).toContain("event={view.displayEvent}")
+    expect(CARD).toContain("report={view.displayReport}")
     expect(CARD).toContain('{t("post_card.unavailable")}')
   })
 })

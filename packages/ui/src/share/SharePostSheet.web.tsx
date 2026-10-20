@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react"
-import { StyleSheet, View } from "react-native"
 import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import { useT } from "../i18n"
@@ -36,7 +35,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       actions={
         isAuthenticated ? (
           <>
-            <Button variant="secondary" label={t("actions.cancel")} onPress={onCancel} />
+            <Button variant="tertiary" label={t("actions.cancel")} onPress={onCancel} />
             <Button
               label={
                 selected.length > 0
@@ -49,7 +48,10 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             />
           </>
         ) : (
-          <Button variant="secondary" label={t("actions.close")} onPress={onCancel} />
+          <>
+            <Button variant="tertiary" label={t("actions.close")} onPress={onCancel} />
+            <Button label={t("actions.share_link")} icon={iconMap.Share} onPress={onShareAnotherWay} />
+          </>
         )
       }
     >
@@ -62,6 +64,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             emptyPromptBody={t("recipients.empty_prompt")}
             suggested={session.suggested}
             suggestedLabel={t("recipients.recent")}
+            inset="none"
           />
           <ShareNoteInput
             value={session.note}
@@ -72,41 +75,34 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
             onFocusedChange={setNoteFocused}
             style={styles.note}
           />
+          <Button
+            variant="tertiary"
+            size="compact"
+            label={t("actions.more")}
+            icon={iconMap.Share}
+            onPress={onShareAnotherWay}
+            disabled={pending}
+            style={styles.more}
+          />
         </>
       ) : (
-        <ShareSignedOut onSignIn={onSignIn} style={styles.signedOut} />
+        <ShareSignedOut onSignIn={onSignIn} />
       )}
-      <View style={styles.divider} />
-      <Button variant="secondary"
-        label={t("actions.more")}
-        icon={iconMap.Share}
-        onPress={onShareAnotherWay}
-        disabled={pending}
-        style={styles.more}
-      />
     </ModalCardSheet>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
   card: {
-    height: "85%",
+    maxHeight: "85%",
   },
   body: {
     gap: t.space["3"],
   },
-  signedOut: {
-    flex: 1,
-    justifyContent: "center",
-  },
   note: {
     ...modalSheetInputStyle(t),
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.separator,
-  },
   more: {
-    alignSelf: "stretch",
+    alignSelf: "flex-start",
   },
 }))

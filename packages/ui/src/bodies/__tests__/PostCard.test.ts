@@ -473,47 +473,25 @@ describe("post identity resolves who the card presents as", () => {
  * Asserted against the source because this package has no RN renderer, and "which element carries which
  * prop" cannot be expressed as a pure value.
  */
-describe("PostCard's link-role controls answer the keyboard", () => {
-  const SRC = readFileSync(new URL("../PostCard.tsx", import.meta.url), "utf8")
+describe("the post's link-role controls answer the keyboard", () => {
+  const BYLINE = readFileSync(new URL("../post/PostByline.tsx", import.meta.url), "utf8")
+  const CARD = readFileSync(new URL("../PostCard.tsx", import.meta.url), "utf8")
   const AFFORDANCES = readFileSync(new URL("../../theme/webAffordances.ts", import.meta.url), "utf8")
 
-  /** The JSX props block of the Pressable whose `accessibilityLabel` matches, so a grep is per control. */
-  const pressableWith = (marker: string): string => {
-    const at = SRC.indexOf(marker)
-    expect(at, `${marker} is gone from PostCard.tsx - re-scope the guard, do not delete it`).toBeGreaterThan(-1)
-    const open = SRC.lastIndexOf("<Pressable", at)
-    expect(open, `no <Pressable opens before ${marker}`).toBeGreaterThan(-1)
-    const style = SRC.indexOf("style=", open)
-    expect(style, `${marker} is not inside a Pressable props block`).toBeGreaterThan(at)
-    const close = SRC.indexOf(">", style)
-    expect(close).toBeGreaterThan(style)
-    return SRC.slice(open, close)
-  }
-
-  it("hands Enter AND Space back to every role=link control, not just the row", () => {
+  it("hands Enter AND Space back to every role=link Pressable on the row and its byline", () => {
     // react-native-web activates `role="link"` with neither key (PressResponder.isValidKeyPress accepts
     // Space only for a button-ish element; the keyup handler skips onPress for a link, assuming a real
-    // <a href>). The name link is the announced profile affordance because the avatar leaves the tab order.
+    // <a href>). Role and keys arrive together or the control is a dead tab stop.
     expect(AFFORDANCES).toContain("export function linkKeyProps")
-    expect(SRC).toMatch(/import \{[^}]*\blinkKeyProps,[^}]*\} from "\.\.\/theme"/)
-    for (const marker of [
-      "accessibilityLabel={identityA11yLabel(identity, t)}", // PostMetaRow name
-      'accessibilityLabel={t("post_card.profile_a11y", { name: identity.personName })}', // PostMetaRow "via"
-      'accessibilityLabel={t("post_card.permalink_a11y", { time: timeLabel })}', // PostMetaRow timestamp
-      "accessibilityLabel={model.replyingToLabel}", // the reply's parent link
-    ]) {
-      expect(pressableWith(marker), `${marker} lost its keyboard activation`).toContain("linkKeyProps(")
-    }
-    // EVERY link-role Pressable in the file, not just the three named above: role and keys arrive
-    // together or the control is a dead tab stop. (A link-role `Text` - the body's @mentions - is NOT a
-    // tab stop: RNW gives a Text no tabIndex, so it is reached by pointer only and is out of scope here.)
-    const pressables = SRC.split("<Pressable").slice(1).map((block) => block.slice(0, block.indexOf("</Pressable>")))
-    const linkPressables = pressables.filter((block) => /accessibilityRole="link"/.test(block))
-    expect(linkPressables.length).toBeGreaterThanOrEqual(5)
-    for (const block of linkPressables) {
-      expect(block, `a role=link Pressable has no keyboard activation:\n${block.slice(0, 200)}`).toContain(
-        "linkKeyProps(",
-      )
+    for (const src of [BYLINE, CARD]) {
+      const pressables = src.split("<Pressable").slice(1).map((block) => block.slice(0, block.indexOf("</Pressable>")))
+      const links = pressables.filter((block) => /accessibilityRole="link"/.test(block))
+      expect(links.length).toBeGreaterThanOrEqual(2)
+      for (const block of links) {
+        expect(block, `a role=link Pressable has no keyboard activation:\n${block.slice(0, 200)}`).toContain(
+          "linkKeyProps(",
+        )
+      }
     }
   })
 
@@ -527,17 +505,16 @@ describe("PostCard's link-role controls answer the keyboard", () => {
 
 describe("PostCard's row fill answers a POINTER, and never a touch", () => {
   const SRC = readFileSync(new URL("../PostCard.tsx", import.meta.url), "utf8")
+  const HOVER = readFileSync(new URL("../rowHover.ts", import.meta.url), "utf8")
 
-  it("reads the pointer pair with RNW's own touch guard, not the mouse pair", () => {
+  it("reads the pointer pair through the shared row hover, which skips touch", () => {
     // React's mouse-compat events fire for a tap and never fire the matching leave, so tapping Like left
-    // the whole row painted in the hover fill - reading as selected - until the reader touched elsewhere.
-    // RNW's own useHover skips `getPointerType(e) === 'touch'` in three places; this is that guard.
-    const block = sliceBetween(SRC, "const rowHoverProps", "const pressFill")
-    expect(block).toContain("onPointerEnter")
-    expect(block).toContain('event?.pointerType !== "touch"')
-    expect(block).toContain("onPointerLeave")
-    expect(block).toContain("onPointerCancel")
-    expect(block).not.toContain("onMouseEnter")
+    // the whole row painted in the hover fill until the reader touched elsewhere.
+    expect(SRC).toContain("const { hovered, hoverProps } = useRowHover()")
+    expect(SRC).toContain("{...hoverProps}")
+    expect(HOVER).toContain("onPointerEnter")
+    expect(HOVER).toContain('"touch"')
+    expect(SRC).not.toContain("onMouseEnter")
   })
 })
 
@@ -546,23 +523,16 @@ describe("the flat row's focus ring is drawn INSIDE its own box", () => {
   const AFFORDANCES = readFileSync(new URL("../../theme/webAffordances.ts", import.meta.url), "utf8")
 
   it("insets the ring by its own footprint so the scroller cannot clip it", () => {
-    // The row is exactly the width of an `overflow: hidden auto` scroller and the next row's opaque
-    // background is a later sibling, so an outside ring lost its left, right AND bottom strokes - the
-    // indicator was one coral bar ABOVE the row, i.e. pointing at the row above it.
     expect(AFFORDANCES).toContain("outlineOffset: -FOCUS_RING_FOOTPRINT")
     expect(AFFORDANCES).toMatch(/const RING_SPEC = .*\.exec\(tokens\.shadow\.ring\)/)
-    expect(AFFORDANCES).toMatch(/export const FOCUS_RING_FOOTPRINT = RING_SPEC \? Number\(RING_SPEC\[1\]\) : 3/)
   })
 
   it("passes it as a PLAIN style object, which is the only form that wins the cascade", () => {
-    // RNW compiles StyleSheet entries into atomic CLASSES (specificity 0,1,0) and the ring rule is
-    // `[data-focus-ring]:focus-visible` (0,2,0) - so as a StyleSheet entry the inset silently loses and
-    // the ring stays outside. A plain object is written inline, which outranks any stylesheet rule.
-    expect(AFFORDANCES).toMatch(/export const WEB_ROW_FOCUS_INSET: ViewStyle = isWeb\n\s*\? \(\{ outlineOffset:/)
+    // RNW compiles StyleSheet entries into atomic CLASSES (0,1,0) and the ring rule is
+    // `[data-focus-ring]:focus-visible` (0,2,0), so the inset only wins written inline.
     expect(SRC).toMatch(/import \{[^}]*\bWEB_ROW_FOCUS_INSET\b[^}]*\} from "\.\.\/theme"/)
-    expect(SRC).not.toMatch(/const WEB_ROW_FOCUS_INSET/)
-    const rowFlat = sliceBetween(SRC, "rowFlat: {", "rowFlatHovered")
-    expect(rowFlat).not.toContain("WEB_ROW_FOCUS_INSET")
-    expect(SRC).toContain("isFlat ? WEB_ROW_FOCUS_INSET : null")
+    const row = sliceBetween(SRC, "  row: {", "  rowHovered")
+    expect(row).not.toContain("WEB_ROW_FOCUS_INSET")
+    expect(SRC).toContain("          WEB_ROW_FOCUS_INSET,")
   })
 })

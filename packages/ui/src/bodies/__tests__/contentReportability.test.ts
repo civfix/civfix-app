@@ -14,6 +14,7 @@ const SURFACES: Record<string, string> = {
   "thread/ThreadReplyRow.tsx": code(read("../thread/ThreadReplyRow.tsx")),
 }
 
+const BYLINE = code(read("../post/PostByline.tsx"))
 const MENU = code(read("../PostOverflowMenu.tsx"))
 const BUTTON = code(read("../../primitives/PostOverflowButton.tsx"))
 const BARREL = code(read("../../primitives/index.ts"))
@@ -50,11 +51,9 @@ describe("every post surface can be reported", () => {
       expect(source).toContain("menuTrigger.ref")
     })
 
-    it(`${name} renders the shared overflow button instead of a local one`, () => {
-      expect(source).toMatch(/from "\.\.\/(\.\.\/)?primitives\/PostOverflowButton"/)
-      expect(source).toMatch(
-        /<PostOverflowButton\s+label=\{t\("post_card\.more_a11y"\)\}\s+onPress=\{[\w.]+\}\s+buttonRef=\{[\w.]+\}\s+expanded=\{menuOpen\}\s*\/>/,
-      )
+    it(`${name} renders the shared overflow button through the shared byline`, () => {
+      expect(source).toContain("<PostByline")
+      expect(source).toMatch(/label: t\("post_card\.more_a11y"\),\s*onPress: openMenu,\s*buttonRef: menuTrigger\.ref,\s*open: menuOpen/)
       expect(source).not.toContain("iconMap.Ellipsis")
       expect(source).not.toContain("moreButton")
       expect(source).not.toContain("moreHalo")
@@ -84,9 +83,9 @@ describe("the overflow button is one primitive with one hit target", () => {
   it("is exported from the primitives barrel", () => {
     expect(BARREL).toContain('export { POST_OVERFLOW_ROW_LIFT, PostOverflowButton } from "./PostOverflowButton"')
     expect(BUTTON).toContain("export const POST_OVERFLOW_ROW_LIFT: ViewStyle = IS_WEB ? { zIndex: 1 } : {}")
-    expect((SURFACES["PostCard.tsx"] ?? "").split("<View style={[styles.metaRow, POST_OVERFLOW_ROW_LIFT]}>").length).toBe(2)
-    expect((SURFACES["PostCard.tsx"] ?? "").match(/<PostMetaRow\s+variant=\{isRepost \? "repost" : "own"\}/g)).toHaveLength(1)
-    expect(SURFACES["thread/ThreadReplyRow.tsx"] ?? "").toContain("<View style={[styles.metaRow, POST_OVERFLOW_ROW_LIFT]}>")
+    expect(BYLINE).toMatch(/from "\.\.\/\.\.\/primitives\/PostOverflowButton"/)
+    expect(BYLINE).toContain("<PostOverflowButton label={menu.label} onPress={menu.onPress} buttonRef={menu.buttonRef} expanded={menu.open} />")
+    expect(BYLINE.match(/POST_OVERFLOW_ROW_LIFT, style\]/g)).toHaveLength(2)
   })
 
   it("grows to the full 44pt box on web, where hitSlop does not exist", () => {
@@ -222,6 +221,6 @@ describe("a repost row never deletes the original it embeds", () => {
     const undoItem = menuItem("undo-repost")
     expect(undoItem).toContain('label: t("post_card.menu.undo_repost")')
     expect(undoItem).toContain("onPress: runUndoRepost")
-    expect(MENU).toContain("undoRepostMutate(true, {")
+    expect(MENU).toContain("undoRepostMutate(true).catch(")
   })
 })

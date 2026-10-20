@@ -12,8 +12,6 @@ export function AttachedEventCard({ attach }: { attach: PostComposerAttach }) {
       cleanup={attach.attachedCleanup}
       layout="list"
       timeZone={attachedEvent.timezone ?? undefined}
-      selectable
-      selected
       onRemove={attach.detachEvent}
     />
   )

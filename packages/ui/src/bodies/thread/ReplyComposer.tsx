@@ -1,7 +1,8 @@
 /**
  * The thread's docked reply bar. `useReplyDockInset()` lifts it by exactly the keyboard overlap (see that
  * file for why it cannot double-apply), the field is capped by `buildReplyComposerHeightPlan` and scrolls
- * internally past that, and attaching lives in the `ReplyAttachSheet` modal so it costs the bar nothing.
+ * internally past that, and the author's events and reports open in `ReplyAttachSheet` from the tools row, so
+ * a list never takes the bar's height.
  *
  * THREE INDEPENDENT LAYERS keep the Reply pill on screen, and none of them depends on a constant being
  * right: (a) the chrome around the field is MEASURED by two `onLayout` probes, so `REPLY_CHROME_FALLBACK`
@@ -24,7 +25,6 @@ import {
   Pressable,
   StyleSheet,
   View,
-  type View as NativeView,
   type LayoutChangeEvent,
   type NativeSyntheticEvent,
   type TextInputKeyPressEventData,
@@ -35,15 +35,16 @@ import type { CleanupDTO, LinkedEventRef, PostDTO, ReportDTO } from "@civfix/con
 import { POST_BODY_MAX } from "@civfix/contract"
 import { focusRingProps, makeThemedStyles, space, useLayoutMode, useTheme, webInputReset, inputFocusedStyle, MIN_TOUCH_TARGET } from "../../theme"
 import { useReducedMotion } from "../../theme/useReducedMotion"
-import { Text, Icon, iconMap } from "../../typography"
+import { Text, iconMap } from "../../typography"
 import { Avatar } from "../../primitives/Avatar"
+import { Button } from "../../primitives/Button"
+import { IconButton } from "../../primitives/IconButton"
 import { ComposerModeBar } from "../../primitives/ComposerModeBar"
 import { ComposerThumbs } from "../../primitives/ComposerThumbs"
 import { MentionAutocomplete, type MentionCandidate } from "../../primitives/MentionAutocomplete"
 import { isComposerCancelKey, isComposerSendKey } from "../../primitives/composerKeyPress"
 import { useAutoGrowInput } from "../../primitives/useAutoGrowInput"
 import { useComposerAttachments } from "../../primitives/useComposerAttachments"
-import type { AnchorRect } from "../../primitives/PopoverMenu"
 import { queryKeys, useAuthState, useMyProfile, useReport, useRequireAuth } from "../../data"
 import { personFromAuthUser } from "../feedShare"
 import { useCreatePost } from "../../data/hooks/posts"
@@ -60,7 +61,7 @@ import { resolvePostSubmit } from "../postComposerSubmit"
 import { normalizeHandle } from "../mentionText"
 import type { PostComposerMedia } from "../postComposerStore"
 import { ComposerAttachChip } from "./ComposerAttachChip"
-import { ReplyAttachSheet } from "./ReplyAttachSheet"
+import { ReplyAttachSheet, type ReplyAttachKind } from "./ReplyAttachSheet"
 import { useReplyDockInset } from "./useReplyDockInset"
 import { useReplyDraftStore, EMPTY_REPLY_DRAFT } from "./replyDraftStore"
 import {
@@ -140,11 +141,9 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
    * hairline; they stay expanded-only because the identical bar ships in the portrait thread.
    */
   const inCard = useLayoutMode() === "expanded"
-  const [attachOpen, setAttachOpen] = React.useState(false)
-  const [attachAnchor, setAttachAnchor] = React.useState<AnchorRect | null>(null)
+  const [attachKind, setAttachKind] = React.useState<ReplyAttachKind | null>(null)
   const [chromeTop, setChromeTop] = React.useState<number | null>(null)
   const [chromeBottom, setChromeBottom] = React.useState<number | null>(null)
-  const plusRef = React.useRef<NativeView | null>(null)
   /** Set SYNCHRONOUSLY at the top of `send`: React state is async and a fast double-tap outruns it. */
   const submittingRef = React.useRef(false)
 
@@ -287,7 +286,7 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
           clearDraft(targetId)
           attachments.reset()
           setCarried([])
-          setAttachOpen(false)
+          setAttachKind(null)
           onPosted?.(post)
           if (REPLY_FOCUS_AFTER_SEND === "release") {
             grow.ref.current?.blur()
@@ -310,21 +309,9 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
     if (isComposerCancelKey(event)) grow.ref.current?.blur()
   }
 
-  const openAttachSheet = () => {
-    const trigger = plusRef.current
-    if (trigger && typeof trigger.measureInWindow === "function") {
-      trigger.measureInWindow((x, y, width, height) => {
-        setAttachAnchor({ x, y, width, height })
-        setAttachOpen(true)
-      })
-      return
-    }
-    setAttachAnchor(null)
-    setAttachOpen(true)
-  }
+  const openAttachList = (kind: ReplyAttachKind) => setAttachKind(kind)
 
   const canAttachMedia = attachments.canAttach && media.length < POST_COMPOSER_MEDIA_CAP
-  const canAttachAnything = canAttachMedia || draft.attachedEventId == null || draft.attachedReportId == null
 
   // Signed out, the whole surface is one sign-in pill: both thread queries are auth-gated, so a
   // signed-out reader would otherwise get a permanently disabled grey Reply button on a dead screen.
@@ -375,9 +362,9 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
           <View onLayout={onChromeTop} style={[styles.chrome, inCard ? styles.chromeInCard : null]}>
             <ComposerModeBar
               mode="reply"
+              appearance="line"
               title={replyingTo}
               excerpt={threadFocalExcerpt(focalPost, tFeed)}
-              accentColor={th.colors.action}
               onCancel={() => grow.ref.current?.blur()}
             />
           </View>
@@ -453,9 +440,12 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
             ) : null}
 
             <ReplyToolsRow
-              plusRef={plusRef}
-              canAttach={canAttachAnything}
-              onAttach={openAttachSheet}
+              canAttachMedia={canAttachMedia}
+              onPhoto={() => void attachments.onAttach()}
+              onCamera={() => void attachments.onCapture()}
+              onEvent={() => openAttachList("events")}
+              onReport={() => openAttachList("reports")}
+              listOpen={attachKind}
               remaining={remaining}
               submitDisabled={submitDisabled}
               pending={create.isPending}
@@ -466,12 +456,8 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
       </View>
 
       <ReplyAttachSheet
-        visible={attachOpen}
-        onClose={() => setAttachOpen(false)}
-        anchor={attachAnchor}
-        canAttachMedia={canAttachMedia}
-        onPhoto={() => void attachments.onAttach()}
-        onCamera={() => void attachments.onCapture()}
+        kind={attachKind}
+        onClose={() => setAttachKind(null)}
         attachedEventId={draft.attachedEventId}
         attachedReportId={draft.attachedReportId}
         onSelectEvent={(event: LinkedEventRef, _cleanup: CleanupDTO) =>
@@ -507,18 +493,29 @@ function SignedOutReplyPill({ restPad, onSignIn }: { restPad: number; onSignIn: 
   )
 }
 
+/**
+ * What a reply can carry, as the composer's toolbar glyphs (photo, camera on native, event, report), one tap
+ * each. The full composer names them in words; the bar has room only for the glyphs, which that toolbar
+ * teaches, and each keeps its name for assistive tech.
+ */
 function ReplyToolsRow({
-  plusRef,
-  canAttach,
-  onAttach,
+  canAttachMedia,
+  onPhoto,
+  onCamera,
+  onEvent,
+  onReport,
+  listOpen,
   remaining,
   submitDisabled,
   pending,
   onSend,
 }: {
-  plusRef: React.RefObject<NativeView | null>
-  canAttach: boolean
-  onAttach: () => void
+  canAttachMedia: boolean
+  onPhoto: () => void
+  onCamera: () => void
+  onEvent: () => void
+  onReport: () => void
+  listOpen: ReplyAttachKind | null
   remaining: number
   submitDisabled: boolean
   pending: boolean
@@ -527,52 +524,53 @@ function ReplyToolsRow({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("post-composer")
-  // NO flexWrap: two fixed-width controls + a flex spacer cannot wrap at any width in any locale, so the
-  // bar's height stays predictable.
+  const tool = th.colors.text2
   return (
-    <View style={styles.toolsRow}>
-      <Pressable
-        ref={plusRef}
-        accessibilityRole="button"
-        accessibilityLabel={t("reply.attach_a11y")}
-        accessibilityState={{ disabled: !canAttach }}
-        disabled={!canAttach}
-        onPress={onAttach}
-        hitSlop={6}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.plus,
-          !canAttach ? styles.plusDisabled : null,
-          pressed ? styles.pressed : null,
-        ]}
-      >
-        <Icon
-          icon={iconMap.Plus}
-          size="md"
-          color={canAttach ? th.colors.action : th.colors.text3}
+    <View style={styles.toolsRow} accessibilityRole="toolbar">
+      <IconButton
+        icon={iconMap.Image}
+        accessibilityLabel={t("add_media_a11y")}
+        color={tool}
+        disabled={!canAttachMedia}
+        onPress={onPhoto}
+        style={styles.firstTool}
+      />
+      {Platform.OS === "web" ? null : (
+        <IconButton
+          icon={iconMap.Camera}
+          accessibilityLabel={t("attach.camera")}
+          color={tool}
+          disabled={!canAttachMedia}
+          onPress={onCamera}
         />
-      </Pressable>
+      )}
+      <IconButton
+        icon={iconMap.Calendar}
+        accessibilityLabel={t("pills.event_a11y")}
+        color={tool}
+        expanded={listOpen === "events"}
+        onPress={onEvent}
+      />
+      <IconButton
+        icon={iconMap.MapPin}
+        accessibilityLabel={t("pills.report_a11y")}
+        color={tool}
+        expanded={listOpen === "reports"}
+        onPress={onReport}
+      />
       <View style={styles.toolsSpacer} />
       {remaining <= COUNTER_VISIBLE_AT ? (
-        <Text variant="caption" style={[styles.counter, remaining <= COUNTER_URGENT_AT ? styles.counterUrgent : null]}>
+        <Text variant="caption" numeric style={[styles.counter, remaining <= COUNTER_URGENT_AT ? styles.counterUrgent : null]}>
           {t("reply.chars_left", { count: remaining })}
         </Text>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        label={t("action.reply")}
+        size="compact"
         onPress={onSend}
-        disabled={submitDisabled}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.replyPill,
-          submitDisabled ? styles.replyPillDisabled : null,
-          pressed ? styles.pressed : null,
-        ]}
-      >
-        <Text variant="headline" style={[styles.replyLabel, submitDisabled ? styles.replyLabelDisabled : null]}>
-          {pending ? t("action.posting") : t("action.reply")}
-        </Text>
-      </Pressable>
+        loading={pending}
+        disabled={submitDisabled && !pending}
+      />
     </View>
   )
 }
@@ -653,49 +651,22 @@ const useStyles = makeThemedStyles((t) => ({
   // of the browser's default blue outline.
   inputFocused: inputFocusedStyle(t),
   toolsRow: {
-    height: 36,
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: "row",
     alignItems: "center",
   },
   toolsSpacer: {
     flex: 1,
   },
-  plus: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
-    flexShrink: 0,
-  },
-  plusDisabled: {
-    opacity: 0.45,
+  firstTool: {
+    marginLeft: -t.space["3"],
   },
   counter: {
     marginRight: t.space["3"],
     color: t.colors.text3,
   },
   counterUrgent: {
-    color: t.colors.action,
-  },
-  replyPill: {
-    height: 36,
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.action,
-    flexShrink: 0,
-  },
-  replyPillDisabled: {
-    backgroundColor: t.colors.fill,
-  },
-  replyLabel: {
-    color: t.colors.onAction,
-  },
-  replyLabelDisabled: {
-    color: t.colors.text3,
+    color: t.colors.danger,
   },
   error: {
     color: t.colors.danger,

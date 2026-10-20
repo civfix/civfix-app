@@ -18,6 +18,8 @@ export interface MemberPickerProps {
   emptyPromptBody?: string
   suggested?: readonly UserSearchResultDTO[]
   suggestedLabel?: string
+  /** `page` pads the list to the screen gutter; `none` when a sheet around it already does. */
+  inset?: "page" | "none"
 }
 
 const NO_SUGGESTIONS: readonly UserSearchResultDTO[] = []
@@ -107,6 +109,7 @@ export function MemberPicker({
   emptyPromptBody,
   suggested,
   suggestedLabel,
+  inset = "page",
 }: MemberPickerProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -157,7 +160,10 @@ export function MemberPicker({
       data={rows}
       keyExtractor={idKeyExtractor}
       style={styles.list}
-      contentContainerStyle={rows.length === 0 ? styles.listEmpty : styles.listContent}
+      contentContainerStyle={[
+        rows.length === 0 ? styles.listEmpty : styles.listContent,
+        inset === "none" ? styles.listFlush : null,
+      ]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
@@ -246,6 +252,10 @@ const useStyles = makeThemedStyles((t) => ({
   listEmpty: {
     flexGrow: 1,
     paddingHorizontal: t.space["4"],
+  },
+  listFlush: {
+    paddingHorizontal: 0,
+    paddingBottom: t.space["2"],
   },
   chips: {
     flexDirection: "row",
