@@ -2,7 +2,7 @@
   "search": {
     "placeholder": "Buscar eventos, personas, lugares",
     "clear_a11y": "Borrar búsqueda",
-    "no_matches": "Nada coincide con \"{{query}}\"",
+    "no_matches": "Ningún resultado coincide con “{{query}}”",
     "error": "Revisa tu conexión e inténtalo de nuevo.",
     "error_title": "No se pudo buscar",
     "loading_a11y": "Buscando",
@@ -10,8 +10,9 @@
       "results_one": "{{count}} resultado",
       "results_other": "{{count}} resultados"
     },
-    "no_results_body": "Prueba con una calle, el título de un reporte o un @usuario.",
-    "partial_error_title": "Algunos resultados no se pudieron cargar"
+    "no_results_body": "La búsqueda mira títulos de reportes, eventos, calles y nombres de usuario.",
+    "partial_error_title": "Algunos resultados no se pudieron cargar",
+    "clear": "Borrar búsqueda"
   },
   "create": {
     "report": "Reportar un problema",

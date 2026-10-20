@@ -2,7 +2,7 @@
   "search": {
     "placeholder": "Events, Personen, Orte suchen",
     "clear_a11y": "Suche löschen",
-    "no_matches": "Keine Treffer für \"{{query}}\"",
+    "no_matches": "Keine Ergebnisse für „{{query}}“",
     "error": "Prüfe deine Verbindung und versuche es erneut.",
     "error_title": "Suche fehlgeschlagen",
     "loading_a11y": "Suche läuft",
@@ -10,8 +10,9 @@
       "results_one": "{{count}} Ergebnis",
       "results_other": "{{count}} Ergebnisse"
     },
-    "no_results_body": "Versuche einen Straßennamen, einen Meldungstitel oder einen @Namen.",
-    "partial_error_title": "Einige Ergebnisse konnten nicht geladen werden"
+    "no_results_body": "Die Suche durchsucht Meldungstitel, Events, Straßen und Handles.",
+    "partial_error_title": "Einige Ergebnisse konnten nicht geladen werden",
+    "clear": "Suche löschen"
   },
   "create": {
     "report": "Problem melden",

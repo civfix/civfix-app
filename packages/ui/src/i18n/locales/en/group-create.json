@@ -24,8 +24,9 @@
       "body": "Check your connection and try again."
     },
     "no_results": {
-      "title": "No one found",
-      "body": "No one has the handle @{{handle}}."
+      "title": "No people match “@{{handle}}”",
+      "body": "Search looks at handles.",
+      "clear": "Clear search"
     }
   },
   "title_new": "New group",

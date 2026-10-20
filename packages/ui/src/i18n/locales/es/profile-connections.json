@@ -9,9 +9,10 @@
     "open_a11y": "{{name}}, ver perfil"
   },
   "no_matches": {
-    "title": "Sin resultados",
-    "body": "Nadie en esta lista coincide con \"{{query}}\".",
-    "body_partial": "Nadie de los que se cargaron hasta ahora coincide con \"{{query}}\"."
+    "title": "Ninguna persona coincide con “{{query}}”",
+    "body": "La búsqueda mira nombres y nombres de usuario de esta lista.",
+    "body_partial": "La búsqueda mira las personas cargadas hasta ahora.",
+    "clear": "Borrar búsqueda"
   },
   "error": {
     "title": "No se pudo cargar",

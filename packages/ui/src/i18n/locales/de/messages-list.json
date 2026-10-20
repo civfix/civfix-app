@@ -59,7 +59,8 @@
     "open_error": "Die Unterhaltung konnte nicht geöffnet werden. Versuche es erneut.",
     "search_error_title": "Personensuche fehlgeschlagen",
     "search_error_body": "Prüfe deine Verbindung und versuche es erneut.",
-    "no_results_title": "Niemand gefunden",
-    "no_results_body": "Niemand hat das Handle @{{handle}}."
+    "no_results_title": "Keine Personen passen zu „@{{handle}}“",
+    "no_results_body": "Die Suche durchsucht Handles.",
+    "clear": "Suche löschen"
   }
 }

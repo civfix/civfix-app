@@ -231,8 +231,9 @@ export function SocialBody() {
             kind="filtered"
             variant="inline"
             icon={iconMap.Search}
-            title={t("empty.no_results.title")}
-            body={t("empty.no_results.body", { handle: typed })}
+            title={t("empty.no_results.title", { handle: typed })}
+            body={t("empty.no_results.body")}
+            cta={{ label: t("empty.no_results.clear"), onPress: () => setQuery("") }}
           />
         )
       }

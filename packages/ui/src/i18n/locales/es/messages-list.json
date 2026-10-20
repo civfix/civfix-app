@@ -59,7 +59,8 @@
     "open_error": "No se pudo abrir la conversación. Inténtalo de nuevo.",
     "search_error_title": "No se pudo buscar personas",
     "search_error_body": "Revisa tu conexión e inténtalo de nuevo.",
-    "no_results_title": "No se encontró a nadie",
-    "no_results_body": "Nadie tiene el usuario @{{handle}}."
+    "no_results_title": "Ninguna persona coincide con “@{{handle}}”",
+    "no_results_body": "La búsqueda mira los nombres de usuario.",
+    "clear": "Borrar búsqueda"
   }
 }

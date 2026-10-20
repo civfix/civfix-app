@@ -9,9 +9,10 @@
     "open_a11y": "{{name}}, Profil anzeigen"
   },
   "no_matches": {
-    "title": "Keine Treffer",
-    "body": "Niemand in dieser Liste stimmt mit \"{{query}}\" überein.",
-    "body_partial": "Unter den bisher geladenen Personen passt niemand zu \"{{query}}\"."
+    "title": "Keine Personen passen zu „{{query}}“",
+    "body": "Die Suche durchsucht Namen und Handles in dieser Liste.",
+    "body_partial": "Die Suche durchsucht die bisher geladenen Personen.",
+    "clear": "Suche löschen"
   },
   "error": {
     "title": "Laden fehlgeschlagen",

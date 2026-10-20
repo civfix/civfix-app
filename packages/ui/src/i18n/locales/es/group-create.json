@@ -24,8 +24,9 @@
       "body": "Revisa tu conexión e inténtalo de nuevo."
     },
     "no_results": {
-      "title": "No se encontró a nadie",
-      "body": "Nadie tiene el usuario @{{handle}}."
+      "title": "Ninguna persona coincide con “@{{handle}}”",
+      "body": "La búsqueda mira los nombres de usuario.",
+      "clear": "Borrar búsqueda"
     }
   },
   "title_new": "Grupo nuevo",

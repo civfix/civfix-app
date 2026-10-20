@@ -59,7 +59,8 @@
     "open_error": "Couldn't open the conversation. Try again.",
     "search_error_title": "Couldn't search people",
     "search_error_body": "Check your connection and try again.",
-    "no_results_title": "No one found",
-    "no_results_body": "No one has the handle @{{handle}}."
+    "no_results_title": "No people match “@{{handle}}”",
+    "no_results_body": "Search looks at handles.",
+    "clear": "Clear search"
   }
 }

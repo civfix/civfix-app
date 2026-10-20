@@ -9,7 +9,7 @@
     "cap": "You can send to up to {{count}} people at a time.",
     "search_placeholder": "Search by @handle",
     "select_a11y": "Send to {{name}}",
-    "no_results": "No one found for @{{handle}}",
+    "no_results": "No people match “@{{handle}}”",
     "search_failed": "Couldn't search right now"
   },
   "note": {

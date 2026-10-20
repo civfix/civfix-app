@@ -9,9 +9,10 @@
     "open_a11y": "{{name}}, view profile"
   },
   "no_matches": {
-    "title": "No matches",
-    "body": "No one in this list matches \"{{query}}\".",
-    "body_partial": "No one loaded so far matches \"{{query}}\"."
+    "title": "No people match “{{query}}”",
+    "body": "Search looks at names and handles in this list.",
+    "body_partial": "Search looks at the people loaded so far.",
+    "clear": "Clear search"
   },
   "error": {
     "title": "Couldn't load this list",

@@ -140,8 +140,9 @@ export function NewMessageBody() {
           kind="filtered"
           variant="inline"
           icon={iconMap.Search}
-          title={t("new_message.no_results_title")}
-          body={t("new_message.no_results_body", { handle: typed })}
+          title={t("new_message.no_results_title", { handle: typed })}
+          body={t("new_message.no_results_body")}
+          cta={{ label: t("new_message.clear"), onPress: () => setQuery("") }}
         />
       )
     },

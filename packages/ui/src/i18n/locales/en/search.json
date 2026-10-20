@@ -30,8 +30,9 @@
       "body": "Check your connection and try again."
     },
     "no_results": {
-      "title": "No one found",
-      "body": "No one has a handle starting with \"@{{handle}}\". Check the spelling."
+      "title": "No people match “@{{handle}}”",
+      "body": "Search looks at handles.",
+      "clear": "Clear search"
     },
     "signed_out": {
       "title": "Sign in to find people",

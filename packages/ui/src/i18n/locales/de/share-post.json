@@ -9,7 +9,7 @@
     "cap": "Du kannst an höchstens {{count}} Personen gleichzeitig senden.",
     "search_placeholder": "Nach @Nutzername suchen",
     "select_a11y": "An {{name}} senden",
-    "no_results": "Niemand mit @{{handle}} gefunden",
+    "no_results": "Keine Personen passen zu „@{{handle}}“",
     "search_failed": "Suche gerade nicht möglich"
   },
   "note": {

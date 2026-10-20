@@ -139,10 +139,9 @@ export function ConnectionsBody({ id, mode }: ConnectionsBodyProps) {
           noMatchPlacement="inline"
           copy={{
             noMatch: {
-              title: t("no_matches.title"),
-              body: t(hasNextPage ? "no_matches.body_partial" : "no_matches.body", {
-                query: search.trim(),
-              }),
+              title: t("no_matches.title", { query: search.trim() }),
+              body: t(hasNextPage ? "no_matches.body_partial" : "no_matches.body"),
+              cta: { label: t("no_matches.clear"), onPress: () => setSearch("") },
             },
             error: { title: t("error.title"), body: t("error.body") },
             empty: {

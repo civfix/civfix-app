@@ -59,7 +59,8 @@
     "open_error": "대화를 열 수 없습니다. 다시 시도하세요.",
     "search_error_title": "사람을 검색할 수 없습니다",
     "search_error_body": "연결을 확인하고 다시 시도하세요.",
-    "no_results_title": "찾은 사람이 없습니다",
-    "no_results_body": "@{{handle}} 핸들을 가진 사람이 없습니다."
+    "no_results_title": "“@{{handle}}”와 일치하는 사람이 없어요",
+    "no_results_body": "핸들로 검색해요.",
+    "clear": "검색 지우기"
   }
 }

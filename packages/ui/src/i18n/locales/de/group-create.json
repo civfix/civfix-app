@@ -24,8 +24,9 @@
       "body": "Prüfe deine Verbindung und versuche es erneut."
     },
     "no_results": {
-      "title": "Niemanden gefunden",
-      "body": "Niemand hat das Handle @{{handle}}."
+      "title": "Keine Personen passen zu „@{{handle}}“",
+      "body": "Die Suche durchsucht Handles.",
+      "clear": "Suche löschen"
     }
   },
   "title_new": "Neue Gruppe",

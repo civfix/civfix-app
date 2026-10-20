@@ -263,7 +263,13 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
         onRetry={onRetry}
       />
     ) : view.phase === "empty" ? (
-      <EmptyState kind="filtered" icon={iconMap.Search} title={emptyTitle} body={t("search.no_results_body")} />
+      <EmptyState
+        kind="filtered"
+        variant="inline"
+        title={emptyTitle}
+        body={t("search.no_results_body")}
+        cta={{ label: t("search.clear"), onPress: () => useNavStore.getState().setQuery("") }}
+      />
     ) : null
 
   return (

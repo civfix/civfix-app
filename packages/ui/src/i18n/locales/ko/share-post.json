@@ -9,7 +9,7 @@
     "cap": "한 번에 최대 {{count}}명에게 보낼 수 있어요.",
     "search_placeholder": "@아이디로 검색",
     "select_a11y": "{{name}}에게 보내기",
-    "no_results": "@{{handle}}에 해당하는 사람을 찾지 못했어요",
+    "no_results": "“@{{handle}}”와 일치하는 사람이 없어요",
     "search_failed": "지금은 검색할 수 없어요"
   },
   "note": {

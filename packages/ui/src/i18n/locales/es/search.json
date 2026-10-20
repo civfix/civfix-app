@@ -30,8 +30,9 @@
       "body": "Revisa tu conexión e inténtalo de nuevo."
     },
     "no_results": {
-      "title": "Sin resultados",
-      "body": "Ningún @usuario empieza por \"@{{handle}}\". Revisa cómo se escribe."
+      "title": "Ninguna persona coincide con “@{{handle}}”",
+      "body": "La búsqueda mira los nombres de usuario.",
+      "clear": "Borrar búsqueda"
     },
     "signed_out": {
       "title": "Inicia sesión para encontrar personas",
