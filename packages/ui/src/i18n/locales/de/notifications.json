@@ -1,20 +1,28 @@
 {
   "row": {
-    "unreadSuffix": "{{title}}, ungelesen"
+    "unreadSuffix": "{{title}}, ungelesen",
+    "more_likes_one": "{{count}} weitere Person gefällt das auch.",
+    "more_likes_other": "{{count}} weiteren Personen gefällt das auch.",
+    "more_reposts_one": "{{count}} weitere Person hat das auch geteilt.",
+    "more_reposts_other": "{{count}} weitere Personen haben das auch geteilt."
   },
   "actions": {
     "markAllRead": "Alle als gelesen markieren"
   },
   "signedOut": {
-    "title": "Anmelden für Benachrichtigungen",
-    "body": "Erhalte Updates zu deinen Meldungen, Erinnerungen an Events und neue Follower – alles an einem Ort."
+    "title": "Melde dich an, um Benachrichtigungen zu sehen",
+    "body": "Antworten, Likes, neue Follower und Neuigkeiten zu deinen Meldungen erscheinen hier."
   },
   "error": {
-    "title": "Benachrichtigungen nicht geladen",
-    "body": "civfix war nicht erreichbar. Verbindung prüfen und erneut versuchen."
+    "title": "Benachrichtigungen konnten nicht geladen werden",
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "empty": {
-    "title": "Alles auf dem neuesten Stand",
-    "body": "Updates zu deinen Meldungen, Events und Followern erscheinen hier."
+    "title": "Noch keine Benachrichtigungen",
+    "body": "Antworten, Likes, neue Follower und Neuigkeiten zu deinen Meldungen erscheinen hier."
+  },
+  "section": {
+    "new": "Neu",
+    "earlier": "Früher"
   }
 }

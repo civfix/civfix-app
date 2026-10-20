@@ -17,7 +17,8 @@
     "title": "Team",
     "joined": "Joined {{when}}",
     "empty_title": "No team members yet",
-    "empty_body": "Invite a co-host to share the work, or staff to help at the door."
+    "empty_body": "Invite a co-host to share the work, or staff to help at the door.",
+    "role_joined": "{{role}}, joined {{when}}"
   },
   "role": {
     "cohost": "Co-host",

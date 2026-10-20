@@ -2,21 +2,18 @@ import React, { useCallback, useMemo } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import type { JurisdictionHours, OrgHoursDTO, VolunteerHoursEntryDTO } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
-import { makeThemedStyles, useTheme, focusRingProps } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import { Avatar, EmptyState, MetaDot } from "../../primitives"
+import { makeThemedStyles, useTheme, focusRingProps, webHover } from "../../theme"
+import { Text, TextLink, Icon, iconMap } from "../../typography"
+import { Button, EmptyState, LIST_LEADING, SectionHeader } from "../../primitives"
 import { DateTile } from "../../primitives/DateBadge"
 import { useAuthState, useMyHours, useMyHoursEntries, usePublicHoursEntries } from "../../data"
 import { useNavStore } from "../../nav"
 import { useLocale, useT } from "../../i18n"
 import { formatHoursDisplay } from "../formatHours"
-import { ProfileSectionHeader } from "./SectionHeadings"
-import { useSectionStyles } from "./sectionStyles"
 import { ServiceHoursCertificateCard } from "./ServiceHoursCertificateCard"
 
 const MAX_JURISDICTION_CHIPS = 3
 const MAX_ORGANIZATION_CHIPS = 3
-const SKELETON_ROWS = [0, 1, 2]
 
 export interface ServiceHoursSectionProps {
   variant: "own" | "public"
@@ -33,6 +30,7 @@ export function ServiceHoursSection({ variant, userId, totalHours }: ServiceHour
 }
 
 function OwnServiceHours({ totalHours }: { totalHours?: number }) {
+  const styles = useStyles()
   const { t } = useT("volunteer-hours")
   const hoursQuery = useMyHours()
   const entriesQuery = useMyHoursEntries()
@@ -52,10 +50,12 @@ function OwnServiceHours({ totalHours }: { totalHours?: number }) {
 
   return (
     <>
-      <HoursTotalCard total={total} byJurisdiction={byJurisdiction} byOrganization={byOrganization}>
-        <ServiceHoursCertificateCard totalHours={total} />
+      <HoursSummary total={total} byJurisdiction={byJurisdiction} byOrganization={byOrganization}>
         <VisibilityIndicator />
-      </HoursTotalCard>
+      </HoursSummary>
+      <View style={styles.section}>
+        <ServiceHoursCertificateCard totalHours={total} />
+      </View>
       <HoursLedger
         items={items}
         isLoading={entriesQuery.isLoading}
@@ -71,6 +71,7 @@ function OwnServiceHours({ totalHours }: { totalHours?: number }) {
 }
 
 function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHours?: number }) {
+  const styles = useStyles()
   const { t } = useT("volunteer-hours")
   const query = usePublicHoursEntries(userId)
 
@@ -87,9 +88,9 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
     return (
       <EmptyState
         kind="error"
-        variant="detail"
+        variant="inline"
         icon={iconMap.CloudOff}
-        title={t("ledger.error_title")}
+        title={t("ledger.error_title_public")}
         body={t("ledger.error_body")}
         onRetry={() => void query.refetch()}
       />
@@ -97,14 +98,7 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
   }
 
   if (firstPage && !firstPage.visible) {
-    return (
-      <EmptyState
-        variant="detail"
-        icon={iconMap.Award}
-        title={t("ledger.empty_title")}
-        body={t("ledger.public_empty")}
-      />
-    )
+    return <EmptyState variant="inline" icon={iconMap.Lock} title={t("ledger.hidden_public")} />
   }
 
   const total = firstPage?.totalHours ?? totalHours ?? 0
@@ -114,21 +108,21 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
 
   return (
     <>
-      <HoursTotalCard
+      <HoursSummary
         total={total}
         byJurisdiction={firstPage?.byJurisdiction ?? []}
         byOrganization={firstPage?.byOrganization ?? []}
       />
       {itemisationWithheld ? (
-        <>
-          <ProfileSectionHeader>{t("ledger.eyebrow")}</ProfileSectionHeader>
+        <View style={styles.section}>
+          <SectionHeader title={t("ledger.eyebrow")} />
           <EmptyState
-            variant="detail"
-            icon={iconMap.Info}
+            variant="inline"
+            icon={iconMap.Lock}
             title={t("ledger.withheld_title")}
             body={t("ledger.withheld_body")}
           />
-        </>
+        </View>
       ) : (
         <HoursLedger
           items={items}
@@ -144,7 +138,11 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
   )
 }
 
-function HoursTotalCard({
+/**
+ * The total as a sentence-sized number, then where it was earned as links (a place opens its leaderboard,
+ * an organization its page). No card and no badge: the hours are a record, not a trophy (S71).
+ */
+function HoursSummary({
   total,
   byJurisdiction,
   byOrganization,
@@ -156,103 +154,54 @@ function HoursTotalCard({
   children?: React.ReactNode
 }) {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("volunteer-hours")
   const { locale } = useLocale()
+  const places = byJurisdiction.slice(0, MAX_JURISDICTION_CHIPS)
+  const orgs = byOrganization.slice(0, MAX_ORGANIZATION_CHIPS)
+  const extra = byJurisdiction.length - places.length + (byOrganization.length - orgs.length)
   return (
-    <View style={styles.card}>
-      <View style={styles.cardHead}>
-        <View style={styles.totalCol}>
-          <Text variant="title1" numeric style={styles.totalValue}>
-            {t("total.value", { hours: formatHoursDisplay(total, locale) })}
-          </Text>
-          <Text variant="captionStrong" style={styles.totalLabel}>{t("total.label")}</Text>
+    <View style={styles.summary}>
+      <Text variant="title2" numeric accessibilityRole="header">
+        {t("total.value", { count: total, hours: formatHoursDisplay(total, locale) })}
+      </Text>
+      {places.length > 0 || orgs.length > 0 ? (
+        <View style={styles.whereLine}>
+          {places.map((entry) => (
+            <TextLink
+              key={entry.geoid}
+              variant="footnote"
+              standalone
+              onPress={() => useNavStore.getState().push({ kind: "leaderboard", geoid: entry.geoid })}
+              accessibilityLabel={t("total.chip_a11y", { name: entry.name ?? entry.geoid })}
+            >
+              {t("total.chip", { name: entry.name ?? entry.geoid, hours: formatHoursDisplay(entry.hours, locale) })}
+            </TextLink>
+          ))}
+          {orgs.map(({ organization, hours }) => (
+            <TextLink
+              key={organization.id}
+              variant="footnote"
+              standalone
+              onPress={() => useNavStore.getState().push({ kind: "org", slug: organization.slug })}
+              accessibilityLabel={t("total.org_chip_a11y", { name: organization.name })}
+            >
+              {t("total.org_chip", { name: organization.name, hours: formatHoursDisplay(hours, locale) })}
+            </TextLink>
+          ))}
+          {extra > 0 ? (
+            <Text variant="footnote" color={th.colors.text2}>
+              {t("total.chip_more", { count: extra })}
+            </Text>
+          ) : null}
         </View>
-      </View>
-      <JurisdictionChips items={byJurisdiction} />
-      <OrganizationChips items={byOrganization} />
+      ) : null}
       {children}
     </View>
   )
 }
 
-function JurisdictionChips({ items }: { items: readonly JurisdictionHours[] }) {
-  const styles = useStyles()
-  const { t } = useT("volunteer-hours")
-  const { locale } = useLocale()
-  if (items.length === 0) return null
-  const shown = items.slice(0, MAX_JURISDICTION_CHIPS)
-  const extra = items.length - shown.length
-  return (
-    <View style={styles.chipRow}>
-      {shown.map((entry) => (
-        <Pressable
-          key={entry.geoid}
-          onPress={() => useNavStore.getState().push({ kind: "leaderboard", geoid: entry.geoid })}
-          accessibilityRole="button"
-          accessibilityLabel={t("total.chip_a11y", { name: entry.name ?? entry.geoid })}
-          hitSlop={{ top: 9, bottom: 9 }}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.chip, pressed ? styles.pressedDim : null]}
-        >
-          <Text variant="captionStrong" style={styles.chipText} numberOfLines={1}>
-            {t("total.chip", {
-              name: entry.name ?? entry.geoid,
-              hours: formatHoursDisplay(entry.hours, locale),
-            })}
-          </Text>
-        </Pressable>
-      ))}
-      {extra > 0 ? (
-        <View style={styles.chip}>
-          <Text variant="captionStrong" style={styles.chipText}>{t("total.chip_more", { count: extra })}</Text>
-        </View>
-      ) : null}
-    </View>
-  )
-}
-
-function OrganizationChips({ items }: { items: readonly OrgHoursDTO[] }) {
-  const styles = useStyles()
-  const { t } = useT("volunteer-hours")
-  const { locale } = useLocale()
-  if (items.length === 0) return null
-  const shown = items.slice(0, MAX_ORGANIZATION_CHIPS)
-  const extra = items.length - shown.length
-  return (
-    <View style={styles.chipRow}>
-      {shown.map(({ organization, hours }) => (
-        <Pressable
-          key={organization.id}
-          onPress={() => useNavStore.getState().push({ kind: "org", slug: organization.slug })}
-          accessibilityRole="button"
-          accessibilityLabel={t("total.org_chip_a11y", { name: organization.name })}
-          hitSlop={{ top: 9, bottom: 9 }}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.chip, styles.orgChip, pressed ? styles.pressedDim : null]}
-        >
-          <Avatar
-            name={organization.name}
-            seed={organization.id}
-            photoUrl={organization.logoUrl ?? null}
-            size={16}
-          />
-          <Text variant="captionStrong" style={[styles.chipText, styles.orgChipText]} numberOfLines={1}>
-            {t("total.org_chip", {
-              name: organization.name,
-              hours: formatHoursDisplay(hours, locale),
-            })}
-          </Text>
-        </Pressable>
-      ))}
-      {extra > 0 ? (
-        <View style={styles.chip}>
-          <Text variant="captionStrong" style={styles.chipText}>{t("total.chip_more", { count: extra })}</Text>
-        </View>
-      ) : null}
-    </View>
-  )
-}
-
+/** Who sees the hours, in words, with the one way to change it. */
 function VisibilityIndicator() {
   const styles = useStyles()
   const th = useTheme()
@@ -260,23 +209,24 @@ function VisibilityIndicator() {
   const { user } = useAuthState()
   const choice = user?.showVolunteerHours
   const state = choice === true ? "public" : choice === false ? "private" : "default"
-  const label = t(`visibility.${state}`)
   return (
-    <Pressable
-      onPress={() => useNavStore.getState().push({ kind: "settings-privacy" })}
-      accessibilityRole="button"
-      accessibilityLabel={`${label}. ${t("visibility.a11y")}`}
-      hitSlop={{ top: 12, bottom: 12, right: 12 }}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.visibility, pressed ? styles.pressedDim : null]}
-    >
+    <View style={styles.visibility}>
       <Icon
         icon={state === "public" ? iconMap.Globe : state === "private" ? iconMap.Lock : iconMap.Users}
         size="sm"
-        color={th.colors.text3}
+        color={th.colors.text2}
       />
-      <Text variant="captionStrong" style={styles.visibilityText}>{label}</Text>
-    </Pressable>
+      <Text variant="footnote" color={th.colors.text2} style={styles.visibilityText}>
+        {t(`visibility.${state}`)}{" "}
+        <TextLink
+          variant="footnoteStrong"
+          onPress={() => useNavStore.getState().push({ kind: "settings-privacy" })}
+          accessibilityLabel={t("visibility.a11y")}
+        >
+          {t("visibility.change")}
+        </TextLink>
+      </Text>
+    </View>
   )
 }
 
@@ -299,15 +249,15 @@ function HoursLedger({
   onLoadMore: () => void
   onRetry?: () => void
 }) {
-  const sectionStyles = useSectionStyles()
+  const styles = useStyles()
   const { t } = useT("volunteer-hours")
   return (
-    <>
-      <ProfileSectionHeader>{t("ledger.eyebrow")}</ProfileSectionHeader>
+    <View style={styles.section}>
+      <SectionHeader title={t("ledger.eyebrow")} />
       {isError ? (
         <EmptyState
           kind="error"
-          variant="detail"
+          variant="inline"
           icon={iconMap.CloudOff}
           title={t("ledger.error_title")}
           body={t("ledger.error_body")}
@@ -315,49 +265,53 @@ function HoursLedger({
         />
       ) : isLoading ? (
         <View>
-          {SKELETON_ROWS.map((i) => (
-            <LedgerRowSkeleton key={i} />
-          ))}
+          <LedgerRowSkeleton divider />
+          <LedgerRowSkeleton divider />
+          <LedgerRowSkeleton divider={false} />
         </View>
       ) : items.length === 0 ? (
-        <EmptyState
-          variant="detail"
-          icon={iconMap.Award}
-          title={t("ledger.empty_title")}
-          body={emptyBody}
-        />
+        <EmptyState variant="inline" icon={iconMap.Clock} title={t("ledger.empty_title")} body={emptyBody} />
       ) : (
         <>
           <View>
-            {items.map((entry) => (
-              <LedgerRow key={entry.id} entry={entry} />
+            {items.map((entry, index) => (
+              <LedgerRow key={entry.id} entry={entry} divider={index < items.length - 1} />
             ))}
           </View>
           {hasNextPage ? (
-            <Pressable
-              onPress={onLoadMore}
-              disabled={isFetchingNextPage}
-              accessibilityRole="button"
-              accessibilityLabel={t("ledger.load_more_a11y")}
-              accessibilityState={{ disabled: isFetchingNextPage, busy: isFetchingNextPage }}
-              {...focusRingProps}
-              style={({ pressed }) => [
-                sectionStyles.loadMore,
-                pressed ? sectionStyles.loadMorePressed : null,
-              ]}
-            >
-              <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
-                {isFetchingNextPage ? t("ledger.loading_more") : t("ledger.load_more")}
-              </Text>
-            </Pressable>
+            <View style={styles.more}>
+              <Button
+                label={t("ledger.load_more")}
+                accessibilityLabel={t("ledger.load_more_a11y")}
+                variant="secondary"
+                size="compact"
+                loading={isFetchingNextPage}
+                onPress={onLoadMore}
+              />
+            </View>
           ) : null}
         </>
       )}
-    </>
+    </View>
   )
 }
 
-function LedgerRow({ entry }: { entry: VolunteerHoursEntryDTO }) {
+/** Still on purpose: the ledger loads inside the profile's own scroller, under content that is already there. */
+function LedgerRowSkeleton({ divider }: { divider: boolean }) {
+  const styles = useStyles()
+  return (
+    <View style={[styles.row, divider ? styles.rowDivider : null]}>
+      <View style={styles.skeletonMark} />
+      <View style={styles.rowMeta}>
+        <View style={[styles.skeletonLine, styles.skeletonWide]} />
+        <View style={[styles.skeletonLine, styles.skeletonNarrow]} />
+      </View>
+    </View>
+  )
+}
+
+/** A ledger line in the shared row anatomy: date mark, what it was for, where and who credited it, hours. */
+function LedgerRow({ entry, divider }: { entry: VolunteerHoursEntryDTO; divider: boolean }) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("volunteer-hours")
@@ -371,10 +325,12 @@ function LedgerRow({ entry }: { entry: VolunteerHoursEntryDTO }) {
         ? t("ledger.report_row")
         : t("ledger.manual_row")
 
-  const subParts = [
-    entry.jurisdictionName?.trim() || null,
-    entry.creditedBy ? t("ledger.credited_by", { name: entry.creditedBy.name }) : null,
-  ].filter((part): part is string => !!part)
+  const where = entry.jurisdictionName?.trim() || null
+  const sub = entry.creditedBy
+    ? where
+      ? t("ledger.place_credited_by", { place: where, name: entry.creditedBy.name })
+      : t("ledger.credited_by", { name: entry.creditedBy.name })
+    : where
 
   const eventId = entry.eventId
   const reportId = entry.reportId
@@ -387,7 +343,7 @@ function LedgerRow({ entry }: { entry: VolunteerHoursEntryDTO }) {
   }, [eventId, reportId, title])
 
   const pressable = !!eventId || !!reportId
-  const hoursText = t("ledger.hours_unit", { hours: formatHoursDisplay(entry.hours, locale) })
+  const hoursText = t("ledger.hours_unit", { count: entry.hours, hours: formatHoursDisplay(entry.hours, locale) })
 
   return (
     <Pressable
@@ -399,167 +355,87 @@ function LedgerRow({ entry }: { entry: VolunteerHoursEntryDTO }) {
         hours: formatHoursDisplay(entry.hours, locale),
       })}
       {...focusRingProps}
-      style={({ pressed }) => [styles.row, pressed && pressable ? styles.pressedDim : null]}
+      style={(state) => [
+        styles.row,
+        divider ? styles.rowDivider : null,
+        pressable && (webHover(state) || state.pressed) ? styles.rowActive : null,
+      ]}
     >
       <DateTile day={day} month={month} />
       <View style={styles.rowMeta}>
-        <Text variant="headline" style={styles.rowTitle} numberOfLines={1}>
+        <Text variant="headline" numberOfLines={2}>
           {title}
         </Text>
-        {subParts.length > 0 ? (
-          <View style={styles.rowSubRow}>
-            {subParts.map((part, i) => (
-              <React.Fragment key={part}>
-                {i > 0 ? <MetaDot color={th.colors.text3} style={styles.rowSubDot} /> : null}
-                <Text variant="caption"
-                  style={[styles.rowSub, i === subParts.length - 1 ? styles.rowSubLast : null]}
-                  numberOfLines={1}
-                >
-                  {part}
-                </Text>
-              </React.Fragment>
-            ))}
-          </View>
+        {sub ? (
+          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+            {sub}
+          </Text>
         ) : null}
       </View>
-      <Text variant="headline" style={styles.rowHours}>{hoursText}</Text>
+      <Text variant="footnoteStrong" numeric numberOfLines={1}>
+        {hoursText}
+      </Text>
     </Pressable>
   )
 }
 
-function LedgerRowSkeleton() {
-  const styles = useStyles()
-  return (
-    <View style={styles.row}>
-      <View style={styles.skeletonChip} />
-      <View style={styles.rowMeta}>
-        <View style={[styles.skeletonLine, styles.skeletonLineWide]} />
-        <View style={[styles.skeletonLine, styles.skeletonLineSmall]} />
-      </View>
-    </View>
-  )
-}
-
 const useStyles = makeThemedStyles((t) => ({
-  card: {
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    padding: t.space["4"],
+  summary: {
+    gap: t.space["1"],
+    paddingTop: t.space["2"],
   },
-  cardHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-  },
-  totalCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  totalValue: {
-    color: t.colors.text,
-  },
-  totalLabel: {
-    color: t.colors.text2,
-  },
-
-  chipRow: {
+  whereLine: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: t.space["2"],
-    marginTop: t.space["3"],
+    columnGap: t.space["4"],
+    rowGap: t.space["1"],
   },
-  chip: {
-    paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-  },
-  chipText: {
-    color: t.colors.text2,
-  },
-  orgChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    maxWidth: "100%",
-  },
-  orgChipText: {
-    flexShrink: 1,
-  },
-
   visibility: {
     flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: t.space["1"],
-    paddingVertical: t.space["1"],
+    alignItems: "flex-start",
+    gap: t.space["2"],
     marginTop: t.space["2"],
   },
   visibilityText: {
-    color: t.colors.text,
+    flex: 1,
   },
-
+  section: {
+    marginTop: t.space["6"],
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
+    minHeight: 64,
     paddingVertical: t.space["3"],
+  },
+  rowDivider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.separator,
+  },
+  rowActive: {
+    backgroundColor: t.colors.fill,
   },
   rowMeta: {
     flex: 1,
     minWidth: 0,
+    gap: t.space.hair,
   },
-  rowTitle: {
-    color: t.colors.text,
+  more: {
+    alignItems: "flex-start",
+    paddingTop: t.space["3"],
   },
-  rowSubRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: t.space.hair,
-  },
-  rowSub: {
-    flexShrink: 0,
-    color: t.colors.text3,
-  },
-  rowSubLast: {
-    flexShrink: 1,
-  },
-  rowSubDot: {
-    marginHorizontal: t.space["1"],
-  },
-  rowHours: {
-    flexShrink: 0,
-    color: t.colors.text,
-  },
-
-  skeletonChip: {
-    width: 38,
-    height: 38,
-    flexShrink: 0,
+  skeletonMark: {
+    width: LIST_LEADING,
+    height: LIST_LEADING,
     borderRadius: t.radius.sm,
     backgroundColor: t.colors.fill,
   },
   skeletonLine: {
-    height: 11,
-    borderRadius: t.radius.sm,
+    height: t.space["3"],
+    borderRadius: t.radius.xs,
     backgroundColor: t.colors.fill,
   },
-  skeletonLineWide: {
-    width: "56%",
-  },
-  skeletonLineSmall: {
-    width: "34%",
-    marginTop: t.space["2"],
-    height: 9,
-  },
-
-  pressedDim: {
-    opacity: 0.85,
-  },
+  skeletonWide: { width: "56%" },
+  skeletonNarrow: { width: "34%", marginTop: t.space["2"] },
 }))

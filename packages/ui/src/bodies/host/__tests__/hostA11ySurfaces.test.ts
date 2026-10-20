@@ -32,7 +32,6 @@ describe("small controls reach 44 px on native and at least 24 px on web", () =>
   it.each([
     ["HostAnnounceBody Preview toggle", announce, "TOGGLE"],
     ["OrgManageBody Remove logo", manage, "GHOST"],
-    ["RosterCheckinList Check in", roster, "CHECK_IN"],
   ])("%s", (_name, src, prefix) => {
     const height = constant(src, `${prefix}_MIN_HEIGHT`)
     expect(height).toBeGreaterThanOrEqual(24)
@@ -41,6 +40,12 @@ describe("small controls reach 44 px on native and at least 24 px on web", () =>
     expect(src).toContain(`const ${prefix}_SLOP_Y = hitSlopToTarget(${prefix}_MIN_HEIGHT)`)
     expect(src).toContain(`hitSlop={${prefix}_HIT_SLOP}`)
     expect(src).toContain(`minHeight: ${prefix}_MIN_HEIGHT,`)
+  })
+
+  it("draws the roster's Check in as the shared compact Button on the shared person row", () => {
+    expect(roster).toMatch(/<PersonRow\b/)
+    expect(roster).toMatch(/<Button\b[\s\S]{0,200}label=\{t\("roster\.check_in"\)\}[\s\S]{0,200}size="compact"/)
+    expect(roster).not.toContain("CHECK_IN_MIN_HEIGHT")
   })
 
   it("drops the padding-only sizing the toggle and ghost button had", () => {

@@ -1,12 +1,12 @@
 import React from "react"
-import { View, Pressable } from "react-native"
+import { View } from "react-native"
 import { MS_PER_MINUTE, type ServiceHoursCertificateDTO } from "@civfix/contract"
-import { useTheme, webSelectableText, focusRingProps } from "../../../theme"
-import { Text, Icon, iconMap } from "../../../typography"
-import { MetaDot } from "../../../primitives"
+import { useTheme, webSelectableText } from "../../../theme"
+import { Text, iconMap } from "../../../typography"
+import { Button } from "../../../primitives"
 import { useT } from "../../../i18n"
 import { certificateExpiryLabel } from "../../serviceCertificate"
-import { CertificateCode, CertificateCopyButton } from "./CertificateCode"
+import { CertificateCopyButton } from "./CertificateCode"
 import { useCertificateCardStyles } from "./certificateCardStyles"
 
 /** Whole minutes of link life left, floored at 0 (the card has already flipped to `expired` by then). */
@@ -16,9 +16,13 @@ function minutesLeft(expiresAt: string, now: number): number {
   return Math.max(0, Math.ceil((at - now) / MS_PER_MINUTE))
 }
 
+/**
+ * The second phase: the document exists and its link is live. "Open PDF" is the one primary because it is
+ * the reason the person pressed "Create transcript"; the countdown says how long the link lasts and that
+ * the code outlives it.
+ */
 export function CertificateIssuedPanel({
   certificate,
-  summaryParts,
   urlExpiresAt,
   now,
   canCopy,
@@ -28,7 +32,6 @@ export function CertificateIssuedPanel({
   onShare,
 }: {
   certificate: ServiceHoursCertificateDTO
-  summaryParts: string[]
   urlExpiresAt: string | null
   now: number
   canCopy: boolean
@@ -40,87 +43,50 @@ export function CertificateIssuedPanel({
   const styles = useCertificateCardStyles()
   const th = useTheme()
   const { t } = useT("volunteer-hours")
+  const soon = urlExpiresAt ? certificateExpiryLabel(urlExpiresAt, now) === "soon" : false
   return (
-    <View style={styles.issued}>
-      <View style={styles.issuedHead}>
-        <Icon icon={iconMap.CheckCircle2} size="sm" color={th.colors.success} />
-        <Text variant="footnoteStrong" style={styles.issuedTitle}>{t("transcript.ready")}</Text>
-      </View>
-
-      <CertificateCode
-        code={certificate.code}
-        canCopy={canCopy}
-        onCopy={onCopy}
-        copyColor={th.colors.success}
-      />
-
-      {summaryParts.length > 0 ? (
-        <View style={styles.summaryRow}>
-          {summaryParts.map((part, i) => (
-            <React.Fragment key={part}>
-              {i > 0 ? (
-                <MetaDot color={th.colors.text3} style={styles.summaryDot} />
-              ) : null}
-              <Text variant="caption" style={styles.summaryText}>{part}</Text>
-            </React.Fragment>
-          ))}
-        </View>
-      ) : null}
-
-      <View style={styles.actionRow}>
+    <View>
+      <View style={styles.actions}>
         {canOpen ? (
-          <Pressable
-            onPress={onOpen}
-            accessibilityRole="button"
+          <Button
+            label={t("transcript.open")}
             accessibilityLabel={t("transcript.open_a11y")}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.openBtn, pressed ? styles.pressedDim : null]}
-          >
-            <Icon icon={iconMap.Download} size="sm" color={th.colors.action} />
-            <Text variant="footnoteStrong" style={styles.openText}>{t("transcript.open")}</Text>
-          </Pressable>
+            icon={iconMap.Download}
+            size="compact"
+            onPress={onOpen}
+          />
         ) : null}
-        <Pressable
-          onPress={onShare}
-          accessibilityRole="button"
+        <Button
+          label={t("transcript.share")}
           accessibilityLabel={t("transcript.share_a11y")}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.shareBtn, pressed ? styles.pressedDim : null]}
-        >
-          <Icon icon={iconMap.Share} size="sm" color={th.colors.action} />
-          <Text variant="footnoteStrong" style={styles.openText}>{t("transcript.share")}</Text>
-        </Pressable>
+          icon={iconMap.Share}
+          variant="secondary"
+          size="compact"
+          onPress={onShare}
+        />
       </View>
 
       {/* No openExternal seam (a host that cannot hand a URL to a browser): the link becomes
           selectable text plus the optional clipboard capability, so the document is still reachable. */}
       {!canOpen && certificate.url ? (
-        <View style={styles.fallbackBlock}>
-          <Text variant="captionStrong" style={styles.fallbackLabel}>{t("transcript.link_label")}</Text>
-          <View style={styles.codeRow}>
-            <Text variant="mono" style={[styles.fallbackUrl, webSelectableText]}>{certificate.url}</Text>
-            {canCopy ? (
-              <CertificateCopyButton
-                onPress={() => onCopy(certificate.url ?? "")}
-                color={th.colors.success}
-              />
-            ) : null}
+        <View style={styles.codeRow}>
+          <View style={styles.fallbackUrl}>
+            <Text variant="footnote" color={th.colors.text2}>
+              {t("transcript.link_label")}
+            </Text>
+            <Text variant="mono" style={webSelectableText}>
+              {certificate.url}
+            </Text>
           </View>
+          {canCopy ? <CertificateCopyButton onPress={() => onCopy(certificate.url ?? "")} /> : null}
         </View>
       ) : null}
 
-      <Text variant="caption" style={styles.expiry}>{t("transcript.expiry")}</Text>
       {urlExpiresAt ? (
-        <Text variant="captionStrong"
-          style={[
-            styles.expiryCountdown,
-            certificateExpiryLabel(urlExpiresAt, now) === "soon" ? styles.expirySoon : null,
-          ]}
-        >
+        <Text variant="footnote" color={soon ? th.colors.warning : th.colors.text2} style={styles.hint}>
           {t("transcript.expires_in", { minutes: minutesLeft(urlExpiresAt, now) })}
         </Text>
       ) : null}
-      <Text variant="caption" style={styles.verifyAt}>{t("transcript.verify_at")}</Text>
     </View>
   )
 }

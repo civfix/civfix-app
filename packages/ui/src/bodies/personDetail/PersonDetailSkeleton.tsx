@@ -1,35 +1,39 @@
 import React from "react"
 import { View } from "react-native"
-import { radius } from "../../theme"
-import { SkeletonBlock, SkeletonGroup, SkeletonList, SkeletonText } from "../../primitives"
-import { usePersonDetailStyles } from "./personDetailStyles"
+import { makeThemedStyles, radius, MIN_TOUCH_TARGET } from "../../theme"
+import { BUTTON_HEIGHT, SkeletonBlock, SkeletonGroup, SkeletonList } from "../../primitives"
+import { ProfileHeaderSkeleton } from "../profile/ProfileHeader"
 
+/** Mirrors the loaded page: the shared header, the two action buttons, the tab row, then rows. */
 export function PersonDetailSkeleton() {
-  const styles = usePersonDetailStyles()
+  const styles = useStyles()
   return (
     <SkeletonGroup>
-      <View style={styles.hero}>
-        <SkeletonBlock width={72} height={72} radius={36} />
-        <SkeletonText width={168} height={18} style={styles.skeletonName} />
-        <SkeletonText width={104} height={12} style={styles.skeletonHandle} />
-        <SkeletonText width={248} height={12} style={styles.skeletonBio} />
-        <SkeletonText width={196} height={12} style={styles.skeletonBioLast} />
-      </View>
-      <View style={styles.skeletonStats}>
-        <SkeletonBlock width="30%" height={44} radius={radius.md} />
-        <SkeletonBlock width="30%" height={44} radius={radius.md} />
-        <SkeletonBlock width="30%" height={44} radius={radius.md} />
-      </View>
+      <ProfileHeaderSkeleton />
       <View style={styles.actions}>
-        <SkeletonBlock width="100%" height={40} radius={radius.pill} style={styles.followAction} />
-        <SkeletonBlock width={40} height={40} radius={20} />
+        <SkeletonBlock width="42%" height={BUTTON_HEIGHT.regular} radius={radius.pill} />
+        <SkeletonBlock width="42%" height={BUTTON_HEIGHT.regular} radius={radius.pill} />
       </View>
-      <View style={styles.skeletonTabs}>
-        <SkeletonBlock width={72} height={30} radius={radius.pill} />
-        <SkeletonBlock width={72} height={30} radius={radius.pill} />
-        <SkeletonBlock width={72} height={30} radius={radius.pill} />
+      <View style={styles.tabs}>
+        <SkeletonBlock width={72} height={MIN_TOUCH_TARGET} radius={radius.pill} />
+        <SkeletonBlock width={72} height={MIN_TOUCH_TARGET} radius={radius.pill} />
+        <SkeletonBlock width={72} height={MIN_TOUCH_TARGET} radius={radius.pill} />
       </View>
       <SkeletonList rows={3} kind="text" />
     </SkeletonGroup>
   )
 }
+
+const useStyles = makeThemedStyles((t) => ({
+  actions: {
+    flexDirection: "row",
+    gap: t.space["2"],
+    marginTop: t.space["4"],
+  },
+  tabs: {
+    flexDirection: "row",
+    gap: t.space["2"],
+    marginTop: t.space["5"],
+    marginBottom: t.space["3"],
+  },
+}))

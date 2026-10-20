@@ -52,6 +52,8 @@ export interface ListRowProps {
   pressedHighlight?: boolean
   accessibilityLabel?: string
   accessibilityHint?: string
+  /** `none` when the list around the row already holds the screen gutter. */
+  inset?: "gutter" | "none"
   testID?: string
 }
 
@@ -69,6 +71,7 @@ export function ListRow({
   pressedHighlight = true,
   accessibilityLabel,
   accessibilityHint,
+  inset = "gutter",
   testID,
 }: ListRowProps) {
   const styles = useStyles()
@@ -114,7 +117,7 @@ export function ListRow({
 
   if (!onPress) {
     return (
-      <View style={[styles.row, disabled ? styles.disabled : null]} testID={testID}>
+      <View style={[styles.row, inset === "none" ? styles.flush : null, disabled ? styles.disabled : null]} testID={testID}>
         {content}
       </View>
     )
@@ -132,6 +135,7 @@ export function ListRow({
       {...focusRingProps}
       style={(state) => [
         styles.row,
+        inset === "none" ? styles.flush : null,
         webTransition,
         webCursor(disabled),
         disabled ? styles.disabled : null,
@@ -156,6 +160,9 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
+  },
+  flush: {
+    paddingHorizontal: 0,
   },
   footer: {
     paddingLeft: LIST_LEADING + t.space["3"],

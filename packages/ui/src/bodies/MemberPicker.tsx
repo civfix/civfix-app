@@ -4,7 +4,7 @@ import { TextInput } from "../primitives/TextInput"
 import type { PersonDTO, UserSearchResultDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
-import { Avatar, EmptyState, LoadingState } from "../primitives"
+import { Avatar, EmptyState, LoadingState, PersonRow } from "../primitives"
 import { useUserSearch, normalizeUserSearchTerm } from "../data"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
@@ -66,39 +66,15 @@ const ResultRow = memo(function ResultRow({
   selected: boolean
   onToggle: (person: UserSearchResultDTO) => void
 }) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("group-create")
   return (
-    <Pressable
+    <PersonRow
+      person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
+      selectable
+      selected={selected}
       onPress={() => onToggle(person)}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected }}
       accessibilityLabel={t("row.toggle_a11y", { name: person.displayName })}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.row, pressed ? styles.rowPressed : null]}
-    >
-      <Avatar
-        name={person.displayName}
-        seed={person.id}
-        photoUrl={person.avatarUrl}
-        gradient={person.avatar ?? null}
-        size={46}
-      />
-      <View style={styles.meta}>
-        <Text variant="headline" style={styles.name} numberOfLines={1}>
-          {person.displayName}
-        </Text>
-        {person.handle.length > 0 ? (
-          <Text variant="caption" style={styles.handle} numberOfLines={1}>
-            @{person.handle}
-          </Text>
-        ) : null}
-      </View>
-      <View style={[styles.check, selected ? styles.checkOn : null]}>
-        {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
-      </View>
-    </Pressable>
+    />
   )
 })
 
@@ -301,40 +277,5 @@ const useStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["2"],
     ...t.type.body,
     color: t.colors.text,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["2"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  rowPressed: {
-    backgroundColor: t.colors.fill,
-  },
-  meta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  name: {
-    color: t.colors.text,
-  },
-  handle: {
-    color: t.colors.text2,
-    marginTop: t.space.hair,
-  },
-  check: {
-    width: 22,
-    height: 22,
-    borderRadius: t.radius.pill,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkOn: {
-    backgroundColor: t.colors.action,
-    borderColor: t.colors.action,
   },
 }))

@@ -2,16 +2,16 @@
   "search": {
     "placeholder": "Events, Personen, Orte suchen",
     "clear_a11y": "Suche löschen",
-    "no_matches": "Keine Treffer für „{{query}}“.",
-    "no_results_title": "Keine Ergebnisse",
-    "error": "Die Suche konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut.",
-    "retry": "Erneut versuchen",
-    "error_title": "Suche nicht verfügbar",
+    "no_matches": "Keine Treffer für \"{{query}}\"",
+    "error": "Prüfe deine Verbindung und versuche es erneut.",
+    "error_title": "Suche fehlgeschlagen",
     "loading_a11y": "Suche läuft",
     "announce": {
       "results_one": "{{count}} Ergebnis",
       "results_other": "{{count}} Ergebnisse"
-    }
+    },
+    "no_results_body": "Versuche einen Straßennamen, einen Meldungstitel oder einen @Namen.",
+    "partial_error_title": "Einige Ergebnisse konnten nicht geladen werden"
   },
   "create": {
     "report": "Problem melden",
@@ -26,22 +26,21 @@
   },
   "search_page": {
     "title": "Suche",
-    "recent": "Zuletzt gesucht",
-    "recent_empty": "Deine letzten Suchen erscheinen hier.",
+    "recent": "Letzte Suchen",
+    "recent_empty": "Deine Suchen erscheinen hier.",
     "recent_a11y": "Nach {{query}} suchen",
     "clear": "Löschen",
     "clear_a11y": "Letzte Suchen löschen",
-    "suggested_people": "Vorgeschlagene Personen",
-    "events_near": "Events in deiner Nähe",
-    "leaderboard": "Bestenliste",
-    "leaderboard_in": "Top-Freiwillige in {{name}}",
-    "leaderboard_see_all_a11y": "Vollständige Bestenliste ansehen",
-    "leaderboard_you": "Du",
-    "reports_near": "Meldungen in der Nähe",
+    "suggested_people": "Personen zum Folgen",
+    "events_near": "Veranstaltungen in deiner Nähe",
+    "reports_near": "Meldungen in deiner Nähe",
     "see_all": "Alle anzeigen",
     "see_all_events_a11y": "Alle Events anzeigen",
-    "browse": "Entdecken",
-    "browse_a11y": "{{label}} entdecken"
+    "see_on_map": "Auf der Karte",
+    "see_on_map_a11y": "Meldungen in deiner Nähe auf der Karte ansehen",
+    "empty_title": "Meldungen, Veranstaltungen und Personen suchen",
+    "empty_body": "Gib eine Straße, einen Meldungstitel oder einen @Namen ein.",
+    "distance_away": "{{distance}} entfernt"
   },
   "reports": {
     "empty": "Noch keine Meldungen. Tippe auf „Problem melden“, um zu starten."

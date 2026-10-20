@@ -206,7 +206,7 @@ function HoursSummaryCard({
                   {name}
                 </Text>
                 <Text variant="footnoteStrong" style={styles.personHours}>
-                  {t("volunteer-hours:ledger.hours_unit", { hours: formatHoursDisplay(entry.hours, locale) })}
+                  {t("volunteer-hours:ledger.hours_unit", { count: entry.hours, hours: formatHoursDisplay(entry.hours, locale) })}
                 </Text>
               </View>
             )

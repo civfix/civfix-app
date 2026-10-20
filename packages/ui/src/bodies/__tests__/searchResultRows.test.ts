@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { groupSearchResults, searchResultRows } from "../search/searchResultsModel"
+import { groupSearchResults, searchGroupOrder, searchResultRows } from "../search/searchResultsModel"
 
 const hits = (events: string[], reports: string[], people: string[]) => ({
   events: events.map((id) => ({ id })),
@@ -8,14 +8,14 @@ const hits = (events: string[], reports: string[], people: string[]) => ({
 })
 
 describe("searchResultRows", () => {
-  it("lists each group as its header then its hits, in the grouped order", () => {
+  it("lists each group as its header then its hits, reports first", () => {
     const rows = searchResultRows(hits(["e1", "e2"], ["r1"], ["p1"]), { show: false, loading: false })
     expect(rows.map((row) => row.key)).toEqual([
+      "header:reports",
+      "report:r1",
       "header:events",
       "event:e1",
       "event:e2",
-      "header:reports",
-      "report:r1",
       "header:people",
       "person:p1",
     ])
@@ -23,16 +23,35 @@ describe("searchResultRows", () => {
     expect(headers).toEqual(groupSearchResults(hits(["e1", "e2"], ["r1"], ["p1"])).map((group) => group.id))
   })
 
-  it("spaces every hit after the first of its group, and none after a header", () => {
-    const rows = searchResultRows(hits(["e1", "e2"], ["r1", "r2", "r3"], []), { show: false, loading: false })
-    const gaps = rows.flatMap((row) => ("gapBefore" in row ? [[row.key, row.gapBefore]] : []))
-    expect(gaps).toEqual([
-      ["event:e1", false],
-      ["event:e2", true],
+  it("leads with people when the query is typed as a handle", () => {
+    const rows = searchResultRows(hits(["e1"], ["r1"], ["p1"]), { show: false, loading: false }, "@rosa")
+    expect(rows.filter((row) => row.kind === "header").map((row) => row.key)).toEqual([
+      "header:people",
+      "header:reports",
+      "header:events",
+    ])
+    expect(searchGroupOrder("  @ro")).toEqual(["people", "reports", "events"])
+    expect(searchGroupOrder("park")).toEqual(["reports", "events", "people"])
+  })
+
+  it("marks only the first header and the last row of each group, so no hairline runs into a header", () => {
+    const rows = searchResultRows(hits(["e1", "e2"], ["r1", "r2"], []), { show: false, loading: false })
+    expect(rows.flatMap((row) => (row.kind === "header" ? [[row.key, row.first]] : []))).toEqual([
+      ["header:reports", true],
+      ["header:events", false],
+    ])
+    expect(rows.flatMap((row) => ("last" in row ? [[row.key, row.last]] : []))).toEqual([
       ["report:r1", false],
       ["report:r2", true],
-      ["report:r3", true],
+      ["event:e1", false],
+      ["event:e2", true],
     ])
+  })
+
+  it("keeps the last report's divider when the pager follows it", () => {
+    const rows = searchResultRows(hits([], ["r1", "r2"], []), { show: true, loading: false })
+    const last = rows.find((row) => row.key === "report:r2")
+    expect(last && "last" in last ? last.last : null).toBe(false)
   })
 
   it("puts the report pager straight after the last report and carries its in-flight state", () => {

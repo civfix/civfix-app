@@ -1,30 +1,16 @@
 import React, { useMemo } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
+import { View } from "react-native"
 import type { EventRegistrationDTO, EventSlotDTO } from "@civfix/contract"
 import { DELETED_USER_LABEL } from "@civfix/contract"
 import { attendeeDisplayName, lastCheckedInSeat, nextCheckinSeat } from "@civfix/contract/host"
-import {
-  hitSlopToTarget,
-  focusRingProps,
-  makeThemedStyles,
-  useTheme,
-  webCursor,
-  webHover,
-  webTransition,
-} from "../../theme"
-import { Text, TextLink, Icon, iconMap } from "../../typography"
-import { Avatar } from "../../primitives"
+import { makeThemedStyles, useTheme } from "../../theme"
+import { TextLink, Icon, iconMap } from "../../typography"
+import { Button, PersonRow } from "../../primitives"
 import { joinParts } from "../../primitives/joinParts"
 import { useT } from "../../i18n"
 import { SlotGroupHeader } from "../SlotGroupHeader"
 import { rosterListKey } from "../rosterSlotGroups"
 import { rosterCheckinItems, type RosterCheckinItem } from "./rosterListModel"
-
-const CHECK_IN_MIN_HEIGHT = 32
-
-const CHECK_IN_SLOP_Y = hitSlopToTarget(CHECK_IN_MIN_HEIGHT)
-
-const CHECK_IN_HIT_SLOP = { top: CHECK_IN_SLOP_Y, bottom: CHECK_IN_SLOP_Y }
 
 const NAME_FALLBACKS = { guest: "", deleted: DELETED_USER_LABEL }
 
@@ -58,59 +44,43 @@ const RosterCheckinRow = React.memo(function RosterCheckinRow({
   ])
 
   return (
-    <View style={styles.row}>
-      <Avatar
-        name={name}
-        seed={row.person?.id ?? row.id}
-        photoUrl={row.person?.avatarUrl ?? null}
-        gradient={row.person?.avatar ?? null}
-        size={36}
-      />
-      <View style={styles.rowMeta}>
-        <Text variant="headline" style={styles.rowName} numberOfLines={1}>
-          {name}
-        </Text>
-        {meta.length > 0 ? (
-          <Text variant="caption" style={styles.rowSub} numberOfLines={1}>
-            {meta}
-          </Text>
-        ) : null}
-      </View>
-      {checkedIn ? (
-        <View style={styles.checkedIn}>
-          <Icon icon={iconMap.UserCheck} size="sm" color={th.colors.success} />
-          {canCheckIn && undoSeat ? (
-            <TextLink
-              variant="footnoteStrong"
-              standalone
-              disabled={pending}
-              onPress={() => onUndo(undoSeat)}
-              accessibilityLabel={t("roster.undo_a11y", { name })}
-            >
-              {t("roster.undo")}
-            </TextLink>
-          ) : null}
-        </View>
-      ) : canCheckIn && nextSeat ? (
-        <Pressable
-          onPress={pending ? undefined : () => onCheckIn(nextSeat)}
-          disabled={pending}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: pending }}
-          accessibilityLabel={t("roster.check_in_a11y", { name })}
-          hitSlop={CHECK_IN_HIT_SLOP}
-          {...focusRingProps}
-          style={(state) => [
-            styles.checkInBtn,
-            webTransition,
-            webCursor(pending),
-            webHover(state) && !pending ? styles.checkInBtnHovered : null,
-          ]}
-        >
-          <Text variant="captionStrong" style={styles.checkInLabel}>{t("roster.check_in")}</Text>
-        </Pressable>
-      ) : null}
-    </View>
+    <PersonRow
+      person={{
+        id: row.person?.id ?? row.id,
+        name,
+        handle: row.person?.handle ?? null,
+        avatarUrl: row.person?.avatarUrl ?? null,
+        avatar: row.person?.avatar ?? null,
+      }}
+      meta={meta}
+      trailing={
+        checkedIn ? (
+          <View style={styles.checkedIn}>
+            <Icon icon={iconMap.UserCheck} size="sm" color={th.colors.success} />
+            {canCheckIn && undoSeat ? (
+              <TextLink
+                variant="footnoteStrong"
+                standalone
+                disabled={pending}
+                onPress={() => onUndo(undoSeat)}
+                accessibilityLabel={t("roster.undo_a11y", { name })}
+              >
+                {t("roster.undo")}
+              </TextLink>
+            ) : null}
+          </View>
+        ) : canCheckIn && nextSeat ? (
+          <Button
+            label={t("roster.check_in")}
+            accessibilityLabel={t("roster.check_in_a11y", { name })}
+            variant="secondary"
+            size="compact"
+            disabled={pending}
+            onPress={() => onCheckIn(nextSeat)}
+          />
+        ) : null
+      }
+    />
   )
 })
 
@@ -178,42 +148,9 @@ export function RosterCheckinList({ rows, slots, ...rowOptions }: RosterCheckinL
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["2"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
-  },
-  rowMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  rowName: {
-    color: t.colors.text,
-  },
-  rowSub: {
-    color: t.colors.text3,
-    marginTop: t.space.hair,
-  },
   checkedIn: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-  },
-  checkInBtn: {
-    minHeight: CHECK_IN_MIN_HEIGHT,
-    justifyContent: "center",
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.pill,
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-  },
-  checkInBtnHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  checkInLabel: {
-    color: t.colors.text,
   },
 }))

@@ -13,9 +13,8 @@
     "a11y": "Abrir la clasificación de voluntarios"
   },
   "results": {
-    "title": "Resultados de búsqueda",
-    "count_one": "{{count}} coincidencia",
-    "count_other": "{{count}} coincidencias"
+    "count_one": "{{count}} persona",
+    "count_other": "{{count}} personas"
   },
   "row": {
     "view_profile_a11y": "{{name}}, ver perfil",
@@ -24,19 +23,19 @@
   "empty": {
     "prompt": {
       "title": "Aún no hay sugerencias",
-      "body": "Busca personas por nombre o @handle."
+      "body": "Busca a alguien por su @usuario."
     },
     "error": {
-      "title": "No se pudo buscar",
-      "body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+      "title": "No se pudo buscar personas",
+      "body": "Revisa tu conexión e inténtalo de nuevo."
     },
     "no_results": {
       "title": "Sin resultados",
-      "body": "Ninguna cuenta coincide con \"@{{handle}}\". Revisa la ortografía o prueba con otro handle."
+      "body": "Ningún @usuario empieza por \"@{{handle}}\". Revisa cómo se escribe."
     },
     "signed_out": {
-      "title": "Inicia sesión para buscar personas",
-      "body": "Para buscar personas por nombre o @usuario necesitas una cuenta."
+      "title": "Inicia sesión para encontrar personas",
+      "body": "Con una cuenta puedes encontrar personas por su @usuario y seguir sus reportes y eventos."
     }
   }
 }

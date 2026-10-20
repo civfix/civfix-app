@@ -132,15 +132,17 @@ describe("the cross-fading Collapsible primitive", () => {
 })
 
 describe("the profile is display-only - the bio is edited in Settings > Account", () => {
-  const VIEW = read("../ProfileView.tsx")
+  const VIEW = read("../profile/ProfileHeader.tsx")
   const BODY = read("../ProfileBody.tsx")
 
   it("renders the bio TEXT and nothing else - no edit link, no empty prompt", () => {
-    expect(VIEW).toMatch(/\{profile\.bio \? <Text(?: variant="\w+")? style=\{styles\.bio\}>\{profile\.bio\}<\/Text> : null\}/)
+    // The one control beside the bio is Show more / Show less for a long one, never an editor.
+    expect(VIEW).toMatch(/\{bio \? \(/)
+    expect(VIEW).toContain('t("bio.more")')
     expect(VIEW).not.toContain("EditableBio")
     expect(VIEW).not.toContain("bioEmpty")
     expect(VIEW).not.toContain("empty_prompt")
-    expect(VIEW).not.toMatch(/bioEdit|bioSave|bioCancel|bioCount|bioBlock|bioActions|bioBtn/)
+    expect(VIEW).not.toMatch(/bioEdit|bioSave|bioCancel|bioCount|bioActions|bioBtn|TextInput/)
   })
 
   it("takes no bio-editing props from the host", () => {
@@ -148,12 +150,13 @@ describe("the profile is display-only - the bio is edited in Settings > Account"
     expect(BODY).not.toMatch(/editableBio|onSaveBio|bioSaving/)
   })
 
-  it("leaves no orphaned bio copy in any of the four profile-view catalogs", () => {
+  it("leaves no bio editor copy in any of the four profile-view catalogs", () => {
     for (const lng of ["en", "es", "de", "ko"]) {
       const catalog = JSON.parse(
         readFileSync(new URL(`../../i18n/locales/${lng}/profile-view.json`, import.meta.url), "utf8"),
       ) as Record<string, unknown>
-      expect(catalog.bio, `${lng}/profile-view still carries the bio editor copy`).toBeUndefined()
+      const bio = catalog.bio as Record<string, unknown> | undefined
+      expect(Object.keys(bio ?? {}).sort(), `${lng}/profile-view carries only the show-more toggle`).toEqual(["less", "more"])
       const account = JSON.parse(
         readFileSync(
           new URL(`../../i18n/locales/${lng}/settings-account.json`, import.meta.url),

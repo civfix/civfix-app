@@ -39,6 +39,17 @@ export interface ButtonProps {
    * without a second colour.
    */
   selected?: boolean
+  /**
+   * A tertiary button at the start or end of a line of text (a section header's "See all", a lone
+   * "Revoke" under a paragraph): its padding moves outside, so the label lines up with the text edge and
+   * the hover and press fill still has room.
+   */
+  edge?: "start" | "end"
+  /**
+   * A tertiary step that starts something destructive ("Revoke transcript", which opens its confirm): the
+   * label in `danger`, so it never reads as a heading or a neutral link. The confirm itself is `destructive`.
+   */
+  danger?: boolean
   accessibilityLabel?: string
   accessibilityHint?: string
   testID?: string
@@ -81,6 +92,8 @@ export function Button({
   loading = false,
   disabled = false,
   selected,
+  edge,
+  danger = false,
   accessibilityLabel,
   accessibilityHint,
   testID,
@@ -90,7 +103,8 @@ export function Button({
   const t = useTheme()
   const resolved: ButtonVariant = selected === undefined ? variant : selected ? "primary" : "secondary"
   const inert = disabled || loading
-  const ink = inkFor(resolved, disabled, t)
+  const base = inkFor(resolved, disabled, t)
+  const ink = danger && resolved === "tertiary" && !disabled ? { ...base, label: t.colors.danger } : base
   const compact = size === "compact"
   return (
     <Pressable
@@ -107,6 +121,8 @@ export function Button({
         styles.base,
         compact ? styles.compact : styles.regular,
         ink.fill ? { backgroundColor: ink.fill } : null,
+        edge === "start" ? (compact ? styles.edgeStartCompact : styles.edgeStartRegular) : null,
+        edge === "end" ? (compact ? styles.edgeEndCompact : styles.edgeEndRegular) : null,
         webTransition,
         webCursor(inert),
         style,
@@ -162,6 +178,10 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["2"],
   },
+  edgeStartRegular: { marginLeft: -t.space["5"] },
+  edgeEndRegular: { marginRight: -t.space["5"] },
+  edgeStartCompact: { marginLeft: -t.space["4"] },
+  edgeEndCompact: { marginRight: -t.space["4"] },
   hidden: {
     opacity: 0,
   },

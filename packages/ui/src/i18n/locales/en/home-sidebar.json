@@ -2,16 +2,16 @@
   "search": {
     "placeholder": "Search events, people, places",
     "clear_a11y": "Clear search",
-    "no_matches": "No matches for \"{{query}}\".",
-    "no_results_title": "No results",
-    "error": "Search could not be reached. Check your connection and try again.",
-    "retry": "Try again",
-    "error_title": "Search unavailable",
+    "no_matches": "Nothing matches \"{{query}}\"",
+    "error": "Check your connection and try again.",
+    "error_title": "Couldn't search",
     "loading_a11y": "Searching",
     "announce": {
       "results_one": "{{count}} result",
       "results_other": "{{count}} results"
-    }
+    },
+    "no_results_body": "Try a street name, a report title or an @handle.",
+    "partial_error_title": "Some results couldn't load"
   },
   "create": {
     "report": "Report an issue",
@@ -26,22 +26,21 @@
   },
   "search_page": {
     "title": "Search",
-    "recent": "Recently searched",
-    "recent_empty": "Your recent searches will appear here.",
+    "recent": "Recent searches",
+    "recent_empty": "Searches you make appear here.",
     "recent_a11y": "Search for {{query}}",
     "clear": "Clear",
     "clear_a11y": "Clear recent searches",
-    "suggested_people": "Suggested people",
-    "events_near": "Events in your area",
-    "leaderboard": "Volunteer leaderboard",
-    "leaderboard_in": "Top volunteers in {{name}}",
-    "leaderboard_see_all_a11y": "See the full volunteer leaderboard",
-    "leaderboard_you": "You",
-    "reports_near": "Reports nearby",
+    "suggested_people": "People to follow",
+    "events_near": "Events near you",
+    "reports_near": "Reports near you",
     "see_all": "See all",
     "see_all_events_a11y": "See all events",
-    "browse": "Browse",
-    "browse_a11y": "Browse {{label}}"
+    "see_on_map": "See on map",
+    "see_on_map_a11y": "See reports near you on the map",
+    "empty_title": "Search reports, events and people",
+    "empty_body": "Type a street, a report title or an @handle.",
+    "distance_away": "{{distance}} away"
   },
   "reports": {
     "empty": "You haven't filed any reports yet. Tap “Report an issue” to start."

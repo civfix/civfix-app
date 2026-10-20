@@ -1,15 +1,15 @@
 {
   "signin": {
-    "title": "Sign in to civfix",
-    "body": "Track your reports, RSVP to events, and follow neighbors - all in one place."
+    "title": "Sign in to see your profile",
+    "body": "Your reports, events and volunteer hours are kept here."
   },
   "error": {
-    "title": "Could not load your profile",
-    "body": "We could not reach civfix. Check your connection and try again."
+    "title": "Couldn't load your profile",
+    "body": "Check your connection and try again."
   },
   "dashboard": {
     "title": "Event dashboard",
-    "sub": "Your events, analytics and tools"
+    "sub": "Events you host, their analytics and tools"
   },
   "invites": {
     "section": "Invitations",
@@ -20,9 +20,8 @@
     "decline": "Decline",
     "accept_a11y": "Accept the invitation to {{title}}",
     "decline_a11y": "Decline the invitation to {{title}}",
-    "error": "That did not work. Try again.",
-    "error_title": "Could not load your invitations",
-    "error_body": "We could not reach civfix. Check your connection and try again.",
-    "retry": "Try again"
+    "error": "Couldn't answer the invitation. Try again.",
+    "error_title": "Couldn't load your invitations",
+    "error_body": "Check your connection and try again."
   }
 }

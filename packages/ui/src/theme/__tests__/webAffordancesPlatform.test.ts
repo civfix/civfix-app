@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type * as WebAffordancesModule from "../webAffordances"
-import { tokens } from "@civfix/tokens"
+import { tokens, shadowSchemes } from "@civfix/tokens"
 import type { Theme } from "../themes"
 
 type Affordances = typeof WebAffordancesModule
@@ -20,12 +20,19 @@ afterEach(() => {
   vi.resetModules()
 })
 
-const theme = { colors: { action: "#1A1917" } } as unknown as Theme
+const theme = { scheme: "light", colors: { action: "#1A1917" } } as unknown as Theme
+const dark = { scheme: "dark", colors: { action: "#F2F1EE" } } as unknown as Theme
 
 describe("inputFocusedStyle", () => {
   it("draws the action-ink border and the ring token on web", async () => {
     const { inputFocusedStyle } = await load("web")
     expect(inputFocusedStyle(theme)).toEqual({ boxShadow: tokens.shadow.ring, borderColor: "#1A1917" })
+  })
+
+  it("takes the dark scheme's own ring in dark, never the light ink ring on a dark ground", async () => {
+    const { inputFocusedStyle } = await load("web")
+    expect(inputFocusedStyle(dark)).toEqual({ boxShadow: shadowSchemes.dark.ring, borderColor: "#F2F1EE" })
+    expect(shadowSchemes.dark.ring).not.toBe(tokens.shadow.ring)
   })
 
   it("ignores the native fallback on web", async () => {

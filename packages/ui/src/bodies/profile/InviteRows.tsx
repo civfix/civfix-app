@@ -63,7 +63,8 @@ export const EventInviteRow = memo(function EventInviteRow({
   const inviter = invite.invitedBy?.name ?? t("invites.invited_by_unknown")
   return (
     <ListRow
-      leading={<RowIcon icon="Mail" />}
+      inset="none"
+      leading={<RowIcon icon="Calendar" />}
       title={invite.event.title}
       titleLines={2}
       sub={t("invites.event_invited_as", { name: inviter, role: roleLabel })}
@@ -100,6 +101,7 @@ export const OrgInviteRow = memo(function OrgInviteRow({
   const inviter = invite.invitedBy?.name ?? t("invites.invited_by_unknown")
   return (
     <ListRow
+      inset="none"
       leading={<RowIcon icon="Building2" />}
       title={invite.organization.name}
       titleLines={2}

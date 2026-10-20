@@ -1,17 +1,22 @@
 import React from "react"
-import { View, Pressable } from "react-native"
+import { View } from "react-native"
 import type { UserProfileDTO } from "@civfix/contract"
-import { useTheme, focusRingProps } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import { FollowButton } from "../../primitives"
+import { makeThemedStyles, useTheme } from "../../theme"
+import { Text, iconMap } from "../../typography"
+import { Button, FollowButton, IconButton } from "../../primitives"
 import { useT } from "../../i18n"
 import type { PersonModeration } from "./usePersonModeration"
-import { usePersonDetailStyles } from "./personDetailStyles"
 
+/**
+ * Follow and Message at one height from the shared Button, then the overflow (Block, Flag profile). A
+ * blocked person shows why the actions are gone and the one way back, Unblock, without opening the menu.
+ */
 export function PersonActions({
   profile,
   profilePath,
   onMessage,
+  onUnblock,
+  unblockPending,
   menuAnchorRef,
   menuOpen,
   onOpenMenu,
@@ -19,17 +24,30 @@ export function PersonActions({
   profile: UserProfileDTO
   profilePath: string
   onMessage: () => void
+  onUnblock: () => void
+  unblockPending: boolean
   menuAnchorRef: PersonModeration["menuAnchorRef"]
   menuOpen: boolean
   onOpenMenu: () => void
 }) {
-  const styles = usePersonDetailStyles()
+  const styles = useStyles()
   const th = useTheme()
   const { t } = useT("profile-person")
   return (
-    <View style={styles.actions}>
+    <>
       {profile.blockedByMe ? (
-        <Text variant="footnoteStrong" style={styles.blockedLabel}>{t("blocked.label")}</Text>
+        <View style={styles.blocked}>
+          <Text variant="footnote" color={th.colors.text2} style={styles.blockedText}>
+            {t("blocked.label")}
+          </Text>
+          <Button
+            label={t("menu.unblock")}
+            variant="secondary"
+            size="compact"
+            loading={unblockPending}
+            onPress={onUnblock}
+          />
+        </View>
       ) : (
         <>
           <FollowButton
@@ -37,31 +55,41 @@ export function PersonActions({
             isFollowing={profile.isFollowing}
             nextPath={profilePath}
             size="md"
-            style={styles.followAction}
+            emphasis="primary"
+            style={styles.grow}
           />
-          <Pressable
-            onPress={onMessage}
-            accessibilityRole="button"
+          <Button
+            label={t("actions.message")}
             accessibilityLabel={t("actions.message_a11y", { name: profile.name })}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.secondary, pressed ? styles.secondaryPressed : null]}
-          >
-            <Icon icon={iconMap.MessageCircle} size="md" color={th.colors.text} />
-            <Text variant="headline" style={styles.secondaryText}>{t("actions.message")}</Text>
-          </Pressable>
+            icon={iconMap.MessageCircle}
+            variant="secondary"
+            onPress={onMessage}
+            style={styles.grow}
+          />
         </>
       )}
-      <Pressable
+      <IconButton
         ref={menuAnchorRef}
-        onPress={onOpenMenu}
-        accessibilityRole="button"
+        icon={iconMap.Ellipsis}
         accessibilityLabel={t("actions.more_options")}
-        accessibilityState={{ expanded: menuOpen }}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.overflowBtn, pressed ? styles.secondaryPressed : null]}
-      >
-        <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text} />
-      </Pressable>
-    </View>
+        expanded={menuOpen}
+        onPress={onOpenMenu}
+      />
+    </>
   )
 }
+
+const useStyles = makeThemedStyles((t) => ({
+  grow: {
+    flex: 1,
+  },
+  blockedText: {
+    flex: 1,
+  },
+  blocked: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["3"],
+  },
+}))

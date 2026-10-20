@@ -115,29 +115,37 @@ describe("ServiceHoursSection tri-state truthfulness", () => {
     expect(body).not.toMatch(/\bScrollView\b/)
   })
 
-  it("lifts the sub-44pt chips and the visibility row to the touch-target floor", () => {
+  it("gives the place and organization links the standalone 44pt link target", () => {
     const body = code(section)
-    expect(body).toContain("hitSlop={{ top: 9, bottom: 9 }}")
-    expect(body).toContain("hitSlop={{ top: 12, bottom: 12, right: 12 }}")
+    const summary = body.slice(body.indexOf("function HoursSummary("), body.indexOf("function VisibilityIndicator("))
+    expect(summary.match(/<TextLink\b/g) ?? []).toHaveLength(2)
+    expect(summary.match(/\bstandalone\b/g) ?? []).toHaveLength(2)
+    // The visibility "Change" link sits inside its sentence: an inline link, the one WCAG target exemption.
+    const visibility = body.slice(body.indexOf("function VisibilityIndicator("), body.indexOf("function HoursLedger("))
+    expect(visibility).toMatch(/<Text\b[\s\S]*<TextLink\b[\s\S]*<\/TextLink>[\s\S]*<\/Text>/)
   })
 })
 
 describe("profile tab bar", () => {
-  it("labels the OUTER tablist so it is distinguishable from the nested Hosting/Going one", () => {
+  it("labels the tablist", () => {
     const body = code(tabBar)
     expect(body).toContain('accessibilityRole={model.role} accessibilityLabel={t("tabs.a11y")}')
   })
 
-  it("gives the 34pt tabs vertical hitSlop to reach 44pt, and no horizontal overlap", () => {
-    expect(code(tabBar)).toContain("hitSlop={{ top: 5, bottom: 5 }}")
+  it("makes every tab itself a 44pt target, sized to its label", () => {
+    const body = code(tabBar)
+    expect(body).toMatch(/tab: \{[\s\S]{0,200}minHeight: MIN_TOUCH_TARGET/)
+    expect(body).not.toContain("hitSlop")
+    expect(body).not.toMatch(/tab: \{[\s\S]{0,120}flex: 1/)
   })
 })
 
 describe("PersonDetailBody events tab", () => {
   it("renders empty copy instead of nothing when the person has no events", () => {
-    const body = code(person)
-    expect(body).toContain('tabsModel.active === "events" && !hasEvents')
-    expect(body).toContain('t("events.empty")')
+    expect(code(person)).toMatch(/tabsModel\.active === "events" \? \(\s*<ProfileEventsSection\b/)
+    const events = code(readFileSync(new URL("../profile/ProfileEventsSection.tsx", import.meta.url), "utf8"))
+    expect(events).toMatch(/nothing \? \(\s*<EmptyState\b/)
+    expect(events).toContain('t("events.empty_public_title")')
   })
 })
 
@@ -194,9 +202,10 @@ describe("privacy + visibility copy in all four locales", () => {
     }
   })
 
-  it("carries the events empty state and the outer tablist label", () => {
+  it("carries the events empty state and the tablist label", () => {
     for (const lng of LOCALES) {
-      expect(stringAt(lng, "profile-person", "events.empty"), lng).toBeTruthy()
+      expect(stringAt(lng, "profile-view", "events.empty_public_title"), lng).toBeTruthy()
+      expect(stringAt(lng, "profile-view", "events.empty_owner_title"), lng).toBeTruthy()
       expect(stringAt(lng, "profile-view", "tabs.a11y"), lng).toBeTruthy()
     }
   })

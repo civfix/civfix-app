@@ -283,9 +283,11 @@ describe("a post in a chat wears the quote embed's face", () => {
   })
 
   it("matches the other person-led rows in the package, which all stack name over @handle", () => {
+    const row = code(read("../../primitives/PersonRow.tsx"))
+    expect(row).toContain("person.handle ? `@${person.handle}` : null")
+    expect(row.indexOf("{person.name}")).toBeLessThan(row.indexOf("{subParts.join"))
     for (const file of ["../search/SearchResults.tsx", "../ConnectionsBody.tsx", "../RosterRow.tsx", "../LeaderboardRow.tsx"]) {
-      const source = code(read(file))
-      expect(source).toMatch(/numberOfLines=\{1\}>\s*@\{(person|entry)\.handle\}/)
+      expect(code(read(file)), file).toMatch(/<PersonRow\b/)
     }
   })
 })

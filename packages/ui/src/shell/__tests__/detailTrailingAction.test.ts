@@ -46,12 +46,25 @@ describe("detailTrailingActionFor", () => {
     })
   })
 
+  it("gives Notifications a gear to its own settings, on every layout", () => {
+    expect(detailTrailingActionFor({ kind: "activity" })).toEqual({
+      icon: "Settings",
+      a11yKey: "a11y.notification_settings",
+      push: { kind: "notification-prefs" },
+    })
+  })
+
+  it("gives a signed-out visitor no Notifications gear: it would only open another sign-in wall", () => {
+    expect(detailTrailingActionFor({ kind: "activity" }, false)).toBeNull()
+    expect(detailTrailingActionFor({ kind: "profile" }, false)).not.toBeNull()
+  })
+
   it("gives every OTHER kind nothing - a person's page included", () => {
     expect(detailTrailingActionFor({ kind: "person", id: "u1" })).toBeNull()
     const withAction = ALL_DETAIL_KINDS.filter(
       (kind: DetailKind) => detailTrailingActionFor({ kind }) !== null,
     )
-    expect(withAction).toEqual(["profile"])
+    expect([...withAction].sort()).toEqual(["activity", "profile"])
   })
 
   it("gives a bare view entry and an absent entry nothing", () => {
@@ -115,8 +128,8 @@ describe("every host that draws a detail header draws the trailing chip", () => 
   })
 
   it("resolves the action once per host, from the entry the header describes", () => {
-    expect(SHEET).toContain("trailingAction={detailTrailingActionFor(active)}")
-    expect(PANEL).toContain("trailingAction={detailTrailingActionFor(held.active)}")
+    expect(SHEET).toContain("trailingAction={detailTrailingActionFor(active, isAuthenticated)}")
+    expect(PANEL).toContain("trailingAction={detailTrailingActionFor(held.active, isAuthenticated)}")
   })
 
   it("reaches both page stacks through the SHARED DetailHeader, so neither can miss it", () => {

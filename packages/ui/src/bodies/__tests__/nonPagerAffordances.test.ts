@@ -22,19 +22,14 @@ describe("the pill's ink separates a pager from an affordance that is not one", 
     expect(styleBlock(SECTION_STYLES, "loadMoreError")).toMatch(/color: t\.colors\.danger/)
   })
 
-  it("paints a failed page's retry in full ink and its error line in danger ink", () => {
-    expect(PROFILE_EVENTS).toContain(
-      "more.isRetry ? sectionStyles.loadMoreAccentText : sectionStyles.loadMoreText",
-    )
-    expect(PROFILE_EVENTS).toContain("sectionStyles.loadMoreError")
-    expect(PROFILE_EVENTS).not.toContain("sectionStyles.empty}>{t(\"events.load_more_error\")")
+  it("renames a failed page's pager to Try again and paints its error line in danger ink", () => {
+    expect(PROFILE_EVENTS).toContain('more.isRetry ? t("events.load_more_retry") : t("events.load_more")')
+    expect(PROFILE_EVENTS).toMatch(/color=\{th\.colors\.danger\}[\s\S]{0,120}t\("events\.load_more_error"\)/)
   })
 
-  it("keeps the muted pill on the surfaces that really are pagers", () => {
-    for (const source of [PERSON_DETAIL]) {
-      expect(source).toContain("sectionStyles.loadMoreText")
-      expect(source).not.toContain("sectionStyles.loadMoreAccentText")
-    }
+  it("draws the profile pagers as the shared secondary Button", () => {
+    expect(PERSON_DETAIL).not.toContain("sectionStyles")
+    expect(PERSON_DETAIL).toMatch(/<Button\b[\s\S]{0,200}variant="secondary"[\s\S]{0,80}size="compact"[\s\S]{0,80}loading=\{loadingMore\}/)
   })
 })
 

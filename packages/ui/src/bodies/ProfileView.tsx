@@ -1,20 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { View } from "react-native"
 import type { UserProfileDTO, CleanupDTO } from "@civfix/contract"
-import { makeThemedStyles, space, radius, headingLevel } from "../theme"
-import { Text } from "../typography"
-import {
-  Avatar,
-  DonateBlock,
-  SocialLinksRow,
-  SkeletonBlock,
-  SkeletonGroup,
-  SkeletonList,
-  SkeletonText,
-} from "../primitives"
+import { makeThemedStyles, radius, MIN_TOUCH_TARGET } from "../theme"
+import { SkeletonBlock, SkeletonGroup, SkeletonList } from "../primitives"
 import { useNavStore } from "../nav"
-import { AffiliationRow } from "./AffiliationRow"
-import { ProfileStatsRow } from "./ProfileStatsRow"
 import {
   PROFILE_DEFAULT_TAB,
   buildProfileTabsModel,
@@ -22,10 +11,11 @@ import {
 } from "./profileTabsModel"
 import { ProfileEventsSection } from "./profile/ProfileEventsSection"
 import { useProfilePastEvents } from "../data"
+import { ProfileHeader, ProfileHeaderSkeleton } from "./profile/ProfileHeader"
 import { ProfilePostsSection, type ProfilePosts } from "./profile/ProfilePostsSection"
 import { ProfileReportsSection, type ProfileReports } from "./profile/ProfileReportsSection"
 import { ProfileTabBar } from "./profile/ProfileTabBar"
-import { splitProfileEvents, type ProfileEventTab } from "./profile/profileEventSplit"
+import { splitProfileEvents } from "./profile/profileEventSplit"
 
 export type { ProfilePosts } from "./profile/ProfilePostsSection"
 export type { ProfileReports } from "./profile/ProfileReportsSection"
@@ -34,7 +24,10 @@ export interface ProfileViewProps {
   profile: UserProfileDTO
   onOpenEvent?: (event: CleanupDTO) => void
   onOpenConnections?: (which: "followers" | "following") => void
-  dashboardSlot?: React.ReactNode
+  /** Things waiting on you (invitations): above the tabs, because they need an answer. */
+  beforeTabs?: React.ReactNode
+  /** The first row of the Events tab on your own profile (the event dashboard). */
+  eventsLead?: React.ReactNode
   posts?: ProfilePosts
   onOpenSaved?: () => void
   reports?: ProfileReports
@@ -45,14 +38,13 @@ export function ProfileView({
   profile,
   onOpenEvent,
   onOpenConnections,
-  dashboardSlot,
+  beforeTabs,
+  eventsLead,
   posts,
   onOpenSaved,
   reports,
   hours,
 }: ProfileViewProps) {
-  const styles = useStyles()
-  const [eventTab, setEventTab] = useState<ProfileEventTab>("upcoming")
   const [requestedTab, setRequestedTab] = useState<ProfileTabId>(
     () => useNavStore.getState().active?.profileTab ?? PROFILE_DEFAULT_TAB,
   )
@@ -65,8 +57,6 @@ export function ProfileView({
     consumedNavTabRef.current = navProfileTab
     setRequestedTab(navProfileTab)
   }, [navProfileTab])
-  const affiliation = profile.organization ?? null
-  const heroSub = profile.handle ? `@${profile.handle}` : ""
 
   const pastEvents = useProfilePastEvents(profile)
   const eventSplit = useMemo(
@@ -88,10 +78,10 @@ export function ProfileView({
         return (
           <ProfileEventsSection
             split={eventSplit}
-            tab={eventTab}
-            onSelectTab={setEventTab}
+            viewer="owner"
             onOpenEvent={onOpenEvent}
             more={pastEvents}
+            lead={eventsLead}
           />
         )
       case "hours":
@@ -107,47 +97,12 @@ export function ProfileView({
 
   return (
     <View>
-      <View style={styles.hero}>
-        <Avatar
-          name={profile.name}
-          seed={profile.id}
-          photoUrl={profile.avatarUrl}
-          gradient={profile.avatar ?? null}
-          size={64}
-        />
-        <View style={styles.heroWho}>
-          <View style={styles.heroNameRow}>
-            <Text variant="title2" style={styles.heroName} numberOfLines={1} accessibilityRole="header" {...headingLevel(2)}>
-              {profile.name}
-            </Text>
-          </View>
-          {heroSub ? (
-            <Text variant="footnote" style={styles.heroSub} numberOfLines={1}>
-              {heroSub}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      {profile.bio ? <Text variant="footnote" style={styles.bio}>{profile.bio}</Text> : null}
-
-      {affiliation ? <AffiliationRow organization={affiliation} style={styles.affiliation} /> : null}
-
-      <SocialLinksRow links={profile.socialLinks} style={styles.socialRow} />
-
-      <ProfileStatsRow
-        followers={profile.followers}
-        following={profile.following}
-        stats={profile.stats}
+      <ProfileHeader
+        profile={profile}
         onOpenConnections={onOpenConnections}
+        onOpenReports={reports ? () => setRequestedTab("reports") : undefined}
       />
-
-      <View style={styles.donate}>
-        <DonateBlock url={profile.donationUrl} ownerName={profile.name} />
-      </View>
-
-      {dashboardSlot ? <View style={styles.dashboardSlot}>{dashboardSlot}</View> : null}
-
+      {beforeTabs}
       <ProfileTabBar model={tabsModel} onSelect={setRequestedTab} />
       {renderTab(tabsModel.active)}
     </View>
@@ -158,92 +113,22 @@ export function ProfileViewSkeleton() {
   const styles = useStyles()
   return (
     <SkeletonGroup>
-      <View style={styles.hero}>
-        <SkeletonBlock width={64} height={64} radius={32} />
-        <View style={styles.heroWho}>
-          <SkeletonText width="62%" height={20} />
-          <SkeletonText width="38%" height={12} style={styles.skeletonHeroSub} />
-        </View>
-      </View>
-      <View style={styles.skeletonBio}>
-        <SkeletonText width="96%" height={12} />
-        <SkeletonText width="72%" height={12} />
-      </View>
-      <View style={styles.skeletonStats}>
-        <SkeletonBlock width="30%" height={44} radius={radius.md} />
-        <SkeletonBlock width="30%" height={44} radius={radius.md} />
-        <SkeletonBlock width="30%" height={44} radius={radius.md} />
-      </View>
+      <ProfileHeaderSkeleton />
       <View style={styles.skeletonTabs}>
-        <SkeletonBlock width={72} height={30} radius={radius.pill} />
-        <SkeletonBlock width={72} height={30} radius={radius.pill} />
-        <SkeletonBlock width={72} height={30} radius={radius.pill} />
+        <SkeletonBlock width={72} height={MIN_TOUCH_TARGET} radius={radius.pill} />
+        <SkeletonBlock width={72} height={MIN_TOUCH_TARGET} radius={radius.pill} />
+        <SkeletonBlock width={72} height={MIN_TOUCH_TARGET} radius={radius.pill} />
       </View>
       <SkeletonList rows={3} kind="text" />
     </SkeletonGroup>
   )
 }
 
-const HEADER_BLOCK_GAP = space["3"]
-const HEADER_CLUSTER_GAP = space["4"]
-
 const useStyles = makeThemedStyles((t) => ({
-  skeletonHeroSub: { marginTop: t.space["1"] },
-  skeletonBio: { gap: t.space["2"], marginTop: HEADER_BLOCK_GAP },
-  skeletonStats: {
-    flexDirection: "row",
-    gap: t.space["2"],
-    marginTop: HEADER_CLUSTER_GAP,
-  },
   skeletonTabs: {
     flexDirection: "row",
     gap: t.space["2"],
-    marginTop: HEADER_CLUSTER_GAP,
+    marginTop: t.space["5"],
     marginBottom: t.space["3"],
-  },
-  hero: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["4"],
-    paddingTop: t.space["2"],
-  },
-  heroWho: {
-    flex: 1,
-    minWidth: 0,
-  },
-  heroName: {
-    color: t.colors.text,
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  heroSub: {
-    color: t.colors.text3,
-    marginTop: t.space.hair,
-  },
-  heroNameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
-
-  bio: {
-    color: t.colors.text2,
-    marginTop: HEADER_BLOCK_GAP,
-  },
-
-  affiliation: {
-    marginTop: HEADER_BLOCK_GAP,
-  },
-
-  donate: {
-    marginTop: HEADER_CLUSTER_GAP,
-  },
-
-  socialRow: {
-    marginTop: HEADER_CLUSTER_GAP,
-  },
-
-  dashboardSlot: {
-    marginTop: HEADER_CLUSTER_GAP,
   },
 }))

@@ -1,7 +1,7 @@
 {
   "error": {
-    "title": "Profile unavailable",
-    "body": "This person may no longer be on civfix, or you may be offline."
+    "title": "Couldn't load this profile",
+    "body": "Check your connection and try again."
   },
   "actions": {
     "message": "Message",
@@ -11,27 +11,14 @@
   "menu": {
     "block": "Block",
     "unblock": "Unblock",
-    "report": "Report"
-  },
-  "events": {
-    "label": "Events",
-    "empty": "No events yet.",
-    "role_hosting": "Hosting",
-    "role_going": "Going",
-    "row_a11y": "{{title}}, {{role}}",
-    "group_upcoming": "Upcoming",
-    "group_past": "Past",
-    "load_more": "Load more",
-    "loading_more": "Loading...",
-    "load_more_a11y": "Load more past events",
-    "load_more_error": "Couldn't load more events.",
-    "load_more_retry": "Try again"
+    "flag": "Flag profile"
   },
   "block": {
-    "confirm_message": "Block {{name}}? They won't be able to message you, and this profile will be hidden.",
     "cancel": "Cancel",
     "confirm": "Block",
-    "error": "Couldn't block this person. Try again."
+    "error": "Couldn't block this person. Try again.",
+    "title": "Block {{name}}?",
+    "body": "They won't be able to message you, and their profile will be hidden from you. You can unblock them later."
   },
   "blocked": {
     "label": "You blocked this person.",
@@ -40,17 +27,16 @@
   "report": {
     "subject_label": "this profile",
     "error": "Couldn't submit your report. Try again.",
-    "toast_submitted": "Report submitted - thanks"
-  },
-  "hours": {
-    "eyebrow": "Volunteer hours"
+    "toast_submitted": "Sent to moderators"
   },
   "posts": {
-    "loading": "Loading posts...",
-    "error": "Posts couldn't be loaded.",
-    "empty": "No posts yet.",
-    "load_more": "Load more",
-    "loading_more": "Loading...",
+    "error": "Couldn't load posts",
+    "empty": "No posts yet",
+    "load_more": "Show more",
     "load_more_a11y": "Load more posts"
+  },
+  "gone": {
+    "title": "This profile isn't available",
+    "body": "The account may have been deleted, or the link may be wrong."
   }
 }

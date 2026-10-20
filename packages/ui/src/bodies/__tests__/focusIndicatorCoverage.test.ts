@@ -49,7 +49,7 @@ describe("a field that strips the UA focus ring must draw one of its own", () =>
 })
 
 describe("the focused-field recipe is ONE recipe", () => {
-  const HOUSE = /boxShadow: tokens\.shadow\.ring, borderColor: (?:theme|t)\.colors\.action/
+  const HOUSE = /boxShadow: shadowTokensFor\(t\.scheme\)\.ring, borderColor: (?:theme|t)\.colors\.action/
 
   it("webAffordances holds the action-ink border + the ring token, once", () => {
     const src = strip(read("theme/webAffordances.ts"))

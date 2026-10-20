@@ -124,7 +124,7 @@ describe("reportHitRowModel", () => {
     })
     expect(row.distance).toBe("0.4 mi")
     expect(row.subtitle).toBe("0.4 mi · 1200 S Hope St")
-    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", distanceM: 0 }).distance).toBe("0.0 mi")
+    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", distanceM: 0 }).distance).toBe("50 ft")
   })
 
   it("leads the location line with the tag, and a tag alone still beats the description", () => {

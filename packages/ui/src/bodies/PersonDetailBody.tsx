@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from "react"
 import { View } from "react-native"
-import type { CleanupDTO, PostDTO } from "@civfix/contract"
-import { Text, iconMap } from "../typography"
+import { ErrorCode, appErrorCode, type CleanupDTO, type PostDTO } from "@civfix/contract"
+import { iconMap } from "../typography"
 import { EmptyState } from "../primitives"
 import type { PopoverMenuItem } from "../primitives"
 import { useProfile, useStartDm, useProfilePastEvents } from "../data"
@@ -16,8 +16,8 @@ import { PROFILE_DEFAULT_TAB, buildProfileTabsModel, type ProfileTabId } from ".
 import { splitProfileEvents } from "./profile/profileEventSplit"
 import { PersonActions } from "./personDetail/PersonActions"
 import { PersonDetailSkeleton } from "./personDetail/PersonDetailSkeleton"
-import { PersonEventsTab, hasPersonEvents } from "./personDetail/PersonEventsTab"
-import { PersonHero } from "./personDetail/PersonHero"
+import { ProfileEventsSection } from "./profile/ProfileEventsSection"
+import { ProfileHeader } from "./profile/ProfileHeader"
 import { PersonModerationLayer } from "./personDetail/PersonModerationLayer"
 import { PersonPostsFooter, PersonPostsHead, renderPersonPost } from "./personDetail/PersonPostsTab"
 import { personPostsListed } from "./personDetail/personPostsModel"
@@ -109,7 +109,7 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
 
   const header = (
     <DetailBodyHeader
-      title={profile?.name ?? tNav("title.person")}
+      title={tNav("title.person")}
       backLabel={tNav("a11y.back")}
       onBack={back}
       compactTitle="label"
@@ -131,18 +131,22 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
       <View style={styles.root}>
         {header}
         <View style={styles.stateFill}>
-          <EmptyState
-            variant="detail"
-            icon={iconMap.User}
-            title={t("error.title")}
-            body={t("error.body")}
-          />
+          {appErrorCode(query.error) === ErrorCode.NOT_FOUND || (!query.isError && !profile) ? (
+            <EmptyState variant="detail" icon={iconMap.User} title={t("gone.title")} body={t("gone.body")} />
+          ) : (
+            <EmptyState
+              kind="error"
+              variant="detail"
+              icon={iconMap.CloudOff}
+              title={t("error.title")}
+              body={t("error.body")}
+              onRetry={() => void query.refetch()}
+            />
+          )}
         </View>
       </View>
     )
   }
-
-  const hasEvents = hasPersonEvents(eventSplit)
 
   const blockMenuItem: PopoverMenuItem = {
     key: "block",
@@ -151,21 +155,14 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
     destructive: true,
     onPress: startBlock,
   }
-  const unblockMenuItem: PopoverMenuItem = {
-    key: "unblock",
-    label: t("menu.unblock"),
-    icon: "Ban",
-    disabled: unblockUser.isPending,
-    onPress: onUnblock,
-  }
   const reportMenuItem: PopoverMenuItem = {
     key: "report",
-    label: t("menu.report"),
+    label: t("menu.flag"),
     icon: "Flag",
     onPress: startReport,
   }
   const menuItems: PopoverMenuItem[] = profile.blockedByMe
-    ? [unblockMenuItem, reportMenuItem]
+    ? [reportMenuItem]
     : profile.official
       ? [reportMenuItem]
       : [blockMenuItem, reportMenuItem]
@@ -183,7 +180,9 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
     error: postsQuery.isError,
     postItems,
   }
-  const postsListed = postsTab && personPostsListed(postsState)
+  // Blocking hides the person's content from you (the confirm says so), whatever the server still returns.
+  const blocked = profile.blockedByMe === true
+  const postsListed = !blocked && postsTab && personPostsListed(postsState)
 
   return (
     <View style={styles.root}>
@@ -197,35 +196,42 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.listInset}>
-            <PersonHero profile={profile} onOpenConnections={onOpenConnections} />
-
-            <PersonActions
+            <ProfileHeader
               profile={profile}
-              profilePath={profilePath}
-              onMessage={onMessage}
-              menuAnchorRef={moderation.menuAnchorRef}
-              menuOpen={moderation.menuOpen}
-              onOpenMenu={moderation.openMenu}
+              onOpenConnections={onOpenConnections}
+              actions={
+                <PersonActions
+                  profile={profile}
+                  profilePath={profilePath}
+                  onMessage={onMessage}
+                  onUnblock={onUnblock}
+                  unblockPending={unblockUser.isPending}
+                  menuAnchorRef={moderation.menuAnchorRef}
+                  menuOpen={moderation.menuOpen}
+                  onOpenMenu={moderation.openMenu}
+                />
+              }
             />
 
-            <ProfileTabBar model={tabsModel} onSelect={setRequestedTab} />
+            {blocked ? null : (
+              <>
+                <ProfileTabBar model={tabsModel} onSelect={setRequestedTab} />
 
-            {postsTab ? <PersonPostsHead {...postsState} /> : null}
+                {postsTab ? <PersonPostsHead {...postsState} onRetry={() => void postsQuery.refetch()} /> : null}
 
-            {tabsModel.active === "events" && !hasEvents ? (
-              <Text variant="footnote" style={styles.postsState}>{t("events.empty")}</Text>
-            ) : null}
-            {tabsModel.active === "events" && hasEvents ? (
-              <PersonEventsTab eventSplit={eventSplit} pastEvents={pastEvents} onOpenEvent={onOpenEvent} />
-            ) : null}
+                {tabsModel.active === "events" ? (
+                  <ProfileEventsSection split={eventSplit} viewer="public" onOpenEvent={onOpenEvent} more={pastEvents} />
+                ) : null}
 
-            {tabsModel.active === "hours" ? (
-              <ServiceHoursSection
-                variant="public"
-                userId={profile.id}
-                totalHours={profile.volunteerHours}
-              />
-            ) : null}
+                {tabsModel.active === "hours" ? (
+                  <ServiceHoursSection
+                    variant="public"
+                    userId={profile.id}
+                    totalHours={profile.volunteerHours}
+                  />
+                ) : null}
+              </>
+            )}
           </View>
         }
         ListFooterComponent={

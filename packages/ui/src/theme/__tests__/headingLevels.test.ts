@@ -56,7 +56,7 @@ const HEADING_FILES = [
   "bodies/search/SearchResults.tsx",
   "bodies/SocialBody.tsx",
   "bodies/ProfileView.tsx",
-  "bodies/profile/SectionHeadings.tsx",
+  "bodies/profile/ProfileHeader.tsx",
   "bodies/PostComposer.tsx",
   "bodies/NotificationPrefsBody.tsx",
   "bodies/ReportDetailBody.tsx",
@@ -102,23 +102,28 @@ describe("no body announces a section as a peer of its page title", () => {
 })
 
 describe("the two ladders the snapshot reads on /search and /profile", () => {
-  it("search's four section labels are level 2", () => {
+  it("search's section labels are the shared SectionHeader, which is level 2", () => {
     const src = strip(splitSurfaceSource("search"))
-    expect(count(src, /headingLevel\(2\)/g)).toBeGreaterThanOrEqual(4)
-  })
-
-  it("the profile's display name is level 2, under the panel's own title", () => {
-    const src = strip(read("../../bodies/ProfileView.tsx"))
-    expect(/heroName[\s\S]{0,120}?headingLevel\(2\)/.test(src)).toBe(true)
-  })
-
-  it("a profile section header is level 2 and the subhead INSIDE it is level 3", () => {
-    const src = strip(read("../../bodies/profile/SectionHeadings.tsx"))
     const header = strip(read("../../primitives/SectionHeader.tsx"))
     expect(header).toContain("level = 2")
     expect(header).toContain("{...headingLevel(level)}")
-    expect(/ProfileSectionHeader[\s\S]*?<SectionHeader title=\{children\}(?![^>]*level=)/.test(src)).toBe(true)
-    expect(/SubHead[\s\S]*?<SectionHeader[\s\S]*?level=\{3\}/.test(src)).toBe(true)
+    expect(count(src, /<SectionHeader\b/g)).toBeGreaterThanOrEqual(3)
+    expect(src).not.toMatch(/<SectionHeader\b[^>]*level=\{3\}/)
+  })
+
+  it("the profile's display name is level 2, under the panel's own title, on both profiles", () => {
+    const header = strip(read("../../bodies/profile/ProfileHeader.tsx"))
+    expect(header).toMatch(/\{profile\.name\}/)
+    expect(header).toMatch(/variant="title2"[\s\S]{0,200}?\{\.\.\.headingLevel\(2\)\}/)
+    expect(header).not.toMatch(/headingLevel\(1\)/)
+  })
+
+  it("a profile section is the shared level-2 SectionHeader", () => {
+    for (const rel of ["../../bodies/profile/ProfileEventsSection.tsx", "../../bodies/profile/ServiceHoursSection.tsx"]) {
+      const src = strip(read(rel))
+      expect(src, rel).toMatch(/<SectionHeader\b/)
+      expect(src, rel).not.toMatch(/level=\{3\}/)
+    }
   })
 
   it("the promo card's title is a section of the feed, not a second page title", () => {

@@ -73,7 +73,12 @@ describe("SettingsSection", () => {
   it("is ONE grouped surface with hairline dividers between rows, inset past the icon column", () => {
     expect(row).toContain("marginLeft: LIST_DIVIDER_INSET")
     expect(row).toContain("height: StyleSheet.hairlineWidth")
-    expect(row).toContain("index > 0 ? <View style={styles.divider} /> : null")
+    expect(row).toContain('index > 0 ? <View style={[styles.divider, dividerInset === "text" ? styles.dividerText : null]} /> : null')
+  })
+
+  it("starts the divider at the label edge when the rows carry no icon", () => {
+    expect(row).toContain('dividerInset = "icon"')
+    expect(row).toMatch(/dividerText: \{\s*marginLeft: t\.space\["4"\],/)
   })
 
   it("separates the group with a fill step on the grouped ground, not a border plus a shadow", () => {

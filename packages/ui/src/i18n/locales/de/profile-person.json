@@ -1,7 +1,7 @@
 {
   "error": {
-    "title": "Profil nicht verfügbar",
-    "body": "Diese Person ist möglicherweise nicht mehr auf civfix oder du bist offline."
+    "title": "Dieses Profil konnte nicht geladen werden",
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "actions": {
     "message": "Nachricht",
@@ -11,27 +11,14 @@
   "menu": {
     "block": "Blockieren",
     "unblock": "Blockierung aufheben",
-    "report": "Melden"
-  },
-  "events": {
-    "label": "Events",
-    "empty": "Noch keine Events.",
-    "role_hosting": "Veranstalter",
-    "role_going": "Teilnehmer",
-    "row_a11y": "{{title}}, {{role}}",
-    "group_upcoming": "Demnächst",
-    "group_past": "Vergangen",
-    "load_more": "Mehr laden",
-    "loading_more": "Wird geladen...",
-    "load_more_a11y": "Mehr vergangene Events laden",
-    "load_more_error": "Weitere Events konnten nicht geladen werden.",
-    "load_more_retry": "Erneut versuchen"
+    "flag": "Profil melden"
   },
   "block": {
-    "confirm_message": "{{name}} blockieren? Er/sie kann dir dann keine Nachrichten mehr senden und das Profil wird ausgeblendet.",
     "cancel": "Abbrechen",
     "confirm": "Blockieren",
-    "error": "Die Person konnte nicht blockiert werden. Versuch es erneut."
+    "error": "Die Person konnte nicht blockiert werden. Versuch es erneut.",
+    "title": "{{name}} blockieren?",
+    "body": "Die Person kann dir keine Nachrichten mehr schicken, und ihr Profil wird für dich ausgeblendet. Du kannst die Blockierung später aufheben."
   },
   "blocked": {
     "label": "Du hast diese Person blockiert.",
@@ -40,17 +27,16 @@
   "report": {
     "subject_label": "dieses Profil",
     "error": "Deine Meldung konnte nicht gesendet werden. Versuch es erneut.",
-    "toast_submitted": "Meldung eingereicht – danke"
-  },
-  "hours": {
-    "eyebrow": "Freiwilligenstunden"
+    "toast_submitted": "An die Moderation gesendet"
   },
   "posts": {
-    "loading": "Beiträge werden geladen…",
-    "error": "Beiträge konnten nicht geladen werden.",
-    "empty": "Noch keine Beiträge.",
-    "load_more": "Mehr laden",
-    "loading_more": "Wird geladen…",
+    "error": "Beiträge konnten nicht geladen werden",
+    "empty": "Noch keine Beiträge",
+    "load_more": "Mehr anzeigen",
     "load_more_a11y": "Mehr Beiträge laden"
+  },
+  "gone": {
+    "title": "Dieses Profil ist nicht verfügbar",
+    "body": "Das Konto wurde vielleicht gelöscht, oder der Link ist falsch."
   }
 }
