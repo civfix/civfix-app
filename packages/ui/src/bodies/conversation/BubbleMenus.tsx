@@ -8,7 +8,7 @@ import { useClipboard } from "../../capabilities"
 import { useT } from "../../i18n"
 import type { MessageActionDescriptor, MessageActionKey } from "../messageActions"
 import { messageMenuModel } from "./messageMenuModel"
-import { useMessageStamp } from "./useMessageStamp"
+import { useDayTimeStamp } from "../useDayTimeStamp"
 import type { BubbleContextMenu } from "./useBubbleContextMenu"
 
 const ACTION_ICON: Record<MessageActionKey, LucideIcon> = {
@@ -130,7 +130,7 @@ export function BubbleMenus({
     },
   })
   const menuReactions = buildReactionChipModel(reactions).map((c) => ({ emoji: c.emoji, mine: c.mine }))
-  const stamp = useMessageStamp()
+  const stamp = useDayTimeStamp()
   const caption = [message.from?.name, stamp(message.createdAt)].filter(Boolean).join(", ")
   return (
     <>

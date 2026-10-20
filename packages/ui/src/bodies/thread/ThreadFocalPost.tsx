@@ -4,7 +4,7 @@ import type { TFunction } from "i18next"
 import type { PostDTO, PostRefDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../../theme"
 import { Text, Icon, ICON_SIZE, iconMap } from "../../typography"
-import { useLocale, useT } from "../../i18n"
+import { useT } from "../../i18n"
 import { PostActionBar } from "../../primitives/PostActionBar"
 import { SectionHeader } from "../../primitives/SectionHeader"
 import type { DetailEntry } from "../../nav/types"
@@ -13,7 +13,7 @@ import { buildComposerQuoteRef } from "../postComposerModel"
 import { buildPostCardModel, repostSubjectAuthorId } from "../postCardModel"
 import { PostOverflowMenu } from "../PostOverflowMenu"
 import { usePostRowActions } from "../postCardActions"
-import { focalTimestamp } from "../relativeTime"
+import { useDayTimeStamp } from "../useDayTimeStamp"
 import { normalizeHandle } from "../mentionText"
 import { useListTimeAgo } from "../useListTimeAgo"
 import { PostAttachments } from "../post/PostAttachments"
@@ -89,7 +89,6 @@ export function ThreadFocalPost({ post, parent, onFocusComposer, onOpenEntry, on
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("home-feed")
-  const { locale } = useLocale()
   const timeAgo = useListTimeAgo()
   const model = React.useMemo(() => buildPostCardModel(post, t, { timeAgo }), [post, t, timeAgo])
   const isRepost = model.variant === "repost" && model.embeddedPost != null
@@ -105,7 +104,8 @@ export function ThreadFocalPost({ post, parent, onFocusComposer, onOpenEntry, on
         : undefined,
     [isRepost, embedded, openEntry],
   )
-  const timestamp = focalTimestamp(post.createdAt, locale)
+  const stamp = useDayTimeStamp()
+  const timestamp = stamp(post.createdAt)
 
   return (
     <View style={styles.root}>

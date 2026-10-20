@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { clockTime, dayLabel, distanceLabel, focalTimestamp, listTimeAgo, todayKey } from "../relativeTime"
+import { clockTime, dayLabel, distanceLabel, listTimeAgo, todayKey } from "../relativeTime"
 import { eventDistanceLabel } from "../eventDistance"
 import { METERS_PER_MILE } from "../reportHitRowModel"
 import { buildRenderItems } from "../conversation/conversationModel"
@@ -157,18 +157,11 @@ describe("clock and focal timestamps follow the app locale, not the device's", (
   const afternoon = localIso(2026, 2, 14, 15)
   const clock = (locale: string) =>
     new Date(afternoon).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
-  const date = (locale: string) =>
-    new Date(afternoon).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })
 
   it("formats the chat clock time in the supplied locale", () => {
     expect(clock("ko-KR")).not.toBe(clock("en-US"))
     expect(clockTime(afternoon, "ko-KR")).toBe(clock("ko-KR"))
     expect(clockTime(afternoon, "en-US")).toBe(clock("en-US"))
-  })
-
-  it("formats the thread focal timestamp in the supplied locale", () => {
-    expect(date("de-DE")).not.toBe(date("en-US"))
-    expect(focalTimestamp(afternoon, "de-DE")).toBe(`${clock("de-DE")} · ${date("de-DE")}`)
   })
 })
 
@@ -183,9 +176,9 @@ describe("clock, focal and distance labels follow the APP locale", () => {
   })
 
   it("hands the app locale to every caller, not the device default", () => {
-    expect(read("../conversation/useMessageStamp.ts")).toContain("time: clockTime(iso, locale)")
-    expect(read("../conversation/MessageBubble.tsx")).toContain("const stamp = useMessageStamp()")
-    expect(read("../thread/ThreadFocalPost.tsx")).toContain("focalTimestamp(post.createdAt, locale)")
+    expect(read("../useDayTimeStamp.ts")).toContain("time: clockTime(iso, locale)")
+    expect(read("../conversation/MessageBubble.tsx")).toContain("const stamp = useDayTimeStamp()")
+    expect(read("../thread/ThreadFocalPost.tsx")).toContain("const timestamp = stamp(post.createdAt)")
     expect(read("../EventRow.tsx")).toContain("eventDistanceLabel(distanceMeters ?? event.dist ?? null, locale)")
     expect(read("../EventDetailBody.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")
   })

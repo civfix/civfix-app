@@ -18,7 +18,7 @@ import { BubbleAttachments } from "./BubbleAttachments"
 import { BubbleMenus } from "./BubbleMenus"
 import { useBubbleContextMenu } from "./useBubbleContextMenu"
 import { useBubbleStyles } from "./bubbleStyles"
-import { useMessageStamp } from "./useMessageStamp"
+import { useDayTimeStamp } from "../useDayTimeStamp"
 
 const FLASH_IN_MS = 200
 
@@ -356,7 +356,7 @@ export const Bubble = React.memo(function Bubble({
   const { t: td } = useT("discussion")
   const { message, mine, pending, failed } = item
   const body = message.body ?? ""
-  const stamp = useMessageStamp()
+  const stamp = useDayTimeStamp()
   const when = stamp(message.createdAt)
   const speaker = mine ? t("bubble.you") : message.from?.name ?? t("bubble.reply_unknown_author")
   const edited = Boolean(message.editedAt)

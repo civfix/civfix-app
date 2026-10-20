@@ -39,13 +39,6 @@ export function clockTime(iso: string, locale?: string): string {
   return d.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
 }
 
-export function focalTimestamp(iso: string, locale?: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ""
-  const date = d.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })
-  return `${clockTime(iso, locale)} · ${date}`
-}
-
 function dayKeyOf(d: Date): string {
   const month = `${d.getMonth() + 1}`.padStart(2, "0")
   const day = `${d.getDate()}`.padStart(2, "0")
