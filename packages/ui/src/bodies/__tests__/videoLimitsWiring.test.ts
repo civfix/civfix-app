@@ -14,7 +14,7 @@ const COMPOSER_ATTACHMENTS = code(read("../../primitives/useComposerAttachments.
 describe("an over-limit video is refused before it is used", () => {
   it("the report wizard checks a capture before it lands in the draft", () => {
     expect(CAPTURE_STEP).toMatch(
-      /if \(await camera\.exceedsVideoLimits\?\.\(captured\)\) \{\s*setHint\(t\("common:media\.video_limits"\)\)\s*return\s*\}/,
+      /if \(await camera\.exceedsVideoLimits\?\.\(captured\)\) \{\s*setError\(t\("common:media\.video_limits"\)\)\s*return\s*\}/,
     )
     expect(CAPTURE_STEP.indexOf("camera.exceedsVideoLimits")).toBeLessThan(CAPTURE_STEP.indexOf("startFromCapture(captured)"))
   })

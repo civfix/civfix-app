@@ -1,11 +1,11 @@
 {
   "header": {
-    "title": "Report a pin"
+    "title": "New report"
   },
   "gate": {
     "camera": {
       "title": "Camera access",
-      "body": "civfix uses your camera to capture the civic issue you are reporting. You can also attach an existing photo or video instead.",
+      "body": "civfix uses the camera to photograph the problem you're reporting. You can also choose a photo or video you already have.",
       "continue": "Continue",
       "open_settings": "Open settings"
     },
@@ -20,7 +20,7 @@
   },
   "mode": {
     "photo": "Photo",
-    "video": "VIDEO · 10s"
+    "video": "Video"
   },
   "shutter": {
     "take_photo": "Take photo",
@@ -28,8 +28,8 @@
     "start_recording": "Start recording"
   },
   "error": {
-    "photo": "Could not take the photo. Try again.",
-    "recording": "Could not record the video. Try again.",
-    "library": "Could not open that photo or video. Try again or choose another."
+    "photo": "Couldn't take the photo. Try again.",
+    "recording": "Couldn't record the video. Try again.",
+    "library": "Couldn't open that photo or video. Try again or choose another."
   }
 }

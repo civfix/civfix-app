@@ -103,6 +103,7 @@ export function PortraitMapPickStep({
   const cancel = useCallback(() => onCancelRef.current(), [])
 
   const topBarRef = useRef<View>(null)
+  const [inlineHeight, setInlineHeight] = useState<number | null>(null)
 
   useEffect(() => {
     if (!live) return
@@ -128,7 +129,7 @@ export function PortraitMapPickStep({
   if (!live || typeof document === "undefined") return null
 
   const chrome = (
-    <View style={styles.host} pointerEvents="box-none">
+    <View style={[styles.host, mapRegistered ? null : styles.hostOpaque]} pointerEvents="box-none">
       <View ref={topBarRef} style={styles.topBar} pointerEvents="auto">
         <View style={styles.titleRow}>
           <Icon icon={iconMap.MapPin} size="sm" color={th.colors.action} />
@@ -142,14 +143,18 @@ export function PortraitMapPickStep({
       {mapRegistered ? (
         <View style={styles.spacer} pointerEvents="box-none" />
       ) : (
-        <View style={styles.inlineWrap} pointerEvents="auto">
+        <View
+          style={styles.inlineWrap}
+          pointerEvents="auto"
+          onLayout={(e) => setInlineHeight(Math.round(e.nativeEvent.layout.height))}
+        >
           <LocationPicker
             value={localPoint}
             onChange={onInlineChange}
             initialCenter={initialCenter ?? undefined}
             centerSettled={centerSettled}
             mode="standalone"
-            height={INLINE_PICK_HEIGHT}
+            height={inlineHeight ?? INLINE_PICK_HEIGHT}
             pin={pin}
           />
         </View>
@@ -192,8 +197,13 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
     color: t.colors.text,
   },
+  // Without the main map behind it the step brings its own map, so it covers the form it was opened from.
+  hostOpaque: {
+    backgroundColor: t.colors.bg,
+  },
   spacer: { flex: 1 },
   inlineWrap: {
+    flex: 1,
     marginHorizontal: t.space["3"],
   },
   bottomBar: {

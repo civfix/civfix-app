@@ -117,7 +117,6 @@ export type {
   FeedShareTarget,
   FeedShareOutcome,
   FeedShareFailureReason,
-  FeedShareReportDraft,
   FeedShareEventDraft,
   FeedShareReportSource,
   FeedShareRetry,

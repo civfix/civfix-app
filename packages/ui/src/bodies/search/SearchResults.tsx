@@ -132,6 +132,7 @@ export function ReportHitRow({ report, viewer }: { report: ReportPinDTO; viewer:
     <ReportRowView
       id={report.id}
       category={report.category}
+      type={report.type}
       status={report.status}
       title={title}
       lat={report.lat}

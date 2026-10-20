@@ -39,15 +39,16 @@ describe("routeCardState", () => {
   })
 })
 
-describe("the review step's route card", () => {
-  const body = readFileSync(new URL("../../bodies/reportFlow/ReviewStep.tsx", import.meta.url), "utf8")
+describe("the compose screen's route line", () => {
+  const body = readFileSync(new URL("../../bodies/reportFlow/LocationStep.tsx", import.meta.url), "utf8")
   const flat = body.replace(/\s+/g, " ")
 
   it("renders the unavailable state with a retry that refetches the lookup", () => {
     expect(flat).toContain("const route = routeCardState(point !== null, jurisdiction)")
     const unavailable = sliceBetween(flat, 'case "unavailable":', "default:")
     expect(unavailable).toContain('t("review.route_unavailable")')
-    expect(unavailable).toContain("onPress={() => void jurisdiction.refetch()}")
+    expect(unavailable).toContain("retry: () => void jurisdiction.refetch()")
+    expect(flat).toContain("onPress={route.retry}")
   })
 
   it("has copy for the unavailable state in every locale", () => {

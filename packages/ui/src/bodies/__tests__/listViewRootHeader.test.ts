@@ -17,7 +17,6 @@ const inbox = ["../MessagingListBody.tsx", "../inbox/inboxLayout.ts", "../inbox/
 const people = strip(read("../SocialBody.tsx"))
 const reports = strip(read("../ReportsBody.tsx"))
 const events = strip(read("../EventsBody.tsx"))
-const reportFlow = strip(read("../ReportFlowBody.tsx"))
 
 const DETAIL_HEADER_IMPORT = /import \{[^}]*\btabRootTitleStyle\b[^}]*\} from "[./]+\/shell\/detailHeader"/
 
@@ -32,7 +31,6 @@ describe("the tab-root title type is one recipe", () => {
     ["SocialBody", people],
     ["EventsBody", events],
     ["ReportsBody", reports],
-    ["ReportFlowBody", reportFlow],
   ])("%s draws title1 at its view root", (_name, src) => {
     expect(src).toMatch(TITLE1)
     expect(src).not.toMatch(/fontSize: (28|32),/)
@@ -150,12 +148,9 @@ describe("every view root names itself, and only at a view root", () => {
 })
 
 describe("portrait keeps its own rhythms", () => {
-  it("ReportsBody draws its compact section label in title2, one step under the expanded title1", () => {
-    expect(reports).toContain("expanded ? styles.title : styles.sectionTitle")
-    const viaVariant = /<Text variant="title2"\s+style=\{expanded \? styles\.title : styles\.sectionTitle\}/.test(reports)
-    const viaStyle = /sectionTitle: \{[\s\S]{0,160}?\.\.\.t\.type\.title2/.test(reports)
-    expect(viaVariant || viaStyle).toBe(true)
-    expect(reports).not.toMatch(/sectionTitle: \{[^}]*fontSize/)
+  it("ReportsBody draws the same title1 view-root title in both layouts", () => {
+    expect(reports).toMatch(/<Text variant="title1" style=\{styles\.title\} accessibilityRole="header"/)
+    expect(reports).not.toContain("sectionTitle")
   })
 
   it("the landscape-only surfaces are all gated on the layout mode, never on a width literal", () => {

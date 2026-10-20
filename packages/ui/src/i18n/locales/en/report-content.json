@@ -1,8 +1,8 @@
 {
-  "title": "Report {{subject}}",
-  "prompt": "Why are you reporting this?",
+  "title": "Flag {{subject}}",
+  "prompt": "Why are you flagging this?",
   "backdrop": {
-    "dismiss": "Dismiss report"
+    "dismiss": "Close"
   },
   "reason": {
     "spam": "Spam",
@@ -16,10 +16,10 @@
   },
   "details": {
     "placeholder": "Add details (optional)",
-    "a11y": "Report details (optional)"
+    "a11y": "Details for the moderators (optional)"
   },
   "actions": {
     "cancel": "Cancel",
-    "submit": "Submit"
+    "submit": "Send to moderators"
   }
 }

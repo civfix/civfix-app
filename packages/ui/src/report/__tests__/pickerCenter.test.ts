@@ -115,11 +115,9 @@ describe("the wizard gives the centre a head start and shares one session-wide r
   const wizard = reportFlowSource()
 
   it("arms the resolve at the shutter, not at the instant the map mounts", () => {
-    // `picking` is set in the very effect that enters the location step, so gating on it alone would start
-    // resolution at the moment the map needs an answer, with zero head start.
-    expect(wizard).toContain(
-      'hasMedia || activeStep === "location" || activeStep === "review" || picking,',
-    )
+    // Gating on `picking` alone would start resolution at the moment the map needs an answer, with zero
+    // head start; the first photo arms it.
+    expect(wizard).toContain("useApproxCenter(hasMedia || picking, picking)")
   })
 
   it("reads and writes the SHARED user-location cache instead of a private module cache", () => {

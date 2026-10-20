@@ -1,116 +1,104 @@
 {
   "header": {
-    "title": "Report an issue",
-    "back": "Back"
-  },
-  "wizard": {
-    "announceStep": "Step {{current}} of {{total}}. {{title}}",
-    "capture": {
-      "title": "Show us the issue",
-      "help": "One photo or a short video is enough."
-    },
-    "location": {
-      "title": "Where is it?",
-      "help": "Drop the pin where the issue is."
-    },
-    "category": {
-      "title": "What is it?",
-      "help": "Pick the closest match."
-    },
-    "details": {
-      "title": "Add the details",
-      "help": "A short title, plus anything the city should know."
-    },
-    "review": {
-      "title": "Ready to send?",
-      "help": "Check it over, then drop the pin."
-    }
-  },
-  "footer": {
-    "continue": "Continue",
-    "drop_pin": "Drop pin"
+    "title": "Report a problem",
+    "back": "Back",
+    "close": "Close"
   },
   "capture": {
-    "label_filled": "Your captures",
-    "drop_title": "Capture the issue",
-    "drop_sub": "Required · 10s video max · GPS captured at the shutter",
-    "capture_a11y": "Capture a photo or video",
-    "choose_library": "Choose from library",
-    "choose_library_a11y": "Choose from library",
-    "drag_hint": "or drag photos here",
-    "remove_item_a11y": "Remove this item",
-    "add_camera_a11y": "Add from camera",
-    "add_library_a11y": "Add from library",
+    "remove_item_a11y": "Remove this photo",
+    "add_camera_a11y": "Add a photo from the camera",
+    "add_library_a11y": "Add a photo from the library",
     "camera": "Camera",
     "library": "Library",
-    "hint_at_cap": "That's the max of {{max}}. Remove one to add another.",
-    "hint_add_more_one": "Add up to {{count}} photo or video.",
-    "hint_add_more_other": "Add up to {{count}} photos or videos.",
-    "camera_error": "Could not open the camera. Try choosing from your library."
+    "hint_at_cap": "That's the limit of {{max}}. Remove one to add another.",
+    "camera_error": "Couldn't open the camera. Choose a photo from your library instead."
+  },
+  "compose": {
+    "category_label": "What is it?",
+    "category_change": "Change",
+    "category_change_a11y": "Change what it is",
+    "location_label": "Location",
+    "location_set": "Set the location",
+    "location_set_sub": "Required. Choose the spot on the map.",
+    "location_open_a11y": "Choose the location on the map",
+    "location_hint_expanded": "Click the map where the problem is, or search an address.",
+    "location_clear": "Clear location",
+    "address_edit": "Edit the address",
+    "address_label": "Address shown on the report",
+    "photos_label": "Photos",
+    "photos_hint": "Required. A photo, or a video up to 10 seconds. Reports, their photos and their location are public.",
+    "emergency": "civfix isn't for emergencies. If someone is in danger, call 911."
   },
   "details": {
     "title_label": "Title",
     "title_placeholder": "Short summary",
-    "description_label": "Description",
-    "description_placeholder": "Describe what you are seeing - when it started, anything the city should know.",
+    "description_label": "Description (optional)",
+    "description_placeholder": "When it started, how big it is, anything the city should know.",
     "flag_blocking": "Blocking the sidewalk or road",
-    "flag_safety": "It is a safety hazard"
+    "flag_safety": "Safety hazard"
   },
   "review": {
     "untitled": "Untitled report",
-    "where_label": "Where is it?",
-    "no_location": "No location captured - search an address or tap the map to set where the issue is.",
-    "where_placeholder": "Describe where - e.g. north sidewalk",
-    "route_label": "Where this goes",
-    "route_no_point": "Place the pin on the map to see where this report routes.",
-    "route_routable": "Auto-forwarded once verified - usually 1-3 business days.",
-    "route_new_area": "New area - {{cityState}} is not set up for automatic routing yet. We will review and forward it manually.",
-    "route_uncovered": "We do not cover this area yet, but your report is logged and reviewed manually.",
-    "route_resolving": "Resolving where this routes...",
-    "route_unavailable": "We could not check where this routes right now. You can still send your report.",
+    "route_routable": "Goes to {{name}} after review, usually within 1 to 3 business days.",
+    "route_new_area": "{{cityState}} isn't set up for automatic forwarding yet. civfix staff forward it by hand.",
+    "route_uncovered": "civfix doesn't forward reports from here yet. It's still saved and reviewed by staff.",
+    "route_resolving": "Checking where this report goes…",
+    "route_unavailable": "Couldn't check where this report goes. You can still send it.",
     "where_near": "Near {{address}}"
   },
+  "footer": {
+    "send": "Send report",
+    "missing": {
+      "media": "Add a photo to send",
+      "category": "Choose what it is to send",
+      "location": "Set the location to send",
+      "title": "Add a title to send"
+    }
+  },
   "submit": {
-    "submitting_title": "Filing your report",
-    "submitting_body": "Uploading your media and sending it to the right place. This takes a moment.",
-    "error_title": "Could not submit",
+    "submitting_title": "Sending your report",
+    "submitting_body": "Uploading your photos. Keep this screen open.",
+    "error_title": "Couldn't send your report",
     "try_again": "Try again",
-    "success_title": "Pin dropped. We're on it.",
-    "success_body_held": "Queued for a quick review, then forwarded. Track it in your reports.",
-    "success_body_live": "We will forward it once it is verified - usually 1-3 business days. Track it in your reports.",
-    "view_report": "View my report",
-    "done": "Done",
-    "announce_error": "Could not submit your report. {{detail}}",
-    "announce_held": "Pin dropped and queued for review.",
-    "announce_live": "Pin dropped. Report submitted.",
-    "edit_report": "Edit report"
+    "success_title": "Report sent",
+    "success_body_held": "A moderator checks it before it goes to the city. Follow it in Your reports.",
+    "success_body_live": "It goes to the city after review, usually within 1 to 3 business days. Follow it in Your reports.",
+    "view_report": "View report",
+    "done": "Back to map",
+    "announce_error": "Couldn't send your report. {{detail}}",
+    "announce_held": "Report sent for review.",
+    "announce_live": "Report sent.",
+    "edit_report": "Edit report",
+    "success_body_live_guest": "It goes to the city after review, usually within 1 to 3 business days. Its status shows on its page on the map.",
+    "success_body_held_guest": "A moderator checks it before it goes to the city. Its status shows on its page on the map."
   },
   "errors": {
-    "no_category": "Pick a category before submitting.",
-    "no_location": "No location was set for this report. Place the pin where the issue is.",
-    "no_media": "Capture a photo or video before submitting.",
-    "validation": "Please check the photo and location, then try again.",
-    "rate_limited": "Too many attempts. Please wait a moment and try again.",
-    "turnstile_failed": "We could not verify you are human. Refresh and complete the check again.",
+    "no_category": "Choose what it is before sending.",
+    "no_location": "Set the location before sending.",
+    "no_media": "Add a photo or video before sending.",
+    "validation": "Check the photo and location, then try again.",
+    "rate_limited": "Too many attempts. Wait a moment, then try again.",
+    "turnstile_failed": "The human check didn't pass. Refresh and complete it again.",
     "media_rejected": "That photo could not be accepted. Try a different one.",
-    "unauthorized": "Your session may have expired. Sign in again and retry.",
-    "generic": "We could not submit right now. Please try again.",
+    "unauthorized": "Your session may have expired. Sign in again, then send it.",
+    "generic": "Your report is still here. Check your connection, then try again.",
     "validation_text": "Something in the title, description or address can't be accepted. Edit it, then send the report again.",
     "validation_media": "One of your photos or videos is no longer available. Try again to upload it, or edit the report to replace it."
   },
   "share": {
-    "label": "Share to the feed",
-    "helper": "Neighbors and your followers will see it.",
+    "label": "Also post to the feed",
+    "helper": "Neighbors and your followers see it with your caption.",
     "caption_placeholder": "What should neighbors know?",
     "caption_a11y": "Caption for your feed post",
     "now": "now",
     "posted_heading": "Shared to the feed",
     "fixes_hint": "It'll move to Fixes when this is resolved.",
-    "failed": "Report filed, but the feed post did not go out.",
+    "failed": "Report sent, but the feed post didn't go out.",
     "failed_rejected": "That caption could not be posted.",
     "failed_rate_limited": "Too many posts. Try again in a minute.",
-    "retry": "Retry",
-    "signed_out_hint": "Create an account to share reports to the feed."
+    "retry": "Try again",
+    "signed_out_hint": "Create an account to share reports to the feed.",
+    "caption_label": "Caption"
   },
   "types": {
     "dump": {

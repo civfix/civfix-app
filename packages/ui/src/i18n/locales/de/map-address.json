@@ -1,6 +1,6 @@
 {
   "input": {
-    "placeholder": "Adresse suchen oder lat, lng einfügen",
+    "placeholder": "Adresse suchen",
     "clear": "Löschen",
     "a11y": "Nach einer Adresse suchen"
   },

@@ -11,7 +11,7 @@ import {
   type ReportSubmitOutcome,
 } from "../../report/submit"
 import { submitErrorMessage } from "../../report/submitErrors"
-import { submitErrorRecovery, type Step, type SubmitRecovery } from "../../report/wizardSteps"
+import { submitErrorRecovery, type SubmitRecovery } from "../../report/wizardSteps"
 import { useViewerDraftGeneration } from "../../viewerScope"
 import { useT } from "../../i18n"
 import { usePostComposerStore } from "../postComposerStore"
@@ -31,15 +31,7 @@ export interface ReportSubmitFlow {
   editAfterFailure: () => void
 }
 
-export function useReportSubmitFlow({
-  fromComposer,
-  stepOrder,
-  setStep,
-}: {
-  fromComposer: boolean
-  stepOrder: Step[]
-  setStep: (step: Step) => void
-}): ReportSubmitFlow {
+export function useReportSubmitFlow({ fromComposer }: { fromComposer: boolean }): ReportSubmitFlow {
   const { t } = useT("report-wizard")
   const submit = useReportSubmit({ forComposer: fromComposer })
   const reset = useDraftReportStore((s) => s.reset)
@@ -90,7 +82,7 @@ export function useReportSubmitFlow({
         if (settled.kind === "error") {
           setSubmitError(submitErrorMessage(settled.error, t))
           setSubmitRecovery(
-            submitErrorRecovery(appErrorCode(settled.error), appErrorFields(settled.error), stepOrder),
+            submitErrorRecovery(appErrorCode(settled.error), appErrorFields(settled.error)),
           )
           setSubmitPhase("error")
           return
@@ -100,7 +92,7 @@ export function useReportSubmitFlow({
         setSubmitPhase("done")
       })
     },
-    [t, stepOrder],
+    [t],
   )
 
   useEffect(() => {
@@ -151,12 +143,10 @@ export function useReportSubmitFlow({
   }, [performSubmit, followRun])
 
   const editAfterFailure = useCallback(() => {
-    const target = submitRecovery?.editStep ?? "review"
     setSubmitPhase("idle")
     setSubmitError(null)
     setSubmitRecovery(null)
-    setStep(target)
-  }, [setStep, submitRecovery])
+  }, [])
 
   return { submitPhase, submitError, submitRecovery, result, shareSnapshot, runSubmit, editAfterFailure }
 }

@@ -1,11 +1,11 @@
 {
   "header": {
-    "title": "Reportar un pin"
+    "title": "Nuevo reporte"
   },
   "gate": {
     "camera": {
       "title": "Acceso a la cámara",
-      "body": "civfix usa tu cámara para capturar el problema cívico que estás reportando. También puedes adjuntar una foto o video existente.",
+      "body": "civfix usa la cámara para fotografiar el problema que reportas. También puedes elegir una foto o un video que ya tengas.",
       "continue": "Continuar",
       "open_settings": "Abrir ajustes"
     },
@@ -20,7 +20,7 @@
   },
   "mode": {
     "photo": "Foto",
-    "video": "VIDEO · 10s"
+    "video": "Video"
   },
   "shutter": {
     "take_photo": "Tomar foto",

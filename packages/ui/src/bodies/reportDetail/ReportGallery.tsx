@@ -3,7 +3,7 @@ import { View, Pressable, ScrollView, Image } from "react-native"
 import type { ReportDTO } from "@civfix/contract"
 import { useTheme, focusRingProps } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { MediaPreview } from "../../primitives"
+import { IconButton, MediaPreview } from "../../primitives"
 import { useLightbox } from "../../lightbox"
 import { toLightboxItems } from "../../lightbox/lightboxItems"
 import { useT } from "../../i18n"
@@ -103,17 +103,15 @@ export function ReportGallery({
             style={styles.heroMedia}
           />
         </Pressable>
-        {active.kind === "image" ? (
-          <Pressable
-            onPress={() => onReportPhoto(active.id)}
-            accessibilityRole="button"
+        {active.kind === "image" && !report.mine ? (
+          <IconButton
+            icon={iconMap.Flag}
             accessibilityLabel={t("gallery.report_photo_a11y")}
-            hitSlop={6}
-            {...focusRingProps}
-            style={({ pressed }) => [styles.photoReportBtn, pressed ? shared.pressed : null]}
-          >
-            <Icon icon={iconMap.Flag} size="sm" color={th.colors.onMedia} />
-          </Pressable>
+            onPress={() => onReportPhoto(active.id)}
+            surface="overlay"
+            color={th.colors.text2}
+            style={styles.photoReportBtn}
+          />
         ) : null}
       </View>
 

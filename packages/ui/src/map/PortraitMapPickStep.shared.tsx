@@ -2,16 +2,17 @@
  * The seams differ only in host chrome and middle content; everything else lives here once because the
  * copies had already started to drift.
  */
-import { coordsLabel } from "@civfix/contract"
 import React, { useEffect, useRef, useState } from "react"
-import { View, Pressable, type StyleProp, type ViewStyle } from "react-native"
-import { webCursorPointer, focusRingProps, makeThemedStyles, useTheme } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { View, type StyleProp, type ViewStyle } from "react-native"
+import { makeThemedStyles, useTheme } from "../theme"
+import { Text } from "../typography"
+import { Button } from "../primitives/Button"
+import { coordsLabel, isLocatedPrecision } from "@civfix/contract"
+import { useResolveAddress, resolvedAddressValue } from "../data"
+import { applyNearPrefix } from "../bodies/addressRowModel"
 import { useT } from "../i18n"
 import { useNavStore, type Snap } from "../nav"
 import type { LatLng } from "./LocationPicker.types"
-
-const ACTION_BUTTON_HEIGHT = 48
 
 /**
  * Keyed only on `visible`: a seam that also reacts to another flip (the web seam's `mapRegistered`) must
@@ -53,54 +54,41 @@ export function PickStepBottomBar({ point, onConfirm, onCancel, style }: PickSte
   const th = useTheme()
   const { t } = useT("map-ui")
   const hasPoint = point != null
+  const { t: tAddress } = useT("address")
+  const resolution = resolvedAddressValue(useResolveAddress(point))
+  // The bar must name the spot as exactly as the report will: a street address when one resolves, never a
+  // bare city, and the coordinates (in the reading face) when nothing street-level comes back.
+  const street =
+    resolution?.address && isLocatedPrecision(resolution.precision)
+      ? applyNearPrefix(resolution.address, resolution.precision, (line) => tAddress("row.near", { address: line }))
+      : null
 
   return (
     <View style={[pickStepStyles.bar, style]}>
-      <Text variant="caption" style={[pickStepStyles.echo, hasPoint ? pickStepStyles.echoCoords : null]} numberOfLines={1}>
-        {hasPoint ? coordsLabel(point) : t("pickStep.needPin")}
-      </Text>
+      {hasPoint && street ? (
+        <Text variant="headline" style={pickStepStyles.echo} numberOfLines={2}>
+          {street}
+        </Text>
+      ) : (
+        <Text variant="footnote" color={th.colors.text2} style={pickStepStyles.echo} numberOfLines={1}>
+          {hasPoint ? coordsLabel(point) : t("pickStep.needPin")}
+        </Text>
+      )}
       <View style={pickStepStyles.actions}>
-        <Pressable
-          onPress={onCancel}
-          accessibilityRole="button"
+        <Button
+          label={t("pickStep.cancel")}
           accessibilityLabel={t("pickStep.cancelA11y")}
-          {...focusRingProps}
-          style={({ pressed }) => [
-            pickStepStyles.cancelBtn,
-            webCursorPointer,
-            pressed ? pickStepStyles.pressed : null,
-          ]}
-        >
-          <Text variant="headline" style={pickStepStyles.cancelText}>{t("pickStep.cancel")}</Text>
-        </Pressable>
-        <Pressable
+          variant="secondary"
+          onPress={onCancel}
+          style={pickStepStyles.cancel}
+        />
+        <Button
+          label={t("pickStep.confirm")}
+          accessibilityLabel={t("pickStep.confirmA11y")}
           onPress={onConfirm}
           disabled={!hasPoint}
-          accessibilityRole="button"
-          accessibilityLabel={t("pickStep.confirmA11y")}
-          accessibilityState={{ disabled: !hasPoint }}
-          {...focusRingProps}
-          style={({ pressed }) => [
-            pickStepStyles.confirmBtn,
-            webCursorPointer,
-            !hasPoint ? pickStepStyles.confirmDisabled : th.shadows.pin,
-            pressed && hasPoint ? pickStepStyles.pressed : null,
-          ]}
-        >
-          <Icon
-            icon={iconMap.Check}
-            size="sm"
-            color={hasPoint ? th.colors.onAction : th.colors.text3}
-          />
-          <Text variant="headline"
-            style={[
-              pickStepStyles.confirmText,
-              { color: hasPoint ? th.colors.onAction : th.colors.text3 },
-            ]}
-          >
-            {t("pickStep.confirm")}
-          </Text>
-        </Pressable>
+          style={pickStepStyles.confirm}
+        />
       </View>
     </View>
   )
@@ -112,46 +100,15 @@ const usePickStepStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     borderRadius: t.radius.lg,
     backgroundColor: t.colors.surface,
-    ...t.shadows.raised,
+    ...t.shadows.overlay,
   },
   echo: {
-    color: t.colors.text2,
     textAlign: "center",
-  },
-  echoCoords: {
-    fontFamily: t.fontFamily.mono,
   },
   actions: {
     flexDirection: "row",
     gap: t.space["3"],
   },
-  cancelBtn: {
-    flex: 1,
-    height: ACTION_BUTTON_HEIGHT,
-    borderRadius: t.radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.surface,
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-  },
-  cancelText: {
-    color: t.colors.text,
-  },
-  confirmBtn: {
-    flex: 2,
-    height: ACTION_BUTTON_HEIGHT,
-    borderRadius: t.radius.md,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    backgroundColor: t.colors.action,
-  },
-  confirmDisabled: {
-    backgroundColor: t.colors.separator,
-  },
-  confirmText: {
-  },
-  pressed: { opacity: 0.9 },
+  cancel: { flex: 1 },
+  confirm: { flex: 2 },
 }))

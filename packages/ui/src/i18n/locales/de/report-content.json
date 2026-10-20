@@ -1,8 +1,8 @@
 {
   "title": "{{subject}} melden",
-  "prompt": "Warum möchtest du das melden?",
+  "prompt": "Warum meldest du das?",
   "backdrop": {
-    "dismiss": "Meldung abbrechen"
+    "dismiss": "Schließen"
   },
   "reason": {
     "spam": "Spam",
@@ -16,10 +16,10 @@
   },
   "details": {
     "placeholder": "Details hinzufügen (optional)",
-    "a11y": "Meldedetails (optional)"
+    "a11y": "Details für die Moderation (optional)"
   },
   "actions": {
     "cancel": "Abbrechen",
-    "submit": "Senden"
+    "submit": "An Moderation senden"
   }
 }

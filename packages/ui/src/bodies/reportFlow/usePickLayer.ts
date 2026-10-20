@@ -4,7 +4,7 @@ import { type LatLng } from "@civfix/contract/geocode"
 import { reportPinTarget } from "../../map"
 import type { PinTarget } from "../../map/pins"
 import { useDraftReportStore } from "../../report/draftStore"
-import { pickLayerVisible, type Step } from "../../report/wizardSteps"
+import { pickLayerVisible } from "../../report/wizardSteps"
 import { useApproxCenter, type ApproxCenter } from "./useApproxCenter"
 
 const PICK_LAYER_LINGER_MS = 400
@@ -23,21 +23,13 @@ export interface PickLayer {
 }
 
 export function usePickLayer({
-  activeStep,
   hasMedia,
-  hasLocation,
   stackNonEmpty,
   runActive,
-  advanceFromLocation,
-  cancelLocation,
 }: {
-  activeStep: Step
   hasMedia: boolean
-  hasLocation: boolean
   stackNonEmpty: boolean
   runActive: boolean
-  advanceFromLocation: () => void
-  cancelLocation: () => void
 }): PickLayer {
   const draftLat = useDraftReportStore((s) => s.draft.lat)
   const draftLng = useDraftReportStore((s) => s.draft.lng)
@@ -45,26 +37,13 @@ export function usePickLayer({
   const pickPoint = draftLat != null && draftLng != null ? { lat: draftLat, lng: draftLng } : null
   const pickPin = useMemo(() => reportPinTarget(draftCategory), [draftCategory])
   const [picking, setPicking] = useState(false)
-  const pickCenter = useApproxCenter(
-    hasMedia || activeStep === "location" || activeStep === "review" || picking,
-    picking,
-  )
+  const pickCenter = useApproxCenter(hasMedia || picking, picking)
   const openPicker = useCallback(() => setPicking(true), [])
-  useEffect(() => {
-    if (activeStep === "location" && !hasLocation) setPicking(true)
-  }, [activeStep, hasLocation])
-  const onPickConfirm = useCallback(
-    (lat: number, lng: number) => {
-      useDraftReportStore.getState().setLocation(lat, lng, "manual")
-      setPicking(false)
-      if (activeStep === "location") advanceFromLocation()
-    },
-    [activeStep, advanceFromLocation],
-  )
-  const onPickCancel = useCallback(() => {
+  const onPickConfirm = useCallback((lat: number, lng: number) => {
+    useDraftReportStore.getState().setLocation(lat, lng, "manual")
     setPicking(false)
-    if (activeStep === "location") cancelLocation()
-  }, [activeStep, cancelLocation])
+  }, [])
+  const onPickCancel = useCallback(() => setPicking(false), [])
   const pickLayerOpen = pickLayerVisible(picking, stackNonEmpty, runActive)
   const pickLayerOffViewHold =
     PICK_LAYER_LINGERS && pickLayerVisible(picking, stackNonEmpty, true) && !runActive

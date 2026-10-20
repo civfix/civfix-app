@@ -1,62 +1,48 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import { View, StyleSheet } from "react-native"
-import { makeThemedStyles, motion, space, useLayoutMode } from "../theme"
-import { Text, iconMap } from "../typography"
-import { KeyboardPinnedFooter, KeyboardPinnedSurface, useToast } from "../primitives"
+import { makeThemedStyles, motion, useLayoutMode, useTheme } from "../theme"
+import { Text } from "../typography"
+import { Button, KeyboardPinnedFooter, KeyboardPinnedSurface, useToast } from "../primitives"
 import { PortraitMapPickStep } from "../map"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
-import {
-  DETAIL_BACK_SIZE,
-  DETAIL_BACK_RADIUS,
-  } from "../shell/detailHeader"
-import { showBackAffordance,
-} from "../shell/backAffordance"
-import { StepTransition } from "../shell/StepTransition"
-import { WizardStepHeader } from "../shell/WizardStepHeader"
-import { useStackDirection } from "../shell/useStackDirection"
+import { ScreenHeader } from "../shell/ScreenHeader"
 import { announce } from "../announce"
-import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
-import { HeaderProfileButton } from "./HeaderProfileButton"
-import { useCamera, useHaptics } from "../capabilities"
+import { useCamera } from "../capabilities"
 import type { CapturedMedia } from "../capabilities"
 import { useDraftReportStore, captureSeedsNewReport } from "../report/draftStore"
 import { usePostComposerStore } from "./postComposerStore"
 import {
-  type Step,
-  stepOrderFor,
-  resumeStep,
-  stepAfterCapture,
-  canAdvanceStep,
-  showsCaptureCard,
-  showsWizardFooter,
-  wizardHeaderMode,
-  rendersEmbeddedViewfinder,
+  stepFor,
+  missingForSend,
+  readinessOf,
   viewfinderResumeGraceEligible,
   viewfinderSessionActive,
 } from "../report/wizardSteps"
 import { useT } from "../i18n"
-import { CaptureStep } from "./reportFlow/CaptureStep"
-import { CategoryStep } from "./reportFlow/CategoryStep"
-import { DetailsStep } from "./reportFlow/DetailsStep"
-import { LocationStep } from "./reportFlow/LocationStep"
-import { ReviewStep } from "./reportFlow/ReviewStep"
+import { PhotoStrip } from "./reportFlow/CaptureStep"
+import { CategorySection } from "./reportFlow/CategoryStep"
+import { DetailsSection, ShareSection } from "./reportFlow/DetailsStep"
+import { LocationSection } from "./reportFlow/LocationStep"
 import { SubmitState } from "./reportFlow/SubmitState"
 import { usePickLayer } from "./reportFlow/usePickLayer"
 import { useReportRunClaim } from "./reportFlow/useReportRunClaim"
 import { useReportSubmitFlow } from "./reportFlow/useReportSubmitFlow"
-import { Button } from "../primitives/Button"
-import { BackButton } from "../shell/ScreenHeader"
 
 const VIEWFINDER_MOUNT_DELAY_MS = motion.pagePush.duration
 
+/**
+ * Filing a report is two screens: a capture start while the draft is empty, then one compose screen that
+ * holds the photos, the type, the place and the details, and sends. Nothing is asked twice and no step
+ * exists only to hold a Continue button.
+ */
 export function ReportFlowBody() {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("report-wizard")
   const { ScrollView } = useScrollHost()
   const fromComposer = usePostComposerStore((s) => s.claimedCreate) === "report"
   const mode = useLayoutMode()
-  const haptics = useHaptics()
   const camera = useCamera()
   const Viewfinder = camera.Viewfinder ?? null
   const toast = useToast()
@@ -65,113 +51,30 @@ export function ReportFlowBody() {
 
   useReportRunClaim(runActive)
 
-  const [skipLocationStep] = useState(() => {
-    const d = useDraftReportStore.getState().draft
-    return d.locationPrefilled && d.lat != null && d.lng != null
-  })
-  const stepOrder = useMemo(
-    () => stepOrderFor(mode, { skipLocation: skipLocationStep }),
-    [mode, skipLocationStep],
-  )
-
-  const [step, setStep] = useState<Step>(() => resumeStep(useDraftReportStore.getState().draft, mode))
-  const [viewfinderMountable, setViewfinderMountable] = useState(false)
-  const { submitPhase, submitError, submitRecovery, result, shareSnapshot, runSubmit, editAfterFailure } =
-    useReportSubmitFlow({ fromComposer, stepOrder, setStep })
-  const scrollRef = useRef<{ scrollTo?: (opts: { y: number; animated?: boolean }) => void } | null>(null)
-  const revealShareBlock = useCallback((y: number) => {
-    scrollRef.current?.scrollTo?.({ y, animated: true })
-  }, [])
-
+  const viewfinderStart = Viewfinder != null && mode === "compact"
+  const step = useDraftReportStore((s) => stepFor(s.draft, viewfinderStart))
   const hasMedia = useDraftReportStore((s) => s.draft.media.length > 0)
-  const reportTypeId = useDraftReportStore((s) => s.draft.reportTypeId)
-  const title = useDraftReportStore((s) => s.draft.title)
-  const hasLocation = useDraftReportStore((s) => s.draft.lat != null && s.draft.lng != null)
+  const missing = useDraftReportStore((s) => missingForSend(readinessOf(s.draft)))
+  const { submitPhase, submitError, submitRecovery, result, shareSnapshot, runSubmit, editAfterFailure } =
+    useReportSubmitFlow({ fromComposer })
 
-  const orphaned = stepOrder.indexOf(step) < 0
-  const resumedStep = useDraftReportStore((s) => resumeStep(s.draft, mode))
-  const activeStep = orphaned ? resumedStep : step
-  useEffect(() => {
-    if (orphaned) setStep(activeStep)
-  }, [orphaned, activeStep])
-
-  const viewfinderVisible = rendersEmbeddedViewfinder(activeStep, hasMedia, Viewfinder != null, mode)
-  const captureCardFills = mode === "expanded" && showsCaptureCard(activeStep, hasMedia, Viewfinder != null, mode)
-
+  const [viewfinderMountable, setViewfinderMountable] = useState(false)
   useEffect(() => {
     const handle = setTimeout(() => setViewfinderMountable(true), VIEWFINDER_MOUNT_DELAY_MS)
     return () => clearTimeout(handle)
   }, [])
+  const viewfinderVisible = step === "capture"
   const viewfinderMounted = viewfinderVisible && viewfinderMountable
+  const sessionActive = viewfinderSessionActive(step, viewfinderMounted, stackNonEmpty, runActive)
+  const sessionResumeGrace = viewfinderResumeGraceEligible(step, viewfinderMounted, stackNonEmpty, runActive)
 
-  const canAdvance = canAdvanceStep(activeStep, {
-    hasMedia,
-    hasLocation,
-    hasReportType: reportTypeId !== null,
-    hasTitle: title.trim().length > 0,
-  })
-
-  const stepIndex = Math.max(0, stepOrder.indexOf(activeStep))
-  const stepDirection = useStackDirection(stepIndex)
-  const stepTitle = t(`wizard.${activeStep}.title`)
   useEffect(() => {
-    announce(
-      t("wizard.announceStep", {
-        current: stepIndex + 1,
-        total: stepOrder.length,
-        title: stepTitle,
-      }),
-    )
-  }, [stepIndex, stepOrder.length, stepTitle, t])
-  const isLast = activeStep === "review"
-  const showBack = useNavStore((s) => showBackAffordance({ stack: s.stack, mode, stepIndex }))
-  const atViewRoot = stepIndex === 0 && !stackNonEmpty
-  const sessionActive = viewfinderSessionActive(activeStep, viewfinderMounted, stackNonEmpty, runActive)
-  const sessionResumeGrace = viewfinderResumeGraceEligible(
-    activeStep,
-    viewfinderMounted,
-    stackNonEmpty,
-    runActive,
-  )
+    announce(t("header.title"))
+  }, [t])
 
-  const onBack = useCallback(() => {
-    if (stepIndex <= 0) {
-      useNavStore.getState().leaveReportFlow()
-      return
-    }
-    setStep(stepOrder[stepIndex - 1] as Step)
-  }, [stepIndex, stepOrder])
-
-  const advanceFromCapture = useCallback(() => {
-    setStep(stepAfterCapture(useDraftReportStore.getState().draft, mode, stepOrder))
-  }, [mode, stepOrder])
-
-  const onNext = useCallback(() => {
-    if (!canAdvance) return
-    if (isLast) {
-      runSubmit()
-      return
-    }
-    haptics.selection()
-    if (activeStep === "capture") {
-      advanceFromCapture()
-      return
-    }
-    setStep(stepOrder[stepIndex + 1] as Step)
-  }, [activeStep, advanceFromCapture, canAdvance, haptics, isLast, runSubmit, stepIndex, stepOrder])
-
-  const advanceFromLocation = useCallback(() => {
-    setStep((s) => {
-      const i = stepOrder.indexOf(s)
-      return (stepOrder[i + 1] as Step) ?? s
-    })
-  }, [stepOrder])
-  const cancelLocation = useCallback(() => {
-    setStep((s) => {
-      const i = stepOrder.indexOf(s)
-      return (stepOrder[i - 1] as Step) ?? "capture"
-    })
-  }, [stepOrder])
+  const leave = useCallback(() => useNavStore.getState().leaveReportFlow(), [])
+  const scrollRef = useRef<{ scrollToEnd?: (opts: { animated?: boolean }) => void } | null>(null)
+  const revealEnd = useCallback(() => scrollRef.current?.scrollToEnd?.({ animated: true }), [])
 
   const landViewfinderCapture = useCallback(
     async (media: CapturedMedia) => {
@@ -191,15 +94,7 @@ export function ReportFlowBody() {
   )
 
   const { pickPoint, pickPin, pickCenter, openPicker, onPickConfirm, onPickCancel, pickLayerOpen, pickLayerMounted } =
-    usePickLayer({
-      activeStep,
-      hasMedia,
-      hasLocation,
-      stackNonEmpty,
-      runActive,
-      advanceFromLocation,
-      cancelLocation,
-    })
+    usePickLayer({ hasMedia, stackNonEmpty, runActive })
 
   if (submitPhase !== "idle") {
     return (
@@ -219,92 +114,43 @@ export function ReportFlowBody() {
 
   return (
     <KeyboardPinnedSurface style={styles.root}>
-      {wizardHeaderMode(mode, showBack, atViewRoot) === "tab-root" ? (
-        <View style={[styles.headerRootRow, mode === "expanded" ? styles.headerRootRowExpanded : null]}>
-          <Text variant="title1" style={styles.headerTitleRoot} numberOfLines={1} accessibilityRole="header">
-            {t("header.title")}
-          </Text>
-          <HeaderProfileButton />
-        </View>
-      ) : (
-        <View style={[styles.headerBase, mode === "expanded" ? styles.headerExpanded : styles.headerCompact]}>
-          {showBack ? (
-            <BackButton onPress={onBack} accessibilityLabel={t("header.back")} />
-          ) : null}
-          <Text
-            variant="title3"
-            style={mode === "expanded" ? styles.headerTitleExpanded : styles.headerTitleCompact}
-            numberOfLines={1}
-            accessibilityRole="header"
-          >
-            {t("header.title")}
-          </Text>
-        </View>
-      )}
-
-      <View style={styles.wizardHead}>
-        <WizardStepHeader
-          step={stepIndex + 1}
-          total={stepOrder.length}
-          title={stepTitle}
-          help={t(`wizard.${activeStep}.help`)}
-        />
+      <View style={styles.header}>
+        <ScreenHeader title={t("header.title")} leading="close" onBack={leave} backLabel={t("header.close")} />
       </View>
 
       {viewfinderVisible ? (
         <View style={styles.viewfinderLayer}>
           {viewfinderMounted && Viewfinder ? (
-            <Viewfinder
-              active={sessionActive}
-              resumeGrace={sessionResumeGrace}
-              onCaptured={onViewfinderCaptured}
-            />
+            <Viewfinder active={sessionActive} resumeGrace={sessionResumeGrace} onCaptured={onViewfinderCaptured} />
           ) : null}
         </View>
       ) : (
         <ScrollView
           ref={scrollRef}
           style={styles.scroll}
-          contentContainerStyle={[
-            styles.content,
-            captureCardFills ? styles.contentFill : null,
-          ]}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <StepTransition
-            transitionKey={activeStep}
-            direction={stepDirection}
-            style={captureCardFills ? styles.stepHostFill : null}
-          >
-            {activeStep === "capture" ? (
-              <CaptureStep mode={mode} />
-            ) : null}
-            {activeStep === "location" ? (
-              <LocationStep onOpenPicker={openPicker} />
-            ) : null}
-            {activeStep === "category" ? <CategoryStep /> : null}
-            {activeStep === "details" ? <DetailsStep /> : null}
-            {activeStep === "review" ? (
-              <ReviewStep
-                fromComposer={fromComposer}
-                onRequestReveal={revealShareBlock}
-                onOpenPicker={openPicker}
-              />
-            ) : null}
-          </StepTransition>
+          {/* The one place every reporter passes before sending, so the safety line lives here and not only
+              in a first-run hint that can be closed for good. */}
+          <Text variant="footnoteStrong">{t("compose.emergency")}</Text>
+          <PhotoStrip />
+          <CategorySection />
+          <LocationSection onOpenPicker={openPicker} />
+          <DetailsSection />
+          {fromComposer ? null : <ShareSection onReveal={revealEnd} />}
         </ScrollView>
       )}
 
-      {showsWizardFooter(activeStep, hasMedia) ? (
+      {step === "compose" ? (
         <KeyboardPinnedFooter style={styles.footer}>
-          <Button
-            label={isLast ? t("footer.drop_pin") : t("footer.continue")}
-            icon={isLast ? iconMap.MapPin : undefined}
-            onPress={onNext}
-            disabled={!canAdvance}
-            style={styles.nextBtn}
-          />
+          {missing ? (
+            <Text variant="footnote" color={th.colors.text2} style={styles.missing}>
+              {t(`footer.missing.${missing}`)}
+            </Text>
+          ) : null}
+          <Button label={t("footer.send")} onPress={runSubmit} disabled={missing !== null} />
         </KeyboardPinnedFooter>
       ) : null}
 
@@ -323,69 +169,16 @@ export function ReportFlowBody() {
   )
 }
 
-const HEADER_PAD_COMPACT = { top: space["2"], bottom: space["3"] } as const
-const HEADER_PAD_EXPANDED = { top: space["4"], bottom: space["3"] } as const
-const ROOT_ROW_CONTENT_HEIGHT_EXPANDED = 44
-
 const useStyles = makeThemedStyles((t) => ({
   root: { flex: 1 },
-  headerBase: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  headerCompact: {
-    gap: t.space["2"],
+  header: {
+    flexShrink: 0,
     paddingHorizontal: t.space["4"],
-    paddingTop: HEADER_PAD_COMPACT.top,
-    paddingBottom: HEADER_PAD_COMPACT.bottom,
-    minHeight: HEADER_PAD_COMPACT.top + DETAIL_BACK_SIZE + HEADER_PAD_COMPACT.bottom,
-  },
-  headerExpanded: {
-    gap: t.space["2"],
-    paddingTop: HEADER_PAD_EXPANDED.top,
-    paddingHorizontal: t.space["4"],
-    paddingBottom: HEADER_PAD_EXPANDED.bottom,
-    minHeight: HEADER_PAD_EXPANDED.top + DETAIL_BACK_SIZE + HEADER_PAD_EXPANDED.bottom,
+    paddingVertical: t.space["1"],
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.separator,
   },
-  backBase: {
-    width: DETAIL_BACK_SIZE,
-    height: DETAIL_BACK_SIZE,
-    borderRadius: DETAIL_BACK_RADIUS,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backCompact: {
-    marginLeft: -t.space["2"],
-  },
-  backExpanded: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.fill,
-  },
-  headerTitleCompact: { flex: 1 },
-  headerTitleExpanded: { flex: 1 },
-  headerRootRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: HEADER_CONTROL_SIZE,
-    paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["1"],
-  },
-  headerRootRowExpanded: {
-    paddingTop: HEADER_PAD_EXPANDED.top,
-    minHeight: HEADER_PAD_EXPANDED.top + ROOT_ROW_CONTENT_HEIGHT_EXPANDED + t.space["1"],
-  },
-  headerTitleRoot: { flex: 1 },
   scroll: { flex: 1 },
-  wizardHead: {
-    paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["2"],
-  },
   viewfinderLayer: {
     flex: 1,
     marginTop: t.space["2"],
@@ -393,14 +186,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
+    paddingTop: t.space["4"],
     paddingBottom: t.space["8"],
-    gap: t.space["4"],
+    gap: t.space["6"],
   },
-  contentFill: { flexGrow: 1 },
-  stepHostFill: { flexGrow: 1 },
   footer: {
-    flexDirection: "row",
     gap: t.space["2"],
     paddingHorizontal: t.space["4"],
     paddingTop: t.space["3"],
@@ -409,5 +199,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderTopColor: t.colors.separator,
     backgroundColor: t.colors.bg,
   },
-  nextBtn: { flex: 1 },
+  missing: {
+    textAlign: "center",
+  },
 }))

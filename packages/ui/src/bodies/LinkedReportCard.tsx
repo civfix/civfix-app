@@ -1,12 +1,20 @@
 import React from "react"
-import { View, Pressable, Image, StyleSheet } from "react-native"
-import { makeThemedStyles, useTheme, categoryColor, categoryWash, focusRingProps, webCursor, webHover, webTransition, MIN_TOUCH_TARGET } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { CategoryChip, StatusBadge, FramedImage } from "../primitives"
+import { View, Pressable } from "react-native"
+import { makeThemedStyles, useTheme, focusRingProps, webCursor, MIN_TOUCH_TARGET } from "../theme"
+import { Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
+import { reportKindLabelKey } from "../report/categoryLabel"
+import { ReportRowView } from "./ReportRow"
 import { linkedReportHeadline, type LinkedReportHeadline } from "./linkedReportHeadline"
 import type { LinkedReportCardData } from "./linkedReportCards"
 
+/** A strip card rides in a horizontal scroller, so it takes a fixed width instead of the row's full width. */
+const STRIP_CARD_WIDTH = 280
+
+/**
+ * A report embedded in another surface (a post, a chat message, the composer, a picker, an event). It is
+ * the canonical report row inside one bordered surface, so the report reads the same everywhere.
+ */
 export function LinkedReportCard({
   report,
   onPress,
@@ -15,7 +23,6 @@ export function LinkedReportCard({
   selected = false,
   disabled = false,
   onRemove,
-  badge = null,
   headline = "reference",
   subtitle,
   code,
@@ -29,7 +36,6 @@ export function LinkedReportCard({
   selected?: boolean
   disabled?: boolean
   onRemove?: () => void
-  badge?: "plus" | "check" | null
   subtitle?: string | null
   code?: string | null
   a11yLabel?: string
@@ -37,309 +43,74 @@ export function LinkedReportCard({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("report-linked")
-  const cat = categoryColor(report.category, th.scheme)
-  const categoryLabel = t(`enums:category.${report.category}`)
-  const title = report.title?.trim() || categoryLabel
-  const typeLabel = report.type
-    ? t(`enums:reportType.${report.type}`)
-    : categoryLabel
-  const listTitle = linkedReportHeadline(report, headline, typeLabel, categoryLabel)
-  const listSubtitle =
-    subtitle?.trim() || report.addr?.trim() || report.description?.trim() || categoryLabel
-  const isList = layout === "list"
-  const interactive = !!onPress && !disabled
+  const typeLabel = t(reportKindLabelKey(report.category, report.type))
+  const title =
+    layout === "strip"
+      ? report.title?.trim() || typeLabel
+      : linkedReportHeadline(report, headline, typeLabel, typeLabel)
+  const place = [subtitle?.trim() || report.addr?.trim() || null, code?.trim() || null]
+    .filter((part): part is string => !!part)
+    .join(" · ")
 
-  const content = (
-    <>
-      {report.thumbUrl ? (
-        isList ? (
-          <FramedImage
-            source={{ uri: report.thumbUrl }}
-            style={styles.thumbListImage}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={[styles.thumb, styles.thumbFramed]}>
-            <Image
-              source={{ uri: report.thumbUrl }}
-              style={StyleSheet.absoluteFill}
-              resizeMode="cover"
-            />
-          </View>
-        )
-      ) : (
-        <View
-          style={[
-            isList ? styles.thumbList : styles.thumb,
-            styles.thumbPlaceholder,
-            { backgroundColor: categoryWash(cat, th) },
-          ]}
-        >
-          <CategoryChip category={report.category} size={isList ? 26 : 34} />
-        </View>
-      )}
-      <View style={[styles.body, isList ? styles.bodyList : null]}>
-        {isList ? (
-          <>
-            <Text variant="headline" numberOfLines={1} style={styles.title}>
-              {listTitle}
-            </Text>
-            <Text
-              variant="caption"
-              color={th.colors.text3}
-              numberOfLines={2}
-              ellipsizeMode="tail"
-              style={styles.catLabel}
-            >
-              {listSubtitle}
-            </Text>
-            {code ? (
-              <Text variant="mono" color={th.colors.text3} numberOfLines={1} style={styles.code}>
-                {code}
-              </Text>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Text variant="headline" numberOfLines={2} style={styles.title}>
-              {title}
-            </Text>
-            <Text
-              variant="caption"
-              color={th.colors.text3}
-              numberOfLines={1}
-              style={styles.catLabel}
-            >
-              {typeLabel}
-            </Text>
-          </>
-        )}
-        {report.status ? (
-          <View style={styles.statusRow}>
-            <StatusBadge status={report.status} />
-          </View>
-        ) : null}
-      </View>
-
-      {badge ? (
-        <View style={[styles.badge, { backgroundColor: cat }]} pointerEvents="none">
-          <Icon
-            icon={badge === "plus" ? iconMap.Plus : iconMap.Check}
-            size="sm"
-            color={th.colors.onAction}
-          />
-        </View>
-      ) : null}
-
-      {selectable ? (
-        <View style={[styles.check, isList ? styles.checkList : styles.checkStrip, selected ? styles.checkOn : null]}>
-          {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
-        </View>
-      ) : null}
-    </>
+  const card = (
+    <ReportRowView
+      id={report.id}
+      category={report.category}
+      type={report.type}
+      status={report.status}
+      title={title}
+      thumbUrl={report.thumbUrl ?? null}
+      subtitle={place || null}
+      card
+      selectable={selectable}
+      selected={selected}
+      disabled={disabled}
+      accessibilityLabel={a11yLabel ?? t("card.a11yLabel", { title, category: typeLabel })}
+      onPress={onPress}
+      trailing={onRemove ? <View style={styles.removeSpace} /> : undefined}
+    />
   )
 
-  const card =
-    onPress || selectable ? (
+  const framed = layout === "strip" ? <View style={styles.strip}>{card}</View> : card
+  if (!onRemove) return framed
+
+  return (
+    <View style={styles.removeWrap}>
+      {framed}
       <Pressable
-        onPress={onPress}
-        disabled={!interactive}
-        accessibilityRole={selectable ? "checkbox" : "button"}
-        accessibilityState={
-          selectable ? { checked: selected, disabled } : disabled ? { disabled } : undefined
-        }
-        accessibilityLabel={a11yLabel ?? t("card.a11yLabel", { title, category: categoryLabel })}
+        onPress={onRemove}
+        accessibilityRole="button"
+        accessibilityLabel={t("card.removeA11yLabel", { title })}
         {...focusRingProps}
-        style={(state) => [
-          styles.card,
-          isList ? styles.cardList : styles.cardStrip,
-          webTransition,
-          webCursor(!interactive),
-          selectable && selected ? styles.cardSelected : null,
-          webHover(state) && interactive
-            ? selectable && selected
-              ? styles.hoveredSelected
-              : styles.hovered
-            : null,
-          state.pressed && interactive ? styles.pressed : null,
-          disabled ? styles.disabled : null,
-        ]}
+        style={({ pressed }) => [styles.removeBtn, webCursor(), pressed ? styles.removePressed : null]}
       >
-        {content}
+        <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
       </Pressable>
-    ) : (
-      <View style={[styles.card, isList ? styles.cardList : styles.cardStrip, disabled ? styles.disabled : null]}>
-        {content}
-      </View>
-    )
-
-  if (onRemove) {
-    return (
-      <View style={isList ? styles.removeWrapList : styles.removeWrap}>
-        {card}
-        <Pressable
-          onPress={onRemove}
-          accessibilityRole="button"
-          accessibilityLabel={t("card.removeA11yLabel", { title })}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.removeBtn, webCursor(), pressed ? styles.pressed : null]}
-        >
-          <View style={styles.removeVisual}>
-            <Icon icon={iconMap.Close} size="sm" color={th.colors.surface} />
-          </View>
-        </Pressable>
-      </View>
-    )
-  }
-
-  return card
+    </View>
+  )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  card: {
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    overflow: "hidden",
+  strip: {
+    width: STRIP_CARD_WIDTH,
   },
-  cardStrip: {
-    width: 212,
-  },
-  cardList: {
-    width: "100%",
-    flexDirection: "row",
-    alignItems: "stretch",
-  },
-  cardSelected: {
-    borderWidth: 1.5,
-    borderColor: t.colors.action,
-    backgroundColor: t.colors.fill,
-  },
-  pressed: {
-    opacity: 0.92,
-  },
-  disabled: {
-    opacity: 0.55,
-  },
-  hovered: {
-    backgroundColor: t.colors.fill,
-    borderColor: t.colors.outline,
-  },
-  hoveredSelected: {
-    backgroundColor: t.colors.fill,
-  },
-  thumb: {
-    width: "100%",
-    height: 96,
-    overflow: "hidden",
-    backgroundColor: t.colors.fill,
-  },
-  thumbFramed: t.imageFrame,
-  thumbList: {
-    width: 64,
-    alignSelf: "stretch",
-    minHeight: 64,
-    flexShrink: 0,
-    overflow: "hidden",
-    backgroundColor: t.colors.fill,
-  },
-  thumbListImage: {
-    width: 64,
-    alignSelf: "stretch",
-    minHeight: 64,
-    flexShrink: 0,
-    backgroundColor: t.colors.fill,
-  },
-  thumbPlaceholder: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  body: {
-    padding: t.space["3"],
-    gap: t.space["1"],
-  },
-  bodyList: {
-    flex: 1,
-    minWidth: 0,
-    paddingVertical: t.space["3"],
-  },
-  title: {
-    ...t.type.footnote,
-    color: t.colors.text,
-  },
-  catLabel: {
-    fontFamily: t.fontFamily.bodyRegular,
-  },
-  code: {
-    ...t.type.caption,
-  },
-  statusRow: {
-    marginTop: t.space.hair,
-    flexDirection: "row",
-  },
-
-  badge: {
-    position: "absolute",
-    top: t.space["2"],
-    right: t.space["2"],
-    width: 22,
-    height: 22,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: t.colors.surface,
-  },
-
-  check: {
-    width: 24,
-    height: 24,
-    borderRadius: t.radius.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-    backgroundColor: t.colors.surface,
-  },
-  checkStrip: {
-    position: "absolute",
-    top: t.space["2"],
-    right: t.space["2"],
-  },
-  checkList: {
-    alignSelf: "center",
-    marginRight: t.space["3"],
-  },
-  checkOn: {
-    backgroundColor: t.colors.action,
-    borderColor: t.colors.action,
-  },
-
   removeWrap: {
     position: "relative",
-  },
-  removeWrapList: {
-    position: "relative",
     width: "100%",
+  },
+  removeSpace: {
+    width: MIN_TOUCH_TARGET - t.space["3"],
   },
   removeBtn: {
     position: "absolute",
-    top: -t.space["4"],
-    right: -t.space["4"],
+    top: 0,
+    bottom: 0,
+    right: 0,
     width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
   },
-  removeVisual: {
-    width: 24,
-    height: 24,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.text,
-    borderWidth: 2,
-    borderColor: t.colors.surface,
+  removePressed: {
+    opacity: 0.6,
   },
 }))

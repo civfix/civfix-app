@@ -1,7 +1,7 @@
 {
   "loading_error": {
     "title": "Report unavailable",
-    "body": "We could not load this report. It may have been removed, or you may be offline."
+    "body": "Couldn't load this report. It may have been removed, or you may be offline."
   },
   "actions": {
     "notify": "Notify me",
@@ -18,9 +18,9 @@
     "options_a11y": "Report options",
     "hide_from_map": "Hide from map",
     "show_on_map_again": "Show on map again",
-    "report_this": "Report this report"
+    "report_this": "Flag this report"
   },
-  "hidden_banner": "Hidden from the map - only you can see this.",
+  "hidden_banner": "Hidden from the map. Only you can see it.",
   "subject_label": {
     "report": "this report",
     "comment": "this comment",
@@ -29,18 +29,18 @@
     "message": "this message"
   },
   "content_report": {
-    "submitted_toast": "Report submitted - thanks",
-    "error": "Couldn't submit your report. Try again."
+    "submitted_toast": "Sent to moderators",
+    "error": "Couldn't send your flag. Try again."
   },
   "gallery": {
-    "processing_title": "Photos are still processing...",
-    "processing_body_one": "It will appear here once it finishes processing.",
-    "processing_body_other": "{{count}} photos will appear here once they finish processing.",
+    "processing_title": "Processing photos…",
+    "processing_body_one": "It appears here when it's ready.",
+    "processing_body_other": "{{count}} photos appear here when they're ready.",
     "tile_processing": "Processing...",
     "tile_rejected": "Couldn't be posted",
     "tile_held": "Under review",
     "view_fullscreen_a11y": "View media full screen",
-    "report_photo_a11y": "Report this photo",
+    "report_photo_a11y": "Flag this photo",
     "thumb_a11y": "Show {{kind}} {{index}} of {{total}}"
   },
   "category_tag_a11y": "{{category}}",
@@ -49,9 +49,7 @@
     "reported_by_you": "You reported this",
     "reported_by_neighbor": "Reported by a neighbor",
     "forwarded_to_city": "Forwarded to the city agency",
-    "pending_submission": "Pending submission to city",
-    "pending_a11y": "Why is this pending?",
-    "pending_note": "We have not mapped this city's contact yet. After a report, that usually takes us 1 to 3 business days.",
+    "pending_note": "civfix hasn't added this city's contact yet. That usually takes 1 to 3 business days after the first report.",
     "reopened": "Reopened",
     "hidden_from_map": "Hidden from the map",
     "shown_on_map_again": "Shown on the map again",
@@ -69,7 +67,9 @@
       "resolved": "Resolved",
       "under_review": "Under review",
       "removed": "Removed"
-    }
+    },
+    "pending_past": "Not forwarded to the city",
+    "held_note": "A moderator checks it before it goes to the city."
   },
   "updates_label": "Updates",
   "linked_events": {
@@ -106,11 +106,11 @@
     "sign_in_cta": "Sign in to chat",
     "sign_in_cta_a11y": "Sign in to join the chat",
     "composer_placeholder": "Write a message...",
-    "view_chat": "View chat",
     "view_chat_members_one": "{{count}} member",
     "view_chat_members_other": "{{count}} members",
     "view_chat_messages_one": "{{count}} message",
     "view_chat_messages_other": "{{count}} messages",
     "view_chat_a11y": "View the chat for this report"
-  }
+  },
+  "reference": "Reference {{code}}"
 }

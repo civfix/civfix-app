@@ -1,99 +1,47 @@
-import { ErrorCode, byErrorCode, type ErrorCodeTable } from "@civfix/contract"
-import type { LayoutMode } from "../theme"
-import type { DraftReport } from "./draftStore"
+import { ErrorCode } from "@civfix/contract"
+import { captureSeedsNewReport, type DraftReport } from "./draftStore"
 
-export type Step = "capture" | "location" | "category" | "details" | "review"
+/**
+ * Where the platform has a camera to show (native, compact), an empty report opens on that live viewfinder,
+ * because one tap on the shutter is the fastest start there is. Everywhere else (web, wide screens) the
+ * report opens straight on the compose screen, whose first row adds the photo: a start screen there would
+ * only hold the same two buttons the row already has.
+ */
+export type Step = "capture" | "compose"
 
-export const STEP_ORDER_EXPANDED: Step[] = ["capture", "category", "details", "review"]
-export const STEP_ORDER_COMPACT: Step[] = ["capture", "location", "category", "details", "review"]
+export type DraftShape = Parameters<typeof captureSeedsNewReport>[0]
 
-export interface StepOrderOptions {
-  skipLocation?: boolean
+export function stepFor(draft: DraftShape, viewfinderStart: boolean): Step {
+  return viewfinderStart && draft.media.length === 0 && captureSeedsNewReport(draft) ? "capture" : "compose"
 }
 
-export function stepOrderFor(mode: LayoutMode, opts?: StepOrderOptions): Step[] {
-  if (mode !== "compact") return STEP_ORDER_EXPANDED
-  return opts?.skipLocation ? STEP_ORDER_COMPACT.filter((s) => s !== "location") : STEP_ORDER_COMPACT
-}
-
-export function resumeStep(
-  draft: Pick<DraftReport, "media" | "lat" | "lng" | "reportTypeId" | "title">,
-  mode: LayoutMode,
-): Step {
-  if (draft.media.length === 0) return "capture"
-  const hasLocation = draft.lat != null && draft.lng != null
-  if (mode === "compact" && !hasLocation) return "location"
-  if (draft.reportTypeId === null) return "category"
-  if (draft.title.trim().length === 0) return "details"
-  return "review"
-}
-
-export function stepAfterCapture(
-  draft: Pick<DraftReport, "media" | "lat" | "lng" | "reportTypeId" | "title">,
-  mode: LayoutMode,
-  order: Step[],
-): Step {
-  const resumed = resumeStep(draft, mode)
-  if (resumed !== "capture" && order.includes(resumed)) return resumed
-  const i = order.indexOf("capture")
-  return (order[i + 1] as Step | undefined) ?? "capture"
-}
-
-export interface StepReadiness {
+export interface SendReadiness {
   hasMedia: boolean
   hasLocation: boolean
   hasReportType: boolean
   hasTitle: boolean
 }
 
-export function canAdvanceStep(step: Step, ready: StepReadiness): boolean {
-  switch (step) {
-    case "capture":
-      return ready.hasMedia
-    case "location":
-      return ready.hasLocation
-    case "category":
-      return ready.hasReportType
-    case "details":
-      return ready.hasTitle
-    case "review":
-      return ready.hasLocation
-    default:
-      return false
+export type MissingField = "media" | "location" | "category" | "title"
+
+/** The first thing still missing, in the order the compose screen shows its sections; null when ready. */
+export function missingForSend(ready: SendReadiness): MissingField | null {
+  if (!ready.hasMedia) return "media"
+  if (!ready.hasReportType) return "category"
+  if (!ready.hasLocation) return "location"
+  if (!ready.hasTitle) return "title"
+  return null
+}
+
+export function readinessOf(
+  draft: Pick<DraftReport, "media" | "lat" | "lng" | "reportTypeId" | "title">,
+): SendReadiness {
+  return {
+    hasMedia: draft.media.length > 0,
+    hasLocation: draft.lat != null && draft.lng != null,
+    hasReportType: draft.reportTypeId !== null,
+    hasTitle: draft.title.trim().length > 0,
   }
-}
-
-export function showsWizardFooter(step: Step, hasMedia: boolean): boolean {
-  return step === "capture" ? hasMedia : true
-}
-
-export type WizardHeaderMode = "tab-root" | "detail"
-
-export function wizardHeaderMode(
-  mode: LayoutMode,
-  showBack: boolean,
-  atViewRoot: boolean,
-): WizardHeaderMode {
-  if (mode === "expanded") return atViewRoot ? "tab-root" : "detail"
-  return showBack ? "detail" : "tab-root"
-}
-
-export function rendersEmbeddedViewfinder(
-  step: Step,
-  hasMedia: boolean,
-  hasViewfinder: boolean,
-  mode: LayoutMode,
-): boolean {
-  return mode === "compact" && hasViewfinder && step === "capture" && !hasMedia
-}
-
-export function showsCaptureCard(
-  step: Step,
-  hasMedia: boolean,
-  hasViewfinder: boolean,
-  mode: LayoutMode,
-): boolean {
-  return step === "capture" && !hasMedia && !rendersEmbeddedViewfinder(step, hasMedia, hasViewfinder, mode)
 }
 
 export function viewfinderSessionActive(
@@ -130,40 +78,16 @@ const DEFINITIVE_SUBMIT_CODES: ReadonlySet<string> = new Set<string>([
   ErrorCode.NOT_ROUTABLE,
 ])
 
-const FIELD_STEPS: Readonly<Record<string, Step>> = {
-  mediaUploadIds: "capture",
-  media: "capture",
-  category: "category",
-  type: "category",
-  title: "details",
-  description: "details",
-  lat: "location",
-  lng: "location",
-  geomSource: "location",
-  addr: "review",
-}
-
-const CODE_STEPS: ErrorCodeTable<Step> = {
-  [ErrorCode.MEDIA_REJECTED]: "capture",
-  [ErrorCode.GPS_IMPLAUSIBLE]: "location",
-  [ErrorCode.NOT_ROUTABLE]: "location",
-}
-
 export interface SubmitRecovery {
   retryable: boolean
-  editStep: Step
 }
 
 export function submitErrorRecovery(
   code: string | undefined,
   fields: Record<string, string> | undefined,
-  order: readonly Step[],
 ): SubmitRecovery {
   const fieldKeys = Object.keys(fields ?? {}).map((key) => key.split(".")[0] ?? key)
-  const fieldStep = fieldKeys.map((key) => FIELD_STEPS[key]).find((s): s is Step => s !== undefined)
-  const wanted = fieldStep ?? byErrorCode(code, CODE_STEPS, "review")
-  const editStep = order.includes(wanted) ? wanted : "review"
   const staleUploads = code === ErrorCode.VALIDATION && fieldKeys.includes("mediaUploadIds")
   const retryable = code === undefined || !DEFINITIVE_SUBMIT_CODES.has(code) || staleUploads
-  return { retryable, editStep }
+  return { retryable }
 }

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import { TextInput } from "./TextInput"
 import { CONTENT_REPORT_DETAILS_MAX, type ContentReportReason } from "@civfix/contract"
-import { a11yState, makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle } from "../theme"
+import { a11yState, makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle, MIN_TOUCH_TARGET } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
 import { Button } from "./Button"
@@ -77,11 +77,11 @@ export function ReportContentSheet({
         </>
       }
     >
-      <Text variant="caption" color={th.colors.text3}>
+      <Text variant="footnote" color={th.colors.text2}>
         {t("prompt")}
       </Text>
 
-      <View style={styles.reasons} accessibilityRole="radiogroup" accessibilityLabel={t("prompt")}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t("prompt")}>
         {REASON_VALUES.map((value) => {
           const selected = reason === value
           const label = t(`reason.${value}`)
@@ -91,7 +91,6 @@ export function ReportContentSheet({
               {...focusRingProps}
               style={({ pressed }) => [
                 styles.reasonRow,
-                selected ? styles.reasonRowSelected : null,
                 pressed ? styles.reasonRowPressed : null,
               ]}
               accessibilityRole="radio"
@@ -131,25 +130,17 @@ export function ReportContentSheet({
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  reasons: {
-    gap: t.space["1"],
-  },
   reasonRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-    paddingHorizontal: t.space["3"],
+    minHeight: MIN_TOUCH_TARGET,
     paddingVertical: t.space["2"],
-    borderRadius: t.radius.lg,
-    backgroundColor: t.colors.fill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-  },
-  reasonRowSelected: {
-    borderColor: t.colors.action,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.separator,
   },
   reasonRowPressed: {
-    opacity: 0.6,
+    backgroundColor: t.colors.fill,
   },
   reasonLabel: {
     flex: 1,

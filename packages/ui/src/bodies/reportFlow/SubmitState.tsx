@@ -2,7 +2,7 @@ import React, { useEffect } from "react"
 import { View, ActivityIndicator } from "react-native"
 import { makeThemedStyles, useTheme } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { Button, SuccessCheck } from "../../primitives"
+import { Button } from "../../primitives"
 import { useAuthState } from "../../data"
 import { useNavStore } from "../../nav"
 import { announce } from "../../announce"
@@ -11,8 +11,6 @@ import { useT } from "../../i18n"
 import { FeedShareOutcomeRow } from "./FeedShareOutcomeRow"
 import type { ShareSnapshot, SubmitPhase } from "./submitFlowModel"
 import { SUBMIT_STATE_MAX_WIDTH } from "./flowStyles"
-
-const ERROR_ICON_SIZE = 72
 
 export function SubmitState({
   phase,
@@ -65,9 +63,7 @@ export function SubmitState({
   if (phase === "error") {
     return (
       <View style={styles.stateFill}>
-        <View style={styles.errorIcon}>
-          <Icon icon={iconMap.CloudOff} size="lg" color={th.colors.danger} />
-        </View>
+        <Icon icon={iconMap.CloudOff} size="lg" color={th.colors.danger} />
         <Text variant="title2" style={styles.stateTitle}>
           {t("submit.error_title")}
         </Text>
@@ -90,13 +86,14 @@ export function SubmitState({
 
   return (
     <View style={styles.stateFill}>
-      <View style={styles.successCheck}>
-        <SuccessCheck announce={t("submit.success_title")} />
-      </View>
+      <Icon icon={iconMap.CheckCircle2} size="lg" color={th.colors.success} />
+      <Text variant="title2" style={styles.stateTitle} accessibilityRole="header">
+        {t("submit.success_title")}
+      </Text>
       <Text variant="body" color={th.colors.text2} style={styles.stateBody}>
-        {result?.status === "held"
-          ? t("submit.success_body_held")
-          : t("submit.success_body_live")}
+        {t(
+          `submit.success_body_${result?.status === "held" ? "held" : "live"}${isAuthenticated ? "" : "_guest"}`,
+        )}
       </Text>
       {result && share ? (
         <FeedShareOutcomeRow key={result.reportId} outcome={result.feedShare} share={share} />
@@ -134,7 +131,7 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     paddingHorizontal: t.space["6"],
   },
-  stateTitle: { marginTop: t.space["5"], textAlign: "center" },
+  stateTitle: { marginTop: t.space["4"], textAlign: "center" },
   stateBody: {
     marginTop: t.space["2"],
     textAlign: "center",
@@ -146,15 +143,6 @@ const useStyles = makeThemedStyles((t) => ({
     maxWidth: SUBMIT_STATE_MAX_WIDTH,
     gap: t.space["3"],
   },
-  errorIcon: {
-    width: ERROR_ICON_SIZE,
-    height: ERROR_ICON_SIZE,
-    borderRadius: ERROR_ICON_SIZE / 2,
-    backgroundColor: t.colors.dangerWash,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  successCheck: { marginBottom: t.space["3"] },
   successActions: {
     marginTop: t.space["8"],
     width: "100%",

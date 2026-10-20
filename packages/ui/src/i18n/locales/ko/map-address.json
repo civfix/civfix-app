@@ -1,6 +1,6 @@
 {
   "input": {
-    "placeholder": "주소 검색 또는 위도, 경도 붙여넣기",
+    "placeholder": "주소 검색",
     "clear": "지우기",
     "a11y": "주소 검색"
   },

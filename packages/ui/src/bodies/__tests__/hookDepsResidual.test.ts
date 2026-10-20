@@ -59,21 +59,18 @@ describe("memo inputs keep their identity between renders", () => {
     expect(depsOf(timeOpener)).toEqual(["commit", "day", "locale", "minuteInterval", "value"])
   })
 
-  it("report review: the draft point is memoized on its coordinates", () => {
-    const review = sliceBetween(read("../reportFlow/ReviewStep.tsx"), "function ReviewStep(", "const addressResolution")
-    expect(review).toContain("const point = useMemo(")
-    expect(depsOf(sliceBetween(review, "const point = useMemo(", "const setLocation"))).toEqual([
-      "draft.lat",
-      "draft.lng",
-    ])
+  it("report location: the draft point is memoized on its coordinates", () => {
+    const section = sliceBetween(read("../reportFlow/LocationStep.tsx"), "export function LocationSection(", "useAddressPrefill(point)")
+    expect(section).toContain("const point = useMemo(")
+    expect(depsOf(sliceBetween(section, "const point = useMemo(", "const [editing"))).toEqual(["lat", "lng"])
   })
 })
 
-describe("report wizard resume target", () => {
-  it("is read from the draft store, so it follows every draft field resumeStep reads", () => {
-    const active = sliceBetween(read("../ReportFlowBody.tsx"), "const orphaned =", "const viewfinderVisible")
-    expect(active).toContain("useDraftReportStore((s) => resumeStep(s.draft, mode))")
-    expect(active).not.toContain("getState()")
+describe("report flow step", () => {
+  it("is read from the draft store, so it follows every draft field stepFor reads", () => {
+    const body = read("../ReportFlowBody.tsx")
+    expect(body).toContain("const step = useDraftReportStore((s) => stepFor(s.draft, viewfinderStart))")
+    expect(body).not.toMatch(/useState<Step>/)
   })
 })
 

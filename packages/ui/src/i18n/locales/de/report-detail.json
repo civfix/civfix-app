@@ -1,7 +1,7 @@
 {
   "loading_error": {
     "title": "Meldung nicht verfügbar",
-    "body": "Diese Meldung konnte nicht geladen werden. Sie wurde möglicherweise entfernt, oder du bist offline."
+    "body": "Diese Meldung konnte nicht geladen werden. Sie wurde vielleicht entfernt, oder du bist offline."
   },
   "actions": {
     "notify": "Benachrichtigen",
@@ -18,9 +18,9 @@
     "options_a11y": "Meldungsoptionen",
     "hide_from_map": "Von Karte ausblenden",
     "show_on_map_again": "Wieder auf Karte zeigen",
-    "report_this": "Meldung melden"
+    "report_this": "Diese Meldung melden"
   },
-  "hidden_banner": "Von der Karte ausgeblendet - nur du siehst das.",
+  "hidden_banner": "Von der Karte ausgeblendet. Nur du siehst sie.",
   "subject_label": {
     "report": "diese Meldung",
     "comment": "diesen Kommentar",
@@ -29,13 +29,13 @@
     "message": "diese Nachricht"
   },
   "content_report": {
-    "submitted_toast": "Meldung eingereicht - danke",
-    "error": "Meldung konnte nicht gesendet werden. Bitte erneut versuchen."
+    "submitted_toast": "An die Moderation gesendet",
+    "error": "Deine Meldung an die Moderation ging nicht raus. Versuche es erneut."
   },
   "gallery": {
-    "processing_title": "Fotos werden noch verarbeitet...",
-    "processing_body_one": "Es erscheint hier, sobald die Verarbeitung abgeschlossen ist.",
-    "processing_body_other": "{{count}} Fotos erscheinen hier nach der Verarbeitung.",
+    "processing_title": "Fotos werden verarbeitet…",
+    "processing_body_one": "Es erscheint hier, sobald es fertig ist.",
+    "processing_body_other": "{{count}} Fotos erscheinen hier, sobald sie fertig sind.",
     "tile_processing": "Wird verarbeitet...",
     "tile_rejected": "Konnte nicht gepostet werden",
     "tile_held": "In Prüfung",
@@ -49,9 +49,7 @@
     "reported_by_you": "Von dir gemeldet",
     "reported_by_neighbor": "Von einem Nachbarn gemeldet",
     "forwarded_to_city": "An die Stadtverwaltung weitergeleitet",
-    "pending_submission": "Ausstehende Weiterleitung an die Stadt",
-    "pending_a11y": "Warum ist das ausstehend?",
-    "pending_note": "Wir haben den Kontakt dieser Stadt noch nicht erfasst. Nach einer Meldung dauert das in der Regel 1 bis 3 Werktage.",
+    "pending_note": "civfix hat den Kontakt dieser Stadt noch nicht eingetragen. Das dauert nach der ersten Meldung meist 1 bis 3 Werktage.",
     "reopened": "Wieder geöffnet",
     "hidden_from_map": "Von der Karte ausgeblendet",
     "shown_on_map_again": "Wieder auf der Karte sichtbar",
@@ -69,7 +67,9 @@
       "resolved": "Gelöst",
       "under_review": "In Prüfung",
       "removed": "Entfernt"
-    }
+    },
+    "pending_past": "Nicht an die Stadt weitergeleitet",
+    "held_note": "Ein Moderator prüft sie, bevor sie an die Stadt geht."
   },
   "updates_label": "Updates",
   "linked_events": {
@@ -106,11 +106,11 @@
     "sign_in_cta": "Zum Chatten anmelden",
     "sign_in_cta_a11y": "Anmelden, um am Chat teilzunehmen",
     "composer_placeholder": "Nachricht schreiben...",
-    "view_chat": "Chat ansehen",
     "view_chat_members_one": "{{count}} Mitglied",
     "view_chat_members_other": "{{count}} Mitglieder",
     "view_chat_messages_one": "{{count}} Nachricht",
     "view_chat_messages_other": "{{count}} Nachrichten",
     "view_chat_a11y": "Chat zu dieser Meldung ansehen"
-  }
+  },
+  "reference": "Referenz {{code}}"
 }

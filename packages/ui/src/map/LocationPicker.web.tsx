@@ -192,7 +192,7 @@ function samePickPoint(a: LatLng, b: LatLng): boolean {
   return Math.abs(a.lat - b.lat) < SAME_PICK_POINT_EPSILON_DEG && Math.abs(a.lng - b.lng) < SAME_PICK_POINT_EPSILON_DEG
 }
 
-function MainMapLocationPicker({ value, onChange, onClear, pin }: LocationPickerProps) {
+function MainMapLocationPicker({ value, onChange, onClear, pin, headless = false }: LocationPickerProps) {
   const { t } = useT("map-ui")
   const th = useTheme()
   const styles = React.useMemo(() => makeStyles(th), [th])
@@ -228,7 +228,11 @@ function MainMapLocationPicker({ value, onChange, onClear, pin }: LocationPicker
   }, [draft])
 
   React.useEffect(() => {
-    if (!value) return
+    if (!value) {
+      // The host cleared its point (its own reset control), so the main map drops its pin too.
+      if (useLocationPick.getState().draft) useLocationPick.getState().start(null, pinRef.current)
+      return
+    }
     const current = useLocationPick.getState().draft
     if (current && samePickPoint(current, value)) return
     useLocationPick.getState().setDraft(value.lat, value.lng)
@@ -243,6 +247,7 @@ function MainMapLocationPicker({ value, onChange, onClear, pin }: LocationPicker
 
   const [resetHovered, setResetHovered] = React.useState(false)
 
+  if (headless) return null
   return (
     <div style={styles.overlay}>
       <div style={styles.overlayRow}>
