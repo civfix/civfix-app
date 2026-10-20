@@ -5,7 +5,7 @@ import { type ChatItem } from "../../helpers"
 import { type ChatMessageDTO, type MediaDTO, type UserMentionDTO, type ReactionEmoji } from "@civfix/contract"
 import { useTheme, focusRingProps } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { ReactionChips, ReplyQuote, useDoubleTap, useSwipeReply, useToast, PollBubble, VerifiedBadge } from "../../primitives"
+import { Avatar, AVATAR_SIZE, ReactionChips, ReplyQuote, useDoubleTap, useSwipeReply, useToast, PollBubble, VerifiedBadge } from "../../primitives"
 import { useClipboard, useOpenExternal, useOpenInternalHref } from "../../capabilities"
 import { announce } from "../../announce"
 import { useLocale, useT } from "../../i18n"
@@ -14,7 +14,7 @@ import { clockTime } from "../relativeTime"
 import { appLinkOrigins, mentionLookup, tokenizeChatBody, type ChatBodyToken, type ChatLinkTarget } from "./chatLinks"
 import { planChatEmbeds, type CivfixLinkRef } from "./civfixLinks"
 import { ChatLinkEmbeds } from "./ChatLinkEmbeds"
-import { BUBBLE_LONG_PRESS_MS, FLASH_DURATION_MS, senderNameColor } from "./conversationModel"
+import { BUBBLE_LONG_PRESS_MS, FLASH_DURATION_MS } from "./conversationModel"
 import { BubbleAttachments } from "./BubbleAttachments"
 import { BubbleMenus } from "./BubbleMenus"
 import { useBubbleContextMenu } from "./useBubbleContextMenu"
@@ -209,10 +209,9 @@ function SenderName({
   onOpenPerson: BubbleProps["onOpenPerson"]
 }) {
   const styles = useBubbleStyles()
-  const th = useTheme()
   const name = (
     <Text variant="captionStrong"
-      style={[styles.who, from.official ? styles.whoBadged : null, { color: senderNameColor(from.id, th.scheme) }]}
+      style={[styles.who, from.official ? styles.whoBadged : null]}
       numberOfLines={1}
       onPress={from.deleted ? undefined : () => onOpenPerson(from)}
       accessibilityRole={from.deleted ? undefined : "button"}
@@ -527,7 +526,7 @@ export const Bubble = React.memo(function Bubble({
       {showName && message.from ? <SenderName from={message.from} onOpenPerson={onOpenPerson} /> : null}
       {message.forwardedToCity ? (
         <View style={styles.forwardPill}>
-          <Icon icon={iconMap.Mail} size="sm" color={th.colors.action} />
+          <Icon icon={iconMap.Mail} size="sm" color={th.colors.text2} />
           <Text variant="captionStrong" style={styles.forwardPillText} numberOfLines={1}>
             {message.cityMention?.name
               ? td("forwarded.named", { name: message.cityMention.name })
@@ -567,13 +566,15 @@ export const Bubble = React.memo(function Bubble({
           </Pressable>
         )}
         {isWeb && menuAvailable ? (
-          <BubbleHoverActions
-            reactable={reactable}
-            menuShown={menu.mode !== "closed"}
-            hovered={hovered}
-            onHoverChange={setHovered}
-            onOpen={openContextMenu}
-          />
+          <View style={[styles.hoverActions, mine ? styles.hoverActionsMine : styles.hoverActionsTheirs]}>
+            <BubbleHoverActions
+              reactable={reactable}
+              menuShown={menu.mode !== "closed"}
+              hovered={hovered}
+              onHoverChange={setHovered}
+              onOpen={openContextMenu}
+            />
+          </View>
         ) : null}
       </View>
 
@@ -610,15 +611,34 @@ export const Bubble = React.memo(function Bubble({
           onBlock={onBlock}
         />
       ) : null}
-      {(groupEnd || edited) && !inFlight ? (
+      {(pinnedOnlyView || edited) && !inFlight ? (
         <View style={styles.metaLine}>
-          {groupEnd ? <Text style={styles.timeText}>{clockTime(message.createdAt, locale)}</Text> : null}
+          {pinnedOnlyView ? <Text style={styles.timeText}>{clockTime(message.createdAt, locale)}</Text> : null}
           {edited ? <Text style={styles.editedText}>{t("bubble.edited")}</Text> : null}
         </View>
       ) : null}
     </>
   )
 
+  const withAvatar = isGroup && !mine && !pinnedOnlyView && message.kind !== "system"
+  const swipeBody = swipe.active ? (
+    <>
+      <Animated.View pointerEvents="none" style={[styles.swipeReplyHint, { opacity: swipe.progress }]}>
+        <Icon icon={iconMap.CornerUpLeft} size="sm" color={th.colors.text3} />
+      </Animated.View>
+      <Animated.View
+        style={[
+          styles.swipeShift,
+          mine ? styles.swipeShiftMine : styles.swipeShiftTheirs,
+          { transform: [{ translateX: swipe.translateX }] },
+        ]}
+      >
+        {rowContent}
+      </Animated.View>
+    </>
+  ) : (
+    rowContent
+  )
   return (
     <View
       ref={hasBody ? undefined : menuAnchorRef}
@@ -628,23 +648,26 @@ export const Bubble = React.memo(function Bubble({
       {...webContextMenuProps}
       {...(swipe.active ? swipe.panHandlers : null)}
     >
-      {swipe.active ? (
-        <>
-          <Animated.View pointerEvents="none" style={[styles.swipeReplyHint, { opacity: swipe.progress }]}>
-            <Icon icon={iconMap.CornerUpLeft} size="sm" color={th.colors.text3} />
-          </Animated.View>
-          <Animated.View
-            style={[
-              styles.swipeShift,
-              mine ? styles.swipeShiftMine : styles.swipeShiftTheirs,
-              { transform: [{ translateX: swipe.translateX }] },
-            ]}
-          >
-            {rowContent}
-          </Animated.View>
-        </>
+      {withAvatar ? (
+        // In a room with several people, the sender's face sits beside their last message of a run, so who
+        // said what reads at a glance without a colour per sender.
+        <View style={styles.withAvatar}>
+          <View style={styles.avatarSlot}>
+            {groupEnd && from ? (
+              <Avatar
+                name={from.name}
+                seed={from.id}
+                photoUrl={from.avatarUrl ?? null}
+                gradient={from.avatar ?? null}
+                size={AVATAR_SIZE.inline}
+                decorative
+              />
+            ) : null}
+          </View>
+          <View style={styles.withAvatarBody}>{swipeBody}</View>
+        </View>
       ) : (
-        rowContent
+        swipeBody
       )}
     </View>
   )

@@ -34,6 +34,10 @@ export function openThread(thread: MessageThreadDTO): void {
   useNavStore.getState().push({ kind: "thread", id: roomId, roomKind: "cleanup" })
 }
 
+export function openNewMessage(): void {
+  useNavStore.getState().push({ kind: "new-msg" })
+}
+
 export function openNewGroup(): void {
   useNavStore.getState().push({ kind: "new-group" })
 }

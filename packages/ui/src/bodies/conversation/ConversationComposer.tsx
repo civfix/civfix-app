@@ -5,13 +5,12 @@ import type { StyleProp, ViewStyle } from "react-native"
 import { MESSAGE_BODY_MAX } from "@civfix/contract"
 import { focusRingProps, useTheme, webInputReset } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { ComposerModeBar, MentionAutocomplete, ComposerAttachSheet, PollCreateSheet, usePopoverAnchor } from "../../primitives"
+import { Button, ComposerModeBar, MentionAutocomplete, ComposerAttachSheet, PollCreateSheet, usePopoverAnchor } from "../../primitives"
 import type { AnchorRect, PollCreateInput } from "../../primitives"
 import { ComposerThumbs } from "../../primitives/ComposerThumbs"
 import { useT } from "../../i18n"
 import { resolveComposerSubmit } from "./composerSubmit"
 import type { MentionSource } from "../mentionSource"
-import { senderColor } from "./conversationModel"
 import type { ComposerModeState } from "./useComposerMode"
 import { useComposerStyles } from "./composerStyles"
 
@@ -118,7 +117,7 @@ export function ConversationComposer({
             attachDisabled ? styles.iconBtnDisabled : null,
           ]}
         >
-          <Icon icon={iconMap.Plus} size="md" color={th.colors.text3} />
+          <Icon icon={iconMap.Plus} size="md" color={th.colors.text2} />
         </Pressable>
         <TextInput
           ref={grow.ref}
@@ -155,7 +154,11 @@ export function ConversationComposer({
             pressed && canSend ? styles.sendBtnPressed : null,
           ]}
         >
-          <Icon icon={composerMode?.kind === "edit" ? iconMap.Check : iconMap.ArrowUp} size="md" color={th.colors.onAction} />
+          <Icon
+            icon={composerMode?.kind === "edit" ? iconMap.Check : iconMap.ArrowUp}
+            size="md"
+            color={canSend ? th.colors.onAction : th.colors.text3}
+          />
         </Pressable>
       </View>
 
@@ -194,19 +197,25 @@ function ComposerModeStrip({
   const target = composerMode.message
   const excerptBody = (target.body ?? "").replace(/\s+/g, " ").trim()
   if (composerMode.kind === "edit") {
-    return <ComposerModeBar mode="edit" title={t("composer.edit_title")} excerpt={excerptBody} onCancel={onCancel} />
+    return (
+      <ComposerModeBar mode="edit" appearance="line" title={t("composer.editing")} excerpt={excerptBody} onCancel={onCancel} />
+    )
   }
   return (
     <ComposerModeBar
       mode="reply"
+      appearance="line"
       title={t("composer.reply_title", { name: target.from?.name ?? t("bubble.reply_unknown_author") })}
       excerpt={excerptBody || t("bubble.reply_media")}
-      accentColor={target.from ? senderColor(target.from.id) : undefined}
       onCancel={onCancel}
     />
   )
 }
 
+/**
+ * What a channel shows in place of the composer: for a subscriber, who can post and the mute switch on one
+ * line; before joining, the one action that matters.
+ */
 export function ChannelPillBar({
   mode,
   muted,
@@ -227,46 +236,29 @@ export function ChannelPillBar({
   const styles = useComposerStyles()
   const th = useTheme()
   const { t } = useT("conversation")
+  if (mode === "join-pill") {
+    return (
+      <View style={[styles.channelBar, style]}>
+        <Text variant="footnote" color={th.colors.text2} style={styles.channelCaption}>
+          {t("channel.join_prompt")}
+        </Text>
+        <Button label={t("channel.join")} size="compact" onPress={onJoin} loading={joinPending} disabled={joinPending} />
+      </View>
+    )
+  }
   return (
-    <View style={[styles.channelPillBar, style]}>
-      {mode === "join-pill" ? (
-        <Pressable
-          onPress={onJoin}
-          disabled={joinPending}
-          accessibilityRole="button"
-          accessibilityLabel={t("channel.join")}
-          accessibilityState={{ disabled: joinPending }}
-          {...focusRingProps}
-          style={({ pressed }) => [
-            styles.channelPill,
-            styles.channelPillJoin,
-            pressed || joinPending ? styles.pressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.Megaphone} size="sm" color={th.colors.onAction} />
-          <Text variant="headline" style={styles.channelPillJoinText}>{t("channel.join")}</Text>
-        </Pressable>
-      ) : (
-        <>
-          <Text variant="caption" style={styles.channelPillCaption} numberOfLines={1}>
-            {t("channel.read_only")}
-          </Text>
-          <Pressable
-            onPress={onToggleMute}
-            disabled={mutePending}
-            accessibilityRole="button"
-            accessibilityLabel={muted ? t("channel.unmute") : t("channel.mute")}
-            {...focusRingProps}
-            style={({ pressed }) => [
-              styles.channelPill,
-              pressed || mutePending ? styles.pressed : null,
-            ]}
-          >
-            <Icon icon={iconMap[muted ? "Bell" : "BellOff"]} size="sm" color={th.colors.text} />
-            <Text variant="headline" style={styles.channelPillText}>{muted ? t("channel.unmute") : t("channel.mute")}</Text>
-          </Pressable>
-        </>
-      )}
+    <View style={[styles.channelBar, style]}>
+      <Text variant="footnote" color={th.colors.text2} style={styles.channelCaption}>
+        {t("channel.read_only")}
+      </Text>
+      <Button
+        variant="secondary"
+        size="compact"
+        icon={iconMap[muted ? "Bell" : "BellOff"]}
+        label={muted ? t("channel.unmute") : t("channel.mute")}
+        onPress={onToggleMute}
+        disabled={mutePending}
+      />
     </View>
   )
 }

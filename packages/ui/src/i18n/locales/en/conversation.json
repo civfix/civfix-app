@@ -1,19 +1,22 @@
 {
   "header": {
     "back": "Back",
-    "view_members": "View members",
     "more_options": "More options",
-    "crew_chat": "Crew chat",
+    "crew_chat": "Event chat",
     "direct_message": "Direct message",
     "members_one": "{{count}} member",
     "members_other": "{{count}} members",
-    "members_with_online_one": "{{count}} member - {{online}} online",
-    "members_with_online_other": "{{count}} members - {{online}} online",
-    "crew_chat_with_online": "Crew chat - {{online}} online",
+    "members_with_online_one": "{{count}} member, {{online}} online",
+    "members_with_online_other": "{{count}} members, {{online}} online",
     "online": "Online",
     "report_chat": "Report chat",
     "group_chat": "Group chat",
-    "open_group_info": "Open group info"
+    "subscribers_one": "{{count}} subscriber",
+    "subscribers_other": "{{count}} subscribers",
+    "event_when": "{{day}}, {{date}}, {{time}}",
+    "open_profile_a11y": "{{name}}, open profile",
+    "open_group_info_a11y": "{{name}}, open group info",
+    "open_chat_info_a11y": "{{name}}, open chat info"
   },
   "typing": {
     "indicator": "Typing",
@@ -28,9 +31,9 @@
     "group_no_access": "You don't have access to this conversation.",
     "dm_unavailable": "{{name}} is no longer available.",
     "group_unavailable": "This conversation is no longer available.",
-    "generic": "You can't send messages here right now.",
+    "generic": "Messages can't be sent here. Reload the conversation and try again.",
     "transient": "Message not sent. Check your connection and try again.",
-    "rate_limited": "You're sending messages too fast. Please slow down.",
+    "rate_limited": "Too many messages at once. Wait a few seconds, then send again.",
     "blocked": "This message contains language that isn't allowed.",
     "read_only": "Only owners and admins can post in this channel.",
     "reply_unavailable": "That message can no longer be replied to.",
@@ -38,7 +41,7 @@
   },
   "attachment": {
     "view": "View attachment",
-    "report_photo": "Report this photo"
+    "report_photo": "Flag this photo"
   },
   "attach": {
     "photo": "Photo library",
@@ -48,17 +51,17 @@
   },
   "bubble": {
     "removed": "Message removed",
-    "failed_retry": "Failed - tap to retry",
+    "failed_retry": "Not sent. Tap to retry.",
     "sending": "Sending",
     "attachment_processing": "Attachment processing…",
-    "edited": "(edited)",
+    "edited": "Edited",
     "retry_sending": "Retry sending",
     "message_actions": "Message actions",
     "link_failed": "Couldn't open that link",
     "announce_failed": "Message failed to send. Tap to retry.",
     "reply_deleted": "Message deleted",
     "reply_media": "Photo",
-    "reply_unknown_author": "Deleted account",
+    "reply_unknown_author": "Deleted user",
     "reply_quote_a11y": "In reply to {{name}}: {{excerpt}}"
   },
   "embed": {
@@ -75,52 +78,54 @@
     "delete_failed": "Couldn't delete the message. Try again."
   },
   "overflow": {
-    "open_profile": "Open profile",
+    "open_profile": "View profile",
     "block": "Block",
-    "open_profile_label": "Open profile",
-    "block_label": "Block this person",
-    "close_menu": "Close menu",
     "view_report": "View report",
-    "view_report_label": "Open the report",
     "mute": "Mute chat",
     "unmute": "Unmute chat",
     "mute_label": "Mute this chat",
     "unmute_label": "Unmute this chat",
     "leave": "Leave chat",
-    "leave_label": "Leave this chat"
+    "group_info": "Group info",
+    "channel_info": "Channel info",
+    "chat_info": "Chat info",
+    "view_event": "View event"
   },
   "join": {
-    "prompt": "Join to reply in this chat",
-    "action": "Join the chat"
+    "prompt": "Join this report's chat to reply.",
+    "action": "Join chat"
   },
   "block_confirm": {
-    "prompt_dm": "Block {{name}}? They will not be able to message you, and this conversation will be hidden.",
-    "prompt_group": "Block {{name}}? They will not be able to message you.",
     "this_person": "this person",
     "cancel": "Cancel",
-    "block": "Block"
+    "block": "Block",
+    "title": "Block {{name}}?",
+    "body_dm": "They won't be able to message you, and this conversation will be hidden. You can unblock them in Settings.",
+    "body_group": "They won't be able to message you. You can unblock them in Settings."
   },
   "list": {
-    "loading": "Loading...",
-    "error_title": "Could not load this chat",
-    "error_body": "We could not reach civfix. Messages you send will queue and deliver once you are back online.",
-    "empty_title": "Say hello",
-    "empty_body_group": "This is the start of your crew chat. Share plans, gear, and updates here.",
-    "empty_body_dm": "This is the start of your conversation. Say hi to break the ice.",
+    "error_title": "Couldn't load this chat",
+    "error_body": "Couldn't reach civfix. Messages you send will go out when you're back online.",
+    "empty_title": "No messages yet",
+    "empty_body_group": "Messages here go to everyone in the group.",
+    "empty_body_dm": "Send a message to start the conversation.",
     "new_messages": "New messages",
-    "jump_to_newest": "Jump to newest messages"
+    "jump_to_newest": "Jump to newest messages",
+    "day_time": "{{day}}, {{time}}",
+    "empty_body_event": "Messages here go to everyone going to this event.",
+    "empty_body_report": "Messages here go to everyone in this report's chat."
   },
   "jump": {
     "back_to_latest": "Back to latest",
     "failed": "Couldn't jump to message"
   },
   "connection": {
-    "reconnecting": "Reconnecting - messages will send once you are back online.",
-    "offline": "Offline - messages will send when you reconnect."
+    "reconnecting": "Reconnecting. Messages will send when you're back online.",
+    "offline": "Offline. Messages will send when you reconnect."
   },
   "composer": {
     "placeholder_unavailable": "Messaging unavailable",
-    "placeholder_group": "Message the crew",
+    "placeholder_group": "Message everyone",
     "placeholder_dm": "Message {{name}}",
     "attach": "Attach a photo or video",
     "input": "Message input",
@@ -128,15 +133,16 @@
     "edit_title": "Edit message",
     "cancel_edit": "Cancel editing",
     "save_error": "Couldn't save your edit. Try again.",
-    "reply_title": "Reply to {{name}}",
+    "reply_title": "Replying to {{name}}",
     "cancel_reply": "Cancel reply",
-    "edit_unavailable": "That message is no longer available."
+    "edit_unavailable": "That message is no longer available.",
+    "editing": "Editing"
   },
   "report": {
     "subject_message": "this message",
     "subject_photo": "this photo",
-    "submitted": "Report submitted - thanks",
-    "submit_error": "Couldn't submit your report. Try again."
+    "submitted": "Sent to moderators",
+    "submit_error": "Couldn't flag this. Try again."
   },
   "context_menu": {
     "reply": "Reply",
@@ -145,7 +151,7 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "delete": "Delete",
-    "report": "Report",
+    "report": "Flag",
     "block": "Block",
     "copied": "Copied",
     "dismiss": "Dismiss menu",
@@ -157,14 +163,23 @@
     "a11y_bar": "Pinned message {{index}} of {{count}}: {{excerpt}}. Tap to jump to it.",
     "a11y_open_list": "View all pinned messages",
     "action_failed": "Couldn't update the pin. Try again.",
-    "view_title": "Pinned Messages",
+    "view_title": "Pinned messages",
     "empty": "No pinned messages",
-    "jump": "Go to message"
+    "jump": "Go to message",
+    "empty_body": "When a message is pinned, it shows here.",
+    "bar_label_of": "Pinned {{index}} of {{count}}"
   },
   "channel": {
     "join": "Join channel",
     "mute": "Mute",
     "unmute": "Unmute",
-    "read_only": "Only admins can post"
+    "read_only": "Only owners and admins can post",
+    "join_prompt": "Join to get this channel's posts."
+  },
+  "leave_confirm": {
+    "title": "Leave this chat?",
+    "body": "You'll stop getting its messages. You can join again from the report.",
+    "action": "Leave chat",
+    "error": "Couldn't leave the chat. Try again."
   }
 }

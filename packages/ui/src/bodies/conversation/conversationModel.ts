@@ -30,6 +30,7 @@ export interface ConvoMeta {
   channel?: boolean
   peerId?: string
   peerName?: string
+  peerHandle?: string | null
   peerAvatarUrl?: string | null
   peerAvatar?: PersonDTO["avatar"]
 }
@@ -124,24 +125,42 @@ export function roomErrorCopy(error: ChatRoomError | null, meta: ConvoMeta, t: T
   }
 }
 
+/** A pause this long inside one day starts a new time break in the transcript. */
+export const TIME_BREAK_GAP_MS = 60 * 60_000
+
+/**
+ * Turns a day label and a message time into a break's label ("Yesterday, 8:34 PM"). With it, the transcript
+ * carries time as breaks between runs, and bubbles carry no clock of their own.
+ */
+export type BreakLabel = (day: string, iso: string) => string
+
 export function buildRenderItems(
   items: ChatItem[],
   isGroup: boolean,
   dayLabels: DayLabelOptions = {},
+  breakLabel?: BreakLabel,
 ): RenderItem[] {
   const rows: RenderItem[] = []
   let lastDay = ""
+  let lastAt = Number.NaN
   let lastAuthor: string | null = null
   for (const item of items) {
     const iso = item.message.createdAt
     const dk = dayKey(iso)
+    const at = Date.parse(iso)
     let dayChanged = false
     if (dk && dk !== lastDay) {
-      rows.push({ type: "sep", id: `sep-${dk}`, label: dayLabel(iso, dayLabels) })
+      const day = dayLabel(iso, dayLabels)
+      rows.push({ type: "sep", id: `sep-${dk}`, label: breakLabel ? breakLabel(day, iso) : day })
       lastDay = dk
       dayChanged = true
       lastAuthor = null
+    } else if (breakLabel && Number.isFinite(at) && Number.isFinite(lastAt) && at - lastAt >= TIME_BREAK_GAP_MS) {
+      rows.push({ type: "sep", id: `sep-${dk}-${at}`, label: breakLabel(dayLabel(iso, dayLabels), iso) })
+      dayChanged = true
+      lastAuthor = null
     }
+    if (Number.isFinite(at)) lastAt = at
     const author = item.message.from?.id ?? null
     const groupStart = dayChanged || author !== lastAuthor
     const showName = isGroup && !item.mine && groupStart && item.message.kind !== "system"
@@ -179,6 +198,7 @@ export function useConvoMeta(
         channel: match.channel === true,
         peerId: match.peer?.id,
         peerName: match.peer?.name,
+        peerHandle: match.peer?.handle ?? null,
         peerAvatarUrl: match.peer?.avatarUrl ?? null,
         peerAvatar: match.peer?.avatar ?? null,
       }
@@ -200,6 +220,7 @@ export function useConvoMeta(
         roomId,
         peerId: p?.id,
         peerName: p?.name,
+        peerHandle: p?.handle ?? null,
         peerAvatarUrl: p?.avatarUrl ?? null,
         peerAvatar: p?.avatar ?? null,
       }

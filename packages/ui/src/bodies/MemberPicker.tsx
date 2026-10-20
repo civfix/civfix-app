@@ -4,7 +4,7 @@ import { TextInput } from "../primitives/TextInput"
 import type { PersonDTO, UserSearchResultDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
-import { Avatar, EmptyState, LoadingState, PersonRow } from "../primitives"
+import { Avatar, EmptyState, LoadingState, PersonRow, SectionHeader } from "../primitives"
 import { useUserSearch, normalizeUserSearchTerm } from "../data"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
@@ -20,6 +20,8 @@ export interface MemberPickerProps {
   suggestedLabel?: string
   /** `page` pads the list to the screen gutter; `none` when a sheet around it already does. */
   inset?: "page" | "none"
+  /** Fields that belong above the people (a new group's name), so one list scrolls the whole form. */
+  header?: React.ReactNode
 }
 
 const NO_SUGGESTIONS: readonly UserSearchResultDTO[] = []
@@ -86,6 +88,7 @@ export function MemberPicker({
   suggested,
   suggestedLabel,
   inset = "page",
+  header,
 }: MemberPickerProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -144,6 +147,7 @@ export function MemberPicker({
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
         <View>
+          {header}
           {selected.length > 0 ? (
             <View style={styles.chips}>
               {selected.map((p) => (
@@ -166,11 +170,7 @@ export function MemberPicker({
               style={[styles.searchInput, webInputReset]}
             />
           </View>
-          {showSuggestions && suggestedLabel ? (
-            <Text variant="footnoteStrong" style={styles.sectionLabel} numberOfLines={1}>
-              {suggestedLabel}
-            </Text>
-          ) : null}
+          {showSuggestions && suggestedLabel ? <SectionHeader title={suggestedLabel} style={styles.sectionLabel} /> : null}
         </View>
       }
       renderItem={renderItem}
@@ -218,8 +218,8 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
   },
   sectionLabel: {
-    color: t.colors.text3,
-    paddingBottom: t.space["1"],
+    marginTop: t.space["4"],
+    marginBottom: 0,
   },
   listContent: {
     paddingHorizontal: t.space["4"],

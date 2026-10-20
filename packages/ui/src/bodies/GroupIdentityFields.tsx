@@ -2,7 +2,7 @@ import React from "react"
 import { View, Pressable, Image, StyleSheet } from "react-native"
 import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
-import { TextField } from "../primitives"
+import { AVATAR_SIZE, TextField } from "../primitives"
 import type { ComposerAttachments } from "../primitives/useComposerAttachments"
 import { CHAT_GROUP_DESCRIPTION_MAX, CHAT_GROUP_NAME_MAX } from "@civfix/contract"
 
@@ -24,8 +24,14 @@ export interface GroupIdentityFieldsProps {
   fallbackAvatarUrl?: string | null
   labels: GroupIdentityLabels
   variant?: "wizard" | "sheet"
+  /** A group is named at creation and described later from its info; a channel says what it is up front. */
+  showDescription?: boolean
 }
 
+/**
+ * Name and photo on one line (the photo is optional, so it is the smaller target beside the field that is
+ * not), then the description. The photo well is a quiet disc with a camera glyph until a photo is chosen.
+ */
 export function GroupIdentityFields({
   avatar,
   name,
@@ -35,6 +41,7 @@ export function GroupIdentityFields({
   fallbackAvatarUrl,
   labels,
   variant = "wizard",
+  showDescription = true,
 }: GroupIdentityFieldsProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -44,96 +51,90 @@ export function GroupIdentityFields({
 
   return (
     <>
-      <View style={[styles.avatarRow, isSheet ? styles.avatarRowSheet : null]}>
-        <Pressable
-          onPress={() => void avatar.onAttach()}
-          disabled={avatar.uploading}
-          accessibilityRole="button"
-          accessibilityLabel={labels.avatarA11y}
-          {...focusRingProps}
-          style={({ pressed }) => [
-            styles.avatarCircle,
-            isSheet ? styles.avatarCircleSheet : null,
-            picked || fallbackAvatarUrl ? styles.avatarCircleFramed : null,
-            pressed ? styles.avatarPressed : null,
-          ]}
-        >
-          {picked ? (
-            <Image source={{ uri: picked.uri }} style={styles.avatarImage} resizeMode="cover" />
-          ) : fallbackAvatarUrl ? (
-            <Image source={{ uri: fallbackAvatarUrl }} style={styles.avatarImage} resizeMode="cover" />
-          ) : (
-            <Icon icon={iconMap.Camera} size="lg" color={th.colors.onAction} />
-          )}
-        </Pressable>
-        {showClear ? (
+      <View style={styles.nameRow}>
+        <View style={styles.avatarCol}>
           <Pressable
-            onPress={() => picked && avatar.removeAttachment(picked.id)}
+            onPress={() => void avatar.onAttach()}
+            disabled={avatar.uploading}
             accessibilityRole="button"
-            accessibilityLabel={labels.avatarClearA11y ?? ""}
-            hitSlop={6}
+            accessibilityLabel={labels.avatarA11y}
             {...focusRingProps}
-            style={({ pressed }) => [styles.avatarClear, pressed ? styles.clearPressed : null]}
+            style={({ pressed }) => [
+              styles.avatarCircle,
+              picked || fallbackAvatarUrl ? styles.avatarCircleFramed : null,
+              pressed ? styles.avatarPressed : null,
+            ]}
           >
-            <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
+            {picked ? (
+              <Image source={{ uri: picked.uri }} style={styles.avatarImage} resizeMode="cover" />
+            ) : fallbackAvatarUrl ? (
+              <Image source={{ uri: fallbackAvatarUrl }} style={styles.avatarImage} resizeMode="cover" />
+            ) : (
+              <Icon icon={iconMap.Camera} size="lg" color={th.colors.text2} />
+            )}
           </Pressable>
-        ) : null}
+          {showClear ? (
+            <Pressable
+              onPress={() => picked && avatar.removeAttachment(picked.id)}
+              accessibilityRole="button"
+              accessibilityLabel={labels.avatarClearA11y ?? ""}
+              hitSlop={8}
+              {...focusRingProps}
+              style={({ pressed }) => [styles.avatarClear, pressed ? styles.clearPressed : null]}
+            >
+              <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
+            </Pressable>
+          ) : null}
+        </View>
+        <TextField
+          label={labels.nameLabel}
+          placeholder={labels.namePlaceholder}
+          value={name}
+          onChangeText={onChangeName}
+          maxLength={CHAT_GROUP_NAME_MAX}
+          containerStyle={styles.nameField}
+        />
       </View>
       {avatar.attachError ? (
-        <Text variant="captionStrong" style={styles.errorText} accessibilityRole="alert">
+        <Text variant="footnote" color={th.colors.danger} style={styles.errorText} accessibilityRole="alert">
           {avatar.attachError}
         </Text>
       ) : null}
-
-      <TextField
-        label={labels.nameLabel}
-        placeholder={labels.namePlaceholder}
-        value={name}
-        onChangeText={onChangeName}
-        maxLength={CHAT_GROUP_NAME_MAX}
-        containerStyle={isSheet ? styles.fieldSheet : styles.field}
-      />
-      <TextField
-        label={labels.descriptionLabel}
-        placeholder={labels.descriptionPlaceholder}
-        value={description}
-        onChangeText={onChangeDescription}
-        maxLength={CHAT_GROUP_DESCRIPTION_MAX}
-        multiline
-        containerStyle={isSheet ? styles.fieldSheet : styles.field}
-      />
+      {showDescription ? (
+        <TextField
+          label={labels.descriptionLabel}
+          placeholder={labels.descriptionPlaceholder}
+          value={description}
+          onChangeText={onChangeDescription}
+          maxLength={CHAT_GROUP_DESCRIPTION_MAX}
+          multiline
+          containerStyle={isSheet ? styles.fieldSheet : styles.field}
+        />
+      ) : null}
     </>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  avatarRow: {
+  nameRow: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    marginTop: t.space["2"],
-    marginBottom: t.space["4"],
+    alignItems: "flex-end",
+    gap: t.space["3"],
+    marginBottom: t.space["3"],
   },
-  avatarRowSheet: {
-    marginTop: 0,
-    marginBottom: 0,
+  avatarCol: {
+    position: "relative",
   },
   avatarCircle: {
-    width: 84,
-    height: 84,
+    width: AVATAR_SIZE.hero,
+    height: AVATAR_SIZE.hero,
     borderRadius: t.radius.pill,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.action,
+    backgroundColor: t.colors.fill,
   },
   avatarCircleFramed: t.imageFrame,
-  avatarCircleSheet: {
-    width: 72,
-    height: 72,
-    borderRadius: t.radius.pill,
-  },
   avatarPressed: {
     opacity: 0.8,
   },
@@ -142,18 +143,24 @@ const useStyles = makeThemedStyles((t) => ({
     height: "100%",
   },
   avatarClear: {
-    width: 28,
-    height: 28,
-    borderRadius: t.radius.md,
+    position: "absolute",
+    top: -t.space["1"],
+    right: -t.space["1"],
+    width: 24,
+    height: 24,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.bg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
+    borderColor: t.colors.outline,
   },
   clearPressed: {
     opacity: 0.6,
-    backgroundColor: t.colors.fill,
+  },
+  nameField: {
+    flex: 1,
+    minWidth: 0,
   },
   field: {
     marginBottom: t.space["3"],
@@ -162,8 +169,6 @@ const useStyles = makeThemedStyles((t) => ({
     marginBottom: t.space["1"],
   },
   errorText: {
-    color: t.colors.danger,
-    textAlign: "center",
     marginBottom: t.space["2"],
   },
 }))

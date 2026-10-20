@@ -1,18 +1,10 @@
 /**
- * The step-gating and draft normalization behind the New-group wizard. RN-free so it unit-tests directly
- * under vitest.
- *
- * The wizard's two steps mirror Telegram's flow:
- *   1. "members"  - pick who to add. Next is gated on at least ONE selected member (a group of just
- *                   yourself is created implicitly by the server adding the creator as owner, but an
- *                   empty invite list is a dead room - the server contract allows it, the UX does not).
- *   2. "identity" - avatar / name / description. Create is gated on a non-blank name within the
- *                   contract's name cap (the description cap is enforced by maxLength + here).
+ * The gate and draft normalization behind the New-group page. RN-free so it unit-tests directly under vitest.
+ * Create needs a non-blank name within the contract's cap and at least ONE other person: the server adds the
+ * creator as owner, so the contract allows an empty invite list, but a group of one is a dead room.
  */
 import { CHAT_GROUP_DESCRIPTION_MAX, CHAT_GROUP_NAME_MAX, type ChatGroupDTO } from "@civfix/contract"
 import type { DetailEntry } from "../nav"
-
-export type GroupWizardStep = "members" | "identity"
 
 export function canProceedToIdentity(selectedCount: number): boolean {
   return selectedCount >= 1
@@ -25,6 +17,11 @@ export function canCreateGroup(name: string, description = ""): boolean {
     trimmed.length <= CHAT_GROUP_NAME_MAX &&
     description.trim().length <= CHAT_GROUP_DESCRIPTION_MAX
   )
+}
+
+/** The one-page create: a name within the cap and at least one other person. */
+export function canCreateGroupWith(name: string, memberCount: number): boolean {
+  return canCreateGroup(name) && canProceedToIdentity(memberCount)
 }
 
 export function normalizeGroupDraft(

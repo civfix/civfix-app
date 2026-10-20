@@ -1,40 +1,24 @@
 import { describe, expect, it } from "vitest"
-import {
-  canProceedFromChannelIdentity,
-  canCreateChannel,
-  CHANNEL_DEFAULT_VISIBILITY,
-} from "../channelWizard"
+import { canCreateChannel, CHANNEL_DEFAULT_VISIBILITY } from "../channelWizard"
 
-describe("canProceedFromChannelIdentity (step 1 identity gate)", () => {
+describe("canCreateChannel (the one-page Create gate)", () => {
   it("is disabled on a blank / whitespace-only name", () => {
-    expect(canProceedFromChannelIdentity("")).toBe(false)
-    expect(canProceedFromChannelIdentity("   ")).toBe(false)
+    expect(canCreateChannel("")).toBe(false)
+    expect(canCreateChannel("   ")).toBe(false)
   })
 
-  it("enables on any non-blank name within the cap", () => {
-    expect(canProceedFromChannelIdentity("Neighborhood alerts")).toBe(true)
-    expect(canProceedFromChannelIdentity("  padded  ")).toBe(true)
+  it("enables on any non-blank name within the cap, with no subscribers at all", () => {
+    expect(canCreateChannel("Neighborhood alerts")).toBe(true)
+    expect(canCreateChannel("  padded  ")).toBe(true)
   })
 
   it("is disabled when the trimmed name exceeds the contract cap", () => {
-    expect(canProceedFromChannelIdentity("x".repeat(81))).toBe(false)
+    expect(canCreateChannel("x".repeat(81))).toBe(false)
   })
 })
 
-describe("visibility (step 2)", () => {
-  it("defaults to private, so the step can never block Next", () => {
+describe("visibility", () => {
+  it("defaults to private, so Create is never blocked by the choice", () => {
     expect(CHANNEL_DEFAULT_VISIBILITY).toBe("private")
-  })
-})
-
-describe("canCreateChannel (step 3 Create gate)", () => {
-  it("is allowed with a valid name regardless of member count (0 subscribers is fine)", () => {
-    // The gate takes no member count at all - a channel with zero initial subscribers is valid.
-    expect(canCreateChannel("Alerts")).toBe(true)
-  })
-
-  it("is disabled on a blank name", () => {
-    expect(canCreateChannel("")).toBe(false)
-    expect(canCreateChannel("  ")).toBe(false)
   })
 })

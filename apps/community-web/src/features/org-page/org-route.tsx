@@ -1,19 +1,11 @@
 "use client"
 
-import * as React from "react"
-
 import { HomeShell } from "@/components/home/home-shell"
 
-import { OrgPageLoading, OrgPageView } from "./org-page-view"
-import { isOrgManagePath } from "./org-page-slug"
-
+/**
+ * /orgs/<slug> cold-loads the app, which opens the organization panel from the URL: the same page a tap
+ * inside the app opens, so an organization has one face whether the link was shared or followed in-app.
+ */
 export function OrgRoute() {
-  const [manage, setManage] = React.useState<boolean | null>(null)
-
-  React.useEffect(() => {
-    setManage(isOrgManagePath(window.location.pathname))
-  }, [])
-
-  if (manage === null) return <OrgPageLoading />
-  return manage ? <HomeShell /> : <OrgPageView />
+  return <HomeShell />
 }

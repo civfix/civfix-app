@@ -1,257 +1,176 @@
 import React from "react"
 import { View, Pressable, type View as RNView } from "react-native"
-import { focusRingProps, useTheme, type LayoutMode } from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import { ThreadAvatar, PopoverMenu } from "../../primitives"
+import { focusRingProps, useTheme, webCursor, webHover, webTransition, type LayoutMode } from "../../theme"
+import { Text, iconMap } from "../../typography"
+import { IconButton, ThreadAvatar, PopoverMenu } from "../../primitives"
 import type { AnchorRect, PopoverMenuItem } from "../../primitives"
 import { useT } from "../../i18n"
 import type { ConvoMeta } from "./conversationModel"
 import { useConvoHeaderStyles } from "./convoHeaderStyles"
 import { BackButton } from "../../shell/ScreenHeader"
+import { HEADER_GLYPH_SIZE } from "../../primitives/headerControls"
 
+/** The 32pt mark the header draws (an avatar, a room glyph, or the report's own mark). */
+export const CONVO_MARK_SIZE = 32
+
+/**
+ * The conversation header: back, the room's mark, its name and one line of context, and a menu. The name
+ * and mark are one target that opens the room's info (the profile for a DM), so there is one way in for
+ * every kind of room; the context line says what the room is about (who, when, or the report's status)
+ * instead of repeating a member count with a chevron.
+ */
 export function ConvoBar({
   meta,
-  onlineCount,
   mode,
   onBack,
   onMenu,
   menuOpen,
   menuAnchorRef,
-  onMembers,
   onTitlePress,
+  titleOverride,
+  context,
+  mark,
+  photoUrl,
 }: {
   meta: ConvoMeta
-  onlineCount: number
   mode: LayoutMode
   onBack: () => void
   onMenu?: () => void
   menuOpen?: boolean
   menuAnchorRef?: React.RefObject<RNView | null>
-  onMembers?: () => void
   onTitlePress?: () => void
+  /** The entity's own name when the room is about one (a report's title). */
+  titleOverride?: string | null
+  /** One line under the name: a string in the secondary ink, or a composed line (a report's status line). */
+  context?: React.ReactNode
+  /** Replaces the room mark (a report's photo or pin). */
+  mark?: React.ReactNode
+  /** A group's or channel's own photo. */
+  photoUrl?: string | null
 }) {
   const styles = useConvoHeaderStyles()
   const th = useTheme()
   const { t } = useT("conversation")
-  const isGroup = meta.kind === "group" || meta.kind === "cleanup" || meta.kind === "report"
-  const titlePressLabel =
-    meta.kind === "group"
-      ? t("header.open_group_info")
-      : meta.kind === "report" || meta.kind === "cleanup"
-        ? t("header.view_members")
-        : t("overflow.open_profile_label")
-  const isExpanded = mode === "expanded"
-  const online = onlineCount > 0
-  let sub: string | null
-  if (isGroup) {
-    if (meta.members > 0) {
-      sub = online
-        ? t("header.members_with_online", { count: meta.members, online: onlineCount })
-        : t("header.members", { count: meta.members })
-    } else {
-      sub = online ? t("header.crew_chat_with_online", { online: onlineCount }) : t("header.crew_chat")
-    }
-  } else {
-    sub = online ? t("header.online") : null
-  }
+  const title = titleOverride?.trim() || meta.title
   const avatarThread = {
     id: meta.roomId,
     kind: meta.kind,
     title: meta.title,
     refId: meta.roomId,
+    channel: meta.channel === true,
     peer: meta.peerId
       ? { id: meta.peerId, name: meta.peerName ?? meta.title, avatarUrl: meta.peerAvatarUrl ?? null, avatar: meta.peerAvatar ?? null }
       : null,
   }
+  const titlePressLabel =
+    meta.kind === "dm"
+      ? t("header.open_profile_a11y", { name: title })
+      : meta.kind === "group"
+        ? t("header.open_group_info_a11y", { name: title })
+        : t("header.open_chat_info_a11y", { name: title })
+  const contextNode =
+    typeof context === "string" ? (
+      <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+        {context}
+      </Text>
+    ) : (
+      (context ?? null)
+    )
+  const identity = (
+    <>
+      {mark ?? <ThreadAvatar thread={avatarThread} size={CONVO_MARK_SIZE} photoUrl={photoUrl} />}
+      <View style={styles.convoTitles}>
+        <Text
+          variant="headline"
+          style={styles.convoTitle}
+          numberOfLines={1}
+          accessibilityRole={onTitlePress ? undefined : "header"}
+        >
+          {title}
+        </Text>
+        {contextNode}
+      </View>
+    </>
+  )
   return (
-    <View style={styles.convoBar}>
+    <View style={[styles.convoBar, mode === "expanded" ? styles.convoBarExpanded : null]}>
       <BackButton onPress={onBack} accessibilityLabel={t("header.back")} />
       {onTitlePress ? (
-        // A pointer shortcut only: the title below is the one control screen readers and Tab reach.
         <Pressable
           onPress={onTitlePress}
-          accessible={false}
-          focusable={false}
-          {...({ tabIndex: -1 } as object)}
-          importantForAccessibility="no-hide-descendants"
-          accessibilityElementsHidden
-          hitSlop={6}
-          style={({ pressed }) => [styles.avatarTap, pressed ? styles.convoSubPressed : null]}
+          accessibilityRole="button"
+          accessibilityLabel={titlePressLabel}
+          {...focusRingProps}
+          style={(state) => [
+            styles.identity,
+            webTransition,
+            webCursor(false),
+            webHover(state) || state.pressed ? styles.identityActive : null,
+          ]}
         >
-          <ThreadAvatar thread={avatarThread} size={38} />
+          {identity}
         </Pressable>
       ) : (
-        <ThreadAvatar thread={avatarThread} size={38} />
+        <View style={styles.identity}>{identity}</View>
       )}
-      <View style={styles.convoTitles}>
-        <Text variant="body"
-          style={[styles.convoTitle, isExpanded ? styles.convoTitleExpanded : null]}
-          numberOfLines={1}
-          onPress={onTitlePress}
-          accessibilityRole={onTitlePress ? "button" : "header"}
-          accessibilityLabel={onTitlePress ? titlePressLabel : undefined}
-          {...(onTitlePress ? focusRingProps : null)}
-        >
-          {meta.title}
-        </Text>
-        {sub ? (
-          isGroup && onMembers ? (
-            <Pressable
-              onPress={onMembers}
-              accessibilityRole="button"
-              accessibilityLabel={t("header.view_members")}
-              hitSlop={6}
-              {...focusRingProps}
-              style={({ pressed }) => [styles.convoSubRow, pressed ? styles.convoSubPressed : null]}
-            >
-              {online ? <View style={styles.onlineDot} /> : null}
-              <Text variant="caption" style={styles.convoSub} numberOfLines={1}>
-                {sub}
-              </Text>
-              <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
-            </Pressable>
-          ) : (
-            <View style={styles.convoSubRow}>
-              {online ? <View style={styles.onlineDot} /> : null}
-              <Text variant="caption" style={styles.convoSub} numberOfLines={1}>
-                {sub}
-              </Text>
-            </View>
-          )
-        ) : null}
-      </View>
       {onMenu ? (
-        <Pressable
+        <IconButton
           ref={menuAnchorRef}
-          onPress={onMenu}
-          accessibilityRole="button"
+          icon={iconMap.Ellipsis}
+          glyph={HEADER_GLYPH_SIZE}
           accessibilityLabel={t("header.more_options")}
-          accessibilityState={{ expanded: !!menuOpen }}
-          hitSlop={8}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.menuBtn, pressed || menuOpen ? styles.backPressed : null]}
-        >
-          <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text2} />
-        </Pressable>
+          expanded={!!menuOpen}
+          onPress={onMenu}
+        />
       ) : null}
     </View>
   )
 }
 
-export function ConvoOverflowMenu({
-  visible,
-  isReport,
-  muted,
-  anchorRect,
-  onClose,
-  onViewReport,
-  onToggleMute,
-  onLeaveChat,
-  onOpenProfile,
-  onBlock,
-}: {
-  visible: boolean
-  isReport: boolean
+export interface ConvoMenuSpec {
+  /** The info target's label (Group info, Chat info, View profile) and action. */
+  info?: { label: string; onPress: () => void }
   muted: boolean
-  anchorRect: AnchorRect | null
-  onClose: () => void
-  onViewReport?: () => void
-  onToggleMute: () => void
-  onLeaveChat: () => void
-  onOpenProfile: () => void
-  onBlock: () => void
-}) {
-  const { t } = useT("conversation")
-  const items: PopoverMenuItem[] = isReport
-    ? [
-        ...(onViewReport
-          ? [
-              {
-                key: "view-report",
-                label: t("overflow.view_report"),
-                accessibilityLabel: t("overflow.view_report_label"),
-                icon: "MapPin" as const,
-                onPress: onViewReport,
-              },
-            ]
-          : []),
-        {
-          key: "mute",
-          label: muted ? t("overflow.unmute") : t("overflow.mute"),
-          accessibilityLabel: muted ? t("overflow.unmute_label") : t("overflow.mute_label"),
-          icon: muted ? ("Bell" as const) : ("BellOff" as const),
-          onPress: onToggleMute,
-        },
-        {
-          key: "leave",
-          label: t("overflow.leave"),
-          accessibilityLabel: t("overflow.leave_label"),
-          icon: "LogOut" as const,
-          destructive: true,
-          onPress: onLeaveChat,
-        },
-      ]
-    : [
-        {
-          key: "profile",
-          label: t("overflow.open_profile"),
-          accessibilityLabel: t("overflow.open_profile_label"),
-          icon: "User" as const,
-          onPress: onOpenProfile,
-        },
-        {
-          key: "block",
-          label: t("overflow.block"),
-          accessibilityLabel: t("overflow.block_label"),
-          icon: "Ban" as const,
-          destructive: true,
-          onPress: onBlock,
-        },
-      ]
-  return <PopoverMenu visible={visible} onClose={onClose} anchorRect={anchorRect} items={items} />
+  onToggleMute?: () => void
+  /** The entity the room is about (View report, View event). */
+  entity?: { label: string; icon: "MapPin" | "Calendar"; onPress: () => void }
+  /** The room's destructive action, which opens its confirm (Block, Leave chat). */
+  destructive?: { label: string; icon: "Ban" | "LogOut"; onPress: () => void }
 }
 
-export function BlockConfirmCard({
-  name,
-  isDm,
-  pending,
-  onCancel,
-  onConfirm,
+/** One menu for every room, in one order: info, mute, the entity, then the destructive action last. */
+export function ConvoOverflowMenu({
+  visible,
+  anchorRect,
+  onClose,
+  spec,
 }: {
-  name: string
-  isDm: boolean
-  pending: boolean
-  onCancel: () => void
-  onConfirm: () => void
+  visible: boolean
+  anchorRect: AnchorRect | null
+  onClose: () => void
+  spec: ConvoMenuSpec
 }) {
-  const styles = useConvoHeaderStyles()
   const { t } = useT("conversation")
-  return (
-    <View style={styles.confirm}>
-      <Text variant="footnote" style={styles.confirmText}>
-        {isDm ? t("block_confirm.prompt_dm", { name }) : t("block_confirm.prompt_group", { name })}
-      </Text>
-      <View style={styles.confirmRow}>
-        <Pressable
-          onPress={onCancel}
-          accessibilityRole="button"
-          accessibilityLabel={t("block_confirm.cancel")}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.confirmCancel, pressed ? styles.pressed : null]}
-        >
-          <Text variant="footnoteStrong" style={styles.confirmCancelText}>{t("block_confirm.cancel")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={onConfirm}
-          disabled={pending}
-          accessibilityRole="button"
-          accessibilityLabel={t("block_confirm.block")}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.confirmBlock, pressed ? styles.pressed : null]}
-        >
-          <Text variant="footnoteStrong" style={styles.confirmBlockText}>{t("block_confirm.block")}</Text>
-        </Pressable>
-      </View>
-    </View>
-  )
+  const items: PopoverMenuItem[] = []
+  if (spec.info) items.push({ key: "info", label: spec.info.label, icon: "Info", onPress: spec.info.onPress })
+  if (spec.onToggleMute) {
+    items.push({
+      key: "mute",
+      label: spec.muted ? t("overflow.unmute") : t("overflow.mute"),
+      accessibilityLabel: spec.muted ? t("overflow.unmute_label") : t("overflow.mute_label"),
+      icon: spec.muted ? "Bell" : "BellOff",
+      onPress: spec.onToggleMute,
+    })
+  }
+  if (spec.entity) items.push({ key: "entity", label: spec.entity.label, icon: spec.entity.icon, onPress: spec.entity.onPress })
+  if (spec.destructive) {
+    items.push({
+      key: "destructive",
+      label: spec.destructive.label,
+      icon: spec.destructive.icon,
+      destructive: true,
+      onPress: spec.destructive.onPress,
+    })
+  }
+  return <PopoverMenu visible={visible} onClose={onClose} anchorRect={anchorRect} items={items} />
 }

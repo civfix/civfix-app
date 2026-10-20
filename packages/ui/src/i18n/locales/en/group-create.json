@@ -1,13 +1,10 @@
 {
-  "title_members": "Add members",
-  "title_identity": "New group",
   "back_a11y": "Back",
-  "search_placeholder": "Search people by @handle",
-  "next": "Next",
+  "search_placeholder": "Add people by @handle",
   "create": "Create group",
-  "create_error": "Could not create the group. Please try again.",
+  "create_error": "Couldn't create the group. Try again.",
   "name_label": "Group name",
-  "name_placeholder": "Name your group",
+  "name_placeholder": "e.g. Highland Park volunteers",
   "description_label": "Description (optional)",
   "description_placeholder": "What is this group about?",
   "avatar_a11y": "Choose a group photo",
@@ -20,16 +17,18 @@
   },
   "empty": {
     "prompt": {
-      "title": "Find people to add",
-      "body": "Search by @handle to add neighbors to your group."
+      "title": "Search for people to add"
     },
     "error": {
-      "title": "Could not search",
-      "body": "We could not reach civfix. Check your connection and try again."
+      "title": "Couldn't search people",
+      "body": "Couldn't reach civfix. Check your connection and try again."
     },
     "no_results": {
       "title": "No one found",
-      "body": "No people match @{{handle}}."
+      "body": "No one has the handle @{{handle}}."
     }
-  }
+  },
+  "title_new": "New group",
+  "suggested": "Suggested",
+  "members_label": "Members"
 }

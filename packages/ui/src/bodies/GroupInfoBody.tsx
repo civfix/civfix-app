@@ -1,14 +1,15 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from "react"
-import { View, Pressable, StyleSheet } from "react-native"
+import { View } from "react-native"
 import type { ChatGroupDTO, GroupMemberDTO, GroupRole, PersonDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { makeThemedStyles } from "../theme"
+import { iconMap } from "../typography"
 import type { IconName } from "../typography"
 import {
   EmptyState,
   LoadingState,
   ModalCardSheet,
   Button,
+  SectionHeader,
   useToast,
 } from "../primitives"
 import type { PopoverMenuItem } from "../primitives"
@@ -29,7 +30,9 @@ import { absoluteUrl } from "../primitives/share"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { MemberPicker } from "./MemberPicker"
-import { ChatInfoActionRow, ChatInfoHero } from "./ChatInfoParts"
+import { RadioOptionRow } from "../primitives/RadioOptionRow"
+import { ChatInfoActionRow, ChatInfoActions, ChatInfoIdentity, ChatInfoPeopleHeader } from "./ChatInfoParts"
+import { ChatConfirmSheet } from "./conversation/ChatConfirmSheet"
 import { RosterRow, type RosterRowMenu } from "./RosterRow"
 import { GroupIdentityFields } from "./GroupIdentityFields"
 import { groupMemberActions, type GroupMemberActionKey } from "./groupMemberActions"
@@ -265,7 +268,6 @@ function EditGroupSheet({
   fallbackAvatarUrl: string | null
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("group-info")
   return (
     <ModalCardSheet
@@ -304,41 +306,19 @@ function EditGroupSheet({
         }}
       />
       {isOwner ? (
-        <View style={styles.visibilityEdit}>
-          <Text variant="captionStrong" style={styles.visibilityEditLabel}>{t("visibility_label")}</Text>
-          <View
-            style={styles.visibilitySegment}
-            accessibilityRole="radiogroup"
-            accessibilityLabel={t("visibility_label")}
-          >
-            {(["private", "public"] as const).map((v) => {
-              const active = sheet.visibility === v
-              return (
-                <Pressable
-                  key={v}
-                  onPress={() => sheet.setVisibility(v)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: active }}
-                  accessibilityLabel={t(v === "public" ? "visibility_public" : "visibility_private")}
-                  {...focusRingProps}
-                  style={({ pressed }) => [
-                    styles.visibilityOption,
-                    active ? styles.visibilityOptionActive : null,
-                    pressed ? styles.pressed : null,
-                  ]}
-                >
-                  <Icon
-                    icon={iconMap[v === "public" ? "Globe" : "Lock"]}
-                    size="sm"
-                    color={active ? th.colors.action : th.colors.text2}
-                  />
-                  <Text variant="footnoteStrong" style={[styles.visibilityOptionText, active ? styles.visibilityOptionTextActive : null]}>
-                    {t(v === "public" ? "visibility_public" : "visibility_private")}
-                  </Text>
-                </Pressable>
-              )
-            })}
-          </View>
+        <View style={styles.visibilityEdit} accessibilityRole="radiogroup" accessibilityLabel={t("visibility_label")}>
+          <SectionHeader title={t("visibility_label")} level={3} style={styles.visibilityHeader} />
+          {(["private", "public"] as const).map((v) => (
+            <RadioOptionRow
+              key={v}
+              layout="flush"
+              label={t(v === "public" ? "visibility_public" : "visibility_private")}
+              sub={t(v === "public" ? "visibility_public_hint" : "visibility_private_hint")}
+              selected={sheet.visibility === v}
+              pending={false}
+              onPress={() => sheet.setVisibility(v)}
+            />
+          ))}
         </View>
       ) : null}
     </ModalCardSheet>
@@ -396,37 +376,25 @@ function LeaveGroupSheet({
   isChannel: boolean
   groupName: string
 }) {
-  const styles = useStyles()
   const { t } = useT("group-info")
   return (
-    <ModalCardSheet
+    <ChatConfirmSheet
       visible={sheet.open}
-      onClose={sheet.close}
-      title={isChannel ? t("leave_channel") : t("leave")}
-      dismissLabel={t("sheet_dismiss")}
+      title={t(isChannel ? "leave_channel_title" : "leave_title", { name: groupName })}
+      body={t(isChannel ? "leave_channel_body" : "leave_body")}
+      confirmLabel={isChannel ? t("leave_channel") : t("leave")}
+      cancelLabel={t("cancel")}
+      pending={sheet.pending}
       error={sheet.error ? t("leave_error") : null}
-      actions={
-        <>
-          <Button variant="secondary" label={t("cancel")} onPress={sheet.close} />
-          <Button
-            label={t("leave_action")}
-            variant="destructive"
-            onPress={sheet.onConfirm}
-            loading={sheet.pending}
-            disabled={sheet.pending}
-          />
-        </>
-      }
-    >
-      <Text variant="body" style={styles.confirmBody}>{t("leave_confirm", { name: groupName })}</Text>
-    </ModalCardSheet>
+      onCancel={sheet.close}
+      onConfirm={sheet.onConfirm}
+    />
   )
 }
 
 export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: GroupInfoBodyProps) {
   const { FlatList } = useScrollHost()
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("group-info")
 
   const info = useGroupInfo(id)
@@ -515,43 +483,25 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
 
   const memberCount = group?.memberCount ?? 0
 
+  const facts = group
+    ? isChannel
+      ? t(isPublic ? "facts_public_channel" : "facts_private_channel")
+      : t(isPublic ? "facts_public_group" : "facts_private_group")
+    : null
+
   const header = (
     <View>
-      <ChatInfoHero
+      <ChatInfoIdentity
         imageUrl={group?.avatar?.url ?? null}
-        glyph="Users"
+        glyph={isChannel ? "Megaphone" : "Users"}
         title={group?.name ?? ""}
-        badge={
-          group?.kind === "channel" ? (
-            <View style={styles.kindBadge}>
-              <Icon icon={iconMap.Megaphone} size="sm" color={th.colors.text2} />
-              <Text variant="captionStrong" style={styles.kindBadgeText}>{t("kind_channel")}</Text>
-            </View>
-          ) : null
-        }
-        subtitle={group?.description ?? null}
-        memberLine={
-          isChannel ? t("subscribers", { count: memberCount }) : t("members", { count: memberCount })
-        }
-        footer={
-          isOwner && group ? (
-            <View style={styles.visibilityRow}>
-              <Icon
-                icon={iconMap[isPublic ? "Globe" : "Lock"]}
-                size="sm"
-                color={th.colors.text3}
-              />
-              <Text variant="caption" style={styles.visibilityText}>
-                {isPublic ? t("visibility_public") : t("visibility_private")}
-              </Text>
-            </View>
-          ) : null
-        }
+        description={group?.description ?? null}
+        facts={facts}
       />
 
-      <View style={styles.actions}>
+      <ChatInfoActions>
         <ChatInfoActionRow
-          icon={group?.muted ? "BellOff" : "Bell"}
+          icon={group?.muted ? "Bell" : "BellOff"}
           label={group?.muted ? t("unmute") : t("mute")}
           disabled={toggleMute.isPending || !group}
           onPress={onToggleMute}
@@ -561,19 +511,27 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
         {isChannel && isPublic && clipboard ? (
           <ChatInfoActionRow icon="Link2" label={t("copy_link")} onPress={onCopyLink} />
         ) : null}
-        {viewerRole === "admin" || viewerRole === "member" ? (
+      </ChatInfoActions>
+
+      <ChatInfoPeopleHeader
+        title={isChannel ? t("subscribers", { count: memberCount }) : t("members", { count: memberCount })}
+      />
+    </View>
+  )
+
+  const footer =
+    viewerRole === "admin" || viewerRole === "member" ? (
+      <View style={styles.footer}>
+        <ChatInfoActions>
           <ChatInfoActionRow
             icon="LogOut"
             label={isChannel ? t("leave_channel") : t("leave")}
             destructive
             onPress={leaveSheet.openSheet}
           />
-        ) : null}
+        </ChatInfoActions>
       </View>
-
-      <Text variant="footnoteStrong" style={styles.sectionLabel}>{isChannel ? t("subscribers_section") : t("members_section")}</Text>
-    </View>
-  )
+    ) : null
 
   return (
     <>
@@ -585,6 +543,7 @@ export function GroupInfoBody({ id, onBack, onOpenPerson: onOpenPersonProp }: Gr
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
+        ListFooterComponent={footer}
         onEndReachedThreshold={0.4}
         onEndReached={() => {
           if (members.hasNextPage && !members.isFetchingNextPage) void members.fetchNextPage()
@@ -624,87 +583,23 @@ const useStyles = makeThemedStyles((t) => ({
   },
   listContent: {
     paddingHorizontal: t.space["4"],
-    paddingTop: 0,
+    paddingTop: t.space["2"],
     paddingBottom: t.space["8"],
   },
   listEmpty: {
     flexGrow: 1,
     paddingHorizontal: t.space["4"],
   },
-  kindBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.fill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-  },
-  kindBadgeText: {
-    color: t.colors.text2,
-  },
-  visibilityRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  visibilityText: {
-    color: t.colors.text3,
+  footer: {
+    paddingTop: t.space["6"],
   },
   visibilityEdit: {
-    gap: t.space["2"],
-    marginBottom: t.space["1"],
+    marginTop: t.space["4"],
   },
-  visibilityEditLabel: {
-    color: t.colors.text2,
-  },
-  visibilitySegment: {
-    flexDirection: "row",
-    gap: t.space["2"],
-  },
-  visibilityOption: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    height: 38,
-    borderRadius: t.radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.fill,
-  },
-  visibilityOptionActive: {
-    borderColor: t.colors.action,
-    backgroundColor: t.colors.fill,
-  },
-  visibilityOptionText: {
-    color: t.colors.text2,
-  },
-  visibilityOptionTextActive: {
-    color: t.colors.text,
-  },
-  actions: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.separator,
-    paddingVertical: t.space["1"],
-  },
-  sectionLabel: {
-    color: t.colors.text3,
-    marginTop: t.space["2"],
-    paddingTop: t.space["3"],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.separator,
-  },
-  pressed: {
-    opacity: 0.55,
+  visibilityHeader: {
+    marginBottom: 0,
   },
   addCard: {
     height: "80%",
-  },
-  confirmBody: {
-    color: t.colors.text2,
   },
 }))

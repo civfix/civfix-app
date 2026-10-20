@@ -215,7 +215,7 @@ const KIND_ROUTES: Record<DetailKind, KindRoute> = {
   cleanups: { path: "/cleanups", title: "title.cleanups", parentView: "events", listView: "events" },
   people: { path: "/people", title: "title.people", parentView: "social", listView: "social" },
   messages: { path: "/messages", title: "title.messages", parentView: "messaging", listView: "messaging" },
-  "new-msg": { path: "/messages", title: "title.new_msg" },
+  "new-msg": { path: "/messages", title: "title.new_msg", parentView: "messaging" },
   activity: { path: "/notifications", title: "title.activity" },
   "notification-prefs": { path: "/notifications/prefs", title: "title.notification_prefs" },
   profile: { path: "/profile", title: "title.profile" },

@@ -1,6 +1,5 @@
-import { Platform, StyleSheet } from "react-native"
+import { StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../theme"
-import { pillButton } from "./styleParts"
 
 export const useTranscriptStyles = makeThemedStyles((t) => {
   const statusRow = {
@@ -15,42 +14,22 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
     flex: { flex: 1 },
     center: {
       flexGrow: 1,
-      alignItems: "center",
       justifyContent: "center",
-      paddingHorizontal: t.space["8"],
     },
-    emptyIcon: {
-      width: 64,
-      height: 64,
-      borderRadius: t.radius.pill,
-      backgroundColor: t.colors.fill,
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: t.space["4"],
-    },
-    emptyIconMoss: {
-      backgroundColor: t.colors.fill,
-    },
-    emptyTitle: { textAlign: "center", marginBottom: t.space["2"] },
-    emptyBody: { textAlign: "center", maxWidth: 300 },
 
     headerHost: {
       backgroundColor: t.colors.bg,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: t.colors.separator,
+      paddingHorizontal: t.space["4"],
     },
     headerHostCompact: {
-      paddingHorizontal: t.space["4"],
-      paddingTop: t.space["2"],
-      paddingBottom: t.space["3"],
+      paddingTop: t.space["1"],
+      paddingBottom: t.space["1"],
     },
     headerHostExpanded: {
-      paddingHorizontal: t.space["4"],
-      paddingTop: t.space["4"],
-      paddingBottom: t.space["3"],
-      ...(Platform.OS === "web"
-        ? { borderBottomWidth: 1, borderBottomColor: t.colors.separator }
-        : { borderBottomColor: t.colors.outline }),
+      paddingTop: t.space["3"],
+      paddingBottom: t.space["2"],
     },
 
     listHost: {
@@ -95,27 +74,18 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
       flex: 1,
     },
 
+    // Takes the composer's place, on the composer's ground, until the viewer joins.
     joinBanner: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
       gap: t.space["3"],
       paddingHorizontal: t.space["4"],
       paddingVertical: t.space["3"],
-      backgroundColor: t.colors.fill,
+      backgroundColor: t.colors.bg,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: t.colors.separator,
     },
-    joinBannerText: { flexDirection: "row", alignItems: "center", gap: t.space["2"], flex: 1, minWidth: 0 },
-    joinBannerLabel: { flex: 1 },
-    joinBannerBtn: {
-      ...pillButton(t),
-      backgroundColor: t.colors.action,
-    },
-    joinBannerBtnText: {
-      ...t.type.footnoteStrong,
-      color: t.colors.onAction,
-    },
+    joinBannerLabel: { flex: 1, minWidth: 0 },
     pressed: {
       opacity: 0.85,
     },

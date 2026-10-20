@@ -1,15 +1,10 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from "react"
-import { View, Pressable, Modal, StyleSheet } from "react-native"
-import type { CleanupMemberRole, EventSlotDTO, EventSlotRef, PersonDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps, webScrimProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
+import { View } from "react-native"
+import type { CleanupMemberRole, EventSlotRef, PersonDTO } from "@civfix/contract"
+import { makeThemedStyles } from "../theme"
+import { iconMap } from "../typography"
 import type { IconName } from "../typography"
-import {
-  EmptyState,
-  LoadingState,
-  Button,
-  useToast,
-} from "../primitives"
+import { EmptyState, LoadingState, useToast } from "../primitives"
 import {
   useCleanup,
   useCleanupAttendees,
@@ -28,28 +23,21 @@ import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { RosterRow, type RosterRowMenu } from "./RosterRow"
-import { ChatInfoActionRow, ChatInfoHero } from "./ChatInfoParts"
+import { ChatInfoActionRow, ChatInfoActions, ChatInfoPeopleHeader } from "./ChatInfoParts"
+import { ChatConfirmSheet } from "./conversation/ChatConfirmSheet"
+import { EventRowView } from "./EventRow"
+import { ReportRowView } from "./ReportRow"
 import { canLeaveChat, chatMemberCount, isChatInfoRoomKind } from "./chatInfoSurface"
 import { chatInfoRosterView } from "./chatInfoVisibility"
-import { FeedNotice } from "./FeedNotice"
 import { cleanupHostStanding, hasHostCapability } from "../data/hooks/host"
 import {
   settableRolesOtherThan,
   type SettableEventMemberRole,
 } from "../data/eventTeamTiers"
-import { groupRosterBySlot, rosterListKey, type RosterListItem } from "./rosterSlotGroups"
-import { SlotGroupHeader } from "./SlotGroupHeader"
 
 type RosterPerson = PersonDTO & { role?: CleanupMemberRole; slot?: EventSlotRef | null }
 
-type RosterListRow = RosterListItem<RosterPerson>
-type RosterItem = RosterPerson | RosterListRow
-
-const NO_SLOTS: readonly EventSlotDTO[] = []
-
-function rosterItemKey(item: RosterItem): string {
-  return "kind" in item ? rosterListKey(item) : item.id
-}
+const rosterItemKey = (item: RosterPerson): string => item.id
 
 const MemberRow = memo(function MemberRow({
   person,
@@ -172,38 +160,6 @@ const MemberRow = memo(function MemberRow({
   )
 })
 
-function LinkedEntityRow({
-  icon,
-  label,
-  a11y,
-  onPress,
-}: {
-  icon: "MapPin" | "Calendar"
-  label: string
-  a11y: string
-  onPress: () => void
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.linkedRow, pressed ? styles.linkedRowPressed : null]}
-    >
-      <View style={styles.linkedIcon}>
-        <Icon icon={iconMap[icon]} size="md" color={th.colors.action} />
-      </View>
-      <Text variant="headline" style={styles.linkedLabel} numberOfLines={1}>
-        {label}
-      </Text>
-      <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
-    </Pressable>
-  )
-}
-
 export interface MembersBodyProps {
   id: string
   roomKind?: "cleanup" | "dm" | "report" | "group"
@@ -222,10 +178,8 @@ export function MembersBody({
   onLeft: onLeftProp,
 }: MembersBodyProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { FlatList } = useScrollHost()
   const { t } = useT("event-members")
-  const { t: tSlots } = useT("event-slots")
   const { t: tCommon } = useT("common")
   const toast = useToast()
   const attendeesQuery = useCleanupAttendees(roomKind === "cleanup" ? id : undefined)
@@ -256,20 +210,9 @@ export function MembersBody({
   const removeMember = useRemoveMember()
   const managePending = setMemberRole.isPending || removeMember.isPending
 
-  const cleanupTimeZone = cleanupQuery.data?.timezone ?? undefined
-  const cleanupSlots: readonly EventSlotDTO[] = cleanupQuery.data?.slots ?? NO_SLOTS
-  const grouped =
-    roomKind === "cleanup" && cleanupSlots.length > 0 && attendeeRoster?.scope === "all"
-  const data: RosterItem[] = useMemo(
-    () =>
-      grouped
-        ? groupRosterBySlot(items, cleanupSlots, {
-            unassignedTitle: tSlots("roster.unassigned"),
-            emptySlotTitle: tSlots("roster.empty_slot"),
-          })
-        : items,
-    [grouped, items, cleanupSlots, tSlots],
-  )
+  // A chat's people are one flat list: a slot is a fact on the person's line, and the slot-by-slot roster
+  // (with its empty slots) lives on the event, where it is planned.
+  const data = items
 
   const onOpenPerson = useCallback(
     (navId: string) => {
@@ -365,25 +308,7 @@ export function MembersBody({
   )
 
   const renderItem = useCallback(
-    ({ item }: { item: RosterItem }) => {
-      if ("kind" in item) {
-        if (item.kind === "slot-header") {
-          return (
-            <SlotGroupHeader
-              title={item.title}
-              claimed={item.claimed}
-              capacity={item.capacity}
-              startsAt={item.startsAt}
-              endsAt={item.endsAt}
-              timeZone={cleanupTimeZone}
-            />
-          )
-        }
-        if (item.kind === "slot-empty") {
-          return <Text variant="footnote" style={styles.slotEmpty}>{item.title}</Text>
-        }
-      }
-      const person = "kind" in item ? item.person : item
+    ({ item: person }: { item: RosterPerson }) => {
       return (
         <MemberRow
           person={person}
@@ -396,7 +321,7 @@ export function MembersBody({
           onRemove={onRemove}
           blockPending={blockUser.isPending}
           managePending={managePending}
-          showSlotChip={!grouped}
+          showSlotChip
         />
       )
     },
@@ -410,76 +335,68 @@ export function MembersBody({
       viewerManagesEvent,
       blockUser.isPending,
       managePending,
-      grouped,
-      cleanupTimeZone,
-      styles,
     ],
   )
 
-  const linkedRow =
-    roomKind === "report" ? (
-      <LinkedEntityRow
-        icon="MapPin"
-        label={t("cta.view_report")}
-        a11y={t("cta.view_report_a11y")}
+  const entityRow =
+    roomKind === "report" && report ? (
+      <ReportRowView
+        id={report.id}
+        category={report.category}
+        type={report.type ?? null}
+        status={report.status ?? null}
+        title={report.title?.trim() || t("hero.report_fallback")}
+        thumbUrl={report.media?.[0]?.thumbUrl ?? report.media?.[0]?.url ?? null}
+        subtitle={report.addr ?? null}
+        divider={false}
+        accessibilityLabel={t("cta.view_report_a11y")}
         onPress={onOpenReport}
       />
-    ) : roomKind === "cleanup" ? (
-      <LinkedEntityRow
-        icon="Calendar"
-        label={t("cta.view_event")}
-        a11y={t("cta.view_event_a11y")}
+    ) : roomKind === "cleanup" && cleanup ? (
+      <EventRowView
+        event={cleanup}
+        role={cleanup.joined ? t("role.going") : null}
+        divider={false}
+        accessibilityLabel={t("cta.view_event_a11y")}
         onPress={onOpenEvent}
       />
     ) : null
 
+  const peopleTitle =
+    roster.access === "followed-only"
+      ? t("hero.members_partial", { shown: roster.shown, going: roster.going })
+      : roomKind === "cleanup"
+        ? t("hero.going", { count: memberCount })
+        : t("hero.members", { count: memberCount })
+
   const infoHeader = isInfoSurface ? (
     <View>
-      <ChatInfoHero
-        imageUrl={roomKind === "report" ? report?.media?.[0]?.url ?? null : null}
-        glyph={roomKind === "report" ? "MapPin" : "Calendar"}
-        title={
-          roomKind === "report"
-            ? report?.title?.trim() || t("hero.report_fallback")
-            : cleanup?.title ?? ""
-        }
-        subtitle={roomKind === "report" ? report?.addr ?? null : cleanup?.address ?? null}
-        subtitleLines={2}
-        memberLine={
-          roster.access === "followed-only"
-            ? t("hero.members_partial", { shown: roster.shown, going: roster.going })
-            : t("hero.members", { count: memberCount })
-        }
-      />
-      {roster.canMute || canLeave ? (
-        <View style={styles.actions}>
-          {roster.canMute ? (
-            <ChatInfoActionRow
-              icon={muted ? "BellOff" : "Bell"}
-              label={muted ? t("action.unmute") : t("action.mute")}
-              disabled={toggleMute.isPending}
-              onPress={onToggleMute}
-            />
-          ) : null}
-          {canLeave ? (
-            <ChatInfoActionRow
-              icon="LogOut"
-              label={t("action.leave")}
-              destructive
-              onPress={() => setLeaveOpen(true)}
-            />
-          ) : null}
-        </View>
+      {entityRow ? <View style={styles.entity}>{entityRow}</View> : null}
+      {roster.canMute ? (
+        <ChatInfoActions>
+          <ChatInfoActionRow
+            icon={muted ? "Bell" : "BellOff"}
+            label={muted ? t("action.unmute") : t("action.mute")}
+            disabled={toggleMute.isPending}
+            onPress={onToggleMute}
+          />
+        </ChatInfoActions>
       ) : null}
-      {linkedRow}
       {roster.showRestrictedNotice ? (
-        <FeedNotice icon="Lock" title={t("restricted.title")} body={t("restricted.body")} />
+        <EmptyState variant="inline" icon={iconMap.Lock} title={t("restricted.title")} body={t("restricted.body")} />
       ) : null}
-      <Text variant="footnoteStrong" style={styles.sectionLabel}>{t("section.members")}</Text>
+      <ChatInfoPeopleHeader title={peopleTitle} />
     </View>
-  ) : (
-    linkedRow
-  )
+  ) : null
+
+  const infoFooter =
+    isInfoSurface && canLeave ? (
+      <View style={styles.footer}>
+        <ChatInfoActions>
+          <ChatInfoActionRow icon="LogOut" label={t("action.leave")} destructive onPress={() => setLeaveOpen(true)} />
+        </ChatInfoActions>
+      </View>
+    ) : null
 
   return (
     <>
@@ -500,6 +417,7 @@ export function MembersBody({
       }}
       renderItem={renderItem}
       ListHeaderComponent={infoHeader}
+      ListFooterComponent={infoFooter}
       ListEmptyComponent={
         query.isLoading ? (
           <LoadingState skeleton="person" rows={8} />
@@ -529,44 +447,16 @@ export function MembersBody({
         )
       }
     />
-    <Modal
+    <ChatConfirmSheet
       visible={leaveOpen}
-      transparent
-      animationType="fade"
-      onRequestClose={() => setLeaveOpen(false)}
-    >
-      <View style={styles.modalRoot}>
-        <Pressable
-          style={styles.backdrop}
-          accessibilityRole="button"
-          accessibilityLabel={t("leave.dismiss")}
-          onPress={() => setLeaveOpen(false)}
-          {...webScrimProps}
-        />
-        <View style={styles.modalCenter} pointerEvents="box-none">
-          <View style={styles.card}>
-            <Text variant="headline" color={th.colors.text}>
-              {t("action.leave")}
-            </Text>
-            <Text variant="body" style={styles.confirmBody}>{t("leave.confirm")}</Text>
-            <View style={styles.cardActions}>
-              <Button variant="secondary"
-                label={t("leave.cancel")}
-                onPress={() => setLeaveOpen(false)}
-                size="compact"
-              />
-              <Button
-                label={t("leave.action")}
-                variant="destructive"
-                onPress={onConfirmLeave}
-                loading={leaveReportChat.isPending}
-                disabled={leaveReportChat.isPending}
-              />
-            </View>
-          </View>
-        </View>
-      </View>
-    </Modal>
+      title={t("leave.title")}
+      body={t("leave.confirm")}
+      confirmLabel={t("leave.action")}
+      cancelLabel={t("leave.cancel")}
+      pending={leaveReportChat.isPending}
+      onCancel={() => setLeaveOpen(false)}
+      onConfirm={onConfirmLeave}
+    />
     </>
   )
 }
@@ -575,90 +465,19 @@ const useStyles = makeThemedStyles((t) => ({
   list: {
     flex: 1,
   },
-  linkedRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["3"],
-    paddingHorizontal: t.space["3"],
-    marginBottom: t.space["3"],
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
+  entity: {
+    paddingBottom: t.space["2"],
   },
-  linkedRowPressed: {
-    opacity: 0.7,
-  },
-  actions: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.separator,
-    paddingVertical: t.space["1"],
-    marginBottom: t.space["3"],
-  },
-  sectionLabel: {
-    color: t.colors.text3,
-    marginTop: t.space["2"],
-    paddingTop: t.space["3"],
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.separator,
-    marginBottom: t.space["2"],
-  },
-  modalRoot: {
-    flex: 1,
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: t.colors.scrim,
-  },
-  modalCenter: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: t.space["4"],
-  },
-  card: {
-    width: "100%",
-    maxWidth: 460,
-    gap: t.space["3"],
-    padding: t.space["4"],
-    borderRadius: t.radius.xl,
-    backgroundColor: t.colors.bg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-  },
-  cardActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: t.space["2"],
-  },
-  confirmBody: {
-    color: t.colors.text2,
-  },
-  linkedIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
-  },
-  linkedLabel: {
-    flex: 1,
-    color: t.colors.text,
+  footer: {
+    paddingTop: t.space["6"],
   },
   listContent: {
     paddingHorizontal: t.space["4"],
-    paddingTop: 0,
+    paddingTop: t.space["2"],
     paddingBottom: t.space["8"],
   },
   listEmpty: {
     flexGrow: 1,
     paddingHorizontal: t.space["4"],
-  },
-  slotEmpty: {
-    paddingVertical: t.space["2"],
-    color: t.colors.text3,
   },
 }))

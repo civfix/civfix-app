@@ -3,7 +3,6 @@ import {
   View,
   Pressable,
   Animated,
-  StyleSheet,
   type AccessibilityActionEvent,
   type PressableStateCallbackType,
 } from "react-native"
@@ -32,28 +31,24 @@ import { threadRoomId } from "../../data/threadRoom"
 type TFn = ReturnType<typeof useT>["t"]
 
 const ROW_PADDING_V = space["3"]
-const ROW_MIN_HEIGHT = 80
-const ROW_MENU_CHIP = 28
-const ROW_MENU_SLOT = ROW_MENU_CHIP + space["2"]
-const ROW_MENU_HIT_SLOP = hitSlopToTarget(ROW_MENU_CHIP)
+const ROW_MIN_HEIGHT = 64
+const ROW_MENU_BUTTON = 32
+const ROW_MENU_HIT_SLOP = hitSlopToTarget(ROW_MENU_BUTTON)
 
 /**
- * The row "More" chip is always mounted on web, because hover alone left keyboard, screen-reader and
- * touch-browser users with no path to mute, mark read or delete (rn-web ignores accessibilityActions).
- * It stays visible on a coarse pointer, where there is no hover to reveal it.
+ * On web the row's actions button is always mounted (rn-web ignores accessibilityActions, so it is the
+ * keyboard and screen-reader path to mute, mark read and hide) but drawn only on hover, focus or while its
+ * menu is open, in place of the time and count. A touch browser has no hover: a long press on the row
+ * opens the same menu, so the list is not a column of dots.
  */
-function rowMenuChipShown(
-  state: PressableStateCallbackType,
-  hoveredOrOpen: boolean,
-  coarsePointer: boolean,
-): boolean {
-  if (hoveredOrOpen || coarsePointer) return true
+function rowMenuButtonShown(state: PressableStateCallbackType, hoveredOrOpen: boolean): boolean {
+  if (hoveredOrOpen) return true
   return (state as PressableStateCallbackType & { focused?: boolean }).focused === true
 }
 
 function previewText(thread: MessageThreadDTO, t: TFn): string {
   const body = thread.last?.trim()
-  if (!body) return t("preview.new_conversation")
+  if (!body) return thread.kind === "dm" ? t("preview.new_conversation") : t("preview.no_messages")
   return thread.lastFromMe ? t("preview.from_me", { text: body }) : body
 }
 
@@ -102,14 +97,12 @@ export const ThreadRow = React.memo(function ThreadRow({
   onToggleMute,
   onMarkRead: markRead,
   onHide,
-  coarsePointer,
 }: {
   thread: MessageThreadDTO
   onPress: (t: MessageThreadDTO) => void
   onToggleMute: (vars: ThreadRoomVars & { muted: boolean }) => void
   onMarkRead: (vars: ThreadRoomVars) => void
   onHide: (vars: ThreadRoomVars & { hidden: boolean }) => void
-  coarsePointer: boolean
 }) {
   const styles = useStyles()
   const th = useTheme()
@@ -121,7 +114,6 @@ export const ThreadRow = React.memo(function ThreadRow({
   const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null)
   const { ref: menuRef, measure } = usePopoverAnchor(setAnchorRect)
 
-  const isGroup = thread.kind === "group" || thread.kind === "cleanup" || thread.kind === "report"
   const isChannel = thread.channel === true
   const unread = thread.unread > 0
   const muted = thread.muted === true
@@ -194,6 +186,12 @@ export const ThreadRow = React.memo(function ThreadRow({
     [rowActions, actionHandlers],
   )
 
+  const openMenu = useCallback(() => {
+    measure()
+    setMenuEverOpened(true)
+    setMenuOpen(true)
+  }, [measure])
+
   const stamp = thread.lastMessageAt ? timeAgo(thread.lastMessageAt) : thread.ago
 
   const rowContent = (
@@ -206,6 +204,7 @@ export const ThreadRow = React.memo(function ThreadRow({
         if (closeOpenSwipeActions()) return
         onPress(thread)
       }}
+      onLongPress={IS_WEB ? openMenu : undefined}
       accessibilityRole="button"
       accessibilityLabel={
         unread
@@ -219,47 +218,46 @@ export const ThreadRow = React.memo(function ThreadRow({
         styles.row,
         WEB_ROW_FOCUS_INSET,
         webTransition,
-        hovered ? styles.rowHovered : null,
+        hovered || menuOpen ? styles.rowHovered : null,
         state.pressed ? styles.rowPressed : null,
       ]}
     >
       <ThreadAvatar thread={thread} size={ROW_AVATAR} />
       <View style={styles.meta}>
         <View style={styles.topRow}>
+          <Text variant="headline" style={[styles.title, unread ? styles.titleUnread : null]} numberOfLines={1}>
+            {thread.title}
+          </Text>
           {isChannel ? (
             <View accessible accessibilityLabel={t("row.a11y_channel")}>
               <Icon icon={iconMap.Megaphone} size="sm" color={th.colors.text2} />
             </View>
           ) : null}
-          <Text variant="headline" style={[styles.title, unread ? styles.titleUnread : null]} numberOfLines={1}>
-            {thread.title}
-          </Text>
           {muted ? (
             <View accessible accessibilityLabel={t("row.a11y_muted")}>
-              <Icon icon={iconMap.BellOff} size="sm" color={th.colors.text3} />
+              <Icon icon={iconMap.BellOff} size="sm" color={th.colors.text2} />
             </View>
           ) : null}
-          {stamp ? <Text variant="captionStrong" style={styles.ago}>{stamp}</Text> : null}
+          <View style={styles.spacer} />
+          {stamp ? (
+            <Text variant={unread && !muted ? "footnoteStrong" : "footnote"} style={[styles.ago, unread && !muted ? styles.agoUnread : null]}>
+              {stamp}
+            </Text>
+          ) : null}
         </View>
         <View style={styles.lastRow}>
-          <Text variant="caption" style={[styles.last, unread ? styles.lastUnread : null]} numberOfLines={1}>
+          <Text variant="footnote" style={[styles.last, unread ? styles.lastUnread : null]} numberOfLines={1}>
             {previewText(thread, t)}
           </Text>
           {unread ? (
-            <View style={styles.unread}>
-              <Text variant="captionStrong" style={styles.unreadText}>{unreadBadgeLabel(thread.unread)}</Text>
+            <View style={[styles.unread, muted ? styles.unreadMuted : null]}>
+              <Text variant="captionStrong" style={muted ? styles.unreadTextMuted : styles.unreadText}>
+                {unreadBadgeLabel(thread.unread)}
+              </Text>
             </View>
           ) : null}
         </View>
-        {isGroup && thread.members > 0 ? (
-          <Text variant="captionStrong" style={styles.sub}>
-            {isChannel
-              ? t("row.subscribers", { count: thread.members })
-              : t("row.members", { count: thread.members })}
-          </Text>
-        ) : null}
       </View>
-      {IS_WEB ? <View style={styles.menuSlot} /> : null}
     </Pressable>
   )
 
@@ -296,24 +294,19 @@ export const ThreadRow = React.memo(function ThreadRow({
         <View style={styles.menuHost}>
           <Pressable
             ref={menuRef}
-            onPress={() => {
-              measure()
-              setMenuEverOpened(true)
-              setMenuOpen(true)
-            }}
+            onPress={openMenu}
             accessibilityRole="button"
             accessibilityLabel={t("row.action.more")}
             hitSlop={ROW_MENU_HIT_SLOP}
             {...focusRingProps}
             style={(state) => [
-              styles.menuChip,
-              webTransition,
-              rowMenuChipShown(state, hovered || menuOpen, coarsePointer) ? null : styles.menuChipConcealed,
-              webHover(state) ? styles.menuChipHovered : null,
-              state.pressed ? styles.menuChipPressed : null,
+              styles.menuButton,
+              hovered || menuOpen ? styles.menuButtonOnHover : null,
+              rowMenuButtonShown(state, hovered || menuOpen) ? null : styles.menuButtonConcealed,
+              webHover(state) || state.pressed ? styles.menuButtonActive : null,
             ]}
           >
-            <Icon icon={iconMap.Ellipsis} size="sm" color={th.colors.text2} />
+            <Icon icon={iconMap.Ellipsis} size="md" color={th.colors.text2} />
           </Pressable>
         </View>
       ) : null}
@@ -382,88 +375,90 @@ const useStyles = makeThemedStyles((t) => ({
   swipeActionLabel: {
     color: t.colors.surface,
   },
-  menuSlot: {
-    width: ROW_MENU_SLOT,
-    flexShrink: 0,
-  },
+  // Sits over the time and count while the row is hovered, on the row's hover fill, so nothing shifts.
   menuHost: {
     position: "absolute",
-    right: ROW_GUTTER,
+    right: ROW_GUTTER - t.space["1"],
     top: 0,
     bottom: 0,
     justifyContent: "center",
   },
-  menuChip: {
-    width: ROW_MENU_CHIP,
-    height: ROW_MENU_CHIP,
-    borderRadius: ROW_MENU_CHIP / 2,
+  menuButton: {
+    width: ROW_MENU_BUTTON,
+    height: ROW_MENU_BUTTON,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
   },
-  menuChipConcealed: {
-    opacity: 0,
-  },
-  menuChipHovered: {
+  menuButtonOnHover: {
     backgroundColor: t.colors.fill,
   },
-  menuChipPressed: {
-    backgroundColor: t.colors.separator,
+  menuButtonConcealed: {
+    opacity: 0,
+  },
+  menuButtonActive: {
+    backgroundColor: t.colors.fillPressed,
   },
   meta: {
     flex: 1,
     minWidth: 0,
+    gap: t.space.hair,
   },
   topRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    gap: t.space["1"],
   },
   title: {
-    flex: 1,
+    flexShrink: 1,
     minWidth: 0,
     color: t.colors.text,
   },
   titleUnread: {
     fontFamily: t.fontFamily.bodyBold,
   },
+  spacer: {
+    flex: 1,
+    minWidth: t.space["2"],
+  },
   ago: {
     flexShrink: 0,
-    color: t.colors.text3,
+    color: t.colors.text2,
+  },
+  agoUnread: {
+    color: t.colors.text,
   },
   lastRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
-    marginTop: t.space.hair,
+    gap: t.space["3"],
   },
   last: {
     flex: 1,
     minWidth: 0,
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   lastUnread: {
-    fontFamily: t.fontFamily.bodySemiBold,
     color: t.colors.text,
   },
   unread: {
     flexShrink: 0,
-    minWidth: 18,
-    height: 18,
+    minWidth: 20,
+    height: 20,
     paddingHorizontal: t.space["1"],
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.action,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: t.space.hair,
+  },
+  // A muted room still counts, but quietly: the count stays, the ink fill does not.
+  unreadMuted: {
+    backgroundColor: t.colors.fill,
   },
   unreadText: {
     color: t.colors.onAction,
   },
-  sub: {
-    color: t.colors.text3,
-    marginTop: t.space["1"],
+  unreadTextMuted: {
+    color: t.colors.text2,
   },
 }))

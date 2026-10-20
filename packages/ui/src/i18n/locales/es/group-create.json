@@ -1,13 +1,10 @@
 {
-  "title_members": "Agregar miembros",
-  "title_identity": "Nuevo grupo",
   "back_a11y": "Atrás",
-  "search_placeholder": "Busca personas por @usuario",
-  "next": "Siguiente",
+  "search_placeholder": "Añadir personas por @usuario",
   "create": "Crear grupo",
   "create_error": "No se pudo crear el grupo. Inténtalo de nuevo.",
   "name_label": "Nombre del grupo",
-  "name_placeholder": "Ponle nombre a tu grupo",
+  "name_placeholder": "p. ej., Voluntarios de Highland Park",
   "description_label": "Descripción (opcional)",
   "description_placeholder": "¿De qué trata este grupo?",
   "avatar_a11y": "Elegir una foto del grupo",
@@ -20,16 +17,18 @@
   },
   "empty": {
     "prompt": {
-      "title": "Encuentra personas para agregar",
-      "body": "Busca por @usuario para agregar vecinos a tu grupo."
+      "title": "Busca personas para añadir"
     },
     "error": {
-      "title": "No se pudo buscar",
-      "body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+      "title": "No se pudo buscar personas",
+      "body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
     },
     "no_results": {
       "title": "No se encontró a nadie",
-      "body": "Nadie coincide con @{{handle}}."
+      "body": "Nadie tiene el usuario @{{handle}}."
     }
-  }
+  },
+  "title_new": "Grupo nuevo",
+  "suggested": "Sugerencias",
+  "members_label": "Miembros"
 }
