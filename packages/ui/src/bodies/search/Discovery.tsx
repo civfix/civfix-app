@@ -62,6 +62,7 @@ function DiscoverySection({
               label={seeAll.label}
               accessibilityLabel={seeAll.a11y}
               variant="tertiary"
+              edge="end"
               size="compact"
               onPress={seeAll.onPress}
             />

@@ -125,6 +125,7 @@ export function NotificationsBody() {
               <Button
                 label={t("actions.markAllRead")}
                 variant="tertiary"
+                edge="end"
                 size="compact"
                 disabled={markRead.isPending}
                 onPress={markAll}

@@ -26,6 +26,7 @@ export function RecentlySearched() {
               label={t("search_page.clear")}
               accessibilityLabel={t("search_page.clear_a11y")}
               variant="tertiary"
+              edge="end"
               size="compact"
               onPress={clear}
             />

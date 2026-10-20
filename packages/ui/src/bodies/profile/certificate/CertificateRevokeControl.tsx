@@ -35,6 +35,7 @@ export function CertificateRevokeControl({
           label={t("transcript.revoke")}
           accessibilityLabel={t("transcript.revoke_a11y")}
           variant="tertiary"
+          edge="start"
           size="compact"
           onPress={onAskConfirm}
         />

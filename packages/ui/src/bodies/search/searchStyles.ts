@@ -36,10 +36,7 @@ export const useSearchStyles = makeThemedStyles((t) => ({
     minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: t.space["3"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.surface,
-    ...(Platform.OS === "web"
-      ? { borderWidth: 1, borderColor: t.colors.separator }
-      : { borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.separator }),
+    backgroundColor: t.colors.fill,
   },
   fieldFocused: inputFocusedStyle(t),
   fieldInput: {
@@ -53,12 +50,12 @@ export const useSearchStyles = makeThemedStyles((t) => ({
     width: FIELD_CLEAR_SIZE,
     height: FIELD_CLEAR_SIZE,
     borderRadius: FIELD_CLEAR_SIZE / 2,
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.separator,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
   },
-  fieldClearPressed: { backgroundColor: t.colors.separator },
+  fieldClearPressed: { backgroundColor: t.colors.outline },
 
   titleRow: {
     alignItems: "center",

@@ -29,6 +29,7 @@ import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { idKeyExtractor } from "../primitives/listKeys"
+import { HeaderProfileButton } from "./HeaderProfileButton"
 import { resolveDiscoveryGeoid } from "./leaderboardGeoid"
 
 const SearchPersonRow = memo(function SearchPersonRow({
@@ -100,7 +101,7 @@ export function SocialBody() {
   const setQuery = useNavStore((s) => s.setQuery)
   const layout = useLayoutMode()
   const atViewRoot = useNavStore((s) => s.stack.length === 0)
-  const showTitle = layout === "expanded" && atViewRoot
+  const showTitle = atViewRoot
   const { start } = useStartDm()
   const { user, isAuthenticated, isPending: authPending } = useAuthState()
   const requireAuth = useRequireAuth()
@@ -164,18 +165,17 @@ export function SocialBody() {
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
         <>
-          {showTitle ? <PeopleHeader /> : null}
-          {layout === "expanded" || !atViewRoot ? (
-            <ListSearchField
-              value={rawQuery}
-              onChangeText={setQuery}
-              placeholder={t("field.placeholder")}
-              a11yLabel={t("field.a11y")}
-              clearA11yLabel={t("field.clear_a11y")}
-              autoCapitalize="none"
-              clearTarget="slop"
-            />
-          ) : null}
+          {showTitle ? <PeopleHeader compact={layout !== "expanded"} /> : null}
+          {/* On every layout: at the phone view root there is no other way to search people. */}
+          <ListSearchField
+            value={rawQuery}
+            onChangeText={setQuery}
+            placeholder={t("field.placeholder")}
+            a11yLabel={t("field.a11y")}
+            clearA11yLabel={t("field.clear_a11y")}
+            autoCapitalize="none"
+            clearTarget="slop"
+          />
           {!hasQuery && viewerId && leaderboardGeoid ? (
             <LeaderboardEntry onPress={onOpenLeaderboard} />
           ) : null}
@@ -222,7 +222,7 @@ export function SocialBody() {
   )
 }
 
-function PeopleHeader() {
+function PeopleHeader({ compact }: { compact: boolean }) {
   const styles = useStyles()
   const { t } = useT("nav")
   return (
@@ -230,6 +230,7 @@ function PeopleHeader() {
       <Text variant="title1" accessibilityRole="header">
         {t("title.people")}
       </Text>
+      {compact ? <HeaderProfileButton /> : null}
     </View>
   )
 }
@@ -268,6 +269,7 @@ const useStyles = makeThemedStyles((t) => ({
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     minHeight: MIN_TOUCH_TARGET,
     marginTop: t.space["4"],
     marginBottom: t.space["1"],

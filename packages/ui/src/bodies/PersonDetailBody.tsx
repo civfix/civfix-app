@@ -109,7 +109,7 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
 
   const header = (
     <DetailBodyHeader
-      title={profile?.name ?? tNav("title.person")}
+      title={tNav("title.person")}
       backLabel={tNav("a11y.back")}
       onBack={back}
       compactTitle="label"
