@@ -31,6 +31,7 @@ const BlockedRow = memo(function BlockedRow({
       <PersonRow
       person={person}
       inset="gutter"
+      divider={false}
       trailing={
         <Button
           label={pending ? t("row.unblocking") : t("row.unblock")}
