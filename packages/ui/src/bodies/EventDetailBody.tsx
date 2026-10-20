@@ -590,7 +590,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
             cancelled={isCancelled}
             timeZone={cleanup.timezone ?? undefined}
             mode={generalBoard ? "general" : hasTicketTypes ? "registration" : "claim"}
-            viewer={{ actsAsHost, registered: isRegistered }}
+            viewer={{ actsAsHost, registered: holdsSeat }}
             onViewAll={onViewAllMembers}
             onGuestRsvp={onSignedOutRsvp}
           />

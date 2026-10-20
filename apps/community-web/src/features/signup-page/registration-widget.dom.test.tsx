@@ -195,7 +195,7 @@ describe("sold out and waitlist", () => {
   it("offers the waitlist when the only ticket is sold out and allows one", async () => {
     const user = userEvent.setup()
     renderWidget(page({ ticketTypes: [ticket({ soldOut: true, waitlistEnabled: true })] }))
-    expect(screen.getByText("form.title_full")).toBeTruthy()
+    expect(screen.getByText("form.full_waitlist")).toBeTruthy()
     await user.click(screen.getByRole("button", { name: /form\.join_waitlist/ }))
     expect(await screen.findByText("widget.waitlisted_title")).toBeTruthy()
     expect(joinEventWaitlist).toHaveBeenCalledTimes(1)
