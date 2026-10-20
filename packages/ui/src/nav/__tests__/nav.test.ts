@@ -837,7 +837,6 @@ describe("seedFor", () => {
 
   const listKinds: Array<[DetailEntry, View, string]> = [
     [{ kind: "cleanups" }, "events", "/cleanups"],
-    [{ kind: "people" }, "social", "/people"],
     [{ kind: "myreports" }, "reports", "/reports"],
     [{ kind: "messages" }, "messaging", "/messages"],
   ]
@@ -858,6 +857,12 @@ describe("seedFor", () => {
       expect(pathForEntry(entry)).toBe(path)
     },
   )
+
+  it("People is a pushed page, not a tabless root: /people seeds a stack over the base view", () => {
+    expect(entryFromPath("/people")).toEqual({ kind: "people" })
+    expect(viewForEntry({ kind: "people" })).toBeNull()
+    expect(seedFor({ kind: "people" }, "compact")).toEqual({ stack: [{ kind: "people" }], view: "home" })
+  })
 
   it("a true detail seeds a stack AND the same base view in BOTH modes", () => {
     expect(seedFor(detail, "expanded")).toEqual({ stack: [detail], view: "home" })
@@ -1014,11 +1019,11 @@ describe("seed derives the detent from the PRISTINE store (a cold compact web lo
 })
 
 describe("viewForEntry / titleForEntry / searchModeFor", () => {
-  it("maps the four list kinds to their compact tab; everything else is null", () => {
+  it("maps the three list kinds to their compact tab; everything else (People included) is null", () => {
     const expected: Array<[DetailEntry, View | null]> = [
       [{ kind: "myreports" }, "reports"],
       [{ kind: "cleanups" }, "events"],
-      [{ kind: "people" }, "social"],
+      [{ kind: "people" }, null],
       [{ kind: "messages" }, "messaging"],
       [{ kind: "activity" }, null],
       [{ kind: "notification-prefs" }, null],

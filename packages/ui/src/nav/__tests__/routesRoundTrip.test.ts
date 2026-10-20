@@ -48,7 +48,7 @@ const ROUTES = {
     { entry: { kind: "cleanups" }, path: "/cleanups", title: "title.cleanups", parentView: "events", view: "events" },
   ],
   people: [
-    { entry: { kind: "people" }, path: "/people", title: "title.people", parentView: "social", view: "social" },
+    { entry: { kind: "people" }, path: "/people", title: "title.people", parentView: "social", view: null },
   ],
   messages: [
     { entry: { kind: "messages" }, path: "/messages", title: "title.messages", parentView: "messaging", view: "messaging" },

@@ -165,7 +165,15 @@ export function Discovery({ expanded }: { expanded: boolean }) {
       ) : null}
 
       {sections.people.length > 0 ? (
-        <DiscoverySection title={t("search_page.suggested_people")} first={isFirst("people")}>
+        <DiscoverySection
+          title={t("search_page.suggested_people")}
+          first={isFirst("people")}
+          seeAll={{
+            label: t("search_page.see_all"),
+            a11y: t("search_page.see_all_people_a11y"),
+            onPress: () => useNavStore.getState().push({ kind: "people" }),
+          }}
+        >
           {sections.people.map((person, index) => (
             <SuggestedPersonRow key={person.id} person={person} divider={index < sections.people.length - 1} />
           ))}

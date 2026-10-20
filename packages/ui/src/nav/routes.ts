@@ -213,7 +213,7 @@ const KIND_ROUTES: Record<DetailKind, KindRoute> = {
   thread: { path: threadPath, title: BODY_OWNS_HEADER, parentView: "messaging" },
   myreports: { path: "/reports", title: "title.myreports", parentView: "reports", listView: "reports" },
   cleanups: { path: "/cleanups", title: "title.cleanups", parentView: "events", listView: "events" },
-  people: { path: "/people", title: "title.people", parentView: "social", listView: "social" },
+  people: { path: "/people", title: "title.people", parentView: "social" },
   messages: { path: "/messages", title: "title.messages", parentView: "messaging", listView: "messaging" },
   "new-msg": { path: "/messages", title: "title.new_msg", parentView: "messaging" },
   activity: { path: "/notifications", title: "title.activity" },
