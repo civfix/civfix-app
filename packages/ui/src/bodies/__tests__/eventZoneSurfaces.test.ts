@@ -167,10 +167,8 @@ describe("event surfaces render in the event's zone", () => {
 
 describe("the attached-event card is told which zone the event is in", () => {
   const CALLERS: Record<string, string> = {
-    "PostCard.tsx": code(read("../PostCard.tsx")),
+    "post/PostAttachments.tsx": code(read("../post/PostAttachments.tsx")),
     "PostComposer.tsx": code(surfaceSource("postComposer")),
-    "thread/ThreadFocalPost.tsx": code(read("../thread/ThreadFocalPost.tsx")),
-    "thread/ThreadReplyRow.tsx": code(read("../thread/ThreadReplyRow.tsx")),
     "thread/ReplyAttachSheet.tsx": code(read("../thread/ReplyAttachSheet.tsx")),
   }
 

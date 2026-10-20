@@ -1,119 +1,35 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import {
-  Animated,
-  Easing,
-  Platform,
-  RefreshControl,
-  View,
-} from "react-native"
+import { Platform, RefreshControl, StyleSheet, View } from "react-native"
 import type { NativeScrollEvent, NativeSyntheticEvent, ViewStyle } from "react-native"
 import type { PostDTO } from "@civfix/contract"
-import { POST_SURFACE, makeThemedStyles, useLayoutMode, type Theme } from "../theme"
+import { makeThemedStyles, useLayoutMode, type Theme } from "../theme"
 import { Text } from "../typography"
+import { iconMap } from "../typography"
 import { useAuthState, useRequireAuth } from "../data"
 import { useT } from "../i18n"
 import { useHomeFeed } from "../data/hooks/posts"
 import { useFeedRealtime } from "../data/hooks/feedRealtime"
 import { useNavStore } from "../nav"
-import { useReducedMotion } from "../theme/useReducedMotion"
 import { useScrollHost, type ScrollHostListHandle } from "../shell/ScrollHost"
 import { useRefreshControlProps } from "../primitives/useRefreshControlProps"
+import { EmptyState } from "../primitives/StateView"
 import { useAppPromoStore } from "../promo"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
-import { HeaderIconButton } from "./HeaderIconButton"
 import { HeaderProfileButton } from "./HeaderProfileButton"
-import { FeedNotice } from "./FeedNotice"
 import { PostCard } from "./PostCard"
 import { InlineComposer } from "./feed/InlineComposer"
-import { useEntranceAnimation } from "./useEntranceAnimation"
 import { useFeedScrollTopStore } from "./feed/feedScrollStore"
 import { useFeedLiveStore } from "../data/feedLiveStore"
 import { clearsPendingAtOffset } from "../data/feedLiveModel"
 import { dedupeById } from "../primitives/listKeys"
 import { NewPostsPill } from "./feed/NewPostsPill"
-import { POST_CARD_RHYTHM } from "../primitives/postCardRhythm"
+import { PostRowSkeleton } from "./post/PostRowSkeleton"
 import {
-  FEED_ROW_ENTER_MS,
   POST_LIST_END_REACHED_THRESHOLD,
   buildFeedHeaderModel,
-  createFeedEntranceTracker,
   feedFooterState,
   feedViewState,
-  type FeedEntranceTracker,
 } from "./feedModel"
-
-const HEADER_ENTER_RISE = 14
-const ROW_ENTER_RISE = 22
-const ROW_ENTER_SCALE_FROM = 0.975
-
-function FeedPostRow({
-  postId,
-  entrance,
-  reducedMotion,
-  children,
-}: {
-  postId: string
-  entrance: FeedEntranceTracker
-  reducedMotion: boolean | null
-  children: React.ReactNode
-}) {
-  const [wasShown] = useState(() => entrance.hasShown(postId))
-  const progress = useRef(new Animated.Value(wasShown ? 1 : 0)).current
-
-  useEffect(() => {
-    if (reducedMotion == null) return
-    const plan = wasShown ? { animate: false, delay: 0 } : entrance.claim(postId, Date.now())
-    if (!plan.animate || reducedMotion) {
-      progress.stopAnimation()
-      progress.setValue(1)
-      return
-    }
-    progress.setValue(0)
-    Animated.timing(progress, {
-      toValue: 1,
-      delay: plan.delay,
-      duration: FEED_ROW_ENTER_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: Platform.OS !== "web",
-    }).start()
-    return () => {
-      progress.stopAnimation()
-    }
-  }, [entrance, postId, progress, reducedMotion, wasShown])
-
-  return (
-    <Animated.View
-      style={{
-        opacity: progress,
-        transform: [
-          { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [ROW_ENTER_RISE, 0] }) },
-          { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [ROW_ENTER_SCALE_FROM, 1] }) },
-        ],
-      }}
-    >
-      {children}
-    </Animated.View>
-  )
-}
-
-function FeedSkeleton() {
-  const styles = useStyles()
-  return (
-    <View style={styles.skeletonCard}>
-      <View style={styles.skeletonAvatar} />
-      <View style={styles.skeletonCopy}>
-        <View style={[styles.skeletonLine, { width: "42%" }]} />
-        <View style={[styles.skeletonLine, styles.skeletonLineWide]} />
-        <View style={[styles.skeletonLine, styles.skeletonLineShort]} />
-      </View>
-    </View>
-  )
-}
-
-function FeedRowSeparator() {
-  const styles = useStyles()
-  return POST_SURFACE === "flat" ? null : <View style={styles.rowSeparator} />
-}
 
 const NO_POSTS: readonly PostDTO[] = []
 
@@ -122,20 +38,12 @@ export function FeedBody() {
   const styles = useStyles()
   const refreshSpinner = useRefreshControlProps()
   const { isAuthenticated } = useAuthState()
-  const layout = useLayoutMode()
-  const isExpanded = layout === "expanded"
+  const isExpanded = useLayoutMode() === "expanded"
   const feed = useHomeFeed()
   useFeedRealtime()
   const pendingNewPosts = useFeedLiveStore((s) => s.pendingNewPostIds.length)
-  const entranceStyle = useEntranceAnimation({
-    from: { translateY: HEADER_ENTER_RISE },
-    duration: FEED_ROW_ENTER_MS,
-  })
-  const [entrance] = useState(createFeedEntranceTracker)
-  const reducedMotion = useReducedMotion()
   const { t } = useT("home-feed")
-  const headerModel = buildFeedHeaderModel({ isAuthenticated, layout }, t)
-  const composeLabel = useT("nav").t("title.post_composer")
+  const headerModel = buildFeedHeaderModel({ isAuthenticated }, t)
   const posts = useMemo(
     () => dedupeById(feed.data?.pages.flatMap((page) => page.items) ?? []),
     [feed.data],
@@ -146,7 +54,7 @@ export function FeedBody() {
     postCount: posts.length,
   })
 
-  const openComposer = useCallback(() => useNavStore.getState().push({ kind: "composer" }), [])
+  const findPeople = useCallback(() => useNavStore.getState().push({ kind: "people" }), [])
   const requireAuth = useRequireAuth()
   const signIn = useCallback(() => requireAuth(() => undefined), [requireAuth])
   const refetch = feed.refetch
@@ -191,50 +99,31 @@ export function FeedBody() {
     listRef.current?.scrollToOffset?.({ offset: 0, animated: true })
   }, [scrollTopRequestId])
 
-  const renderItem = useCallback(
-    ({ item }: { item: PostDTO }) => (
-      <FeedPostRow postId={item.id} entrance={entrance} reducedMotion={reducedMotion}>
-        <PostCard post={item} />
-      </FeedPostRow>
-    ),
-    [entrance, reducedMotion],
-  )
-
-  const headerStyle = useMemo(() => [entranceStyle, styles.headerInset], [entranceStyle, styles])
-  const emptyStyle = useMemo(() => [styles.list, styles.headerInset, styles.emptyFill], [styles])
-  const footerStyle = useMemo(() => [styles.footer, styles.headerInset], [styles])
+  const renderItem = useCallback(({ item }: { item: PostDTO }) => <PostCard post={item} />, [])
 
   const header = useMemo(
     () => (
-      <Animated.View style={headerStyle}>
-        <View style={styles.header}>
+      <View>
+        <View style={[styles.header, styles.inset]}>
           <Text variant="title1" accessibilityRole="header">
             {headerModel.title}
           </Text>
-          <View style={styles.headerActions}>
-            {headerModel.showComposer ? (
-              <HeaderIconButton icon="Plus" label={composeLabel} onPress={openComposer} />
-            ) : null}
-            <HeaderProfileButton />
-          </View>
+          <HeaderProfileButton />
         </View>
-        {headerModel.showInlineComposer ? <InlineComposer /> : null}
-      </Animated.View>
+        {headerModel.showLauncher ? (
+          <View style={styles.inset}>
+            <InlineComposer />
+          </View>
+        ) : null}
+        <View style={styles.rule} />
+      </View>
     ),
-    [
-      headerStyle,
-      styles,
-      headerModel.title,
-      headerModel.showComposer,
-      headerModel.showInlineComposer,
-      composeLabel,
-      openComposer,
-    ],
+    [styles, headerModel.title, headerModel.showLauncher],
   )
 
   const empty = useMemo(
     () => (
-      <View style={emptyStyle}>
+      <View style={styles.emptyFill}>
         {state === "loading" ? (
           <View
             accessible
@@ -242,68 +131,64 @@ export function FeedBody() {
             accessibilityLabel={t("feed.loading")}
             accessibilityState={{ busy: true }}
           >
-            <FeedSkeleton />
-            <FeedSkeleton />
-            <FeedSkeleton />
+            <PostRowSkeleton />
+            <PostRowSkeleton />
+            <PostRowSkeleton />
           </View>
         ) : null}
         {state === "error" && isAuthenticated ? (
-          <FeedNotice
-            icon="CloudOff"
+          <EmptyState
+            kind="error"
+            icon={iconMap.CloudOff}
             title={t("feed.error_title")}
             body={t("feed.error_body")}
-            actionLabel={t("feed.retry")}
-            onAction={() => void refetch()}
+            onRetry={() => void refetch()}
           />
         ) : null}
         {state === "empty" && isAuthenticated ? (
-          <FeedNotice
-            plain
-            icon="Leaf"
+          <EmptyState
             title={t("feed.empty_ready_title")}
             body={t("feed.empty_ready_body")}
+            cta={{ label: t("feed.empty_ready_cta"), onPress: findPeople }}
           />
         ) : null}
         {!isAuthenticated && (state === "empty" || state === "error") ? (
-          <FeedNotice
-            plain
-            icon="MessageCircle"
+          <EmptyState
             title={t("feed.empty_title")}
-            link={{
-              before: t("feed.empty_body_before"),
-              label: t("feed.empty_body_link"),
-              after: t("feed.empty_body_after"),
-              onPress: signIn,
-            }}
+            body={t("feed.empty_body")}
+            cta={{ label: t("feed.empty_body_link"), onPress: signIn }}
           />
         ) : null}
       </View>
     ),
-    [state, isAuthenticated, t, refetch, signIn, emptyStyle],
+    [state, isAuthenticated, t, refetch, signIn, findPeople, styles],
   )
 
   const footer = useMemo(
     () => (
-      <View style={footerStyle}>
-        {footerState === "loading-more" ? <FeedSkeleton /> : null}
+      <View>
+        {footerState === "loading-more" ? <PostRowSkeleton /> : null}
         {footerState === "load-more-failed" ? (
-          <FeedNotice
-            icon="CloudOff"
-            title={t("feed.load_more_error")}
-            body={t("feed.error_body")}
-            actionLabel={t("feed.retry")}
-            onAction={loadMore}
-          />
+          <View style={styles.inset}>
+            <EmptyState
+              kind="error"
+              variant="inline"
+              icon={iconMap.CloudOff}
+              title={t("feed.load_more_error")}
+              body={t("feed.error_body")}
+              onRetry={loadMore}
+            />
+          </View>
         ) : null}
         {footerState === "caught-up" ? (
-          <View style={styles.caughtUp}>
-            <Text variant="captionStrong" style={styles.caughtUpText}>{t("feed.caught_up")}</Text>
-          </View>
+          <Text variant="footnote" style={styles.caughtUp}>
+            {t("feed.caught_up")}
+          </Text>
         ) : null}
         {promoHeight > 0 ? null : <View style={styles.bottomPad} />}
       </View>
     ),
-    [footerState, loadMore, promoHeight, t, footerStyle, styles],
+    [footerState, loadMore, promoHeight, t, styles],
   )
 
   const contentStyle = useMemo(
@@ -316,41 +201,31 @@ export function FeedBody() {
   )
 
   const refresh = useMemo(
-    () => (
-      <RefreshControl refreshing={refreshing} onRefresh={onRefresh} {...refreshSpinner} />
-    ),
+    () => <RefreshControl refreshing={refreshing} onRefresh={onRefresh} {...refreshSpinner} />,
     [refreshing, onRefresh, refreshSpinner],
   )
 
-  const fadeStyle = useMemo(
-    () => [styles.scrollFade, { bottom: promoHeight }],
-    [promoHeight, styles],
-  )
-
-  const list = (
-    <FlatList
-      ref={listRef}
-      style={styles.scroll}
-      contentContainerStyle={contentStyle}
-      data={state === "loaded" ? posts : NO_POSTS}
-      keyExtractor={postKeyExtractor}
-      renderItem={renderItem}
-      ItemSeparatorComponent={FeedRowSeparator}
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty}
-      ListFooterComponent={footer}
-      showsVerticalScrollIndicator={false}
-      onEndReached={loadMore}
-      onEndReachedThreshold={POST_LIST_END_REACHED_THRESHOLD}
-      onScroll={onListScroll}
-      scrollEventThrottle={16}
-      refreshControl={refresh}
-    />
-  )
+  const fadeStyle = useMemo(() => [styles.scrollFade, { bottom: promoHeight }], [promoHeight, styles])
 
   return (
     <View style={styles.scrollHost}>
-      {list}
+      <FlatList
+        ref={listRef}
+        style={styles.scroll}
+        contentContainerStyle={contentStyle}
+        data={state === "loaded" ? posts : NO_POSTS}
+        keyExtractor={postKeyExtractor}
+        renderItem={renderItem}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        ListFooterComponent={footer}
+        showsVerticalScrollIndicator={false}
+        onEndReached={loadMore}
+        onEndReachedThreshold={POST_LIST_END_REACHED_THRESHOLD}
+        onScroll={onListScroll}
+        scrollEventThrottle={16}
+        refreshControl={refresh}
+      />
       <NewPostsPill count={pendingNewPosts} onPress={showNewPosts} />
       {isExpanded && IS_WEB ? <View pointerEvents="none" style={fadeStyle} /> : null}
     </View>
@@ -361,7 +236,7 @@ const IS_WEB = Platform.OS === "web"
 
 const FEED_SCROLL_FADE_HEIGHT = 24
 /** Gap kept between the last row and the floating app-promo card the list pads itself above. */
-const PROMO_CLEARANCE = 14
+const PROMO_CLEARANCE = 16
 const EMPTY_FILL_MIN_HEIGHT = 300
 const webScrollFade = (t: Theme): ViewStyle =>
   IS_WEB
@@ -374,28 +249,15 @@ const useStyles = makeThemedStyles((t) => ({
   scroll: { flex: 1, backgroundColor: t.colors.bg },
   scrollHost: { flex: 1 },
   scrollFade: { position: "absolute", left: 0, right: 0, height: FEED_SCROLL_FADE_HEIGHT, ...webScrollFade(t) },
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: POST_SURFACE === "flat" ? 0 : 14,
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["10"],
-  },
+  content: { flexGrow: 1, paddingTop: t.space["2"], paddingBottom: t.space["10"] },
   contentExpanded: { paddingTop: t.space["4"] },
-  headerInset: { paddingHorizontal: POST_SURFACE === "flat" ? POST_CARD_RHYTHM.rowPaddingH : 0 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: HEADER_CONTROL_SIZE, marginBottom: t.space["3"] },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: t.space["2"] },
-  list: { gap: POST_SURFACE === "flat" ? 0 : t.space["3"] },
+  inset: { paddingHorizontal: t.space["4"] },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: HEADER_CONTROL_SIZE },
+  rule: Platform.OS === "web"
+    ? { height: 1, backgroundColor: t.colors.separator }
+    : { height: StyleSheet.hairlineWidth, backgroundColor: t.colors.separator },
   emptyFill: { flexGrow: 1, minHeight: EMPTY_FILL_MIN_HEIGHT },
-  skeletonCard: { flexDirection: "row", gap: POST_CARD_RHYTHM.gutterGap, paddingVertical: POST_CARD_RHYTHM.rowPaddingTop },
-  skeletonAvatar: { width: POST_CARD_RHYTHM.avatar, height: POST_CARD_RHYTHM.avatar, borderRadius: POST_CARD_RHYTHM.avatar / 2, backgroundColor: t.colors.fill },
-  skeletonCopy: { flex: 1, gap: t.space["2"], paddingTop: t.space["1"] },
-  skeletonLine: { height: 10, borderRadius: t.radius.xs, backgroundColor: t.colors.fill },
-  skeletonLineWide: { width: "88%" },
-  skeletonLineShort: { width: "62%" },
-  rowSeparator: { height: t.space["3"] },
-  footer: { gap: t.space["3"] },
-  caughtUp: { alignItems: "center", paddingVertical: t.space["4"] },
-  caughtUpText: { color: t.colors.text3 },
+  caughtUp: { textAlign: "center", paddingVertical: t.space["6"], color: t.colors.text3 },
   bottomPad: { height: t.space["8"] },
 }))
 

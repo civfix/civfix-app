@@ -5,6 +5,7 @@ import { FALLBACK_LOCALE } from "../i18n/resolveLocale"
 import type { AnchorRect } from "./menuMotionModel"
 import { resolveBandLeft } from "./messageContextMenuLayout"
 import { MIN_TOUCH_TARGET } from "../theme/touchTarget"
+import { ICON_SIZE } from "../typography/Icon"
 
 export type PostActionKey = "like" | "repost" | "comment" | "save" | "share"
 
@@ -24,7 +25,7 @@ export interface PostActionCallbacks {
   onShare?: (path: string) => void
 }
 
-export type PostActionVariant = "timeline" | "card" | "focal" | "reply"
+export type PostActionVariant = "timeline" | "reply"
 
 export interface PostActionLayout {
   keys: readonly PostActionKey[]
@@ -38,57 +39,37 @@ export interface PostActionLayout {
   trailing?: PostActionKey
 }
 
-const CARD_KEYS: readonly PostActionKey[] = ["like", "repost", "comment", "save", "share"]
-const REPLY_KEYS: readonly PostActionKey[] = ["like", "repost", "comment", "share"]
-const TIMELINE_KEYS: readonly PostActionKey[] = ["comment", "repost", "like", "save"]
+/**
+ * The post row's actions, in the order a reader uses them. Save is private and rare, so it lives in the
+ * post's ⋯ menu instead of costing every row a fifth glyph and a public count nobody acts on.
+ */
+const TIMELINE_KEYS: readonly PostActionKey[] = ["comment", "repost", "like", "share"]
+/** A reply is conversation, not broadcast: answer it or acknowledge it; copy its link from the menu. */
+const REPLY_KEYS: readonly PostActionKey[] = ["comment", "like"]
 
 export function postActionLayout(variant: PostActionVariant): PostActionLayout {
-  switch (variant) {
-    case "timeline":
-      return {
-        keys: TIMELINE_KEYS,
-        glyphSize: 18,
-        gap: space["1"],
-        justify: "flex-start",
-        minHeight: MIN_TOUCH_TARGET,
-        showCounts: true,
-        haloSize: 34,
-        target: { minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET },
-        trailing: "share",
-      }
-    case "focal":
-      return {
-        keys: CARD_KEYS,
-        glyphSize: 21,
-        gap: space.hair,
-        justify: "space-between",
-        minHeight: 48,
-        showCounts: false,
-        haloSize: 38,
-        target: { minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET },
-      }
-    case "reply":
-      return {
-        keys: REPLY_KEYS,
-        glyphSize: 17,
-        gap: space["2"],
-        justify: "flex-start",
-        minHeight: 32,
-        showCounts: true,
-        haloSize: 28,
-        target: { minWidth: 32, minHeight: 32 },
-      }
-    case "card":
-      return {
-        keys: CARD_KEYS,
-        glyphSize: 19,
-        gap: space.hair,
-        justify: "space-between",
-        minHeight: MIN_TOUCH_TARGET,
-        showCounts: true,
-        haloSize: 34,
-        target: { minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET },
-      }
+  if (variant === "reply") {
+    return {
+      keys: REPLY_KEYS,
+      glyphSize: ICON_SIZE.sm,
+      gap: space["2"],
+      justify: "flex-start",
+      minHeight: MIN_TOUCH_TARGET,
+      showCounts: true,
+      haloSize: 32,
+      target: { minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET },
+    }
+  }
+  return {
+    keys: TIMELINE_KEYS,
+    glyphSize: ICON_SIZE.md,
+    gap: space["4"],
+    justify: "flex-start",
+    minHeight: MIN_TOUCH_TARGET,
+    showCounts: true,
+    haloSize: 36,
+    target: { minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET },
+    trailing: "share",
   }
 }
 
@@ -177,10 +158,12 @@ export function positionPostActionMenu(
   }
 }
 
-export const POST_ACTION_POP_MS = 280
+/** Counts stay exact where a neighborhood feed lives ("1,204"); only five-digit counts shorten ("12K"). */
+const POST_COUNT_COMPACT_FROM = 10_000
 
 export function formatPostActionCount(value: number, locale: string = FALLBACK_LOCALE): string {
-  return formatCount(Math.max(0, Math.trunc(value)), locale, { compact: true })
+  const whole = Math.max(0, Math.trunc(value))
+  return formatCount(whole, locale, { compact: whole >= POST_COUNT_COMPACT_FROM })
 }
 
 /** The post's own detail route: what Share links to and where a sign-in started here returns. */
@@ -191,10 +174,10 @@ export function postDetailPath(postId: string): string {
 export function buildPostActionModel(
   input: { postId: string; counts: PostCounts; viewer: PostViewer },
   callbacks: PostActionCallbacks = {},
-  options?: { omit?: readonly PostActionKey[] },
+  options?: { omit?: readonly PostActionKey[]; locale?: string },
 ): PostActionModel[] {
   const sharePath = postDetailPath(input.postId)
-  const countLabel = (value: number) => value > 0 ? formatPostActionCount(value) : null
+  const countLabel = (value: number) => value > 0 ? formatPostActionCount(value, options?.locale) : null
   const all: PostActionModel[] = [
     { key: "like", countLabel: countLabel(input.counts.likes), active: input.viewer.liked,
       onPress: callbacks.onLike ? () => callbacks.onLike?.(input.viewer.liked) : undefined },
@@ -202,7 +185,7 @@ export function buildPostActionModel(
       onPress: callbacks.onRepost ? () => callbacks.onRepost?.(input.viewer.reposted) : undefined },
     { key: "comment", countLabel: countLabel(input.counts.replies), active: false,
       onPress: callbacks.onComment },
-    { key: "save", countLabel: countLabel(input.counts.saves), active: input.viewer.saved,
+    { key: "save", countLabel: null, active: input.viewer.saved,
       onPress: callbacks.onSave ? () => callbacks.onSave?.(input.viewer.saved) : undefined },
     { key: "share", countLabel: null, active: false, sharePath,
       onPress: callbacks.onShare ? () => callbacks.onShare?.(sharePath) : undefined },

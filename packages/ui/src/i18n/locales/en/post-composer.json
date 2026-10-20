@@ -3,30 +3,29 @@
   "section": {
     "events": "Your events",
     "reports": "Your reports",
-    "show_more": "Show more",
-    "show_more_count": "Show more ({{count}})",
-    "show_fewer": "Show fewer"
+    "show_more": "Show more"
   },
   "pills": {
     "event": "Event",
     "report": "Report",
     "event_a11y": "Attach an event",
-    "report_a11y": "Attach a report"
+    "report_a11y": "Attach a report",
+    "photo": "Photo"
   },
   "empty_events": "Events you attend or host will appear here.",
   "empty_reports": "Reports you file will appear here.",
   "mode": {
     "post": {
       "title": "New post",
-      "placeholder": "Share an update with your neighborhood..."
+      "placeholder": "Share an update with neighbors…"
     },
     "reply": {
       "title": "Reply",
-      "placeholder": "Write a reply..."
+      "placeholder": "Write a reply…"
     },
     "quote": {
       "title": "Quote post",
-      "placeholder": "Add your take..."
+      "placeholder": "Add a comment…"
     }
   },
   "quote": {
@@ -39,10 +38,10 @@
   },
   "input_a11y": "Post message",
   "close_a11y": "Close composer",
-  "submit_error": "Post couldn't be published. Try again.",
+  "submit_error": "Couldn't publish the post. Try again.",
   "media_dropped": "Some attachments didn't finish uploading. Add them again.",
   "reply": {
-    "placeholder_named": "Post your reply",
+    "placeholder_named": "Write a reply…",
     "context": "Replying to {{handle}}",
     "signed_out": "Sign in to reply",
     "attach_a11y": "Add to your reply",
@@ -61,10 +60,11 @@
     "dismiss": "Dismiss"
   },
   "post_as": {
-    "label": "Post as",
+    "label": "Posting as",
     "personal": "You",
     "a11y": "Post as {{name}}",
     "group_a11y": "Choose who this post is from"
   },
-  "submit_error_restored": "Your post couldn't be published. Your draft is saved in the composer."
+  "submit_error_restored": "Your post couldn't be published. Your draft is saved in the composer.",
+  "launcher_a11y": "Write a post"
 }

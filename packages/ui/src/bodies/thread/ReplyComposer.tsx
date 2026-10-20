@@ -35,8 +35,10 @@ import type { CleanupDTO, LinkedEventRef, PostDTO, ReportDTO } from "@civfix/con
 import { POST_BODY_MAX } from "@civfix/contract"
 import { focusRingProps, makeThemedStyles, space, useLayoutMode, useTheme, webInputReset, inputFocusedStyle, MIN_TOUCH_TARGET } from "../../theme"
 import { useReducedMotion } from "../../theme/useReducedMotion"
-import { Text, Icon, iconMap } from "../../typography"
+import { Text, iconMap } from "../../typography"
 import { Avatar } from "../../primitives/Avatar"
+import { Button } from "../../primitives/Button"
+import { IconButton } from "../../primitives/IconButton"
 import { ComposerModeBar } from "../../primitives/ComposerModeBar"
 import { ComposerThumbs } from "../../primitives/ComposerThumbs"
 import { MentionAutocomplete, type MentionCandidate } from "../../primitives/MentionAutocomplete"
@@ -525,54 +527,30 @@ function ReplyToolsRow({
   onSend: () => void
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("post-composer")
-  // NO flexWrap: two fixed-width controls + a flex spacer cannot wrap at any width in any locale, so the
-  // bar's height stays predictable.
   return (
     <View style={styles.toolsRow}>
-      <Pressable
+      <IconButton
         ref={plusRef}
-        accessibilityRole="button"
+        icon={iconMap.Plus}
         accessibilityLabel={t("reply.attach_a11y")}
-        accessibilityState={{ disabled: !canAttach }}
         disabled={!canAttach}
         onPress={onAttach}
-        hitSlop={6}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.plus,
-          !canAttach ? styles.plusDisabled : null,
-          pressed ? styles.pressed : null,
-        ]}
-      >
-        <Icon
-          icon={iconMap.Plus}
-          size="md"
-          color={canAttach ? th.colors.action : th.colors.text3}
-        />
-      </Pressable>
+        style={styles.plus}
+      />
       <View style={styles.toolsSpacer} />
       {remaining <= COUNTER_VISIBLE_AT ? (
-        <Text variant="caption" style={[styles.counter, remaining <= COUNTER_URGENT_AT ? styles.counterUrgent : null]}>
+        <Text variant="caption" numeric style={[styles.counter, remaining <= COUNTER_URGENT_AT ? styles.counterUrgent : null]}>
           {t("reply.chars_left", { count: remaining })}
         </Text>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        label={t("action.reply")}
+        size="compact"
         onPress={onSend}
-        disabled={submitDisabled}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.replyPill,
-          submitDisabled ? styles.replyPillDisabled : null,
-          pressed ? styles.pressed : null,
-        ]}
-      >
-        <Text variant="headline" style={[styles.replyLabel, submitDisabled ? styles.replyLabelDisabled : null]}>
-          {pending ? t("action.posting") : t("action.reply")}
-        </Text>
-      </Pressable>
+        loading={pending}
+        disabled={submitDisabled && !pending}
+      />
     </View>
   )
 }
@@ -653,7 +631,7 @@ const useStyles = makeThemedStyles((t) => ({
   // of the browser's default blue outline.
   inputFocused: inputFocusedStyle(t),
   toolsRow: {
-    height: 36,
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: "row",
     alignItems: "center",
   },
@@ -661,41 +639,14 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
   },
   plus: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.fill,
-    flexShrink: 0,
-  },
-  plusDisabled: {
-    opacity: 0.45,
+    marginLeft: -t.space["3"],
   },
   counter: {
     marginRight: t.space["3"],
     color: t.colors.text3,
   },
   counterUrgent: {
-    color: t.colors.action,
-  },
-  replyPill: {
-    height: 36,
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.action,
-    flexShrink: 0,
-  },
-  replyPillDisabled: {
-    backgroundColor: t.colors.fill,
-  },
-  replyLabel: {
-    color: t.colors.onAction,
-  },
-  replyLabelDisabled: {
-    color: t.colors.text3,
+    color: t.colors.danger,
   },
   error: {
     color: t.colors.danger,

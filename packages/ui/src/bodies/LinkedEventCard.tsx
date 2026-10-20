@@ -14,11 +14,11 @@ import { Text, Icon, iconMap } from "../typography"
 import { Avatar } from "../primitives/Avatar"
 import { RsvpPill } from "../primitives/RsvpPill"
 import { DateTile } from "../primitives/DateBadge"
+import { CheckboxBox } from "../primitives/CheckboxBox"
 import { useCleanup, useCleanupAttendees, useJoinCleanup } from "../data"
 import { useLocale, useT, useViewerTimeZone } from "../i18n"
 import {
   buildLinkedEventCardModel,
-  buildLinkedEventCardTargetPlan,
   visibleAttendeeSlots,
   type LinkedEventCardModel,
 } from "./linkedEventCardModel"
@@ -170,7 +170,6 @@ export function LinkedEventCard({
     [event, t, locale, timeZone, viewerTimeZone, address, liveGoing, joined, attendees, showControls],
   )
   const isList = layout === "list"
-  const targets = buildLinkedEventCardTargetPlan()
 
   const card = (
     <View
@@ -178,6 +177,7 @@ export function LinkedEventCard({
         styles.card,
         isList ? styles.cardList : styles.cardStrip,
         selectable && selected ? styles.selected : null,
+        onRemove ? styles.cardRemovable : null,
       ]}
     >
       <Pressable
@@ -201,27 +201,15 @@ export function LinkedEventCard({
           <Text variant="headline" numberOfLines={2} style={styles.title}>
             {model.title}
           </Text>
-          <Text variant="caption" color={th.colors.text2} numberOfLines={1}>
+          <Text variant="footnote" numeric numberOfLines={1}>
             {model.scheduleLabel}
           </Text>
-          <View style={styles.locationRow}>
-            <Icon icon={iconMap.MapPin} size="sm" color={th.colors.text2} />
-            <Text
-              variant="caption"
-              color={th.colors.text2}
-              numberOfLines={1}
-              style={styles.location}
-            >
-              {model.locationLabel}
-            </Text>
-          </View>
+          <Text variant="footnote" numberOfLines={1}>
+            {model.locationLabel}
+          </Text>
         </View>
 
-        {selectable ? (
-          <View style={[styles.check, selected ? styles.checkSelected : null]}>
-            {selected ? <Icon icon={iconMap.Check} size="sm" color={th.colors.onAction} /> : null}
-          </View>
-        ) : null}
+        {selectable ? <CheckboxBox checked={selected} /> : null}
       </Pressable>
 
       {showControls ? (
@@ -245,11 +233,9 @@ export function LinkedEventCard({
         accessibilityRole="button"
         accessibilityLabel={model.removeAccessibilityLabel}
         {...focusRingProps}
-        style={({ pressed }) => [styles.removeButton, targets.removeTarget, pressed ? styles.pressed : null]}
+        style={({ pressed }) => [styles.removeButton, webCursor(false), pressed ? styles.pressed : null]}
       >
-        <View style={[styles.removeVisual, targets.removeVisual]}>
-          <Icon icon={iconMap.Close} size="sm" color={th.colors.surface} />
-        </View>
+        <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
       </Pressable>
     </View>
   )
@@ -257,7 +243,8 @@ export function LinkedEventCard({
 
 const useStyles = makeThemedStyles((t) => ({
   card: {
-    padding: t.space["3"],
+    paddingHorizontal: t.space["3"],
+    paddingVertical: t.space["3"],
     borderRadius: t.radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.colors.separator,
@@ -269,13 +256,14 @@ const useStyles = makeThemedStyles((t) => ({
   cardList: {
     width: "100%",
   },
+  cardRemovable: {
+    paddingRight: MIN_TOUCH_TARGET,
+  },
   selected: {
-    borderWidth: 1.5,
     borderColor: t.colors.action,
-    backgroundColor: t.colors.fill,
   },
   eventTarget: {
-    minHeight: 68,
+    minHeight: 40,
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
@@ -285,24 +273,15 @@ const useStyles = makeThemedStyles((t) => ({
     opacity: 0.86,
   },
   pressed: {
-    opacity: 0.82,
-    transform: [{ scale: 0.985 }],
+    opacity: 0.72,
   },
   body: {
     flex: 1,
     minWidth: 0,
-    gap: t.space["1"],
+    gap: t.space.hair,
   },
   title: {
     ...t.type.headline,
-  },
-  locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-  },
-  location: {
-    flex: 1,
   },
   footerRow: {
     minHeight: MIN_TOUCH_TARGET,
@@ -355,21 +334,6 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
     fontFamily: t.fontFamily.bodySemiBold,
   },
-  check: {
-    width: 24,
-    height: 24,
-    flexShrink: 0,
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-    backgroundColor: t.colors.surface,
-  },
-  checkSelected: {
-    borderColor: t.colors.action,
-    backgroundColor: t.colors.action,
-  },
   removeWrap: {
     position: "relative",
   },
@@ -379,17 +343,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   removeButton: {
     position: "absolute",
-    top: -t.space["4"],
-    right: -t.space["4"],
+    top: 0,
+    bottom: 0,
+    right: 0,
+    width: MIN_TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
-  },
-  removeVisual: {
-    borderRadius: t.radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: t.colors.surface,
-    backgroundColor: t.colors.text,
   },
 }))

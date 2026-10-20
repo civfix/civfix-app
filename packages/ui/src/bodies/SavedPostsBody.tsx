@@ -1,19 +1,20 @@
 import React from "react"
-import { Pressable } from "react-native"
+import { View } from "react-native"
 import type { PostDTO } from "@civfix/contract"
-import { makeThemedStyles, focusRingProps } from "../theme"
-import { Text } from "../typography"
+import { makeThemedStyles } from "../theme"
+import { iconMap } from "../typography"
 import { useSaves } from "../data/hooks/posts"
 import { useT } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
+import { EmptyState } from "../primitives/StateView"
 import { PostCard } from "./PostCard"
 import { POST_LIST_END_REACHED_THRESHOLD } from "./feedModel"
+import { PostRowSkeleton } from "./post/PostRowSkeleton"
 import { ProfileTimelineLane } from "./profile/ProfileTimelineLane"
-import { useSectionStyles } from "./profile/sectionStyles"
 
+/** The reader's saved posts, drawn with the feed's own row; more load as the list nears its end. */
 export function SavedPostsBody() {
   const styles = useStyles()
-  const sectionStyles = useSectionStyles()
   const { t } = useT("home-feed")
   const { FlatList } = useScrollHost()
   const query = useSaves()
@@ -21,41 +22,37 @@ export function SavedPostsBody() {
     () => (query.data?.pages ?? []).flatMap((page) => page.items),
     [query.data],
   )
-  const { fetchNextPage, hasNextPage, isFetchingNextPage } = query
+  const { fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError, refetch } = query
   const loadMore = React.useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
   }, [fetchNextPage, hasNextPage, isFetchingNextPage])
 
-  const renderItem = React.useCallback(
-    ({ item }: { item: PostDTO }) => <PostCard post={item} />,
-    [],
-  )
+  const renderItem = React.useCallback(({ item }: { item: PostDTO }) => <PostCard post={item} />, [])
   const keyExtractor = React.useCallback((item: PostDTO) => item.id, [])
 
-  const empty = (
-    <>
-      {query.isLoading ? <Text style={styles.state}>{t("saved.loading")}</Text> : null}
-      {query.isError ? <Text style={styles.state}>{t("saved.error")}</Text> : null}
-      {!query.isLoading && !query.isError ? <Text style={styles.state}>{t("saved.empty")}</Text> : null}
-    </>
+  const empty = query.isLoading ? (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={t("saved.loading")}>
+      <PostRowSkeleton />
+      <PostRowSkeleton />
+    </View>
+  ) : query.isError ? (
+    <EmptyState
+      kind="error"
+      icon={iconMap.CloudOff}
+      title={t("saved.error")}
+      body={t("feed.error_body")}
+      onRetry={() => void refetch()}
+    />
+  ) : (
+    <EmptyState icon={iconMap.Bookmark} title={t("saved.empty_title")} body={t("saved.empty")} />
   )
 
-  const footer = hasNextPage ? (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: isFetchingNextPage }}
-      disabled={isFetchingNextPage}
-      {...focusRingProps}
-      style={({ pressed }) => [
-        sectionStyles.loadMore,
-        pressed ? sectionStyles.loadMorePressed : null,
-      ]}
-      onPress={loadMore}
-    >
-      <Text variant="footnoteStrong" style={sectionStyles.loadMoreText}>
-        {isFetchingNextPage ? t("thread.loading") : t("saved.load_more")}
-      </Text>
-    </Pressable>
+  const footer = isFetchingNextPage ? (
+    <PostRowSkeleton />
+  ) : isFetchNextPageError ? (
+    <View style={styles.inset}>
+      <EmptyState kind="error" variant="inline" title={t("saved.load_more_error")} onRetry={loadMore} />
+    </View>
   ) : null
 
   return (
@@ -77,6 +74,6 @@ export function SavedPostsBody() {
 
 const useStyles = makeThemedStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.bg },
-  content: { flexGrow: 1, paddingBottom: t.space["4"] },
-  state: { paddingVertical: t.space["6"], paddingHorizontal: t.space["4"], textAlign: "center", color: t.colors.text3 },
+  content: { flexGrow: 1, paddingBottom: t.space["8"] },
+  inset: { paddingHorizontal: t.space["4"] },
 }))

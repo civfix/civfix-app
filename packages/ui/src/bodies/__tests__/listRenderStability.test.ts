@@ -58,17 +58,6 @@ describe("FeedBody hands the FlatList stable props", () => {
     expect(SRC).not.toContain("useTheme")
   })
 
-  it("keeps the entrance style STABLE, or the header memo below it is dead on arrival", () => {
-    const entrance = read("../useEntranceAnimation.ts")
-    expect(SRC).toContain("const entranceStyle = useEntranceAnimation({")
-    expect(entrance).toMatch(/^ {2}return useMemo\(\(\) => \{/m)
-    expect(entrance).toContain("}, [progress, scale, translateY])")
-    expect(entrance).not.toMatch(/^ {2}return \{/m)
-    expect(SRC).toContain(
-      "const headerStyle = useMemo(() => [entranceStyle, styles.headerInset], [entranceStyle, styles])",
-    )
-  })
-
   it("memoizes every element slot and every composed style array", () => {
     for (const slot of ["header", "empty", "footer"]) {
       expect(SRC, `${slot} is rebuilt per render`).toMatch(
@@ -77,19 +66,11 @@ describe("FeedBody hands the FlatList stable props", () => {
     }
     expect(SRC).toContain("contentContainerStyle={contentStyle}")
     expect(SRC).toContain("refreshControl={refresh}")
-    expect(SRC).toContain(
-      "const emptyStyle = useMemo(() => [styles.list, styles.headerInset, styles.emptyFill], [styles])",
-    )
-    expect(SRC).toContain(
-      "const footerStyle = useMemo(() => [styles.footer, styles.headerInset], [styles])",
-    )
+    expect(SRC).toContain("const renderItem = useCallback(({ item }: { item: PostDTO }) => <PostCard post={item} />, [])")
   })
 
-  it("gives the header's only control a stable press handler, never an inline arrow", () => {
-    expect(SRC).toContain(
-      'const openComposer = useCallback(() => useNavStore.getState().push({ kind: "composer" }), [])',
-    )
-    expect(SRC).toContain("onPress={openComposer}")
+  it("hands its controls stable press handlers, never an inline arrow", () => {
+    expect(SRC).toContain('const findPeople = useCallback(() => useNavStore.getState().push({ kind: "people" }), [])')
     expect(SRC).not.toMatch(/onPress=\{\(\) =>/)
   })
 
@@ -146,7 +127,10 @@ describe("LinkedEventCard does not fetch a roster per feed row", () => {
 
   it("the THREAD's single focal card opts in - one roster per screen, not one per row", () => {
     const focal = code(read("../thread/ThreadFocalPost.tsx"))
-    expect(focal).toMatch(/<LinkedEventCard\s+event=\{post\.event\}\s+layout="list"\s+variant="detail"/)
+    expect(focal).toContain('eventVariant="detail"')
+    const attachments = code(read("../post/PostAttachments.tsx"))
+    expect(attachments).toMatch(/<LinkedEventCard[\s\S]*?variant=\{eventVariant\}/)
+    expect(attachments).toContain('eventVariant = "feed"')
   })
 
   it("the list-scale rows stay on the default feed variant", () => {

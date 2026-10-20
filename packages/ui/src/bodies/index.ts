@@ -48,8 +48,6 @@ export type { ThreadReplyRowProps } from "./thread/ThreadReplyRow"
 export type { ReplyComposerProps, ReplyComposerHandle } from "./thread/ReplyComposer"
 export type { ReplyDraft, ReplyDraftState } from "./thread/replyDraftStore"
 export type {
-  FocalPostStat,
-  FocalPostStatKey,
   ReplyComposerHeightPlan,
   ReplyComposerState,
   ThreadRailSegment,
@@ -57,7 +55,6 @@ export type {
   ThreadRowPost,
 } from "./thread/threadModel"
 
-export { PostDetailBody } from "./PostDetailBody"
 export { SavedPostsBody } from "./SavedPostsBody"
 export type { ProfileStatItem, ProfileStatsRowProps, ProfileConnectionKey } from "./ProfileStatsRow"
 

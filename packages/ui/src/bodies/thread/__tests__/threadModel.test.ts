@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { TFunction } from "i18next"
-import type { PostCounts } from "@civfix/contract"
 import {
-  buildFocalPostStats,
   buildReplyComposerHeightPlan,
   buildThreadRows,
   composerFocusAfterSend,
@@ -37,13 +35,6 @@ const t = ((key: string, options: Record<string, unknown> = {}) => {
   return resolved.replace(/{{(\w+)}}/g, (_m, name: string) => String(options[name] ?? ""))
 }) as unknown as TFunction
 
-const counts = (over: Partial<PostCounts> = {}): PostCounts => ({
-  likes: 0,
-  reposts: 0,
-  replies: 0,
-  saves: 0,
-  ...over,
-})
 
 describe("buildReplyComposerHeightPlan", () => {
   const CASES = [
@@ -131,25 +122,6 @@ describe("threadItems", () => {
   it("never emits a duplicate key even when both sides repeat", () => {
     const merged = threadItems([{ id: "r1" }, { id: "r1" }], [{ id: "r1" }, { id: "r2" }, { id: "r2" }])
     expect(merged.map((p) => p.id)).toEqual(["r1", "r2"])
-  })
-})
-
-describe("buildFocalPostStats", () => {
-  it("orders replies, reposts, likes and omits every zero", () => {
-    expect(buildFocalPostStats(counts({ replies: 12, reposts: 0, likes: 41, saves: 9 }), t)).toEqual([
-      { key: "replies", count: 12, label: "12 Replies" },
-      { key: "likes", count: 41, label: "41 Likes" },
-    ])
-  })
-
-  it("uses the singular form at one", () => {
-    expect(buildFocalPostStats(counts({ reposts: 1 }), t)).toEqual([
-      { key: "reposts", count: 1, label: "1 Repost" },
-    ])
-  })
-
-  it("returns nothing for an untouched post, so the row and its divider both disappear", () => {
-    expect(buildFocalPostStats(counts(), t)).toEqual([])
   })
 })
 

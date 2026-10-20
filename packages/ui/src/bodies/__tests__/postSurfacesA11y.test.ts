@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { expectThemeTouchTarget, surfaceSource } from "../../__tests__/sourceGuards"
+import { surfaceSource } from "../../__tests__/sourceGuards"
 
 const strip = (source: string): string =>
   source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")
@@ -40,8 +40,10 @@ describe("the post row is a pointer convenience, not an accessibility element", 
   })
 
   it("leaves keyboard and screen-reader users the timestamp permalink to open the thread", () => {
-    const permalink = between(card, 'accessibilityLabel={t("post_card.permalink_a11y", { time: timeLabel })}', "style=")
+    const byline = code("../post/PostByline.tsx")
+    const permalink = between(byline, 'accessibilityLabel={t("post_card.permalink_a11y", { time: detail })}', "style=")
     expect(permalink).toContain("linkKeyProps(onOpenPost)")
+    expect(card).toContain("onOpenPost={() => openPost(rowPostId)}")
   })
 
   it("keeps the quote card one actionable button whose label carries its author and text", () => {
@@ -92,7 +94,7 @@ describe("a repost's comment and quote target the original", () => {
 describe("loading states have a name", () => {
   it("labels the feed's first-load skeletons as one busy progress element", () => {
     const feed = code("../FeedBody.tsx")
-    const loading = between(feed, '{state === "loading" ? (', "<FeedSkeleton />")
+    const loading = between(feed, '{state === "loading" ? (', "<PostRowSkeleton />")
     expect(loading).toContain('accessibilityRole="progressbar"')
     expect(loading).toContain('accessibilityLabel={t("feed.loading")}')
     expect(loading).toContain("accessibilityState={{ busy: true }}")
@@ -108,10 +110,11 @@ describe("loading states have a name", () => {
 })
 
 describe("screen titles are headings", () => {
-  it("the composer's centered title", () => {
-    expect(strip(surfaceSource("postComposer"))).toMatch(
-      /<Text(?: variant="title3")? accessibilityRole="header" style=\{styles\.headerTitle\}>\{presentation\.title\}<\/Text>/,
-    )
+  it("the composer's title, through the shared header that announces it", () => {
+    const header = code("../postComposer/ComposerHeader.tsx")
+    expect(header).toContain("<ScreenHeader")
+    expect(header).toContain("title={presentation.title}")
+    expect(header).not.toContain('titleRole="label"')
   })
 
   it("the thread's compact title, levelled so the two branches stay one page title", () => {
@@ -143,40 +146,27 @@ describe("the feed-share caption counter", () => {
   })
 })
 
-describe("the composer entrance reads the shared reduced-motion hook", () => {
-  const composer = strip(surfaceSource("postComposer"))
-
-  it("has no module cache or swallowed query of its own", () => {
+describe("the composer has no entrance of its own", () => {
+  it("leaves the transition to the navigator", () => {
+    const composer = strip(surfaceSource("postComposer"))
+    expect(composer).not.toContain("useEntranceAnimation")
     expect(composer).not.toContain("reduceMotionCache")
-    expect(composer).not.toContain("isReduceMotionEnabled")
-    expect(composer).not.toContain(".catch(() => {})")
-    expect(composer).toContain("const entranceStyle = useEntranceAnimation(COMPOSER_ENTRANCE)")
-    const entrance = code("../useEntranceAnimation.ts")
-    expect(entrance).not.toContain("isReduceMotionEnabled")
-    expect(between(entrance, "export function useEntranceAnimation(", "return useMemo")).toContain("const reducedMotion = useReducedMotion()")
   })
 })
 
 describe("the composer's author row is translated", () => {
   it("falls back to the catalog's own 'You', never an English literal", () => {
-    const composer = strip(surfaceSource("postComposer"))
-    expect(composer).not.toContain('"You"')
-    expect(composer).toContain('{postAsOrganization?.name ?? profile?.name ?? t("post_as.personal")}')
+    const row = code("../postComposer/ComposerAuthorRow.tsx")
+    expect(row).not.toContain('"You"')
+    expect(row).toContain('const personalName = profile?.name ?? t("post_as.personal")')
   })
 })
 
 describe("composer controls meet the 44pt target", () => {
-  it("InlineComposer's add-media, close and Post controls", () => {
-    const inline = code("../feed/InlineComposer.tsx")
-    expectThemeTouchTarget(inline)
-    expect(between(inline, "  addMedia: {", "}")).toMatch(/width: MIN_TOUCH_TARGET,\s*height: MIN_TOUCH_TARGET/)
-    expect(between(inline, "  close: {", "}")).toMatch(/width: MIN_TOUCH_TARGET,\s*height: MIN_TOUCH_TARGET/)
-    expect(between(inline, "  postButton: {", "}")).toContain("minHeight: MIN_TOUCH_TARGET")
-  })
-
-  it("PostComposer's add-media control, with the 36pt disc drawn inside", () => {
-    const composer = strip(surfaceSource("postComposer"))
-    expect(composer).toMatch(/addMedia: \{ width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET,/)
-    expect(composer).toMatch(/addMediaDisc: \{ width: 36, height: 36,/)
+  it("the attach toolbar and the header's Post are the shared Button, whose compact size carries the target", () => {
+    const toolbar = code("../postComposer/AttachPills.tsx")
+    expect(toolbar.match(/<Button\b/g)?.length).toBe(3)
+    expect(code("../postComposer/ComposerHeader.tsx")).toContain("<Button")
+    expect(code("../../primitives/Button.tsx")).toContain("const COMPACT_HIT_SLOP = hitSlopToTarget(BUTTON_HEIGHT.compact)")
   })
 })

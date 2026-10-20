@@ -1,19 +1,15 @@
 import React from "react"
 import { View } from "react-native"
-import { makeThemedStyles, useTheme } from "../../theme"
+import { makeThemedStyles } from "../../theme"
 import { Text } from "../../typography"
 import { useT } from "../../i18n"
 
 export function ThreadEmptyReplies() {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("home-feed")
   return (
     <View style={styles.root}>
-      <Text variant="headline" style={styles.title}>{t("thread.no_replies")}</Text>
-      <Text variant="caption" color={th.colors.text3}>
-        {t("thread.no_replies_hint")}
-      </Text>
+      <Text variant="footnote">{t("thread.no_replies")}</Text>
     </View>
   )
 }
@@ -21,11 +17,7 @@ export function ThreadEmptyReplies() {
 const useStyles = makeThemedStyles((t) => ({
   root: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["4"],
+    paddingTop: t.space["1"],
     paddingBottom: t.space["8"],
-    gap: t.space["1"],
-  },
-  title: {
-    color: t.colors.text,
   },
 }))

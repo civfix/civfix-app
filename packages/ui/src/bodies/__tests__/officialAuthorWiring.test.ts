@@ -8,10 +8,8 @@ const code = (source: string): string =>
   source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")
 
 const BADGED_BYLINES: ReadonlyArray<readonly [string, string, number]> = [
-  ["../PostCard.tsx", "identity", 1],
+  ["../post/PostByline.tsx", "identity", 1],
   ["../EmbeddedPost.tsx", "identity", 1],
-  ["../thread/ThreadReplyRow.tsx", "identity", 1],
-  ["../thread/ThreadFocalPost.tsx", "identity", 1],
   ["../conversation/ChatLinkEmbeds.tsx", "identity", 1],
   ["../conversation/ChatLinkEmbeds.tsx", "profile", 1],
   ["../RosterRow.tsx", "person", 1],
@@ -21,6 +19,12 @@ const BADGED_BYLINES: ReadonlyArray<readonly [string, string, number]> = [
 const count = (source: string, needle: string): number => source.split(needle).length - 1
 
 describe("the official account's check renders wherever a name renders with a badge", () => {
+  it("every post face draws its name through the shared byline", () => {
+    for (const file of ["../PostCard.tsx", "../thread/ThreadReplyRow.tsx", "../thread/ThreadFocalPost.tsx"]) {
+      expect(code(read(file)), file).toContain("<PostByline")
+    }
+  })
+
   it.each(BADGED_BYLINES)("%s puts the check next to %s's name", (file, subject, sites) => {
     const src = code(read(file))
     expect(src).toMatch(/import \{[^}]*\bVerifiedBadge\b[^}]*\} from "[./]+primitives(\/VerifiedBadge)?"/)

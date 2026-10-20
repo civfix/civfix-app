@@ -26,7 +26,7 @@ const EMBED_CARD_WIDTH = 260
 
 const EMBED_RESERVED_HEIGHT: Record<CivfixLinkKind, number> = {
   report: 64,
-  event: 68,
+  event: 64,
   post: 88,
   person: 64,
   org: 64,

@@ -5,7 +5,6 @@ import { pageBottomReserve } from "../../shell/bodyLayout"
 import type { TFunction } from "i18next"
 import type { CleanupDTO, PostDTO } from "@civfix/contract"
 import {
-  POST_COMPOSER_ATTACH_CANDIDATE_CAP,
   activePostMentions,
   buildComposerEventRef,
   buildComposerQuoteRef,
@@ -55,8 +54,8 @@ function planArgs(overrides: Partial<Parameters<typeof buildPostComposerAttachPl
     mode: "post" as const,
     signedIn: true,
     attachmentPanel: null,
-    events: { loaded: true, count: 0, expanded: false, attached: false },
-    reports: { loaded: true, count: 0, expanded: false, hasNextPage: false, attached: false },
+    events: { loaded: true, count: 0 },
+    reports: { loaded: true, count: 0, hasNextPage: false },
     ...overrides,
   }
 }
@@ -164,106 +163,40 @@ describe("PostComposer presentation model", () => {
 
 describe("attach plan", () => {
   it("hides the attach feature entirely while signed out (both candidate queries are auth-gated)", () => {
-    const plan = buildPostComposerAttachPlan(planArgs({
-      signedIn: false,
-      events: { loaded: true, count: 3, expanded: false, attached: false },
-    }))
-
+    const plan = buildPostComposerAttachPlan(planArgs({ signedIn: false, events: { loaded: true, count: 3 } }))
     expect(plan.variant).toBe("hidden")
     expect(plan.eventPanelVisible).toBe(false)
     expect(plan.reportPanelVisible).toBe(false)
   })
 
-  it("full-screen post/quote render always-visible sections", () => {
-    expect(buildPostComposerAttachPlan(planArgs()).variant).toBe("sections")
-    expect(buildPostComposerAttachPlan(planArgs({ mode: "quote" })).variant).toBe("sections")
-  })
-
-  it("the full-screen reply collapses to pill triggers", () => {
-    expect(buildPostComposerAttachPlan(planArgs({ mode: "reply" })).variant).toBe("pills")
-    expect(buildPostComposerAttachPlan(planArgs({ mode: "reply", attachmentPanel: "events" }))).toMatchObject({
+  it("puts linking behind the toolbar in every mode, opening only the list asked for", () => {
+    for (const mode of ["post", "quote", "reply"] as const) {
+      expect(buildPostComposerAttachPlan(planArgs({ mode })).variant).toBe("pills")
+    }
+    expect(buildPostComposerAttachPlan(planArgs({ attachmentPanel: "events" }))).toMatchObject({
       eventPanelVisible: true,
       reportPanelVisible: false,
     })
-    // Sections mode never opens a pill panel, whatever stale panel state remains.
-    expect(buildPostComposerAttachPlan(planArgs({ attachmentPanel: "events" })).eventPanelVisible).toBe(false)
-  })
-
-  it("caps a collapsed group at the candidate cap and offers Show more with the hidden count", () => {
-    const plan = buildPostComposerAttachPlan(planArgs({
-      events: { loaded: true, count: 5, expanded: false, attached: false },
-    }))
-
-    expect(plan.events).toEqual({
-      state: "list",
-      visibleCount: POST_COMPOSER_ATTACH_CANDIDATE_CAP,
-      showMoreVisible: true,
-      showMoreCount: 5 - POST_COMPOSER_ATTACH_CANDIDATE_CAP,
-      showFewerVisible: false,
+    expect(buildPostComposerAttachPlan(planArgs())).toMatchObject({
+      eventPanelVisible: false,
+      reportPanelVisible: false,
     })
   })
 
-  it("shows everything expanded, with Show fewer to collapse again", () => {
+  it("lists every loaded candidate in an open panel and offers more while pages remain", () => {
     const plan = buildPostComposerAttachPlan(planArgs({
-      events: { loaded: true, count: 5, expanded: true, attached: false },
+      events: { loaded: true, count: 5 },
+      reports: { loaded: true, count: 2, hasNextPage: true },
     }))
-
-    expect(plan.events).toEqual({
-      state: "list",
-      visibleCount: 5,
-      showMoreVisible: false,
-      showMoreCount: null,
-      showFewerVisible: true,
-    })
+    expect(plan.events).toEqual({ state: "list", visibleCount: 5, showMoreVisible: false })
+    expect(plan.reports).toEqual({ state: "list", visibleCount: 2, showMoreVisible: true })
   })
 
-  it("keeps Show more visible while more pages exist server-side, even collapsed under the cap", () => {
-    // A loaded-only count can lie about the total: 2 loaded rows fit the cap, but pages remain.
-    const collapsed = buildPostComposerAttachPlan(planArgs({
-      reports: { loaded: true, count: 2, expanded: false, hasNextPage: true, attached: false },
-    }))
-    expect(collapsed.reports.showMoreVisible).toBe(true)
-    // And the "(N)" label is suppressed whenever the total is unknown.
-    expect(collapsed.reports.showMoreCount).toBeNull()
-
-    const expanded = buildPostComposerAttachPlan(planArgs({
-      reports: { loaded: true, count: 6, expanded: true, hasNextPage: true, attached: false },
-    }))
-    expect(expanded.reports).toMatchObject({
-      state: "list",
-      visibleCount: 6,
-      showMoreVisible: true,
-      showMoreCount: null,
-      showFewerVisible: true,
-    })
-  })
-
-  it("swaps an attached kind's list for the attached card in place (sections), leaving the other group alone", () => {
+  it("reserves space while loading and says so when empty", () => {
     const plan = buildPostComposerAttachPlan(planArgs({
-      events: { loaded: true, count: 4, expanded: true, attached: true },
-      reports: { loaded: true, count: 3, expanded: false, hasNextPage: false, attached: false },
+      events: { loaded: false, count: 0 },
+      reports: { loaded: true, count: 0, hasNextPage: false },
     }))
-
-    expect(plan.events).toMatchObject({ state: "attached", visibleCount: 0, showMoreVisible: false })
-    expect(plan.reports).toMatchObject({ state: "list", visibleCount: POST_COMPOSER_ATTACH_CANDIDATE_CAP })
-  })
-
-  it("keeps a pills panel a full picker even while its kind is attached (the pill doubles as change)", () => {
-    const plan = buildPostComposerAttachPlan(planArgs({
-      mode: "reply",
-      attachmentPanel: "events",
-      events: { loaded: true, count: 3, expanded: false, attached: true },
-    }))
-
-    expect(plan.events).toMatchObject({ state: "list", visibleCount: 3 })
-  })
-
-  it("reserves space while loading and stays discoverable when empty", () => {
-    const plan = buildPostComposerAttachPlan(planArgs({
-      events: { loaded: false, count: 0, expanded: false, attached: false },
-      reports: { loaded: true, count: 0, expanded: false, hasNextPage: false, attached: false },
-    }))
-
     expect(plan.events.state).toBe("loading")
     expect(plan.reports.state).toBe("empty")
   })

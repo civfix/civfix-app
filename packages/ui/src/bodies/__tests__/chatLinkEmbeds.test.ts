@@ -106,7 +106,7 @@ describe("the embed cards reuse the house cards and the cached data hooks", () =
 
 describe("the embed states never break the bubble", () => {
   it("reserves each kind's own card height while it loads and falls back to the plain link on an error", () => {
-    expect(EMBEDS).toMatch(/^const EMBED_RESERVED_HEIGHT: Record<CivfixLinkKind, number> = \{\s*report: 64,\s*event: 68,\s*post: 88,\s*person: 64,\s*org: 64,\s*\}/m)
+    expect(EMBEDS).toMatch(/^const EMBED_RESERVED_HEIGHT: Record<CivfixLinkKind, number> = \{\s*report: 64,\s*event: 64,\s*post: 88,\s*person: 64,\s*org: 64,\s*\}/m)
     expect(EMBEDS).toContain("<SkeletonBlock height={EMBED_RESERVED_HEIGHT[kind]} radius={th.radius.lg} />")
     expect(EMBEDS).toMatch(/if \(data !== undefined\) return <>\{render\(data\)\}<\/>\s*if \(query\.isLoading\) return <EmbedSkeleton kind=\{props\.link\.kind\} \/>\s*return <EmbedFallback/)
     expect(EMBEDS).toMatch(/function EmbedFallback[\s\S]*?if \(!linkOnly\) return null/)
@@ -115,7 +115,8 @@ describe("the embed states never break the bubble", () => {
   it("takes the reserved report and event heights from the list cards those embeds actually render", () => {
     expect(REPORT_CARD).toContain("<ReportRowView")
     expect(REPORT_ROW).toMatch(/row: \{[\s\S]*?minHeight: 64/)
-    expect(EVENT_CARD).toMatch(/eventTarget: \{\s*minHeight: 68/)
+    expect(EVENT_CARD).toMatch(/eventTarget: \{\s*minHeight: 40/)
+    expect(EVENT_CARD).toMatch(/card: \{\s*paddingHorizontal: t\.space\["3"\],\s*paddingVertical: t\.space\["3"\]/)
   })
 
   it("gives the card column a stable width so scroll anchoring holds", () => {
@@ -310,9 +311,11 @@ describe("a shared post still previews the event or report attached to it", () =
     expect(view).toContain("displayEvent: isRepost ? (embedded?.event ?? null) : (post.event ?? null),")
     expect(view).toContain("displayReport: isRepost ? (embedded?.report ?? null) : (post.report ?? null),")
     const feed = code(read("../PostCard.tsx"))
-    expect(feed).toContain("const { isRepost, embedded, media, displayEvent, displayReport } = view")
-    expect(feed).toMatch(/<LinkedEventCard\s+event=\{displayEvent\}/)
-    expect(feed).toMatch(/<LinkedReportCard\s+report=\{\{ \.\.\.displayReport,/)
+    expect(feed).toContain("event={view.displayEvent}")
+    expect(feed).toContain("report={view.displayReport}")
+    const attachments = code(read("../post/PostAttachments.tsx"))
+    expect(attachments).toMatch(/<LinkedEventCard\s+key="event"\s+event=\{event\}/)
+    expect(attachments).toMatch(/<LinkedReportCard\s+key="report"\s+report=\{\{ \.\.\.report,/)
   })
 
   it("hangs the attachment below the body and the photos, never above the byline", () => {

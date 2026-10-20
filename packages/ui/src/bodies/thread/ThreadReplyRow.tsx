@@ -10,38 +10,20 @@ import {
   webCursor,
   webTransition,
 } from "../../theme"
-import { Text } from "../../typography"
 import { useT } from "../../i18n"
 import { Avatar } from "../../primitives/Avatar"
-import { OrgAffiliationBadge } from "../../primitives/OrgAffiliationBadge"
-import { VerifiedBadge } from "../../primitives/VerifiedBadge"
 import { PostActionBar } from "../../primitives/PostActionBar"
-import { postActionGlyphInset, postActionLayout } from "../../primitives/postActionModel"
 import type { DetailEntry } from "../../nav/types"
-import { LinkedEventCard } from "../LinkedEventCard"
-import { LinkedReportCard } from "../LinkedReportCard"
-import { localReportThumb } from "../localReportThumbs"
-import { PostMediaGrid } from "../PostMediaGrid"
-import { POST_OVERFLOW_ROW_LIFT, PostOverflowButton } from "../../primitives/PostOverflowButton"
 import { PostOverflowMenu } from "../PostOverflowMenu"
 import { usePostRowActions } from "../postCardActions"
-import {
-  buildPostIdentity,
-  identityA11yLabel,
-  repostSubjectAuthorId,
-  splitPostBodyMentions,
-} from "../postCardModel"
-import { POST_CARD_RHYTHM } from "../../primitives/postCardRhythm"
+import { buildPostIdentity, identityA11yLabel, repostSubjectAuthorId } from "../postCardModel"
+import { PostAttachments } from "../post/PostAttachments"
+import { PostByline } from "../post/PostByline"
+import { PostText } from "../post/PostText"
+import { NESTED_REPLY_AVATAR, REPLY_AVATAR } from "../post/postLayout"
 import { useRowHover } from "../rowHover"
 import { useListTimeAgo } from "../useListTimeAgo"
-import {
-  THREAD_AVATAR_SIZE,
-  THREAD_RAIL_GAP,
-  THREAD_RAIL_W,
-  type ThreadRailSegment,
-} from "./threadModel"
-
-const RHYTHM = POST_CARD_RHYTHM
+import type { ThreadRailSegment } from "./threadModel"
 
 export interface ThreadReplyRowProps {
   post: PostDTO
@@ -52,6 +34,11 @@ export interface ThreadReplyRowProps {
   onDeleted?: (postId: string) => void
 }
 
+/**
+ * A reply in a thread: the post anatomy at reply size (32pt avatar in a gutter, a one-line byline, words,
+ * attachments, Reply and Like). The author's answer to a reply is indented under it by one avatar column
+ * with a smaller avatar, so the one level of nesting reads from position, not from a connector line.
+ */
 export const ThreadReplyRow = React.memo(function ThreadReplyRow({
   post,
   rail,
@@ -63,11 +50,8 @@ export const ThreadReplyRow = React.memo(function ThreadReplyRow({
   const styles = useStyles()
   const { hovered, hoverProps } = useRowHover()
   const { t } = useT("home-feed")
-  const segments = React.useMemo(
-    () => splitPostBodyMentions(post.body ?? "", post.mentions),
-    [post.body, post.mentions],
-  )
   const timeAgo = useListTimeAgo()
+  const nested = rail.above
   const identity = React.useMemo(
     () => buildPostIdentity(post.author, post.organization, t, t("post_card.deleted_account")),
     [post.author, post.organization, t],
@@ -79,8 +63,8 @@ export const ThreadReplyRow = React.memo(function ThreadReplyRow({
     () => openEntry({ kind: "post-thread", id: post.id }),
     [openEntry, post.id],
   )
-  const metaTail = `${identity.handleLabel ? `${identity.handleLabel} · ` : ""}${isOptimistic ? t("thread.sending") : timeAgo(post.createdAt)}`
   const onMenuDeleted = React.useCallback(() => onDeleted?.(post.id), [onDeleted, post.id])
+  const avatarSize = nested ? NESTED_REPLY_AVATAR : REPLY_AVATAR
 
   return (
     <>
@@ -100,130 +84,62 @@ export const ThreadReplyRow = React.memo(function ThreadReplyRow({
           !isOptimistic && state.pressed ? styles.outerPressed : null,
         ]}
       >
-        <View style={styles.row}>
-          <View style={styles.railColumn}>
-            {rail.above ? <View style={styles.railAbove} /> : null}
-            {rail.below ? <View style={styles.railBelow} /> : null}
-            <Pressable
-              onPress={(event) => {
-                stopPress(event)
-                openIdentity()
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={identityA11yLabel(identity, t)}
-              hitSlop={5}
-              {...focusRingProps}
-              style={({ pressed }) => (pressed ? styles.pressed : null)}
-            >
-              <Avatar
-                name={identity.avatarName}
-                seed={identity.avatarSeed}
-                photoUrl={identity.avatarUrl}
-                gradient={identity.avatarGradient}
-                size={THREAD_AVATAR_SIZE}
-                {...(identity.organization ? { style: styles.orgAvatar } : {})}
-                decorative
-              />
-            </Pressable>
-          </View>
+        <View style={[styles.row, nested ? styles.rowNested : null]}>
+          <Pressable
+            onPress={(event) => {
+              stopPress(event)
+              openIdentity()
+            }}
+            accessibilityRole="link"
+            accessibilityLabel={identityA11yLabel(identity, t)}
+            hitSlop={5}
+            {...focusRingProps}
+            style={({ pressed }) => (pressed ? styles.pressed : null)}
+          >
+            <Avatar
+              name={identity.avatarName}
+              seed={identity.avatarSeed}
+              photoUrl={identity.avatarUrl}
+              gradient={identity.avatarGradient}
+              size={avatarSize}
+              {...(identity.organization ? { style: styles.orgAvatar } : {})}
+              decorative
+            />
+          </Pressable>
 
           <View style={styles.content}>
-            <View style={[styles.metaRow, POST_OVERFLOW_ROW_LIFT]}>
-              <Text variant="headline" numberOfLines={1} style={styles.metaName}>
-                {identity.name}
-              </Text>
-              {identity.official ? <VerifiedBadge size="sm" /> : null}
-              {identity.affiliation ? (
-                <OrgAffiliationBadge organization={identity.affiliation} size="sm" interactive={false} />
-              ) : null}
-              {identity.viaLabel ? (
-                <Pressable
-                  onPress={(event) => {
-                    stopPress(event)
-                    openActingPerson()
-                  }}
-                  disabled={!identity.personId}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("post_card.profile_a11y", { name: identity.personName })}
-                  hitSlop={4}
-                  {...focusRingProps}
-                  style={({ pressed }) => [styles.viaTail, pressed ? styles.pressed : null]}
-                >
-                  <Text variant="footnote" numberOfLines={1} style={styles.metaTail}>
-                    {`${identity.viaLabel} · `}
-                  </Text>
-                </Pressable>
-              ) : null}
-              <Text variant="footnote" numberOfLines={1} style={styles.metaTail}>
-                {metaTail}
-              </Text>
-
-              <View style={styles.metaSpacer} />
-
-              {isOptimistic ? null : (
-                <PostOverflowButton
-                  label={t("post_card.more_a11y")}
-                  onPress={openMenu}
-                  buttonRef={menuTrigger.ref}
-                  expanded={menuOpen}
-                />
-              )}
-            </View>
-
-            {segments.length > 0 ? (
-              <Text variant="body" style={styles.body}>
-                {segments.map((segment, index) =>
-                  segment.kind === "mention" ? (
-                    <Text variant="headline"
-                      key={`${segment.userId}-${index}`}
-                      style={styles.bodyMention}
-                      accessibilityRole="link"
-                      onPress={(event) => {
-                        stopPress(event)
-                        openPerson(segment.userId)
-                      }}
-                    >
-                      {segment.text}
-                    </Text>
-                  ) : (
-                    segment.text
-                  ),
-                )}
-              </Text>
-            ) : null}
-
-            {media.length > 0 ? (
-              <View style={styles.block}>
-                <PostMediaGrid media={media} t={t} radius={14} maxHeight={240} onPressItem={openMedia} />
-              </View>
-            ) : null}
-
-            {post.event ? (
-              <View style={styles.block}>
-                <LinkedEventCard
-                  event={post.event}
-                  layout="list"
-                  timeZone={post.event.timezone ?? undefined}
-                  onPress={() => openEntry({ kind: "cleanup", id: post.event!.id })}
-                />
-              </View>
-            ) : null}
-
-            {post.report ? (
-              <View style={styles.block}>
-                <LinkedReportCard
-                  report={{
-                    ...post.report,
-                    thumbUrl: post.report.thumbUrl ?? localReportThumb(post.report.id),
-                  }}
-                  layout="list"
-                  headline="title"
-                  onPress={() => openEntry({ kind: "pin", id: post.report!.id })}
-                />
-              </View>
-            ) : null}
-
-            <View style={styles.actionsWrap} pointerEvents={isOptimistic ? "none" : "auto"}>
+            <PostByline
+              identity={identity}
+              t={t}
+              detail={isOptimistic ? t("thread.sending") : timeAgo(post.createdAt)}
+              onOpenIdentity={openIdentity}
+              onOpenActingPerson={openActingPerson}
+              {...(isOptimistic
+                ? {}
+                : {
+                    menu: {
+                      label: t("post_card.more_a11y"),
+                      onPress: openMenu,
+                      buttonRef: menuTrigger.ref,
+                      open: menuOpen,
+                    },
+                  })}
+            />
+            <PostText body={post.body ?? ""} mentions={post.mentions} t={t} onOpenPerson={openPerson} />
+            <PostAttachments
+              t={t}
+              density="reply"
+              media={media}
+              onOpenMedia={openMedia}
+              event={post.event ?? null}
+              report={post.report ?? null}
+              quoted={null}
+              timeAgo={timeAgo}
+              onOpenEvent={(id) => openEntry({ kind: "cleanup", id })}
+              onOpenReport={(id) => openEntry({ kind: "pin", id })}
+              onOpenPost={(id) => openEntry({ kind: "post-thread", id })}
+            />
+            <View pointerEvents={isOptimistic ? "none" : "auto"}>
               <PostActionBar
                 variant="reply"
                 postId={post.id}
@@ -255,10 +171,6 @@ const useStyles = makeThemedStyles((t) => ({
   orgAvatar: {
     borderRadius: t.radius.sm,
   },
-  viaTail: {
-    flexShrink: 1,
-    minWidth: 0,
-  },
   outer: {
     backgroundColor: t.colors.bg,
   },
@@ -277,66 +189,19 @@ const useStyles = makeThemedStyles((t) => ({
   },
   row: {
     flexDirection: "row",
+    alignItems: "flex-start",
+    gap: t.space["3"],
     paddingHorizontal: t.space["4"],
     paddingTop: t.space["3"],
-    paddingBottom: t.space["2"],
   },
-  railColumn: {
-    width: THREAD_AVATAR_SIZE,
-    alignItems: "center",
-  },
-  railAbove: {
-    position: "absolute",
-    left: (THREAD_AVATAR_SIZE - THREAD_RAIL_W) / 2,
-    top: -t.space["3"],
-    height: t.space["3"] + THREAD_AVATAR_SIZE / 2,
-    width: THREAD_RAIL_W,
-    backgroundColor: t.colors.outline,
-  },
-  railBelow: {
-    position: "absolute",
-    left: (THREAD_AVATAR_SIZE - THREAD_RAIL_W) / 2,
-    top: THREAD_AVATAR_SIZE / 2,
-    bottom: -t.space["2"],
-    width: THREAD_RAIL_W,
-    backgroundColor: t.colors.outline,
+  rowNested: {
+    paddingLeft: t.space["4"] + REPLY_AVATAR + t.space["3"],
+    paddingTop: 0,
   },
   content: {
     flex: 1,
     minWidth: 0,
-    marginLeft: THREAD_RAIL_GAP,
     gap: t.space["1"],
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    minHeight: RHYTHM.metaRowMinHeight,
-  },
-  metaSpacer: {
-    flex: 1,
-    minWidth: 0,
-  },
-  metaName: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  metaTail: {
-    flexShrink: 1,
-    color: t.colors.text3,
-  },
-  body: {
-    color: t.colors.text,
-  },
-  bodyMention: {
-    color: t.colors.text,
-  },
-  block: {
-    marginTop: t.space["2"],
-  },
-  actionsWrap: {
-    marginTop: t.space["1"],
-    marginLeft: -postActionGlyphInset(postActionLayout("reply")),
   },
   pressed: {
     opacity: 0.6,

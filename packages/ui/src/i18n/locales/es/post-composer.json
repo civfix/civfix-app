@@ -2,31 +2,30 @@
   "add_media_a11y": "Añadir una foto o un video",
   "section": {
     "events": "Tus eventos",
-    "reports": "Tus denuncias",
-    "show_more": "Mostrar más",
-    "show_more_count": "Mostrar más ({{count}})",
-    "show_fewer": "Mostrar menos"
+    "reports": "Tus reportes",
+    "show_more": "Mostrar más"
   },
   "pills": {
     "event": "Evento",
     "report": "Denuncia",
     "event_a11y": "Adjuntar un evento",
-    "report_a11y": "Adjuntar una denuncia"
+    "report_a11y": "Adjuntar una denuncia",
+    "photo": "Foto"
   },
   "empty_events": "Los eventos a los que asistes u organizas aparecerán aquí.",
   "empty_reports": "Las denuncias que presentes aparecerán aquí.",
   "mode": {
     "post": {
       "title": "Nueva publicación",
-      "placeholder": "Comparte una novedad con tu vecindario..."
+      "placeholder": "Comparte algo con tus vecinos…"
     },
     "reply": {
       "title": "Responder",
-      "placeholder": "Escribe una respuesta..."
+      "placeholder": "Escribe una respuesta…"
     },
     "quote": {
       "title": "Citar publicación",
-      "placeholder": "Añade tu comentario..."
+      "placeholder": "Añade un comentario…"
     }
   },
   "quote": {
@@ -39,10 +38,10 @@
   },
   "input_a11y": "Mensaje de la publicación",
   "close_a11y": "Cerrar el editor",
-  "submit_error": "No se pudo publicar. Inténtalo de nuevo.",
+  "submit_error": "No se pudo publicar. Vuelve a intentarlo.",
   "media_dropped": "Algunos archivos no terminaron de subirse. Añádelos de nuevo.",
   "reply": {
-    "placeholder_named": "Escribe tu respuesta",
+    "placeholder_named": "Escribe una respuesta…",
     "context": "Respondiendo a {{handle}}",
     "signed_out": "Inicia sesion para responder",
     "attach_a11y": "Anadir a tu respuesta",
@@ -64,7 +63,8 @@
     "label": "Publicar como",
     "personal": "Tú",
     "a11y": "Publicar como {{name}}",
-    "group_a11y": "Elige de parte de quién es esta publicación"
+    "group_a11y": "Elige de quién es esta publicación"
   },
-  "submit_error_restored": "Tu publicación no se pudo enviar. El borrador quedó guardado en el editor."
+  "submit_error_restored": "Tu publicación no se pudo enviar. El borrador quedó guardado en el editor.",
+  "launcher_a11y": "Escribir una publicación"
 }

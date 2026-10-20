@@ -137,6 +137,8 @@ export interface PostMenuSubject {
   id: string
   authorId: string | null
   repost: PostMenuRepost | null
+  /** Save acts on the row's own post, the id the server resolves to the original for a repost. */
+  save: { id: string; saved: boolean }
 }
 
 export function postMenuSubject(post: PostDTO): PostMenuSubject {
@@ -146,9 +148,10 @@ export function postMenuSubject(post: PostDTO): PostMenuSubject {
       id: original.id,
       authorId: original.author?.id ?? null,
       repost: { id: post.id, authorId: post.author.id },
+      save: { id: post.id, saved: post.viewer.saved },
     }
   }
-  return { id: post.id, authorId: post.author.id, repost: null }
+  return { id: post.id, authorId: post.author.id, repost: null, save: { id: post.id, saved: post.viewer.saved } }
 }
 
 export function repostSubjectAuthorId(post: PostDTO): string {

@@ -33,9 +33,9 @@ describe("the post composers guard against a double submit", () => {
 })
 
 describe("the post composers take their double-submit guard from the shared submit hook", () => {
-  it("PostComposer and InlineComposer both submit through useSubmitPost", () => {
+  it("PostComposer submits through useSubmitPost, and the feed launcher submits nothing itself", () => {
     expect(code(surfaceSource("postComposer"))).toContain("const { create, submit: submitPost } = useSubmitPost()")
-    expect(code(read("../feed/InlineComposer.tsx"))).toContain("const { create, submit: submitPost } = useSubmitPost()")
+    expect(code(read("../feed/InlineComposer.tsx"))).not.toContain("useSubmitPost")
   })
 })
 

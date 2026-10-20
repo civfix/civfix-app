@@ -12,7 +12,6 @@ const HOSTS = {
   "profile/ProfilePostsSection.tsx": read("../profile/ProfilePostsSection.tsx"),
   "PersonDetailBody.tsx": surfaceSource("personDetail"),
   "SavedPostsBody.tsx": read("../SavedPostsBody.tsx"),
-  "PostDetailBody.tsx": read("../PostDetailBody.tsx"),
 }
 
 const LANE = read("../profile/ProfileTimelineLane.tsx")
@@ -32,7 +31,6 @@ const PAGE_SURFACES: Record<keyof typeof HOSTS, { file: string; style: string }>
   "profile/ProfilePostsSection.tsx": { file: "ProfileBody.tsx", style: "scroll" },
   "PersonDetailBody.tsx": { file: "personDetail/personDetailStyles.ts", style: "root" },
   "SavedPostsBody.tsx": { file: "SavedPostsBody.tsx", style: "root" },
-  "PostDetailBody.tsx": { file: "PostDetailBody.tsx", style: "root" },
 }
 
 describe("every lane host sits on a surface that paints the page background", () => {
@@ -70,6 +68,5 @@ describe("the bleed prop", () => {
     expect(HOSTS["profile/ProfilePostsSection.tsx"]).toMatch(/bleed=\{PROFILE_TIMELINE_BLEED\}/)
     expect(HOSTS["PersonDetailBody.tsx"]).toMatch(/bleed=\{PROFILE_TIMELINE_BLEED\}/)
     expect(HOSTS["SavedPostsBody.tsx"]).toMatch(/bleed=\{0\}/)
-    expect(HOSTS["PostDetailBody.tsx"]).toMatch(/bleed=\{0\}/)
   })
 })

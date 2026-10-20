@@ -32,8 +32,7 @@ const PIN_CYCLE = code(read("../conversation/usePinCycle.ts"))
 const REPLY_COMPOSER = code(read("../thread/ReplyComposer.tsx"))
 const REPLY_SHEET = code(read("../thread/ReplyAttachSheet.tsx"))
 const DOCK_INSET = code(read("../thread/useReplyDockInset.ts"))
-const FOCAL = code(read("../thread/ThreadFocalPost.tsx"))
-const REPLY_ROW = code(read("../thread/ThreadReplyRow.tsx"))
+const POST_TEXT = code(read("../post/PostText.tsx"))
 
 describe("group link copy", () => {
   it("copies an absolute, openable URL built from the router's own path", () => {
@@ -227,8 +226,7 @@ describe("loading states are announced", () => {
 describe("pressable mentions announce as links", () => {
   it.each([
     ["MessageBubble", BUBBLE, /accessibilityRole="link"\s*onPress=\{\(\) => onOpenPerson\(\{ id: userId/],
-    ["ThreadFocalPost", FOCAL, /accessibilityRole="link"\s*onPress=\{\(\) => openPerson\(segment\.userId\)\}/],
-    ["ThreadReplyRow", REPLY_ROW, /accessibilityRole="link"\s*onPress=\{\(event\) => \{\s*stopPress\(event\)\s*openPerson\(segment\.userId\)/],
+    ["PostText (every post face)", POST_TEXT, /accessibilityRole="link"[\s\S]{0,160}?onPress=\{\(event\) => \{\s*stopPress\(event\)\s*onOpenPerson\(segment\.userId\)/],
   ])("%s", (_name, source, pattern) => {
     expect(source).toMatch(pattern)
   })

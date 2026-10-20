@@ -5,7 +5,7 @@ import { ReportContentSheet } from "../primitives/ReportContentSheet"
 import { useToast } from "../primitives/Toast"
 import { absoluteUrl } from "../primitives/share"
 import { useAuthState, useMyProfile, useReportContent, useRequireAuth } from "../data"
-import { useDeletePost, useRepost } from "../data/hooks/posts"
+import { useDeletePost, useRepost, useSavePost } from "../data/hooks/posts"
 import { useClipboard } from "../capabilities"
 import { useT } from "../i18n"
 import type { PostMenuSubject } from "./postCardModel"
@@ -92,6 +92,13 @@ function PostOverflowMenuContent({
   const canDelete = isOwn && repost === null
   const isOwnRepost = isAuthenticated && viewerId != null && repost !== null && viewerId === repost.authorId
   const undoRepost = useRepost(subjectId)
+  const save = useSavePost(subject.save.id)
+  const saved = subject.save.saved
+  const saveMutate = save.mutate
+  const toggleSave = useCallback(
+    () => requireAuth(() => saveMutate(saved), { next: subjectPath }),
+    [requireAuth, saveMutate, saved, subjectPath],
+  )
 
   const submitReport = useCallback(
     (reason: ContentReportReason, details?: string) => {
@@ -135,10 +142,7 @@ function PostOverflowMenuContent({
     onBusyChange(true)
     deletePost(subjectId)
       .then(
-        () => {
-          toast.show(t("post_card.menu.deleted"))
-          onDeleted?.()
-        },
+        () => onDeleted?.(),
         () => toast.show(t("post_card.menu.delete_failed"), { variant: "error" }),
       )
       .finally(() => onBusyChange(false))
@@ -174,6 +178,13 @@ function PostOverflowMenuContent({
             },
           ]
         : []),
+      {
+        key: "save",
+        label: saved ? t("post_card.menu.unsave") : t("post_card.menu.save"),
+        icon: "Bookmark" as const,
+        disabled: save.isPending,
+        onPress: toggleSave,
+      },
       {
         key: "copy",
         label: t("post_card.menu.copy_link"),
@@ -233,8 +244,11 @@ function PostOverflowMenuContent({
       onOpenOriginal,
       onOpenPerson,
       runUndoRepost,
+      save.isPending,
+      saved,
       startReport,
       t,
+      toggleSave,
       undoRepost.isPending,
     ],
   )

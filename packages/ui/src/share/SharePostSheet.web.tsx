@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react"
-import { StyleSheet, View } from "react-native"
 import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import { useT } from "../i18n"
@@ -36,7 +35,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       actions={
         isAuthenticated ? (
           <>
-            <Button variant="secondary" label={t("actions.cancel")} onPress={onCancel} />
+            <Button variant="tertiary" label={t("actions.cancel")} onPress={onCancel} />
             <Button
               label={
                 selected.length > 0
@@ -76,8 +75,9 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
       ) : (
         <ShareSignedOut onSignIn={onSignIn} style={styles.signedOut} />
       )}
-      <View style={styles.divider} />
-      <Button variant="secondary"
+      <Button
+        variant="tertiary"
+        size="compact"
         label={t("actions.more")}
         icon={iconMap.Share}
         onPress={onShareAnotherWay}
@@ -90,7 +90,7 @@ export function SharePostSheet({ visible, target, onClose, onClosed }: SharePost
 
 const useStyles = makeThemedStyles((t) => ({
   card: {
-    height: "85%",
+    maxHeight: "85%",
   },
   body: {
     gap: t.space["3"],
@@ -102,11 +102,7 @@ const useStyles = makeThemedStyles((t) => ({
   note: {
     ...modalSheetInputStyle(t),
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: t.colors.separator,
-  },
   more: {
-    alignSelf: "stretch",
+    alignSelf: "flex-start",
   },
 }))

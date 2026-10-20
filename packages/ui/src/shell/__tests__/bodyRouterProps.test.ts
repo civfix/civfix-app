@@ -222,8 +222,8 @@ const BODY_CASES = {
     { entry: { kind: "view", view: "search" }, view: "home", renders: "SearchBody", props: {} },
   ],
   post: [
-    { entry: full("post"), renders: "PostDetailBody", props: { id: "x1" } },
-    { entry: { kind: "post" }, renders: "PostDetailBody", props: { id: "" } },
+    { entry: full("post"), renders: "PostThreadBody", props: { id: "x1" } },
+    { entry: { kind: "post" }, renders: "PostThreadBody", props: { id: "" } },
   ],
   postThread: [
     { entry: full("post-thread"), renders: "PostThreadBody", props: { id: "x1" } },

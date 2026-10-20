@@ -1,16 +1,7 @@
-import React, { useCallback, useMemo, useRef, useState } from "react"
-import {
-  Animated,
-  Easing,
-  Platform,
-  Pressable,
-  View,
-  type StyleProp,
-  type View as NativeView,
-  type ViewStyle,
-} from "react-native"
+import React, { useCallback, useMemo, useState } from "react"
+import { Platform, Pressable, View, type StyleProp, type View as NativeView, type ViewStyle } from "react-native"
 import type { PostCounts, PostViewer } from "@civfix/contract"
-import { Bookmark, Heart, MessageCircle, Repeat2, Share2 } from "lucide-react-native/icons"
+import { Heart, MessageCircle, Repeat2, Share2 } from "lucide-react-native/icons"
 import {
   EASE_STANDARD_CSS,
   FOCUS_RING_OFFSET,
@@ -25,18 +16,16 @@ import {
   webTransition,
   type Theme,
 } from "../theme"
-import { useReducedMotion } from "../theme/useReducedMotion"
 import { Text } from "../typography"
 import type { IconName } from "../typography"
-import { useT } from "../i18n"
-import { useLikePost, useRepost, useSavePost } from "../data/hooks/posts"
+import { useLocale, useT } from "../i18n"
+import { useLikePost, useRepost } from "../data/hooks/posts"
 import { useAuthState, useRequireAuth } from "../data"
 import { useSharePost } from "../share/SharePostContext"
 import { PopoverMenu, usePopoverAnchor, type AnchorRect, type PopoverMenuItem } from "./PopoverMenu"
 import {
   buildPostActionMenuModel,
   buildPostActionModel,
-  POST_ACTION_POP_MS,
   postActionCountGap,
   postActionGlyphInset,
   postActionHaloInset,
@@ -56,20 +45,18 @@ export interface PostActionBarProps {
   title?: string
   onComment?: () => void
   onQuote?: () => void
-  /** Where a signed-out viewer returns after the sign-in a Like, Repost or Save asks for. */
+  /** Where a signed-out viewer returns after the sign-in a Like or Repost asks for. */
   nextPath?: string
   variant?: PostActionVariant
   style?: StyleProp<ViewStyle>
 }
-
 
 const REPOST_MENU_ICONS: Record<"repost" | "quote", IconName> = {
   repost: "Repeat2",
   quote: "MessageCircle",
 }
 
-const ACTION_GLYPH_STROKE = 2.15
-const ACTION_POP_SCALE_FROM = 0.82
+const ACTION_GLYPH_STROKE = 2
 
 const ACTION_LABEL_KEYS: Record<PostActionKey, string> = {
   like: "post_actions.like",
@@ -80,24 +67,10 @@ const ACTION_LABEL_KEYS: Record<PostActionKey, string> = {
 }
 
 const TIMELINE_LAYOUT = postActionLayout("timeline")
-const CARD_LAYOUT = postActionLayout("card")
-const FOCAL_LAYOUT = postActionLayout("focal")
 const REPLY_LAYOUT = postActionLayout("reply")
 
 function layoutFor(variant: PostActionVariant): PostActionLayout {
-  if (variant === "timeline") return TIMELINE_LAYOUT
-  if (variant === "focal") return FOCAL_LAYOUT
-  if (variant === "reply") return REPLY_LAYOUT
-  return CARD_LAYOUT
-}
-
-const TIMELINE_GLYPH_INSET = postActionGlyphInset(TIMELINE_LAYOUT)
-
-function haloTints(t: Theme): { hover: ViewStyle; press: ViewStyle } {
-  return {
-    hover: { backgroundColor: t.colors.fill },
-    press: { backgroundColor: t.colors.fillPressed },
-  }
+  return variant === "reply" ? REPLY_LAYOUT : TIMELINE_LAYOUT
 }
 
 const HALO_TRANSITION: ViewStyle =
@@ -138,16 +111,12 @@ function buildBoxStyles(layout: PostActionLayout): ActionBoxStyles {
 
 const BOX_STYLES = new Map<PostActionLayout, ActionBoxStyles>([
   [TIMELINE_LAYOUT, buildBoxStyles(TIMELINE_LAYOUT)],
-  [CARD_LAYOUT, buildBoxStyles(CARD_LAYOUT)],
-  [FOCAL_LAYOUT, buildBoxStyles(FOCAL_LAYOUT)],
   [REPLY_LAYOUT, buildBoxStyles(REPLY_LAYOUT)],
 ])
 
-const REPLY_MODEL_OPTIONS = { omit: ["save"] as const }
-
+/** Selected is the action ink, unselected the secondary ink: the state reads in the glyph fill, not a hue. */
 function actionColor(action: PostActionModel, t: Theme): string {
-  if (!action.active) return t.colors.text2
-  return t.colors.action
+  return action.active ? t.colors.action : t.colors.text2
 }
 
 function ActionGlyph({ action, color, size }: { action: PostActionModel; color: string; size: number }) {
@@ -159,10 +128,10 @@ function ActionGlyph({ action, color, size }: { action: PostActionModel; color: 
       return <Repeat2 {...common} />
     case "comment":
       return <MessageCircle {...common} />
-    case "save":
-      return <Bookmark {...common} fill={action.active ? color : "none"} />
     case "share":
       return <Share2 {...common} />
+    case "save":
+      return null
   }
 }
 
@@ -170,63 +139,23 @@ const PostActionButton = React.memo(function PostActionButton({
   action,
   label,
   disabled,
-  reducedMotion,
   buttonRef,
   layout,
 }: {
   action: PostActionModel
   label: string
   disabled: boolean
-  reducedMotion: boolean
   buttonRef?: React.Ref<NativeView>
   layout: PostActionLayout
 }) {
   const styles = useStyles()
   const t = useTheme()
-  const scale = useRef(new Animated.Value(1)).current
-  const turn = useRef(new Animated.Value(0)).current
-  const useNativeDriver = Platform.OS !== "web"
   const color = actionColor(action, t)
-  const rotation = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] })
-  const box = useMemo(() => BOX_STYLES.get(layout) ?? buildBoxStyles(layout), [layout])
-  const tints = haloTints(t)
-  const glyphTransform = useMemo(
-    () => ({
-      transform: [{ scale }, ...(action.key === "repost" ? [{ rotate: rotation }] : [])],
-    }),
-    [action.key, rotation, scale],
-  )
-  const countTransform = useMemo(() => ({ transform: [{ scale }] }), [scale])
-
-  const animate = useCallback(() => {
-    if (reducedMotion) return
-    scale.stopAnimation()
-    scale.setValue(ACTION_POP_SCALE_FROM)
-    Animated.timing(scale, {
-      toValue: 1,
-      duration: POST_ACTION_POP_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver,
-    }).start()
-    if (action.key === "repost") {
-      turn.stopAnimation()
-      turn.setValue(0)
-      Animated.timing(turn, {
-        toValue: 1,
-        duration: POST_ACTION_POP_MS,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver,
-      }).start(() => turn.setValue(0))
-    }
-  }, [action.key, reducedMotion, scale, turn, useNativeDriver])
-
+  const box = BOX_STYLES.get(layout) ?? buildBoxStyles(layout)
   const unavailable = disabled || !action.onPress
-
   const onPress = useCallback(() => {
-    if (unavailable || !action.onPress) return
-    animate()
-    action.onPress()
-  }, [action, animate, unavailable])
+    if (!unavailable) action.onPress?.()
+  }, [action, unavailable])
 
   return (
     <Pressable
@@ -237,7 +166,6 @@ const PostActionButton = React.memo(function PostActionButton({
       accessibilityLabel={label}
       accessibilityValue={action.countLabel != null ? { text: action.countLabel } : undefined}
       accessibilityState={{ selected: action.active, disabled: unavailable }}
-      hitSlop={8}
       {...focusRingProps}
       style={[
         styles.action,
@@ -246,7 +174,6 @@ const PostActionButton = React.memo(function PostActionButton({
         webTransition,
         WEB_ACTION_FOCUS_INSET,
         webCursor(unavailable),
-        unavailable ? styles.disabled : null,
       ]}
     >
       {(state) => (
@@ -255,23 +182,14 @@ const PostActionButton = React.memo(function PostActionButton({
             style={[
               box.halo,
               HALO_TRANSITION,
-              state.pressed ? tints.press : webHover(state) ? tints.hover : null,
+              state.pressed ? styles.haloPressed : webHover(state) ? styles.haloHovered : null,
             ]}
           />
-          <Animated.View style={glyphTransform}>
-            <ActionGlyph action={action} color={color} size={layout.glyphSize} />
-          </Animated.View>
+          <ActionGlyph action={action} color={unavailable ? t.colors.text3 : color} size={layout.glyphSize} />
           {layout.showCounts && action.countLabel != null ? (
-            <Animated.View style={[styles.countWrap, countTransform]}>
-              <Text
-                variant="caption"
-                color={color}
-                numberOfLines={1}
-                style={[styles.count, webNoSelect]}
-              >
-                {action.countLabel}
-              </Text>
-            </Animated.View>
+            <Text variant="footnote" numeric color={color} numberOfLines={1} style={[styles.count, webNoSelect]}>
+              {action.countLabel}
+            </Text>
           ) : null}
         </>
       )}
@@ -279,6 +197,10 @@ const PostActionButton = React.memo(function PostActionButton({
   )
 })
 
+/**
+ * The one action row for a post: Reply, Repost and Like with their counts, Share at the end; a reply keeps
+ * only Reply and Like. Pressing changes the glyph and the count in place, with no pop or spin.
+ */
 export function PostActionBar({
   postId,
   counts,
@@ -288,21 +210,19 @@ export function PostActionBar({
   onComment,
   onQuote,
   nextPath,
-  variant = "card",
+  variant = "timeline",
   style,
 }: PostActionBarProps) {
   const styles = useStyles()
   const { t } = useT("common")
+  const { locale } = useLocale()
   const layout = layoutFor(variant)
   const shareTitle = title ?? t("post_actions.default_title")
   const like = useLikePost(postId)
   const repost = useRepost(postId)
-  const save = useSavePost(postId)
   const requireAuth = useRequireAuth()
   const viewerId = useAuthState().user?.id
   const isOwnPost = authorId != null && viewerId != null && authorId === viewerId
-  const reducedMotion = useReducedMotion()
-  const motionDisabled = reducedMotion !== false
   const [repostMenuOpen, setRepostMenuOpen] = useState(false)
   const [repostAnchor, setRepostAnchor] = useState<AnchorRect | null>(null)
   const openRepostMenuAt = useCallback((rect: AnchorRect) => {
@@ -328,7 +248,6 @@ export function PostActionBar({
   const authNext = nextPath ?? postDetailPath(postId)
   const likeMutate = like.mutate
   const repostMutate = repost.mutate
-  const saveMutate = save.mutate
   const actions = useMemo(
     () =>
       buildPostActionModel(
@@ -346,12 +265,11 @@ export function PostActionBar({
                   openRepostMenu()
                 }, { next: authNext }),
           onComment,
-          onSave: (currently) => requireAuth(() => saveMutate(currently), { next: authNext }),
           onShare,
         },
-        variant === "reply" ? REPLY_MODEL_OPTIONS : undefined,
+        { locale },
       ),
-    [postId, counts, viewer, isOwnPost, requireAuth, authNext, likeMutate, repostMutate, saveMutate, onComment, onQuote, openRepostMenu, onShare, variant],
+    [postId, counts, viewer, isOwnPost, requireAuth, authNext, likeMutate, repostMutate, onComment, onQuote, openRepostMenu, onShare, locale],
   )
 
   const reposted = viewer.reposted
@@ -371,19 +289,14 @@ export function PostActionBar({
     }))
   }, [reposted, startQuote, t, toggleRepost])
 
-  const renderButton = (action: (typeof actions)[number]) => (
+  const renderButton = (action: PostActionModel) => (
     <PostActionButton
       key={action.key}
       action={action}
       label={t(ACTION_LABEL_KEYS[action.key])}
       buttonRef={action.key === "repost" ? repostAnchorRef : undefined}
-      reducedMotion={motionDisabled}
       layout={layout}
-      disabled={
-        (action.key === "like" && like.isPending) ||
-        (action.key === "repost" && repost.isPending) ||
-        (action.key === "save" && save.isPending)
-      }
+      disabled={(action.key === "like" && like.isPending) || (action.key === "repost" && repost.isPending)}
     />
   )
   const byKey = new Map(actions.map((a) => [a.key, a]))
@@ -396,7 +309,7 @@ export function PostActionBar({
 
   return (
     <View style={style}>
-      <View style={styles[ROW_STYLE_KEY[variant]]}>
+      <View style={variant === "reply" ? styles.rowReply : styles.row}>
         {leading.map(renderButton)}
         {trailing ? (
           <>
@@ -424,25 +337,14 @@ function rowLayoutStyle(layout: PostActionLayout): ViewStyle {
     alignItems: "center",
     justifyContent: layout.justify,
     gap: layout.gap,
+    marginLeft: -postActionGlyphInset(layout),
+    marginRight: -postActionGlyphInset(layout),
   }
 }
 
-const ROW_STYLE_KEY: Record<PostActionVariant, "row" | "rowFocal" | "rowReply" | "rowTimeline"> = {
-  card: "row",
-  focal: "rowFocal",
-  reply: "rowReply",
-  timeline: "rowTimeline",
-}
-
 const useStyles = makeThemedStyles((t) => ({
-  row: rowLayoutStyle(CARD_LAYOUT),
-  rowFocal: rowLayoutStyle(FOCAL_LAYOUT),
+  row: rowLayoutStyle(TIMELINE_LAYOUT),
   rowReply: rowLayoutStyle(REPLY_LAYOUT),
-  rowTimeline: {
-    ...rowLayoutStyle(TIMELINE_LAYOUT),
-    marginLeft: -TIMELINE_GLYPH_INSET,
-    marginRight: -TIMELINE_GLYPH_INSET,
-  },
   spacer: {
     flex: 1,
   },
@@ -453,13 +355,10 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "flex-start",
     borderRadius: t.radius.pill,
   },
-  disabled: {
-    opacity: 0.5,
-  },
-  countWrap: { flexShrink: 1 },
+  haloHovered: { backgroundColor: t.colors.fill },
+  haloPressed: { backgroundColor: t.colors.fillPressed },
   count: {
-    minWidth: 8,
+    minWidth: t.space["2"],
     flexShrink: 1,
-    ...t.type.footnote,
   },
 }))

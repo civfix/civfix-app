@@ -23,10 +23,9 @@ describe("composers remount when their draft changes hands", () => {
     expect(outer).toMatch(/key=\{draftOwner \?\? ""\}/)
   })
 
-  it("keys the feed's inline composer on the draft owner", () => {
+  it("has the feed's launcher read the draft at the press, so it holds no stale copy to key", () => {
     const outer = exportedFunction(inlineComposer, "InlineComposer")
-    expect(outer).toContain("usePostComposerStore(selectPostComposerDraftOwner)")
-    expect(outer).toMatch(/key=\{draftOwner \?\? ""\}/)
+    expect(outer).toContain("selectPostComposerDraft(usePostComposerStore.getState())")
   })
 
   it("keys the thread's reply composer on the draft generation", () => {

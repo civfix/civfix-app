@@ -1,18 +1,21 @@
-import React, { useState } from "react"
-import { Pressable, useWindowDimensions, View } from "react-native"
+import React from "react"
+import { View, useWindowDimensions } from "react-native"
 import type { TFunction } from "i18next"
 import { POST_BODY_MAX } from "@civfix/contract"
 import { TextInput } from "../../primitives/TextInput"
-import { focusRingProps, useLayoutMode, useTheme, webInputReset } from "../../theme"
+import { useTheme, webInputReset } from "../../theme"
 import { MentionAutocomplete } from "../../primitives"
 import type { MentionCandidate } from "../../primitives"
 import { ComposerThumbs } from "../../primitives/ComposerThumbs"
-import { Icon, iconMap } from "../../typography"
 import { usePostComposerStyles } from "./postComposerStyles"
 
 /** The body grows with its text up to this share of the window, then scrolls inside itself. */
 const INPUT_MAX_WINDOW_SHARE = 0.4
 
+/**
+ * The post's words, written where they will appear: plain text on the page under the byline, with no box
+ * around it, then the photos being added. The field is the screen's one focus, so it needs no frame.
+ */
 export function ComposerMessageField({
   t,
   body,
@@ -22,8 +25,6 @@ export function ComposerMessageField({
   onMention,
   thumbs,
   onRemoveMedia,
-  canAttachMedia,
-  onAttachMedia,
 }: {
   t: TFunction
   body: string
@@ -33,71 +34,27 @@ export function ComposerMessageField({
   onMention: (candidate: MentionCandidate, nextDraft: string) => void
   thumbs: React.ComponentProps<typeof ComposerThumbs>["attachments"]
   onRemoveMedia: (id: string) => void
-  canAttachMedia: boolean
-  onAttachMedia: () => void
 }) {
   const styles = usePostComposerStyles()
   const th = useTheme()
-  const expanded = useLayoutMode() === "expanded"
-  const [bodyFocused, setBodyFocused] = useState(false)
   const { height: windowHeight } = useWindowDimensions()
   const inputMaxHeight = Math.round(windowHeight * INPUT_MAX_WINDOW_SHARE)
   return (
     <View style={styles.messageSection}>
-      <View style={styles.composeRow}>
-        <View
-          style={[
-            styles.inputWrap,
-            styles.inputSurface,
-            expanded && bodyFocused ? styles.inputSurfaceFocused : null,
-          ]}
-        >
-          <TextInput
-            accessibilityLabel={t("input_a11y")}
-            value={body}
-            onChangeText={onChangeBody}
-            editable={!draftHidden}
-            onFocus={() => setBodyFocused(true)}
-            onBlur={() => setBodyFocused(false)}
-            placeholder={placeholder}
-            placeholderTextColor={th.colors.text3}
-            multiline
-            maxLength={POST_BODY_MAX}
-            autoFocus
-            style={[expanded ? webInputReset : null, styles.input, { maxHeight: inputMaxHeight }]}
-          />
-          <MentionAutocomplete draft={body} onSelect={onMention} />
-          <ComposerThumbs
-            attachments={thumbs}
-            onRemove={onRemoveMedia}
-            style={styles.thumbsInCard}
-          />
-          <View style={styles.mediaRow}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("add_media_a11y")}
-              accessibilityState={{ disabled: !canAttachMedia }}
-              disabled={!canAttachMedia}
-              onPress={onAttachMedia}
-              hitSlop={6}
-              {...focusRingProps}
-              style={({ pressed }) => [
-                styles.addMedia,
-                !canAttachMedia ? styles.addMediaDisabled : null,
-                pressed ? styles.buttonPressed : null,
-              ]}
-            >
-              <View style={styles.addMediaDisc}>
-                <Icon
-                  icon={iconMap.Plus}
-                  size="md"
-                  color={canAttachMedia ? th.colors.action : th.colors.text3}
-                />
-              </View>
-            </Pressable>
-          </View>
-        </View>
-      </View>
+      <TextInput
+        accessibilityLabel={t("input_a11y")}
+        value={body}
+        onChangeText={onChangeBody}
+        editable={!draftHidden}
+        placeholder={placeholder}
+        placeholderTextColor={th.colors.text3}
+        multiline
+        maxLength={POST_BODY_MAX}
+        autoFocus
+        style={[webInputReset, styles.input, { maxHeight: inputMaxHeight }]}
+      />
+      <MentionAutocomplete draft={body} onSelect={onMention} />
+      <ComposerThumbs attachments={thumbs} onRemove={onRemoveMedia} />
     </View>
   )
 }

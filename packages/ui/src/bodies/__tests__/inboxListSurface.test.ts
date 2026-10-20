@@ -47,7 +47,7 @@ describe("the thread row is flat, not a card", () => {
     expect(inbox).toMatch(/const ROW_GUTTER = space\["4"\]/)
     expect(rowStyle()).toContain("paddingHorizontal: ROW_GUTTER")
     expect(inbox).not.toMatch(/content: \{[^}]*paddingHorizontal/)
-    expect(feed).toContain('paddingHorizontal: POST_SURFACE === "flat" ? 0 : 14')
+    expect(feed).not.toMatch(/content: \{[^}]*paddingHorizontal/)
   })
 
   it("is TALLER than the card was, with the 48pt avatar centred in it", () => {
@@ -81,7 +81,7 @@ describe("the thread row is flat, not a card", () => {
     expect(inbox).not.toMatch(/const WEB_ROW_FOCUS_INSET/)
     expect(inbox).toContain("WEB_ROW_FOCUS_INSET,")
     expect(postCard).toMatch(/import \{[^}]*\bWEB_ROW_FOCUS_INSET\b[^}]*\} from "\.\.\/theme"/)
-    expect(postCard).toContain("isFlat ? WEB_ROW_FOCUS_INSET : null")
+    expect(postCard).toContain("          WEB_ROW_FOCUS_INSET,")
   })
 
   it("resolves the empty-state fill's magic number into a named constant", () => {

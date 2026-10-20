@@ -77,7 +77,9 @@ describe("a signed-out Like/Repost/Save returns to the post", () => {
     expect(postDetailPath("p1")).toBe("/post/p1")
     expect(bar).not.toContain('{ next: "/" }')
     expect(bar).toContain("const authNext = nextPath ?? postDetailPath(postId)")
-    expect(bar.match(/\{ next: authNext \}/g)).toHaveLength(3)
+    expect(bar.match(/\{ next: authNext \}/g)).toHaveLength(2)
+    const menu = readFileSync(new URL("../../bodies/PostOverflowMenu.tsx", import.meta.url), "utf8")
+    expect(menu).toContain("requireAuth(() => saveMutate(saved), { next: subjectPath })")
   })
 
   it("keeps the repost inner shape the PostActionBar test pins", () => {

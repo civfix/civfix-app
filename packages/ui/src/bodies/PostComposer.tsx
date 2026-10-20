@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react"
-import { Animated, Platform, View } from "react-native"
+import { Platform, View } from "react-native"
 import type { PostDTO } from "@civfix/contract"
 import type { MentionCandidate } from "../primitives"
 import { useComposerAttachments } from "../primitives/useComposerAttachments"
@@ -10,7 +10,6 @@ import { usePost } from "../data/hooks/posts"
 import { useNavStore } from "../nav"
 import { makeKeyboardAwareScrollHost } from "../shell/KeyboardAwareScroll"
 import { PLAIN_SCROLL_HOST, useScrollHost } from "../shell/ScrollHost"
-import { AuthorAsChips } from "./AuthorAsChips"
 import { useListTimeAgo } from "./useListTimeAgo"
 import { useFeedScrollTopStore } from "./feed/feedScrollStore"
 import { clearStaleReportIntentAtComposerMount } from "./composerCreateFlow"
@@ -48,13 +47,11 @@ import {
   type PostComposerMode,
 } from "./postComposerStore"
 import { AttachPills } from "./postComposer/AttachPills"
-import { AttachSections } from "./postComposer/AttachSections"
 import { ComposerAuthorRow } from "./postComposer/ComposerAuthorRow"
 import { ComposerHeader } from "./postComposer/ComposerHeader"
 import { ComposerMessageField } from "./postComposer/ComposerMessageField"
 import { QuotedPreview } from "./postComposer/QuotedPreview"
 import { usePostComposerStyles } from "./postComposer/postComposerStyles"
-import { useEntranceAnimation } from "./useEntranceAnimation"
 import { usePostAsOrganization } from "./postComposer/usePostAsOrganization"
 import { useSubmitPost } from "./postComposer/useSubmitPost"
 
@@ -70,8 +67,6 @@ export interface PostComposerProps {
 }
 
 const KEYBOARD_DISMISS_MODE = keyboardDismissModeFor(Platform.OS)
-
-const COMPOSER_ENTRANCE = { from: { translateY: 36, scale: 0.99 }, duration: 280 }
 
 const STANDALONE_SCROLL_HOST = makeKeyboardAwareScrollHost(PLAIN_SCROLL_HOST)
 
@@ -103,7 +98,6 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
   const { ScrollView: ComposerScrollView } = isStandalone
     ? STANDALONE_SCROLL_HOST
     : inheritedScrollHost
-  const entranceStyle = useEntranceAnimation(COMPOSER_ENTRANCE)
   const profile = useMyProfile().data?.profile
   const { isAuthenticated } = useAuthState()
   const { create, submit: submitPost } = useSubmitPost()
@@ -253,11 +247,10 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
   const submitDisabled =
     draftHidden || !profile || resolution.action !== "submit" || create.isPending
 
-  const sectionsVisible = attach.eventsSectionVisible || attach.reportsSectionVisible
-  const pillsVisible = attachPlan.variant === "pills"
+  const toolbarVisible = attachPlan.variant === "pills"
 
   return (
-    <Animated.View style={[styles.root, entranceStyle]}>
+    <View style={styles.root}>
       <ComposerHeader
         presentation={presentation}
         t={t}
@@ -275,17 +268,13 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
         contentInsetAdjustmentBehavior="automatic"
       >
         <View style={styles.fields}>
-          <ComposerAuthorRow postAsOrganization={postAsOrganization} profile={profile} t={t} />
-
-          <AuthorAsChips
+          <ComposerAuthorRow
+            postAsOrganization={postAsOrganization}
             organizations={postAsOrganizations}
-            value={postAsOrganizationId}
-            onChange={setOrganizationId}
-            label={t("post_as.label")}
-            personalLabel={t("post_as.personal")}
-            chipA11y={(name) => t("post_as.a11y", { name })}
-            groupA11y={t("post_as.group_a11y")}
+            onChangeOrganization={setOrganizationId}
+            profile={profile}
             disabled={create.isPending}
+            t={t}
           />
 
           <ComposerMessageField
@@ -297,21 +286,31 @@ function PostComposerForOwner({ mode = "post", targetPostId, onPosted, standalon
             onMention={onMention}
             thumbs={composerThumbs}
             onRemoveMedia={removeMedia}
-            canAttachMedia={canAttachMedia}
-            onAttachMedia={() => void attachments.onAttach()}
           />
           {quoteTargetId ? (
             <QuotedPreview quotedRef={quotedRef} failed={quotedPost.isError} t={t} tf={tf} timeAgo={timeAgo} />
           ) : null}
-          {attachments.attachError ? <Text style={styles.error}>{attachments.attachError}</Text> : null}
-          {droppedMedia > 0 ? <Text style={styles.error}>{t("media_dropped")}</Text> : null}
-          {create.isError ? <Text style={styles.error}>{t("submit_error")}</Text> : null}
+          {attachments.attachError ? (
+            <Text variant="footnote" style={styles.error} accessibilityRole="alert">{attachments.attachError}</Text>
+          ) : null}
+          {droppedMedia > 0 ? (
+            <Text variant="footnote" style={styles.error} accessibilityRole="alert">{t("media_dropped")}</Text>
+          ) : null}
+          {create.isError ? (
+            <Text variant="footnote" style={styles.error} accessibilityRole="alert">{t("submit_error")}</Text>
+          ) : null}
 
-          {sectionsVisible || pillsVisible ? <View style={styles.attachDivider} /> : null}
-          {pillsVisible ? <AttachPills attach={attach} draft={draft} t={t} /> : null}
-          {sectionsVisible ? <AttachSections attach={attach} t={t} /> : null}
+          {toolbarVisible ? (
+            <AttachPills
+              attach={attach}
+              draft={draft}
+              t={t}
+              canAttachMedia={canAttachMedia}
+              onAttachMedia={() => void attachments.onAttach()}
+            />
+          ) : null}
         </View>
       </ComposerScrollView>
-    </Animated.View>
+    </View>
   )
 }
