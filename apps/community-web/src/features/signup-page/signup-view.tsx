@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { ErrorCode, type EventPageBlock, type PublicEventPageDTO, toAppError } from "@civfix/contract"
 import { buildIcs, eventIcsUid } from "@civfix/contract/ics"
-import { Trans, useT } from "@civfix/ui/i18n"
+import { Trans, useRelativeTime, useT } from "@civfix/ui/i18n"
 
 import { PAGE_WORDMARK_SIZE, Wordmark } from "@/components/brand"
 import { PageState } from "@/components/standalone/page-state"
@@ -13,7 +13,7 @@ import { downloadBlob } from "@/lib/download-blob"
 import { BlockRouter } from "./block-router"
 import { RegistrationWidget } from "./registration-widget"
 import { accessCodeFromSearch, signupSlugFromPath } from "./signup-slug"
-import { formatEventWhen } from "./event-when"
+import { eventWhenLabel } from "@civfix/contract/datetime"
 import { registrationWindowState } from "./registration-state"
 
 type ViewState =
@@ -23,6 +23,7 @@ type ViewState =
   | { readonly kind: "ready"; readonly page: PublicEventPageDTO }
 
 type HeroBlockData = Extract<EventPageBlock, { kind: "hero" }>
+type RegistrationBlockData = Extract<EventPageBlock, { kind: "registration" }>
 
 export function SignupView() {
   const { t } = useT("web-signup")
@@ -117,38 +118,40 @@ export function SignupView() {
 function SignupDocument({ page, initialAccessCode }: { page: PublicEventPageDTO; initialAccessCode: string | null }) {
   const { t } = useT("web-signup")
   const hero = page.blocks.find((block): block is HeroBlockData => block.kind === "hero") ?? null
-  const blocks = page.blocks.filter((block) => block.kind !== "hero")
-  const hasRegistration = blocks.some((block) => block.kind === "registration")
-  // The form sits wherever the host put it; when other sections come first, the facts carry a way straight
-  // to it, so "when, where, sign me up" is answered in the first screen either way.
-  const formLeads = !hasRegistration || blocks[0]?.kind === "registration"
+  const registration =
+    page.blocks.find((block): block is RegistrationBlockData => block.kind === "registration") ?? null
+  const blocks = page.blocks.filter((block) => block.kind !== "hero" && block.kind !== "registration")
 
+  // Two columns from a laptop up: what the event is on the left, and the form on the right, where it stays
+  // in view while the visitor reads. On a phone the form comes straight after the facts, whatever order
+  // the host gave the blocks.
   return (
-    <>
-      <EventFacts page={page} hero={hero} jumpToForm={!formLeads} />
-
-      {hasRegistration ? null : (
-        <div className="signup-block" id="register">
-          <RegistrationWidget page={page} initialAccessCode={initialAccessCode} />
-        </div>
-      )}
-
-      {blocks.map((block) => (
-        <BlockRouter key={block.id} block={block} page={page} initialAccessCode={initialAccessCode} />
-      ))}
-
-      <footer className="signup-foot">
-        <Trans
-          t={t}
-          i18nKey="footer"
-          components={[
-            <Link key="home" href="/" />,
-            <a key="terms" href="/legal/terms" />,
-            <a key="privacy" href="/legal/privacy" />,
-          ]}
-        />
-      </footer>
-    </>
+    <div className="signup-split">
+      <div className="signup-split-facts">
+        <EventFacts page={page} hero={hero} />
+      </div>
+      <aside className="signup-split-side" id="register">
+        {registration?.title ? <h2 className="signup-block-title">{registration.title}</h2> : null}
+        {registration?.note ? <p className="signup-lede">{registration.note}</p> : null}
+        <RegistrationWidget page={page} initialAccessCode={initialAccessCode} />
+      </aside>
+      <div className="signup-split-rest">
+        {blocks.map((block) => (
+          <BlockRouter key={block.id} block={block} page={page} initialAccessCode={initialAccessCode} />
+        ))}
+        <footer className="signup-foot">
+          <Trans
+            t={t}
+            i18nKey="footer"
+            components={[
+              <Link key="home" href="/" />,
+              <a key="terms" href="/legal/terms" />,
+              <a key="privacy" href="/legal/privacy" />,
+            ]}
+          />
+        </footer>
+      </div>
+    </div>
   )
 }
 
@@ -160,15 +163,28 @@ function SignupDocument({ page, initialAccessCode }: { page: PublicEventPageDTO;
 function EventFacts({
   page,
   hero,
-  jumpToForm,
 }: {
   page: PublicEventPageDTO
   hero: HeroBlockData | null
-  jumpToForm: boolean
 }) {
   const { t, i18n } = useT("web-signup")
   const image = hero?.imageUrl ?? page.coverUrl
-  const when = formatEventWhen(page.event.startsAt, page.event.endsAt, page.event.timezone, i18n.language)
+  const { weekdays } = useRelativeTime()
+  const when = eventWhenLabel(
+    { scheduledAt: page.event.startsAt, endsAt: page.event.endsAt ?? null, timezone: page.event.timezone ?? null },
+    { locale: i18n.language, weekdays, viewerTimeZone: browserTimeZone() },
+  )
+  const windowState = registrationWindowState(page, Date.now())
+  const statusKey =
+    windowState === "cancelled"
+      ? "widget.cancelled_title"
+      : windowState === "sold_out"
+        ? "form.title_full"
+        : windowState === "closed"
+          ? "widget.closed_title"
+          : windowState === "not_yet_open"
+            ? "widget.not_yet_open_title"
+            : null
   const address = page.event.address?.trim() || null
   const mapsHref = mapsLink(page)
 
@@ -187,7 +203,11 @@ function EventFacts({
       ) : null}
       <h1>{hero?.headline ?? page.event.title}</h1>
       {hero?.subhead ? <p className="signup-subhead">{hero.subhead}</p> : null}
-      {page.event.status === "cancelled" ? <p className="signup-status">{t("widget.cancelled_title")}</p> : null}
+      {statusKey ? (
+        <p className="signup-status" data-tone={windowState === "cancelled" ? "danger" : undefined}>
+          {t(statusKey)}
+        </p>
+      ) : null}
       {when ? <p className="signup-when">{when}</p> : null}
       {address ? (
         <p className="signup-where">
@@ -203,11 +223,6 @@ function EventFacts({
         </p>
       ) : null}
       <div className="signup-actions">
-        {jumpToForm && registrationWindowState(page, Date.now()) === "open" ? (
-          <a className="signup-button" data-variant="primary" href="#register">
-            {t("jump")}
-          </a>
-        ) : null}
         <CalendarButton page={page} />
       </div>
     </header>
@@ -265,4 +280,13 @@ function pageViewSource(
     return "social"
   }
   return "referral"
+}
+
+/** The visitor's zone, so the when line names the event's zone only when it differs (the app's rule). */
+function browserTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone
+  } catch {
+    return undefined
+  }
 }

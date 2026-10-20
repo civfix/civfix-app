@@ -11,6 +11,7 @@
     "waitlist_position": "{{position}}번째",
     "now": "진행 중",
     "you_held": "{{slot}} 역할로 참여했어요",
+    "as_guest": "게스트 {{name}}",
     "spots_other": "{{count}}자리",
     "spots_as_other": "{{type}}, {{count}}자리"
   },
@@ -73,8 +74,10 @@
   },
   "state": {
     "unavailable_title": "볼 수 없는 이벤트예요",
-    "unavailable_body": "삭제되었거나 오프라인 상태일 수 있어요.",
-    "unavailable_cta": "모든 이벤트 보기"
+    "unavailable_body": "삭제되었을 수 있어요.",
+    "unavailable_cta": "모든 이벤트 보기",
+    "error_title": "이벤트를 불러오지 못했어요",
+    "error_body": "연결을 확인하고 다시 시도해 주세요."
   },
   "receipt": {
     "pending": "주최자가 아직 시간을 기록하지 않았어요.",
@@ -137,5 +140,7 @@
   "about": {
     "heading": "소개"
   },
-  "code_line": "이벤트 코드 {{code}}"
+  "code_line": "이벤트 코드 {{code}}",
+  "going_line_none": "아직 참석자가 없어요",
+  "going_line_other": "{{count}}명 참석"
 }

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { View, Image } from "react-native"
 import type { CleanupDTO } from "@civfix/contract"
-import { isVerifiedEventAddress } from "@civfix/contract"
+import { ErrorCode, appErrorCode, isVerifiedEventAddress } from "@civfix/contract"
 import { eventWhenLabel } from "@civfix/contract/datetime"
 import { deriveCleanupStatus, nextEventBoundaryMs } from "@civfix/contract/host"
 import { radius, headingLevel, makeThemedStyles, useTheme } from "../theme"
@@ -9,6 +9,7 @@ import { Text, Icon, iconMap } from "../typography"
 import {
   Button,
   EmptyState,
+  FacePile,
   FollowButton,
   IconButton,
   PersonRow,
@@ -29,6 +30,7 @@ import { DonateBlock } from "../primitives/DonateBlock"
 import { GuestRsvpSheet } from "./host/registration/GuestRsvpSheet"
 import {
   useCleanup,
+  useCleanupAttendees,
   useJoinCleanup,
   useAuthState,
   useRequireAuth,
@@ -62,6 +64,7 @@ import { ReportRowView } from "./ReportRow"
 import { eventDistanceLabel } from "./eventDistance"
 import { hasEventEnded } from "./eventLifecycle"
 import { generalSlotBoard } from "./eventSlotsModel"
+import { FACE_CAP } from "./slotPeopleVisibility"
 import { useContentReportSheet } from "./useContentReportSheet"
 import { eventStatusLine, type EventStatusLine } from "./eventDetailModel"
 import { buildComposerEventRef } from "./postComposerModel"
@@ -218,10 +221,30 @@ function EventTitleBlock({
   )
 }
 
-function EventAboutSection({ cleanup }: { cleanup: CleanupDTO }) {
+/**
+ * Who is going, for every viewer: up to three faces the viewer may see and the event's own count. It is the
+ * social proof a neighbour decides on, so it sits with the facts, not inside the slot board.
+ */
+function EventGoingLine({ cleanup }: { cleanup: CleanupDTO }) {
   const styles = useStyles()
   const { t } = useT("event-detail")
-  if (!cleanup.description && cleanup.bring.length === 0) return null
+  const attendees = useCleanupAttendees(cleanup.id)
+  const people = (attendees.data?.attendees ?? []).slice(0, FACE_CAP)
+  return (
+    <View style={styles.goingLine}>
+      <FacePile
+        people={people}
+        label={cleanup.going > 0 ? t("going_line", { count: cleanup.going }) : t("going_line_none")}
+      />
+    </View>
+  )
+}
+
+function EventAboutSection({ cleanup, showBring }: { cleanup: CleanupDTO; showBring: boolean }) {
+  const styles = useStyles()
+  const { t } = useT("event-detail")
+  const bring = showBring ? cleanup.bring : []
+  if (!cleanup.description && bring.length === 0) return null
   return (
     <View style={styles.section}>
       <SectionHeader title={t("about.heading")} />
@@ -230,12 +253,12 @@ function EventAboutSection({ cleanup }: { cleanup: CleanupDTO }) {
           {cleanup.description}
         </Text>
       ) : null}
-      {cleanup.bring.length > 0 ? (
+      {bring.length > 0 ? (
         <View style={styles.bring}>
           <Text variant="footnoteStrong" style={styles.bringHeading} accessibilityRole="header" {...headingLevel(3)}>
             {t("bring.heading")}
           </Text>
-          {cleanup.bring.map((item, i) => (
+          {bring.map((item, i) => (
             <View key={`${item}-${i}`} style={styles.bringRow}>
               <Text variant="body" style={styles.bringBullet} aria-hidden>
                 •
@@ -360,7 +383,10 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
 
   useEventMapFocus(cleanup)
 
-  const status = eventStatusLine({
+  // A guest who signs up here has no account to reload the event from, so the page remembers them until
+  // it is left: the status says they are going and the guest link goes away.
+  const [guestName, setGuestName] = useState<string | null>(null)
+  const memberStatus = eventStatusLine({
     isCancelled,
     isDone: isDone || (isEnded && !isCancelled),
     isUnderway,
@@ -373,6 +399,10 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
       ? { seats: registration?.seatCount ?? 1, waitlistPosition, type: registration?.ticketTypeName ?? null }
       : null,
   })
+  const status =
+    guestName && !going
+      ? { key: "status.going", tone: "live" as const, going: true, detail: { key: "status.as_guest", vars: { name: guestName } } }
+      : memberStatus
 
   const onOpenMyTicket = useCallback(() => {
     useNavStore.getState().push({ kind: "my-ticket", id: cleanup.id, title: cleanup.title })
@@ -397,7 +427,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
   const guestQuestions = useEventQuestions(cleanup.id, { enabled: guestRsvping && hasTicketTypes })
   const closeGuestRsvp = useCallback(() => setGuestRsvping(false), [])
   const openGuestRsvp = useCallback(() => setGuestRsvping(true), [])
-  const onSignedOutRsvp = getTurnstileToken ? openGuestRsvp : undefined
+  const onSignedOutRsvp = getTurnstileToken && !guestName ? openGuestRsvp : undefined
 
   const [leaving, setLeaving] = useState(false)
   const [leaveError, setLeaveError] = useState<string | null>(null)
@@ -441,7 +471,6 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
   const canLeave =
     !actsAsHost && isUpcoming && (ticketed ? registration?.canCancel !== false : going)
   const menuItems: PopoverMenuItem[] = [
-    { key: "share", label: t("actions.share"), icon: "Share", onPress: onShare },
     ...(isCancelled ? [] : [{ key: "repost", label: t("actions.repost"), icon: "Repeat2" as const, onPress: onRepost }]),
     ...(actsAsHost ? [] : [{ key: "flag", label: t("actions.report"), icon: "Flag" as const, onPress: report.onReport }]),
     ...(canLeave
@@ -477,7 +506,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
   const showTicket = going && holdsSeat && isLive && (!hasTicketTypes || actsAsHost || isRegistered)
   const showChat = !isCancelled && (going || actsAsHost)
   const showCheckin = !actsAsHost && (canCheckIn || canViewRoster) && (isLive || canViewRoster)
-  const hasActions = showTicket || showChat || actsAsHost || showCheckin
+  const showShare = !isCancelled
   const showLinkedReports = cleanup.eventKind === "cleanup" && cleanup.linkedReports.length > 0
 
   return (
@@ -486,7 +515,9 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
 
       <EventTitleBlock cleanup={cleanup} status={status} menuItems={menuItems} />
 
-      {hasActions ? (
+      {isCancelled ? null : <EventGoingLine cleanup={cleanup} />}
+
+      {showShare || showChat || showTicket || actsAsHost || showCheckin ? (
         <View style={styles.actions}>
           {showTicket ? (
             <Button
@@ -525,6 +556,16 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
               onPress={onOpenCheckin}
             />
           ) : null}
+          {showShare ? (
+            <Button
+              variant="secondary"
+              size="compact"
+              icon={iconMap.Share}
+              label={t("actions.share")}
+              accessibilityLabel={t("actions.share_a11y")}
+              onPress={onShare}
+            />
+          ) : null}
         </View>
       ) : null}
 
@@ -549,7 +590,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
             cancelled={isCancelled}
             timeZone={cleanup.timezone ?? undefined}
             mode={generalBoard ? "general" : hasTicketTypes ? "registration" : "claim"}
-            viewer={{ actsAsHost, registered: isRegistered }}
+            viewer={{ actsAsHost, registered: holdsSeat }}
             onViewAll={onViewAllMembers}
             onGuestRsvp={onSignedOutRsvp}
           />
@@ -562,7 +603,7 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
 
       <EventAnnouncementsBlock cleanupId={cleanup.id} />
 
-      <EventAboutSection cleanup={cleanup} />
+      <EventAboutSection cleanup={cleanup} showBring={!isCancelled} />
 
       {showLinkedReports ? <EventReportsSection reports={cleanup.linkedReports} /> : null}
 
@@ -607,6 +648,8 @@ function EventDetailContent({ cleanup }: { cleanup: CleanupDTO }) {
         onClose={closeGuestRsvp}
         ticketTypes={cleanup.ticketTypes}
         questions={guestQuestions.data}
+        hasSlots={cleanup.slots.length > 0}
+        onSignedUp={setGuestName}
       />
     </ScrollView>
   )
@@ -638,16 +681,27 @@ export function EventDetailBody({ id }: { id: string }) {
 
   if (query.isLoading) return <EventDetailSkeleton />
   if (query.isError || !query.data) {
+    const gone = appErrorCode(query.error) === ErrorCode.NOT_FOUND
     return (
       <View style={styles.stateFill}>
-        <EmptyState
-          kind="error"
-          variant="detail"
-          icon={iconMap.Calendar}
-          title={t("state.unavailable_title")}
-          body={t("state.unavailable_body")}
-          cta={{ label: t("state.unavailable_cta"), onPress: () => useNavStore.getState().push({ kind: "cleanups" }) }}
-        />
+        {gone ? (
+          <EmptyState
+            variant="detail"
+            icon={iconMap.Calendar}
+            title={t("state.unavailable_title")}
+            body={t("state.unavailable_body")}
+            cta={{ label: t("state.unavailable_cta"), onPress: () => useNavStore.getState().push({ kind: "cleanups" }) }}
+          />
+        ) : (
+          <EmptyState
+            kind="error"
+            variant="detail"
+            icon={iconMap.Calendar}
+            title={t("state.error_title")}
+            body={t("state.error_body")}
+            onRetry={() => void query.refetch()}
+          />
+        )}
       </View>
     )
   }
@@ -719,6 +773,9 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text2,
   },
 
+  goingLine: {
+    marginTop: t.space["3"],
+  },
   actions: {
     flexDirection: "row",
     flexWrap: "wrap",

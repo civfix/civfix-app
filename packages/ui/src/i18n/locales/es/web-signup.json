@@ -67,7 +67,7 @@
     "title_register": "Inscribirme",
     "title_full": "Este evento está lleno",
     "full_none": "No quedan lugares.",
-    "full_guest": "La lista de espera necesita una cuenta de civfix para avisarte si se libera un lugar. Inicia sesión en civfix para unirte.",
+    "full_guest": "La lista de espera necesita una cuenta de civfix para avisarte por correo si se libera un lugar.",
     "full_waitlist": "Únete a la lista de espera para recibir un correo si se libera un lugar.",
     "ticket_legend": "Elige un lugar",
     "ticket_sold_out": "Completo",
@@ -85,7 +85,8 @@
     "access_code_hint": "El anfitrión da este código a las personas que invita.",
     "name_hint": "El anfitrión verá este nombre.",
     "party_hint_one": "Hasta {{count}} persona, contándote",
-    "party_hint_other": "Hasta {{count}} personas, contándote"
+    "party_hint_other": "Hasta {{count}} personas, contándote",
+    "sign_in_to_waitlist": "Inicia sesión para unirte a la lista"
   },
   "home_a11y": "Mapa de civfix",
   "jump": "Inscribirme"

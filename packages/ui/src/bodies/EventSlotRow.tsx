@@ -8,9 +8,10 @@
 import React, { memo, useCallback } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import type { AttendeeDTO, CleanupAttendeesResponse, EventSlotDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, webCursorPointer, webHover, webTransition, focusRingProps } from "../theme"
+import { makeThemedStyles, useTheme, webCursorPointer, webTransition, focusRingProps } from "../theme"
 import { Text, Icon, iconMap, TextLink } from "../typography"
-import { Avatar, Button, PersonRow, SkeletonList, AVATAR_SIZE } from "../primitives"
+import { Button, PersonRow, SkeletonList } from "../primitives"
+import { FacePile } from "../primitives/FacePile"
 import { useNavStore } from "../nav"
 import { useLocale, useT } from "../i18n"
 import { FACE_CAP, FACE_NAME_CAP, facePileOverflow, slotPeopleView, type SlotPeopleView } from "./slotPeopleVisibility"
@@ -24,8 +25,7 @@ type Translate = (key: string, options?: Record<string, unknown>) => string
  * `open`/`switch` prefer the concrete "N spots left" over the vaguer "Open": a number is what decides
  * whether someone signs up now or later. "Open" stays only for a slot with no limit.
  */
-function capacityLine(slot: EventSlotDTO, state: SlotRowState, owned: boolean, t: Translate): string | null {
-  if (owned) return t("row.you_claimed")
+function capacityLine(slot: EventSlotDTO, state: SlotRowState, t: Translate): string | null {
   switch (state) {
     case "full":
       return t("row.full")
@@ -115,7 +115,7 @@ function SlotPeople({
   const ordered = viewerFirst(people, viewerId)
   return (
     <>
-      {ordered.map((person, index) => (
+      {ordered.map((person) => (
         <PersonRow
           key={person.id}
           person={{
@@ -127,7 +127,7 @@ function SlotPeople({
           }}
           nameLabel={personLabel(person, viewerId, t)}
           meta={person.role === "organizer" || person.role === "cohost" ? hostLabel : null}
-          divider={index < ordered.length - 1}
+          divider={false}
           onPress={() => useNavStore.getState().push({ kind: "person", id: person.handle ?? person.id })}
           accessibilityLabel={t("people.view_profile_a11y", { name: person.name })}
         />
@@ -167,6 +167,7 @@ function SlotButton({
       <Button
         variant="tertiary"
         size="compact"
+        edge="end"
         label={t("row.release")}
         accessibilityLabel={t("row.release_a11y", { title: slot.title })}
         onPress={onPress}
@@ -201,32 +202,17 @@ function SlotFacePreview({
 }) {
   const styles = useStyles()
   const { t } = useT("event-slots")
-  const faces = people.slice(0, FACE_CAP)
   const previewNames = people
     .slice(0, FACE_NAME_CAP)
     .map((person) => firstNameOf(personLabel(person, viewerId, t)))
     .join(", ")
   const previewOverflow = facePileOverflow(slot.claimed, people.length)
-
   return (
     <View style={styles.facesRow}>
-      <View style={styles.faces}>
-        {faces.map((person, index) => (
-          <View key={person.id} style={[styles.faceRing, index === 0 ? null : styles.faceOverlap]}>
-            <Avatar
-              name={person.name}
-              seed={person.id}
-              photoUrl={person.avatarUrl ?? null}
-              gradient={person.avatar ?? null}
-              size={AVATAR_SIZE.inline}
-              decorative
-            />
-          </View>
-        ))}
-      </View>
-      <Text variant="footnote" style={styles.facesNames} numberOfLines={1}>
-        {previewOverflow > 0 ? t("row.faces_names_more", { names: previewNames, count: previewOverflow }) : previewNames}
-      </Text>
+      <FacePile
+        people={people.slice(0, FACE_CAP)}
+        label={previewOverflow > 0 ? t("row.faces_names_more", { names: previewNames, count: previewOverflow }) : previewNames}
+      />
     </View>
   )
 }
@@ -296,7 +282,8 @@ export const SlotRow = memo(function SlotRow({
   // A done event renders `readonly`, but the viewer who worked that slot still sees it named as theirs,
   // so ownership keys off `slot.mine` while the button keys off the interactive `mine` state.
   const owned = mine || slot.mine === true
-  const line = capacityLine(slot, state, owned, t)
+  // Your own slot keeps its count: someone deciding whether to bring a friend still needs it.
+  const line = capacityLine(slot, state, t)
   const description = slot.description?.trim() ?? ""
   const range = slotWindowRangeLabel(slot, locale, timeZone)
   const windowText = range ?? (mixedBoard ? t("row.any_time") : null)
@@ -326,7 +313,7 @@ export const SlotRow = memo(function SlotRow({
             styles.disclosure,
             webCursorPointer,
             webTransition,
-            webHover(pressState) || pressState.pressed ? styles.disclosureActive : null,
+            pressState.pressed ? styles.disclosureActive : null,
           ]}
         >
           <Text variant="headline" style={styles.title} numberOfLines={2}>
@@ -340,9 +327,14 @@ export const SlotRow = memo(function SlotRow({
           <View style={styles.metaLine}>
             <Text variant="footnote" numeric style={styles.sub} numberOfLines={1}>
               {windowText ? `${windowText} · ` : null}
+              {owned ? (
+                <Text variant="footnoteStrong" color={th.colors.text}>
+                  {`${t("row.you_claimed")} · `}
+                </Text>
+              ) : null}
               <Text
-                variant={owned || state === "full" ? "footnoteStrong" : "footnote"}
-                color={owned || state === "full" ? th.colors.text : th.colors.text2}
+                variant={state === "full" ? "footnoteStrong" : "footnote"}
+                color={state === "full" ? th.colors.text : th.colors.text2}
               >
                 {line}
               </Text>
@@ -386,7 +378,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "flex-start",
     gap: t.space["3"],
   },
-  // The hover and press fill reaches 8 past the text on both sides, so the text keeps the list's edge.
+  // The press fill reaches 8 past the text on both sides, so the text keeps the list's edge.
   disclosure: {
     flex: 1,
     minWidth: 0,
@@ -414,26 +406,7 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
   },
   facesRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
     marginTop: t.space["1"],
-    marginLeft: -t.space.hair,
-  },
-  faces: {
-    flexDirection: "row",
-  },
-  faceRing: {
-    borderRadius: t.radius.pill,
-    borderWidth: 2,
-    borderColor: t.colors.bg,
-  },
-  faceOverlap: {
-    marginLeft: -t.space["2"],
-  },
-  facesNames: {
-    flexShrink: 1,
-    color: t.colors.text2,
   },
   buttonWrap: {
     flexShrink: 0,

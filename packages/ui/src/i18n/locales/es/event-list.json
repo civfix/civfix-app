@@ -21,7 +21,7 @@
     },
     "none": {
       "title": "No hay eventos próximos",
-      "body": "Aquí aparecen los eventos que publican tus vecinos.",
+      "body": "Cuando alguien cerca de ti publique un evento, aparecerá aquí.",
       "host": "Organizar un evento"
     }
   }

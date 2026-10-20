@@ -78,6 +78,10 @@ export interface GuestRsvpSheetProps {
   onClose: () => void
   ticketTypes?: readonly TicketTypeDTO[]
   questions?: readonly EventQuestionDTO[]
+  /** The event has slots: a guest is signed up for the event, never a slot, so the form says so. */
+  hasSlots?: boolean
+  /** Called with the guest's name once the code is confirmed, so the page can show them as going. */
+  onSignedUp?: (name: string) => void
 }
 
 export function GuestRsvpSheet({
@@ -86,6 +90,8 @@ export function GuestRsvpSheet({
   onClose,
   ticketTypes = NO_TICKET_TYPES,
   questions = NO_QUESTIONS,
+  hasSlots = false,
+  onSignedUp,
 }: GuestRsvpSheetProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -273,14 +279,18 @@ export function GuestRsvpSheet({
       verify.mutate(
         { ...sentTo, ...registrationExtras, code: value },
         {
-          onSuccess: () => setStep("success"),
+          onSuccess: () => {
+            setStep("success")
+            const name = guestNameValue(form.name)
+            if (name !== null) onSignedUp?.(name)
+          },
           onError: (err) => {
             if (guestAttemptsExhausted(appErrorFields(err))) setExhausted(true)
           },
         },
       )
     },
-    [sentTo, verify, request, registrationExtras, settleSend],
+    [sentTo, verify, request, registrationExtras, settleSend, form.name, onSignedUp],
   )
 
   const submitCode = useCallback(() => runVerify(code), [runVerify, code])
@@ -374,6 +384,11 @@ export function GuestRsvpSheet({
           <Text variant="body" color={th.colors.text2}>
             {t("form.caption")}
           </Text>
+          {hasSlots ? (
+            <Text variant="footnote" color={th.colors.text2}>
+              {t("form.slot_note")}
+            </Text>
+          ) : null}
 
           {hasTypes ? (
             <>

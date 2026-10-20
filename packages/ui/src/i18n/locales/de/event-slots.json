@@ -2,10 +2,10 @@
   "block": {
     "heading": "Aufgaben zum Eintragen",
     "filled": "{{claimed}} von {{capacity}} Plätzen belegt",
-    "signed_up_one": "{{count}} eingetragen",
-    "signed_up_other": "{{count}} eingetragen",
-    "none_signed_up": "Noch niemand eingetragen",
-    "none_yet": "Der Gastgeber hat noch keine Aufgaben angelegt."
+    "none_signed_up": "Noch keine Aufgabe gewählt",
+    "none_yet": "Der Gastgeber hat noch keine Aufgaben angelegt.",
+    "signed_up_one": "{{count}} in einer Aufgabe",
+    "signed_up_other": "{{count}} in Aufgaben"
   },
   "row": {
     "open": "Frei",
@@ -97,8 +97,8 @@
   },
   "viewer": {
     "going_no_slot": "Wähl eine Aufgabe, damit der Gastgeber weiß, wo du hilfst.",
-    "guest_link": "Als Gast anmelden",
-    "guest_link_a11y": "Als Gast anmelden, ohne Konto",
+    "guest_link": "Als Gast eintragen",
+    "guest_link_a11y": "Als Gast eintragen, ohne Konto",
     "ticketed_hint": "Nach der Anmeldung kannst du hier eine Aufgabe wählen.",
     "guest_lead": "Kein Konto?"
   },
