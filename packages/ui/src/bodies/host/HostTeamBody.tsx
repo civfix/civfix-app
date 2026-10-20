@@ -110,9 +110,11 @@ const TeamMemberRow = memo(function TeamMemberRow({
       person={person}
       onOpenPerson={onOpenPerson}
       openA11yLabel={tMembers("row.viewProfileA11y", { name: person.name })}
-      meta={[tEnums(`cleanupMemberRole.${member.role}`), joined ? t("members.joined", { when: joined }) : null]
-        .filter(Boolean)
-        .join(", ")}
+      meta={
+        joined
+          ? t("members.role_joined", { role: tEnums(`cleanupMemberRole.${member.role}`), when: joined })
+          : tEnums(`cleanupMemberRole.${member.role}`)
+      }
       menu={menu}
     />
   )

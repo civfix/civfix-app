@@ -17,7 +17,8 @@
     "title": "Equipo",
     "joined": "Se unió {{when}}",
     "empty_title": "Todavía no hay nadie en el equipo",
-    "empty_body": "Invita a un coanfitrión para repartir el trabajo, o a personal para echar una mano en la puerta."
+    "empty_body": "Invita a un coanfitrión para repartir el trabajo, o a personal para echar una mano en la puerta.",
+    "role_joined": "{{role}}, se unió el {{when}}"
   },
   "role": {
     "cohost": "Coanfitrión",

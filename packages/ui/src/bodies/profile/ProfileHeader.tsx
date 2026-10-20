@@ -61,7 +61,7 @@ export function ProfileHeader({ profile, onOpenConnections, onOpenReports, actio
             <Text
               variant="title2"
               style={styles.name}
-              numberOfLines={2}
+              numberOfLines={3}
               accessibilityRole="header"
               {...headingLevel(2)}
             >

@@ -1,9 +1,9 @@
 {
   "total": {
-    "chip": "{{name}}, {{hours}} h",
+    "chip": "{{name}}, {{hours}} hours",
     "chip_more": "+{{count}} more",
     "chip_a11y": "{{name}} volunteer leaderboard",
-    "org_chip": "{{name}}, {{hours}} h",
+    "org_chip": "{{name}}, {{hours}} hours",
     "org_chip_a11y": "{{name}} organization page",
     "value_one": "{{hours}} volunteer hour",
     "value_other": "{{hours}} volunteer hours"

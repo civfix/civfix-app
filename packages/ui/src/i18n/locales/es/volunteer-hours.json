@@ -1,9 +1,9 @@
 {
   "total": {
-    "chip": "{{name}}, {{hours}} h",
+    "chip": "{{name}}, {{hours}} horas",
     "chip_more": "+{{count}} más",
     "chip_a11y": "Clasificación de voluntariado de {{name}}",
-    "org_chip": "{{name}}, {{hours}} h",
+    "org_chip": "{{name}}, {{hours}} horas",
     "org_chip_a11y": "Página de la organización {{name}}",
     "value_one": "{{hours}} hora de voluntariado",
     "value_other": "{{hours}} horas de voluntariado"

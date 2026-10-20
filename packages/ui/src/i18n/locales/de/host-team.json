@@ -17,7 +17,8 @@
     "title": "Team",
     "joined": "Dabei seit {{when}}",
     "empty_title": "Noch keine Teammitglieder",
-    "empty_body": "Lade eine*n Co-Host ein, um dir die Arbeit zu teilen, oder Team-Leute, die an der Tür helfen."
+    "empty_body": "Lade eine*n Co-Host ein, um dir die Arbeit zu teilen, oder Team-Leute, die an der Tür helfen.",
+    "role_joined": "{{role}}, dabei seit {{when}}"
   },
   "role": {
     "cohost": "Co-Host",
