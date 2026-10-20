@@ -51,21 +51,24 @@ export function UnsubscribeView() {
       .catch(() => setPhase("unusable"))
   }, [])
 
-  const settings = signedIn ? (
+  // Every standalone page offers a way on: settings for someone who can open them, else the map.
+  const wayOn = signedIn ? (
     <PageButton label={t("settings_action")} variant="secondary" onPress={() => router.push("/notifications/prefs")} />
-  ) : null
+  ) : (
+    <PageButton label={t("map_action")} variant="secondary" onPress={() => router.push("/")} />
+  )
 
   return (
     <DetailShell>
       {phase === "working" ? (
         <PageState title={t("working.title")} live />
       ) : phase === "done" ? (
-        <PageState title={t("done.title")} body={t("done.body")} actions={settings} live />
+        <PageState title={t("done.title")} body={t("done.body")} actions={wayOn} live />
       ) : (
         <PageState
           title={t("unusable.title")}
           body={t(signedIn ? "unusable.body" : "unusable.body_guest")}
-          actions={settings}
+          actions={wayOn}
           live
         />
       )}

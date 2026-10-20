@@ -11,5 +11,6 @@
     "body": "You may still be subscribed. Some mail apps break long links. Open the link from the original email again, or turn event messages off in your notification settings.",
     "body_guest": "You may still be subscribed. Some mail apps break long links. Open the link from the original email again."
   },
-  "settings_action": "Notification settings"
+  "settings_action": "Notification settings",
+  "map_action": "Go to the map"
 }

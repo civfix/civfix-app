@@ -11,5 +11,6 @@
     "body": "Es posible que sigas suscrito. Algunas apps de correo parten los enlaces largos. Abre de nuevo el enlace desde el correo original o desactiva los mensajes del evento en tus ajustes de notificaciones.",
     "body_guest": "Es posible que sigas suscrito. Algunas apps de correo parten los enlaces largos. Abre de nuevo el enlace desde el correo original."
   },
-  "settings_action": "Ajustes de notificaciones"
+  "settings_action": "Ajustes de notificaciones",
+  "map_action": "Ir al mapa"
 }
