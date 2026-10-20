@@ -131,6 +131,7 @@ export function FirstRunFields({ form }: { form: FirstRunForm }) {
       <View style={styles.field}>
         <TextField
           label={t("handle.label")}
+          prefix="@"
           value={form.handle}
           invalid={Boolean(view.trimmedHandle) && (!view.handleValid || view.taken)}
           onChangeText={form.setHandle}
