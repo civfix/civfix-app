@@ -1,7 +1,6 @@
 import React, { useCallback } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import type { CleanupDTO, ReportPinDTO } from "@civfix/contract"
-import { eventChip } from "@civfix/contract/datetime"
 import {
   focusRingProps,
   makeThemedStyles,
@@ -12,11 +11,11 @@ import {
 } from "../theme"
 import { Text, iconMap } from "../typography"
 import { ChromeSurface } from "../surface"
-import { IconButton, statusTone } from "../primitives"
-import { DateTile } from "../primitives/DateBadge"
-import { citizenStatusLabel } from "../primitives/reportTimelineLabels"
+import { IconButton, ReportMetaLine } from "../primitives"
 import { useNavStore } from "../nav"
-import { useEventWhen, useLocale, useT } from "../i18n"
+import { useT } from "../i18n"
+import { useCleanup } from "../data"
+import { EventRowFace, useEventRole } from "../bodies/EventRow"
 import { ReportMark } from "./ReportMark"
 import { reportKindLabelKey } from "../report/categoryLabel"
 import { useMapPreview, type MapPreview } from "./mapPreviewStore"
@@ -84,7 +83,6 @@ function ReportPreview({ pin }: { pin: ReportPinDTO }) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("map-ui")
-  const { t: tDetail } = useT("report-detail")
   const category = t(reportKindLabelKey(pin.category, pin.type))
   const title = pin.title?.trim() || t("a11y.reportPinUntitled", { category })
   const address = pin.addr?.trim()
@@ -95,14 +93,8 @@ function ReportPreview({ pin }: { pin: ReportPinDTO }) {
         <Text variant="headline" numberOfLines={2}>
           {title}
         </Text>
-        {/* The one report info line (DECISIONS.md): status, kind, age; a pin carries no age. */}
-        <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-          <Text variant="footnoteStrong" color={statusTone(pin.status, th).fg}>
-            {citizenStatusLabel(tDetail, pin.status)}
-          </Text>
-          {" · "}
-          {category}
-        </Text>
+        {/* A pin carries no age, so the shared info line reads status and kind. */}
+        <ReportMetaLine status={pin.status} kind={category} />
         {address ? (
           <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
             {address}
@@ -113,33 +105,19 @@ function ReportPreview({ pin }: { pin: ReportPinDTO }) {
   )
 }
 
-function EventPreview({ event }: { event: CleanupDTO }) {
+/**
+ * The event's own row face in the card (DECISIONS "One event face"), read from the event itself because a map
+ * pin carries no viewer state: "Going · Sun 9:00 AM", then the place and distance.
+ */
+function EventPreview({ event: pinned }: { event: CleanupDTO }) {
   const styles = useStyles()
-  const th = useTheme()
-  const { t } = useT("event-card")
-  const { locale } = useLocale()
-  const when = useEventWhen(event)
-  const { day, month } = eventChip(event.scheduledAt, locale, when.timeZone)
-  const address = event.address?.trim()
+  const { data: live } = useCleanup(pinned.id)
+  const event = live ?? pinned
+  const role = useEventRole(event)
   return (
-    <>
-      <DateTile day={day} month={month} />
-      <View style={styles.text}>
-        <Text variant="headline" numberOfLines={2}>
-          {event.title}
-        </Text>
-        <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-          {when.dow}, {when.timeWithZone}
-          {" · "}
-          {t("going", { count: event.going })}
-        </Text>
-        {address ? (
-          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-            {address}
-          </Text>
-        ) : null}
-      </View>
-    </>
+    <View style={styles.eventFace}>
+      <EventRowFace event={event} role={role} showGoing />
+    </View>
   )
 }
 
@@ -169,6 +147,13 @@ const useStyles = makeThemedStyles((t) => ({
     flex: 1,
     minWidth: 0,
     gap: t.space["1"],
+  },
+  eventFace: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["3"],
   },
   close: {
     position: "absolute",

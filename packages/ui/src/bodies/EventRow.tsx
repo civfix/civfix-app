@@ -34,25 +34,15 @@ export function useEventRole(cleanup: CleanupDTO): string | null {
   return cleanup.joined ? t("events.role_going") : null
 }
 
-/**
- * The one event row, wherever events are listed (the Events tab, profiles, search, a map cluster, an
- * organization's page, a report's linked events): the date mark, a title of up to two lines, an info line
- * and the place. It reads like the report row (mark, title, info line, place) so a mixed list scans in one
- * rhythm. The info line leads with the viewer's part in the event when there is one ("Going · Sun
- * 9:00 AM"), otherwise the time and how many are going ("Tue 8:30 AM · 2 going"). It carries no RSVP
- * control: joining is a decision made on the event page, where the slots and details are.
- */
-export const EventRowView = React.memo(function EventRowView({
-  event,
-  role,
-  showGoing = false,
-  distanceMeters,
-  onPress,
-  divider = true,
-  accessibilityLabel,
-}: EventRowViewProps) {
-  const styles = useStyles()
-  const th = useTheme()
+interface EventRowFaceProps {
+  event: CleanupDTO
+  role?: string | null
+  showGoing?: boolean
+  distanceMeters?: number | null
+}
+
+/** What an event row says, computed once so the row and its accessibility label cannot disagree. */
+function useEventRowText({ event, role, showGoing = false, distanceMeters }: EventRowFaceProps) {
   const { locale } = useLocale()
   const { t } = useT("event-card")
   const when = useEventWhen(event)
@@ -63,28 +53,33 @@ export const EventRowView = React.memo(function EventRowView({
   const going = !lead && showGoing ? t("going", { count: event.going }) : null
   const place = event.address?.trim() || null
   const distance = eventDistanceLabel(distanceMeters ?? event.dist ?? null, locale) || null
-  const label =
-    accessibilityLabel ?? [event.title, lead, time, going, place, distance].filter(Boolean).join(", ")
-  const press = onPress ?? (() => pushCleanup(event))
+  return { day, month, time, cancelled, lead, going, place, distance }
+}
 
+function eventRowLabel(title: string, text: ReturnType<typeof useEventRowText>): string {
+  return [title, text.lead, text.time, text.going, text.place, text.distance].filter(Boolean).join(", ")
+}
+
+/**
+ * The event's face without a frame or a press target: the date mark, the title, the info line and the place.
+ * `EventRowView` puts it in a list row; the map's preview card puts it in its own frame (DECISIONS "One event
+ * face").
+ */
+export function EventRowFace(props: EventRowFaceProps) {
+  const text = useEventRowText(props)
+  return <EventRowFaceParts title={props.event.title} text={text} />
+}
+
+function EventRowFaceParts({ title, text }: { title: string; text: ReturnType<typeof useEventRowText> }) {
+  const styles = useStyles()
+  const th = useTheme()
+  const { day, month, time, cancelled, lead, going, place, distance } = text
   return (
-    <Pressable
-      onPress={press}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      {...focusRingProps}
-      style={(state) => [
-        styles.row,
-        divider ? styles.divider : null,
-        webTransition,
-        webCursor(false),
-        webHover(state) || state.pressed ? styles.active : null,
-      ]}
-    >
+    <>
       <DateTile day={day} month={month} />
       <View style={styles.meta}>
         <Text variant="headline" numberOfLines={2} style={styles.title}>
-          {event.title}
+          {title}
         </Text>
         <Text variant="footnote" numeric color={th.colors.text2} numberOfLines={1}>
           {lead ? (
@@ -111,6 +106,47 @@ export const EventRowView = React.memo(function EventRowView({
           </View>
         ) : null}
       </View>
+    </>
+  )
+}
+
+/**
+ * The one event row, wherever events are listed (the Events tab, profiles, search, a map cluster, an
+ * organization's page, a report's linked events): the date mark, a title of up to two lines, an info line
+ * and the place. It reads like the report row (mark, title, info line, place) so a mixed list scans in one
+ * rhythm. The info line leads with the viewer's part in the event when there is one ("Going · Sun
+ * 9:00 AM"), otherwise the time and how many are going ("Tue 8:30 AM · 2 going"). It carries no RSVP
+ * control: joining is a decision made on the event page, where the slots and details are.
+ */
+export const EventRowView = React.memo(function EventRowView({
+  event,
+  role,
+  showGoing = false,
+  distanceMeters,
+  onPress,
+  divider = true,
+  accessibilityLabel,
+}: EventRowViewProps) {
+  const styles = useStyles()
+  const text = useEventRowText({ event, role, showGoing, distanceMeters })
+  const label = accessibilityLabel ?? eventRowLabel(event.title, text)
+  const press = onPress ?? (() => pushCleanup(event))
+
+  return (
+    <Pressable
+      onPress={press}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      {...focusRingProps}
+      style={(state) => [
+        styles.row,
+        divider ? styles.divider : null,
+        webTransition,
+        webCursor(false),
+        webHover(state) || state.pressed ? styles.active : null,
+      ]}
+    >
+      <EventRowFaceParts title={event.title} text={text} />
     </Pressable>
   )
 })
