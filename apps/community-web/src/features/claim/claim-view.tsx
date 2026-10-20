@@ -245,7 +245,8 @@ function ClaimedReport({ report }: { report: ReportDTO }) {
       body={t("linked.body")}
       actions={<PageButton label={t("linked.yourReports")} variant="secondary" onPress={() => router.push("/reports")} />}
     >
-      <div className="mt-6">
+      {/* A one-column grid track: the row's one-line title must truncate at the page edge, not size the box. */}
+      <div className="mt-6 grid grid-cols-1">
         <ReportRowView
           id={report.id}
           category={report.category}
