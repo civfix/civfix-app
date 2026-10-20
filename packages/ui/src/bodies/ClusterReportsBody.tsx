@@ -4,7 +4,7 @@ import type { CleanupDTO, ReportPinDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../theme"
 import { Text, iconMap } from "../typography"
 import { ListBodyEmpty, useListBodyStyles } from "../primitives"
-import { useReport } from "../data"
+import { useCleanup, useReport } from "../data"
 import { useNavStore } from "../nav"
 import { useT } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
@@ -49,7 +49,13 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
   )
 }
 
-function ClusterEventRow({ event }: { event: CleanupDTO }) {
+/**
+ * The map's event pin carries no viewer state, so the row reads the event itself (as report rows read their
+ * report) to lead with the viewer's part ("Going", "Hosting"), as the Events tab does.
+ */
+function ClusterEventRow({ event: pinned }: { event: CleanupDTO }) {
+  const { data: live } = useCleanup(pinned.id)
+  const event = live ?? pinned
   const role = useEventRole(event)
   const onPress = useCallback(() => {
     useNavStore
