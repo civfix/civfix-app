@@ -28,7 +28,10 @@
     "empty_title": "No team members yet",
     "empty_body": "Invite a co-host to share the work, or staff to help at the door.",
     "role_joined": "{{role}}, joined {{when}}",
-    "title_count": "On the team ({{count}})"
+    "title_count": "On the team ({{count}})",
+    "remove_title": "Remove {{name}} from the team?",
+    "remove_body": "They lose this event's host tools. They stay signed up if they were going.",
+    "remove_confirm": "Remove from team"
   },
   "role": {
     "cohost": "Co-host",

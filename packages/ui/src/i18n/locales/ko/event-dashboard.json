@@ -148,7 +148,9 @@
     "show_more_a11y": "협력자 더 보기",
     "invites_error": "대기 중인 초대를 불러오지 못했어요.",
     "invite_row_sub": "{{role}}(으)로 초대",
-    "section_count": "팀 ({{count}})"
+    "section_count": "팀 ({{count}})",
+    "remove_title": "{{name}} 님을 단체에서 내보낼까요?",
+    "remove_body": "더 이상 단체 이름으로 이벤트를 열 수 없어요."
   },
   "state": {
     "signin_title": "로그인하고 주최하는 이벤트를 보세요",

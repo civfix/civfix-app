@@ -28,7 +28,10 @@
     "empty_title": "Noch keine Teammitglieder",
     "empty_body": "Lade einen Co-Gastgeber ein, der mithilft, oder Helfer für den Einlass.",
     "role_joined": "{{role}}, dabei seit {{when}}",
-    "title_count": "Im Team ({{count}})"
+    "title_count": "Im Team ({{count}})",
+    "remove_title": "{{name}} aus dem Team entfernen?",
+    "remove_body": "Die Person verliert die Gastgeber-Tools dieses Events. Eine Anmeldung bleibt bestehen.",
+    "remove_confirm": "Aus dem Team entfernen"
   },
   "role": {
     "cohost": "Co-Host",

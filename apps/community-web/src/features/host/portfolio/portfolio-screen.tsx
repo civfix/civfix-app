@@ -10,10 +10,11 @@ import { ConsoleButton } from "@/components/console/button"
 import { EmptyState, StateGate } from "@/components/console/states"
 import { SegmentedControl } from "@/components/console/forms/segmented-control"
 import { Select } from "@/components/console/forms/inputs"
+import { useConsoleRailMode } from "@/components/console/use-media-query"
+import { SettingRows } from "@/components/console/setting-rows"
 
 import { ConsoleShell } from "../layout/console-shell"
 import { useConsoleHomeNav } from "../layout/home-nav"
-import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import { useConsoleNavigation } from "../console-context"
 import { HOSTED_WHENS, HostedEventRow, isHostedWhen, openEventCreator } from "../hosted-events"
 
@@ -43,13 +44,13 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
   })
 
   const noOrgs = orgs.isSuccess && (orgs.data?.length ?? 0) === 0
+  const railMode = useConsoleRailMode()
 
   // The page is the list of events you host, as the app's Events you host page is: no KPI tiles or trend
   // chart above it (they counted the list below, or charted nothing); per-event numbers are a click away.
   return (
     <ConsoleShell
       navItems={navItems}
-      bottomTabs={navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId="portfolio"
       title={t("title")}
       headerActions={
@@ -141,6 +142,18 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
             </ConsoleButton>
           </div>
         </section>
+      ) : null}
+
+      {/* A phone has no rail: the organizations it lists are a list here instead of a tab bar of their own. */}
+      {railMode === "bottom-tabs" && !noOrgs ? (
+        <div className="mt-token-8">
+          <SettingRows
+            label={to("nav.organizations", { defaultValue: "Organizations" })}
+            items={navItems
+              .filter((item) => item.id !== "portfolio")
+              .map((item) => ({ key: item.id, label: item.label, href: item.href }))}
+          />
+        </div>
       ) : null}
     </ConsoleShell>
   )

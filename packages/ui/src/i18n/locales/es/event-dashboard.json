@@ -148,7 +148,9 @@
     "show_more_a11y": "Mostrar más colaboradores",
     "invites_error": "No se pudieron cargar las invitaciones pendientes.",
     "invite_row_sub": "Invitado como {{role}}",
-    "section_count": "Equipo ({{count}})"
+    "section_count": "Equipo ({{count}})",
+    "remove_title": "¿Quitar a {{name}} de la organización?",
+    "remove_body": "Ya no podrá organizar eventos como la organización."
   },
   "state": {
     "signin_title": "Inicia sesión para ver tus eventos",

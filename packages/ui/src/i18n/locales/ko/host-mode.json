@@ -34,7 +34,7 @@
     "attended": "참석",
     "of_capacity": "정원 {{limit}}석 중",
     "of_registered": "등록 {{limit}}명 중",
-    "no_cap": "석, 정원 없음",
+    "no_cap": "제한 없음",
     "as_of": "{{when}} 기준",
     "rate": "{{rate}} 참석",
     "stale": "지금은 새로 고칠 수 없습니다. 마지막으로 받은 수치입니다."
@@ -93,7 +93,8 @@
   },
   "section": {
     "going": "참석 ({{count}})",
-    "manage": "관리"
+    "manage": "관리",
+    "signed_up": "신청했던 사람"
   },
   "row": {
     "share": "링크 공유",
@@ -119,7 +120,7 @@
     "linked_reports": "다루는 신고",
     "linked_reports_sub": "이 정리 활동에서 처리할 제보",
     "linked_reports_none": "아직 연결된 제보가 없어요",
-    "chat": "그룹 채팅 열기",
+    "chat": "이벤트 채팅",
     "chat_sub": "행사에 참여하는 사람들과 대화하기",
     "announce": "공지 작성",
     "announce_sub": "선택한 사람들에게 이메일과 푸시로 알립니다",

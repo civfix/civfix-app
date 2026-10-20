@@ -4,18 +4,15 @@ import { useEffect, useRef } from "react"
 import type { ReactNode } from "react"
 import { useT } from "@civfix/ui/i18n"
 
-import { cn } from "@/lib/utils"
 import { useConsoleRailMode } from "@/components/console/use-media-query"
 
 import { useConsoleNavigation } from "../console-context"
-import { BottomTabs } from "./bottom-tabs"
 import { ConsoleRail } from "./rail"
 import { ConsoleTopbar } from "./topbar"
 import type { ConsoleNavItem } from "./nav-items"
 
 export interface ConsoleShellProps {
   navItems: readonly ConsoleNavItem[]
-  bottomTabs: readonly ConsoleNavItem[]
   activeId: string | null
   title: string
   subtitle?: ReactNode
@@ -23,18 +20,23 @@ export interface ConsoleShellProps {
   headerExtra?: ReactNode
   /** The way up from an event or an organization: the first rail entry, and the header's back link on a phone. */
   back?: { label: string; href: string }
+  /**
+   * On a phone there is no rail and no tab bar of the console's own: a section's header links up to its
+   * overview (whose list reaches every section), and an overview's links up to `back`.
+   */
+  up?: { label: string; href: string }
   children: ReactNode
 }
 
 export function ConsoleShell({
   navItems,
-  bottomTabs,
   activeId,
   title,
   subtitle,
   headerActions,
   headerExtra,
   back,
+  up,
   children,
 }: ConsoleShellProps) {
   const { t } = useT("host-common")
@@ -69,7 +71,7 @@ export function ConsoleShell({
             title={title}
             subtitle={subtitle}
             actions={headerActions}
-            back={railMode === "bottom-tabs" ? back : undefined}
+            back={railMode === "bottom-tabs" ? (up ?? back) : undefined}
             extra={headerExtra}
           />
           <main
@@ -77,16 +79,12 @@ export function ConsoleShell({
             ref={contentRef}
             tabIndex={-1}
             data-cf-skip-target
-            className={cn(
-              "min-w-0 flex-1 px-token-4 py-token-5 focus-visible:outline-none md:px-token-6",
-              railMode === "bottom-tabs" && "pb-[76px]",
-            )}
+            className="min-w-0 flex-1 px-token-4 py-token-5 focus-visible:outline-none md:px-token-6"
           >
             {children}
           </main>
         </div>
       </div>
-      {railMode === "bottom-tabs" ? <BottomTabs items={bottomTabs} activeId={activeId} /> : null}
     </div>
   )
 }

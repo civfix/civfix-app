@@ -10,7 +10,7 @@
     "overview": "개요",
     "page": "신청 페이지",
     "tickets": "티켓",
-    "attendees": "참가자",
+    "attendees": "신청",
     "checkin": "체크인",
     "broadcasts": "메시지",
     "analytics": "분석",
@@ -60,6 +60,7 @@
     "page_unpublished": "게시 중단",
     "none": "없음",
     "team": "팀",
-    "public_view": "이벤트 페이지"
+    "public_view": "이벤트 페이지",
+    "checked_in_of": "{{registered}}명 중 {{checked}}명"
   }
 }

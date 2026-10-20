@@ -33,7 +33,6 @@ function DashboardRow({ onOpen }: { onOpen: () => void }) {
       leading={<RowIcon icon="ClipboardList" />}
       title={t("dashboard.title")}
       titleLines={1}
-      sub={t("dashboard.sub")}
       onPress={onOpen}
       chevron
     />

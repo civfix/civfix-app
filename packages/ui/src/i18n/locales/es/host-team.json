@@ -28,7 +28,10 @@
     "empty_title": "Todavía no hay nadie en el equipo",
     "empty_body": "Invita a un coanfitrión para repartir el trabajo, o a staff para la entrada.",
     "role_joined": "{{role}}, se unió el {{when}}",
-    "title_count": "En el equipo ({{count}})"
+    "title_count": "En el equipo ({{count}})",
+    "remove_title": "¿Quitar a {{name}} del equipo?",
+    "remove_body": "Pierde las herramientas de este evento. Si estaba inscrita, sigue inscrita.",
+    "remove_confirm": "Quitar del equipo"
   },
   "role": {
     "cohost": "Coanfitrión",

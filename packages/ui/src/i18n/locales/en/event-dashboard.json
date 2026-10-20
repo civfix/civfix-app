@@ -148,7 +148,9 @@
     "show_more_a11y": "Show more collaborators",
     "invites_error": "Could not load pending invitations.",
     "invite_row_sub": "Invited as {{role}}",
-    "section_count": "Team ({{count}})"
+    "section_count": "Team ({{count}})",
+    "remove_title": "Remove {{name}} from the organization?",
+    "remove_body": "They can no longer host events as the organization."
   },
   "state": {
     "signin_title": "Sign in to see events you host",

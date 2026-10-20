@@ -11,8 +11,8 @@ import { useConsoleFormat } from "../format"
 
 /**
  * The event at a glance, in the app's Host tools order: the number that matters before the day (who is
- * signed up, against what limit), when and where, then the event's settings as one list. No counters strip,
- * label/value table or shortcut buttons repeating the rail.
+ * signed up, against what limit), when and where, then every section of the event as one list (on a phone,
+ * where there is no rail, this list is the way into them). No counters strip or label/value table.
  */
 export function OverviewScreen() {
   const { t } = useT("host-event")
@@ -60,8 +60,25 @@ export function OverviewScreen() {
           href: hrefForRoute({ kind: "event", eventId, section: "tickets" }),
         }]
       : []),
+    ...(can("check_in")
+      ? [{
+          key: "checkin",
+          label: t("nav.checkin"),
+          value: data ? t("rows.checked_in_of", { checked: format.number(data.checkedIn), registered: format.number(data.registered) }) : undefined,
+          href: hrefForRoute({ kind: "event", eventId, section: "checkin" }),
+        }]
+      : []),
+    ...(can("broadcast")
+      ? [{ key: "broadcasts", label: t("nav.broadcasts"), href: hrefForRoute({ kind: "event", eventId, section: "broadcasts" }) }]
+      : []),
+    ...(can("view_analytics")
+      ? [{ key: "analytics", label: t("nav.analytics"), href: hrefForRoute({ kind: "event", eventId, section: "analytics" }) }]
+      : []),
     ...(can("manage_team")
       ? [{ key: "team", label: t("rows.team"), value: format.number(Math.max(1, event.teamCount ?? 1)), href: hrefForRoute({ kind: "event", eventId, section: "team" }) }]
+      : []),
+    ...(can("manage_event")
+      ? [{ key: "settings", label: t("nav.settings"), href: hrefForRoute({ kind: "event", eventId, section: "settings" }) }]
       : []),
     { key: "public", label: t("rows.public_view"), href: `/cleanups/${eventId}/`, external: true },
   ]

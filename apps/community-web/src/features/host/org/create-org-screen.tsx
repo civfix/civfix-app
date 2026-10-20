@@ -7,7 +7,6 @@ import { useT } from "@civfix/ui/i18n"
 import { ConsoleShell } from "../layout/console-shell"
 import { OrgSwitcher } from "../layout/org-switcher"
 import { useConsoleHomeNav } from "../layout/home-nav"
-import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import { useConsoleNavigation } from "../console-context"
 import { OrgProfileForm } from "./org-profile-form"
 
@@ -27,7 +26,6 @@ export function CreateOrgScreen() {
   return (
     <ConsoleShell
       navItems={navItems}
-      bottomTabs={navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId="org-new"
       title={t("create.title", { defaultValue: "New organization" })}
       subtitle={t("create.subtitle")}

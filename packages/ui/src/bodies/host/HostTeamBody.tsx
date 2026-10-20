@@ -56,7 +56,7 @@ const TeamMemberRow = memo(function TeamMemberRow({
   locale: string
   onOpenPerson: (navId: string) => void
   onSetRole: (userId: string, role: SettableEventMemberRole) => void
-  onRemove: (userId: string) => void
+  onRemove: (member: EventTeamMemberDTO) => void
 }) {
   const { t } = useT("host-team")
   const { t: tMembers } = useT("event-members")
@@ -68,7 +68,7 @@ const TeamMemberRow = memo(function TeamMemberRow({
   const menu: RosterRowMenu | null = teamMemberHasActions(actions)
     ? {
         a11yLabel: tMembers("manage.set_role_a11y", { name: person.name }),
-        buildItems: (goToConfirm) => [
+        buildItems: () => [
           ...actions.roles.map((role) => ({
             key: `role-${role}`,
             label: tMembers("manage.make_role", { role: tEnums(`cleanupMemberRole.${role}`) }),
@@ -83,24 +83,13 @@ const TeamMemberRow = memo(function TeamMemberRow({
                   label: tMembers("manage.remove"),
                   icon: "UserMinus" as const,
                   destructive: true,
-                  onPress: () => goToConfirm("confirm-remove"),
+                  // Removing asks in the app's confirm sheet (question, consequence, [Cancel] [Remove]),
+                  // not in a second popover row.
+                  onPress: () => onRemove(member),
                 },
               ]
             : []),
         ],
-        confirmSteps: {
-          "confirm-remove": [
-            { key: "cancel", label: tMembers("manage.removeCancel"), onPress: () => {} },
-            {
-              key: "confirm-remove",
-              label: tMembers("manage.removeConfirm"),
-              icon: "UserMinus",
-              destructive: true,
-              disabled: managePending,
-              onPress: () => onRemove(person.id),
-            },
-          ],
-        },
       }
     : null
 
@@ -189,6 +178,7 @@ export function HostTeamBody({ id }: { id: string }) {
 
   const [inviteOpen, setInviteOpen] = useState(false)
   const [pendingRevoke, setPendingRevoke] = useState<string | null>(null)
+  const [pendingRemove, setPendingRemove] = useState<EventTeamMemberDTO | null>(null)
 
   const members = useMemo(() => orderedTeamMembers(team.data?.members ?? []), [team.data])
   const invites = useMemo(() => orderedTeamInvites(team.data?.invites ?? []), [team.data])
@@ -212,12 +202,19 @@ export function HostTeamBody({ id }: { id: string }) {
     [id, onManageError, setMemberRole],
   )
 
-  const onRemove = useCallback(
-    (userId: string) => {
-      removeMember.mutate({ id, userId }, { onError: onManageError })
-    },
-    [id, onManageError, removeMember],
-  )
+  const onConfirmRemove = useCallback(() => {
+    if (pendingRemove === null) return
+    removeMember.mutate(
+      { id, userId: pendingRemove.person.id },
+      {
+        onSuccess: () => setPendingRemove(null),
+        onError: (err) => {
+          setPendingRemove(null)
+          onManageError(err)
+        },
+      },
+    )
+  }, [id, onManageError, pendingRemove, removeMember])
 
   const onConfirmRevoke = useCallback(() => {
     if (pendingRevoke === null) return
@@ -292,7 +289,7 @@ export function HostTeamBody({ id }: { id: string }) {
               locale={locale}
               onOpenPerson={onOpenPerson}
               onSetRole={onSetRole}
-              onRemove={onRemove}
+              onRemove={setPendingRemove}
             />
           ))
         )}
@@ -348,6 +345,34 @@ export function HostTeamBody({ id }: { id: string }) {
         }
       >
         <Text variant="footnote" style={styles.muted}>{t("invites.revoke_body")}</Text>
+      </ModalCardSheet>
+
+      <ModalCardSheet
+        visible={pendingRemove !== null}
+        onClose={() => setPendingRemove(null)}
+        onCommit={onConfirmRemove}
+        title={t("members.remove_title", { name: pendingRemove?.person.name ?? "" })}
+        dismissLabel={t("common:dismiss")}
+        backdropDismissDisabled={removeMember.isPending}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              label={t("common:cancel")}
+              disabled={removeMember.isPending}
+              onPress={() => setPendingRemove(null)}
+            />
+            <Button
+              label={t("members.remove_confirm")}
+              variant="destructive"
+              onPress={onConfirmRemove}
+              loading={removeMember.isPending}
+              disabled={removeMember.isPending}
+            />
+          </>
+        }
+      >
+        <Text variant="footnote" style={styles.muted}>{t("members.remove_body")}</Text>
       </ModalCardSheet>
     </ScrollView>
   )

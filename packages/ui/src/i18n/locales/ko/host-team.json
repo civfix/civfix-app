@@ -28,7 +28,10 @@
     "empty_title": "아직 팀 구성원이 없습니다",
     "empty_body": "일을 나눌 공동 주최자나 입구를 도울 스태프를 초대하세요.",
     "role_joined": "{{role}}, {{when}} 합류",
-    "title_count": "팀 ({{count}})"
+    "title_count": "팀 ({{count}})",
+    "remove_title": "{{name}} 님을 팀에서 내보낼까요?",
+    "remove_body": "이 이벤트의 주최 도구를 더 이상 쓸 수 없어요. 신청했다면 신청은 유지돼요.",
+    "remove_confirm": "팀에서 내보내기"
   },
   "role": {
     "cohost": "공동 호스트",

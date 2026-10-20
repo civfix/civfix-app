@@ -51,8 +51,6 @@ export function OrgOverview() {
   const memberCount = org.memberCount ?? 0
   const eventCount = org.eventCount ?? 0
   const website = safeExternalHref(org.websiteUrl)
-  const donationLink = safeExternalHref(org.donationUrl)
-  const donationHost = donationLink === null ? null : hostnameOf(donationLink)
 
   const allSteps: NextStep[] = [
     {
@@ -226,7 +224,7 @@ export function OrgOverview() {
           ...(canManage
             ? [
                 { key: "verification", label: t("nav.verification"), value: t(`overview.verification_${status}`), href: hrefForRoute({ kind: "org", orgId, section: "verification" }) },
-                { key: "donation", label: t("overview.donation_link"), value: donationHost ?? t("overview.no_donation_link"), href: hrefForRoute({ kind: "org", orgId, section: "settings" }) },
+                { key: "settings", label: t("nav.settings"), href: hrefForRoute({ kind: "org", orgId, section: "settings" }) },
               ]
             : []),
           { key: "public", label: t("overview.public_title"), value: publicOrgUrlLabel(org.slug), href: publicOrgPath(org.slug), external: true },

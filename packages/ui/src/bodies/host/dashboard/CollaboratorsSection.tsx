@@ -13,6 +13,7 @@ import {
   RowIcon,
   LIST_LEADING,
   ListRow,
+  ModalCardSheet,
   PopoverMenu,
   SectionHeader,
   useToast,
@@ -49,7 +50,6 @@ const CLOSED = "closed"
 
 const ACTIONS = "actions"
 
-const CONFIRM_REMOVE = "confirm-remove"
 
 function MemberRow({
   member,
@@ -70,7 +70,7 @@ function MemberRow({
   pending: boolean
   onOpenPerson: (navId: string) => void
   onSetRole: (userId: string, role: OrgSettableRole) => void
-  onRemove: (userId: string) => void
+  onRemove: (member: OrganizationMemberDTO) => void
 }) {
   const th = useTheme()
   const { t } = useT("event-dashboard")
@@ -109,7 +109,10 @@ function MemberRow({
             label: t("team.remove"),
             icon: "UserMinus" as const,
             destructive: true,
-            onPress: () => setMenuStep(CONFIRM_REMOVE),
+            onPress: () => {
+              setMenuStep(CLOSED)
+              onRemove(member)
+            },
           },
         ]
       : []),
@@ -151,33 +154,12 @@ function MemberRow({
         }
       />
       {hasKebab ? (
-        <>
-          <PopoverMenu
-            visible={menuStep === ACTIONS}
-            anchorRect={menuRect}
-            onClose={() => setMenuStep(CLOSED)}
-            items={items}
-          />
-          <PopoverMenu
-            visible={menuStep === CONFIRM_REMOVE}
-            anchorRect={menuRect}
-            onClose={() => setMenuStep(CLOSED)}
-            items={[
-              { key: "cancel", label: t("common:cancel"), onPress: () => setMenuStep(CLOSED) },
-              {
-                key: CONFIRM_REMOVE,
-                label: t("team.remove_confirm"),
-                icon: "UserMinus",
-                destructive: true,
-                disabled: pending,
-                onPress: () => {
-                  setMenuStep(CLOSED)
-                  onRemove(person.id)
-                },
-              },
-            ]}
-          />
-        </>
+        <PopoverMenu
+          visible={menuStep === ACTIONS}
+          anchorRect={menuRect}
+          onClose={() => setMenuStep(CLOSED)}
+          items={items}
+        />
       ) : null}
     </>
   )
@@ -226,6 +208,7 @@ export interface CollaboratorsSectionProps {
 
 export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("event-dashboard")
   const toast = useToast()
 
@@ -268,12 +251,20 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
     [onError, setRole],
   )
 
-  const onRemove = useCallback(
-    (userId: string) => {
-      removeMember.mutate({ userId }, { onError })
-    },
-    [onError, removeMember],
-  )
+  const [pendingRemove, setPendingRemove] = useState<OrganizationMemberDTO | null>(null)
+  const onConfirmRemove = useCallback(() => {
+    if (pendingRemove === null) return
+    removeMember.mutate(
+      { userId: pendingRemove.person.id },
+      {
+        onSuccess: () => setPendingRemove(null),
+        onError: (err) => {
+          setPendingRemove(null)
+          onError(err)
+        },
+      },
+    )
+  }, [onError, pendingRemove, removeMember])
 
   const onRevoke = useCallback(
     (inviteId: string) => {
@@ -341,7 +332,7 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
             pending={managePending}
             onOpenPerson={onOpenPerson}
             onSetRole={onSetRole}
-            onRemove={onRemove}
+            onRemove={setPendingRemove}
           />
         ))}
         {invites.map((row) => (
@@ -379,6 +370,36 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
       </View>
 
       <OrgInviteSheet visible={inviteOpen} orgId={org.id} onClose={() => setInviteOpen(false)} />
+
+      <ModalCardSheet
+        visible={pendingRemove !== null}
+        onClose={() => setPendingRemove(null)}
+        onCommit={onConfirmRemove}
+        title={t("team.remove_title", { name: pendingRemove?.person.name ?? "" })}
+        dismissLabel={t("common:dismiss")}
+        backdropDismissDisabled={removeMember.isPending}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              label={t("common:cancel")}
+              disabled={removeMember.isPending}
+              onPress={() => setPendingRemove(null)}
+            />
+            <Button
+              label={t("team.remove_confirm")}
+              variant="destructive"
+              onPress={onConfirmRemove}
+              loading={removeMember.isPending}
+              disabled={removeMember.isPending}
+            />
+          </>
+        }
+      >
+        <Text variant="footnote" color={th.colors.text2}>
+          {t("team.remove_body")}
+        </Text>
+      </ModalCardSheet>
     </View>
   )
 }

@@ -34,7 +34,7 @@
     "attended": "Asistieron",
     "of_capacity": "de {{limit}} plazas",
     "of_registered": "de {{limit}} inscritos",
-    "no_cap": "plazas, sin límite",
+    "no_cap": "Sin límite",
     "as_of": "A las {{when}}",
     "rate": "{{rate}} asistió",
     "stale": "No se pudo actualizar ahora mismo. Estos son los últimos datos que tenemos."
@@ -93,7 +93,8 @@
   },
   "section": {
     "going": "Van ({{count}})",
-    "manage": "Gestionar"
+    "manage": "Gestionar",
+    "signed_up": "Quiénes se habían inscrito"
   },
   "row": {
     "share": "Compartir enlace",
@@ -119,7 +120,7 @@
     "linked_reports": "Reportes que cubre",
     "linked_reports_sub": "Reportes que atenderá esta limpieza",
     "linked_reports_none": "Aún no hay ninguno vinculado",
-    "chat": "Abrir el chat del grupo",
+    "chat": "Chat del evento",
     "chat_sub": "Habla con toda la gente del evento",
     "announce": "Publicar un anuncio",
     "announce_sub": "Avisa por correo y notificación a quien elijas",

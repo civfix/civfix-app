@@ -10,7 +10,7 @@
     "overview": "Overview",
     "page": "Sign-up page",
     "tickets": "Tickets",
-    "attendees": "Attendees",
+    "attendees": "Sign-ups",
     "checkin": "Check-in",
     "broadcasts": "Messages",
     "analytics": "Analytics",
@@ -61,6 +61,7 @@
     "page_unpublished": "Unpublished",
     "none": "None",
     "team": "Team",
-    "public_view": "Event page"
+    "public_view": "Event page",
+    "checked_in_of": "{{checked}} of {{registered}}"
   }
 }

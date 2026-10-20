@@ -23,7 +23,6 @@ import { LoadingState, NoAccessState, StateGate } from "@/components/console/sta
 
 import { ConsoleShell } from "../layout/console-shell"
 import { EventSwitcher } from "../layout/event-switcher"
-import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import type { ConsoleNavItem } from "../layout/nav-items"
 import { ConsoleEventProvider, useConsoleNavigation } from "../console-context"
 import { ConsolePageState } from "../console-page-state"
@@ -80,14 +79,6 @@ const SECTION_ICON = {
   settings: Settings,
 } as const
 
-const BOTTOM_TAB_ORDER: readonly EventSection[] = [
-  "overview",
-  "attendees",
-  "checkin",
-  "broadcasts",
-  "settings",
-]
-
 /** Overview is the fallback only for someone who may see it; otherwise exit would loop back here. */
 export function noAccessExitRoute(canViewOverview: boolean, eventId: string): ConsoleRoute {
   return canViewOverview ? { kind: "event", eventId, section: "overview" } : { kind: "portfolio" }
@@ -128,13 +119,6 @@ export function EventRouter({ route }: { route: ConsoleRoute }) {
       }))
   }, [event, eventId, standing, t])
 
-  const bottomTabs = useMemo(
-    () =>
-      BOTTOM_TAB_ORDER.map((id) => navItems.find((item) => item.id === id)).filter(
-        (item): item is ConsoleNavItem => item !== undefined,
-      ),
-    [navItems],
-  )
 
   const allowed =
     section !== null && event !== null && hasHostCapability(standing, SECTION_CAPABILITY[section])
@@ -163,9 +147,13 @@ export function EventRouter({ route }: { route: ConsoleRoute }) {
   return (
     <ConsoleShell
       navItems={navItems}
-      bottomTabs={bottomTabs.length > 0 ? bottomTabs : navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId={section}
       back={{ label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) }}
+      up={
+        section === "overview"
+          ? undefined
+          : { label: t("nav.overview"), href: hrefForRoute({ kind: "event", eventId, section: "overview" }) }
+      }
       title={event?.title ?? ""}
       headerActions={<EventSwitcher eventId={eventId} section={section} />}
       subtitle={event ? <EventStatusLine event={event} whenLabel={format.whenLabel(event.scheduledAt)} /> : undefined}

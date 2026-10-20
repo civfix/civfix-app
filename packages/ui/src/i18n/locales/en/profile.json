@@ -8,8 +8,7 @@
     "body": "Check your connection and try again."
   },
   "dashboard": {
-    "title": "Events you host",
-    "sub": "Events you host, their analytics and tools"
+    "title": "Events you host"
   },
   "invites": {
     "section": "Invitations",

@@ -34,7 +34,7 @@
     "attended": "Teilgenommen",
     "of_capacity": "von {{limit}} Plätzen",
     "of_registered": "von {{limit}} Angemeldeten",
-    "no_cap": "Plätze, ohne Limit",
+    "no_cap": "Kein Limit",
     "as_of": "Stand {{when}}",
     "rate": "{{rate}} sind gekommen",
     "stale": "Gerade nicht aktualisierbar. Das sind die letzten Zahlen, die wir haben."
@@ -93,7 +93,8 @@
   },
   "section": {
     "going": "Dabei ({{count}})",
-    "manage": "Verwalten"
+    "manage": "Verwalten",
+    "signed_up": "Wer angemeldet war"
   },
   "row": {
     "share": "Link teilen",
@@ -119,7 +120,7 @@
     "linked_reports": "Meldungen zu diesem Event",
     "linked_reports_sub": "Meldungen, die dieser Cleanup bearbeitet",
     "linked_reports_none": "Noch nichts verknüpft",
-    "chat": "Gruppenchat öffnen",
+    "chat": "Event-Chat",
     "chat_sub": "Mit allen bei der Veranstaltung sprechen",
     "announce": "Ankündigung schreiben",
     "announce_sub": "Benachrichtigt die ausgewählten Personen per E-Mail und Push",

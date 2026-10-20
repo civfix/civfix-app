@@ -20,7 +20,6 @@ import { LoadingState, NoAccessState, NotFoundState, StateGate } from "@/compone
 
 import { ConsoleShell } from "../layout/console-shell"
 import { OrgSwitcher } from "../layout/org-switcher"
-import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import type { ConsoleNavItem } from "../layout/nav-items"
 import { ConsoleOrgProvider, orgRoleFlags, useConsoleNavigation } from "../console-context"
 import { OrgOverview } from "./org-overview"
@@ -44,7 +43,6 @@ const SECTION_ICON: Record<OrgSection, LucideIcon> = {
   settings: Settings,
 }
 
-const BOTTOM_TAB_ORDER: readonly OrgSection[] = ["overview", "events", "members", "verification", "settings"]
 
 export interface OrgScreenProps {
   orgId: string
@@ -79,22 +77,19 @@ export function OrgScreen({ orgId, section }: OrgScreenProps) {
     return items
   }, [canManage, orgId, t])
 
-  const bottomTabs = useMemo(
-    () =>
-      BOTTOM_TAB_ORDER.map((id) => navItems.find((item) => item.id === id)).filter(
-        (item): item is ConsoleNavItem => item !== undefined,
-      ),
-    [navItems],
-  )
 
   const allowed = !ORG_MANAGE_SECTIONS.includes(section) || canManage
 
   return (
     <ConsoleShell
       navItems={navItems}
-      bottomTabs={bottomTabs.length > 0 ? bottomTabs : navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId={section}
       back={{ label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) }}
+      up={
+        section === "overview"
+          ? undefined
+          : { label: t("nav.overview"), href: hrefForRoute({ kind: "org", orgId, section: "overview" }) }
+      }
       title={org?.name ?? ""}
       headerActions={
         <>

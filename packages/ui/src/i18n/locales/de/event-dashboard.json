@@ -148,7 +148,9 @@
     "show_more_a11y": "Mehr Mitwirkende anzeigen",
     "invites_error": "Offene Einladungen konnten nicht geladen werden.",
     "invite_row_sub": "Eingeladen als {{role}}",
-    "section_count": "Team ({{count}})"
+    "section_count": "Team ({{count}})",
+    "remove_title": "{{name}} aus der Organisation entfernen?",
+    "remove_body": "Die Person kann keine Events mehr als Organisation veranstalten."
   },
   "state": {
     "signin_title": "Melde dich an, um deine Events zu sehen",
