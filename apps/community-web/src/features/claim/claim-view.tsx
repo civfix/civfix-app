@@ -8,7 +8,7 @@ import { useT } from "@civfix/ui/i18n"
 
 import { DetailShell } from "@/components/detail-shell"
 import { PageState } from "@/components/standalone/page-state"
-import { StatusBadge } from "@civfix/ui"
+import { StatusBadge, reportKindLabelKey } from "@civfix/ui"
 import { PageButton } from "@/components/standalone/page-button"
 import { api } from "@/lib/api"
 import { errorMessage } from "@/lib/error-messages"
@@ -232,7 +232,7 @@ function Intro({
 function ClaimedReport({ report }: { report: ReportDTO }) {
   const { t } = useT("web-claims")
   const router = useRouter()
-  const title = report.title?.trim() || t(`enums:category.${report.category}`)
+  const title = report.title?.trim() || t(reportKindLabelKey(report.category, report.type))
   const place = report.addr?.trim()
 
   return (

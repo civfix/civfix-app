@@ -26,3 +26,4 @@ export * from "./promo"
 export * from "./auth"
 
 export { toCreateReportRequest } from "./report/submit"
+export { reportKindLabelKey } from "./report/categoryLabel"
