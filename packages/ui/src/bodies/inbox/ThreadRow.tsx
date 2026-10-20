@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import {
   View,
   Pressable,
@@ -6,7 +7,7 @@ import {
   type AccessibilityActionEvent,
   type PressableStateCallbackType,
 } from "react-native"
-import type { MessageThreadDTO } from "@civfix/contract"
+import type { MessageThreadDTO, ReportDTO } from "@civfix/contract"
 import {
   focusRingProps,
   makeThemedStyles,
@@ -27,6 +28,10 @@ import { useRowHover } from "../rowHover"
 import { useTickingListTimeAgo } from "../useListTimeAgo"
 import { IS_WEB, ROW_AVATAR, ROW_GAP, ROW_GUTTER } from "./inboxLayout"
 import { threadRoomId } from "../../data/threadRoom"
+import { queryKeys } from "../../data/keys"
+import { ReportMark } from "../ReportRow"
+import { reportKindLabelKey } from "../../report/categoryLabel"
+import { reportThreadFace } from "./reportThreadFace"
 
 type TFn = ReturnType<typeof useT>["t"]
 
@@ -62,7 +67,7 @@ function ThreadRowAction({
   icon: IconName
   label: string
   a11yLabel?: string
-  tone: "mute" | "read" | "delete"
+  tone: "mute" | "read" | "hide"
   onPress: () => void
 }) {
   const styles = useStyles()
@@ -77,8 +82,8 @@ function ThreadRowAction({
         styles.swipeAction,
         tone === "read"
           ? styles.swipeActionRead
-          : tone === "delete"
-            ? styles.swipeActionDelete
+          : tone === "hide"
+            ? styles.swipeActionHide
             : styles.swipeActionMute,
         pressed ? styles.swipeActionPressed : null,
       ]}
@@ -110,6 +115,10 @@ export const ThreadRow = React.memo(function ThreadRow({
   const timeAgo = useTickingListTimeAgo()
   const { hovered, hoverProps } = useRowHover()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuFocused, setMenuFocused] = useState(false)
+  // While the actions button shows, it takes the time-and-count slot: those keep their layout but go blank,
+  // so the button never sits on top of half-visible text.
+  const actionsShown = IS_WEB && (hovered || menuOpen || menuFocused)
   const [menuEverOpened, setMenuEverOpened] = useState(false)
   const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null)
   const { ref: menuRef, measure } = usePopoverAnchor(setAnchorRect)
@@ -119,19 +128,29 @@ export const ThreadRow = React.memo(function ThreadRow({
   const muted = thread.muted === true
   const roomId = threadRoomId(thread)
   const roomKind = thread.kind
+  const queryClient = useQueryClient()
+  const reportFace =
+    thread.kind === "report"
+      ? reportThreadFace(thread.title, queryClient.getQueryData<ReportDTO>(queryKeys.report(roomId)))
+      : null
+  const rowTitle = !reportFace
+    ? thread.title
+    : reportFace.fromReport || !reportFace.category
+      ? reportFace.title
+      : t("row.report_kind_place", { kind: t(reportKindLabelKey(reportFace.category)), place: reportFace.title })
 
   const muteLabel = muted ? t("row.action.unmute") : t("row.action.mute")
   const markReadLabel = t("row.action.mark_read")
-  const deleteLabel = t("row.action.delete")
-  const deleteA11yLabel = t("row.action.delete_a11y")
+  const hideLabel = t("row.action.hide")
+  const hideA11yLabel = t("row.action.hide_a11y")
   const rowActions = useMemo(
     () =>
       threadRowActions({
         unread,
         muted,
-        labels: { mute: muteLabel, markRead: markReadLabel, delete: deleteLabel, deleteA11y: deleteA11yLabel },
+        labels: { mute: muteLabel, markRead: markReadLabel, hide: hideLabel, hideA11y: hideA11yLabel },
       }),
-    [unread, muted, muteLabel, markReadLabel, deleteLabel, deleteA11yLabel],
+    [unread, muted, muteLabel, markReadLabel, hideLabel, hideA11yLabel],
   )
 
   const swipe = useSwipeActions({ enabled: !IS_WEB, actionCount: rowActions.length })
@@ -150,15 +169,15 @@ export const ThreadRow = React.memo(function ThreadRow({
     markRead({ roomKind, roomId })
   }, [closeActions, markRead, unread, roomKind, roomId])
 
-  const onDelete = useCallback(() => {
+  const onHideRow = useCallback(() => {
     closeActions()
     setMenuOpen(false)
     onHide({ roomKind, roomId, hidden: true })
   }, [closeActions, onHide, roomKind, roomId])
 
   const actionHandlers = useMemo<Record<ThreadRowActionKey, () => void>>(
-    () => ({ mute: onMute, markRead: onMarkRead, delete: onDelete }),
-    [onMute, onMarkRead, onDelete],
+    () => ({ mute: onMute, markRead: onMarkRead, hide: onHideRow }),
+    [onMute, onMarkRead, onHideRow],
   )
 
   const a11yActions = useMemo(
@@ -169,9 +188,9 @@ export const ThreadRow = React.memo(function ThreadRow({
     (event: AccessibilityActionEvent) => {
       if (event.nativeEvent.actionName === "markRead") onMarkRead()
       else if (event.nativeEvent.actionName === "mute") onMute()
-      else if (event.nativeEvent.actionName === "delete") onDelete()
+      else if (event.nativeEvent.actionName === "hide") onHideRow()
     },
-    [onMarkRead, onMute, onDelete],
+    [onMarkRead, onMute, onHideRow],
   )
 
   const menuItems = useMemo<PopoverMenuItem[]>(
@@ -208,8 +227,8 @@ export const ThreadRow = React.memo(function ThreadRow({
       accessibilityRole="button"
       accessibilityLabel={
         unread
-          ? t("row.a11y_unread", { title: thread.title, count: thread.unread })
-          : thread.title
+          ? t("row.a11y_unread", { title: rowTitle, count: thread.unread })
+          : rowTitle
       }
       accessibilityActions={a11yActions}
       onAccessibilityAction={onA11yAction}
@@ -222,11 +241,15 @@ export const ThreadRow = React.memo(function ThreadRow({
         state.pressed ? styles.rowPressed : null,
       ]}
     >
-      <ThreadAvatar thread={thread} size={ROW_AVATAR} />
+      {reportFace?.category ? (
+        <ReportMark category={reportFace.category} thumbUrl={reportFace.thumbUrl} />
+      ) : (
+        <ThreadAvatar thread={thread} size={ROW_AVATAR} />
+      )}
       <View style={styles.meta}>
         <View style={styles.topRow}>
-          <Text variant="headline" style={[styles.title, unread ? styles.titleUnread : null]} numberOfLines={1}>
-            {thread.title}
+          <Text variant={unread ? "headline" : "body"} style={styles.title} numberOfLines={1}>
+            {rowTitle}
           </Text>
           {isChannel ? (
             <View accessible accessibilityLabel={t("row.a11y_channel")}>
@@ -240,7 +263,7 @@ export const ThreadRow = React.memo(function ThreadRow({
           ) : null}
           <View style={styles.spacer} />
           {stamp ? (
-            <Text variant={unread && !muted ? "footnoteStrong" : "footnote"} style={[styles.ago, unread && !muted ? styles.agoUnread : null]}>
+            <Text variant={unread && !muted ? "footnoteStrong" : "footnote"} style={[styles.ago, unread && !muted ? styles.agoUnread : null, actionsShown ? styles.yieldToActions : null]}>
               {stamp}
             </Text>
           ) : null}
@@ -250,7 +273,7 @@ export const ThreadRow = React.memo(function ThreadRow({
             {previewText(thread, t)}
           </Text>
           {unread ? (
-            <View style={[styles.unread, muted ? styles.unreadMuted : null]}>
+            <View style={[styles.unread, muted ? styles.unreadMuted : null, actionsShown ? styles.yieldToActions : null]}>
               <Text variant="captionStrong" style={muted ? styles.unreadTextMuted : styles.unreadText}>
                 {unreadBadgeLabel(thread.unread)}
               </Text>
@@ -295,6 +318,8 @@ export const ThreadRow = React.memo(function ThreadRow({
           <Pressable
             ref={menuRef}
             onPress={openMenu}
+            onFocus={() => setMenuFocused(true)}
+            onBlur={() => setMenuFocused(false)}
             accessibilityRole="button"
             accessibilityLabel={t("row.action.more")}
             hitSlop={ROW_MENU_HIT_SLOP}
@@ -366,8 +391,8 @@ const useStyles = makeThemedStyles((t) => ({
   swipeActionRead: {
     backgroundColor: t.colors.action,
   },
-  swipeActionDelete: {
-    backgroundColor: t.colors.danger,
+  swipeActionHide: {
+    backgroundColor: t.colors.text3,
   },
   swipeActionPressed: {
     opacity: 0.85,
@@ -389,6 +414,9 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
+  },
+  yieldToActions: {
+    opacity: 0,
   },
   menuButtonOnHover: {
     backgroundColor: t.colors.fill,
@@ -413,9 +441,6 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 1,
     minWidth: 0,
     color: t.colors.text,
-  },
-  titleUnread: {
-    fontFamily: t.fontFamily.bodyBold,
   },
   spacer: {
     flex: 1,

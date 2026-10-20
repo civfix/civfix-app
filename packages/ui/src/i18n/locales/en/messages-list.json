@@ -8,9 +8,13 @@
       "unmute": "Unmute",
       "mark_read": "Mark read",
       "more": "Conversation actions",
-      "delete": "Hide",
-      "delete_a11y": "Hide conversation"
-    }
+      "hide": "Hide",
+      "hide_a11y": "Hide conversation"
+    },
+    "hidden_toast": "Conversation hidden. It comes back when someone writes.",
+    "hide_undo": "Undo",
+    "hide_error": "Couldn't hide the conversation. Try again.",
+    "report_kind_place": "{{kind}} · {{place}}"
   },
   "preview": {
     "new_conversation": "New conversation",
@@ -29,7 +33,7 @@
   },
   "error": {
     "title": "Couldn't load messages",
-    "body": "Couldn't reach civfix. Check your connection and try again."
+    "body": "Check your connection and try again."
   },
   "empty": {
     "title": "No messages yet",

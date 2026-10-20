@@ -234,7 +234,7 @@ describe("an optimistic send is drawn by the same tree the ack will confirm, so 
   })
 
   it("tints only a real bubble on failure; a bare card keeps the neutral surface", () => {
-    expect(BUBBLE).toContain("const bubbleTint = failed && !bare ? styles.bubbleFailed : null")
+    expect(BUBBLE).toContain("const bubbleTint = failed && !bare ? styles.bubbleFailed : editing ? styles.bubbleEditing : null")
     expect(BUBBLE).not.toMatch(/failed \? styles\.bubbleFailed/)
   })
 

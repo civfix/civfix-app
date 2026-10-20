@@ -30,5 +30,6 @@
   },
   "title_new": "Neue Gruppe",
   "suggested": "Vorschläge",
-  "members_label": "Mitglieder"
+  "members_label": "Mitglieder",
+  "name_needed": "Gib der Gruppe einen Namen, um sie zu erstellen."
 }

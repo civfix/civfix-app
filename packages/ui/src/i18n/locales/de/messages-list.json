@@ -8,9 +8,13 @@
       "unmute": "Stummschaltung aufheben",
       "mark_read": "Als gelesen markieren",
       "more": "Unterhaltungsaktionen",
-      "delete": "Ausblenden",
-      "delete_a11y": "Unterhaltung ausblenden"
-    }
+      "hide": "Ausblenden",
+      "hide_a11y": "Unterhaltung ausblenden"
+    },
+    "hidden_toast": "Unterhaltung ausgeblendet. Sie kommt zurück, sobald jemand schreibt.",
+    "hide_undo": "Rückgängig",
+    "hide_error": "Die Unterhaltung konnte nicht ausgeblendet werden. Versuche es erneut.",
+    "report_kind_place": "{{kind}} · {{place}}"
   },
   "preview": {
     "new_conversation": "Neue Unterhaltung",
@@ -29,7 +33,7 @@
   },
   "error": {
     "title": "Nachrichten konnten nicht geladen werden",
-    "body": "civfix ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "empty": {
     "title": "Noch keine Nachrichten",

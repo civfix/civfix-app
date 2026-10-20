@@ -146,7 +146,8 @@
     "error_forbidden": "No tienes permiso para cambiar esta organización.",
     "error_validation": "Revisa los campos e inténtalo de nuevo.",
     "error_rate_limited": "Demasiados cambios seguidos. Espera un momento e inténtalo de nuevo.",
-    "error_generic": "No se pudo guardar el cambio. Inténtalo de nuevo."
+    "error_generic": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "social_section": "Perfiles sociales"
   },
   "public": {
     "kind_nonprofit": "Organización sin fines de lucro verificada",

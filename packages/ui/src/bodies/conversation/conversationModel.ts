@@ -106,8 +106,11 @@ export function roomErrorCopy(error: ChatRoomError | null, meta: ConvoMeta, t: T
   }
 }
 
-/** A pause this long inside one day starts a new time break in the transcript. */
-export const TIME_BREAK_GAP_MS = 60 * 60_000
+/**
+ * A pause this long inside one day starts a new time break in the transcript. Short enough that "running 10 late"
+ * on the morning of an event carries its own time, long enough that a back-and-forth reads as one run.
+ */
+export const TIME_BREAK_GAP_MS = 15 * 60_000
 
 /**
  * Turns a day label and a message time into a break's label ("Yesterday, 8:34 PM"). With it, the transcript

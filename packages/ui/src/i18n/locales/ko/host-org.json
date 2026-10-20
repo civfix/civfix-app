@@ -143,7 +143,8 @@
     "error_forbidden": "이 단체를 변경할 권한이 없습니다.",
     "error_validation": "입력한 내용을 확인한 뒤 다시 시도해 주세요.",
     "error_rate_limited": "변경 요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.",
-    "error_generic": "변경 사항을 저장하지 못했습니다. 다시 시도해 주세요."
+    "error_generic": "변경 사항을 저장하지 못했습니다. 다시 시도해 주세요.",
+    "social_section": "소셜 프로필"
   },
   "public": {
     "kind_nonprofit": "인증된 비영리 단체",

@@ -17,9 +17,9 @@ import { personToSearchResult } from "./memberSelect"
 import { usePeopleToMessage } from "./usePeopleToMessage"
 
 /**
- * A new group on one page: its name (and an optional photo) at the top, the people below, Create at the
- * foot. The people you message and follow are listed before anyone types, so a group of three is a name
- * and two taps. A description is written later from the group's info, where the members can read it.
+ * A new group on one page: its name (and an optional photo) and an optional description at the top, the people
+ * below, Create at the foot. The people you message and follow are listed before anyone types, so a group of
+ * three is a name and two taps.
  */
 export function NewGroupBody() {
   const styles = useStyles()
@@ -30,6 +30,7 @@ export function NewGroupBody() {
 
   const [selected, setSelected] = useState<PersonDTO[]>([])
   const [name, setName] = useState("")
+  const [description, setDescription] = useState("")
 
   const avatar = useComposerAttachments(1)
   const picked = avatar.attachments[0] ?? null
@@ -50,11 +51,11 @@ export function NewGroupBody() {
     submit(ready, {
       kind: "group",
       visibility: "private",
-      ...normalizeGroupDraft(name, ""),
+      ...normalizeGroupDraft(name, description),
       memberIds: selected.map((p) => p.id),
       ...(picked?.uploadId ? { avatarUploadId: picked.uploadId } : {}),
     })
-  }, [submit, ready, name, selected, picked])
+  }, [submit, ready, name, description, selected, picked])
 
   return (
     <KeyboardPinnedSurface style={styles.root}>
@@ -72,9 +73,9 @@ export function NewGroupBody() {
                 avatar={avatar}
                 name={name}
                 onChangeName={setName}
-                description=""
-                onChangeDescription={() => {}}
-                showDescription={false}
+                description={description}
+                onChangeDescription={setDescription}
+                nameHelper={selected.length > 0 && name.trim().length === 0 ? t("name_needed") : null}
                 labels={{
                   avatarA11y: t("avatar_a11y"),
                   avatarClearA11y: t("avatar_clear_a11y"),

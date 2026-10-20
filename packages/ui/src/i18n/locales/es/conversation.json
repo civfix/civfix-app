@@ -62,7 +62,10 @@
     "reply_deleted": "Mensaje eliminado",
     "reply_media": "Foto",
     "reply_unknown_author": "Usuario eliminado",
-    "reply_quote_a11y": "En respuesta a {{name}}: {{excerpt}}"
+    "reply_quote_a11y": "En respuesta a {{name}}: {{excerpt}}",
+    "you": "Tú",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "Cargando vista previa",
@@ -105,7 +108,7 @@
   },
   "list": {
     "error_title": "No se pudo cargar este chat",
-    "error_body": "No se pudo conectar con civfix. Lo que envíes saldrá cuando vuelvas a estar en línea.",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo.",
     "empty_title": "Aún no hay mensajes",
     "empty_body_group": "Los mensajes de aquí llegan a todo el grupo.",
     "empty_body_dm": "Envía un mensaje para empezar la conversación.",
@@ -181,5 +184,8 @@
     "body": "Dejarás de recibir sus mensajes. Puedes volver a unirte desde el reporte.",
     "action": "Salir del chat",
     "error": "No se pudo salir del chat. Inténtalo de nuevo."
+  },
+  "system": {
+    "status_line": "Estado: {{status}}"
   }
 }

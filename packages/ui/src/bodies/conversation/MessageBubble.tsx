@@ -8,9 +8,8 @@ import { Text, Icon, iconMap } from "../../typography"
 import { Avatar, AVATAR_SIZE, ReactionChips, ReplyQuote, useDoubleTap, useSwipeReply, useToast, PollBubble, VerifiedBadge } from "../../primitives"
 import { useClipboard, useOpenExternal, useOpenInternalHref } from "../../capabilities"
 import { announce } from "../../announce"
-import { useLocale, useT } from "../../i18n"
+import { useT } from "../../i18n"
 import { buildMessageActions, isBlockableAuthor } from "../messageActions"
-import { clockTime } from "../relativeTime"
 import { appLinkOrigins, mentionLookup, tokenizeChatBody, type ChatBodyToken, type ChatLinkTarget } from "./chatLinks"
 import { planChatEmbeds, type CivfixLinkRef } from "./civfixLinks"
 import { ChatLinkEmbeds } from "./ChatLinkEmbeds"
@@ -19,6 +18,7 @@ import { BubbleAttachments } from "./BubbleAttachments"
 import { BubbleMenus } from "./BubbleMenus"
 import { useBubbleContextMenu } from "./useBubbleContextMenu"
 import { useBubbleStyles } from "./bubbleStyles"
+import { useMessageStamp } from "./useMessageStamp"
 
 const FLASH_IN_MS = 200
 
@@ -75,13 +75,7 @@ function renderChatTokens(
     if (token.kind === "text") return token.text
     if (token.kind === "mention") {
       const userId = token.userId
-      if (userId === null) {
-        return (
-          <Text key={`m${i}`} style={tintStyle}>
-            {token.text}
-          </Text>
-        )
-      }
+      if (userId === null) return token.text
       return (
         <Text
           key={`m${i}`}
@@ -192,6 +186,8 @@ export interface BubbleProps {
   jumpLoading?: boolean
   pinnedOnlyView?: boolean
   onJumpFromPinned?: (messageId: string) => void
+  /** This is the message the composer is editing: it is ringed, so "Editing · …" has a visible target. */
+  editing?: boolean
 }
 
 function bubblePropsEqual(prev: BubbleProps, next: BubbleProps): boolean {
@@ -352,14 +348,17 @@ export const Bubble = React.memo(function Bubble({
   jumpLoading = false,
   pinnedOnlyView = false,
   onJumpFromPinned,
+  editing = false,
 }: BubbleProps) {
   const styles = useBubbleStyles()
   const th = useTheme()
   const { t } = useT("conversation")
   const { t: td } = useT("discussion")
-  const { locale } = useLocale()
   const { message, mine, pending, failed } = item
   const body = message.body ?? ""
+  const stamp = useMessageStamp()
+  const when = stamp(message.createdAt)
+  const speaker = mine ? t("bubble.you") : message.from?.name ?? t("bubble.reply_unknown_author")
   const edited = Boolean(message.editedAt)
   useEffect(() => {
     if (failed) announce(t("bubble.announce_failed"))
@@ -485,7 +484,7 @@ export const Bubble = React.memo(function Bubble({
   const toggleReaction = (emoji: ReactionEmoji) => onToggleReaction(message.id, emoji)
 
   const inFlight = mine && (pending || failed)
-  const bubbleTint = failed && !bare ? styles.bubbleFailed : null
+  const bubbleTint = failed && !bare ? styles.bubbleFailed : editing ? styles.bubbleEditing : null
   const retrySend = () => {
     if (message.clientId) onRetry(message.clientId)
   }
@@ -536,6 +535,10 @@ export const Bubble = React.memo(function Bubble({
 
   const rowContent = (
     <>
+      {isWeb && hasBody ? (
+        // Times show only at breaks in the transcript; a screen reader still hears who and when for each message.
+        <Text style={styles.srOnly}>{t("bubble.a11y_who_when", { name: speaker, time: when })}</Text>
+      ) : null}
       {showName && message.from ? <SenderName from={message.from} onOpenPerson={onOpenPerson} /> : null}
       {message.forwardedToCity ? (
         <View style={styles.forwardPill}>
@@ -561,6 +564,7 @@ export const Bubble = React.memo(function Bubble({
             onPress={onBubblePress}
             onLongPress={menuAvailable ? openContextMenu : undefined}
             delayLongPress={BUBBLE_LONG_PRESS_MS}
+            accessibilityLabel={t("bubble.a11y_label", { name: speaker, time: when, body })}
             accessibilityActions={
               menuAvailable ? [{ name: "longpress", label: t("bubble.message_actions") }] : undefined
             }
@@ -626,7 +630,7 @@ export const Bubble = React.memo(function Bubble({
       ) : null}
       {(pinnedOnlyView || edited) && !inFlight ? (
         <View style={styles.metaLine}>
-          {pinnedOnlyView ? <Text style={styles.timeText}>{clockTime(message.createdAt, locale)}</Text> : null}
+          {pinnedOnlyView ? <Text style={styles.timeText}>{when}</Text> : null}
           {edited ? <Text style={styles.editedText}>{t("bubble.edited")}</Text> : null}
         </View>
       ) : null}

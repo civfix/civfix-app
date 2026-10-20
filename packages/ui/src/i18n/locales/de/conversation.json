@@ -62,7 +62,10 @@
     "reply_deleted": "Nachricht gelöscht",
     "reply_media": "Foto",
     "reply_unknown_author": "Gelöschtes Konto",
-    "reply_quote_a11y": "Antwort auf {{name}}: {{excerpt}}"
+    "reply_quote_a11y": "Antwort auf {{name}}: {{excerpt}}",
+    "you": "Du",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "Vorschau wird geladen",
@@ -105,7 +108,7 @@
   },
   "list": {
     "error_title": "Dieser Chat konnte nicht geladen werden",
-    "error_body": "civfix ist nicht erreichbar. Was du sendest, geht raus, sobald du wieder online bist.",
+    "error_body": "Prüfe deine Verbindung und versuche es erneut.",
     "empty_title": "Noch keine Nachrichten",
     "empty_body_group": "Nachrichten hier gehen an alle in der Gruppe.",
     "empty_body_dm": "Sende eine Nachricht, um die Unterhaltung zu beginnen.",
@@ -181,5 +184,8 @@
     "body": "Du bekommst keine Nachrichten mehr daraus. Über die Meldung kannst du wieder beitreten.",
     "action": "Chat verlassen",
     "error": "Der Chat konnte nicht verlassen werden. Versuche es erneut."
+  },
+  "system": {
+    "status_line": "Status: {{status}}"
   }
 }

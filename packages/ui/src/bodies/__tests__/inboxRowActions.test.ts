@@ -35,7 +35,7 @@ const strip = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, "").repl
 const inbox = ["../MessagingListBody.tsx", "../inbox/inboxLayout.ts", "../inbox/ThreadRow.tsx"]
   .map((file) => strip(read(file)))
   .join("\n")
-const ROW_ACTION_LABELS = { mute: "Mute", markRead: "Mark read", delete: "Delete", deleteA11y: "Delete conversation" }
+const ROW_ACTION_LABELS = { mute: "Mute", markRead: "Mark read", hide: "Hide", hideA11y: "Hide conversation" }
 const timeAgoHook = strip(read("../useListTimeAgo.ts"))
 const swipeHook = strip(read("../../primitives/useSwipeActions.ts"))
 const swipeModel = strip(read("../../primitives/swipeActionsModel.ts"))
@@ -46,7 +46,7 @@ describe("the row's timestamp is client-rendered and ticks", () => {
   it("formats lastMessageAt through the localized seam, falling back to the server string", () => {
     expect(inbox).toContain("const timeAgo = useTickingListTimeAgo()")
     expect(inbox).toContain("const stamp = thread.lastMessageAt ? timeAgo(thread.lastMessageAt) : thread.ago")
-    expect(inbox).toMatch(/\{stamp \? \(\s*<Text variant=\{unread && !muted \? "footnoteStrong" : "footnote"\} style=\{\[styles\.ago, unread && !muted \? styles\.agoUnread : null\]\}>\s*\{stamp\}/)
+    expect(inbox).toMatch(/\{stamp \? \(\s*<Text variant=\{unread && !muted \? "footnoteStrong" : "footnote"\} style=\{\[styles\.ago, unread && !muted \? styles\.agoUnread : null, actionsShown \? styles\.yieldToActions : null\]\}>\s*\{stamp\}/)
     // The frozen server string must not render directly.
     expect(inbox).not.toContain("{thread.ago ? <Text")
   })
@@ -157,9 +157,9 @@ describe("the native swipe uses the house gesture primitive", () => {
   })
 })
 
-describe("the destructive third action", () => {
+describe("the third action, Hide", () => {
   it("hides the conversation for THIS viewer through the shared mutation, never a local filter", () => {
-    expect(inbox).toContain("const { mutate: hideConversation } = useHideConversation()")
+    expect(inbox).toContain("const { mutateAsync: setHidden } = useHideConversation()")
     expect(inbox).toContain("onHide={hideConversation}")
     expect(inbox).toContain("onHide({ roomKind, roomId, hidden: true })")
     expect(reportChat).toContain("export function useHideConversation(")
@@ -173,14 +173,17 @@ describe("the destructive third action", () => {
     expect(reportChat).toMatch(/onSettled[\s\S]*?invalidateQueries\(\{ queryKey: queryKeys\.threads \}\)/)
   })
 
-  it("reads destructive from the token scale and is reachable without a gesture", () => {
-    expect(inbox).toMatch(/swipeActionDelete: \{\s*backgroundColor: t\.colors\.danger,/)
-    const del = threadRowActions({ unread: false, muted: false, labels: ROW_ACTION_LABELS }).at(-1)
-    expect(del).toMatchObject({ key: "delete", icon: "Trash2", destructive: true, a11yLabel: "Delete conversation" })
+  it("draws Hide as a neutral action (it deletes nothing) that is reachable without a gesture and can be undone", () => {
+    expect(inbox).toMatch(/swipeActionHide: \{\s*backgroundColor: t\.colors\.text3,/)
+    expect(inbox).not.toContain("t.colors.danger")
+    const hide = threadRowActions({ unread: false, muted: false, labels: ROW_ACTION_LABELS }).at(-1)
+    expect(hide).toMatchObject({ key: "hide", icon: "EyeOff", destructive: false, a11yLabel: "Hide conversation" })
     expect(inbox).toContain("icon={action.icon}")
-    expect(inbox).toMatch(/actionName === "delete"/)
+    expect(inbox).toMatch(/actionName === "hide"/)
     expect(inbox).toContain("rowActions.map((action) => ({ name: action.key, label: action.a11yLabel }))")
-    expect(inbox).toContain("deleteA11y: deleteA11yLabel")
+    expect(inbox).toContain("hideA11y: hideA11yLabel")
+    expect(inbox).toContain('t("row.hidden_toast")')
+    expect(inbox).toContain('label: t("row.hide_undo")')
   })
 })
 
@@ -209,8 +212,8 @@ describe("web gets a hover menu instead, and both platforms get a non-gesture pa
   it("offers mark-read ONLY where there is something to clear", () => {
     const keys = (unread: boolean) =>
       threadRowActions({ unread, muted: false, labels: ROW_ACTION_LABELS }).map((action) => action.key)
-    expect(keys(true)).toEqual(["mute", "markRead", "delete"])
-    expect(keys(false)).toEqual(["mute", "delete"])
+    expect(keys(true)).toEqual(["mute", "markRead", "hide"])
+    expect(keys(false)).toEqual(["mute", "hide"])
     expect(inbox).toMatch(/threadRowActions\(\{\s*unread,\s*muted,/)
     expect(inbox).toContain("rowActions.map((action) => ({ name: action.key, label: action.a11yLabel }))")
     expect(inbox).toMatch(/rowActions\.map\(\(action\) => \(\{\s*key: action\.key,/)
@@ -224,8 +227,8 @@ describe("web gets a hover menu instead, and both platforms get a non-gesture pa
       "row.action.unmute",
       "row.action.mark_read",
       "row.action.more",
-      "row.action.delete",
-      "row.action.delete_a11y",
+      "row.action.hide",
+      "row.action.hide_a11y",
     ]) {
       expect(inbox).toContain(key)
     }
@@ -234,8 +237,8 @@ describe("web gets a hover menu instead, and both platforms get a non-gesture pa
         row: { action?: Record<string, string> }
       }
       expect(Object.keys(catalog.row.action ?? {}).sort()).toEqual([
-        "delete",
-        "delete_a11y",
+        "hide",
+        "hide_a11y",
         "mark_read",
         "more",
         "mute",

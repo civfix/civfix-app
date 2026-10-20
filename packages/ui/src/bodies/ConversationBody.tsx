@@ -429,6 +429,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
   })
 
   const onRetry = useCallback((clientId: string) => chatRef.current.retry(clientId), [])
+  const editingId = composer.composerMode?.kind === "edit" ? composer.composerMode.message.id : null
 
   const onEndReached = useCallback(() => {
     if (pinnedOnly) return
@@ -463,7 +464,9 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
     hasCityMention: cityMentionCandidate != null,
   })
   const composerSlotMode = composerSlot.mode
-  const composerDisabled = composerSlot.disabled
+  // A room whose history never loaded has nothing to send into yet: the composer waits for the first page.
+  const historyUnavailable = chat.items.length === 0 && (chat.isLoading || chat.isError)
+  const composerDisabled = composerSlot.disabled || historyUnavailable
   const composerNotice =
     composerSlot.showForwardNotice && cityMentionCandidate
       ? tComposer("forward_disclaimer", {
@@ -530,9 +533,10 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
           jumpLoading={jumpLoadingId !== null && item.item.message.replyTo?.id === jumpLoadingId}
           pinnedOnlyView={pinnedOnly}
           onJumpFromPinned={jumpFromPinned}
+          editing={editingId !== null && item.item.message.id === editingId}
         />
       ),
-    [onRetry, isGroup, composer.onOpenEdit, composer.onOpenReply, onDeleteMessage, onSetPinned, onVotePoll, onStopPoll, canModeratePoll, onReportMessage, onReportPhoto, onBlockAuthor, canReact, canReply, canVote, canPinHere, canDeleteOthers, toggleReaction, onOpenPerson, flashMessageId, onJumpToMessage, jumpLoadingId, pinnedOnly, jumpFromPinned],
+    [editingId, onRetry, isGroup, composer.onOpenEdit, composer.onOpenReply, onDeleteMessage, onSetPinned, onVotePoll, onStopPoll, canModeratePoll, onReportMessage, onReportPhoto, onBlockAuthor, canReact, canReply, canVote, canPinHere, canDeleteOthers, toggleReaction, onOpenPerson, flashMessageId, onJumpToMessage, jumpLoadingId, pinnedOnly, jumpFromPinned],
   )
 
   const slotBottomStyle = fullScreen
@@ -633,6 +637,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
           icon={iconMap.CloudOff}
           title={t("list.error_title")}
           body={t("list.error_body")}
+          onRetry={chat.reload}
         />
       ) : (
         <View style={styles.listHost}>

@@ -115,6 +115,12 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       paddingVertical: 0,
       borderRadius: t.radius.lg,
     },
+    bubbleEditing: {
+      borderWidth: 2,
+      borderColor: t.colors.outline,
+      paddingHorizontal: t.space["3"] - 2,
+      paddingVertical: t.space["2"] - 2,
+    },
     bubbleFailed: {
       backgroundColor: t.colors.danger,
     },
@@ -129,13 +135,15 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     bubbleBodyTheirs: {
       color: t.colors.text,
     },
+    // A link or a resolved @mention is underlined in the bubble's own ink (DECISIONS: an inline link is
+    // underlined), at body weight, so it reads as tappable on either fill.
     mentionToken: {
-      fontFamily: t.fontFamily.bodySemiBold,
       color: t.colors.text,
+      textDecorationLine: "underline",
     },
     mentionTokenMine: {
-      fontFamily: t.fontFamily.bodyBold,
       color: t.colors.onAction,
+      textDecorationLine: "underline",
     },
     attachments: {
       gap: t.space["1"],
@@ -291,6 +299,13 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     forwardPillText: {
       ...t.type.captionStrong,
       color: t.colors.text2,
+    },
+    srOnly: {
+      position: "absolute",
+      width: 1,
+      height: 1,
+      overflow: "hidden",
+      opacity: 0,
     },
     pressed: {
       opacity: 0.85,

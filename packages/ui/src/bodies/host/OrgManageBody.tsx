@@ -11,13 +11,12 @@ import {
   appErrorCode,
   appErrorFields,
 } from "@civfix/contract"
-import { makeThemedStyles, useTheme } from "../../theme"
+import { headingLevel, makeThemedStyles, useTheme } from "../../theme"
 import { Text, iconMap } from "../../typography"
 import {
   AVATAR_SIZE,
   Button,
   EmptyState,
-  SectionHeader,
   SkeletonGroup,
   useToast,
 } from "../../primitives"
@@ -189,7 +188,7 @@ export function OrgManageBody({ slug }: { slug: string }) {
     >
       <View style={styles.scrollBody}>
         <View style={styles.section}>
-          <SectionHeader title={t("manage.profile_section")} />
+          <Text variant="title3" accessibilityRole="header" {...headingLevel(2)}>{t("manage.profile_section")}</Text>
           <View style={styles.logoRow}>
             <OrgLogo name={profile.name || org.name} logoUrl={logoPreview ?? org.logoUrl ?? null} size={AVATAR_SIZE.hero} />
             <View style={styles.logoActions}>
@@ -257,7 +256,7 @@ export function OrgManageBody({ slug }: { slug: string }) {
         </View>
 
         <View style={styles.section}>
-          <SectionHeader title={t("manage.links_section")} />
+          <Text variant="title3" accessibilityRole="header" {...headingLevel(2)}>{t("manage.links_section")}</Text>
           <OrgField
             {...fieldState("websiteUrl")}
             value={links.websiteUrl}
@@ -280,7 +279,12 @@ export function OrgManageBody({ slug }: { slug: string }) {
             error={problem("links", "donationUrl")}
           />
 
-          <Text variant="footnote" color={th.colors.text2}>{t("manage.social_hint")}</Text>
+          <View style={styles.subsection}>
+            <Text variant="headline" accessibilityRole="header" {...headingLevel(3)}>
+              {t("manage.social_section")}
+            </Text>
+            <Text variant="footnote" color={th.colors.text2}>{t("manage.social_hint")}</Text>
+          </View>
           {SOCIAL_PLATFORMS.map((platform: SocialPlatform) => (
             <OrgField
               key={platform}
@@ -329,7 +333,11 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["8"],
   },
   section: {
-    gap: t.space["3"],
+    gap: t.space["4"],
+  },
+  subsection: {
+    gap: t.space["1"],
+    marginTop: t.space["2"],
   },
   logoRow: {
     flexDirection: "row",

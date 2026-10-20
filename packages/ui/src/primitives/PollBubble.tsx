@@ -269,11 +269,12 @@ const useStyles = makeThemedStyles((t) => ({
     right: undefined,
     borderRadius: t.radius.lg,
   },
+  // The result bar is the action ink at low alpha: the quiet fill vanished on the option's surface, in dark most.
   barTheirs: {
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.actionWash,
   },
   barTheirsSelected: {
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.actionWash,
   },
   barMine: {
     backgroundColor: t.colors.onActionLine,

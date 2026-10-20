@@ -72,6 +72,8 @@ export interface MessageContextMenuProps {
   onReact: (emoji: ReactionEmoji) => void
   actions: ContextMenuAction[]
   showReactions?: boolean
+  /** Who sent the message and when ("Rosa Delgado, Yesterday, 8:34 PM"): the transcript shows time only at breaks. */
+  caption?: string
 }
 
 const CARD_WIDTH = 240
@@ -79,6 +81,7 @@ const WEB_CARD_WIDTH = 264
 const ACTION_ROW_H = 38
 const CARD_PAD_V = space["1"] * 2
 const REACTION_ROW_H = 48
+const CAPTION_ROW_H = 32
 const GLYPH_BUTTON = 36
 const GLYPH_GAP = space["1"]
 const BUBBLE_POP_FROM = 0.96
@@ -95,6 +98,7 @@ export function MessageContextMenu({
   onReact,
   actions,
   showReactions = true,
+  caption,
 }: MessageContextMenuProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -162,6 +166,12 @@ export function MessageContextMenu({
     )
   }
 
+  const captionRow = caption ? (
+    <Text variant="footnote" color={th.colors.text2} numberOfLines={1} style={styles.caption}>
+      {caption}
+    </Text>
+  ) : null
+
   const renderGlyph = (emoji: ReactionEmoji, compact: boolean) => {
     const selected = mineSet.has(emoji)
     return (
@@ -196,7 +206,7 @@ export function MessageContextMenu({
       {
         actionCount: actions.length,
         actionRowH: ACTION_ROW_H,
-        reactionRowH: showReactions ? REACTION_ROW_H : 0,
+        reactionRowH: (showReactions ? REACTION_ROW_H : 0) + (caption ? CAPTION_ROW_H : 0),
         cardPadV: CARD_PAD_V,
         cardWidth: WEB_CARD_WIDTH,
       },
@@ -234,6 +244,7 @@ export function MessageContextMenu({
             ]}
             accessibilityRole="menu"
           >
+            {captionRow}
             {showReactions ? (
               <>
                 <View
@@ -258,7 +269,7 @@ export function MessageContextMenu({
     ACTION_ROW_H * 2,
     winH - CONTEXT_MENU_EDGE_MARGIN * 2 - nativeReactionRowH - CONTEXT_MENU_GAP * 2 - CARD_PAD_V,
   )
-  const menuH = Math.min(actions.length * ACTION_ROW_H, actionsMaxH) + CARD_PAD_V
+  const menuH = Math.min(actions.length * ACTION_ROW_H, actionsMaxH) + CARD_PAD_V + (caption ? CAPTION_ROW_H : 0)
   let bands: { bubbleTop: number; reactionsTop: number; menuTop: number } | null = null
   let bubbleLeft = 0
   let reactionsLeft = 0
@@ -355,6 +366,7 @@ export function MessageContextMenu({
               ]}
               accessibilityRole="menu"
             >
+              {captionRow}
               <ScrollView style={{ maxHeight: actionsMaxH }}>{actions.map(renderActionRow)}</ScrollView>
             </Animated.View>
           </>
@@ -364,6 +376,7 @@ export function MessageContextMenu({
               <View style={[styles.reactionCard, styles.reactionCardCentered]}>{renderReactionRow()}</View>
             ) : null}
             <View style={[styles.card, styles.cardCentered]} accessibilityRole="menu">
+              {captionRow}
               <ScrollView style={{ maxHeight: actionsMaxH }}>{actions.map(renderActionRow)}</ScrollView>
             </View>
           </Animated.View>
@@ -401,6 +414,11 @@ const useStyles = makeThemedStyles((t) => ({
   },
   bubbleHolder: {
     position: "absolute",
+  },
+  caption: {
+    height: CAPTION_ROW_H,
+    lineHeight: CAPTION_ROW_H,
+    paddingHorizontal: t.space["3"],
   },
   reactionCard: {
     position: "absolute",

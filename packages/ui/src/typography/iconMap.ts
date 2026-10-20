@@ -40,6 +40,7 @@ import {
   CircleAlert,
   Settings,
   BellOff,
+  EyeOff,
   Moon,
   Lock,
   Globe,
@@ -149,6 +150,7 @@ export type IconName =
   | "AlertCircle"
   | "Settings"
   | "BellOff"
+  | "EyeOff"
   | "Moon"
   | "Lock"
   | "Globe"
@@ -256,6 +258,7 @@ export const iconMap: Record<IconName, LucideIcon> = {
   AlertCircle: CircleAlert,
   Settings,
   BellOff,
+  EyeOff,
   Moon,
   Lock,
   Globe,

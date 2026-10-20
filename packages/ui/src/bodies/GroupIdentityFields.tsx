@@ -24,8 +24,9 @@ export interface GroupIdentityFieldsProps {
   fallbackAvatarUrl?: string | null
   labels: GroupIdentityLabels
   variant?: "wizard" | "sheet"
-  /** A group is named at creation and described later from its info; a channel says what it is up front. */
   showDescription?: boolean
+  /** One line under the name: what Create is waiting for. */
+  nameHelper?: string | null
 }
 
 /**
@@ -42,6 +43,7 @@ export function GroupIdentityFields({
   labels,
   variant = "wizard",
   showDescription = true,
+  nameHelper,
 }: GroupIdentityFieldsProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -73,6 +75,12 @@ export function GroupIdentityFields({
               <Icon icon={iconMap.Camera} size="lg" color={th.colors.text2} />
             )}
           </Pressable>
+          {(picked || fallbackAvatarUrl) && !showClear ? (
+            // A chosen photo still says it can be changed.
+            <View style={styles.changeBadge} pointerEvents="none" aria-hidden importantForAccessibility="no">
+              <Icon icon={iconMap.Camera} size="sm" color={th.colors.text} />
+            </View>
+          ) : null}
           {showClear ? (
             <Pressable
               onPress={() => picked && avatar.removeAttachment(picked.id)}
@@ -95,6 +103,11 @@ export function GroupIdentityFields({
           containerStyle={styles.nameField}
         />
       </View>
+      {nameHelper ? (
+        <Text variant="footnote" color={th.colors.text2} style={styles.nameHelper}>
+          {nameHelper}
+        </Text>
+      ) : null}
       {avatar.attachError ? (
         <Text variant="footnote" color={th.colors.danger} style={styles.errorText} accessibilityRole="alert">
           {avatar.attachError}
@@ -154,6 +167,24 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.bg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.colors.outline,
+  },
+  changeBadge: {
+    position: "absolute",
+    right: -t.space["1"],
+    bottom: -t.space["1"],
+    width: 24,
+    height: 24,
+    borderRadius: t.radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: t.colors.bg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.outline,
+  },
+  nameHelper: {
+    marginTop: -t.space["2"],
+    marginBottom: t.space["3"],
+    marginLeft: AVATAR_SIZE.hero + t.space["3"],
   },
   clearPressed: {
     opacity: 0.6,

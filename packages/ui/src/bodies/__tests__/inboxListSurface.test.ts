@@ -66,7 +66,7 @@ describe("the thread row is flat, not a card", () => {
   it("keeps the row's TAP COLUMN one Pressable, with its a11y name and the house focus ring", () => {
     expect(inbox).toContain("{...focusRingProps}")
     expect(inbox).toContain('accessibilityRole="button"')
-    expect(inbox).toContain('t("row.a11y_unread", { title: thread.title, count: thread.unread })')
+    expect(inbox).toContain('t("row.a11y_unread", { title: rowTitle, count: thread.unread })')
     expect((inbox.match(/<Pressable/g) ?? []).length).toBe(3)
     expect(inbox).toContain("<ListSearchField")
     expect(inbox).toMatch(/menuHost: \{\s*position: "absolute"/)
@@ -101,12 +101,10 @@ describe("the separator", () => {
 })
 
 describe("read and unread are distinguishable at a glance", () => {
-  it("splits the TITLE by weight only, keeping both states at full ink", () => {
-    expect(inbox).toMatch(/<Text variant="headline" style=\{\[styles\.title, unread \? styles\.titleUnread : null\]\}/)
+  it("splits the NAME the way notifications do: unread in headline, read in body, both at full ink", () => {
+    expect(inbox).toContain('<Text variant={unread ? "headline" : "body"} style={styles.title} numberOfLines={1}>')
     expect(inbox).toMatch(/title: \{[\s\S]{0,200}?color: t\.colors\.text,/)
-    expect(inbox).toMatch(/titleUnread: \{\s*fontFamily: t\.fontFamily\.bodyBold,\s*\}/)
-    expect(inbox).toContain("[styles.title, unread ? styles.titleUnread : null]")
-    expect(inbox).not.toMatch(/titleRead|title: \{[^}]*color: t\.colors\.text[23]/)
+    expect(inbox).not.toContain("titleUnread")
   })
 
   it("splits the PREVIEW by ink: full ink when unread, the secondary ink (AA) when read", () => {

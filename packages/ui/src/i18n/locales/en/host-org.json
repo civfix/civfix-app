@@ -146,7 +146,8 @@
     "error_forbidden": "You do not have permission to change this organization.",
     "error_validation": "Please check the fields and try again.",
     "error_rate_limited": "Too many changes just now. Please wait and try again.",
-    "error_generic": "That change could not be saved. Please try again."
+    "error_generic": "That change could not be saved. Please try again.",
+    "social_section": "Social profiles"
   },
   "public": {
     "kind_nonprofit": "Verified nonprofit",

@@ -30,5 +30,6 @@
   },
   "title_new": "새 그룹",
   "suggested": "추천",
-  "members_label": "멤버"
+  "members_label": "멤버",
+  "name_needed": "그룹을 만들려면 이름을 입력하세요."
 }

@@ -8,9 +8,13 @@
       "unmute": "음소거 해제",
       "mark_read": "읽음으로 표시",
       "more": "대화 작업",
-      "delete": "숨기기",
-      "delete_a11y": "대화 숨기기"
-    }
+      "hide": "숨기기",
+      "hide_a11y": "대화 숨기기"
+    },
+    "hidden_toast": "대화를 숨겼습니다. 누군가 메시지를 보내면 다시 나타납니다.",
+    "hide_undo": "실행 취소",
+    "hide_error": "대화를 숨길 수 없습니다. 다시 시도하세요.",
+    "report_kind_place": "{{kind}} · {{place}}"
   },
   "preview": {
     "new_conversation": "새 대화",
@@ -29,7 +33,7 @@
   },
   "error": {
     "title": "메시지를 불러올 수 없습니다",
-    "body": "civfix에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+    "body": "연결을 확인하고 다시 시도하세요."
   },
   "empty": {
     "title": "아직 메시지가 없어요",

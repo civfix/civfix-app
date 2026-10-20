@@ -15,22 +15,22 @@ export function unreadBadgeLabel(unread: number): string | number {
   return unread > UNREAD_BADGE_CAP ? `${UNREAD_BADGE_CAP}+` : unread
 }
 
-export type ThreadRowActionKey = "mute" | "markRead" | "delete"
+export type ThreadRowActionKey = "mute" | "markRead" | "hide"
 
 export interface ThreadRowActionModel {
   key: ThreadRowActionKey
   label: string
   a11yLabel: string
-  icon: "Bell" | "BellOff" | "CheckCheck" | "Trash2"
-  tone: "mute" | "read" | "delete"
+  icon: "Bell" | "BellOff" | "CheckCheck" | "EyeOff"
+  tone: "mute" | "read" | "hide"
   destructive: boolean
 }
 
 export interface ThreadRowActionLabels {
   mute: string
   markRead: string
-  delete: string
-  deleteA11y: string
+  hide: string
+  hideA11y: string
 }
 
 /** One ordered action list, so every surface that offers them agrees on which exist and in what order. */
@@ -64,12 +64,13 @@ export function threadRowActions({
     })
   }
   actions.push({
-    key: "delete",
-    label: labels.delete,
-    a11yLabel: labels.deleteA11y,
-    icon: "Trash2",
-    tone: "delete",
-    destructive: true,
+    key: "hide",
+    label: labels.hide,
+    a11yLabel: labels.hideA11y,
+    icon: "EyeOff",
+    tone: "hide",
+    // Hiding deletes nothing: the conversation comes back when someone writes, so it is not a danger action.
+    destructive: false,
   })
   return actions
 }

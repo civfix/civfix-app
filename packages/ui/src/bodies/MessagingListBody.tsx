@@ -8,12 +8,14 @@ import {
   ListBodyEmpty,
   ListSearchField,
   SignInPrompt,
+  useToast,
   useRefreshControlProps,
   closeOpenSwipeActions,
   useListBodyStyles,
   useListEndReached,
 } from "../primitives"
 import { useThreads, useAuthState, useRequireAuth, useToggleMute, useMarkThreadRead, useHideConversation } from "../data"
+import type { ThreadRoomVars } from "../data"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
@@ -87,7 +89,8 @@ function InboxEmptyState({
   }
   if (loading || error || searchQuery !== null) {
     return (
-      <View style={searchQuery !== null && !loading && !error ? null : styles.emptyFill}>
+      // The inbox's rows carry their own gutter, so a state placed inline under the field needs it too.
+      <View style={searchQuery !== null && !loading && !error ? styles.inlineState : styles.emptyFill}>
         <ListBodyEmpty
           phase={loading ? "loading" : error ? "error" : "noMatch"}
           skeleton="person"
@@ -149,7 +152,22 @@ export function MessagingListBody() {
   // memoized rows keep their props.
   const { mutate: toggleMute } = useToggleMute()
   const { mutate: markRead } = useMarkThreadRead()
-  const { mutate: hideConversation } = useHideConversation()
+  const { mutateAsync: setHidden } = useHideConversation()
+  const toast = useToast()
+  // Hiding deletes nothing, so it acts at once and offers Undo instead of asking first. The toast is read
+  // from the request's promise, so it shows even if the row's menu has already unmounted.
+  const hideConversation = useCallback(
+    (vars: ThreadRoomVars & { hidden: boolean }) => {
+      setHidden(vars).then(
+        () =>
+          toast.show(t("row.hidden_toast"), {
+            action: { label: t("row.hide_undo"), onPress: () => void setHidden({ ...vars, hidden: false }).catch(() => {}) },
+          }),
+        () => toast.show(t("row.hide_error"), { variant: "error" }),
+      )
+    },
+    [setHidden, toast, t],
+  )
 
   const renderItem = useCallback(
     ({ item }: { item: MessageThreadDTO }) => (
@@ -249,6 +267,9 @@ const useStyles = makeThemedStyles((t) => ({
     flexGrow: 1,
   },
   contentExpanded: { paddingTop: t.space["4"] },
+  inlineState: {
+    paddingHorizontal: ROW_GUTTER,
+  },
   emptyFill: {
     flexGrow: 1,
     minHeight: EMPTY_FILL_MIN_HEIGHT,

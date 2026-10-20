@@ -24,6 +24,7 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({ message }
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("report-detail")
+  const { t: tc } = useT("conversation")
   const sys = message.system ?? null
   const status = (sys?.status ?? "") as ReportStatus
   const visibility = visibilityKindOf(sys?.kind)
@@ -46,12 +47,13 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({ message }
   const label = systemRowLabel(t, visibility, sys, status)
   const color = nodeColor(nodeKind, th.scheme)
   if (!label) return null
+  // A status change says it is one in words ("Status: In progress"); a glyph beside it read as a message.
+  const line = sys?.status && !visibility ? tc("system.status_line", { status: label }) : label
   return (
     <View style={styles.row} accessibilityRole="text">
       <View style={styles.pill}>
-        <Icon icon={iconMap[NODE_GLYPH[nodeKind]]} size="sm" color={color} />
         <Text variant="captionStrong" style={[styles.text, { color }]} numberOfLines={2}>
-          {label}
+          {line}
         </Text>
       </View>
     </View>

@@ -62,7 +62,10 @@
     "reply_deleted": "Message deleted",
     "reply_media": "Photo",
     "reply_unknown_author": "Deleted user",
-    "reply_quote_a11y": "In reply to {{name}}: {{excerpt}}"
+    "reply_quote_a11y": "In reply to {{name}}: {{excerpt}}",
+    "you": "You",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "Loading preview",
@@ -105,7 +108,7 @@
   },
   "list": {
     "error_title": "Couldn't load this chat",
-    "error_body": "Couldn't reach civfix. Messages you send will go out when you're back online.",
+    "error_body": "Check your connection and try again.",
     "empty_title": "No messages yet",
     "empty_body_group": "Messages here go to everyone in the group.",
     "empty_body_dm": "Send a message to start the conversation.",
@@ -181,5 +184,8 @@
     "body": "You'll stop getting its messages. You can join again from the report.",
     "action": "Leave chat",
     "error": "Couldn't leave the chat. Try again."
+  },
+  "system": {
+    "status_line": "Status: {{status}}"
   }
 }

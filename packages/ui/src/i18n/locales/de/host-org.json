@@ -146,7 +146,8 @@
     "error_forbidden": "Du darfst diese Organisation nicht ändern.",
     "error_validation": "Bitte prüfe die Felder und versuche es erneut.",
     "error_rate_limited": "Zu viele Änderungen auf einmal. Warte kurz und versuche es erneut.",
-    "error_generic": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut."
+    "error_generic": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
+    "social_section": "Soziale Profile"
   },
   "public": {
     "kind_nonprofit": "Verifizierte gemeinnützige Organisation",

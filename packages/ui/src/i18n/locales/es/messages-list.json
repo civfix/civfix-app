@@ -8,9 +8,13 @@
       "unmute": "Reactivar",
       "mark_read": "Marcar como leído",
       "more": "Acciones de la conversación",
-      "delete": "Ocultar",
-      "delete_a11y": "Ocultar conversación"
-    }
+      "hide": "Ocultar",
+      "hide_a11y": "Ocultar conversación"
+    },
+    "hidden_toast": "Conversación oculta. Volverá cuando alguien escriba.",
+    "hide_undo": "Deshacer",
+    "hide_error": "No se pudo ocultar la conversación. Inténtalo de nuevo.",
+    "report_kind_place": "{{kind}} · {{place}}"
   },
   "preview": {
     "new_conversation": "Nueva conversación",
@@ -29,7 +33,7 @@
   },
   "error": {
     "title": "No se pudieron cargar los mensajes",
-    "body": "No se pudo conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "empty": {
     "title": "Aún no hay mensajes",
