@@ -32,9 +32,10 @@ describe("service-hours ledger loading rows", () => {
 describe("cluster report rows", () => {
   const cluster = read("../ClusterReportsBody.tsx")
 
-  it("pairs the flow's kind with the street, then status with age, one middot per line", () => {
+  it("writes the one report info line (status, kind, age) and puts the street on its own line", () => {
     expect(cluster).toContain("const kindLabel = t(reportKindLabelKey(category, report?.type ?? pin.type))")
-    expect(cluster).toContain("{street ? `${kindLabel} · ${street}` : kindLabel}")
+    expect(cluster).toContain("{` · ${kindLabel}`}")
+    expect(cluster).toContain("{report ? ` · ${timeAgo(report.createdAt)}` : null}")
     expect(cluster).toContain("color={statusTone(status, th).fg}")
   })
 

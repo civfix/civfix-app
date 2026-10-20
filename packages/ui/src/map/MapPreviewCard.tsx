@@ -95,12 +95,13 @@ function ReportPreview({ pin }: { pin: ReportPinDTO }) {
         <Text variant="headline" numberOfLines={2}>
           {title}
         </Text>
+        {/* The one report info line (DECISIONS.md): status, kind, age; a pin carries no age. */}
         <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-          {category}
-          {" · "}
           <Text variant="footnoteStrong" color={statusTone(pin.status, th).fg}>
             {citizenStatusLabel(tDetail, pin.status)}
           </Text>
+          {" · "}
+          {category}
         </Text>
         {address ? (
           <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>

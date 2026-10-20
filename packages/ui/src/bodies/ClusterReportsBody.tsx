@@ -25,8 +25,8 @@ function streetOf(addr: string | null | undefined): string | null {
 }
 
 /**
- * A cluster gathers nearby reports, not one spot, so each row keeps its street; the meta line pairs the
- * kind with the street, and status with age, so each line holds one middot between peers.
+ * A cluster gathers nearby reports, not one spot, so each row keeps its street. The info line is the one
+ * order every report face uses (DECISIONS.md): status, kind, age; the street sits on its own line.
  */
 function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
   const th = useTheme()
@@ -57,14 +57,17 @@ function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
       sub={
         <>
           <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
-            {street ? `${kindLabel} · ${street}` : kindLabel}
-          </Text>
-          <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
             <Text variant="footnoteStrong" color={statusTone(status, th).fg}>
               {statusLabel}
             </Text>
+            {` · ${kindLabel}`}
             {report ? ` · ${timeAgo(report.createdAt)}` : null}
           </Text>
+          {street ? (
+            <Text variant="footnote" color={th.colors.text2} numberOfLines={1}>
+              {street}
+            </Text>
+          ) : null}
         </>
       }
       onPress={open}

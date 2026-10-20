@@ -64,7 +64,7 @@
     "linked_to_cleanup": "Verknüpft mit Aktion '{{title}}'",
     "linked_to_cleanup_detail": "{{organizer}} organisiert dafür eine Aufräumaktion.",
     "status": {
-      "not_forwarded": "Noch nicht weitergeleitet",
+      "not_forwarded": "Noch nicht bei der Stadt",
       "in_progress": "In Bearbeitung",
       "resolved": "Gelöst",
       "under_review": "In Prüfung",
