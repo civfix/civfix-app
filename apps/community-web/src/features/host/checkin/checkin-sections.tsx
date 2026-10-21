@@ -401,6 +401,7 @@ export function WalkupSheet({
   return (
     // A drawer, as every other "add" in the console is (ticket type, invite), not a centred modal.
     <Drawer
+      task
       open={open}
       onClose={onClose}
       title={t("walkup.title")}

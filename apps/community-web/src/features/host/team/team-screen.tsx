@@ -224,6 +224,7 @@ export function TeamScreen() {
       ) : null}
 
       <Drawer
+        task
         open={inviteOpen}
         onClose={closeInvite}
         title={t("invite.title")}

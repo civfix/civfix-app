@@ -188,6 +188,7 @@ export function TicketTypeDrawer({ eventId, ticketType, open, onClose }: TicketT
 
   return (
     <Drawer
+      task
       open={open}
       onClose={onClose}
       title={ticketType ? t("drawer.edit_title") : t("drawer.new_title")}
@@ -290,6 +291,7 @@ export function TicketTypeDrawer({ eventId, ticketType, open, onClose }: TicketT
         ) : null}
 
         <ChoiceList
+          id="ticket-visibility"
           label={t("field.visibility")}
           value={draft.visibility}
           onChange={(visibility: TicketTypeVisibility) => patch({ visibility })}

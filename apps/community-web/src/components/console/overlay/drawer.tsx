@@ -29,6 +29,11 @@ export interface DrawerProps {
   onCopyLink?: () => void
   children: ReactNode
   className?: string
+  /**
+   * A drawer that asks for input (walk-up, invite, ticket type) holds the page behind a scrim on every width,
+   * like the app's sheets; a detail drawer (an attendee, a delivery) sits beside the list it opened from.
+   */
+  task?: boolean
 }
 
 export function Drawer({
@@ -43,6 +48,7 @@ export function Drawer({
   onCopyLink,
   children,
   className,
+  task = false,
 }: DrawerProps) {
   const { t } = useT("host-common")
   const titleId = useId()
@@ -50,7 +56,7 @@ export function Drawer({
   const wide = useMediaQuery(CONSOLE_DRAWER_SHRINK_QUERY)
   const panelRef = useRef<HTMLDivElement>(null)
 
-  const modal = narrow || !wide
+  const modal = task || narrow || !wide
 
   useEscape(open, onClose)
   useFocusTrap(panelRef, open, modal)

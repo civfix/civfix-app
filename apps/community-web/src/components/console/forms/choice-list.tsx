@@ -20,6 +20,8 @@ export interface ChoiceListProps<V extends string> {
   /** The section heading above already names the choice; the legend stays for screen readers only. */
   hideLabel?: boolean
   className?: string
+  /** Lands on the checked radio, where a radio group takes focus, so an error-summary link can reach the choice. */
+  id?: string
 }
 
 /**
@@ -35,6 +37,7 @@ export function ChoiceList<V extends string>({
   disabled,
   hideLabel = false,
   className,
+  id,
 }: ChoiceListProps<V>) {
   const name = useId()
   return (
@@ -52,6 +55,7 @@ export function ChoiceList<V extends string>({
             >
               <input
                 type="radio"
+                id={selected ? id : undefined}
                 className="sr-only"
                 name={name}
                 value={option.value}

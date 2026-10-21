@@ -116,6 +116,7 @@ export function InviteMemberDrawer({ orgId, open, onClose, disabled = false }: I
 
   return (
     <Drawer
+      task
       open={open}
       onClose={close}
       title={t("invite.title", { defaultValue: "Invite a member" })}
