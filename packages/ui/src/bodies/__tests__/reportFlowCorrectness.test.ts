@@ -204,6 +204,14 @@ describe("target sizes and radio semantics", () => {
     expect(MIN_TOUCH_TARGET).toBe(44)
   })
 
+  it("clears the place with the 44pt IconButton and opens the phone picker from a row at least that tall", () => {
+    expect(body).toContain(
+      '<IconButton icon={iconMap.Close} accessibilityLabel={t("compose.location_clear")} onPress={clearLocation} />',
+    )
+    const row = Number(/\n {2}row: \{[^}]*minHeight: (\d+),/.exec(code(read("../reportFlow/LocationStep.tsx")))?.[1])
+    expect(row).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+  })
+
   it("groups the type rows as a radiogroup and names each row with its sub-line", () => {
     expect(body).toContain('<View accessibilityRole="radiogroup"')
     expect(body).toContain('accessibilityLabel={t("types.row_a11y", { label, sub })}')

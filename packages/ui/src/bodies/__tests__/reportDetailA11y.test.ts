@@ -12,6 +12,11 @@ function unannouncedViewLabels(src: string): string[] {
 }
 
 describe("report detail accessibility", () => {
+  it("exposes the timeline's full-message toggle's expanded state", () => {
+    const toggle = /accessibilityLabel=\{open \? t\("timeline\.hide_full_message_a11y"\) : t\("timeline\.show_full_message_a11y"\)\}[\s\S]*?\/>/.exec(detail)?.[0] ?? ""
+    expect(toggle).toContain("accessibilityState={{ expanded: open }}")
+  })
+
   it("never puts a label on a View assistive tech does not treat as one element", () => {
     expect(unannouncedViewLabels(detail)).toEqual([])
     expect(unannouncedViewLabels(dropPin)).toEqual([])

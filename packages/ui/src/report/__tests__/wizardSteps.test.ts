@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { reportFlowPart, reportFlowSource } from "../../bodies/reportFlow/__tests__/reportFlowSource"
 import {
@@ -12,6 +13,7 @@ import {
 
 const flowSource = reportFlowSource()
 const flatFlow = flowSource.replace(/\s+/g, " ")
+const flowCode = flowSource.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1")
 
 function draft(over: Partial<DraftShape> = {}): DraftShape {
   return {
@@ -129,5 +131,149 @@ describe("the photo strip", () => {
     const strip = reportFlowPart("CaptureStep.tsx")
     expect(strip).toContain("key={m.id}")
     expect(strip).toContain("removeMedia(m.id)")
+  })
+})
+
+describe("the camera start's wiring (source-pinned)", () => {
+  const body = reportFlowPart("../ReportFlowBody.tsx")
+  const viewfinderBranch = (): string => {
+    const start = body.indexOf("{viewfinderVisible ? (")
+    expect(start).toBeGreaterThan(-1)
+    const end = body.indexOf(") : (", start)
+    expect(end).toBeGreaterThan(start)
+    return body.slice(start, end).replace(/\s+/g, " ")
+  }
+
+  it("derives the step from the draft, with no open/closed camera state left to go stale", () => {
+    expect(body).toContain("const step = useDraftReportStore((s) => stepFor(s.draft, viewfinderStart))")
+    expect(body).not.toMatch(/useState[^\n]*(stepFor|viewfinder(Visible|Open))/)
+    expect(flowCode).not.toMatch(/setViewfinder(Visible|Open)/)
+    expect(flowCode).not.toContain("setStep(")
+  })
+
+  it("defers constructing the camera past the tab transition, cancellably and once per mount", () => {
+    const effect = /useEffect\(\(\) => \{\n\s*const handle = setTimeout[\s\S]*?\}, \[\]\)/.exec(body)?.[0]
+    expect(effect).toBeTruthy()
+    expect(effect).toContain("clearTimeout(handle)")
+    expect(body).toContain("const viewfinderMounted = viewfinderVisible && viewfinderMountable")
+    expect(viewfinderBranch()).toContain("{viewfinderMounted && Viewfinder ? (")
+  })
+
+  it("hands the host surface only the gated session, the resume grace and the landing callback", () => {
+    const branch = viewfinderBranch()
+    expect(branch).toContain(
+      "<Viewfinder active={sessionActive} resumeGrace={sessionResumeGrace} onCaptured={onViewfinderCaptured} />",
+    )
+    expect(branch).not.toContain("onCancel")
+    expect(branch).not.toContain("Pressable")
+    expect(flowCode).not.toContain("closeViewfinder")
+    expect(flowCode).not.toContain("viewfinder_cancel_a11y")
+  })
+
+  it("paints the camera slot on the app's own surface, edge to edge", () => {
+    const layer = /viewfinderLayer: \{[^}]*\}/.exec(body)?.[0] ?? ""
+    expect(layer).toContain("flex: 1")
+    expect(layer).toContain("backgroundColor: t.colors.bg")
+    expect(layer).not.toContain("neutral.ink")
+    expect(layer).not.toContain("marginHorizontal")
+    expect(layer).not.toContain("padding")
+  })
+
+  it("lands a camera or library pick through the one seed-or-append path, which moves no step itself", () => {
+    const strip = reportFlowPart("CaptureStep.tsx")
+    const land = /const land = useCallback\(\n\s*async \(produce[\s\S]*?\n {4}\[[^\]]*\],\n {2}\)/.exec(strip)?.[0]
+    expect(land).toBeTruthy()
+    expect(land).toContain("if (captureSeedsNewReport(useDraftReportStore.getState().draft)) startFromCapture(captured)")
+    expect(land).toContain("else addCapture(captured)")
+    expect(strip).toContain('kind === "capture" ? () => camera.capture({ orientation: "portrait" }) : () => camera.pickFromLibrary()')
+    expect(strip).toContain('onPress={() => run("capture")}')
+    expect(strip).toContain('onPress={() => run("library")}')
+  })
+})
+
+describe("the Send footer", () => {
+  it("is drawn only on the compose screen, never over the camera start", () => {
+    const body = reportFlowPart("../ReportFlowBody.tsx").replace(/\s+/g, " ")
+    expect(body).toContain('{step === "compose" ? ( <KeyboardPinnedFooter style={styles.footer}>')
+    expect((body.match(/<KeyboardPinnedFooter/g) ?? []).length).toBe(1)
+  })
+})
+
+describe("the compose scroller", () => {
+  it("keeps its ref and lets a tap land on a control while the keyboard is up", () => {
+    const body = reportFlowPart("../ReportFlowBody.tsx")
+    const scroll = body.slice(body.indexOf("<ScrollView"), body.indexOf(">", body.indexOf("<ScrollView")))
+    expect(scroll).toContain("ref={scrollRef}")
+    expect(scroll).toContain('keyboardShouldPersistTaps="handled"')
+  })
+})
+
+describe("the liveness predicates, exhaustively", () => {
+  const bools = [false, true] as const
+  const steps = ["capture", "compose"] as const
+
+  it("runs the camera session for exactly one input combination", () => {
+    const live: string[] = []
+    for (const step of steps)
+      for (const mounted of bools)
+        for (const covered of bools)
+          for (const isReportView of bools)
+            if (viewfinderSessionActive(step, mounted, covered, isReportView)) live.push(`${step}/${mounted}/${covered}/${isReportView}`)
+    expect(live).toEqual(["capture/true/false/true"])
+  })
+
+  it("offers the resume grace exactly when the session would run but for the view, for every input", () => {
+    for (const step of steps)
+      for (const mounted of bools)
+        for (const covered of bools)
+          for (const isReportView of bools)
+            expect(
+              viewfinderResumeGraceEligible(step, mounted, covered, isReportView),
+              `${step}/${mounted}/${covered}/${isReportView}`,
+            ).toBe(!isReportView && viewfinderSessionActive(step, mounted, covered, true))
+  })
+
+  it("gates the pick layer on the same two liveness inputs as the camera, so the two cannot drift", () => {
+    for (const covered of bools) {
+      for (const live of bools) {
+        expect(pickLayerVisible(true, covered, live)).toBe(viewfinderSessionActive("capture", true, covered, live))
+        expect(pickLayerVisible(false, covered, live)).toBe(false)
+      }
+    }
+  })
+})
+
+describe("the pick layer's state (source-pinned)", () => {
+  const hook = reportFlowPart("usePickLayer.ts")
+
+  it("is fed the body's liveness inputs", () => {
+    expect(reportFlowPart("../ReportFlowBody.tsx")).toMatch(
+      /usePickLayer\(\{\s*hasMedia,\s*stackNonEmpty,\s*runActive\s*\}\)/,
+    )
+  })
+
+  it("does NOT clear `picking` on detach - only open, confirm and cancel set it, so a tab switch keeps the picker", () => {
+    expect(hook.match(/setPicking\(/g) ?? []).toHaveLength(3)
+    expect(hook).toContain("const openPicker = useCallback(() => setPicking(true), [])")
+    expect(hook).toContain("const onPickCancel = useCallback(() => setPicking(false), [])")
+    expect(/const onPickConfirm = useCallback\([\s\S]*?\}, \[\]\)/.exec(hook)?.[0] ?? "").toContain("setPicking(false)")
+    expect(hook).not.toMatch(/(runActive|view !== "report")[^\n]*setPicking/)
+  })
+})
+
+describe("retired wizard copy stays out of the catalogs", () => {
+  it("carries no progress-rail, viewfinder-cancel or camera GPS copy in any locale", () => {
+    for (const locale of ["en", "es", "de", "ko"] as const) {
+      const wizard = JSON.parse(
+        readFileSync(new URL(`../../i18n/locales/${locale}/report-wizard.json`, import.meta.url), "utf8"),
+      ) as { header?: Record<string, string>; capture?: Record<string, string> }
+      expect(wizard.header?.progress, locale).toBeUndefined()
+      expect(wizard.capture?.viewfinder_cancel_a11y, locale).toBeUndefined()
+      const camera = JSON.parse(
+        readFileSync(new URL(`../../i18n/locales/${locale}/mobile-report-camera.json`, import.meta.url), "utf8"),
+      ) as Record<string, unknown>
+      expect(camera.gps, locale).toBeUndefined()
+      expect(camera.shutter, locale).toBeDefined()
+    }
   })
 })
