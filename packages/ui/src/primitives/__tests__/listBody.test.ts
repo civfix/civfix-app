@@ -107,7 +107,8 @@ describe("ListBodyEmpty draws the list states one way", () => {
   })
 
   it("loads with the caller's skeleton rows, or the detail spinner when it has none", () => {
-    expect(empty).toContain("<LoadingState skeleton={skeleton} rows={skeletonRows} />")
+    // The ground rides along: on the grouped ground the bones sit on a surface card (fill equals bgGrouped in light).
+    expect(empty).toContain("<LoadingState skeleton={skeleton} rows={skeletonRows} ground={ground} />")
     expect(empty).toContain('<LoadingState variant="detail" />')
   })
 

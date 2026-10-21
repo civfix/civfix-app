@@ -171,7 +171,7 @@ describe("loading is announced", () => {
   it("labels the spinner and the skeleton path", () => {
     const view = code("../StateView.tsx")
     expect(view).toContain("<ActivityIndicator color={t.colors.action} accessibilityLabel={loading} />")
-    expect(view).toContain('accessible accessibilityRole="progressbar" accessibilityLabel={loading}')
+    expect(view).toMatch(/accessible\s+accessibilityRole="progressbar"\s+accessibilityLabel=\{loading\}/)
   })
 })
 

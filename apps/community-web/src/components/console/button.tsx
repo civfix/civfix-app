@@ -51,8 +51,7 @@ export const ConsoleButton = React.forwardRef<HTMLButtonElement, ConsoleButtonPr
       ref={ref}
       type={type}
       className={cn(
-        "relative isolate inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-colors duration-d1 ease-out focus-visible:outline-none focus-visible:shadow-console-ring disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-        "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-current before:opacity-0 before:transition-opacity before:duration-d1 enabled:hover:before:opacity-[0.08] enabled:active:before:opacity-[0.12]",
+        "console-state-layer inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-semibold transition-colors duration-d1 ease-out focus-visible:outline-none focus-visible:shadow-console-ring disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,

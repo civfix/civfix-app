@@ -101,6 +101,21 @@
   --console-quiet: var(--surface);
 }
 
+/* The app's state layer (STATE_LAYER_HOVER / STATE_LAYER_PRESSED: the label's own colour at 8% and 12%). A
+   background image paints over the button's fill and under its label, so it needs no stacking order. */
+.console-state-layer:enabled:hover {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor 8%, transparent),
+    color-mix(in srgb, currentColor 8%, transparent)
+  );
+}
+.console-state-layer:enabled:active {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor 12%, transparent),
+    color-mix(in srgb, currentColor 12%, transparent)
+  );
+}
+
 @layer base {
   * {
     @apply border-border;
