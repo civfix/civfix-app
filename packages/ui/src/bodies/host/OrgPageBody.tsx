@@ -17,7 +17,7 @@ import {
 } from "../../primitives"
 import { orgPagePath } from "../../primitives/externalUrls"
 import { openDonate } from "../../primitives/donateTarget"
-import { safeDonationUrl } from "../../primitives/donationUrl"
+import { safeDonationUrl, safeHttpsLink } from "../../primitives/donationUrl"
 import { useOpenExternal } from "../../capabilities"
 import {
   organizationEventRows,
@@ -142,8 +142,7 @@ export function OrgPageBody({ slug }: { slug: string }) {
   const query = useOrganization(slug)
   const org = query.data ?? null
 
-  const websiteUrl =
-    org?.websiteUrl && org.websiteUrl.startsWith("https://") ? org.websiteUrl : null
+  const websiteUrl = safeHttpsLink(org?.websiteUrl)
   const donateUrl = safeDonationUrl(org?.donationUrl)
 
   const onShare = useCallback(() => {
