@@ -23,7 +23,6 @@ import { useT } from "@civfix/ui/i18n"
 import { useGate } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
 import { LoadingState, StateGate } from "@/components/console/states"
-import { QRow } from "@/components/console/qrow"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, Select } from "@/components/console/forms/inputs"
 import { Drawer } from "@/components/console/overlay/drawer"
@@ -32,6 +31,7 @@ import { Donut, Histogram } from "@/components/console/charts"
 
 import { useConsoleErrors } from "../error-copy"
 import type { ConsoleFormatters } from "../format"
+import { ConsolePersonRow } from "@/components/console/person-row"
 import { checkInSeats } from "../attendees/check-in-seats"
 import type { useConsoleRoster } from "../attendees/use-roster"
 import {
@@ -137,7 +137,7 @@ export function ManualCheckinForm({
           scan.mutate(normalizeTicketCode(code))
         }}
       >
-        <Field label={t("manual.label")} className="min-w-[260px] flex-1">
+        <Field label={t("manual.label")} className="min-w-[240px] max-w-[360px] flex-1">
           {({ id }) => (
             <TextInput
               id={id}
@@ -161,7 +161,7 @@ export function ManualCheckinForm({
         </ConsoleButton>
       </form>
       {error ? (
-        <p role="alert" className="mt-token-2 text-footnote text-console-bloom-strong">
+        <p role="alert" className="mt-token-2 text-footnote text-danger">
           {error}
         </p>
       ) : null}
@@ -257,12 +257,19 @@ export function DoorRoster({
             deleted: t("roster.deleted"),
           })
           return (
-            <QRow
+            <ConsolePersonRow
               key={row.id}
-              title={name}
-              sub={[row.ticketTypeName, row.kind === "guest" ? t("roster.guest") : null, row.seatCount > 1 ? t("result.party", { count: row.seatCount }) : null]
+              className="px-token-4"
+              person={{
+                id: row.person?.id ?? row.id,
+                name,
+                handle: row.person?.handle ?? null,
+                avatarUrl: row.person?.avatarUrl ?? null,
+                avatar: row.person?.avatar ?? null,
+              }}
+              meta={[row.ticketTypeName, row.kind === "guest" ? t("roster.guest") : null, row.seatCount > 1 ? t("result.party", { count: row.seatCount }) : null]
                 .filter(Boolean)
-                .join(" · ") || undefined}
+                .join(" · ") || null}
               trailing={
                 canCheckIn && seats.length > 0 ? (
                   <ConsoleButton
@@ -307,43 +314,41 @@ export function CheckinCharts({
     label: format.time(bucket.at),
     count: bucket.count,
   }))
-  // Before anyone arrives the charts would only say so twice; the count line above already does.
-  if ((counters?.checkedIn ?? 0) === 0) return null
+  // Each panel appears with something to draw: arrivals once there are buckets, ticket types once the event
+  // has some. A panel that says "nothing yet" beside the count line adds nothing.
+  const byType = counters?.byTicketType ?? []
+  if (arrivals.length === 0 && byType.length === 0) return null
 
   return (
     <section
       aria-labelledby="checkin-arrivals"
       className="grid gap-token-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
     >
-      <div className={PANEL_CLASS}>
-        <h2 id="checkin-arrivals" className={PANEL_HEADING_CLASS}>
-          {t("arrivals.title")}
-        </h2>
-        {arrivals.length === 0 ? (
-          <p className="text-footnote text-console-ink-3">{t("arrivals.empty")}</p>
-        ) : (
+      {arrivals.length > 0 ? (
+        <div className={PANEL_CLASS}>
+          <h2 id="checkin-arrivals" className={PANEL_HEADING_CLASS}>
+            {t("arrivals.title")}
+          </h2>
           <Histogram bins={arrivals} summary={t("arrivals.a11y")} valueLabel={t("arrivals.value")} />
-        )}
-        <p className="mt-token-2 text-caption text-console-ink-3">{t("arrivals.buckets")}</p>
-      </div>
-      <div className={PANEL_CLASS}>
-        <h2 className={PANEL_HEADING_CLASS}>{t("by_type.title")}</h2>
-        {(counters?.byTicketType.length ?? 0) === 0 ? (
-          <p className="text-footnote text-console-ink-3">{t("by_type.empty")}</p>
-        ) : (
+          <p className="mt-token-2 text-caption text-console-ink-3">{t("arrivals.buckets")}</p>
+        </div>
+      ) : null}
+      {byType.length > 0 ? (
+        <div className={PANEL_CLASS}>
+          <h2 className={PANEL_HEADING_CLASS}>{t("by_type.title")}</h2>
           <Donut
             summary={t("by_type.a11y")}
             size={140}
             centerValue={format.number(counters?.checkedIn ?? 0)}
             centerLabel={t("counters.checked_in")}
-            segments={(counters?.byTicketType ?? []).map((row) => ({
+            segments={byType.map((row) => ({
               id: row.ticketTypeId,
               label: row.name,
               value: row.checkedIn,
             }))}
           />
-        )}
-      </div>
+        </div>
+      ) : null}
     </section>
   )
 }
