@@ -1,6 +1,6 @@
 "use client"
 
-import type { HostedEventsWhen } from "@civfix/contract"
+import { useState } from "react"
 import { hostedEventRows, useMyHostedEvents, useMyOrganizations } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
@@ -8,7 +8,6 @@ import { useConsoleUrlState } from "@/components/console/url-state"
 import { useGate } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
 import { EmptyState, StateGate } from "@/components/console/states"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
 import { Select } from "@/components/console/forms/inputs"
 import { useConsoleRailMode } from "@/components/console/use-media-query"
 import { SettingRows } from "@/components/console/setting-rows"
@@ -16,7 +15,7 @@ import { SettingRows } from "@/components/console/setting-rows"
 import { ConsoleShell } from "../layout/console-shell"
 import { useConsoleHomeNav } from "../layout/home-nav"
 import { useConsoleNavigation } from "../console-context"
-import { HOSTED_WHENS, HostedEventRow, isHostedWhen, openEventCreator } from "../hosted-events"
+import { HostedEventRow, openEventCreator } from "../hosted-events"
 
 export interface PortfolioScreenProps {
   notFoundPath: string | null
@@ -29,14 +28,20 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
   const { params, set } = useConsoleUrlState()
   const { go } = useConsoleNavigation()
 
-  const when: HostedEventsWhen = isHostedWhen(params.who) ? params.who : "upcoming"
   const orgFilter = params.status ?? null
+  const [allPast, setAllPast] = useState(false)
 
   const orgs = useMyOrganizations()
-  const events = useMyHostedEvents(when, orgFilter)
+  // The app's one list: what is coming up, then the most recent past events (the ones still waiting for
+  // hours or a duplicate), the rest one click away. No Upcoming / Past / All switch.
+  const upcoming = useMyHostedEvents("upcoming", orgFilter)
+  const past = useMyHostedEvents("past", orgFilter)
 
-  const eventsGate = useGate(events)
-  const rows = hostedEventRows(events.data?.pages)
+  const eventsGate = useGate(upcoming)
+  const upcomingRows = hostedEventRows(upcoming.data?.pages)
+  const pastRows = hostedEventRows(past.data?.pages)
+  const shownPast = allPast ? pastRows : pastRows.slice(0, PAST_PREVIEW)
+  const empty = upcomingRows.length === 0 && pastRows.length === 0
 
   const navItems = useConsoleHomeNav(orgs.data, {
     portfolio: t("nav.events"),
@@ -67,13 +72,6 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
 
       <section aria-label={t("list.title")} className="flex flex-col gap-token-3">
         <div className="flex flex-wrap items-center gap-token-2">
-          <SegmentedControl
-            size="sm"
-            label={t("list.when")}
-            value={when}
-            onChange={(value) => set({ who: value, cursor: null })}
-            options={HOSTED_WHENS.map((value) => ({ value, label: t(`list.when_${value}`) }))}
-          />
           {/* Who hosted is a different question from when, so it is a separate control at the far edge rather
               than a second segmented row that reads as part of the first. */}
           {(orgs.data?.length ?? 0) > 0 ? (
@@ -96,34 +94,55 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
 
         <StateGate
           {...eventsGate}
-          onRetry={() => void events.refetch()}
-          empty={rows.length === 0}
+          onRetry={() => {
+            void upcoming.refetch()
+            void past.refetch()
+          }}
+          empty={empty}
           emptyState={
             <EmptyState
-              title={t(`list.empty_title_${when}`)}
+              title={t("list.empty_title_all")}
               body={t("list.empty_body")}
               cta={{ label: t("list.create"), onPress: openEventCreator }}
             />
           }
         >
           {/* Flat ruled rows on the ground, as the app's list draws them; no card around the list. */}
-          <div className="max-w-[672px]">
-            {rows.map((row) => (
-              <HostedEventRow key={row.id} row={row} showOrg showWaitlist />
-            ))}
-          </div>
-          {events.hasNextPage ? (
-            <div className="flex justify-center">
-              <ConsoleButton
-                variant="outline"
-                size="sm"
-                disabled={events.isFetchingNextPage}
-                onClick={() => void events.fetchNextPage()}
-              >
-                {events.isFetchingNextPage ? tc("action.loading") : tc("action.load_more")}
-              </ConsoleButton>
+          <div className="flex max-w-[672px] flex-col gap-token-5">
+            <div>
+              <h2 className="mb-token-1 text-footnote font-semibold text-console-ink">{t("list.when_upcoming")}</h2>
+              {upcomingRows.length === 0 ? (
+                <p className="text-footnote text-console-ink-2">{t("list.empty_title_upcoming")}</p>
+              ) : (
+                upcomingRows.map((row) => <HostedEventRow key={row.id} row={row} showOrg showWaitlist />)
+              )}
+              {upcoming.hasNextPage ? (
+                <MoreButton
+                  busy={upcoming.isFetchingNextPage}
+                  label={upcoming.isFetchingNextPage ? tc("action.loading") : tc("action.load_more")}
+                  onClick={() => void upcoming.fetchNextPage()}
+                />
+              ) : null}
             </div>
-          ) : null}
+            {pastRows.length > 0 ? (
+              <div>
+                <h2 className="mb-token-1 text-footnote font-semibold text-console-ink">{t("list.when_past")}</h2>
+                {shownPast.map((row) => (
+                  <HostedEventRow key={row.id} row={row} showOrg />
+                ))}
+                {(!allPast && pastRows.length > PAST_PREVIEW) || (allPast && past.hasNextPage) ? (
+                  <MoreButton
+                    busy={past.isFetchingNextPage}
+                    label={past.isFetchingNextPage ? tc("action.loading") : tc("action.load_more")}
+                    onClick={() => {
+                      if (!allPast) setAllPast(true)
+                      else void past.fetchNextPage()
+                    }}
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </StateGate>
 
         <div className="max-w-[672px]">
@@ -155,5 +174,17 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
         </div>
       ) : null}
     </ConsoleShell>
+  )
+}
+
+const PAST_PREVIEW = 3
+
+function MoreButton({ busy, label, onClick }: { busy: boolean; label: string; onClick: () => void }) {
+  return (
+    <div className="flex justify-start pt-token-2">
+      <ConsoleButton variant="ghost" size="sm" disabled={busy} onClick={onClick}>
+        {label}
+      </ConsoleButton>
+    </div>
   )
 }
