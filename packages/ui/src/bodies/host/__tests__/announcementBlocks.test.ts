@@ -54,7 +54,8 @@ describe("the event page's announcements section", () => {
 
 describe("load-more links ignore taps while a page is already loading", () => {
   it.each([
-    ["dashboard/HostedEventsSection.tsx", "hosted"],
+    ["dashboard/HostedEventsSection.tsx", "upcoming"],
+    ["dashboard/HostedEventsSection.tsx", "past"],
     ["dashboard/CollaboratorsSection.tsx", "membersQuery"],
     ["AnnouncementsBody.tsx", "query"],
     ["OrgPageBody.tsx", "query"],

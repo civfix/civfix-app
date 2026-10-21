@@ -206,10 +206,10 @@ describe("nextDuplicateStart edges", () => {
     expect(new Date(seed.instantMs).toISOString()).toBe("2026-09-17T12:00:00.000Z")
   })
 
-  it("keeps a start one minute in the future", () => {
+  it("moves a start one minute in the future to the same minute a week later", () => {
     const now = new Date("2026-09-10T12:00:00.000Z")
     const seed = nextDuplicateStart("2026-09-10T12:01:00.000Z", "UTC", now)
-    expect(new Date(seed.instantMs).toISOString()).toBe("2026-09-10T12:01:00.000Z")
+    expect(new Date(seed.instantMs).toISOString()).toBe("2026-09-17T12:01:00.000Z")
   })
 
   it("rolls a start equal to now forward one week", () => {

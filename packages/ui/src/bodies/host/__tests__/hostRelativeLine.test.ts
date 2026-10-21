@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import type { HostStage } from "@civfix/contract/host"
-import { hostRelativeLine } from "../hostModeCopy"
+import { hostRelativeLine, hostStatusWhen } from "../hostModeCopy"
 import { relativeLineFor } from "../hostSurfaceModel"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
@@ -31,8 +31,8 @@ describe("the host surfaces never render a relative phrase with nothing in it", 
     },
   )
 
-  it("hostRelativeLine still says the event was called off, which needs no time", () => {
-    expect(hostRelativeLine({ ...base, stage: "cancelled" }, t, unparsed)).toBe("phase.called_off")
+  it("hostRelativeLine still says the event was cancelled, which needs no time", () => {
+    expect(hostRelativeLine({ ...base, stage: "cancelled" }, t, unparsed)).toBe("phase.cancelled")
   })
 
   it("hostRelativeLine routes each relative phrase through the helper", () => {
@@ -43,10 +43,19 @@ describe("the host surfaces never render a relative phrase with nothing in it", 
     expect(copy).not.toMatch(/t\("phase\.(starts|started|ended_on)", \{ when: relative/)
   })
 
-  it("HostModeBody hands the nullable line straight to the phase header", () => {
+  it.each<HostStage>(["upcoming", "soon", "underway", "wrapping_up", "past"])(
+    "hostStatusWhen drops the %s span when its time did not parse",
+    (stage) => {
+      expect(hostStatusWhen({ stage, now: 1_000, startsAt: Number.NaN, endsAt: null }, t)).toBeNull()
+    },
+  )
+
+  it("HostModeBody hands the nullable span straight to the status line, which drops its separator with it", () => {
     const body = read("../HostModeBody.tsx")
-    expect(body).toContain("const relativeLine = hostRelativeLine(")
-    expect(body).toContain("relative={relativeLine}")
+    expect(body).toContain("const relative = hostStatusWhen(")
+    expect(body).toContain("<StatusLine phase={phase} when={relative} />")
+    expect(body).toContain("{when ? <Text")
+    expect(body).not.toContain("hostRelativeLine(")
   })
 
   it("PhaseHeader leaves out the relative caption and its separator when there is none", () => {
@@ -55,11 +64,9 @@ describe("the host surfaces never render a relative phrase with nothing in it", 
     expect(header).toMatch(/relative !== null \? \(/)
   })
 
-  it("NextUpCard omits the when line rather than 'in ' with no time", () => {
-    const card = read("../dashboard/NextUpCard.tsx")
-    expect(card).toContain("relativeLineFor(")
-    expect(card).toContain("relativeLineFor(relativeUntil(relative, Date.parse(event.startsAt), now), (rel) =>")
-    expect(card).not.toMatch(/relative: relativeUntil\(relative, Date\.parse\(event\.startsAt\), now\)/)
-    expect(card).toMatch(/whenLine !== null \? \(/)
+  it("hostStatusWhen still phrases a span it could compute", () => {
+    expect(hostStatusWhen({ stage: "upcoming", now: 0, startsAt: 3 * 3_600_000, endsAt: null }, t)).toBe(
+      'status.starts_in{"span":"span.hours{\\"count\\":3}"}',
+    )
   })
 })

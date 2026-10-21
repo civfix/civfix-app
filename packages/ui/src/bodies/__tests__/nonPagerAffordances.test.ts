@@ -8,6 +8,7 @@ const PROFILE_EVENTS = read("../profile/ProfileEventsSection.tsx")
 const SECTION_STYLES = read("../profile/sectionStyles.ts")
 const PERSON_DETAIL = surfaceSource("personDetail")
 const EVENT_HOURS = read("../EventHoursBlock.tsx")
+const PERSON_ROW = read("../../primitives/PersonRow.tsx")
 
 function styleBlock(source: string, name: string): string {
   const start = source.indexOf(`  ${name}: {`)
@@ -40,9 +41,11 @@ describe("the credited-hours receipt is readable, not clipped", () => {
     expect(EVENT_HOURS.slice(at - 200, at + 200)).not.toContain("numberOfLines")
   })
 
+  // The hours rows moved onto the shared PersonRow (00587813), which owns the one-line name clamp.
   it("keeps the one-line clamp on the affiliation row's person name", () => {
-    const at = EVENT_HOURS.indexOf("styles.personName")
+    expect(EVENT_HOURS).toContain("<PersonRow key={entry.userId} person={attendee} nameLabel={name} trailing={hours} />")
+    const at = PERSON_ROW.indexOf("{nameLabel ?? person.name}")
     expect(at).toBeGreaterThan(-1)
-    expect(EVENT_HOURS.slice(at, at + 60)).toContain("numberOfLines={1}")
+    expect(PERSON_ROW.slice(at - 120, at)).toContain("numberOfLines={1}")
   })
 })

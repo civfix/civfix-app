@@ -36,8 +36,7 @@ describe("IconButton", () => {
   })
 
   it.each([
-    ["bodies/host/dashboard/HostedEventRow.tsx", 2],
-    ["bodies/host/dashboard/NextUpCard.tsx", 1],
+    ["bodies/host/dashboard/HostedEventRow.tsx", 1],
     ["bodies/host/dashboard/CollaboratorsSection.tsx", 1],
   ])("%s draws its round icon actions through it", (rel, count) => {
     const src = strip(read(`../../${rel}`))

@@ -84,10 +84,12 @@ describe("the duration chip measures the window in the EVENT's zone", () => {
     expect(durationChipFor(day, inGap, end, "America/Los_Angeles")).toBeNull()
   })
 
-  it("is fed the event's zone by the picker", () => {
-    expect(code("../InlineDateTimePicker.shared.tsx")).toContain(
-      "durationChipFor(date, time, endTime, timeZone)",
-    )
+  it("is no longer drawn by the picker, which sets the end with its own end-time row", () => {
+    // The redesign dropped the duration chip row: the end follows the start, so chips were a second way
+    // to set one value. The picker must not measure a chip window it no longer shows.
+    const picker = code("../InlineDateTimePicker.shared.tsx")
+    expect(picker).not.toContain("durationChipFor(")
+    expect(picker).toMatch(/<TimeRow\s+value=\{endTime\}[\s\S]*?onChange=\{onEndTimeChange\}/)
   })
 })
 

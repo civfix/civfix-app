@@ -1,6 +1,6 @@
 /**
  * FilterChip defaults to radio semantics. The announce slot picker is a MULTI-select
- * and the slot editor's split-count and suggest-general chips are plain actions, so each names its role.
+ * and names its role; the slot editor's split-count and suggest-general actions are no longer chips.
  * These bodies import react-native, which the node test environment cannot load, so the guard is scoped
  * to the exact chip element.
  */
@@ -26,9 +26,15 @@ describe("FilterChip callers declare their selection semantics", () => {
     expect(chip).toContain('selection="multiple"')
   })
 
-  it("slot editor split-count and suggest-general chips are actions", () => {
+  it("slot editor split-count and suggest-general controls are actions", () => {
+    // The redesign took them off FilterChip altogether: suggest-general is a tertiary Button and the
+    // split counts are menu items, so neither can read as a radio choice.
     const editor = read("../SlotEditor.tsx")
-    expect(chipWith(editor, "onPress={() => onSplit(count)}")).toContain('selection="action"')
-    expect(chipWith(editor, "onPress={onSuggestGeneral}")).toContain('selection="action"')
+    expect(editor).not.toContain("<FilterChip")
+    const suggest = editor.indexOf("onPress={onSuggestGeneral}")
+    expect(suggest).toBeGreaterThan(-1)
+    expect(editor.slice(editor.lastIndexOf("<", suggest), suggest)).toMatch(/^<Button\b/)
+    expect(editor).toMatch(/<PopoverMenu[\s\S]*?onSplit\(count\)[\s\S]*?\/>/)
+    expect(read("../../primitives/PopoverMenu.tsx")).toContain('accessibilityRole="menuitem"')
   })
 })

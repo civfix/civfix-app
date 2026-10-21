@@ -44,7 +44,9 @@ describe("a cover upload lands on the draft as it is when the upload finishes", 
     expect(form).not.toContain("patch({ coverMediaId: uploaded.mediaId")
     expect(form).not.toContain("patchRendered({ coverMediaId: uploaded.mediaId")
     expect(create).toContain("useCleanupDraft.getState().merge(partial)")
-    expect(create.match(/onPatch=\{mergeIntoDraft\}/g) ?? []).toHaveLength(2)
+    // One-page create form: its single CleanupForm mount commits through the draft merge.
+    expect(create.match(/<CleanupForm\n/g) ?? []).toHaveLength(1)
+    expect(create.match(/onPatch=\{mergeIntoDraft\}/g) ?? []).toHaveLength(1)
     expect(edit).toContain("setForm((prev) => ({ ...prev, ...partial }))")
     expect(edit).toContain("onPatch={mergeForm}")
   })

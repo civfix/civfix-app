@@ -37,7 +37,9 @@ describe("LeaveEventSheet", () => {
     expect(sheet).toContain("<ConfirmSheet")
     expect(sheet).toContain("pending={pending}")
     expect(confirmSheet).toContain("if (!pending) onCancel()")
-    expect(confirmSheet).toContain("if (!pending) onConfirm()")
+    // The host confirms added confirmDisabled (8afcbf94); the in-flight guard still comes first.
+    expect(confirmSheet).toContain("if (!pending && !confirmDisabled) onConfirm()")
+    expect(confirmSheet).toContain("disabled={pending || confirmDisabled}")
     expect(confirmSheet).toContain("backdropDismissDisabled={pending}")
     expect(confirmSheet).toContain("loading={pending}")
   })

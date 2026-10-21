@@ -139,8 +139,14 @@ describe("a paginated roster omits the empty-slot placeholder", () => {
   })
 
   it("still folds an orphan of a deleted slot into the unassigned group", () => {
-    const items = groupRosterBySlot([person("p1", "gone")], slots, OPEN)
-    expect(shape(items)).toEqual(["slot-header:none", "member:p1"])
+    const items = groupRosterBySlot([person("p1", "gone"), person("p2", "s1")], slots, OPEN)
+    expect(shape(items)).toEqual(["slot-header:s1", "member:p2", "slot-header:none", "member:p1"])
+  })
+
+  // f9dc78b4: with no slot header above it, a lone "No slot" header names nothing.
+  it("renders an orphan-only page as one plain list, without a lone no-slot header", () => {
+    const items = groupRosterBySlot([person("p1", "gone"), person("p2")], slots, OPEN)
+    expect(shape(items)).toEqual(["member:p2", "member:p1"])
   })
 
   it("returns nothing when no loaded row claims any slot", () => {
@@ -193,7 +199,7 @@ describe("the header count survives paging and filtering", () => {
 
 describe("the no-slot group has no fraction to print", () => {
   it("leaves claimed null on the trailing group, page count or not", () => {
-    const items = groupRosterBySlot([person("p1"), person("p2")], [slot("s1")], {
+    const items = groupRosterBySlot([person("p1"), person("p2", "s1")], [slot("s1")], {
       unassignedTitle: "No slot",
     })
     const trailing = items.find((item) => item.kind === "slot-header" && item.slotId === null)
@@ -201,10 +207,10 @@ describe("the no-slot group has no fraction to print", () => {
   })
 
   it("leaves claimed null for orphans folded in from a deleted slot", () => {
-    const items = groupRosterBySlot([person("p1", "gone")], [slot("s1")], {
+    const items = groupRosterBySlot([person("p1", "gone"), person("p2", "s1")], [slot("s1")], {
       unassignedTitle: "No slot",
     })
-    expect(items[0]).toMatchObject({ kind: "slot-header", slotId: null, claimed: null })
+    expect(items[2]).toMatchObject({ kind: "slot-header", slotId: null, claimed: null })
   })
 
   it("makes the header skip the count badge entirely on a null claimed", () => {

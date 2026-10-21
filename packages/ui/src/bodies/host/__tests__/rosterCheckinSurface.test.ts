@@ -151,14 +151,18 @@ describe("the check-in screen shows who is still waiting", () => {
     expect(checkin.indexOf('t("action.scan")')).toBeLessThan(checkin.indexOf("<ManualCodeEntry"))
     expect(checkin.indexOf("<ManualCodeEntry")).toBeLessThan(checkin.indexOf("<CheckinRosterSection"))
     expect(manualEntry).toContain('t("manual.submit")')
-    expect(checkinRoster).toContain('t("roster.title")')
+    expect(checkinRoster).toContain('t("roster.title_count", { count: waiting.length })')
   })
 
+  // The quieter desk (a811602a) says "everyone is in" as one muted line under the header, not an EmptyState
+  // card, and tells a search that matched nobody apart from a list with nobody left.
   it("covers loading, error and the everyone-is-in empty state", () => {
     expect(checkinRoster).toContain('tRoster("roster.loading")')
     expect(checkinRoster).toContain('tRoster("roster.error")')
-    expect(checkinRoster).toContain('title={t("roster.empty_title")}')
-    expect(checkinRoster).toContain('body={t("roster.empty_body")}')
+    expect(checkinRoster).toContain(
+      'search.trim().length > 0 ? t("roster.no_match", { query: search.trim() }) : t("roster.empty_title")',
+    )
+    expect(checkinRoster).toContain("if (registered === 0 && !roster.isLoading && !roster.isError) return null")
   })
 
   it("pages the list rather than dropping attendees past the first page", () => {

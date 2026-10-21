@@ -41,8 +41,11 @@ describe("the author pickers are wired to the stored selection", () => {
   })
 
   it("the event form offers the picker only where a host identity can still be chosen", () => {
-    expect(form).toContain("<AuthorAsChips")
-    expect(form).toContain('tCreate("host_as.label")')
+    // The redesign draws the host picker as a ChoiceField list (HostField), not the AuthorAsChips row,
+    // and drops it entirely when the viewer cannot host as any organization.
+    expect(form).toContain("<HostField")
+    expect(form).toContain('label={t("host_as.label")}')
+    expect(form).toContain("if (organizations.length === 0) return null")
   })
 
   it("the event form writes a cleared host organization back to the draft it submits", () => {

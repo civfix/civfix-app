@@ -44,7 +44,8 @@ describe("event form hosts report when the picker centre has settled", () => {
     const create = read("CreateCleanupBody.tsx")
     expect(create).toContain("const centerSettled = seedPoint != null || !userLocation.isPending")
     const forms = create.match(/<CleanupForm\n[\s\S]*?\/>/g) ?? []
-    expect(forms.length).toBe(2)
+    // The create flow is one page now (no wizard step/review split), so it mounts a single form.
+    expect(forms.length).toBe(1)
     for (const f of forms) expect(f).toContain("centerSettled={centerSettled}")
   })
 

@@ -112,7 +112,7 @@ describe("the phase header's relative line", () => {
   })
 
   it("says the event was called off once cancelled", () => {
-    expect(hostRelativeLine({ ...base, stage: "cancelled" }, t, relative)).toBe("phase.called_off")
+    expect(hostRelativeLine({ ...base, stage: "cancelled" }, t, relative)).toBe("phase.cancelled")
   })
 })
 

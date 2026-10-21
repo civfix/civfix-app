@@ -184,8 +184,7 @@ describe("slotDisplayOrder", () => {
     for (const rel of [
       "../EventSlotsBlock.tsx",
       "../rosterSlotGroups.ts",
-      "../host/HostInsightsPanels.tsx",
-      "../host/dashboard/NextUpCard.tsx",
+      "../host/HostModeBody.tsx",
     ]) {
       expect(readFileSync(new URL(rel, import.meta.url), "utf8"), rel).toContain(
         "slotDisplayOrder(",

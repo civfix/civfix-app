@@ -20,10 +20,9 @@ const SURFACES: Record<string, string> = {
   "bodies/eventSlotsModel.ts": code(read("../eventSlotsModel.ts")),
   "bodies/profile/ProfileEventsSection.tsx": code(read("../profile/ProfileEventsSection.tsx")),
   "bodies/host/EventRosterBlock.tsx": code(read("../host/EventRosterBlock.tsx")),
-  "bodies/host/HostInsightsPanels.tsx": code(read("../host/HostInsightsPanels.tsx")),
+  "bodies/host/EventAnalyticsBody.tsx": code(read("../host/EventAnalyticsBody.tsx")),
   "bodies/host/HostModeBody.tsx": code(read("../host/HostModeBody.tsx")),
   "bodies/EventDetailBody.tsx": code(read("../EventDetailBody.tsx")),
-  "bodies/host/dashboard/NextUpCard.tsx": code(read("../host/dashboard/NextUpCard.tsx")),
   "bodies/host/dashboard/HostedEventRow.tsx": code(read("../host/dashboard/HostedEventRow.tsx")),
   "bodies/EventHoursBlock.tsx": code(read("../EventHoursBlock.tsx")),
 }
@@ -78,15 +77,16 @@ describe("event surfaces render in the event's zone", () => {
       )
       expect(SURFACES[name]).toMatch(/slotWindowRangeLabel\([^)]*, locale, timeZone\)/)
     }
-    expect(SURFACES["bodies/host/HostInsightsPanels.tsx"]).toContain(
-      "timeLabel(insights.generatedAt, locale, timeZone)",
+    // The insights panels' "updated at <clock>" line became the analytics page's relative "updated ago",
+    // which carries no wall clock to put in a zone.
+    expect(SURFACES["bodies/host/EventAnalyticsBody.tsx"]).toContain(
+      "generatedAt === null ? null : relative(generatedAt, now)",
     )
   })
 
   it("takes the composite when-line from the shared parts, suffix included", () => {
     for (const name of [
       "bodies/EventRow.tsx",
-      "bodies/host/dashboard/NextUpCard.tsx",
       "bodies/host/dashboard/HostedEventRow.tsx",
     ]) {
       expect(SURFACES[name], `${name} must use the shared when-parts`).toContain("useEventWhen(")
@@ -109,15 +109,19 @@ describe("event surfaces render in the event's zone", () => {
       /<EventSlotsBlock[\s\S]*?timeZone=\{cleanup\.timezone \?\? undefined\}/,
     )
     expect(SURFACES["bodies/host/HostModeBody.tsx"]).toContain("timeZone={event.timezone ?? undefined}")
-    expect(SURFACES["bodies/host/HostInsightsPanels.tsx"]).toMatch(
-      /<ShiftsPanel[\s\S]*?timeZone=\{timeZone\}/,
+    // The shifts panel and the next-up strip are gone; host tools' shifts section is the ShiftRow mount
+    // now, and any future mount must hand the zone down too.
+    expect(SURFACES["bodies/host/HostModeBody.tsx"]).toMatch(
+      /<ShiftRow[^>]*timeZone=\{event\.timezone \?\? undefined\}/,
     )
-    expect(SURFACES["bodies/host/HostInsightsPanels.tsx"]).toMatch(
-      /<ShiftRow[\s\S]*?timeZone=\{timeZone\}/,
-    )
-    expect(SURFACES["bodies/host/dashboard/NextUpCard.tsx"]).toMatch(
-      /<ShiftRow[\s\S]*?timeZone=\{event\.timezone \?\? undefined\}/,
-    )
+    let shiftRows = 0
+    for (const file of tsxFilesUnder(UI_SRC)) {
+      for (const mount of code(readFileSync(file, "utf8")).match(/<ShiftRow\b[^>]*>/g) ?? []) {
+        shiftRows += 1
+        expect(mount, `${file.slice(UI_SRC.length)} mounts a ShiftRow on the device zone`).toContain("timeZone=")
+      }
+    }
+    expect(shiftRows).toBeGreaterThanOrEqual(1)
   })
 
   it("gives the date chip the event zone rather than the device's", () => {
@@ -134,7 +138,17 @@ describe("event surfaces render in the event's zone", () => {
         expect(mount, `${relative} mounts a DateBadge on the device zone`).toContain("timeZone=")
       }
     }
-    expect(mounted).toBeGreaterThanOrEqual(2)
+    // The redesign retired the last DateBadge mounts (the host rows now draw the one event face), so the
+    // chip is the DateTile, fed strings the caller already formatted in the event's zone.
+    expect(mounted).toBe(0)
+    expect(SURFACES["bodies/EventRow.tsx"]).toContain("<DateTile day={day} month={month} />")
+    expect(SURFACES["bodies/host/dashboard/HostedEventRow.tsx"]).toMatch(/<EventFaceLines\b/)
+    expect(SURFACES["bodies/host/dashboard/HostedEventRow.tsx"]).toContain(
+      "eventChip(event.startsAt, locale, when.timeZone)",
+    )
+    const linkedCard = code(read("../linkedEventCardModel.ts"))
+    expect(linkedCard).toContain("safeDateFormat(event.scheduledAt, locale, DAY_OPTIONS, timeZone)")
+    expect(linkedCard).toContain("safeDateFormat(event.scheduledAt, locale, MONTH_OPTIONS, timeZone)")
   })
 
   it("prints the volunteer-hours receipt's shift window in the event's zone", () => {

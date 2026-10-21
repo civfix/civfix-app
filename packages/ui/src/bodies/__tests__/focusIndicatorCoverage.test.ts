@@ -89,23 +89,35 @@ describe("the focused-field recipe is ONE recipe", () => {
     expect(src).not.toContain("webInputReset")
   })
 
-  it("the four dialogs take the shared style rather than re-stating it", () => {
-    for (const rel of [
-      "primitives/CancelEventSheet.tsx",
-      "primitives/ReportContentSheet.tsx",
-      "primitives/RequestResourcesSheet.tsx",
-      "primitives/PollCreateSheet.tsx",
-    ]) {
+  it("the dialogs with their own inputs take the shared style rather than re-stating it", () => {
+    for (const rel of ["primitives/ReportContentSheet.tsx", "primitives/PollCreateSheet.tsx"]) {
       expect(strip(read(rel))).toContain("inputFocusedStyle(th)")
     }
   })
 
+  // The hosting redesign (00587813, 8afcbf94) moved these onto the shared TextField: the focus state lives
+  // inside the field and unmounts with it, so the sheet holds no focus flag that could outlive a close.
   it.each([
-    ["primitives/CancelEventSheet.tsx", /useResetOnOpen\(visible, \(\) => \{[^}]*setFocused\(false\)/],
+    "primitives/CancelEventSheet.tsx",
+    "primitives/RequestResourcesSheet.tsx",
+    "bodies/host/HostWalkupSheet.tsx",
+  ])("%s draws its field through TextField and keeps no focus flag of its own", (rel) => {
+    const src = strip(read(rel))
+    expect(src).toContain("<TextField")
+    expect(src).not.toContain("webInputReset")
+    expect(src).not.toMatch(/\bsetFocused\b/)
+  })
+
+  it("TextField reports focus and blur to its own focused style", () => {
+    const src = strip(read("primitives/TextField.tsx"))
+    expect(src).toMatch(/onFocus=\{\(e\) => \{\s*setFocused\(true\)/)
+    expect(src).toMatch(/onBlur=\{\(e\) => \{\s*setFocused\(false\)/)
+    expect(src).toContain("focused ? styles.fieldFocused : null")
+  })
+
+  it.each([
     ["primitives/ReportContentSheet.tsx", /useResetOnOpen\(visible, \(\) => \{[^}]*setFocused\(false\)/],
-    ["primitives/RequestResourcesSheet.tsx", /useResetOnOpen\(visible, \(\) => \{[^}]*setFocused\(false\)/],
     ["primitives/PollCreateSheet.tsx", /useResetOnOpen\(visible, \(\) => \{[^}]*setFocusedField\(null\)/],
-    ["bodies/host/HostWalkupSheet.tsx", /const onClosed = useCallback\(\(\) => \{[^}]*setFocused\(false\)/],
     ["bodies/host/useInviteForm.ts", /const onClosed = useCallback\(\(\) => \{[^}]*setIdentifierFocused\(false\)/],
   ])("%s clears its focused field on reset, since a field unmounted while focused never reports its blur", (rel, reset) => {
     expect(strip(read(rel))).toMatch(reset)

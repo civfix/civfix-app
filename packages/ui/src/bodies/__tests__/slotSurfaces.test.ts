@@ -117,10 +117,17 @@ describe("the date/time picker seam stays a seam", () => {
     }
   })
 
-  it("leaves the web inputs a keyboard focus ring of their own", () => {
+  it("gives the web inputs a keyboard focus indicator, drawn by the row around them", () => {
+    // The redesign moved the indicator off the bare input (a second box around the value) onto the row's
+    // 2pt action border, so the input's own outline may go only because both inputs report focus up.
     const web = SCROLLER_SOURCES["InlineDateTimePicker.web.tsx"]
-    expect(web.match(/data-focus-ring=""/g) ?? []).toHaveLength(2)
-    expect(web).not.toContain('outline: "none"')
+    const row = SCROLLER_SOURCES["DateTimeFieldRow.tsx"]
+    expect(web).not.toContain('data-focus-ring=""')
+    expect(web.match(/\{\.\.\.focusHandlers\}/g) ?? []).toHaveLength(2)
+    expect(web.match(/focused=\{focused\}/g) ?? []).toHaveLength(2)
+    expect(web).toContain("onFocus: () => setFocused(true), onBlur: () => setFocused(false)")
+    expect(row.match(/focused \? styles\.fieldRowFocused : null/g) ?? []).toHaveLength(2)
+    expect(row).toMatch(/fieldRowFocused: \{\s*borderWidth: 2,\s*borderColor: t\.colors\.action,/)
   })
 
   it("leaves the row chrome out of the a11y tree when the native input is the control", () => {
@@ -304,14 +311,21 @@ describe("the slot editor validates against the EVENT's window, not just the row
     expect(form).toContain("shift.end - shift.start < MIN_SLOT_DURATION_MS")
   })
 
-  it("greys the out-of-reach split chips instead of hiding them, and de-dupes a second tap", () => {
+  it("offers only the reachable split counts in its menu, and de-dupes a second tap", () => {
+    // The redesign moved the counts from a row of greyed chips into one menu, so an out-of-reach count
+    // is left out of the menu and the action itself is hidden when no count fits.
     expect(editor).toContain("const offeredSplits = splitCounts(eventWindow, value, shiftTitle)")
-    expect(editor).toContain("disabled={!offeredSplits.includes(count)}")
+    expect(editor).toContain("eventWindow !== null && offeredSplits.length > 0 ? (")
+    expect(editor).toContain("items={SHIFT_SPLIT_COUNTS.filter((count) => offeredSplits.includes(count)).map(")
     expect(editor).toMatch(/generateShiftDrafts\([\s\S]*?value,\s*\)/)
   })
 
-  it("greys Set a time until the event HAS an end, rather than letting the tap do nothing", () => {
-    expect(editor).toContain("disabled={eventEnd === null}")
+  it("offers its own time only once the event HAS an end, and says why until then", () => {
+    // Set a time is now the own-time switch: no switch without an end (so no tap that does nothing),
+    // the hint in its place, and the handler still refusing an end-less window.
+    expect(editor).toMatch(/\{eventEnd \? \(\s*<Toggle\s+label=\{t\("editor\.own_time"\)\}/)
+    expect(editor).toMatch(/\{!eventEnd \? \(\s*<Text[^>]*>\{t\("editor\.time_needs_event_end"\)\}/)
+    expect(editor).toContain("if (!window || !eventEnd || timed) return")
   })
 
   it("refuses to remove the LAST card, and says why", () => {

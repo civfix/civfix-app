@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { sliceBetween } from "../../__tests__/sourceGuards"
 import { LINKED_REPORTS_COUNT_AT, NEARBY_PREVIEW, linkedReportsPatch } from "../linkReportsModel"
-import { HOST_ROW_ICONS } from "../host/hostSurfaceModel"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 const code = (src: string): string =>
@@ -40,7 +39,6 @@ const bodiesIndex = code(read("../index.ts"))
 const eventForm = JSON.parse(read("../../i18n/locales/en/event-form.json")) as Record<string, unknown>
 const hostMode = JSON.parse(read("../../i18n/locales/en/host-mode.json")) as Record<string, unknown>
 const reportPicker = JSON.parse(read("../../i18n/locales/en/report-picker.json")) as Record<string, unknown>
-const eventCreate = JSON.parse(read("../../i18n/locales/en/event-create.json")) as Record<string, unknown>
 
 function catalogHas(catalog: Record<string, unknown>, path: string): boolean {
   const parts = path.split(".")
@@ -264,23 +262,22 @@ describe("the picker surface fetches bounded regions and keeps map and list in s
 
 describe("the form and the wizard are unchanged around the block", () => {
   it("renders the block in the WHERE section, from the pure state helper", () => {
-    const where = sliceBetween(form, 'shows("where")', 'shows("when")')
+    // One-page form: the picker is its own titled part right after WHERE, gated on the same helper's state.
+    expect(form).toContain("const linkState = linkBlockState({")
+    const where = sliceBetween(form, 'shows("where") && linkState !== "hidden"', 'shows("slots")')
     expect(where).toContain("<ReportLinkPicker")
-    expect(where).toContain("state={linkBlockState({")
+    expect(where).toContain("state={linkState}")
     expect(where).toContain("center={value.coords}")
-    const basics = sliceBetween(form, 'shows("basics")', 'shows("where")')
+    const basics = sliceBetween(form, 'shows("basics")', 'shows("when")')
     expect(basics).not.toContain("linkedReportIds")
   })
 
-  it("summarises the links on review from the pure helper", () => {
-    expect(create).toContain("linkedReportsSummary({")
-    for (const key of [
-      "wizard.summary.reports",
-      "wizard.summary.reports_count",
-      "wizard.summary.noReports",
-    ]) {
-      expect(catalogHas(eventCreate, key), key).toBe(true)
-    }
+  it("has no review step to summarise the links on, so the form's own block is where they show", () => {
+    // The wizard's review summary went with the wizard: the one-page create form shows the linked reports
+    // in their block, so nothing re-states them before publishing.
+    expect(create).not.toContain("linkedReportsSummary(")
+    expect(create).not.toContain("<ReviewSummary")
+    expect(form).toContain('title={t("linkedReports.label")}')
   })
 
   it("clears the display cache wherever it clears the draft", () => {
@@ -297,9 +294,12 @@ describe("the form and the wizard are unchanged around the block", () => {
 })
 
 describe("host tools open the same picker in commit mode", () => {
-  it("names the row's icon and routes it at the sheet", () => {
-    expect(HOST_ROW_ICONS.linked_reports).toBe("MapPin")
-    expect(hostBody).toContain("HOST_ROW_ICONS[row]")
+  it("names the row, shows its count and routes it at the sheet", () => {
+    // Host tools' manage list is setting rows now (title + value, no leading icon).
+    expect(hostBody).toContain("title={t(`row.${row}`)}")
+    expect(hostBody).toContain(
+      'if (row === "linked_reports") return linkedReportCount > 0 ? String(linkedReportCount) : t("row.none")',
+    )
     expect(hostBody).toContain('case "linked_reports":')
     expect(hostBody).toContain("<HostModeSheets")
     expect(hostSheets).toContain("<LinkedReportsSheet")

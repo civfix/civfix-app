@@ -89,13 +89,13 @@ describe('variant="list" turns the card into a divided row stack', () => {
 
   it("never carries a SegmentedControl as `trailing` - a range switch is a listHeader", () => {
     const surfaces = [
-      "../../bodies/host/EventDashboardBody.tsx",
-      "../../bodies/host/dashboard/HostedEventsSection.tsx",
-      "../../bodies/host/HostInsightsPanels.tsx",
+      "../../bodies/host/EventAnalyticsBody.tsx",
+      "../../bodies/host/registration/GuestRsvpSheet.tsx",
       "../../../../../apps/community-web/src/components/dev/primitives-gallery.tsx",
     ]
     for (const rel of surfaces) {
       const surface = strip(read(rel))
+      expect(surface, rel).toContain("<SegmentedControl")
       const trailings = surface.match(/trailing=\{[\s\S]*?\n\s*\}/g) ?? []
       for (const block of trailings) {
         expect(block, rel).not.toContain("<SegmentedControl")

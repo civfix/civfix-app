@@ -99,14 +99,14 @@ describe("what the redesign took off the single-event page", () => {
     expect(BODY).toContain('t("attendance.offset_after", { hours: minutes / 60 })')
   })
 
-  it("puts the whole event behind the sign-ups tile, since capacity has its own meter", () => {
-    expect(BODY).toContain('hint={signups === null ? t("kpi.not_enough") : t("range.whole_event")}')
+  it("says the whole event's sign-ups in the summary sentence, since capacity has its own meter", () => {
+    expect(BODY).toContain('signups === null ? t("kpi.not_enough") : t("summary.signups", { count: signups })')
     expect(BODY).not.toContain("kpi.of_capacity")
   })
 
-  it("reads the sign-ups tile off the whole-event source the funnel head uses", () => {
+  it("reads the sign-ups sentence off the whole-event source the funnel head uses", () => {
     expect(BODY).toContain("const signups = wholeEventSignups(data)")
-    expect(BODY).toContain("value={signups === null ? null : String(signups)}")
+    expect(BODY).toContain('t("summary.signups", { count: signups })')
     expect(BODY).not.toContain("data.kpis.signups")
   })
 
@@ -115,9 +115,9 @@ describe("what the redesign took off the single-event page", () => {
     expect(BODY).toContain("checkedIn: wholeEventCheckedIn(data) ?? 0")
   })
 
-  it("hides the page-view and donation tiles until there is something to show", () => {
-    expect(BODY).toContain("{views > 0 ? (")
-    expect(BODY).toContain("{donations > 0 ? (")
+  it("leaves page views and donation opens out of the sentence until there is something to say", () => {
+    expect(BODY).toContain('views > 0 ? t("summary.page_views", { count: views }) : null')
+    expect(BODY).toContain('donations > 0 ? t("summary.donations", { count: donations }) : null')
   })
 
   it("captions the sources section only once the page has been viewed", () => {
@@ -127,10 +127,12 @@ describe("what the redesign took off the single-event page", () => {
 })
 
 describe("the all-events mode answers for the whole portfolio", () => {
-  it("names the events-held and reports-linked tiles the summary carries", () => {
-    expect(BODY).toContain('t("kpi.events_held")')
-    expect(BODY).toContain('t("kpi.reports_linked")')
-    expect(BODY).toContain('t("kpi.checked_in_held"')
+  it("names the events held and the reports linked in the summary sentence", () => {
+    expect(BODY).toContain('t("summary.held", { count: held.count })')
+    expect(BODY).toContain(
+      'data.activity.reportsLinked > 0 ? t("summary.reports", { count: data.activity.reportsLinked }) : null',
+    )
+    expect(BODY).toContain('checkIn === null ? null : t("summary.checked_in", { rate: checkIn })')
   })
 
   it("lets a by-event row set the filter instead of leaving the page", () => {

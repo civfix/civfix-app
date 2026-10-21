@@ -36,6 +36,7 @@ import {
   portfolioKpis,
 } from "../dashboardModel"
 import { hasHostCapability } from "../../../../data/hooks/host"
+import { hostedEventFacts } from "../../../../data/hostedEventFacts"
 
 const DAY_MS = 86_400_000
 
@@ -358,10 +359,10 @@ describe("duplicate scheduling", () => {
   const carrier = (wall: { year: number; month: number; day: number; hours: number; minutes: number }) =>
     new Date(wall.year, wall.month - 1, wall.day, wall.hours, wall.minutes, 0, 0)
 
-  it("keeps a future start as the default", () => {
+  it("lands a copy of a future event a week after it, never on the original's own start", () => {
     const seeded = nextDuplicateStart("2026-09-20T17:00:00.000Z", LA, now)
-    expect(new Date(seeded.instantMs).toISOString()).toBe("2026-09-20T17:00:00.000Z")
-    expect(seeded.wallClock).toEqual({ year: 2026, month: 9, day: 20, hours: 10, minutes: 0 })
+    expect(new Date(seeded.instantMs).toISOString()).toBe("2026-09-27T17:00:00.000Z")
+    expect(seeded.wallClock).toEqual({ year: 2026, month: 9, day: 27, hours: 10, minutes: 0 })
   })
 
   it("rolls a past start forward in whole weeks so the weekday and the EVENT-zone clock survive", () => {
@@ -440,12 +441,13 @@ describe("dashboard wiring", () => {
     expect(body).toContain("requireAuth")
   })
 
-  it("names the dashboard row in every locale", () => {
+  it("names the dashboard row in every locale, with no subtitle under it", () => {
     for (const lng of ["en", "es", "de", "ko"]) {
       const profile = catalog(lng, "profile") as { dashboard?: Record<string, string> }
-      expect(profile.dashboard?.title).toBeTruthy()
-      expect(profile.dashboard?.sub).toBeTruthy()
+      expect(profile.dashboard?.title, lng).toBeTruthy()
+      expect(profile.dashboard?.sub, lng).toBeUndefined()
     }
+    expect(source("../../../ProfileBody.tsx")).not.toContain("dashboard.sub")
   })
 
   it("keeps the dashboard body clear of the feed", () => {
@@ -453,7 +455,7 @@ describe("dashboard wiring", () => {
       expect(readFileSync(file, "utf8"), file.pathname).not.toContain("FeedBody")
       expect(readFileSync(file, "utf8"), file.pathname).not.toContain("feed/")
     }
-    expect(source("../../EventDashboardBody.tsx")).toContain("./dashboard/NextUpCard")
+    expect(source("../../EventDashboardBody.tsx")).toContain("./dashboard/HostedEventsSection")
   })
 
   it("routes the row actions at the nav kinds the plan named", () => {
@@ -567,7 +569,12 @@ describe("next up", () => {
 
   it("is fed BOTH windows by the dashboard body, not just the upcoming one", () => {
     const body = source("../../EventDashboardBody.tsx")
-    expect(body).toContain("nextUpEvent([...upcomingEvents, ...pastEvents], now)")
+    expect(body).toContain('useMyHostedEvents("upcoming", activeOrgId)')
+    expect(body).toContain('useMyHostedEvents("past", activeOrgId)')
+    expect(body).toMatch(/<HostedEventsSection\s+upcoming=\{upcoming\}\s+past=\{past\}/)
+    expect(source("../HostedEventsSection.tsx")).toContain(
+      'live={hostedEventPhase(event, now) === "live"}',
+    )
   })
 
   it("reads the portfolio counters off the first page only", () => {
@@ -655,6 +662,7 @@ describe("impact", () => {
 const dashboardRowSource = (): string => source("../HostedEventRow.tsx")
 
 describe("first event and past rows", () => {
+  const now = new Date("2026-09-10T12:00:00.000Z")
   it("teaches only a host who has hosted nothing and has nothing coming", () => {
     const kpis = { eventsHosted: 0, upcomingEvents: 0, totalRegistrations: 0, totalCheckedIn: 0 }
     expect(firstEventState(kpis, [])).toBe(true)
@@ -695,15 +703,20 @@ describe("first event and past rows", () => {
   })
 
   it("prints the cancelled token in the past row instead of the showed-up and hours ones", () => {
-    const source = dashboardRowSource()
-    expect(source).toContain("past.cancelled")
-    expect(source).toContain('t("events.meta_cancelled")')
-    expect(source).toContain('tone: "muted" as const')
-    expect(source).toContain("color: t.colors.text3")
+    const facts = hostedEventFacts(
+      row("d", { status: "cancelled", registeredCount: 6, checkedInCount: 4, hoursCredited: 9 }),
+      "past",
+      now,
+    )
+    expect(facts.lead).toEqual({ key: "event-dashboard:events.meta_cancelled" })
+    expect(facts.leadTone).toBe("danger")
+    expect(facts.fact).toBeNull()
+    expect(dashboardRowSource()).toContain("leadTone={facts.leadTone}")
   })
 })
 
 describe("portfolio surface", () => {
+  const now = new Date("2026-09-10T12:00:00.000Z")
   const dashboardSource = (file: string): string => source(`../${file}`)
 
   it("ships no KPI strip, sparkline, portfolio stats or top-events card", () => {
@@ -713,13 +726,12 @@ describe("portfolio surface", () => {
     expect(existsSync(new URL("../TopEventsCard.tsx", import.meta.url))).toBe(false)
   })
 
-  it("keeps one primary fill on the page, in whichever card is showing", () => {
+  it("keeps one primary fill on the page, the first-event call to action", () => {
     const primaries = (src: string) => src.match(/<Button\b(?![^>]*\bvariant=)/g) ?? []
-    for (const file of DASHBOARD_PAGE_FILES) {
+    for (const file of [...DASHBOARD_PAGE_FILES, "../HostedEventRow.tsx", "../FirstEventCard.tsx"]) {
       expect(primaries(source(file)), file).toHaveLength(0)
     }
-    expect(primaries(dashboardSource("NextUpCard.tsx"))).toHaveLength(1)
-    expect(primaries(dashboardSource("FirstEventCard.tsx"))).toHaveLength(1)
+    expect(dashboardSource("FirstEventCard.tsx")).toContain('cta={{ label: t("first_event.cta"), onPress: onCreate }}')
   })
 
   it("leaves no bloom selection fill anywhere under the dashboard", () => {
@@ -730,13 +742,15 @@ describe("portfolio surface", () => {
     }
   })
 
-  it("keeps the only window switch inside the events card", () => {
+  it("lists upcoming then the recent past as one page, with no window switch", () => {
     const page = DASHBOARD_PAGE_FILES.map(source).join("\n")
-    expect(page.match(/<SegmentedControl/g)).toHaveLength(1)
+    expect(page).not.toContain("<SegmentedControl")
     expect(page).not.toContain("SegmentedRow")
     const section = dashboardSource("HostedEventsSection.tsx")
-    expect(section.match(/<SegmentedControl/g)).toHaveLength(1)
-    expect(section).toContain("listHeader")
+    expect(section.indexOf('t("events.upcoming")')).toBeGreaterThan(-1)
+    expect(section.indexOf('t("events.upcoming")')).toBeLessThan(section.indexOf('t("events.past")'))
+    expect(section).toContain("const PAST_PREVIEW = 3")
+    expect(section).toContain("pastRows.slice(0, PAST_PREVIEW)")
     expect(source("../../EventDashboardBody.tsx")).toContain("<HostedEventsSection")
   })
 
@@ -747,86 +761,51 @@ describe("portfolio surface", () => {
     expect(store).not.toContain("broadcastPreset")
   })
 
-  it("reads the portfolio through the new all-time model", () => {
+  it("reads the portfolio counters only to decide whether to teach a first event", () => {
     const body = source("../../EventDashboardBody.tsx")
     expect(body).toContain("portfolioKpis(upcoming.data?.pages)")
-    expect(body).toContain("kpis={kpis}")
-    expect(dashboardSource("DashboardHeader.tsx")).toContain("header.summary")
-    expect(body).toContain('useHostedEventsAnalytics(ANALYTICS_RANGE')
-    expect(body).toContain('const ANALYTICS_RANGE = "all"')
-    expect(body).toContain("<ImpactCard")
-    expect(body).toContain("<TopVolunteersCard")
+    expect(body).toContain("firstEventState(kpis, upcomingEvents)")
     expect(body).toContain("<FirstEventCard")
+    for (const gone of ["ImpactCard", "TopVolunteersCard", "NextUpCard", "AnalyticsCarouselCard"]) {
+      expect(body, gone).not.toContain(gone)
+      expect(existsSync(new URL(`../${gone}.tsx`, import.meta.url)), gone).toBe(false)
+    }
+    expect(body).not.toContain("useHostedEventsAnalytics")
   })
 
   it("demotes create-event to secondary", () => {
-    expect(dashboardSource("DashboardHeader.tsx")).toContain('<Button variant="secondary"')
+    expect(dashboardSource("DashboardHeader.tsx")).toMatch(
+      /<Button\s+variant="secondary"\s+size="compact"\s+icon=\{iconMap\.Plus\}\s+label=\{t\("create\.short"\)\}/,
+    )
   })
 
-  it("keeps the team in the shared list card, and leaves donation editing to the org page", () => {
+  it("keeps the team on the shared person and list rows, and leaves donation editing to the org page", () => {
     for (const file of DASHBOARD_PAGE_FILES) {
       expect(source(file), file).not.toContain("DonationLinkRow")
     }
     const team = dashboardSource("CollaboratorsSection.tsx")
-    expect(team).toContain('variant="list"')
+    expect(team).toContain("<SectionHeader")
+    expect(team).toContain("<PersonRow")
     expect(team).toContain("<ListRow")
+    expect(team).not.toContain("DonationLinkRow")
   })
 
-  it("names every portfolio string the redesign reads, in all four locales", () => {
-    const keys: readonly [string, string][] = [
-      ["header", "title"],
-      ["header", "summary"],
-      ["scope", "you"],
-      ["scope", "a11y"],
-      ["create", "short"],
-      ["next_up", "section"],
-      ["next_up", "host_tools"],
-      ["next_up", "host_tools_a11y"],
-      ["next_up", "share_a11y"],
-      ["next_up", "signed_up_of"],
-      ["next_up", "signed_up"],
-      ["next_up", "waiting"],
-      ["next_up", "checked_in"],
-      ["next_up", "starts_in"],
-      ["next_up", "started"],
-      ["next_up", "more_shifts"],
-      ["next_up", "more_shifts_a11y"],
-      ["next_up", "meter_a11y"],
-      ["impact", "section"],
-      ["impact", "all_time"],
-      ["impact", "unit_hours"],
-      ["impact", "unit_volunteers"],
-      ["impact", "credited_one"],
-      ["impact", "credited_other"],
-      ["impact", "volunteers_one"],
-      ["impact", "volunteers_other"],
-      ["impact", "events_other"],
-      ["impact", "showed_up"],
-      ["impact", "came_back"],
-      ["top_volunteers", "section"],
-      ["top_volunteers", "caption"],
-      ["top_volunteers", "open_hint"],
-      ["events", "section"],
-      ["events", "meta_capacity"],
-      ["events", "meta_waiting"],
-      ["events", "meta_signed_up"],
-      ["events", "meta_showed_up"],
-      ["events", "meta_hours"],
-      ["events", "meta_hours_not_logged"],
-      ["events", "meta_cancelled"],
-      ["events", "meta_underway"],
-      ["events", "empty_past"],
-      ["events", "empty_upcoming"],
-      ["events", "check_in_a11y"],
-      ["first_event", "title"],
-      ["first_event", "cta"],
-      ["team", "section"],
-      ["team", "invite_row_sub"],
-    ]
+  it("names every string the dashboard reads, in all four locales", () => {
+    const files = [...DASHBOARD_FILES, new URL("../../../../data/hostedEventFacts.ts", import.meta.url)]
+    const keys = new Set<string>()
+    for (const file of files) {
+      const src = readFileSync(file, "utf8")
+      for (const m of src.matchAll(/\bt\("([a-z_]+\.[a-z0-9_]+)"/g)) keys.add(m[1]!)
+      for (const m of src.matchAll(/"event-dashboard:([a-z_]+\.[a-z0-9_]+)"/g)) keys.add(m[1]!)
+    }
+    for (const expected of ["events.upcoming", "events.past", "events.meta_now", "numbers.row", "first_event.cta"]) {
+      expect(keys, expected).toContain(expected)
+    }
     for (const lng of ["en", "es", "de", "ko"]) {
       const cat = catalog(lng, "event-dashboard") as Record<string, Record<string, string>>
-      for (const [section, leaf] of keys) {
-        expect(cat[section]?.[leaf], `${lng} ${section}.${leaf}`).toBeTruthy()
+      for (const key of keys) {
+        const [section, leaf] = key.split(".") as [string, string]
+        expect(cat[section]?.[leaf], `${lng} ${key}`).toBeTruthy()
       }
     }
   })
@@ -836,7 +815,6 @@ describe("portfolio surface", () => {
       const cat = catalog(lng, "event-dashboard") as Record<string, Record<string, string> | undefined>
       expect(cat.tabs).toBeUndefined()
       expect(cat.org_picker).toBeUndefined()
-      expect(cat.numbers).toBeUndefined()
       expect(cat.kpi).toBeUndefined()
       expect(cat.top_events).toBeUndefined()
       expect(cat.range?.all).toBeUndefined()
@@ -851,11 +829,21 @@ describe("portfolio surface", () => {
     }
   })
 
-  it("shows an underway row live, under Upcoming", () => {
-    const rowSource = dashboardRowSource()
-    expect(rowSource).toContain('hostedEventStatus(event, now) === "active"')
-    expect(rowSource).toContain('t("events.meta_underway", { ago: relative(event.startsAt, now) })')
-    expect(rowSource).toContain('<PhaseDot phase="live" />')
+  it("shows an underway row as running now, counting check-ins against sign-ups", () => {
+    const underway = row("live", {
+      startsAt: "2026-09-10T11:00:00.000Z",
+      endsAt: "2026-09-10T15:00:00.000Z",
+      registeredCount: 12,
+      checkedInCount: 5,
+    })
+    const facts = hostedEventFacts(underway, "upcoming", now)
+    expect(facts.lead).toEqual({ key: "event-dashboard:events.meta_now" })
+    expect(facts.leadTone).toBe("default")
+    expect(facts.fact).toEqual({
+      key: "event-dashboard:events.meta_checked_in",
+      values: { checkedIn: 5, registered: 12 },
+    })
+    expect(dashboardRowSource()).toContain('const canCheckIn = live && hasHostCapability(event, "check_in")')
   })
 
   it("drops the needs-attention card, and leaves invitations to the profile", () => {
@@ -872,97 +860,71 @@ describe("portfolio surface", () => {
     expect(existsSync(new URL("../InviteRows.tsx", import.meta.url))).toBe(false)
   })
 
-  it("scopes the analytics carousel to the dashboard's own org scope, not to one event", () => {
+  it("moves the numbers one row away, onto the analytics screen", () => {
     const body = source("../../EventDashboardBody.tsx")
-    expect(body).toContain("<AnalyticsCarouselCard orgId={activeOrgId} />")
+    expect(body).toContain('title={t("numbers.row")}')
+    expect(body).toContain('push({ kind: "host-analytics" })')
     expect(body).not.toContain("analyticsFocus")
     expect(body).not.toContain("analytics.for_event")
-    expect(dashboardSource("AnalyticsCarouselCard.tsx")).toContain(
-      "useHostAnalyticsSummary(orgId)",
-    )
+    expect(body).not.toContain("useHostAnalyticsSummary")
   })
 
-  it("makes the hidden-shift line a pressable route into host tools", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toContain("<TextLink")
-    expect(card).toContain('t("next_up.more_shifts_a11y"')
-    expect(card).toContain("onHostTools")
-  })
-
-  it("opens the event page when the card body is pressed", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toContain("const open = useCallback(() => onOpen(event), [event, onOpen])")
-    expect(card).toMatch(/<Pressable\s+onPress=\{open\}/)
-    expect(card).toContain("accessibilityLabel={cardLabel}")
-    const body = source("../../EventDashboardBody.tsx")
-    expect(body).toContain("onOpen={onOpenEvent}")
-    expect(body).toContain("const { onCreate, onOpenEvent, onHostTools, onShare } = nav")
-    expect(dashboardNavSource()).toContain('push({ kind: "cleanup", id: event.id, title: event.title })')
-  })
-
-  it("keeps the staffing and shift lines audible by folding them into the card label", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toMatch(
-      /const cardLabel = joinParts\(\s*\[\s*t\("events\.open_a11y", \{ title: event\.title \}\),\s*whenLine,\s*seats,/,
-    )
-    expect(card).toContain('t("next_up.waiting", { count: event.waitlistCount }) : null')
-    expect(card).toContain('t("next_up.checked_in", { count: liveCheckedIn }) : null')
-  })
-
-  it("points the one card button at host tools, whatever the stage", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toMatch(/<Button[\s\S]*?label=\{t\("next_up\.host_tools"\)\}/)
-    expect(card).toMatch(/<Button[\s\S]*?onPress=\{hostTools\}/)
-    expect(card).not.toContain("cta")
-    expect(source("../dashboardModel.ts")).not.toContain("nextUpCta")
-    const body = source("../../EventDashboardBody.tsx")
-    expect(body).toContain("onHostTools={onHostTools}")
+  it("routes into host tools from the row's menu, when the model offers it", () => {
+    const row = dashboardRowSource()
+    expect(row).toMatch(/\{ flag: "hostTools", key: "host-tools", label: t\("events\.host_tools"\)[^}]*action: onHostTools \}/)
+    expect(row).toContain(".filter((entry) => actions[entry.flag])")
+    expect(dashboardSource("HostedEventsSection.tsx")).toContain("onHostTools={nav.onHostTools}")
     expect(dashboardNavSource()).toContain("openHostDashboard({ eventId: event.id })")
   })
 
-  it("shares from an icon button pinned to the top right of the card", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toMatch(/<IconButton\s+icon=\{iconMap\.Share\}[^>]*?onPress=\{share\}/)
-    expect(card).toContain('accessibilityLabel={t("next_up.share_a11y", { title: event.title })}')
-    expect(card).toContain("style={styles.share}")
-    expect(card).toMatch(/share: \{\s*position: "absolute",\s*top: 0,\s*right: 0,\s*zIndex: 1,/)
-    expect(card).toContain("paddingRight: MIN_TOUCH_TARGET + t.space[\"2\"]")
-    const button = source("../../../../primitives/IconButton.tsx")
-    expect(button).toMatch(/box: \{\s*width: MIN_TOUCH_TARGET,\s*height: MIN_TOUCH_TARGET,/)
-    const body = source("../../EventDashboardBody.tsx")
-    expect(body).toContain("onShare={onShare}")
-    expect(dashboardNavSource()).toContain("shareLink({ title: event.title, path: cleanupSharePath(event) })")
+  it("opens the event page when the row is pressed", () => {
+    const row = dashboardRowSource()
+    expect(row).toContain("const open = useCallback(() => onOpen(event), [event, onOpen])")
+    expect(row).toMatch(/<EventRowFrame\s+onPress=\{open\}/)
+    expect(dashboardSource("HostedEventsSection.tsx")).toContain("onOpen={nav.onOpenEvent}")
+    expect(dashboardNavSource()).toContain('push({ kind: "cleanup", id: event.id, title: event.title })')
   })
 
-  it("reaches the card body, then host tools, then the share icon on a web tab sweep", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card.indexOf("onPress={open}")).toBeLessThan(card.indexOf("onPress={hostTools}"))
-    expect(card.indexOf("onPress={hostTools}")).toBeLessThan(card.indexOf("onPress={share}"))
-    expect(card).toMatch(/share: \{\s*position: "absolute",\s*top: 0,\s*right: 0,/)
-  })
-
-  it("keeps the share icon and the host-tools button OUTSIDE the card pressable", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card.match(/<Pressable/g)).toHaveLength(1)
-    expect(card.match(/<IconButton/g)).toHaveLength(1)
-    const opens = card.indexOf("onPress={open}")
-    const region = card.slice(opens, card.indexOf("</Pressable>", opens))
-    expect(region).not.toContain("<Pressable")
-    expect(region).not.toContain("<IconButton")
-    expect(region).not.toContain("<Button")
-    expect(region).not.toContain("<TextLink")
-    expect(region).not.toContain("onPress={share}")
-    expect(region).not.toContain("onPress={hostTools}")
-  })
-
-  it("keeps the live dot, the started line and the shifts strip inside the card body", () => {
-    const card = dashboardSource("NextUpCard.tsx")
-    expect(card).toContain("<PhaseDot phase={phase} />")
-    expect(card).toContain(
-      'relativeLineFor(relative(event.startsAt, now), (ago) => t("next_up.started", { ago }))',
+  it("keeps the row's lead, time and fact audible by folding them into its label", () => {
+    expect(dashboardRowSource()).toContain(
+      "accessibilityLabel={[event.title, lead, time, fact].filter(Boolean).join(\", \")}",
     )
-    expect(card).toContain("<ShiftRow")
-    expect(card).toContain("when.timeWithZone")
+  })
+
+  it("puts check-in on a live row and the action menu on every other one", () => {
+    const row = dashboardRowSource()
+    expect(row).toMatch(/canCheckIn \?\s*\(\s*<Button[\s\S]*?onPress=\{checkIn\}[\s\S]*?\) : hasMenu \?/)
+    expect(row).toContain('accessibilityLabel={t("events.check_in_a11y", { title: event.title })}')
+    expect(row).toContain('accessibilityLabel={t("events.actions_a11y", { title: event.title })}')
+    expect(source("../dashboardModel.ts")).not.toContain("nextUpCta")
+    expect(dashboardNavSource()).toContain('push({ kind: "host-checkin", id: event.id })')
+  })
+
+  it("leaves sharing to host tools, now that the next-up card is gone", () => {
+    expect(dashboardRowSource()).not.toContain("Share")
+    expect(source("../../HostModeBody.tsx")).toContain("shareLink({ title: shareTitle, path: sharePath })")
+  })
+
+  it("reaches the row body before its trailing action on a web tab sweep", () => {
+    const row = dashboardRowSource()
+    expect(row.indexOf("onPress={open}")).toBeGreaterThan(-1)
+    expect(row.indexOf("onPress={open}")).toBeLessThan(row.indexOf("onPress={checkIn}"))
+    expect(row.indexOf("onPress={checkIn}")).toBeLessThan(row.indexOf("onPress={openMenu}"))
+  })
+
+  it("keeps the trailing action OUTSIDE the row's face", () => {
+    const row = dashboardRowSource()
+    const face = row.slice(row.indexOf("<EventFaceLines"), row.indexOf("</EventRowFrame>"))
+    expect(face).not.toContain("<Button")
+    expect(face).not.toContain("<IconButton")
+    expect(face).not.toContain("onPress=")
+  })
+
+  it("draws its face with the shared event row, not a dashboard-only copy", () => {
+    const row = dashboardRowSource()
+    expect(row).toContain('import { EventFaceLines, EventRowFrame } from "../../EventRow"')
+    expect(row).toContain("hostedEventFacts(event, eventWindow, now)")
+    expect(existsSync(new URL("../NextUpCard.tsx", import.meta.url))).toBe(false)
   })
 
   it("ticks the dashboard clock off the shared hook instead of reading it mid-render", () => {

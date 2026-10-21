@@ -91,9 +91,10 @@ describe("a duration chip sets an end that many REAL hours after the start, in t
     expect([end.getHours(), end.getMinutes()]).toEqual([3, 30])
   })
 
-  it("is what the picker's chips call", () => {
-    expect(code("../InlineDateTimePicker.shared.tsx")).toContain(
-      "onEndTimeChange(endTimeAfterInZone(date, time, hours * 3_600_000, timeZone))",
-    )
+  it("is not called by the picker since its chips were removed; the end row sets the end directly", () => {
+    const picker = code("../InlineDateTimePicker.shared.tsx")
+    expect(picker).not.toContain("DURATION_CHIP_HOURS")
+    expect(picker).not.toContain("endTimeAfterInZone(")
+    expect(picker).toMatch(/<TimeRow\s+value=\{endTime\}[\s\S]*?onChange=\{onEndTimeChange\}/)
   })
 })

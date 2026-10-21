@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { slotGroupHeaderA11yLabel } from "../rosterSlotGroups"
+import { MIN_TOUCH_TARGET } from "../../theme/touchTarget"
 
 // These bodies import react-native, which this package's node vitest cannot load, so the exact props
 // are pinned by reading the source (the house pattern, see focusRing.test.ts).
@@ -20,6 +21,9 @@ const webPicker = code("../InlineDateTimePicker.web.tsx")
 const hoursBlock = code("../EventHoursBlock.tsx")
 const hoursEditor = code("../LogHoursEditor.tsx")
 const listSearchField = code("../../primitives/ListSearchField.tsx")
+const choiceField = code("../../primitives/ChoiceField.tsx")
+const radioRow = code("../../primitives/RadioOptionRow.tsx")
+const button = code("../../primitives/Button.tsx")
 
 const pressableWith = (src: string, anchor: string) => {
   const at = src.indexOf(anchor)
@@ -119,8 +123,8 @@ describe("the slot editor", () => {
 
 describe("the date and time rows", () => {
   it("announce a field error when it appears", () => {
-    expect(fieldRow).toContain(
-      '<View style={styles.errorRow} accessibilityRole="alert" accessibilityLiveRegion="polite">',
+    expect(fieldRow).toMatch(
+      /<Text\b[^>]*style=\{styles\.errorText\}[^>]*accessibilityRole="alert"[^>]*accessibilityLiveRegion="polite"[^>]*>\s*\{error\}/,
     )
   })
 
@@ -136,22 +140,32 @@ describe("the time zone field", () => {
 
   it("exposes the change toggle as a disclosure and the zones as radios", () => {
     expect(timezoneField).toContain("accessibilityState={{ expanded: open }}")
-    expect(timezoneField).toContain('accessibilityRole="radio"')
-    expect(timezoneField).toContain("accessibilityState={{ checked: selected }}")
+    // The zones are now the shared RadioOptionRow inside a radiogroup; the radio semantics live in the row.
+    expect(timezoneField).toContain('<View style={styles.box} accessibilityRole="radiogroup">')
+    expect(timezoneField).toContain("<RadioOptionRow")
     expect(timezoneField).not.toContain("accessibilityState={{ selected }}")
+    expect(radioRow).toContain('accessibilityRole="radio"')
+    expect(radioRow).toContain("accessibilityState={{ checked: selected, busy: pending, disabled }}")
   })
 })
 
 describe("the event form", () => {
-  it("marks the event-type segment with radio semantics", () => {
-    expect(form).toContain("accessibilityState={{ checked: active }}")
+  it("marks the event-type choice with radio semantics", () => {
+    // The redesign draws the event type as a ChoiceField list rather than a hand-rolled segment.
+    expect(form).toMatch(/<ChoiceField label=\{t\("field\.eventType"\)\}/)
     expect(form).not.toContain("accessibilityState={{ selected: active }}")
+    expect(choiceField).toContain('accessibilityRole="radiogroup"')
+    expect(choiceField).toContain("<RadioOptionRow")
   })
 
-  it("gives the compact meeting-point reset a 44pt target without slop", () => {
-    const reset = pressableWith(form, 'accessibilityLabel={tMap("actions.reset")}')
-    expect(reset).not.toContain("hitSlop")
-    expect(form).toMatch(/compactLocClear: \{[^}]*minHeight: MIN_TOUCH_TARGET,/)
+  it("gives the compact meeting-point field a 44pt target without slop", () => {
+    // The separate reset control is gone: the one field box opens the map pick, labelled Pick or Move.
+    expect(form).not.toContain('tMap("actions.reset")')
+    const field = pressableWith(form, 'accessibilityLabel={tMap("pickStep.openA11y")}')
+    expect(field).not.toContain("hitSlop")
+    expect(field).toContain("styles.compactLocBtn,")
+    const minHeight = Number(form.match(/compactLocBtn: \{[^}]*minHeight: (\d+),/)?.[1])
+    expect(minHeight).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
   })
 })
 
@@ -180,11 +194,19 @@ describe("the event detail", () => {
 
 describe("the hours controls", () => {
   it("meet the 44pt floor in the box itself", () => {
-    expect(hoursEditor).toMatch(/btn: \{\s*minHeight: MIN_TOUCH_TARGET,/)
-    const edit = pressableWith(hoursBlock, 't("log_hours.summary_edit_a11y")')
+    // The editor's actions are the shared Button at its regular size, whose box clears the floor.
+    expect(hoursEditor).toContain("<Button")
+    expect(hoursEditor).not.toContain('size="compact"')
+    expect(hoursEditor).not.toContain("hitSlop")
+    const regular = Number(button.match(/BUTTON_HEIGHT[^=]*= \{ regular: (\d+),/)?.[1])
+    expect(regular).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+    // The summary's edit is the shared compact Button, so its target is the primitive's, not a bespoke slop.
+    const at = hoursBlock.indexOf('accessibilityLabel={t("log_hours.summary_edit_a11y")}')
+    expect(at).toBeGreaterThan(-1)
+    const edit = hoursBlock.slice(hoursBlock.lastIndexOf("<Button", at), hoursBlock.indexOf("/>", at))
+    expect(edit).toContain("<Button")
     expect(edit).not.toContain("hitSlop")
-    expect(edit).toContain("styles.editTarget")
-    expect(hoursBlock).toMatch(/editTarget: \{\s*minWidth: MIN_TOUCH_TARGET,\s*minHeight: MIN_TOUCH_TARGET,/)
+    expect(button).toContain("const COMPACT_HIT_SLOP = hitSlopToTarget(BUTTON_HEIGHT.compact)")
   })
 })
 

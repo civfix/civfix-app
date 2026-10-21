@@ -16,12 +16,9 @@ describe("the check-in ring's spoken label", () => {
     expect(checkInRingA11y(t, null)).toBe("card.checkins_ring_unknown_a11y|{}")
   })
 
-  it.each([
-    ["analytics/EventDaySection.tsx", "accessibilityLabel={checkInRingA11y(t, rate)}"],
-    ["dashboard/AnalyticsCarouselCard.tsx", "ringA11y={checkInRingA11y(t, rate)}"],
-  ])("%s labels its ring through the shared wording", (file, wiring) => {
-    const src = code(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"))
-    expect(src).toContain(wiring)
+  it("is the label the event-day ring, the only ring left, reads", () => {
+    const src = code(readFileSync(new URL("../analytics/EventDaySection.tsx", import.meta.url), "utf8"))
+    expect(src).toContain("accessibilityLabel={checkInRingA11y(t, rate)}")
     expect(src).not.toContain("rate: rate ?? 0")
   })
 })

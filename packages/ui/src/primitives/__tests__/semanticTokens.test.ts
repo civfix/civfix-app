@@ -103,11 +103,14 @@ describe("selection is neutral", () => {
     expect(segmented).toContain("segmentTextDisabled: {\n    color: t.colors.text3,")
   })
 
-  it("keeps the pickers that became segmented gated on their in-flight request", () => {
+  it("keeps the invite identifier gated on its in-flight request", () => {
+    // The Handle/Email segmented switch is gone: one field tells the kinds apart as it is typed, so the
+    // busy gate moved from the segment to the field itself.
     const fields = strip(read("../../bodies/host/InviteIdentifierFields.tsx"))
-    const control = fields.slice(fields.indexOf("<SegmentedControl"))
-    expect(control.slice(0, control.indexOf("/>")), "the identifier picker lost its busy gate").toContain(
-      "disabled={disabled}",
+    expect(fields).not.toContain("<SegmentedControl")
+    const control = fields.slice(fields.indexOf("<TextField"))
+    expect(control.slice(0, control.indexOf("/>")), "the identifier field lost its busy gate").toContain(
+      "editable={!disabled}",
     )
     const sites = [
       "../../bodies/host/HostTeamInviteSheet.tsx",

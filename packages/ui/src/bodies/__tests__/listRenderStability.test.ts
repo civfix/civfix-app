@@ -275,7 +275,9 @@ describe("animated styles and component types are built once, not per render", (
 
   it("the dashboard scope avatar keeps one component type while the scope is unchanged", () => {
     const SRC = code(read("../host/dashboard/DashboardHeader.tsx"))
-    expect(SRC).toMatch(/const scopeIcon = useMemo\(\s*\(\) => avatarIcon\(avatarName, avatarSeed, avatarPhoto\),\s*\[avatarName, avatarSeed, avatarPhoto\],/)
+    expect(SRC).toMatch(
+      /const scopeIcon = useMemo\(\s*\(\) => scopeMarkIcon\(avatarName, avatarSeed, avatarPhoto, scope\.org !== null\),\s*\[avatarName, avatarSeed, avatarPhoto, scope\.org\],/,
+    )
   })
 
   it("address URLs are keyed on the coordinates, not the caller's point literal", () => {

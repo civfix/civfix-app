@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import type { CleanupDTO, EventInsights } from "@civfix/contract"
+import type { HostStage } from "@civfix/contract/host"
+import { hostButtons, hostManageRows, type HostSurfaceCapabilities } from "../hostSurfaceModel"
+import { hostFactsLine } from "../hostModeCopy"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 const strip = (src: string): string =>
@@ -9,7 +13,25 @@ const body = strip(read("../HostModeBody.tsx"))
 const sheets = strip(read("../HostModeSheets.tsx"))
 const sheetActions = strip(read("../useHostSheetActions.ts"))
 const copy = strip(read("../hostModeCopy.ts"))
-const panels = strip(read("../HostInsightsPanels.tsx"))
+const confirmSheet = strip(read("../../../primitives/ConfirmSheet.tsx"))
+const choiceField = strip(read("../../../primitives/ChoiceField.tsx"))
+const radioRow = strip(read("../../../primitives/RadioOptionRow.tsx"))
+const manualEntry = strip(read("../checkin/CheckinManualEntry.tsx"))
+
+const ALL: HostSurfaceCapabilities = {
+  checkIn: true,
+  broadcast: true,
+  manageEvent: true,
+  manageTickets: true,
+  manageTeam: true,
+  viewRoster: true,
+  viewAnalytics: true,
+  cancelEvent: true,
+  requestResources: true,
+  logHours: true,
+}
+const STAGES: HostStage[] = ["upcoming", "soon", "underway", "wrapping_up", "past", "cancelled"]
+const keyEcho = (key: string, vars?: Record<string, unknown>) => (vars ? `${key}:${JSON.stringify(vars)}` : key)
 const bodyState = strip(read("../HostBodyState.tsx"))
 const model = strip(read("../hostSurfaceModel.ts"))
 const roster = strip(read("../EventRosterBlock.tsx"))
@@ -35,7 +57,6 @@ const HOST_SOURCES: Record<string, string> = {
   "HostModeSheets.tsx": sheets,
   "useHostSheetActions.ts": sheetActions,
   "hostModeCopy.ts": copy,
-  "HostInsightsPanels.tsx": panels,
   "hostSurfaceModel.ts": model,
   "EventRosterBlock.tsx": roster,
   "RosterCheckinList.tsx": rosterList,
@@ -56,10 +77,21 @@ describe("the comms rework", () => {
     expect(model).not.toContain('"email"')
   })
 
-  it("suppresses a row the PhaseHeader is already showing, from the pure model", () => {
-    expect(body).toContain("ctas: [primary, secondary],")
-    expect(model).toContain("const shown = ctaRowKeys(input.ctas)")
-    expect(model).toContain("card.rows.filter((row) => !shown.has(row))")
+  // Host tools (00587813) replaced the PhaseHeader CTAs with a button row over a manage list.
+  it("leaves a manage row out when it is already a button above, from the pure model", () => {
+    expect(body).toContain("shownAsButtons: buttons.map((button) => button.key),")
+    for (const stage of STAGES) {
+      const buttons = hostButtons({ stage, can: ALL, scannerAvailable: false, unmarked: 2 }).map((b) => b.key)
+      const rows = hostManageRows({
+        stage,
+        can: ALL,
+        hasOrganization: true,
+        consoleReachable: true,
+        linkReports: true,
+        shownAsButtons: buttons,
+      })
+      expect(rows.filter((row) => (buttons as string[]).includes(row)), stage).toEqual([])
+    }
   })
 
   it("lists what the host already sent, with the counts only this surface shows", () => {
@@ -78,16 +110,21 @@ describe("the comms rework", () => {
 describe("the host surface spends its primary once", () => {
   const primaries = (src: string) => src.match(/<Button\b(?![^>]*\bvariant=)/g) ?? []
 
-  it("renders no primary Button of its own: the one primary is the PhaseHeader's CTA", () => {
+  it("fills at most the one day-of button, and nothing before the event", () => {
     expect(primaries(`${body}\n${sheets}`)).toHaveLength(0)
-    expect(sheets).toContain('variant="destructive"')
-    expect(primaries(strip(read("../PhaseHeader.tsx")))).toHaveLength(1)
+    expect(body).toContain('variant={button.primary ? "primary" : "secondary"}')
+    for (const stage of STAGES) {
+      const buttons = hostButtons({ stage, can: ALL, scannerAvailable: true, unmarked: 2 })
+      expect(buttons.filter((b) => b.primary).length, stage).toBeLessThanOrEqual(1)
+    }
+    expect(hostButtons({ stage: "upcoming", can: ALL, scannerAvailable: true, unmarked: 0 }).some((b) => b.primary)).toBe(false)
+    expect(hostButtons({ stage: "underway", can: ALL, scannerAvailable: true, unmarked: 0 })[0]).toEqual({ key: "scan", primary: true })
+    expect(hostButtons({ stage: "past", can: ALL, scannerAvailable: true, unmarked: 0 })[0]).toEqual({ key: "log_hours", primary: true })
   })
 
-  it("takes the CTA and the action rows from the pure model, not from inline phase branches", () => {
-    expect(body).toContain("const primary = hostPrimaryCta(surface)")
-    expect(body).toContain("const secondary = hostSecondaryCta(surface)")
-    expect(body).toContain("const cards = hostActionCards({")
+  it("takes the buttons and the manage rows from the pure model, not from inline phase branches", () => {
+    expect(body).toContain("const buttons = hostButtons({ stage, can, scannerAvailable, unmarked })")
+    expect(body).toContain("const rows = hostManageRows({")
     expect(body).not.toMatch(/phase === "ended" \?\s*t\("cta\./)
   })
 
@@ -102,8 +139,10 @@ describe("the host surface spends its primary once", () => {
   })
 
   it("spells destructive copy in the danger role everywhere it survived", () => {
-    expect(checkin).toContain("colors.danger")
-    expect(ticket).toContain("colors.danger")
+    // The desk's error line moved into the manual-code field (00587813); the ticket's leave is a danger Button.
+    expect(checkin).toContain("error={desk.errorText}")
+    expect(manualEntry).toMatch(/color=\{th\.colors\.danger\} accessibilityRole="alert"/)
+    expect(ticket).toMatch(/<Button\s+variant="tertiary"\s+danger\b/)
     expect(checkin).not.toContain('colors.bloom["700"]')
     for (const part of ["../checkin/CheckinDeskCards.tsx", "../checkin/CheckinRosterSection.tsx"]) {
       const src = strip(read(part))
@@ -122,14 +161,27 @@ describe("cancelling lives in the danger card and nowhere else", () => {
     expect(detail).not.toContain('t("actions.cancel_event")')
   })
 
+  // CancelEventSheet is the shared ConfirmSheet (8afcbf94), whose default tone is the destructive button.
   it("makes the confirm destructive rather than another coral button", () => {
-    expect(cancelSheet).toContain('variant="destructive"')
+    expect(cancelSheet).toContain("<ConfirmSheet")
+    expect(cancelSheet).not.toContain("tone=")
+    expect(confirmSheet).toContain('tone = "destructive"')
+    expect(confirmSheet).toContain('variant={tone === "destructive" ? "destructive" : "primary"}')
     expect(cancelSheet).not.toMatch(/colors\.(bloom|brand|action)/)
   })
 
-  it("renders the cancel row without a chevron, in the destructive variant", () => {
-    expect(body).toContain("destructive={cancel}")
-    expect(body).toContain("chevron={Boolean(onPress) && !cancel}")
+  it("renders the cancel row without a chevron, in the destructive variant, last", () => {
+    expect(body).toContain('destructive={row === "cancel"}')
+    expect(body).toMatch(/chevron=\{row !== "cancel" &&/)
+    const rows = hostManageRows({
+      stage: "upcoming",
+      can: ALL,
+      hasOrganization: true,
+      consoleReachable: true,
+      linkReports: true,
+      shownAsButtons: [],
+    })
+    expect(rows[rows.length - 1]).toBe("cancel")
   })
 })
 
@@ -139,13 +191,18 @@ describe("selection is neutral", () => {
     expect(roster).not.toContain("styles.chipOn")
   })
 
-  it("gives the announcement audience a radio list with live counts, and the invite a SegmentedControl", () => {
-    expect(announce).toContain('accessibilityRole="radiogroup"')
-    expect(announce).toContain('accessibilityRole="radio"')
+  // The audience became the shared ChoiceField (a811602a "message audience as choices"), and the invite's
+  // Handle/Email switch became one field that tells the kinds apart as it is typed.
+  it("gives the announcement audience a radio list with live counts, and the invite one field", () => {
+    expect(announce).toContain("<ChoiceField")
+    expect(announce).toContain('sub: t("announce.count", { count })')
+    expect(choiceField).toContain('accessibilityRole="radiogroup"')
+    expect(radioRow).toContain('accessibilityRole="radio"')
     expect(announce).toContain("useAudiencePreview")
     expect(announce).not.toContain("styles.segmentOn")
     expect(invite).toContain("<InviteIdentifierFields")
-    expect(inviteFields).toContain("<SegmentedControl")
+    expect(inviteFields).toContain("<TextField")
+    expect(inviteFields).not.toContain("<SegmentedControl")
     expect(invite).not.toContain("styles.segmentOn")
     expect(inviteFields).not.toContain("styles.segmentOn")
   })
@@ -161,7 +218,7 @@ describe("the dashboard handoff is one file on both platforms", () => {
   it("answers in the app instead of sending the host out to the console", () => {
     expect(body).not.toContain("ConsoleLinkRow")
     expect(body).not.toContain("AnalyticsCarouselCard")
-    expect(body).toContain('title={tAnalytics("card.view_full")}')
+    expect(model).toContain('if (can.viewAnalytics && !cancelled) rows.push("analytics")')
     expect(body).toContain('push({ kind: "event-analytics", id })')
   })
 
@@ -206,15 +263,35 @@ describe("insights wiring", () => {
     expect(hooks).toContain("placeholderData: (previous) => previous")
   })
 
-  it("says so in the hero caption when the kept frame is a failed refresh, not fresh numbers", () => {
-    expect(body).toContain("stale={failed}")
-    expect(panels).toContain("const caption = stale ? t(\"hero.stale\") : fresh")
-    expect(panels).toContain("stale={stale}")
+  // The hero went with the redesign; insights only sharpen the head's one facts line.
+  it("feeds the head's facts line from insights when they arrive, and from the event until then", () => {
+    expect(body).toContain("const facts = hostFactsLine({ phase, event, insights }, t)")
+    expect(body).toContain("insights={insights.data}")
+    const event = { registeredCount: 5, checkedInCount: 2 } as CleanupDTO
+    expect(hostFactsLine({ phase: "live", event, insights: undefined }, keyEcho)).toBe(
+      'facts.checked_in:{"checked":2,"registered":5}',
+    )
+    const insights = {
+      seats: { registered: 9, checkedIn: 7, waitlisted: 0, capacity: 10 },
+      hours: { credited: 12 },
+    } as unknown as EventInsights
+    expect(hostFactsLine({ phase: "live", event, insights }, keyEcho)).toBe(
+      'facts.checked_in:{"checked":7,"registered":9}',
+    )
   })
 
   it("asks for insights only when the viewer may read analytics", () => {
     expect(body).toContain("enabled: can.viewAnalytics")
-    expect(body).toContain("{can.viewAnalytics ? (")
+    const noAnalytics = { ...ALL, viewAnalytics: false }
+    const rows = hostManageRows({
+      stage: "upcoming",
+      can: noAnalytics,
+      hasOrganization: true,
+      consoleReachable: true,
+      linkReports: true,
+      shownAsButtons: [],
+    })
+    expect(rows).not.toContain("analytics")
   })
 
   it("refreshes the hero whenever anything about the event changes", () => {
@@ -232,12 +309,12 @@ describe("insights wiring", () => {
     )
   })
 
-  it("covers loading, error and the analytics-less viewer", () => {
-    expect(body).toContain("<HeroSkeleton />")
-    expect(body).toContain("<TilesSkeleton columns={columns} count={4} />")
-    expect(body).toContain('title={t("state.insights_error_title")}')
-    expect(body).toContain('<HostBodyState state="denied" t={t} />')
-    expect(bodyState).toContain('icon="Lock"')
+  it("covers loading, error and the viewer who may not open host tools", () => {
+    expect(body).toContain("<RowsSkeleton rows={4} />")
+    expect(body).toContain('<HostBodyState state="error" t={t} onRetry={() => void cleanup.refetch()} />')
+    expect(body).toContain("if (!can.viewRoster && !can.checkIn) {")
+    expect(body).toContain('<HostBodyState state="denied" t={t} eventId={id} />')
+    expect(bodyState).toContain('title={t("state.denied_title")}')
   })
 
   it("reads the phase from the server once it arrives, and from the clock until then", () => {
@@ -252,11 +329,11 @@ describe("density comes from the measured content, not from the window", () => {
     expect(body).not.toContain("Dimensions")
   })
 
-  it("measures its own stack and feeds the tile columns and the wide CTA row from it", () => {
-    expect(body).toContain("onLayout={onContentLayout}")
-    expect(body).toContain("setContentWidth(layout.nativeEvent.layout.width)")
-    expect(body).toContain("const columns = statTileColumns(contentWidth)")
-    expect(body).toContain("const wide = contentWidth >= STAT_TILE_WIDE_AT")
+  // No tiles are left to lay out: the page is one column capped at the event page's reading width.
+  it("caps its one column at the event page's width rather than measuring for tiles", () => {
+    expect(body).toContain("const HOST_COLUMN_MAX = 672")
+    expect(body).toMatch(/column: \{\s*width: "100%",\s*maxWidth: HOST_COLUMN_MAX,/)
+    expect(body).not.toContain("onLayout")
   })
 
   it("shares the one density threshold with the stat tiles instead of restating it", () => {
@@ -267,68 +344,44 @@ describe("density comes from the measured content, not from the window", () => {
   })
 })
 
-describe("the panels render only what the phase asked for", () => {
-  it("drives every card off hostPanels rather than a second phase table", () => {
-    expect(panels).toContain("const panels = hostPanels(phase)")
-    expect(panels).toContain("{panels.signups ?")
-    expect(panels).toContain("{panels.arrivals ?")
-    expect(panels).toContain("{panels.messages ?")
+// The insight panels (hero, tiles, sign-ups, arrivals, messages, top volunteers) left host mode in 00587813;
+// the shifts board is drawn inline from the slot model.
+describe("host mode draws only the shifts board, from the slot model", () => {
+  it("renders no insight panel of its own", () => {
+    for (const gone of ["hostPanels(", "<TopVolunteersCard", "<HeroSkeleton", "<TilesSkeleton", "<ShiftsPanel"]) {
+      expect(body).not.toContain(gone)
+    }
   })
 
-  it("hides the ticket-type and sign-up cards when there is nothing to draw", () => {
-    expect(panels).toContain("if (insights.byTicketType.length < 2) return null")
-    expect(panels).toContain("if (points.length < 2) return null")
-    expect(panels).toContain("if (points.length === 0) return null")
-    expect(panels).toContain("if (insights.broadcasts.length === 0) return null")
-  })
-
-  it("names the top volunteers from the card both host screens share", () => {
-    expect(panels).toContain("{panels.topVolunteers ?")
-    expect(panels).toContain("<TopVolunteersCard")
-    expect(panels).toContain("entries={insights.topVolunteers}")
-    expect(panels).toContain('label={t("top_volunteers.title")}')
-    expect(panels).toContain('caption={t("top_volunteers.caption")}')
-  })
-
-  it("draws the shift board from the slot model, marking the running shift only while live", () => {
-    expect(panels).toContain("{panels.shifts ?")
-    expect(panels).toContain("<ShiftsPanel")
-    expect(panels).toContain("<ShiftRow")
-    expect(panels).toContain("if (!boardHasTimedSlots(slots)) return null")
-    expect(panels).toContain("slotDisplayOrder(slots)")
-    expect(panels).toContain('phase === "live" ? new Set(currentShifts(slots, new Date(now))')
-  })
-
-  it("takes the event's slots from the cleanup the body already holds", () => {
-    expect(body).toContain("slots={event.slots ?? []}")
-    expect(body).toContain("now={now}")
+  it("draws the shift board from the slot model, only when there is more than one slot or a limit", () => {
+    expect(body).toContain("const slots = event.slots ?? []")
+    expect(body).toContain(
+      'const showSlots = phase !== "cancelled" && (slots.length > 1 || slots.some((slot) => slot.capacity != null))',
+    )
+    expect(body).toContain("slotDisplayOrder(slots).map((slot) => (")
+    expect(body).toContain("<ShiftRow key={slot.id} slot={slot} timeZone={event.timezone ?? undefined} />")
   })
 })
 
-describe("one rhythm across both host screens", () => {
-  it("spaces console cards on the dashboard's section gap, not on the intra-card one", () => {
-    expect(panels).toContain("<View style={styles.sections}>")
-    expect(/sections: \{\s*gap: t\.space\["6"\],/.test(panels)).toBe(true)
-    expect(/\n {2}stack: \{\s*gap: t\.space\["3"\],/.test(panels)).toBe(true)
-    expect(body).toContain("<View style={styles.sections}>")
-    expect(/sections: \{\s*gap: t\.space\["6"\],/.test(body)).toBe(true)
-    expect(/body: \{\s*gap: t\.space\["6"\],/.test(body)).toBe(true)
+describe("one rhythm on the host page", () => {
+  it("spaces its sections on the section gap", () => {
+    expect(/column: \{[^}]*gap: t\.space\["6"\],/.test(body)).toBe(true)
   })
 
-  it("says how many were credited without a denominator the number cannot sit inside", () => {
-    expect(panels).toContain("hoursHintHasDenominator(credited, attended)")
-    expect(panels).toContain('t("tiles.hours_hint", { credited, attended })')
-    expect(panels).toContain('t("tiles.hours_hint_credited", { count: credited })')
+  it("says who came and the hours credited after the event, without a fraction for the hours", () => {
+    const event = { registeredCount: 8, checkedInCount: 6 } as CleanupDTO
+    const insights = {
+      seats: { registered: 8, checkedIn: 6, waitlisted: 0, capacity: null },
+      hours: { credited: 14 },
+    } as unknown as EventInsights
+    expect(hostFactsLine({ phase: "ended", event, insights }, keyEcho)).toBe(
+      'facts.came:{"came":6,"registered":8} · facts.hours:{"count":14}',
+    )
+    expect(hostFactsLine({ phase: "cancelled", event, insights }, keyEcho)).toBeNull()
   })
 })
 
-describe("one hero size across both host screens", () => {
-  it("renders the compact hero unconditionally instead of threading a density prop", () => {
-    expect(panels).not.toContain("compact={compact}")
-    expect(panels).not.toContain("compact: boolean")
-    expect(body).not.toContain("compact={wide}")
-  })
-
+describe("one hero size on the analytics screen that kept it", () => {
   it("keeps the skeleton hero the same height as the real one", () => {
     expect(strip(read("../HostSkeletons.tsx"))).toContain("const HERO_VALUE_HEIGHT = 42")
   })
@@ -353,7 +406,7 @@ describe("every t(...) key the surface uses exists in en/host-mode.json", () => 
     return leaf in obj || `${leaf}_one` in obj || `${leaf}_other` in obj
   }
 
-  it.each(["HostModeBody.tsx", "HostModeSheets.tsx", "useHostSheetActions.ts", "hostModeCopy.ts", "HostInsightsPanels.tsx"])("%s", (name) => {
+  it.each(["HostModeBody.tsx", "HostModeSheets.tsx", "useHostSheetActions.ts", "hostModeCopy.ts"])("%s", (name) => {
     const source = HOST_SOURCES[name] as string
     const keys = [...source.matchAll(/\bt\("([a-z][a-z0-9_]*\.[a-z0-9_.]+)"/g)].map((m) => m[1] ?? "")
     expect(keys.length).toBeGreaterThan(0)

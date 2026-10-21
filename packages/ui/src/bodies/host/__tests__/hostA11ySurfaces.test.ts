@@ -1,30 +1,29 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { expectThemeHitSlop, sliceBetween } from "../../../__tests__/sourceGuards"
+import { sliceBetween } from "../../../__tests__/sourceGuards"
 
 const code = (src: string): string =>
   src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")
 const read = (rel: string): string => code(readFileSync(new URL(rel, import.meta.url), "utf8"))
-
-const constant = (src: string, name: string): number => {
-  const match = src.match(new RegExp(`const ${name} = (\\d+)\\n`))
-  if (!match) throw new Error(`no constant ${name}`)
-  return Number(match[1])
-}
 
 const announce = read("../HostAnnounceBody.tsx")
 const manage = read("../OrgManageBody.tsx")
 const roster = read("../RosterCheckinList.tsx")
 const consent = read("../registration/ConsentChecks.tsx")
 const questions = read("../registration/RegistrationQuestions.tsx")
-const panels = read("../HostInsightsPanels.tsx")
+const radioRow = read("../../../primitives/RadioOptionRow.tsx")
+const shiftRow = read("../ShiftRow.tsx")
+const signups = read("../analytics/SignupsSection.tsx")
 const analytics = read("../analytics/FunnelSection.tsx")
 
+// The audience list became the shared ChoiceField (a811602a), whose rows are RadioOptionRow.
 describe("the audience picker's radios", () => {
   it("announce checked, like every other radio in the package", () => {
-    expect(announce).toContain('accessibilityRole="radio"')
-    expect(announce).toContain("accessibilityState={{ checked: selected, disabled: create.isPending }}")
-    expect(announce).not.toContain("accessibilityState={{ selected, disabled: create.isPending }}")
+    expect(announce).toContain("<ChoiceField")
+    expect(announce).toContain("disabled={create.isPending}")
+    expect(radioRow).toContain('accessibilityRole="radio"')
+    expect(radioRow).toContain("accessibilityState={{ checked: selected, busy: pending, disabled }}")
+    expect(radioRow).not.toMatch(/accessibilityState=\{\{ selected\b/)
   })
 })
 
@@ -33,16 +32,10 @@ describe("small controls reach 44 px on native and at least 24 px on web", () =>
     expect(manage).toMatch(/<Button\s+variant="tertiary"\s+danger\s+size="compact"\s+label=\{t\("manage\.logo_remove"\)\}/)
   })
 
-  it.each([
-    ["HostAnnounceBody Preview toggle", announce, "TOGGLE"],
-  ])("%s", (_name, src, prefix) => {
-    const height = constant(src, `${prefix}_MIN_HEIGHT`)
-    expect(height).toBeGreaterThanOrEqual(24)
-    const slopFor = expectThemeHitSlop(src)
-    expect(height + 2 * slopFor(height)).toBe(44)
-    expect(src).toContain(`const ${prefix}_SLOP_Y = hitSlopToTarget(${prefix}_MIN_HEIGHT)`)
-    expect(src).toContain(`hitSlop={${prefix}_HIT_SLOP}`)
-    expect(src).toContain(`minHeight: ${prefix}_MIN_HEIGHT,`)
+  it("HostAnnounceBody's Preview and Edit toggles are the shared compact tertiary Button, which carries the target", () => {
+    expect(announce).toMatch(/<Button\s+variant="tertiary"\s+size="compact"\s+edge="start"\s+label=\{t\("announce\.preview"\)\}/)
+    expect(announce).toMatch(/<Button\s+variant="tertiary"\s+size="compact"\s+edge="end"\s+label=\{t\("announce\.edit"\)\}/)
+    expect(announce).not.toContain("TOGGLE_MIN_HEIGHT")
   })
 
   it("draws the roster's Check in as the shared compact Button on the shared person row", () => {
@@ -85,10 +78,16 @@ describe("registration questions", () => {
   })
 })
 
-describe("the ticket-type capacity bar", () => {
-  it("reads a localized sentence with formatted numbers", () => {
-    expect(panels).toContain('accessibilityLabel={t("by_type.meter_a11y", {')
-    expect(panels).not.toContain("accessibilityLabel={`${type.name}: ")
+// The ticket-type bar left with the insight panels (00587813); the capacity meters that remain are the
+// shift rows and the analytics sign-ups line, held to the same rule.
+describe("the capacity meters", () => {
+  it.each([
+    ["ShiftRow", shiftRow, 'accessibilityLabel={t("shifts.row_a11y", {'],
+    ["SignupsSection", signups, 'accessibilityLabel={t("page.capacity_line", { signups, capacity })}'],
+  ])("%s reads a localized sentence with formatted numbers", (_name, src, label) => {
+    expect(src).toContain("<Meter")
+    expect(src).toContain(label)
+    expect(src).not.toMatch(/accessibilityLabel=\{`/)
   })
 })
 
