@@ -99,7 +99,7 @@ function BroadcastsList() {
                 pressLabel={t("list.open", { subject: row.subject ?? t("list.untitled") })}
                 sub={
                   <span className="flex flex-wrap items-center gap-token-2">
-                    <span>{format.dateTime(row.createdAt)}</span>
+                    <span>{format.stamp(row.createdAt)}</span>
                     <span>
                       {t("list.counts", {
                         sent: format.number(row.sentCount),
@@ -230,7 +230,7 @@ function SentBroadcast({ broadcast }: { broadcast: BroadcastDTO }) {
   const at = broadcast.finishedAt ?? broadcast.startedAt ?? broadcast.createdAt
   const facts = [
     te(`broadcastStatus.${broadcast.status}`, { defaultValue: broadcast.status }),
-    format.dateTime(at),
+    format.stamp(at),
     broadcast.segment ? te(`broadcastSegment.${broadcast.segment.kind}`) : null,
     broadcast.channels.map((channel) => te(`broadcastChannel.${channel}`)).join(", ") || null,
     t("list.counts", {

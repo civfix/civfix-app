@@ -92,3 +92,19 @@ describe("useConsoleFormat output", () => {
     }
   })
 })
+
+describe("useConsoleFormat stamp", () => {
+  const LA = "America/Los_Angeles"
+
+  it("says a past moment like the app's stamps, with the year only outside the current one", () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-10-21T12:00:00.000Z"))
+    try {
+      const { result } = renderHook(() => useConsoleFormat(LA))
+      expect(result.current.stamp("2026-10-18T03:34:00.000Z")).toBe("Sat, Oct 17, 8:34 PM")
+      expect(result.current.stamp("2025-10-18T03:34:00.000Z")).toBe("Fri, Oct 17, 2025, 8:34 PM")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

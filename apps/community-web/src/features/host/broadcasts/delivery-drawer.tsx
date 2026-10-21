@@ -91,7 +91,7 @@ export function DeliveryDrawer({
                     {row.recipientLabel}
                   </span>
                   <span className="block text-caption text-console-ink-3">
-                    {row.sentAt ? format.dateTime(row.sentAt) : t("deliveries.not_sent")}
+                    {row.sentAt ? format.stamp(row.sentAt) : t("deliveries.not_sent")}
                     {row.attempts > 1 ? ` · ${t("deliveries.attempts", { n: row.attempts })}` : ""}
                   </span>
                 </span>

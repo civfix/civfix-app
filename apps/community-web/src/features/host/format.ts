@@ -16,6 +16,8 @@ export interface ConsoleFormatters {
   percent: (value: number) => string
   date: (iso: string, timeZone?: string) => string
   dateTime: (iso: string, timeZone?: string) => string
+  /** A past moment, like the app's stamps: "Sat, Oct 18, 8:34 PM", the year only outside the current one. */
+  stamp: (iso: string, timeZone?: string) => string
   time: (iso: string, timeZone?: string) => string
   dayShort: (iso: string, timeZone?: string) => string
   zoneLabel: (iso: string, timeZone?: string) => string | null
@@ -48,6 +50,19 @@ function localeNumberFormats(locale: string): LocaleNumberFormats {
 const DATE_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: "medium" }
 const DATE_TIME_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" }
 const TIME_OPTIONS: Intl.DateTimeFormatOptions = { timeStyle: "short" }
+// The app's absolute stamp (DECISIONS "Absolute time stamps").
+const STAMP_OPTIONS: Intl.DateTimeFormatOptions = {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+}
+const STAMP_YEAR_OPTIONS: Intl.DateTimeFormatOptions = { ...STAMP_OPTIONS, year: "numeric" }
+
+function yearIn(date: Date, timeZone: string | undefined): string {
+  return new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone }).format(date)
+}
 const DAY_SHORT_OPTIONS: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }
 
 export function useConsoleFormat(timeZone?: string): ConsoleFormatters {
@@ -76,6 +91,15 @@ export function useConsoleFormat(timeZone?: string): ConsoleFormatters {
   const dateTime = useCallback(
     (iso: string, override?: string) =>
       safeDateFormat(iso, locale, DATE_TIME_OPTIONS, zoneOf(override)),
+    [locale, zoneOf],
+  )
+  const stamp = useCallback(
+    (iso: string, override?: string) => {
+      const zone = zoneOf(override)
+      const at = new Date(iso)
+      const sameYear = !Number.isNaN(at.getTime()) && yearIn(at, zone) === yearIn(new Date(), zone)
+      return safeDateFormat(iso, locale, sameYear ? STAMP_OPTIONS : STAMP_YEAR_OPTIONS, zone)
+    },
     [locale, zoneOf],
   )
   const time = useCallback(
@@ -109,8 +133,8 @@ export function useConsoleFormat(timeZone?: string): ConsoleFormatters {
   )
 
   return useMemo(
-    () => ({ locale, number, percent, date, dateTime, time, dayShort, zoneLabel, whenLabel }),
-    [locale, number, percent, date, dateTime, time, dayShort, zoneLabel, whenLabel],
+    () => ({ locale, number, percent, date, dateTime, stamp, time, dayShort, zoneLabel, whenLabel }),
+    [locale, number, percent, date, dateTime, stamp, time, dayShort, zoneLabel, whenLabel],
   )
 }
 
