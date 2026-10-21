@@ -21,6 +21,7 @@
     "empty_title_all": "아직 이벤트가 없어요",
     "analytics_link": "모든 이벤트 통계",
     "analytics_row": "분석",
-    "signed_up_other": "{{count}}명 신청"
+    "signed_up_other": "{{count}}명 신청",
+    "show_more": "더 보기"
   }
 }

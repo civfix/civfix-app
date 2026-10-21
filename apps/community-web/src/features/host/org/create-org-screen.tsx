@@ -19,7 +19,7 @@ export function CreateOrgScreen() {
   const orgs = useMyOrganizations()
 
   const navItems = useConsoleHomeNav(orgs.data, {
-    portfolio: t("nav.events"),
+    portfolio: t("host-portfolio:nav.events"),
     newOrg: t("nav.new_org", { defaultValue: "New organization" }),
   })
 

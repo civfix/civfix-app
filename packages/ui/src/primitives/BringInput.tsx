@@ -157,16 +157,17 @@ export function BringInput({ value, onChange }: BringInputProps) {
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  // The TextField outline (DECISIONS "Form field outlines"): 1px outline at 48pt, like the fields around it.
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
+    borderWidth: 1,
+    borderColor: t.colors.outline,
     paddingHorizontal: t.space["4"],
-    minHeight: 52,
+    minHeight: 48,
   },
   inputRowFocused: inputFocusedStyle(t),
   input: {

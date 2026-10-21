@@ -22,6 +22,7 @@
     "analytics_link": "Estadísticas de todos tus eventos",
     "analytics_row": "Analíticas",
     "signed_up_one": "{{count}} apuntado",
-    "signed_up_other": "{{count}} apuntados"
+    "signed_up_other": "{{count}} apuntados",
+    "show_more": "Mostrar más"
   }
 }

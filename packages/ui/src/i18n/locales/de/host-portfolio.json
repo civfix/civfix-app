@@ -22,6 +22,7 @@
     "analytics_link": "Auswertung für alle deine Events",
     "analytics_row": "Analysen",
     "signed_up_one": "{{count}} angemeldet",
-    "signed_up_other": "{{count}} angemeldet"
+    "signed_up_other": "{{count}} angemeldet",
+    "show_more": "Mehr anzeigen"
   }
 }
