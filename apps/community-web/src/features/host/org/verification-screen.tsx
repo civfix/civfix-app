@@ -1,8 +1,6 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { BadgeCheck, Ban, Hourglass, ShieldQuestion } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type {
   OrgVerificationKind,
@@ -50,8 +48,6 @@ export function normalizeEin(value: string): string {
 }
 
 interface StatusPresentation {
-  icon: LucideIcon
-  tone: string
   titleKey: string
   titleDefault: string
   bodyKey: string
@@ -60,16 +56,12 @@ interface StatusPresentation {
 
 const STATUS_PRESENTATION: Record<OrgVerificationStatus, StatusPresentation> = {
   verified: {
-    icon: BadgeCheck,
-    tone: "bg-console-moss-soft text-console-moss-strong",
     titleKey: "verification.verified_title",
     titleDefault: "This organization is verified",
     bodyKey: "verification.verified_body",
     bodyDefault: "Your events carry a verified badge people can trust.",
   },
   pending: {
-    icon: Hourglass,
-    tone: "bg-console-sun-soft text-console-sun-strong",
     titleKey: "verification.pending_title",
     titleDefault: "Application under review",
     bodyKey: "verification.pending_body",
@@ -77,8 +69,6 @@ const STATUS_PRESENTATION: Record<OrgVerificationStatus, StatusPresentation> = {
       "We are reviewing your documents. We will notify you as soon as there is a decision - usually within a few business days.",
   },
   rejected: {
-    icon: Ban,
-    tone: "bg-console-bloom-soft text-console-bloom-strong",
     titleKey: "verification.rejected_title",
     titleDefault: "Application not approved",
     bodyKey: "verification.rejected_body",
@@ -86,8 +76,6 @@ const STATUS_PRESENTATION: Record<OrgVerificationStatus, StatusPresentation> = {
       "Review the reason below, fix what is missing, and apply again with updated documents.",
   },
   unverified: {
-    icon: ShieldQuestion,
-    tone: "bg-console-surface-alt text-console-ink-3",
     titleKey: "verification.unverified_title",
     titleDefault: "Not yet verified",
     bodyKey: "verification.unverified_body",
@@ -111,20 +99,16 @@ function StatusPanel({
 
   // A status newer than this build reads as unverified rather than crashing the panel.
   const presentation = STATUS_PRESENTATION[status] ?? STATUS_PRESENTATION.unverified
-  const Icon = presentation.icon
   const title = t(presentation.titleKey, { defaultValue: presentation.titleDefault })
   const body = t(presentation.bodyKey, { defaultValue: presentation.bodyDefault })
 
   return (
     <section className="rounded-md bg-console-surface p-token-4">
       <div className="flex items-start gap-token-3">
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill ${presentation.tone}`}>
-          <Icon aria-hidden className="h-5 w-5" />
-        </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-token-2">
             <h2 className="text-headline font-semibold text-console-ink">{title}</h2>
-            <Chip kind="org-verification" value={status} size="sm" />
+            {/* The title already names the status, so no status chip and no glyph tile repeat it. */}
             {verification.kind ? <Chip kind="org-kind" value={verification.kind} size="sm" /> : null}
           </div>
           <p className="mt-token-1 text-footnote text-console-ink-2">{body}</p>
