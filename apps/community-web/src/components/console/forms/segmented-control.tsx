@@ -37,11 +37,13 @@ export function SegmentedControl<V extends string>({
 }: SegmentedControlProps<V>) {
   const reasonIdBase = useId()
   return (
+    // The track is `console-quiet`, not a plain fill: fill is the grouped canvas's own grey, so on the canvas the
+    // track would vanish and the chosen segment would float alone.
     <div
       role="group"
       aria-label={label}
       className={cn(
-        "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-sm bg-console-surface-alt p-token-1",
+        "no-scrollbar inline-flex max-w-full items-center gap-token-1 overflow-x-auto rounded-md bg-console-quiet p-token-1",
         className,
       )}
     >
@@ -63,7 +65,7 @@ export function SegmentedControl<V extends string>({
                 if (!option.disabled) onChange(option.value)
               }}
               className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xs font-semibold transition-colors duration-d1 ease-out focus-visible:outline-none focus-visible:shadow-console-ring",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm font-semibold transition-colors duration-d1 ease-out focus-visible:outline-none focus-visible:shadow-console-ring",
                 SEGMENT_SIZE[size],
                 // The app's segmented control: the chosen segment filled in ink, the rest quiet on the fill.
                 active

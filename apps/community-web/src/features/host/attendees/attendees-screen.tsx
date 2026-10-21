@@ -18,13 +18,14 @@ import { DataTable, useSelection, FilterBar, SavedTabs } from "@/components/cons
 import type { FilterFacet } from "@/components/console/table"
 
 import { useConsoleEvent, useConsoleNavigation } from "../console-context"
-import { EMPTY_VALUE, useConsoleFormat } from "../format"
+import { useConsoleFormat } from "../format"
 import { ExportMenu } from "../exports/export-menu"
 import { useConsoleRoster } from "./use-roster"
 import { AttendeeDrawer } from "./attendee-drawer"
 import { attendeeDisplayName } from "@civfix/contract/host"
 import { AttendeeBulkActions } from "./attendee-bulk-actions"
 import { AttendanceChip, attendeeColumns, rosterSortFor, rosterSortState } from "./attendee-columns"
+import { attendeeRowFacts } from "./attendee-format"
 import {
   ROSTER_FILTERS,
   isRosterFilter,
@@ -205,7 +206,7 @@ export function AttendeesScreen() {
             <QRow
               as="card"
               title={nameOf(row)}
-              sub={`${row.ticketTypeName ?? EMPTY_VALUE} · ${format.number(waitlistView ? row.partySize : row.seatCount)}`}
+              sub={attendeeRowFacts(row, waitlistView, (count) => tc("roster.seats", { count })).join(" · ")}
               chips={<AttendanceChip row={row} waitlistView={waitlistView} />}
               onPress={waitlistView ? undefined : () => set({ attendee: row.id }, "push")}
             />

@@ -7,7 +7,7 @@ import { Chip } from "@/components/console/chips/chip"
 import type { DataTableColumn, SortState } from "@/components/console/table"
 
 import type { ConsoleFormatters } from "../format"
-import { EmptyValue } from "../analytics/analytics-value"
+import { attendeeSpotCount } from "./attendee-format"
 import { attendanceOf } from "./roster-filters"
 
 const SORT_COLUMN: Record<string, RegistrationRosterSort> = {
@@ -81,13 +81,15 @@ export function attendeeColumns({
       id: "ticketType",
       label: t("column.ticket_type"),
       columnPriority: 1,
-      render: (row) => row.ticketTypeName ?? <EmptyValue />,
+      // No ticket and no check-in are empty cells: a dash in every row of a ticketless event is noise, and the
+      // Attendance column already says who has not checked in.
+      render: (row) => row.ticketTypeName ?? null,
     },
     {
       id: "seats",
       label: waitlistView ? t("drawer.party") : t("column.seats"),
       align: "right",
-      render: (row) => format.number(waitlistView ? row.partySize : row.seatCount),
+      render: (row) => format.number(attendeeSpotCount(row, waitlistView)),
     },
     {
       id: "attendance",
@@ -99,14 +101,14 @@ export function attendeeColumns({
       label: t("column.registered_at"),
       sortable: !waitlistView,
       columnPriority: 1,
-      render: (row) => format.dateTime(row.registeredAt),
+      render: (row) => format.stamp(row.registeredAt),
     },
     {
       id: "checkedInAt",
       label: t("column.checked_in_at"),
       sortable: !waitlistView,
       columnPriority: 2,
-      render: (row) => (row.checkedInAt ? format.time(row.checkedInAt) : <EmptyValue />),
+      render: (row) => (row.checkedInAt ? format.time(row.checkedInAt) : null),
     },
   ]
 }

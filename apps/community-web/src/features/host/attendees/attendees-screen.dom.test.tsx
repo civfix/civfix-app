@@ -64,8 +64,11 @@ beforeEach(() => {
   window.history.replaceState(null, "", `/manage/events/${EVENT_ID}/attendees/`)
 })
 
+const originalMatchMedia = window.matchMedia
+
 afterEach(() => {
   cleanup()
+  window.matchMedia = originalMatchMedia
 })
 
 describe("AttendeesScreen", () => {
@@ -138,15 +141,46 @@ describe("AttendeesScreen", () => {
     expect(screen.queryByText("drawer.checked_in")).toBeNull()
   })
 
-  it("shows registration times in the event's zone and names an empty ticket type", async () => {
-    renderAttendees([registration()])
-    const eventZoneTime = new Intl.DateTimeFormat("en", {
-      dateStyle: "medium",
-      timeStyle: "short",
+  it("stamps registration times in the event's zone and leaves an empty ticket cell blank", async () => {
+    renderAttendees([registration({ ticketTypeName: null })])
+    const at = new Date("2026-09-12T17:00:00.000Z")
+    const year = (date: Date) =>
+      new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "America/Los_Angeles" }).format(date)
+    const eventZoneStamp = new Intl.DateTimeFormat("en", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      ...(year(at) === year(new Date()) ? {} : { year: "numeric" as const }),
       timeZone: "America/Los_Angeles",
-    }).format(new Date("2026-09-12T17:00:00.000Z"))
-    expect(await screen.findAllByText(eventZoneTime)).not.toHaveLength(0)
-    expect(screen.getAllByText("state.no_value").length).toBeGreaterThan(0)
+    }).format(at)
+    expect(await screen.findAllByText(eventZoneStamp)).not.toHaveLength(0)
+
+    const table = screen.getByRole("table")
+    const headers = within(table).getAllByRole("columnheader").map((cell) => cell.textContent ?? "")
+    const ticketColumn = headers.findIndex((text) => text.includes("column.ticket_type"))
+    const checkedInColumn = headers.findIndex((text) => text.includes("column.checked_in_at"))
+    const [, row] = within(table).getAllByRole("row")
+    const cells = within(row!).getAllByRole("cell")
+    expect(cells[ticketColumn]!.textContent).toBe("")
+    expect(cells[checkedInColumn]!.textContent).toBe("")
+    expect(within(table).queryByText("state.no_value")).toBeNull()
+  })
+
+  it("says a phone row's spots in words and drops an empty ticket instead of printing a dash", async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(max-width: 767px)",
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia
+    renderAttendees([
+      registration({ ticketTypeName: null }),
+      registration({ id: "reg_2", guestName: "Bo", ticketTypeName: "Crew lead", seatCount: 1 }),
+    ])
+    expect(await screen.findByText("roster.seats(count=2)")).toBeTruthy()
+    expect(screen.getByText("Crew lead · roster.seats(count=1)")).toBeTruthy()
   })
 
   it("tells screen readers None for an empty ticket type and an unanswered question", async () => {

@@ -23,13 +23,17 @@ export interface SavedTabsProps {
   className?: string
 }
 
+/**
+ * The views wrap onto a second line rather than scroll, as the app's roster filter chips do: a scrolling row
+ * cuts its last chip mid-word at the phone's gutter ("Not checked i…"), which reads as clipped, not as more.
+ */
 export function SavedTabs({ tabs, activeId, onChange, label, className }: SavedTabsProps) {
   const reasonIdBase = useId()
   return (
     <div
       role="group"
       aria-label={label}
-      className={cn("no-scrollbar flex items-center gap-token-1 overflow-x-auto", className)}
+      className={cn("flex flex-wrap items-center gap-token-1", className)}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeId
