@@ -103,7 +103,7 @@
     "member": "구성원"
   },
   "orgVerificationStatus": {
-    "unverified": "미인증",
+    "unverified": "인증 안 됨",
     "pending": "검토 중",
     "verified": "인증됨",
     "rejected": "거부됨"

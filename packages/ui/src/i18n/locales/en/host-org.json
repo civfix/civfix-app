@@ -278,7 +278,7 @@
     "pending_body": "civfix reviewers are checking your documents. You'll get a notification with the decision, usually within a few business days.",
     "rejected_title": "Application not approved",
     "rejected_body": "Review the reason below, fix what is missing, and apply again with updated documents.",
-    "unverified_title": "Not yet verified",
+    "unverified_title": "Not verified",
     "unverified_body": "Verification adds a badge to your events. Choose your organization type and attach proof.",
     "submitted": "Submitted",
     "reviewed": "Reviewed",

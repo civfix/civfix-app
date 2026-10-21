@@ -32,12 +32,15 @@ export function OrgEventsSection() {
           <h2 id="org-events" className="text-headline font-semibold text-console-ink">
             {t("events.title", { defaultValue: "Events" })}
           </h2>
-          <p className="text-caption text-console-ink-3">
-            {t("events.subtitle", {
-              defaultValue:
-                "Events linked to this organization. Link one from the event's Settings under Organization.",
-            })}
-          </p>
+          {/* The empty state already says how to link one, so the hint is said once. */}
+          {rows.length > 0 ? (
+            <p className="text-caption text-console-ink-3">
+              {t("events.subtitle", {
+                defaultValue:
+                  "Events linked to this organization. Link one from the event's Settings under Organization.",
+              })}
+            </p>
+          ) : null}
         </div>
         <SegmentedControl
           size="sm"

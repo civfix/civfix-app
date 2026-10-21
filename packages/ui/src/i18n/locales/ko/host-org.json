@@ -271,7 +271,7 @@
     "pending_body": "civfix 검토자가 서류를 확인하고 있어요. 보통 며칠 안에 결과를 알려 드려요.",
     "rejected_title": "신청이 승인되지 않았습니다",
     "rejected_body": "아래 사유를 확인하고 부족한 부분을 보완한 뒤 새 서류로 다시 신청하세요.",
-    "unverified_title": "아직 인증되지 않았습니다",
+    "unverified_title": "인증 안 됨",
     "unverified_body": "인증하면 이벤트에 배지가 붙어요. 단체 유형을 고르고 증빙을 첨부하세요.",
     "submitted": "제출일",
     "reviewed": "검토일",

@@ -103,7 +103,7 @@
     "member": "Member"
   },
   "orgVerificationStatus": {
-    "unverified": "Unverified",
+    "unverified": "Not verified",
     "pending": "Under review",
     "verified": "Verified",
     "rejected": "Rejected"
