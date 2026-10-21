@@ -85,16 +85,18 @@ export function EventDashboardBody() {
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, listFailed || teaching ? styles.contentFill : null]}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.stack}>
+      {/* A whole-page state (nothing hosted yet, the list failed) sits centred in the page, not under the header. */}
+      <View style={[styles.stack, listFailed || teaching ? styles.stackFill : null]}>
         <DashboardHeader scope={scope} teaching={teaching} scopeMenu={scopeMenu} onCreate={onCreate} />
 
         {listFailed ? (
           <EmptyState
             kind="error"
             variant="detail"
+            icon={iconMap.CloudOff}
             title={t("events.error_title")}
             body={t("events.error_body")}
             onRetry={() => {
@@ -145,6 +147,12 @@ const useStyles = makeThemedStyles((t) => ({
   },
   stack: {
     gap: t.space["6"],
+  },
+  contentFill: {
+    flexGrow: 1,
+  },
+  stackFill: {
+    flex: 1,
   },
   stateContent: {
     flexGrow: 1,

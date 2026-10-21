@@ -1,5 +1,6 @@
 import React from "react"
 import { EmptyState } from "../../../primitives"
+import { iconMap } from "../../../typography"
 import { useT } from "../../../i18n"
 
 /**
@@ -12,6 +13,7 @@ export function FirstEventCard({ onCreate, orgName }: { onCreate: () => void; or
   return (
     <EmptyState
       variant="detail"
+      icon={iconMap.Calendar}
       title={orgName ? t("first_event.title_org", { org: orgName }) : t("first_event.title")}
       body={orgName ? t("first_event.body_org", { org: orgName }) : t("first_event.body")}
       cta={{ label: t("first_event.cta"), onPress: onCreate }}

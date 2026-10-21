@@ -1,7 +1,7 @@
 import React from "react"
 import { View } from "react-native"
 import { makeThemedStyles } from "../../theme"
-import { Text } from "../../typography"
+import { Text, iconMap } from "../../typography"
 import { EmptyState } from "../../primitives"
 import { useT, type Translate } from "../../i18n"
 import { useNavStore } from "../../nav"
@@ -42,6 +42,7 @@ export function HostBodyState({ state, t, onRetry, eventId }: HostBodyStateProps
         <EmptyState
           kind="error"
           variant="detail"
+          icon={iconMap.CloudOff}
           title={t("state.error_title")}
           body={t("state.error_body")}
           {...(onRetry ? { onRetry } : {})}
@@ -54,6 +55,7 @@ export function HostBodyState({ state, t, onRetry, eventId }: HostBodyStateProps
     <View style={styles.fill}>
       <EmptyState
         variant="detail"
+        icon={iconMap.Lock}
         title={t("state.denied_title")}
         body={t("state.denied_body")}
         {...(eventId
