@@ -228,7 +228,7 @@ export function HostTeamBody({ id }: { id: string }) {
         },
       },
     )
-  }, [onManageError, pendingRevoke, revokeInvite, t, toast])
+  }, [onManageError, pendingRevoke, revokeInvite])
 
   if (cleanup.isLoading) {
     return <HostBodyState state="loading" t={t} />

@@ -13,7 +13,7 @@ import {
   RowIcon,
   LIST_LEADING,
   ListRow,
-  ModalCardSheet,
+  ConfirmSheet,
   PersonRow,
   PopoverMenu,
   SectionHeader,
@@ -204,7 +204,6 @@ export interface CollaboratorsSectionProps {
 
 export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-dashboard")
   const toast = useToast()
 
@@ -367,35 +366,16 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
 
       <OrgInviteSheet visible={inviteOpen} orgId={org.id} onClose={() => setInviteOpen(false)} />
 
-      <ModalCardSheet
+      <ConfirmSheet
         visible={pendingRemove !== null}
-        onClose={() => setPendingRemove(null)}
-        onCommit={onConfirmRemove}
         title={t("team.remove_title", { name: pendingRemove?.person.name ?? "" })}
-        dismissLabel={t("common:dismiss")}
-        backdropDismissDisabled={removeMember.isPending}
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              label={t("common:cancel")}
-              disabled={removeMember.isPending}
-              onPress={() => setPendingRemove(null)}
-            />
-            <Button
-              label={t("team.remove_confirm")}
-              variant="destructive"
-              onPress={onConfirmRemove}
-              loading={removeMember.isPending}
-              disabled={removeMember.isPending}
-            />
-          </>
-        }
-      >
-        <Text variant="footnote" color={th.colors.text2}>
-          {t("team.remove_body")}
-        </Text>
-      </ModalCardSheet>
+        body={t("team.remove_body")}
+        cancelLabel={t("common:cancel")}
+        confirmLabel={t("team.remove_confirm")}
+        pending={removeMember.isPending}
+        onCancel={() => setPendingRemove(null)}
+        onConfirm={onConfirmRemove}
+      />
     </View>
   )
 }

@@ -13,7 +13,6 @@ const TILE_LABEL_HEIGHT = 32
 const LIST_TILE_HEIGHT = 40
 const ROW_MIN_HEIGHT = 56
 const TRAILING_PILL = 32
-const CTA_HEIGHT = 52
 
 export interface TilesSkeletonProps {
   columns?: StatTileColumns

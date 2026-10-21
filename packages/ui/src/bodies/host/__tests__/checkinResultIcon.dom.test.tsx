@@ -41,7 +41,6 @@ function iconFor(outcome: CheckinOutcome, firstTime: boolean): string | null {
         state={{ result: result as unknown as CheckinResultDTO, seatId: null }}
         undoPending={false}
         onUndo={() => {}}
-        onDismiss={() => {}}
       />
     </I18nProvider>,
   )

@@ -9,12 +9,16 @@ export interface ConfirmSheetProps {
   /** The question ("Leave this event?", "Block Rosa?"). */
   title: string
   /** One line of what follows. */
-  body: string
+  body: React.ReactNode
+  /** A field the act needs (a cancellation reason), drawn under the line of consequence. */
+  children?: React.ReactNode
   cancelLabel: string
   /** Repeats the question's verb and object ("Leave event", "Delete post"). */
   confirmLabel: string
   tone?: "destructive" | "default"
   pending?: boolean
+  /** The act cannot be taken yet (a required reason is empty). */
+  confirmDisabled?: boolean
   error?: string | null
   onCancel: () => void
   /** Closing by backdrop or Escape when that differs from the way back ("Keep editing" reopens the draft). */
@@ -36,11 +40,13 @@ export function ConfirmSheet({
   confirmLabel,
   tone = "destructive",
   pending = false,
+  confirmDisabled = false,
   error = null,
   onCancel,
   onDismiss,
   onConfirm,
   onClosed,
+  children,
 }: ConfirmSheetProps) {
   const th = useTheme()
   const cancel = useCallback(() => {
@@ -50,8 +56,8 @@ export function ConfirmSheet({
     if (!pending) (onDismiss ?? onCancel)()
   }, [onCancel, onDismiss, pending])
   const confirm = useCallback(() => {
-    if (!pending) onConfirm()
-  }, [onConfirm, pending])
+    if (!pending && !confirmDisabled) onConfirm()
+  }, [onConfirm, pending, confirmDisabled])
   return (
     <ModalCardSheet
       visible={visible}
@@ -70,14 +76,19 @@ export function ConfirmSheet({
             label={confirmLabel}
             onPress={confirm}
             loading={pending}
-            disabled={pending}
+            disabled={pending || confirmDisabled}
           />
         </>
       }
     >
-      <Text variant="footnote" color={th.colors.text2}>
-        {body}
-      </Text>
+      {typeof body === "string" ? (
+        <Text variant="footnote" color={th.colors.text2}>
+          {body}
+        </Text>
+      ) : (
+        body
+      )}
+      {children}
     </ModalCardSheet>
   )
 }

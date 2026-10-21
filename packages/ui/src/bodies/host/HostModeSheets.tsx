@@ -1,12 +1,6 @@
 import React from "react"
 import type { CleanupDTO, EventInsights } from "@civfix/contract"
-import { useTheme } from "../../theme"
-import { Text } from "../../typography"
-import {
-  CancelEventSheet,
-  ModalCardSheet,
-  Button,
-} from "../../primitives"
+import { CancelEventSheet, ConfirmSheet } from "../../primitives"
 import { RequestResourcesSheet } from "../../primitives/RequestResourcesSheet"
 import { ErrorCode, appErrorCode } from "@civfix/contract"
 import { useT } from "../../i18n"
@@ -43,7 +37,6 @@ export function HostModeSheets({
   onClose,
   actions,
 }: HostModeSheetsProps) {
-  const th = useTheme()
   const { t } = useT("host-mode")
   const { cancelCleanup, requestResources, markNoShows } = actions
 
@@ -68,36 +61,18 @@ export function HostModeSheets({
         onClose={() => onClose("duplicate")}
       />
 
-      <ModalCardSheet
+      {/* It only changes the host's records, so it confirms with a plain primary, not a destructive act. */}
+      <ConfirmSheet
         visible={open.noShows}
-        onClose={() => {
-          if (!markNoShows.isPending) onClose("noShows")
-        }}
-        onCommit={actions.onConfirmNoShows}
+        tone="default"
         title={t("no_shows.title", { count: unmarked })}
-        dismissLabel={t("no_shows.dismiss_a11y")}
-        backdropDismissDisabled={markNoShows.isPending}
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              label={t("no_shows.cancel")}
-              onPress={() => onClose("noShows")}
-              disabled={markNoShows.isPending}
-            />
-            {/* It only changes the host's records, so it is a plain primary, not a destructive act. */}
-            <Button
-              label={t("no_shows.confirm", { count: unmarked })}
-              onPress={actions.onConfirmNoShows}
-              loading={markNoShows.isPending}
-            />
-          </>
-        }
-      >
-        <Text variant="body" color={th.colors.text2}>
-          {t("no_shows.body", { count: unmarked })}
-        </Text>
-      </ModalCardSheet>
+        body={t("no_shows.body", { count: unmarked })}
+        cancelLabel={t("no_shows.cancel")}
+        confirmLabel={t("no_shows.confirm", { count: unmarked })}
+        pending={markNoShows.isPending}
+        onCancel={() => onClose("noShows")}
+        onConfirm={actions.onConfirmNoShows}
+      />
 
       <CancelEventSheet
         visible={open.cancel}
