@@ -49,10 +49,10 @@
   "footer": {
     "send": "Meldung senden",
     "missing": {
-      "media": "Füge ein Foto hinzu, um zu senden",
-      "category": "Wähle, was es ist, um zu senden",
-      "location": "Lege den Standort fest, um zu senden",
-      "title": "Füge einen Titel hinzu, um zu senden"
+      "media": "Zum Senden fehlt noch ein Foto.",
+      "category": "Zum Senden fehlt noch, was es ist.",
+      "location": "Zum Senden fehlt noch der Standort.",
+      "title": "Zum Senden fehlt noch ein Titel."
     }
   },
   "submit": {

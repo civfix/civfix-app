@@ -49,10 +49,10 @@
   "footer": {
     "send": "Enviar reporte",
     "missing": {
-      "media": "Añade una foto para enviar",
-      "category": "Elige qué es para enviar",
-      "location": "Fija la ubicación para enviar",
-      "title": "Añade un título para enviar"
+      "media": "Para enviar, añade una foto.",
+      "category": "Para enviar, elige qué es.",
+      "location": "Para enviar, fija la ubicación.",
+      "title": "Para enviar, añade un título."
     }
   },
   "submit": {
