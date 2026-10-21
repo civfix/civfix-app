@@ -216,12 +216,12 @@
     "after_event": "체크인과 시간은 이벤트 후에 나와요.",
     "signups_hidden": "{{k}}명 미만 신청",
     "checked_in_count": "{{signups}}명 중 {{checkedIn}}명 체크인",
+    "nothing_range": "이 기간에는 아직 신청, 이벤트, 시간이 없어요.",
     "signups_other": "{{count}}명 신청",
     "held_other": "이벤트 {{count}}개",
     "hours_other": "{{count}}명이 {{hours}}시간",
     "reports_other": "신고 {{count}}건 연결",
     "page_views_other": "페이지 조회 {{count}}회",
-    "donations_other": "후원 링크 {{count}}회",
-    "nothing_range": "이 기간에는 아직 신청, 이벤트, 시간이 없어요."
+    "donations_other": "후원 링크 {{count}}회"
   }
 }

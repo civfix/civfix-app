@@ -30,7 +30,7 @@
     "loading_more": "Wird geladen…",
     "load_more": "Mehr laden",
     "load_more_a11y": "Weitere Teilnehmende laden",
-    "empty": "Zu diesem Filter passt noch niemand.",
+    "empty": "Niemand passt zu diesem Filter.",
     "error": "Die Teilnehmerliste konnte nicht geladen werden.",
     "error_forbidden": "Dazu hast du keine Berechtigung.",
     "empty_none": "Noch niemand hat sich eingetragen.",

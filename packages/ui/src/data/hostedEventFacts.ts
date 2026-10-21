@@ -18,7 +18,7 @@ export interface HostedEventFacts {
 }
 
 /**
- * What an "Events you host" row says, shared by the app's row (`EventRowFace`) and the console's DOM mirror
+ * What an "Events you host" row says, shared by the app's row (`HostedEventFace`, the event row's drawing) and the console's DOM mirror
  * (`ConsoleEventRow`) so the two lists cannot drift. Keys are in `event-dashboard` and `enums`.
  */
 export function hostedEventFacts(event: HostedEventDTO, window: "upcoming" | "past", now: Date): HostedEventFacts {

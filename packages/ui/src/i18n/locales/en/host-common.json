@@ -30,7 +30,7 @@
     "loading_more": "Loading…",
     "load_more": "Load more",
     "load_more_a11y": "Load more attendees",
-    "empty": "Nobody matches this filter yet.",
+    "empty": "No people match this filter.",
     "error": "The roster couldn't be loaded.",
     "error_forbidden": "You don't have permission to do that.",
     "empty_none": "No one has signed up yet.",

@@ -219,6 +219,7 @@
     "after_event": "Check-in und Stunden erscheinen nach dem Event.",
     "signups_hidden": "Weniger als {{k}} angemeldet",
     "checked_in_count": "{{checkedIn}} von {{signups}} eingecheckt",
+    "nothing_range": "In diesem Zeitraum noch nichts: keine Anmeldungen, Events oder Stunden.",
     "signups_one": "{{count}} angemeldet",
     "signups_other": "{{count}} angemeldet",
     "held_one": "{{count}} Event",
@@ -230,7 +231,6 @@
     "page_views_one": "{{count}} Seitenaufruf",
     "page_views_other": "{{count}} Seitenaufrufe",
     "donations_one": "{{count}} Spendenlink geöffnet",
-    "donations_other": "{{count}}-mal Spendenlink geöffnet",
-    "nothing_range": "In diesem Zeitraum noch nichts: keine Anmeldungen, Events oder Stunden."
+    "donations_other": "{{count}}-mal Spendenlink geöffnet"
   }
 }

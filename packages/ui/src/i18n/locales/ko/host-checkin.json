@@ -74,7 +74,7 @@
     "empty_title": "신청한 모든 사람이 체크인했어요.",
     "title_count": "체크인 전 ({{count}})",
     "empty_none": "아직 신청한 사람이 없어요.",
-    "no_match": "“{{query}}”와 일치하는 대기자가 없어요."
+    "no_match": "“{{query}}”와 일치하는 사람이 없어요"
   },
   "arrivals": {
     "title": "도착 현황",

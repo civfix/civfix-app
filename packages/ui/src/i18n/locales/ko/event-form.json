@@ -65,7 +65,7 @@
     "device_hint": "기기의 시간대는 {{deviceZone}}입니다.",
     "search_placeholder": "시간대 검색",
     "use_device": "내 기기의 시간대 사용 ({{deviceZone}})",
-    "no_match": "일치하는 시간대가 없습니다."
+    "no_match": "“{{query}}”와 일치하는 시간대가 없어요"
   },
   "error": {
     "date_past": "오늘 또는 이후 날짜를 선택하세요.",

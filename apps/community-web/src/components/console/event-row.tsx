@@ -26,7 +26,7 @@ function sentenceCase(text: string): string {
 }
 
 /**
- * The app's event row (`EventRowFace` in @civfix/ui) for the console, which is plain DOM: the 40pt date
+ * The app's event row (`HostedEventFace` in @civfix/ui) for the console, which is plain DOM: the 40pt date
  * mark (month over day, hairline, no tint), the title on up to two lines, one info line that leads with the
  * event's state when it is not simply upcoming, then the place. Same metrics, same order, same words.
  */

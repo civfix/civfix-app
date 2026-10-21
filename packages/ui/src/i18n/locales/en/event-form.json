@@ -29,9 +29,9 @@
     "replace": "Replace photo",
     "remove": "Remove",
     "uploading": "Uploading…",
-    "error_rejected": "That image could not be used. Try a different photo.",
+    "error_rejected": "That image couldn't be used. Try a different photo.",
     "error_rate_limited": "Too many uploads. Wait a moment and try again.",
-    "error_generic": "Could not upload that image. Try again.",
+    "error_generic": "Couldn't upload that image. Try again.",
     "error_not_image": "Pick a photo. Videos can't be a cover."
   },
   "linkedReports": {
@@ -65,7 +65,7 @@
     "device_hint": "Your device is on {{deviceZone}}.",
     "search_placeholder": "Search time zones",
     "use_device": "Use my device's time zone ({{deviceZone}})",
-    "no_match": "No time zone matches that."
+    "no_match": "No time zones match “{{query}}”"
   },
   "error": {
     "date_past": "Pick today or a later date.",

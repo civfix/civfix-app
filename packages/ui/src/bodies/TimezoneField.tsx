@@ -137,7 +137,7 @@ export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
               ))}
             </View>
           ) : (
-            <Text variant="footnote" style={styles.caption}>{t("timezone.no_match")}</Text>
+            <Text variant="footnote" style={styles.caption}>{t("timezone.no_match", { query: query.trim() })}</Text>
           )}
         </View>
       ) : null}

@@ -19,7 +19,7 @@
     "taken_with_suggestion": "That address is taken. {{suggestion}} may be free.",
     "reason_taken": "That address is taken.",
     "reason_reserved": "That address is reserved.",
-    "reason_invalid": "That address is not valid."
+    "reason_invalid": "That address isn't valid."
   },
   "theme": {
     "label": "Accent colour",
@@ -138,6 +138,6 @@
   },
   "unpublish_confirm": {
     "title": "Unpublish this page?",
-    "body": "The address stops working for anyone who is not on the host team. Registration through the app is unaffected."
+    "body": "The address stops working for anyone who isn't on the host team. Registration through the app is unaffected."
   }
 }

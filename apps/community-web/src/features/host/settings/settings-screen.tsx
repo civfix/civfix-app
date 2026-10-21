@@ -70,7 +70,6 @@ function settingsDraftDiffers(draft: SettingsDraft, saved: SettingsDraft): boole
 
 export function SettingsScreen() {
   const { t } = useT("host-settings")
-  const { t: tc } = useT("host-common")
   const api = useApi()
   const qc = useQueryClient()
   const toast = useConsoleToast()

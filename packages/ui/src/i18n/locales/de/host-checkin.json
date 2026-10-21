@@ -79,7 +79,7 @@
     "empty_title": "Alle Angemeldeten sind eingecheckt.",
     "title_count": "Noch nicht eingecheckt ({{count}})",
     "empty_none": "Noch niemand hat sich eingetragen.",
-    "no_match": "Niemand Wartendes passt zu „{{query}}“."
+    "no_match": "Niemand passt zu „{{query}}“"
   },
   "arrivals": {
     "title": "Ankünfte",

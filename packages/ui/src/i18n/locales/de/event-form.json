@@ -65,7 +65,7 @@
     "device_hint": "Dein Gerät steht auf {{deviceZone}}.",
     "search_placeholder": "Zeitzonen suchen",
     "use_device": "Zeitzone meines Geräts verwenden ({{deviceZone}})",
-    "no_match": "Keine Zeitzone passt dazu."
+    "no_match": "Keine Zeitzone passt zu „{{query}}“"
   },
   "error": {
     "date_past": "Wähle heute oder ein späteres Datum.",

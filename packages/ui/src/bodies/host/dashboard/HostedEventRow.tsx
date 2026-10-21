@@ -7,7 +7,7 @@ import type { IconName } from "../../../typography"
 import { Button, IconButton, PopoverMenu, usePopoverAnchor } from "../../../primitives"
 import type { AnchorRect, PopoverMenuItem } from "../../../primitives"
 import { useEventWhen, useLocale, useT } from "../../../i18n"
-import { EventRowFace } from "../../EventRow"
+import { HostedEventFace } from "./HostedEventFace"
 import { formatHoursDisplay } from "../../formatHours"
 import {
   hostedEventActions,
@@ -108,7 +108,7 @@ export const HostedEventRow = memo(function HostedEventRow({
 
   return (
     <>
-      <EventRowFace
+      <HostedEventFace
         title={event.title}
         day={day}
         month={month}

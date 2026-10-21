@@ -65,7 +65,7 @@
     "device_hint": "Tu dispositivo está en {{deviceZone}}.",
     "search_placeholder": "Buscar zonas horarias",
     "use_device": "Usar la zona horaria de mi dispositivo ({{deviceZone}})",
-    "no_match": "Ninguna zona horaria coincide."
+    "no_match": "Ninguna zona horaria coincide con «{{query}}»"
   },
   "error": {
     "date_past": "Elige hoy o una fecha posterior.",

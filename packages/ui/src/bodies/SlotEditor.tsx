@@ -291,12 +291,14 @@ function CapacityStepper({
 
 function SlotTimeBlock({
   draft,
+  position,
   window,
   timeZone,
   eventEndUnsaved,
   onPatch,
 }: {
   draft: SlotDraft
+  position: number
   window: SlotWindowBounds | null
   timeZone: string
   eventEndUnsaved: boolean
@@ -411,6 +413,7 @@ function SlotCard({
 
       <SlotTimeBlock
         draft={draft}
+        position={position}
         window={window}
         timeZone={timeZone}
         eventEndUnsaved={eventEndUnsaved}

@@ -79,7 +79,7 @@
     "empty_title": "Everyone who signed up is checked in.",
     "title_count": "Not checked in ({{count}})",
     "empty_none": "No one has signed up yet.",
-    "no_match": "No one waiting matches “{{query}}”."
+    "no_match": "No people match “{{query}}”"
   },
   "arrivals": {
     "title": "Arrivals",

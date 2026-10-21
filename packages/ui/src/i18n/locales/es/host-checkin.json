@@ -79,7 +79,7 @@
     "empty_title": "Todos los apuntados han entrado.",
     "title_count": "Sin registrar ({{count}})",
     "empty_none": "Nadie se ha apuntado todavía.",
-    "no_match": "Nadie pendiente coincide con «{{query}}»."
+    "no_match": "Nadie coincide con «{{query}}»"
   },
   "arrivals": {
     "title": "Llegadas",

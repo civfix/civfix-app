@@ -68,7 +68,7 @@
     "success_toast": "Sent to moderators"
   },
   "cancel_sheet": {
-    "error": "Could not cancel the event. Try again."
+    "error": "Couldn't cancel the event. Try again."
   },
   "resources_sheet": {
     "error": "Couldn't send your request. Try again.",
