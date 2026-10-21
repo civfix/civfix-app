@@ -126,10 +126,11 @@ export function useConsoleFormat(timeZone?: string): ConsoleFormatters {
   const whenLabel = useCallback(
     (iso: string, override?: string) => {
       const zone = zoneLabel(iso, override)
-      const when = dateTime(iso, override)
+      // The app's event line ("Sun, Oct 25, 8:33 PM"), not the medium date with the year.
+      const when = stamp(iso, override)
       return zone === null ? when : `${when} ${zone}`
     },
-    [dateTime, zoneLabel],
+    [stamp, zoneLabel],
   )
 
   return useMemo(

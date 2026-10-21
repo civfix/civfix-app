@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { render, renderHook, screen } from "@testing-library/react"
 
 vi.mock("@civfix/ui/i18n", async () => {
@@ -24,20 +24,32 @@ function Probe({ timeZone }: { timeZone?: string }) {
 const text = (id: string) => screen.getByTestId(id).textContent
 
 const deviceLabel = new Intl.DateTimeFormat("en", {
-  dateStyle: "medium",
-  timeStyle: "short",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
 }).format(new Date(AT))
 
+// The event line is the app's stamp: weekday, month, day, time, the year only outside the current one.
 describe("useConsoleFormat time zones", () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-10-21T12:00:00.000Z"))
+  })
+  afterAll(() => {
+    vi.useRealTimers()
+  })
+
   it("renders an event instant in the EVENT's zone and names the zone when it differs", () => {
     render(<Probe timeZone="America/Los_Angeles" />)
-    expect(text("when")).toBe("Sep 12, 2026, 10:00 AM PDT")
+    expect(text("when")).toBe("Sat, Sep 12, 10:00 AM PDT")
     expect(text("zone")).toBe("PDT")
   })
 
   it("drops the suffix when the event zone shares the viewer's offset", () => {
     render(<Probe timeZone="US/Eastern" />)
-    expect(text("when")).toBe("Sep 12, 2026, 1:00 PM")
+    expect(text("when")).toBe("Sat, Sep 12, 1:00 PM")
     expect(text("zone")).toBe("none")
   })
 
@@ -54,7 +66,7 @@ describe("useConsoleFormat time zones", () => {
 
   it("lets a list row override the hook's zone per event", () => {
     render(<Probe timeZone="America/Los_Angeles" />)
-    expect(text("override")).toBe("Sep 12, 2026, 12:00 PM CDT")
+    expect(text("override")).toBe("Sat, Sep 12, 12:00 PM CDT")
   })
 })
 
