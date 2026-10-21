@@ -5,7 +5,8 @@
     "none_signed_up": "Noch keine Aufgabe gewählt",
     "none_yet": "Der Gastgeber hat noch keine Aufgaben angelegt.",
     "signed_up_one": "{{count}} in einer Aufgabe",
-    "signed_up_other": "{{count}} in Aufgaben"
+    "signed_up_other": "{{count}} in Aufgaben",
+    "none_signed_up_host": "Noch niemand angemeldet"
   },
   "row": {
     "open": "Frei",
@@ -72,6 +73,9 @@
     "suggest_general_a11y": "„Allgemeine Helfer“ als Namen der ersten Aufgabe verwenden",
     "title_placeholder_first": "z. B. Allgemeine Helfer",
     "remove_last_hint": "Jede Veranstaltung braucht mindestens eine Aufgabe.",
+    "title_label": "Name der Aufgabe",
+    "description_label": "Worum es geht (optional)",
+    "own_time": "Eigene Zeit für diese Aufgabe",
     "split_count_one": "{{count}} Schicht",
     "split_count_other": "{{count}} Schichten"
   },

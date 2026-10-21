@@ -5,9 +5,9 @@
     "denied_title": "You can't manage this event",
     "denied_body": "Only its hosts and team can open host tools.",
     "insights_error_title": "Numbers are unavailable",
-    "insights_error_body": "We could not load this event's numbers. Everything else still works.",
-    "cancel_error": "This event could not be cancelled.",
-    "resources_error": "That request could not be sent.",
+    "insights_error_body": "We couldn't load this event's numbers. Everything else still works.",
+    "cancel_error": "This event couldn't be cancelled.",
+    "resources_error": "That request couldn't be sent.",
     "cancel_ended": "This event has already ended and can't be cancelled."
   },
   "phase": {
@@ -32,12 +32,12 @@
     "registered": "Registered",
     "checked_in": "Checked in",
     "attended": "Attended",
-    "of_capacity": "of {{limit}} seats",
+    "of_capacity": "of {{limit}} spots",
     "of_registered": "of {{limit}} registered",
-    "no_cap": "No limit",
+    "no_cap": "No spot limit",
     "as_of": "As of {{when}}",
     "rate": "{{rate}} showed up",
-    "stale": "Could not refresh just now. These are the last numbers we have."
+    "stale": "Couldn't refresh just now. These are the last numbers we have."
   },
   "shifts": {
     "section": "Sign-up slots",
@@ -70,8 +70,8 @@
   },
   "signups": {
     "title": "Sign-ups",
-    "end_label": "{{seats}} seats so far",
-    "a11y": "Registered seats over the last {{days}} days, {{seats}} today"
+    "end_label": "{{spots}} spots so far",
+    "a11y": "Registered spots over the last {{days}} days, {{spots}} today"
   },
   "by_type": {
     "title": "By ticket type",
@@ -83,7 +83,7 @@
   "arrivals": {
     "title": "Arrivals",
     "caption": "15-minute blocks, relative to the start time.",
-    "label": "{{seats}} at {{offset}}",
+    "label": "{{spots}} at {{offset}}",
     "a11y": "Arrivals in {{buckets}} fifteen-minute blocks around the start time"
   },
   "messages": {
@@ -94,7 +94,8 @@
   "section": {
     "going": "Going ({{count}})",
     "manage": "Manage",
-    "signed_up": "Who had signed up"
+    "signed_up": "Who signed up",
+    "signed_up_count": "Who signed up ({{count}})"
   },
   "row": {
     "share": "Share link",
@@ -104,8 +105,8 @@
     "scan": "Scan tickets",
     "walkup": "Add a walk-up",
     "mark_no_shows": "Mark no-shows",
-    "mark_no_shows_sub_one": "{{count}} seat was never marked",
-    "mark_no_shows_sub_other": "{{count}} seats were never marked",
+    "mark_no_shows_sub_one": "{{count}} spot was never marked",
+    "mark_no_shows_sub_other": "{{count}} spots were never marked",
     "edit": "Edit event",
     "team": "Team",
     "tickets": "Tickets and sign-up page",
@@ -130,9 +131,9 @@
   "no_shows": {
     "cancel": "Cancel",
     "dismiss_a11y": "Close the no-show confirmation",
-    "success_one": "{{count}} seat marked as a no-show.",
-    "success_other": "{{count}} seats marked as no-shows.",
-    "error": "Those seats could not be marked.",
+    "success_one": "{{count}} spot marked as a no-show.",
+    "success_other": "{{count}} spots marked as no-shows.",
+    "error": "Those spots couldn't be marked.",
     "title_one": "Mark {{count}} person as a no-show?",
     "title_other": "Mark {{count}} people as no-shows?",
     "body_one": "They signed up but weren't checked in. This only changes your records.",
@@ -149,7 +150,7 @@
     "cancel": "Cancel",
     "submit": "Add and check in",
     "error": "The walk-up wasn't added. Try again.",
-    "error_forbidden": "You do not have permission to add a walk-up."
+    "error_forbidden": "You don't have permission to add a walk-up."
   },
   "linked_reports_sheet": {
     "title": "Reports this event covers",
@@ -165,10 +166,10 @@
     "error_forbidden": "Only hosts who can manage this event can change its reports."
   },
   "status": {
-    "cancelled": "Cancelled by the host",
+    "cancelled": "Cancelled",
     "starts_in": "Starts in {{span}}",
     "started_ago": "Started {{span}} ago",
-    "ended_ago": "Ended {{span}} ago"
+    "ended_ago": "{{span}} ago"
   },
   "span": {
     "days_one": "{{count}} day",
@@ -179,7 +180,7 @@
     "minutes_other": "{{count}} minutes"
   },
   "facts": {
-    "going_no_limit": "{{count}} going · No limit",
+    "going_no_limit": "{{count}} going · No spot limit",
     "going_of": "{{count}} of {{capacity}} spots taken",
     "waitlist": "{{count}} on the waitlist",
     "checked_in": "{{checked}} of {{registered}} checked in",

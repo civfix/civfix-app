@@ -23,6 +23,8 @@ export interface EventRosterBlockProps {
   canCheckIn?: boolean
   /** Whether arrivals are a thing yet: false before the event starts and once it is cancelled. */
   checkInsMatter?: boolean
+  /** After the event, an unmarked row says "Didn't check in". */
+  ended?: boolean
   enabled?: boolean
 }
 
@@ -30,6 +32,7 @@ export function EventRosterBlock({
   cleanupId,
   canCheckIn = false,
   checkInsMatter = true,
+  ended = false,
   enabled = true,
 }: EventRosterBlockProps) {
   const styles = useStyles()
@@ -114,6 +117,7 @@ export function EventRosterBlock({
           rows={rows}
           slots={slots}
           timeZone={cleanup.data?.timezone ?? undefined}
+          ended={ended}
           canCheckIn={canCheckIn}
           pending={pending}
           onCheckIn={onCheckIn}

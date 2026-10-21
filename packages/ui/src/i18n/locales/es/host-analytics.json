@@ -230,6 +230,7 @@
     "page_views_one": "{{count}} visita",
     "page_views_other": "{{count}} visitas",
     "donations_one": "{{count}} apertura del enlace de donación",
-    "donations_other": "{{count}} aperturas del enlace de donación"
+    "donations_other": "{{count}} aperturas del enlace de donación",
+    "nothing_range": "Nada en este periodo todavía: sin inscripciones, eventos ni horas."
   }
 }

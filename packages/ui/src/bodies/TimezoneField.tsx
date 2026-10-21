@@ -81,7 +81,10 @@ export function TimezoneField({ value, onChange }: TimezoneFieldProps) {
     setOpen(false)
   }
 
-  const choices = value === deviceZone ? rows : [deviceZone, ...rows.filter((zone) => zone !== deviceZone)]
+  // The device's own zone leads the list (it is the likeliest pick), then the selected one, then the rest.
+  const lead = [deviceZone, value].filter((zone, i, all): zone is string => !!zone && all.indexOf(zone) === i)
+  const choices =
+    query.trim() === "" ? [...lead, ...rows.filter((zone) => !lead.includes(zone))] : rows
 
   return (
     <View style={styles.wrap}>

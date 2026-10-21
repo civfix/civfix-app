@@ -28,6 +28,7 @@ import { useConsoleUrlState } from "@/components/console/url-state"
 import { useGate } from "@/components/console/query-state"
 import { LoadingState, StateGate } from "@/components/console/states"
 import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { SectionTabs } from "@/components/console/section-tabs"
 import { ConsoleButton } from "@/components/console/button"
 import {
   FunnelRibbon,
@@ -281,34 +282,27 @@ export function AnalyticsScreen() {
 
   return (
     <div className="flex flex-col gap-token-5">
+      <SectionTabs
+        label={t("tab.label")}
+        value={tab}
+        onChange={(value) => set({ tab: value })}
+        tabs={TABS.map((value) => ({ value, label: t(`tab.${value}`) }))}
+      />
       <div className="flex flex-wrap items-center justify-between gap-token-3">
-        <SegmentedControl
-          label={t("tab.label")}
-          value={tab}
-          onChange={(value) => set({ tab: value })}
-          options={TABS.map((value) => ({ value, label: t(`tab.${value}`) }))}
-        />
-        <div className="flex items-center gap-token-2">
-          {rangeApplies ? (
-            <SegmentedControl
-              size="sm"
-              label={t("range.label")}
-              value={range}
-              onChange={(value) => set({ range: value })}
-              options={RANGES.map((value) => ({ value, label: t(`range.${value}`) }))}
-            />
-          ) : (
-            <p className="text-caption text-console-ink-3">{t("range.whole_event")}</p>
-          )}
-          <ConsoleButton
-            variant="outline"
+        {rangeApplies ? (
+          <SegmentedControl
             size="sm"
-            disabled={!tabQuery.data}
-            onClick={exportCurrent}
-          >
-            {t("export_csv")}
-          </ConsoleButton>
-        </div>
+            label={t("range.label")}
+            value={range}
+            onChange={(value) => set({ range: value })}
+            options={RANGES.map((value) => ({ value, label: t(`range.${value}`) }))}
+          />
+        ) : (
+          <p className="text-caption text-console-ink-3">{t("range.whole_event")}</p>
+        )}
+        <ConsoleButton variant="outline" size="sm" disabled={!tabQuery.data} onClick={exportCurrent}>
+          {t("export_csv")}
+        </ConsoleButton>
       </div>
 
       <StateGate
@@ -372,7 +366,7 @@ function RegistrationTab({
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          {none ? <EmptyLine>{t("registration.empty")}</EmptyLine> : null}
+          {/* "0 signed up" above already says an empty range; the tab adds nothing rather than repeat it. */}
           {!none && seriesHasData(data.series) ? (
             <Card title={t("registration.over_time")}>
               <LineArea

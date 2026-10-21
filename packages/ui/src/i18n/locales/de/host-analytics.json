@@ -230,6 +230,7 @@
     "page_views_one": "{{count}} Seitenaufruf",
     "page_views_other": "{{count}} Seitenaufrufe",
     "donations_one": "{{count}} Spendenlink geöffnet",
-    "donations_other": "{{count}}-mal Spendenlink geöffnet"
+    "donations_other": "{{count}}-mal Spendenlink geöffnet",
+    "nothing_range": "In diesem Zeitraum noch nichts: keine Anmeldungen, Events oder Stunden."
   }
 }

@@ -20,6 +20,7 @@
     "empty_title_past": "No hay eventos pasados",
     "empty_title_all": "Aún no hay eventos",
     "analytics_link": "Estadísticas de todos tus eventos",
+    "analytics_row": "Analíticas",
     "signed_up_one": "{{count}} apuntado",
     "signed_up_other": "{{count}} apuntados"
   }

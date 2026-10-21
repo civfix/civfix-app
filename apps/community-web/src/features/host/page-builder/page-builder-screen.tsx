@@ -224,14 +224,12 @@ export function PageBuilderScreen() {
             ) : null}
           </div>
           <div className="flex items-center gap-token-2">
-            <ConsoleButton
-              variant="outline"
-              size="sm"
-              disabled={save.isPending}
-              onClick={() => saveBlocks()}
-            >
-              {tc("action.save")}
-            </ConsoleButton>
+            {/* Save is offered only with changes; Publish says why it waits instead of sitting greyed out. */}
+            {dirty ? (
+              <ConsoleButton variant="outline" size="sm" disabled={save.isPending} onClick={() => saveBlocks()}>
+                {tc("action.save_changes")}
+              </ConsoleButton>
+            ) : null}
             {published ? (
               <ConsoleButton
                 variant="secondary"
@@ -252,6 +250,9 @@ export function PageBuilderScreen() {
               </ConsoleButton>
             )}
           </div>
+          {!published && !canPublish ? (
+            <p className="w-full text-footnote text-console-ink-2">{t("publish_blocked")}</p>
+          ) : null}
         </section>
 
         <div className="grid gap-token-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -308,7 +309,7 @@ export function PageBuilderScreen() {
                     id="page-add-block"
                     value={addKind}
                     onChange={(event) => setAddKind(event.target.value as EventPageBlockKind)}
-                    className="h-8 rounded-xs border border-console-line bg-console-surface px-token-2 text-footnote text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
+                    className="h-8 rounded-xs border border-console-line-strong bg-console-surface px-token-2 text-footnote text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
                   >
                     {BLOCK_KINDS.map((kind) => (
                       <option key={kind} value={kind} disabled={!canAddBlock(list, kind)}>

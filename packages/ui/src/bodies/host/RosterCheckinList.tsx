@@ -3,11 +3,10 @@ import { View } from "react-native"
 import type { EventRegistrationDTO, EventSlotDTO } from "@civfix/contract"
 import { DELETED_USER_LABEL } from "@civfix/contract"
 import { attendeeDisplayName, lastCheckedInSeat, nextCheckinSeat } from "@civfix/contract/host"
-import { makeThemedStyles, useTheme } from "../../theme"
-import { TextLink, Icon, iconMap } from "../../typography"
+import { timeLabel } from "@civfix/contract/datetime"
 import { Button, PersonRow } from "../../primitives"
 import { joinParts } from "../../primitives/joinParts"
-import { useT } from "../../i18n"
+import { useLocale, useT } from "../../i18n"
 import { SlotGroupHeader } from "../SlotGroupHeader"
 import { rosterListKey } from "../rosterSlotGroups"
 import { rosterCheckinItems, type RosterCheckinItem } from "./rosterListModel"
@@ -20,21 +19,32 @@ const RosterCheckinRow = React.memo(function RosterCheckinRow({
   pending,
   onCheckIn,
   onUndo,
+  timeZone,
+  ended,
 }: {
   row: EventRegistrationDTO
   canCheckIn: boolean
   pending: boolean
+  timeZone: string | undefined
+  ended: boolean
   onCheckIn: (seatId: string) => void
   onUndo: (seatId: string) => void
 }) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("host-common")
+  const { locale } = useLocale()
   const name = attendeeDisplayName(row, NAME_FALLBACKS)
   const checkedIn = row.checkedInAt != null
   const nextSeat = nextCheckinSeat(row)
   const undoSeat = lastCheckedInSeat(row)
+  // Whether they arrived is a word on the person's line, not a lone green glyph: "Checked in 3:12 PM", or,
+  // once the event is over, "Didn't check in".
+  const arrival = checkedIn
+    ? t("roster.checked_in_at", { time: timeLabel(row.checkedInAt as string, locale, timeZone) })
+    : ended && row.waitlistPosition == null
+      ? t("roster.not_checked_in")
+      : null
   const meta = joinParts([
+    arrival,
     row.ticketTypeName ?? null,
     row.seatCount > 1 ? t("roster.seats", { count: row.seatCount }) : null,
     row.kind === "guest" ? t("roster.guest") : null,
@@ -55,20 +65,17 @@ const RosterCheckinRow = React.memo(function RosterCheckinRow({
       meta={meta}
       trailing={
         checkedIn ? (
-          <View style={styles.checkedIn}>
-            <Icon icon={iconMap.UserCheck} size="sm" color={th.colors.success} />
-            {canCheckIn && undoSeat ? (
-              <TextLink
-                variant="footnoteStrong"
-                standalone
-                disabled={pending}
-                onPress={() => onUndo(undoSeat)}
-                accessibilityLabel={t("roster.undo_a11y", { name })}
-              >
-                {t("roster.undo")}
-              </TextLink>
-            ) : null}
-          </View>
+          canCheckIn && undoSeat ? (
+            <Button
+              label={t("roster.undo")}
+              accessibilityLabel={t("roster.undo_a11y", { name })}
+              variant="tertiary"
+              size="compact"
+              edge="end"
+              disabled={pending}
+              onPress={() => onUndo(undoSeat)}
+            />
+          ) : null
         ) : canCheckIn && nextSeat ? (
           <Button
             label={t("roster.check_in")}
@@ -94,13 +101,15 @@ export function useRosterListItems(
 
 export interface RosterRowOptions {
   timeZone: string | undefined
+  /** After the event an unmarked row says "Didn't check in". */
+  ended?: boolean
   canCheckIn: boolean
   pending: boolean
   onCheckIn: (seatId: string) => void
   onUndo: (seatId: string) => void
 }
 
-function rosterItemRenderer({ timeZone, canCheckIn, pending, onCheckIn, onUndo }: RosterRowOptions) {
+function rosterItemRenderer({ timeZone, ended = false, canCheckIn, pending, onCheckIn, onUndo }: RosterRowOptions) {
   return function renderRosterItem({ item }: { item: RosterCheckinItem }) {
     if (item.kind === "slot-header") {
       return (
@@ -124,15 +133,17 @@ function rosterItemRenderer({ timeZone, canCheckIn, pending, onCheckIn, onUndo }
         pending={pending}
         onCheckIn={onCheckIn}
         onUndo={onUndo}
+        timeZone={timeZone}
+        ended={ended}
       />
     )
   }
 }
 
-export function useRosterItemRenderer({ timeZone, canCheckIn, pending, onCheckIn, onUndo }: RosterRowOptions) {
+export function useRosterItemRenderer({ timeZone, ended, canCheckIn, pending, onCheckIn, onUndo }: RosterRowOptions) {
   return useMemo(
-    () => rosterItemRenderer({ timeZone, canCheckIn, pending, onCheckIn, onUndo }),
-    [timeZone, canCheckIn, pending, onCheckIn, onUndo],
+    () => rosterItemRenderer({ timeZone, ended, canCheckIn, pending, onCheckIn, onUndo }),
+    [timeZone, ended, canCheckIn, pending, onCheckIn, onUndo],
   )
 }
 
@@ -146,11 +157,3 @@ export function RosterCheckinList({ rows, slots, ...rowOptions }: RosterCheckinL
   const renderItem = useRosterItemRenderer(rowOptions)
   return <View>{items.map((item) => renderItem({ item }))}</View>
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  checkedIn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-  },
-}))

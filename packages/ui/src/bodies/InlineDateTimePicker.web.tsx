@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTheme, typeScale } from "../theme"
 import { iconMap } from "../typography"
 import { DateTimeFieldRow, fieldRowChrome } from "./DateTimeFieldRow"
@@ -35,6 +35,22 @@ function parseTimeInput(raw: string): { hours: number; minutes: number } | null 
   const match = /^(\d{2}):(\d{2})/.exec(raw)
   if (match === null) return null
   return { hours: Number(match[1]), minutes: Number(match[2]) }
+}
+
+const NATIVE_INPUT_CLASS = "civfix-native-datetime"
+
+/**
+ * The row's own leading glyph opens the picker (`showPicker`), so the browser's trailing calendar/clock icon
+ * is hidden: one glyph per field. A pseudo-element can't be styled inline, hence one injected rule.
+ */
+function useHideNativePickerIcon() {
+  useEffect(() => {
+    if (typeof document === "undefined" || document.getElementById(NATIVE_INPUT_CLASS)) return
+    const tag = document.createElement("style")
+    tag.id = NATIVE_INPUT_CLASS
+    tag.textContent = `.${NATIVE_INPUT_CLASS}::-webkit-calendar-picker-indicator{display:none}`
+    document.head.appendChild(tag)
+  }, [])
 }
 
 function useNativeInputStyle(): React.CSSProperties {
@@ -83,6 +99,7 @@ export function DateFieldRow(props: DateFieldRowProps) {
   const { value, accessibilityLabel, onChange, minDate } = props
   const style = useNativeInputStyle()
   const { ref, open, focused, focusHandlers } = useNativeInput()
+  useHideNativePickerIcon()
 
   // The row draws the focus border (the shared field's 2pt action edge); a ring on the bare input inside
   // it drew a second box around the value.
@@ -96,6 +113,7 @@ export function DateFieldRow(props: DateFieldRowProps) {
         <input
           ref={ref}
           type="date"
+          className={NATIVE_INPUT_CLASS}
           {...focusHandlers}
           value={dateInputValue(value)}
           min={dateInputValue(minDate)}
@@ -116,6 +134,7 @@ export function TimeFieldRow(props: TimeFieldRowProps) {
   const { value, accessibilityLabel, onChange, day, minTime, maxTime, minuteInterval } = props
   const style = useNativeInputStyle()
   const { ref, open, focused, focusHandlers } = useNativeInput()
+  useHideNativePickerIcon()
 
   return (
     <DateTimeFieldRow
@@ -127,6 +146,7 @@ export function TimeFieldRow(props: TimeFieldRowProps) {
         <input
           ref={ref}
           type="time"
+          className={NATIVE_INPUT_CLASS}
           {...focusHandlers}
           step={(minuteInterval ?? TIME_PICKER_MINUTE_INTERVAL) * 60}
           value={timeInputValue(value)}

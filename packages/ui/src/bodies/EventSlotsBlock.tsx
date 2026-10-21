@@ -228,7 +228,9 @@ export function EventSlotsBlock({
               ? t("block.filled", { claimed: summary.claimed, capacity: summary.capacity })
               : summary.claimed > 0
                 ? t("block.signed_up", { count: summary.claimed })
-                : t("block.none_signed_up")}
+                : viewer.actsAsHost
+                  ? t("block.none_signed_up_host")
+                  : t("block.none_signed_up")}
           </Text>
         }
       />

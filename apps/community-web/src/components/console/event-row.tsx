@@ -1,5 +1,8 @@
 "use client"
 
+import type * as React from "react"
+import { ChevronRight } from "lucide-react"
+
 import { cn } from "@/lib/utils"
 
 export interface ConsoleEventRowProps {
@@ -13,6 +16,8 @@ export interface ConsoleEventRowProps {
   place?: string | null
   onPress: () => void
   accessibilityLabel: string
+  /** A control at the row's edge (the day's Check in), beside the face and never inside its button. */
+  trailing?: React.ReactNode
 }
 
 /** Sentence case: the month is a label, not a shout, whatever casing the formatter produced. */
@@ -36,13 +41,15 @@ export function ConsoleEventRow({
   place,
   onPress,
   accessibilityLabel,
+  trailing,
 }: ConsoleEventRowProps) {
   return (
+    <div className="flex min-h-16 w-full items-center gap-token-3 border-b border-console-line last:border-b-0">
     <button
       type="button"
       onClick={onPress}
       aria-label={accessibilityLabel}
-      className="flex min-h-16 w-full items-center gap-token-3 border-b border-console-line py-token-3 text-left transition-colors duration-d1 last:border-b-0 hover:bg-console-surface-alt/60 focus-visible:outline-none focus-visible:shadow-console-ring"
+      className="flex min-w-0 flex-1 items-center gap-token-3 py-token-3 text-left transition-colors duration-d1 hover:bg-console-surface-alt/60 focus-visible:outline-none focus-visible:shadow-console-ring"
     >
       <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-sm border border-console-line">
         <span className="text-caption font-semibold leading-none text-console-ink">{sentenceCase(month)}</span>
@@ -52,7 +59,7 @@ export function ConsoleEventRow({
         <span className="line-clamp-2 text-headline font-semibold text-console-ink">{title}</span>
         <span className="truncate text-footnote tabular-nums text-console-ink-2">
           {lead ? (
-            <span className={cn("font-semibold", leadTone === "danger" ? "text-console-bloom-strong" : "text-console-ink")}>
+            <span className={cn("font-semibold", leadTone === "danger" ? "text-danger" : "text-console-ink")}>
               {lead}
             </span>
           ) : null}
@@ -62,6 +69,9 @@ export function ConsoleEventRow({
         </span>
         {place ? <span className="truncate text-footnote text-console-ink-2">{place}</span> : null}
       </span>
+      {trailing ? null : <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-console-ink-3" />}
     </button>
+    {trailing}
+    </div>
   )
 }

@@ -20,7 +20,7 @@ import { ConsoleButton } from "@/components/console/button"
 import { Chip } from "@/components/console/chips/chip"
 import { Field } from "@/components/console/forms/field"
 import { TextInput } from "@/components/console/forms/inputs"
-import { ChoiceList } from "@/components/console/forms/choice-list"
+import { CheckList, ChoiceList } from "@/components/console/forms/choice-list"
 import { ChipMultiSelect } from "@/components/console/forms/chip-multi-select"
 import { ErrorSummary } from "@/components/console/forms/error-summary"
 import { DraftRestoredBar } from "@/components/console/forms/draft-restored-bar"
@@ -424,7 +424,7 @@ export function BroadcastComposer({ broadcast }: BroadcastComposerProps) {
           {!readOnly ? (
             <ConsoleButton
               size="sm"
-              variant="secondary"
+              variant="outline"
               disabled={persist.isPending}
               onClick={() => {
                 setSubmitCount((count) => count + 1)
@@ -435,10 +435,11 @@ export function BroadcastComposer({ broadcast }: BroadcastComposerProps) {
               {tc("action.save")}
             </ConsoleButton>
           ) : null}
-          {broadcast && gates.send ? (
+          {/* Send is there from the start, waiting with its reason ("Save before sending") under the bar. */}
+          {!readOnly && (broadcast === null || gates.send) ? (
             <ConsoleButton
               size="sm"
-              disabled={send.isPending || unsaved}
+              disabled={broadcast === null || send.isPending || unsaved}
               onClick={() => setConfirmSend(true)}
             >
               <Send aria-hidden className="h-4 w-4" />
@@ -448,9 +449,9 @@ export function BroadcastComposer({ broadcast }: BroadcastComposerProps) {
         </div>
       </div>
 
-      {unsaved || (broadcast && testCapped) ? (
-        <p role="status" className="text-caption text-console-ink-3">
-          {unsaved ? t("composer.save_before_send") : t("composer.test_cap")}
+      {broadcast === null || unsaved || testCapped ? (
+        <p role="status" className="text-footnote text-console-ink-2">
+          {broadcast === null || unsaved ? t("composer.save_before_send") : t("composer.test_cap")}
         </p>
       ) : null}
 
@@ -637,7 +638,11 @@ function AudienceSection({
           (kind) =>
             (kind !== "ticket_types" || ticketTypes.length > 0) &&
             (kind !== "slots" || slots.length > 0),
-        ).map((kind) => ({ value: kind, label: tEnums(`broadcastSegment.${kind}`) }))}
+        ).map((kind) => ({
+          value: kind,
+          label: tEnums(`broadcastSegment.${kind}`),
+          description: t(`audience.${kind}_hint`),
+        }))}
       />
       {draft.audienceKind === "ticket_types" ? (
         <ChipMultiSelect
@@ -682,7 +687,8 @@ function ChannelsSection({
       <h2 className="mb-token-3 text-headline font-semibold text-console-ink">
         {t("composer.channels")}
       </h2>
-      <ChipMultiSelect
+      <CheckList
+        hideLabel
         label={t("composer.channels")}
         values={channels}
         onChange={(values) => patch({ channels: values.filter(isHostChannel) })}

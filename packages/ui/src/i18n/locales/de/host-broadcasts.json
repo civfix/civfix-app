@@ -89,7 +89,7 @@
     "error_body": "Schreibe die Nachricht.",
     "error_audience": "Wähle aus, wer das bekommt.",
     "error_channels": "Wähle mindestens einen Kanal.",
-    "save_before_send": "Speichere deine Änderungen, bevor du diese Nachricht sendest, testest oder planst.",
+    "save_before_send": "Vor dem Senden speichern: Senden, Testen und Planen nutzen die gespeicherte Nachricht.",
     "schedule_not_in_zone": "Diese Uhrzeit gibt es in {{zone}} wegen der Zeitumstellung nicht. Wähle eine andere.",
     "schedule_zone_hint": "Wird zu dieser Uhrzeit in der Zeitzone der Veranstaltung ({{zone}}) gesendet."
   },
@@ -100,7 +100,14 @@
     "waitlist": "Warteliste",
     "checked_in": "Eingecheckt",
     "not_checked_in": "Nicht eingecheckt",
-    "guests_only": "Nur Gäste"
+    "guests_only": "Nur Gäste",
+    "all_registered_hint": "Alle Angemeldeten, auch Gäste.",
+    "ticket_types_hint": "Wer die gewählten Tickettypen hat.",
+    "slots_hint": "Mitglieder in den gewählten Aufgaben (Gäste haben keine).",
+    "waitlist_hint": "Wer auf einen Platz wartet.",
+    "checked_in_hint": "Wer schon da ist.",
+    "not_checked_in_hint": "Angemeldete, die noch nicht da sind.",
+    "guests_only_hint": "Wer sich ohne Konto angemeldet hat."
   },
   "channel": {
     "inapp": "In der App",
@@ -203,6 +210,8 @@
     "preview_label": "Vorschau",
     "empty_body": "Gesendete Ankündigungen erscheinen hier und auf der Event-Seite.",
     "byline_line": "{{name}}, vor {{when}}",
+    "missing_message": "Zum Senden fehlt noch eine Nachricht.",
+    "count_unavailable_note": "Die Empfänger konnten nicht gezählt werden. Die Nachricht geht trotzdem an alle in dieser Gruppe.",
     "count_one": "{{count}} Person",
     "count_other": "{{count}} Personen",
     "send_to_one": "An {{count}} Person senden",

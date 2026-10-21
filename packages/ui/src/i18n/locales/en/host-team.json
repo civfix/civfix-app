@@ -44,7 +44,7 @@
     "confirm_body": "{{name}} becomes {{role}} for this event. You can change it again at any time.",
     "confirm_action": "Change role",
     "error_conflict": "That person's role changed before you did. Reload the team and try again.",
-    "error_forbidden": "You cannot change that person's role on this event.",
+    "error_forbidden": "You can't change that person's role on this event.",
     "hint_cohost": "Runs the event with you: edits the details, the tickets and the page, and sees guest contact details.",
     "hint_coordinator": "Runs the day: the roster, the answers, check-in, the broadcast and the chat. Changes nothing, and never sees an email or a phone number.",
     "hint_staff": "Helps at the door: a contact-free roster and check-in, nothing else."
@@ -52,7 +52,7 @@
   "manage": {
     "error_generic": "That change did not go through. Try again.",
     "error_conflict": "This team changed before you did. Reload it and try again.",
-    "error_forbidden": "You cannot make that change on this event.",
+    "error_forbidden": "You can't make that change on this event.",
     "error_gone": "That person is no longer on this team."
   },
   "invite": {
@@ -75,7 +75,7 @@
     "error_generic": "Couldn't send the invite. Try again.",
     "error_no_account": "No account matches that handle.",
     "error_conflict": "That person is already on the team, or already has an open invite.",
-    "error_forbidden": "That person cannot be invited to this event.",
+    "error_forbidden": "That person can't be invited to this event.",
     "error_rate_limited": "This event has sent too many invites today. Try again tomorrow.",
     "error_invalid": "Check the handle or email address and try again."
   },

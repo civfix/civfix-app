@@ -344,11 +344,11 @@ function HostForm({
         ) : (
           <MissingLine missing={missing} />
         )}
+        {/* While publishing the button keeps its words ("Publishing…"), never a lone spinner in an empty pill. */}
         <Button
           label={create.isPending ? t("publish.pending") : t("publish.label")}
           onPress={onPublish}
-          loading={create.isPending}
-          disabled={!canPublish}
+          disabled={!canPublish || create.isPending}
         />
       </KeyboardPinnedFooter>
     </KeyboardPinnedSurface>

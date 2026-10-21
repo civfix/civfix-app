@@ -20,23 +20,6 @@
     "more_shifts": "{{count}} weitere Schichten in den Host-Werkzeugen",
     "more_shifts_a11y": "Host-Werkzeuge öffnen, um alle {{total}} Schichten von {{title}} zu sehen"
   },
-  "impact": {
-    "section": "Wirkung",
-    "all_time": "Gesamt",
-    "unit_hours": "Freiwilligenstunden",
-    "unit_volunteers": "Freiwillige",
-    "credited_one": "{{count}} gutgeschrieben",
-    "credited_other": "{{count}} gutgeschrieben",
-    "volunteers_one": "{{count}} Freiwilliger",
-    "volunteers_other": "{{count}} Freiwillige",
-    "events_one": "{{count}} Event",
-    "events_other": "{{count}} Events",
-    "showed_up": "{{rate}} erschienen",
-    "came_back": "{{rate}} kamen wieder",
-    "error_title": "Deine Wirkung konnte nicht geladen werden",
-    "error_body": "Wir konnten civfix nicht erreichen. Prüfe deine Verbindung und versuche es erneut.",
-    "retry": "Erneut versuchen"
-  },
   "top_volunteers": {
     "section": "Top-Freiwillige",
     "caption": "Über die Events in dieser Ansicht, gesamt. Nur Hosts sehen diese Liste.",
@@ -150,7 +133,8 @@
     "invite_row_sub": "Eingeladen als {{role}}",
     "section_count": "Team ({{count}})",
     "remove_title": "{{name}} aus der Organisation entfernen?",
-    "remove_body": "Die Person kann keine Events mehr als Organisation veranstalten."
+    "remove_body": "Die Person kann keine Events mehr als Organisation veranstalten.",
+    "you": "Du"
   },
   "state": {
     "signin_title": "Melde dich an, um deine Events zu sehen",

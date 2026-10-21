@@ -1,7 +1,7 @@
 import React, { useCallback } from "react"
 import { View } from "react-native"
 import { eventEndsAtMs, nextEventBoundaryMs, hasEventEnded } from "@civfix/contract/host"
-import { timeLabel } from "@civfix/contract/datetime"
+import { formatEventInstant } from "@civfix/contract/datetime"
 import {
   cleanupHostStanding,
   managesEvent,
@@ -79,7 +79,10 @@ export function HostLogHoursBody({ id }: { id: string }) {
           body={
             endsAt === null
               ? t("hours.not_yet_body")
-              : t("hours.not_yet_body_at", { when: timeLabel(new Date(endsAt).toISOString(), locale, event.timezone ?? undefined) })
+              : t("hours.not_yet_body_at", {
+                  // A day as well as a time: "12:33 AM" alone read as tonight for an event five days out.
+                  when: formatEventInstant(new Date(endsAt).toISOString(), event.timezone ?? null, "short", locale),
+                })
           }
           cta={{ label: t("hours.back_to_tools"), onPress: onClose }}
         />

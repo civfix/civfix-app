@@ -5,7 +5,8 @@
     "none_signed_up": "Aún nadie eligió puesto",
     "none_yet": "El anfitrión aún no ha añadido puestos de inscripción.",
     "signed_up_one": "{{count}} en un puesto",
-    "signed_up_other": "{{count}} en puestos"
+    "signed_up_other": "{{count}} en puestos",
+    "none_signed_up_host": "Nadie se ha inscrito todavía"
   },
   "row": {
     "open": "Disponible",
@@ -72,6 +73,9 @@
     "suggest_general_a11y": "Usar «Voluntariado general» como nombre del primer puesto",
     "title_placeholder_first": "p. ej. Voluntariado general",
     "remove_last_hint": "Todo evento necesita al menos un puesto.",
+    "title_label": "Nombre del puesto",
+    "description_label": "En qué consiste (opcional)",
+    "own_time": "Horario propio para este puesto",
     "split_count_one": "{{count}} turno",
     "split_count_other": "{{count}} turnos"
   },

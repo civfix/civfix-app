@@ -2,10 +2,13 @@
 
 import type { HostedEventDTO, HostedEventsWhen } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
-import { ConsoleEventRow } from "@/components/console/event-row"
+import { hasHostCapability, hostedEventFacts } from "@civfix/ui/data"
 import { useEventWhen, useLocale, useT } from "@civfix/ui/i18n"
+import { ConsoleEventRow } from "@/components/console/event-row"
+import { ConsoleButton } from "@/components/console/button"
 
 import { useConsoleNavigation } from "./console-context"
+import { useConsoleFormat } from "./format"
 
 export const HOSTED_WHENS: readonly HostedEventsWhen[] = ["upcoming", "past", "all"]
 
@@ -33,31 +36,44 @@ export interface HostedEventRowProps {
  */
 export function HostedEventRow({ row, showOrg = false, showWaitlist = false }: HostedEventRowProps) {
   const { t } = useT("host-portfolio")
-  const { t: tEnums } = useT("enums")
   const { locale } = useLocale()
+  const format = useConsoleFormat()
   const { go } = useConsoleNavigation()
   const when = useEventWhen({ scheduledAt: row.startsAt, endsAt: row.endsAt ?? null, timezone: row.timezone ?? null })
   const { day, month } = eventChip(row.startsAt, locale, when.timeZone)
   const time = [when.dow, when.timeWithZone].filter(Boolean).join(" ")
-  const lead = row.status === "upcoming" ? null : tEnums(`eventStatus.${row.status}`)
+  // The same words as the app's row (`hostedEventFacts`): the host's part or the event's state, then the one
+  // number the list is read for.
+  const now = new Date()
+  const ended = Date.parse(row.endsAt ?? row.startsAt) < now.getTime()
+  const facts = hostedEventFacts(row, ended || row.status === "cancelled" ? "past" : "upcoming", now)
+  const lead = facts.lead ? t(facts.lead.key, facts.lead.values) : null
   const fact = [
-    t("list.signed_up", { count: row.registeredCount }),
+    facts.fact ? t(facts.fact.key, { ...facts.fact.values, hours: format.number(facts.hours ?? 0) }) : null,
     showWaitlist && row.waitlistCount > 0 ? t("list.waitlist", { count: row.waitlistCount }) : null,
   ]
     .filter(Boolean)
     .join(" · ")
+  const live = facts.lead?.key === "event-dashboard:events.meta_now" && hasHostCapability(row, "check_in")
   return (
     <ConsoleEventRow
       title={row.title}
       day={day}
       month={month}
       lead={lead}
-      leadTone={row.status === "cancelled" ? "danger" : "default"}
+      leadTone={facts.leadTone}
       time={time}
       fact={fact}
       place={showOrg ? (row.orgName ?? null) : null}
       onPress={() => go({ kind: "event", eventId: row.id, section: "overview" })}
       accessibilityLabel={t("list.open", { title: row.title })}
+      trailing={
+        live ? (
+          <ConsoleButton variant="outline" size="sm" onClick={() => go({ kind: "event", eventId: row.id, section: "checkin" })}>
+            {t("event-dashboard:events.check_in")}
+          </ConsoleButton>
+        ) : undefined
+      }
     />
   )
 }

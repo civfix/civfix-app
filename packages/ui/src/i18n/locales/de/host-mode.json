@@ -34,7 +34,7 @@
     "attended": "Teilgenommen",
     "of_capacity": "von {{limit}} Plätzen",
     "of_registered": "von {{limit}} Angemeldeten",
-    "no_cap": "Kein Limit",
+    "no_cap": "Keine Platzgrenze",
     "as_of": "Stand {{when}}",
     "rate": "{{rate}} sind gekommen",
     "stale": "Gerade nicht aktualisierbar. Das sind die letzten Zahlen, die wir haben."
@@ -94,7 +94,8 @@
   "section": {
     "going": "Dabei ({{count}})",
     "manage": "Verwalten",
-    "signed_up": "Wer angemeldet war"
+    "signed_up": "Wer sich angemeldet hat",
+    "signed_up_count": "Wer sich angemeldet hat ({{count}})"
   },
   "row": {
     "share": "Link teilen",
@@ -165,10 +166,10 @@
     "error_forbidden": "Nur Gastgeber:innen, die dieses Event verwalten dürfen, können seine Meldungen ändern."
   },
   "status": {
-    "cancelled": "Vom Gastgeber abgesagt",
+    "cancelled": "Abgesagt",
     "starts_in": "Beginnt in {{span}}",
     "started_ago": "Seit {{span}}",
-    "ended_ago": "Vor {{span}} beendet"
+    "ended_ago": "vor {{span}}"
   },
   "span": {
     "days_one": "{{count}} Tag",
@@ -179,7 +180,7 @@
     "minutes_other": "{{count}} Minuten"
   },
   "facts": {
-    "going_no_limit": "{{count}} dabei · Kein Limit",
+    "going_no_limit": "{{count}} dabei · Keine Platzgrenze",
     "going_of": "{{count}} von {{capacity}} Plätzen belegt",
     "waitlist": "{{count}} auf der Warteliste",
     "checked_in": "{{checked}} von {{registered}} eingecheckt",

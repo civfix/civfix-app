@@ -40,7 +40,9 @@ export function AllEventsMode({
     <>
       {/* The range's totals as one sentence a host reads, not five tiles to compare. */}
       <Text variant="body" numeric>
-        {[
+        {data.activity.signups === 0 && held.count === 0 && data.activity.hoursTotal === 0
+          ? t("summary.nothing_range")
+          : [
           t("summary.signups", { count: data.activity.signups }),
           t("summary.held", { count: held.count }),
           checkIn === null ? null : t("summary.checked_in", { rate: checkIn }),

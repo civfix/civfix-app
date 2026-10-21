@@ -68,7 +68,7 @@ export function OrgEventsSection() {
           />
         }
       >
-        <div className="overflow-hidden rounded-md bg-console-surface">
+        <div className="max-w-[672px]">
           {rows.map((row) => (
             <HostedEventRow key={row.id} row={row} />
           ))}

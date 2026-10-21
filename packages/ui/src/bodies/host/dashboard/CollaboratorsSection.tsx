@@ -14,6 +14,7 @@ import {
   LIST_LEADING,
   ListRow,
   ModalCardSheet,
+  PersonRow,
   PopoverMenu,
   SectionHeader,
   useToast,
@@ -121,20 +122,15 @@ function MemberRow({
 
   return (
     <>
-      <ListRow
-        leading={
-          <Avatar
-            name={person.name}
-            seed={person.id}
-            photoUrl={person.avatarUrl}
-            gradient={person.avatar ?? null}
-            size={LIST_LEADING}
-          />
-        }
-        title={person.name}
-        titleLines={1}
-        sub={roleLabel}
-        inset="none"
+      <PersonRow
+        person={{
+          id: person.id,
+          name: person.name,
+          handle: person.handle ?? null,
+          avatarUrl: person.avatarUrl ?? null,
+          avatar: person.avatar ?? null,
+        }}
+        meta={person.id === viewerId ? `${roleLabel} · ${t("team.you")}` : roleLabel}
         accessibilityLabel={t("team.open_person_a11y", { name: person.name })}
         onPress={() => onOpenPerson(person.handle ?? person.id)}
         trailing={

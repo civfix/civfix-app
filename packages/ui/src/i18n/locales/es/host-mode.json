@@ -34,7 +34,7 @@
     "attended": "Asistieron",
     "of_capacity": "de {{limit}} plazas",
     "of_registered": "de {{limit}} inscritos",
-    "no_cap": "Sin límite",
+    "no_cap": "Sin límite de lugares",
     "as_of": "A las {{when}}",
     "rate": "{{rate}} asistió",
     "stale": "No se pudo actualizar ahora mismo. Estos son los últimos datos que tenemos."
@@ -94,7 +94,8 @@
   "section": {
     "going": "Van ({{count}})",
     "manage": "Gestionar",
-    "signed_up": "Quiénes se habían inscrito"
+    "signed_up": "Quiénes se inscribieron",
+    "signed_up_count": "Quiénes se inscribieron ({{count}})"
   },
   "row": {
     "share": "Compartir enlace",
@@ -165,10 +166,10 @@
     "error_forbidden": "Solo quienes pueden administrar este evento pueden cambiar sus reportes."
   },
   "status": {
-    "cancelled": "Cancelado por el anfitrión",
+    "cancelled": "Cancelado",
     "starts_in": "Empieza en {{span}}",
     "started_ago": "Empezó hace {{span}}",
-    "ended_ago": "Terminó hace {{span}}"
+    "ended_ago": "hace {{span}}"
   },
   "span": {
     "days_one": "{{count}} día",
@@ -179,7 +180,7 @@
     "minutes_other": "{{count}} minutos"
   },
   "facts": {
-    "going_no_limit": "{{count}} van · Sin límite",
+    "going_no_limit": "{{count}} van · Sin límite de lugares",
     "going_of": "{{count}} de {{capacity}} lugares ocupados",
     "waitlist": "{{count}} en lista de espera",
     "checked_in": "{{checked}} de {{registered}} registrados en la entrada",

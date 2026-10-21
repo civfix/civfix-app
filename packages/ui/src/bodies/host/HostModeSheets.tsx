@@ -85,9 +85,9 @@ export function HostModeSheets({
               onPress={() => onClose("noShows")}
               disabled={markNoShows.isPending}
             />
+            {/* It only changes the host's records, so it is a plain primary, not a destructive act. */}
             <Button
               label={t("no_shows.confirm", { count: unmarked })}
-              variant="destructive"
               onPress={actions.onConfirmNoShows}
               loading={markNoShows.isPending}
             />

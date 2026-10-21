@@ -21,7 +21,7 @@
     "required_error": "This answer is required.",
     "required_summary": "Answer the required questions.",
     "loading": "Loading the questions…",
-    "error": "The questions could not be loaded.",
+    "error": "The questions couldn't be loaded.",
     "required_a11y": "{{prompt}}, required"
   },
   "consent": {
@@ -55,7 +55,7 @@
     "loading": "Loading your ticket…",
     "error_title": "Your ticket didn't load",
     "error_body": "Check your connection and try again.",
-    "no_seats": "This registration has no seats yet.",
+    "no_seats": "This registration has no spots yet.",
     "closed_title": "Sign-ups are closed",
     "closed_body": "This event isn't taking sign-ups any more.",
     "not_yet_open_title": "Sign-ups haven't opened",
@@ -78,7 +78,7 @@
   "calendar": {
     "add": "Add to calendar",
     "error": "Couldn't create a calendar file. Try again.",
-    "unavailable": "Adding to a calendar is not available on this device."
+    "unavailable": "Adding to a calendar isn't available on this device."
   },
   "toast": {
     "registered": "You're going.",
@@ -88,13 +88,13 @@
     "already_registered": "You are already registered for this event.",
     "full": "This event is full.",
     "party_too_large": "That is more people than this ticket type allows.",
-    "sales_closed": "This ticket type is not on sale right now.",
+    "sales_closed": "This ticket type isn't on sale right now.",
     "registration_closed": "Registration for this event is closed.",
     "ticket_type_not_found": "That ticket type is no longer available.",
     "access_code_required": "This ticket type needs an access code.",
-    "access_code_invalid": "That access code is not valid.",
-    "answers_invalid": "Please check your answers and try again.",
-    "banned": "You cannot register for this event.",
+    "access_code_invalid": "That access code isn't valid.",
+    "answers_invalid": "Check your answers and try again.",
+    "banned": "You can't register for this event.",
     "closed": "This event is closed to registration changes.",
     "not_found": "This event is no longer available."
   },

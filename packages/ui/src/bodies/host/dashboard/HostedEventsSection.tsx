@@ -1,6 +1,5 @@
-import React, { useCallback, useMemo } from "react"
+import React, { useMemo } from "react"
 import { View } from "react-native"
-import type { CleanupMemberRole } from "@civfix/contract"
 import { MIN_TOUCH_TARGET, makeThemedStyles } from "../../../theme"
 import { Text, TextLink } from "../../../typography"
 import { EmptyState, SegmentedControl, SkeletonGroup, SkeletonList } from "../../../primitives"
@@ -38,14 +37,8 @@ export function HostedEventsSection({
 }: HostedEventsSectionProps) {
   const styles = useStyles()
   const { t } = useT("event-dashboard")
-  const { t: tEnums } = useT("enums")
   const hosted = eventWindow === "past" ? past : upcoming
   const events = useMemo(() => hostedEventRows(hosted.data?.pages), [hosted.data])
-
-  const roleLabel = useCallback(
-    (role: CleanupMemberRole) => tEnums(`cleanupMemberRole.${role}`),
-    [tEnums],
-  )
 
   return (
     <View style={styles.section}>
@@ -77,7 +70,6 @@ export function HostedEventsSection({
               key={event.id}
               event={event}
               window={eventWindow}
-              roleLabel={roleLabel}
               live={hostedEventPhase(event, now) === "live"}
               now={now}
               onOpen={nav.onOpenEvent}

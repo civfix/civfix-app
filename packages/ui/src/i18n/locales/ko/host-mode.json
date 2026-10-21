@@ -34,7 +34,7 @@
     "attended": "참석",
     "of_capacity": "정원 {{limit}}석 중",
     "of_registered": "등록 {{limit}}명 중",
-    "no_cap": "제한 없음",
+    "no_cap": "인원 제한 없음",
     "as_of": "{{when}} 기준",
     "rate": "{{rate}} 참석",
     "stale": "지금은 새로 고칠 수 없습니다. 마지막으로 받은 수치입니다."
@@ -94,7 +94,8 @@
   "section": {
     "going": "참석 ({{count}})",
     "manage": "관리",
-    "signed_up": "신청했던 사람"
+    "signed_up": "신청한 사람",
+    "signed_up_count": "신청한 사람 ({{count}})"
   },
   "row": {
     "share": "링크 공유",
@@ -162,10 +163,10 @@
     "error_forbidden": "이 이벤트를 관리할 수 있는 주최자만 제보를 바꿀 수 있어요."
   },
   "status": {
-    "cancelled": "주최자가 취소함",
+    "cancelled": "취소됨",
     "starts_in": "{{span}} 후 시작",
     "started_ago": "{{span}} 전 시작",
-    "ended_ago": "{{span}} 전 종료"
+    "ended_ago": "{{span}} 전"
   },
   "span": {
     "days_other": "{{count}}일",

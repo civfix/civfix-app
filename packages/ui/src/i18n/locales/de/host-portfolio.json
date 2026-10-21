@@ -20,6 +20,7 @@
     "empty_title_past": "Keine vergangenen Events",
     "empty_title_all": "Noch keine Events",
     "analytics_link": "Auswertung für alle deine Events",
+    "analytics_row": "Analysen",
     "signed_up_one": "{{count}} angemeldet",
     "signed_up_other": "{{count}} angemeldet"
   }

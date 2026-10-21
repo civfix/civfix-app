@@ -189,20 +189,11 @@ export function OrgOverview() {
           />
         ) : null}
         <div className="min-w-0 flex-1">
-          <p className="text-footnote text-console-ink-2">
-            {[
-              `@${org.slug}`,
-              t("overview.members_count", { count: memberCount }),
-              t(`overview.verification_${status}`),
-              org.myRole ? t(`overview.role_${org.myRole}`) : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
+          {/* The facts (handle, verification, role) are the header's line; the body starts with what it says. */}
           {org.description ? (
-            <p className="mt-token-2 whitespace-pre-line text-body text-console-ink">{org.description}</p>
+            <p className="whitespace-pre-line text-body text-console-ink">{org.description}</p>
           ) : canManage ? (
-            <p className="mt-token-2 text-footnote text-console-ink-2">{t("overview.no_description")}</p>
+            <p className="text-footnote text-console-ink-2">{t("overview.no_description")}</p>
           ) : null}
           {website ? (
             <a

@@ -33,7 +33,9 @@
     "empty": "Todavía no hay nadie con este filtro.",
     "error": "No se pudo cargar la lista.",
     "error_forbidden": "No tienes permiso para hacer eso.",
-    "empty_none": "Nadie se ha apuntado todavía."
+    "empty_none": "Nadie se ha apuntado todavía.",
+    "checked_in_at": "Llegó a las {{time}}",
+    "not_checked_in": "No registró su llegada"
   },
   "state": {
     "loading": "Cargando…",
@@ -55,8 +57,8 @@
   "hours": {
     "not_yet_title": "Podrás registrar horas cuando termine el evento",
     "not_yet_body": "Vuelve cuando termine.",
-    "not_yet_body_at": "Termina a las {{when}}.",
-    "back_to_tools": "Volver a las herramientas",
+    "not_yet_body_at": "Termina el {{when}}.",
+    "back_to_tools": "Volver a Herramientas del anfitrión",
     "denied_title": "No puedes registrar horas en este evento",
     "denied_body": "Pide a un anfitrión que te haga coanfitrión."
   },
@@ -73,7 +75,9 @@
     "open_full_page": "Abrir en una página completa",
     "retry": "Reintentar",
     "save": "Guardar",
-    "undo": "Deshacer"
+    "undo": "Deshacer",
+    "save_changes": "Guardar cambios",
+    "saving": "Guardando…"
   },
   "auth": {
     "signed_out_title": "Inicia sesión para gestionar tus eventos",

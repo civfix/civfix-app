@@ -45,7 +45,7 @@
     "registration_waitlist": "Solo lista de espera"
   },
   "facts": {
-    "no_limit": "Sin límite",
+    "no_limit": "Sin límite de lugares",
     "of_capacity": "{{capacity}} lugares",
     "waitlist": "{{count}} en lista de espera",
     "checked_in": "{{count}} registrados",

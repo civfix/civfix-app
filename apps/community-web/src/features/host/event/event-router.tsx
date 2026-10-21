@@ -28,6 +28,7 @@ import { ConsoleEventProvider, useConsoleNavigation } from "../console-context"
 import { ConsolePageState } from "../console-page-state"
 import { EventStatusLine } from "./event-status-line"
 import { useConsoleFormat } from "../format"
+import { useConsoleRailMode } from "@/components/console/use-media-query"
 
 const OverviewScreen = lazy(() =>
   import("./overview-screen").then((m) => ({ default: m.OverviewScreen })),
@@ -103,6 +104,7 @@ export function EventRouter({ route }: { route: ConsoleRoute }) {
   const viewerId = useAuthState().user?.id ?? null
   const standing = useMemo(() => cleanupHostStanding(event, viewerId), [event, viewerId])
   const section = railSectionForRoute(route)
+  const phoneSection = useConsoleRailMode() === "bottom-tabs" && section !== "overview"
 
   const navItems = useMemo<ConsoleNavItem[]>(() => {
     if (!event) return []
@@ -150,13 +152,22 @@ export function EventRouter({ route }: { route: ConsoleRoute }) {
       activeId={section}
       back={{ label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) }}
       up={
-        section === "overview"
-          ? undefined
-          : { label: t("nav.overview"), href: hrefForRoute({ kind: "event", eventId, section: "overview" }) }
+        route.kind === "broadcast" || route.kind === "broadcast-new"
+          ? { label: t("nav.broadcasts"), href: hrefForRoute({ kind: "broadcasts", eventId }) }
+          : section === "overview"
+            ? undefined
+            : { label: t("nav.overview"), href: hrefForRoute({ kind: "event", eventId, section: "overview" }) }
       }
-      title={event?.title ?? ""}
-      headerActions={<EventSwitcher eventId={eventId} section={section} />}
-      subtitle={event ? <EventStatusLine event={event} whenLabel={format.whenLabel(event.scheduledAt)} /> : undefined}
+      // On a phone a section names itself, with the event as its context; the overview names the event.
+      title={phoneSection && section ? t(`nav.${section}`) : (event?.title ?? "")}
+      headerActions={phoneSection ? undefined : <EventSwitcher eventId={eventId} section={section} />}
+      subtitle={
+        phoneSection
+          ? (event?.title ?? undefined)
+          : event
+            ? <EventStatusLine event={event} whenLabel={format.whenLabel(event.scheduledAt)} />
+            : undefined
+      }
     >
       <StateGate {...gate} onRetry={() => void cleanup.refetch()} skeleton={<LoadingState count={6} />}>
         {event === null ? null : !allowed ? (

@@ -282,14 +282,21 @@ export function HostModeBody({ id }: { id: string }) {
 
         {can.viewRoster ? (
           <View>
-            {/* A cancelled event's sign-ups no longer count as going, but the host still needs to see who they were. */}
+            {/* After the event nobody is "going": the list is who signed up (and, cancelled, no longer counts). */}
             <SectionHeader
-              title={phase === "cancelled" ? t("section.signed_up") : t("section.going", { count: going })}
+              title={
+                phase === "cancelled"
+                  ? t("section.signed_up")
+                  : phase === "ended"
+                    ? t("section.signed_up_count", { count: going })
+                    : t("section.going", { count: going })
+              }
             />
             <EventRosterBlock
               cleanupId={id}
               canCheckIn={can.checkIn && phase === "live"}
               checkInsMatter={phase === "live" || phase === "ended"}
+              ended={phase === "ended"}
             />
           </View>
         ) : null}

@@ -25,8 +25,8 @@ import { ConsoleOrgProvider, orgRoleFlags, useConsoleNavigation } from "../conso
 import { OrgOverview } from "./org-overview"
 import { OrgEventsSection } from "./org-events-section"
 import { MembersScreen } from "./members-screen"
-import { publicOrgPath } from "./org-slug"
 import { SuspendedBanner } from "./suspended-banner"
+import { useConsoleRailMode } from "@/components/console/use-media-query"
 
 const VerificationScreen = lazy(() =>
   import("./verification-screen").then((m) => ({ default: m.VerificationScreen })),
@@ -79,6 +79,7 @@ export function OrgScreen({ orgId, section }: OrgScreenProps) {
 
 
   const allowed = !ORG_MANAGE_SECTIONS.includes(section) || canManage
+  const phoneSection = useConsoleRailMode() === "bottom-tabs" && section !== "overview"
 
   return (
     <ConsoleShell
@@ -90,30 +91,21 @@ export function OrgScreen({ orgId, section }: OrgScreenProps) {
           ? undefined
           : { label: t("nav.overview"), href: hrefForRoute({ kind: "org", orgId, section: "overview" }) }
       }
-      title={org?.name ?? ""}
-      headerActions={
-        <>
-          {org ? (
-            <a
-              href={publicOrgPath(org.slug)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden min-h-9 items-center rounded-sm px-token-2 text-footnote font-semibold text-console-ink underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring md:inline-flex"
-            >
-              {t("header.public_page", { defaultValue: "Public page" })}
-            </a>
-          ) : null}
-          <OrgSwitcher orgId={orgId} section={section} />
-        </>
-      }
+      // On a phone a section names itself, with the organization as its context.
+      title={phoneSection ? t(`nav.${section}`) : (org?.name ?? "")}
+      headerActions={phoneSection ? undefined : <OrgSwitcher orgId={orgId} section={section} />}
       subtitle={
-        org ? (
-          <span>
-            {[`@${org.slug}`, t(`overview.verification_${org.verifiedStatus}`), org.myRole ? t(`overview.role_${org.myRole}`) : null]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        ) : undefined
+        phoneSection
+          ? (org?.name ?? undefined)
+          : org
+            ? (
+                <span>
+                  {[`@${org.slug}`, t(`overview.verification_${org.verifiedStatus}`), org.myRole ? t(`overview.role_${org.myRole}`) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              )
+            : undefined
       }
     >
       <StateGate

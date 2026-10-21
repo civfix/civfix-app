@@ -4,7 +4,7 @@
     "saving": "Saving…",
     "error": {
       "validation": "Some event details aren't valid. Fix them and save again.",
-      "rate_limited": "Too many attempts. Please wait a moment and try again.",
+      "rate_limited": "Too many attempts. Wait a moment and try again.",
       "forbidden": "Only hosts who can manage this event can edit it.",
       "generic": "Changes weren't saved. Check your connection and try again."
     }

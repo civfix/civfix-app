@@ -5,8 +5,15 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * The app's `TextField` outline in DOM (DECISIONS "Form field outlines"): 48pt, a 1px `outline` border (about
+ * 3.5:1, where the separator was 1.3:1 and fields vanished in dark), 2px in the action colour on focus (a 1px
+ * border plus a 1px inset shadow, so nothing shifts), danger when invalid.
+ */
 export const CONSOLE_INPUT_CLASSES =
-  "h-9 w-full rounded-xs border border-console-line bg-console-surface px-token-3 text-body text-console-ink placeholder:text-console-ink-3 transition-shadow duration-d1 focus-visible:outline-none focus-visible:shadow-console-ring disabled:cursor-not-allowed disabled:bg-console-surface-alt disabled:text-console-ink-3"
+  "h-12 w-full rounded-sm border border-console-line-strong bg-console-surface px-token-3 text-body text-console-ink placeholder:text-console-ink-3 transition-shadow duration-d1 focus:outline-none focus:border-action focus:shadow-[inset_0_0_0_1px_var(--action)] disabled:cursor-not-allowed disabled:bg-console-surface-alt disabled:text-console-ink-3"
+
+const INVALID_CLASSES = "border-danger focus:border-danger focus:shadow-[inset_0_0_0_1px_var(--danger)]"
 
 export interface TextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean
@@ -27,7 +34,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
             className={cn(
               CONSOLE_INPUT_CLASSES,
               "pl-8",
-              invalid && "border-console-bloom-strong",
+              invalid && INVALID_CLASSES,
               className,
             )}
             aria-invalid={invalid || undefined}
@@ -39,7 +46,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
     return (
       <input
         ref={ref}
-        className={cn(CONSOLE_INPUT_CLASSES, invalid && "border-console-bloom-strong", className)}
+        className={cn(CONSOLE_INPUT_CLASSES, invalid && INVALID_CLASSES, className)}
         aria-invalid={invalid || undefined}
         {...props}
       />
@@ -60,7 +67,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       className={cn(
         CONSOLE_INPUT_CLASSES,
         "h-auto py-token-2 leading-normal",
-        invalid && "border-console-bloom-strong",
+        invalid && INVALID_CLASSES,
         className,
       )}
       aria-invalid={invalid || undefined}
@@ -95,7 +102,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         className={cn(
           CONSOLE_INPUT_CLASSES,
           "appearance-none pr-8",
-          invalid && "border-console-bloom-strong",
+          invalid && INVALID_CLASSES,
           className,
         )}
         aria-invalid={invalid || undefined}

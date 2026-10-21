@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useState } from "react"
-import type { CleanupMemberRole, HostedEventDTO } from "@civfix/contract"
+import type { HostedEventDTO } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
 import { useTheme } from "../../../theme"
 import { iconMap } from "../../../typography"
@@ -12,12 +12,11 @@ import { formatHoursDisplay } from "../../formatHours"
 import {
   hostedEventActions,
   hostedEventHasActions,
-  hostedEventStatus,
   hostedEventWhen,
-  pastRowMeta,
   type HostedEventActions,
 } from "./dashboardModel"
 import { hasHostCapability } from "../../../data/hooks/host"
+import { hostedEventFacts } from "../../../data/hostedEventFacts"
 
 const CLOSED = "closed"
 
@@ -34,7 +33,6 @@ interface MenuEntry {
 export interface HostedEventRowProps {
   event: HostedEventDTO
   window: HostedEventWindow
-  roleLabel: (role: CleanupMemberRole) => string
   live: boolean
   now: Date
   onOpen: (event: HostedEventDTO) => void
@@ -49,7 +47,6 @@ export interface HostedEventRowProps {
 export const HostedEventRow = memo(function HostedEventRow({
   event,
   window: eventWindow,
-  roleLabel,
   live,
   now,
   onOpen,
@@ -87,42 +84,20 @@ export const HostedEventRow = memo(function HostedEventRow({
     [event],
   )
 
-  const capacity = event.capacity ?? null
-  const past = pastRowMeta(event)
-  const underway = hostedEventStatus(event, now) === "active"
   const when = useEventWhen(hostedEventWhen(event))
   const { day, month } = eventChip(event.startsAt, locale, when.timeZone)
   const time = [when.dow, when.timeWithZone].filter(Boolean).join(" ")
 
-  // The canonical event row, its info line leading with the host's part in it (or that it is running,
-  // or cancelled), then the one number this list is read for: sign-ups before, attendance and hours after.
-  const lead = past.cancelled
-    ? t("events.meta_cancelled")
-    : underway
-      ? t("events.meta_now")
-      : event.myRole === "organizer"
-        ? t("events.role_hosting")
-        : event.myRole
-          ? roleLabel(event.myRole)
-          : null
-  const fact =
-    eventWindow === "past"
-      ? past.hoursToken === "not_logged"
-        ? t("events.meta_hours_not_logged")
-        : past.hoursToken === "hours"
-          ? t("events.meta_hours", { hours: formatHoursDisplay(event.hoursCredited ?? 0, locale) })
-          : past.showedUp
-            ? t("events.meta_showed_up", { checkedIn: event.checkedInCount, registered: event.registeredCount })
-            : null
-      : underway
-        ? t("events.meta_checked_in", { checkedIn: event.checkedInCount, registered: event.registeredCount })
-        : capacity !== null
-          ? t("events.meta_capacity", { registered: event.registeredCount, capacity })
-          : t("events.meta_signed_up", { count: event.registeredCount })
+  // The canonical event row; what it says is shared with the console's row (`hostedEventFacts`).
+  const facts = hostedEventFacts(event, eventWindow, now)
+  const lead = facts.lead ? t(facts.lead.key, facts.lead.values) : null
+  const fact = facts.fact
+    ? t(facts.fact.key, { ...facts.fact.values, hours: formatHoursDisplay(facts.hours ?? 0, locale) })
+    : null
 
   const menuEntries: readonly MenuEntry[] = [
-    { flag: "edit", key: "edit", label: t("events.edit"), icon: "Pencil", action: onEdit },
     { flag: "hostTools", key: "host-tools", label: t("events.host_tools"), icon: "ClipboardList", action: onHostTools },
+    { flag: "edit", key: "edit", label: t("events.edit"), icon: "Pencil", action: onEdit },
     { flag: "chat", key: "chat", label: t("events.open_chat"), icon: "MessageCircle", action: onOpenChat },
     { flag: "announce", key: "announce", label: t("events.announce"), icon: "Megaphone", action: onAnnounce },
     { flag: "duplicate", key: "duplicate", label: t("events.duplicate"), icon: "Copy", action: onDuplicate },
@@ -138,7 +113,7 @@ export const HostedEventRow = memo(function HostedEventRow({
         day={day}
         month={month}
         lead={lead}
-        leadTone={past.cancelled ? "danger" : "default"}
+        leadTone={facts.leadTone}
         time={time}
         fact={fact}
         onPress={open}

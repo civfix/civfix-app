@@ -54,7 +54,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
       activeId="portfolio"
       title={t("title")}
       headerActions={
-        <ConsoleButton size="sm" onClick={openEventCreator}>
+        <ConsoleButton variant="outline" size="sm" onClick={openEventCreator}>
           {t("list.create")}
         </ConsoleButton>
       }
@@ -106,7 +106,8 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
             />
           }
         >
-          <div className="overflow-hidden rounded-md bg-console-surface px-token-4">
+          {/* Flat ruled rows on the ground, as the app's list draws them; no card around the list. */}
+          <div className="max-w-[672px]">
             {rows.map((row) => (
               <HostedEventRow key={row.id} row={row} showOrg showWaitlist />
             ))}
@@ -125,11 +126,9 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
           ) : null}
         </StateGate>
 
-        <p className="text-footnote text-console-ink-2">
-          <a href="/host/analytics/" className="font-semibold text-console-ink underline underline-offset-2">
-            {t("list.analytics_link")}
-          </a>
-        </p>
+        <div className="max-w-[672px]">
+          <SettingRows items={[{ key: "analytics", label: t("list.analytics_row"), href: "/host/analytics/", external: true }]} />
+        </div>
       </section>
 
       {noOrgs ? (

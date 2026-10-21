@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { View, Pressable, Platform, type TextStyle } from "react-native"
+import { View, Pressable, Platform, StyleSheet, type TextStyle } from "react-native"
 import { TextInput } from "../primitives/TextInput"
 import {
   MAX_EVENT_SLOTS,
@@ -25,7 +25,8 @@ import {
 } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { MIN_TOUCH_TARGET } from "../theme/touchTarget"
-import { FilterChip, FILTER_CHIP_HEIGHT } from "../primitives"
+import { Button, PopoverMenu, TextField, Toggle, usePopoverAnchor } from "../primitives"
+import type { AnchorRect } from "../primitives"
 import { useLocale, useT } from "../i18n"
 import {
   addSlotDraft,
@@ -103,12 +104,10 @@ function SlotCardHeader({
   draft,
   index,
   total,
-  focusedField,
-  setFocusedField,
   onPatch,
   onRemove,
   onMove,
-}: SlotFieldFocus & {
+}: {
   draft: SlotDraft
   index: number
   total: number
@@ -125,17 +124,15 @@ function SlotCardHeader({
 
   return (
     <View style={styles.cardHead}>
-      <TextInput
+      {/* The slot's name is an ordinary outlined field with a label, so it reads as editable, not as a heading. */}
+      <TextField
+        containerStyle={styles.titleField}
+        label={t("editor.title_label")}
         value={draft.title}
         onChangeText={(title) => onPatch(draft.key, { title })}
         accessibilityLabel={t("editor.title_a11y", { index: position })}
         placeholder={t(index === 0 ? "editor.title_placeholder_first" : "editor.title_placeholder")}
-        placeholderTextColor={th.colors.text3}
-        selectionColor={th.colors.action}
         maxLength={MAX_SLOT_TITLE}
-        onFocus={() => setFocusedField("title")}
-        onBlur={() => setFocusedField(null)}
-        style={[styles.titleInput, webInputReset, focusedField === "title" ? WEB_FIELD_RING : null]}
       />
       {total > 1 ? (
         <View style={styles.reorder}>
@@ -294,14 +291,12 @@ function CapacityStepper({
 
 function SlotTimeBlock({
   draft,
-  position,
   window,
   timeZone,
   eventEndUnsaved,
   onPatch,
 }: {
   draft: SlotDraft
-  position: number
   window: SlotWindowBounds | null
   timeZone: string
   eventEndUnsaved: boolean
@@ -320,22 +315,14 @@ function SlotTimeBlock({
 
   return (
     <View style={styles.timeBlock}>
-      <View style={styles.timeRow}>
-        <Text variant="captionStrong" style={styles.capacityLabel}>{t("editor.time_label")}</Text>
-        <FilterChip
-          label={t("editor.whole_event")}
-          selected={!timed}
-          onPress={onWholeEvent}
-          accessibilityLabel={t("editor.whole_event_a11y", { index: position })}
+      {/* Whole event or its own hours is one yes/no, so it is a switch, not two ink chips. */}
+      {eventEnd ? (
+        <Toggle
+          label={t("editor.own_time")}
+          value={timed}
+          onValueChange={(next) => (next ? onSetTime() : onWholeEvent())}
         />
-        <FilterChip
-          label={t("editor.set_time")}
-          selected={timed}
-          disabled={eventEnd === null}
-          onPress={onSetTime}
-          accessibilityLabel={t("editor.set_time_a11y", { index: position })}
-        />
-      </View>
+      ) : null}
       {!eventEnd ? (
         <Text variant="caption" style={styles.timeHint}>{t("editor.time_needs_event_end")}</Text>
       ) : eventEndUnsaved && timed ? (
@@ -394,35 +381,23 @@ function SlotCard({
   const eventRange = window && eventEnd ? timeRangeLabel(window.start.toISOString(), eventEnd.toISOString(), locale, timeZone) : ""
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, index > 0 ? styles.cardRule : null]}>
       <SlotCardHeader
         draft={draft}
         index={index}
         total={total}
-        focusedField={focusedField}
-        setFocusedField={setFocusedField}
         onPatch={onPatch}
         onRemove={onRemove}
         onMove={onMove}
       />
 
-      <TextInput
+      <TextField
+        label={t("editor.description_label")}
         value={draft.description}
         onChangeText={(description) => onPatch(draft.key, { description })}
         accessibilityLabel={t("editor.description_a11y", { index: position })}
-        placeholder={t("editor.description_placeholder")}
-        placeholderTextColor={th.colors.text3}
-        selectionColor={th.colors.action}
         multiline
-        numberOfLines={2}
         maxLength={MAX_SLOT_DESCRIPTION}
-        onFocus={() => setFocusedField("description")}
-        onBlur={() => setFocusedField(null)}
-        style={[
-          styles.descriptionInput,
-          webInputReset,
-          focusedField === "description" ? WEB_FIELD_RING : null,
-        ]}
       />
 
       <CapacityStepper
@@ -436,7 +411,6 @@ function SlotCard({
 
       <SlotTimeBlock
         draft={draft}
-        position={position}
         window={window}
         timeZone={timeZone}
         eventEndUnsaved={eventEndUnsaved}
@@ -527,51 +501,56 @@ export function SlotEditor({
     onPatch(first.key, { title: t("editor.suggest_general") })
   }, [onPatch, t, value])
 
+  const [splitOpen, setSplitOpen] = useState(false)
+  const [splitRect, setSplitRect] = useState<AnchorRect | null>(null)
+  const { ref: splitAnchorRef, measure: measureSplit } = usePopoverAnchor(setSplitRect)
   const claimedById = claimedBySlotId(existing)
   const removedClaimed = removedClaimedCount(existing, value)
   const offeredSplits = splitCounts(eventWindow, value, shiftTitle)
+  // One quiet action that offers the shift counts in a menu, instead of three more pills on the form.
   const splitRow =
-    eventWindow !== null ? (
+    eventWindow !== null && offeredSplits.length > 0 ? (
       <View style={styles.splitRow}>
-        <Text variant="captionStrong" style={styles.capacityLabel}>{t("editor.split_label")}</Text>
-        {SHIFT_SPLIT_COUNTS.map((count) => (
-          <FilterChip
-            key={count}
-            label={t("editor.split_count", { count })}
-            selected={false}
-            selection="action"
-            disabled={!offeredSplits.includes(count)}
-            onPress={() => onSplit(count)}
-            accessibilityLabel={t("editor.split_count_a11y", { count })}
+        <View ref={splitAnchorRef} collapsable={false}>
+          <Button
+            variant="tertiary"
+            size="compact"
+            edge="start"
+            label={t("editor.split_label")}
+            onPress={() => {
+              measureSplit()
+              setSplitOpen(true)
+            }}
           />
-        ))}
+        </View>
+        <PopoverMenu
+          visible={splitOpen}
+          anchorRect={splitRect}
+          onClose={() => setSplitOpen(false)}
+          items={SHIFT_SPLIT_COUNTS.filter((count) => offeredSplits.includes(count)).map((count) => ({
+            key: String(count),
+            label: t("editor.split_count", { count }),
+            onPress: () => {
+              setSplitOpen(false)
+              onSplit(count)
+            },
+          }))}
+        />
       </View>
     ) : null
 
   if (value.length === 0) {
     return (
       <View style={styles.list}>
-        <Pressable
-          onPress={onAdd}
-          accessibilityRole="button"
+        <Button
+          variant="secondary"
+          size="compact"
+          icon={iconMap.Plus}
+          label={t("editor.add_first")}
           accessibilityLabel={t("editor.add_first_a11y")}
-          {...focusRingProps}
-          style={(state) => [
-            styles.addRow,
-            webCursorPointer,
-            webTransition,
-            webHover(state) ? styles.addRowHovered : null,
-            state.pressed ? styles.pressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.ClipboardList} size="md" color={th.colors.text3} />
-          <Text variant="body" style={styles.addRowText} numberOfLines={1}>
-            {t("editor.add_first")}
-          </Text>
-          <View style={styles.addBtn}>
-            <Icon icon={iconMap.Plus} size="md" color={th.colors.onAction} />
-          </View>
-        </Pressable>
+          onPress={onAdd}
+          style={styles.addFirst}
+        />
         {splitRow}
       </View>
     )
@@ -581,12 +560,13 @@ export function SlotEditor({
     <View style={styles.list}>
       {value.every(isBlankSlotDraft) ? (
         <View style={styles.suggestRow}>
-          <FilterChip
+          <Button
+            variant="tertiary"
+            size="compact"
+            edge="start"
             label={t("editor.suggest_general")}
-            selected={false}
-            selection="action"
-            onPress={onSuggestGeneral}
             accessibilityLabel={t("editor.suggest_general_a11y")}
+            onPress={onSuggestGeneral}
           />
         </View>
       ) : null}
@@ -644,6 +624,9 @@ const useStyles = makeThemedStyles((t) => ({
   list: {
     gap: t.space["2"],
   },
+  addFirst: {
+    alignSelf: "flex-start",
+  },
   suggestRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -675,17 +658,20 @@ const useStyles = makeThemedStyles((t) => ({
   },
 
   card: {
-    gap: t.space["2"],
-    padding: t.space["3"],
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
+    gap: t.space["3"],
+    paddingVertical: t.space["3"],
+  },
+  cardRule: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: t.colors.separator,
+  },
+  titleField: {
+    flex: 1,
   },
   cardHead: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
+    alignItems: "flex-end",
+    gap: t.space["1"],
   },
   titleInput: {
     flex: 1,

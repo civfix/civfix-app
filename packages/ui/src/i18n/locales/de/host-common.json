@@ -33,7 +33,9 @@
     "empty": "Zu diesem Filter passt noch niemand.",
     "error": "Die Teilnehmerliste konnte nicht geladen werden.",
     "error_forbidden": "Dazu hast du keine Berechtigung.",
-    "empty_none": "Noch niemand hat sich eingetragen."
+    "empty_none": "Noch niemand hat sich eingetragen.",
+    "checked_in_at": "Eingecheckt {{time}}",
+    "not_checked_in": "Nicht eingecheckt"
   },
   "state": {
     "loading": "Wird geladen…",
@@ -55,7 +57,7 @@
   "hours": {
     "not_yet_title": "Stunden kannst du nach dem Event eintragen",
     "not_yet_body": "Komm zurück, wenn es vorbei ist.",
-    "not_yet_body_at": "Es endet um {{when}}.",
+    "not_yet_body_at": "Es endet am {{when}}.",
     "back_to_tools": "Zurück zu den Gastgeber-Tools",
     "denied_title": "Du kannst für dieses Event keine Stunden eintragen",
     "denied_body": "Bitte einen Gastgeber, dich zum Co-Gastgeber zu machen."
@@ -73,7 +75,9 @@
     "open_full_page": "Als ganze Seite öffnen",
     "retry": "Erneut versuchen",
     "save": "Speichern",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "save_changes": "Änderungen speichern",
+    "saving": "Wird gespeichert…"
   },
   "auth": {
     "signed_out_title": "Melde dich an, um deine Events zu verwalten",

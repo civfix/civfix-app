@@ -10,7 +10,6 @@ import { useT } from "@civfix/ui/i18n"
 import { useGate } from "@/components/console/query-state"
 import { EmptyState, LoadingState, StateGate } from "@/components/console/states"
 import { ConsoleButton } from "@/components/console/button"
-import { QRow } from "@/components/console/qrow"
 import { Select } from "@/components/console/forms/inputs"
 import { ConfirmModal } from "@/components/console/overlay/confirm-modal"
 import { useConsoleToast } from "@/components/console/overlay/toast"
@@ -24,6 +23,7 @@ import { InviteMemberDrawer } from "./invite-member-drawer"
 import type { InvitableRole } from "./invite-member-drawer"
 import { PendingInvites } from "./pending-invites"
 import { suspendedForbiddenCopy } from "./org-copy"
+import { ConsolePersonRow } from "@/components/console/person-row"
 
 export const SETTABLE_ORG_ROLES = ["admin", "member"] as const satisfies readonly InvitableRole[]
 
@@ -159,21 +159,19 @@ export function MembersScreen() {
           }
         >
           {rows.map((member) => (
-            <QRow
+            <ConsolePersonRow
               key={member.person.id}
-              title={member.person.name}
-              ident={member.person.handle ? `@${member.person.handle}` : undefined}
-              sub={t("members.role_joined", {
-                role: t(`enums:organizationMemberRole.${member.role}`),
-                when: format.date(member.joinedAt),
-              })}
-              chips={
-                member.person.id === viewerId ? (
-                  <span className="text-caption text-console-ink-3">
-                    {t("members.you", { defaultValue: "You" })}
-                  </span>
-                ) : null
-              }
+              className="px-token-4"
+              person={member.person}
+              meta={[
+                t("members.role_joined", {
+                  role: t(`enums:organizationMemberRole.${member.role}`),
+                  when: format.date(member.joinedAt),
+                }),
+                member.person.id === viewerId ? t("members.you", { defaultValue: "You" }) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               trailing={
                 canChangeRole(member) || (member.canRemove && canManage) ? (
                   <span className="flex items-center gap-token-2">
@@ -183,7 +181,7 @@ export function MembersScreen() {
                           name: member.person.name,
                           defaultValue: `Change role for ${member.person.name}`,
                         })}
-                        className="h-8 w-32"
+                        className="h-9 w-32"
                         value={member.role}
                         disabled={setRole.isPending || isSuspended}
                         title={isSuspended ? suspendedForbiddenCopy(t) : undefined}

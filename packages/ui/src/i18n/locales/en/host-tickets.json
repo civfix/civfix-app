@@ -44,7 +44,7 @@
     "salesClosesAt": "Available until",
     "ticketTypeIds": "Order",
     "sales_zone_hint": "Times are in the event's time zone ({{zone}}).",
-    "sales_time_not_in_zone": "That time does not exist in {{zone}} because the clocks change. Pick another time."
+    "sales_time_not_in_zone": "That time doesn't exist in {{zone}} because the clocks change. Pick another time."
   },
   "visibility": {
     "public": "Public",

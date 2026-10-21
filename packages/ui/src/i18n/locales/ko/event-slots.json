@@ -4,7 +4,8 @@
     "filled": "{{capacity}}자리 중 {{claimed}}자리 찼어요",
     "none_signed_up": "아직 고른 역할이 없어요",
     "none_yet": "주최자가 아직 신청 역할을 추가하지 않았습니다.",
-    "signed_up_other": "{{count}}명 역할 선택"
+    "signed_up_other": "{{count}}명 역할 선택",
+    "none_signed_up_host": "아직 신청한 사람이 없어요"
   },
   "row": {
     "open": "모집 중",
@@ -66,6 +67,9 @@
     "suggest_general_a11y": "첫 번째 역할 이름으로 '일반 자원봉사' 사용",
     "title_placeholder_first": "예: 일반 자원봉사",
     "remove_last_hint": "모든 행사에는 역할이 최소 하나 필요합니다.",
+    "title_label": "역할 이름",
+    "description_label": "하는 일 (선택)",
+    "own_time": "이 역할의 시간 정하기",
     "split_count_other": "{{count}}교대"
   },
   "error": {

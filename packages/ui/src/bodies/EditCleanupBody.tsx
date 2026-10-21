@@ -81,6 +81,9 @@ function EditForm({ cleanup }: { cleanup: CleanupDTO }) {
   const { t: tForm } = useT("event-form")
   const update = useUpdateCleanup()
   const [form, setForm] = useState<CleanupFormValue>(() => formFromCleanup(cleanup))
+  // Save changes waits for a change: the form as first seeded, compared by value.
+  const [seededForm] = useState(() => JSON.stringify(formFromCleanup(cleanup)))
+  const changed = JSON.stringify(form) !== seededForm
   // The cover the form was seeded from. A refetch mid-edit must not turn an untouched cover field into
   // a change: compared against a newer URL, the seeded null would send a delete of a co-host's cover.
   const [seededCoverUrl] = useState(() => cleanup.coverUrl ?? null)
@@ -223,8 +226,7 @@ function EditForm({ cleanup }: { cleanup: CleanupDTO }) {
         <Button
           label={update.isPending ? t("save.saving") : t("save.button")}
           onPress={onSave}
-          loading={update.isPending}
-          disabled={!canSave}
+          disabled={!canSave || !changed || update.isPending}
         />
       </KeyboardPinnedFooter>
     </KeyboardPinnedSurface>

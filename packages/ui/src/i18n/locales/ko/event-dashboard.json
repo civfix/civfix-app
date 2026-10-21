@@ -20,23 +20,6 @@
     "more_shifts": "호스트 도구에 {{count}}개 교대 더 있음",
     "more_shifts_a11y": "호스트 도구를 열어 {{title}}의 교대 {{total}}개 모두 보기"
   },
-  "impact": {
-    "section": "성과",
-    "all_time": "전체 기간",
-    "unit_hours": "봉사 시간",
-    "unit_volunteers": "참여자",
-    "credited_one": "{{count}}명 인정",
-    "credited_other": "{{count}}명 인정",
-    "volunteers_one": "{{count}}명 참여",
-    "volunteers_other": "{{count}}명 참여",
-    "events_one": "이벤트 {{count}}개",
-    "events_other": "이벤트 {{count}}개",
-    "showed_up": "{{rate}} 참석",
-    "came_back": "{{rate}} 재참여",
-    "error_title": "성과를 불러오지 못했습니다",
-    "error_body": "civfix에 연결하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.",
-    "retry": "다시 시도"
-  },
   "top_volunteers": {
     "section": "우수 참여자",
     "caption": "이 화면의 이벤트 전체 기간 기준입니다. 호스트에게만 보입니다.",
@@ -150,7 +133,8 @@
     "invite_row_sub": "{{role}}(으)로 초대",
     "section_count": "팀 ({{count}})",
     "remove_title": "{{name}} 님을 단체에서 내보낼까요?",
-    "remove_body": "더 이상 단체 이름으로 이벤트를 열 수 없어요."
+    "remove_body": "더 이상 단체 이름으로 이벤트를 열 수 없어요.",
+    "you": "나"
   },
   "state": {
     "signin_title": "로그인하고 주최하는 이벤트를 보세요",

@@ -207,21 +207,24 @@ export function HostAnnounceBody({ id }: { id: string }) {
       </ScrollView>
 
       <KeyboardPinnedFooter style={styles.footer}>
+        {/* The line over Send always says why it is waiting or what it will do: an unknown count never holds
+            a ready announcement back, it only changes what the line says. */}
         {errorText ? (
           <Text variant="footnote" style={styles.error} accessibilityRole="alert">
             {errorText}
           </Text>
         ) : (
-          <Text variant="footnote" style={styles.caption}>
-            {count === 0 ? t("announce.nobody_note") : t("announce.channels_note")}
+          <Text variant="footnote" style={styles.caption} accessibilityLiveRegion="polite">
+            {!announcementReady(body)
+              ? t("announce.missing_message")
+              : recipients.isError
+                ? t("announce.count_unavailable_note")
+                : count === 0
+                  ? t("announce.nobody_note")
+                  : t("announce.channels_note")}
           </Text>
         )}
-        <Button
-          label={sendLabel}
-          onPress={submit}
-          loading={create.isPending}
-          disabled={!ready || !canBroadcast || recipients.isError}
-        />
+        <Button label={sendLabel} onPress={submit} loading={create.isPending} disabled={!ready || !canBroadcast} />
       </KeyboardPinnedFooter>
     </KeyboardPinnedSurface>
   )

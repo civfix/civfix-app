@@ -28,6 +28,7 @@ import {
   zonedFieldPatch,
 } from "../format"
 import type { ZonedFieldPatch } from "../format"
+import { SaveBar } from "@/components/console/save-bar"
 
 const REMINDER_OFFSETS = [60, 180, 1440, 2880, 10080] as const
 
@@ -126,6 +127,13 @@ export function SettingsScreen() {
   const zoneNames = useInputZoneNames(zone, [opensAt, closesAt], event.scheduledAt)
   const currentWindow = { registrationOpensAt: opensAt, registrationClosesAt: closesAt }
   const windowPatch = zonedFieldPatch(savedWindow, currentWindow, zone)
+
+  const dirty =
+    (settingsDraftDiffers(
+      { visibility, opensAt, closesAt, donationUrl, reminders, organizationId },
+      settingsDraftFrom(event, zone),
+    ) ||
+      replyTo.trim() !== "")
 
   const save = useMutation({
     mutationFn: ({
@@ -363,11 +371,6 @@ export function SettingsScreen() {
         ) : null}
       </section>
 
-      <div className="flex justify-end">
-        <ConsoleButton disabled={save.isPending} onClick={onSave}>
-          {tc("action.save")}
-        </ConsoleButton>
-      </div>
 
       {event.status === "cancelled" ? null : (
         <section className="flex flex-col items-start gap-token-1">
@@ -390,6 +393,7 @@ export function SettingsScreen() {
         onCancel={() => setConfirmCancel(false)}
         onConfirm={(payload) => cancelEvent.mutate(payload.reason)}
       />
+      <SaveBar visible={dirty || save.isPending} busy={save.isPending} onSave={onSave} />
     </div>
   )
 }

@@ -116,13 +116,14 @@ export function AcceptInviteScreen({ token: routeToken }: AcceptInviteScreenProp
     <ConsolePageState
       title={t("accept.heading")}
       body={t("accept.body")}
+      // The app's pair order (TeamInviteSheet): the way out first, the commitment last.
       actions={[
+        { label: t("accept.not_now"), onPress: leave },
         {
           label: accept.isPending ? tc("action.loading") : t("accept.action"),
           onPress: () => accept.mutate(),
           variant: "primary",
         },
-        { label: t("accept.not_now"), onPress: leave },
       ]}
     />
   )

@@ -1,6 +1,7 @@
 import React from "react"
 import type { GetEventAnalyticsResponse } from "@civfix/contract"
 import { Text } from "../../../typography"
+import { useTheme } from "../../../theme"
 import { SectionCard } from "../../../primitives"
 import { useT } from "../../../i18n"
 import {
@@ -86,6 +87,7 @@ export function SingleEventMode({
  */
 function KpiLine({ data }: { data: GetEventAnalyticsResponse }) {
   const { t } = useT("host-analytics")
+  const th = useTheme()
   const checkIn = ratePercent(data.rates.checkIn)
   const pre = data.phase === "upcoming"
   const views = data.kpis.pageViews ?? 0
@@ -95,16 +97,24 @@ function KpiLine({ data }: { data: GetEventAnalyticsResponse }) {
     signups === null ? t("kpi.not_enough") : t("summary.signups", { count: signups }),
     views > 0 ? t("summary.page_views", { count: views }) : null,
     pre
-      ? t("summary.after_event")
+      ? null
       : checkIn === null
         ? null
         : t("summary.checked_in_of", { checkedIn: wholeEventCheckedIn(data) ?? 0, signups: signups ?? 0, rate: checkIn }),
     pre ? null : t("summary.hours", { hours: Math.round(data.kpis.hoursTotal ?? 0), count: data.kpis.hoursVolunteers ?? 0 }),
     donations > 0 ? t("summary.donations", { count: donations }) : null,
   ].filter(Boolean)
+  // The facts on one line; what is still to come is a separate line, not one more fact after a middot.
   return (
-    <Text variant="body" numeric>
-      {lines.join(" · ")}
-    </Text>
+    <>
+      <Text variant="body" numeric>
+        {lines.join(" · ")}
+      </Text>
+      {pre ? (
+        <Text variant="footnote" color={th.colors.text2}>
+          {t("summary.after_event")}
+        </Text>
+      ) : null}
+    </>
   )
 }

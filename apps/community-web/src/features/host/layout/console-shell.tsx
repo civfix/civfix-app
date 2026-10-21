@@ -72,6 +72,7 @@ export function ConsoleShell({
             subtitle={subtitle}
             actions={headerActions}
             back={railMode === "bottom-tabs" ? (up ?? back) : undefined}
+            compact={railMode === "bottom-tabs"}
             extra={headerExtra}
           />
           <main

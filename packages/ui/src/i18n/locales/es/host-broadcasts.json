@@ -89,7 +89,7 @@
     "error_body": "Escribe el mensaje.",
     "error_audience": "Elige quién lo recibe.",
     "error_channels": "Elige al menos un canal.",
-    "save_before_send": "Guarda los cambios antes de enviar, probar o programar este mensaje.",
+    "save_before_send": "Guarda antes de enviar: enviar, probar y programar usan el mensaje guardado.",
     "schedule_not_in_zone": "Esa hora no existe en {{zone}} por el cambio de horario. Elige otra hora.",
     "schedule_zone_hint": "Se envía a esta hora en la zona horaria del evento ({{zone}})."
   },
@@ -100,7 +100,14 @@
     "waitlist": "Lista de espera",
     "checked_in": "Registrados",
     "not_checked_in": "Sin registrar",
-    "guests_only": "Solo invitados"
+    "guests_only": "Solo invitados",
+    "all_registered_hint": "Todas las personas inscritas, invitados incluidos.",
+    "ticket_types_hint": "Quienes tienen los tipos de entrada que elijas.",
+    "slots_hint": "Miembros en los puestos que elijas (los invitados no tienen puesto).",
+    "waitlist_hint": "Quienes esperan un lugar.",
+    "checked_in_hint": "Quienes ya llegaron.",
+    "not_checked_in_hint": "Inscritos que aún no han llegado.",
+    "guests_only_hint": "Quienes se inscribieron sin cuenta."
   },
   "channel": {
     "inapp": "En la app",
@@ -203,6 +210,8 @@
     "preview_label": "Vista previa",
     "empty_body": "Los anuncios que envíes aparecen aquí y en la página del evento.",
     "byline_line": "{{name}}, hace {{when}}",
+    "missing_message": "Para enviar, añade un mensaje.",
+    "count_unavailable_note": "No se pudo contar a quién le llega. Igual llega a todas las personas de este grupo.",
     "count_one": "{{count}} persona",
     "count_other": "{{count}} personas",
     "send_to_one": "Enviar a {{count}} persona",

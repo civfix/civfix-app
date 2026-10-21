@@ -32,6 +32,7 @@ import { useConsoleErrors } from "../error-copy"
 import { useConsoleFormat } from "../format"
 import { invalidateEvent } from "../console-invalidate"
 import { INVITE_IDENTIFIER_MAX, normalizeInviteIdentifier } from "../org/org-invites"
+import { ConsolePersonRow } from "@/components/console/person-row"
 
 interface PendingRoleChange {
   userId: string
@@ -152,10 +153,11 @@ export function TeamScreen() {
           }
         >
           {(team.data?.members ?? []).map((member) => (
-            <QRow
+            <ConsolePersonRow
               key={member.person.id}
-              title={member.person.name}
-              sub={
+              className="px-token-4"
+              person={member.person}
+              meta={
                 member.joinedAt
                   ? t("members.role_joined", {
                       role: te(`cleanupMemberRole.${member.role}`),
@@ -167,7 +169,7 @@ export function TeamScreen() {
                 member.canChangeRole && member.role !== "organizer" ? (
                   <Select
                     aria-label={t("role.change_a11y", { name: member.person.name })}
-                    className="h-8 w-32"
+                    className="h-9 w-32"
                     value={member.role}
                     disabled={setRoleFor.isPending}
                     onChange={(event) =>

@@ -81,7 +81,7 @@
     "totals": "Messaging",
     "recipients": "Recipients",
     "unsubscribes": "Unsubscribes",
-    "no_tracking": "civfix does not track opens or clicks, so there is nothing here to report.",
+    "no_tracking": "civfix doesn't track opens or clicks, so there is nothing here to report.",
     "by_channel": "By channel",
     "by_channel_a11y": "Sent, failed and suppressed by channel",
     "sent": "Sent",
@@ -158,7 +158,7 @@
     "none": "none",
     "suppression_k": "Suppression threshold (k)",
     "note": "Note",
-    "k_note": "Blank cells are hidden because the group is smaller than {{k}} people. A blank is not a zero.",
+    "k_note": "Blank cells are hidden because the group is smaller than {{k}} people. A blank isn't a zero.",
     "day": "Day",
     "registrations": "Registrations",
     "cumulative": "Cumulative",
@@ -230,6 +230,7 @@
     "page_views_one": "{{count}} page view",
     "page_views_other": "{{count}} page views",
     "donations_one": "{{count}} donation link open",
-    "donations_other": "{{count}} donation link opens"
+    "donations_other": "{{count}} donation link opens",
+    "nothing_range": "Nothing in this range yet: no sign-ups, events or hours."
   }
 }

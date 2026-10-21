@@ -32,7 +32,8 @@ export function ConsolePageState({
   children?: ReactNode
 }) {
   return (
-    <DetailShell onBack={() => window.location.assign("/")}>
+    // DetailShell's own chrome (onboarding's standalone header at integration) is the way out; no back of ours.
+    <DetailShell>
       <PageState
         title={title}
         body={body}

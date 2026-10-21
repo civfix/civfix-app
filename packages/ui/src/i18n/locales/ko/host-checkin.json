@@ -26,7 +26,9 @@
     "forbidden_other": "체크인 {{count}}건을 전송하지 못했습니다. 더 이상 체크인 권한이 없습니다.",
     "discarded_other": "체크인 {{count}}건을 전송하지 못해 삭제했습니다.",
     "held_other": "체크인 {{count}}건이 아직 대기 중입니다. 다시 로그인하면 완료됩니다.",
-    "dismiss": "닫기"
+    "dismiss": "닫기",
+    "forbidden_one": "{{count}} check-in couldn't be replayed: you no longer have check-in access.",
+    "discarded_one": "{{count}} check-in couldn't be sent and was discarded."
   },
   "result": {
     "checked_in_title": "체크인 완료",
