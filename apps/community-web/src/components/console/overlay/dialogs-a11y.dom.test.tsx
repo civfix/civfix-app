@@ -41,7 +41,7 @@ describe("ConfirmModal", () => {
     const heading = screen.getByRole("heading", { name: "Remove 3 attendees?" })
     expect(dialog.getAttribute("aria-labelledby")).toBe(heading.id)
     expect(dialog.hasAttribute("aria-label")).toBe(false)
-    expect(describedText(dialog)).toBe("This cannot be undone. They will be emailed.")
+    expect(describedText(dialog)).toBe("They will be emailed. This cannot be undone.")
   })
 
   it("carries no description when there is no banner or body", () => {

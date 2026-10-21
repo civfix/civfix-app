@@ -1,6 +1,5 @@
 "use client"
 
-import { CircleAlert, Info, TriangleAlert } from "lucide-react"
 import { useId, useRef, useState } from "react"
 import type { ReactNode, RefObject } from "react"
 import { createPortal } from "react-dom"
@@ -36,21 +35,12 @@ export interface ConfirmModalProps {
   className?: string
 }
 
-const SEVERITY_STYLES: Record<ConfirmSeverity, { banner: string; icon: typeof Info }> = {
-  neutral: {
-    banner: "bg-console-sky-soft text-console-sky-strong border-console-sky-strong/30",
-    icon: Info,
-  },
-  warn: {
-    banner: "bg-console-sun-soft text-console-sun-strong border-console-sun-strong/40",
-    icon: CircleAlert,
-  },
-  danger: {
-    banner: "bg-console-bloom-soft text-console-bloom-strong border-console-bloom-strong/30",
-    icon: TriangleAlert,
-  },
-}
-
+/**
+ * The console's twin of the app's `ConfirmSheet` (DECISIONS "One confirm"): the question, one line of
+ * consequence (a "can't be undone" banner is read as part of that line, not as a tinted box), then the way back
+ * first and the act last, compact and right-aligned; a warning or a danger is a destructive act. It stays a DOM
+ * dialog because the console is a DOM surface with its own focus trap.
+ */
 export function ConfirmModal(props: ConfirmModalProps) {
   const { open, onCancel } = props
   const panelRef = useRef<HTMLDivElement>(null)
@@ -87,9 +77,7 @@ function ConfirmPanel({
   const bannerId = useId()
   const bodyId = useId()
 
-  const styles = SEVERITY_STYLES[severity]
-  const BannerIcon = styles.icon
-  const describedBy = [banner ? bannerId : null, body ? bodyId : null].filter(Boolean).join(" ")
+  const describedBy = [body ? bodyId : null, banner ? bannerId : null].filter(Boolean).join(" ")
   const confirmDisabled =
     Boolean(busy) ||
     (agreement ? !agreed : false) ||
@@ -114,22 +102,14 @@ function ConfirmPanel({
           <h2 id={titleId} className="text-title3 font-semibold text-console-ink">
             {title}
           </h2>
-          {banner ? (
-            <div
-              className={cn(
-                "flex items-start gap-token-2 rounded-sm border p-token-3 text-footnote font-normal",
-                styles.banner,
-              )}
-            >
-              <BannerIcon aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-              <div id={bannerId} className="min-w-0">
-                {banner}
-              </div>
+          {body ? (
+            <div id={bodyId} className="text-footnote text-console-ink-2">
+              {body}
             </div>
           ) : null}
-          {body ? (
-            <div id={bodyId} className="text-body text-console-ink-2">
-              {body}
+          {banner ? (
+            <div id={bannerId} className="text-footnote text-console-ink-2">
+              {banner}
             </div>
           ) : null}
           {scopeSummary ? (
@@ -175,7 +155,7 @@ function ConfirmPanel({
             {cancelLabel ?? t("action.cancel")}
           </ConsoleButton>
           <ConsoleButton
-            variant={severity === "danger" ? "destructive" : "primary"}
+            variant={severity === "neutral" ? "primary" : "destructive"}
             size="sm"
             disabled={confirmDisabled}
             onClick={() => onConfirm({ reason: reason.trim() || undefined })}
