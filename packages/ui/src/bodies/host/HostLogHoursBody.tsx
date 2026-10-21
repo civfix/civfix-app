@@ -13,6 +13,7 @@ import {
 } from "../../data"
 import { useLocale, useT } from "../../i18n"
 import { EmptyState } from "../../primitives"
+import { iconMap } from "../../typography"
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
 import { LogHoursEditor } from "../LogHoursEditor"
@@ -60,6 +61,7 @@ export function HostLogHoursBody({ id }: { id: string }) {
       <View style={styles.fill}>
         <EmptyState
           variant="detail"
+          icon={iconMap.Lock}
           title={t("hours.denied_title")}
           body={t("hours.denied_body")}
           cta={{ label: t("state.open_event"), onPress: () => useNavStore.getState().push({ kind: "cleanup", id }) }}

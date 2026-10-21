@@ -9,7 +9,7 @@
     "notify_a11y_on": "Notifying you of updates",
     "notify_a11y_off": "Notify me of updates",
     "host_event": "Host an event",
-    "mark_resolved": "Mark resolved",
+    "mark_resolved": "Resolve",
     "reopen": "Reopen",
     "mark_resolved_a11y": "Mark this report as resolved",
     "reopen_a11y": "Reopen this report"

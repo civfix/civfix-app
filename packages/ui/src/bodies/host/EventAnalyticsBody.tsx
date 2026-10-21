@@ -2,7 +2,7 @@ import React, { useState } from "react"
 import { View } from "react-native"
 import type { AnalyticsRange } from "@civfix/contract"
 import { makeThemedStyles } from "../../theme"
-import { Text } from "../../typography"
+import { Text, iconMap } from "../../typography"
 import type { AnchorRect } from "../../primitives"
 import { Button, EmptyState, PopoverMenu, SegmentedControl, usePopoverAnchor } from "../../primitives"
 import { useMeasuredWidth } from "../../charts"
@@ -212,6 +212,7 @@ export function EventAnalyticsBody({ id }: { id: string }) {
       <View style={styles.fill}>
         <EmptyState
           variant="detail"
+          icon={iconMap.Lock}
           title={t("state.denied_title")}
           body={t("state.denied_body")}
           {...(picked ? { cta: { label: t("host-common:state.open_event"), onPress: () => useNavStore.getState().push({ kind: "cleanup", id: picked }) } } : {})}

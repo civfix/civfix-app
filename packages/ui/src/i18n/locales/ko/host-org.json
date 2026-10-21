@@ -24,7 +24,7 @@
   "breadcrumb": {
     "events": "주최 이벤트"
   },
-  "not_found_title": "단체를 찾을 수 없습니다",
+  "not_found_title": "이 단체를 볼 수 없습니다",
   "not_found_body": "이 단체가 존재하지 않거나, 더 이상 구성원이 아닙니다.",
   "nav": {
     "events": "행사",
@@ -320,9 +320,9 @@
     "hours_label": "봉사 시간",
     "share": "공유",
     "donate": "기부",
-    "not_found_title": "단체를 찾을 수 없습니다",
+    "not_found_title": "이 단체를 볼 수 없습니다",
     "not_found_body": "이름이 바뀌었거나 삭제되었을 수 있습니다.",
-    "back_to_map": "지도로 가기",
+    "back_to_map": "지도로 돌아가기",
     "error_title": "이 단체를 불러올 수 없습니다",
     "error_body": "연결을 확인한 뒤 다시 시도하세요."
   },

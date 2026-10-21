@@ -2,7 +2,7 @@
   "breadcrumb": {
     "events": "Events you host"
   },
-  "not_found_title": "Event not found",
+  "not_found_title": "This event isn't available",
   "not_found_body": "The link may be wrong, or the event was deleted.",
   "no_access_title": "Your role can't open this section",
   "no_access_body": "Ask a host to change your role.",
@@ -18,7 +18,6 @@
     "settings": "Settings"
   },
   "details": {
-    "when_range": "{{start}} – {{end}}",
     "no_address": "No address set"
   },
   "page": {

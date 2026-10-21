@@ -2,7 +2,7 @@
   "breadcrumb": {
     "events": "주최 이벤트"
   },
-  "not_found_title": "이벤트를 찾을 수 없어요",
+  "not_found_title": "이 이벤트를 볼 수 없습니다",
   "not_found_body": "링크가 잘못됐거나 이벤트가 삭제됐을 수 있어요.",
   "no_access_title": "이 역할로는 이 영역을 열 수 없어요",
   "no_access_body": "주최자에게 역할 변경을 요청하세요.",
@@ -18,7 +18,6 @@
     "settings": "설정"
   },
   "details": {
-    "when_range": "{{start}} – {{end}}",
     "no_address": "주소가 없습니다"
   },
   "page": {

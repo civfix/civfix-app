@@ -2,11 +2,13 @@
 
 import { useCallback, useMemo } from "react"
 import {
+  eventWhenLabel,
   isoFromDatetimeLocal,
   isValidTimeZone,
   safeDateFormat,
   sameOffsetAt,
   zoneShortName,
+  type EventWhenInput,
 } from "@civfix/contract/datetime"
 import { useLocale, useViewerTimeZone } from "@civfix/ui/i18n"
 
@@ -22,6 +24,8 @@ export interface ConsoleFormatters {
   dayShort: (iso: string, timeZone?: string) => string
   zoneLabel: (iso: string, timeZone?: string) => string | null
   whenLabel: (iso: string, timeZone?: string) => string
+  /** An event's when, exactly as the app's event page says it: "Sun, Oct 25 · 8:33 PM – Mon 12:33 AM". */
+  eventWhen: (event: EventWhenInput) => string
 }
 
 /** The visible "no value" mark; JSX should render `EmptyValue`, which also names it for readers. */
@@ -133,9 +137,14 @@ export function useConsoleFormat(timeZone?: string): ConsoleFormatters {
     [stamp, zoneLabel],
   )
 
+  const eventWhen = useCallback(
+    (event: EventWhenInput) => eventWhenLabel(event, { locale, viewerTimeZone }),
+    [locale, viewerTimeZone],
+  )
+
   return useMemo(
-    () => ({ locale, number, percent, date, dateTime, stamp, time, dayShort, zoneLabel, whenLabel }),
-    [locale, number, percent, date, dateTime, stamp, time, dayShort, zoneLabel, whenLabel],
+    () => ({ locale, number, percent, date, dateTime, stamp, time, dayShort, zoneLabel, whenLabel, eventWhen }),
+    [locale, number, percent, date, dateTime, stamp, time, dayShort, zoneLabel, whenLabel, eventWhen],
   )
 }
 

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, screen } from "@testing-library/react"
 import type { CleanupDTO } from "@civfix/contract"
+import { eventWhenLabel } from "@civfix/contract/datetime"
 
 vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
@@ -42,10 +43,15 @@ afterEach(() => {
 })
 
 describe("OverviewScreen details", () => {
-  it("joins the event's start and end through a translatable range, not a bare en dash", () => {
-    renderOverview({ endsAt: "2026-09-20T19:00:00.000Z" })
-    const when = screen.getByText(/details\.when_range\(/)
-    expect(when.textContent).not.toContain("–")
+  // The console says an event's when exactly as the app's event page does (the shared contract formatter).
+  it("prints the event's when as the app's event line", () => {
+    const event = { scheduledAt: "2026-09-20T16:00:00.000Z", endsAt: "2026-09-20T19:00:00.000Z" }
+    renderOverview(event)
+    const expected = eventWhenLabel(
+      { ...event, timezone: null },
+      { locale: "en", viewerTimeZone: "UTC" },
+    )
+    expect(screen.getByText(expected)).toBeTruthy()
   })
 
   it("leaves the registration window to Settings and links there, instead of a details line", () => {

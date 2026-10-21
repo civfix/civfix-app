@@ -274,6 +274,7 @@ export function EditCleanupBody({ id }: { id: string }) {
       <View style={styles.stateFill}>
         <EmptyState
           variant="detail"
+          icon={iconMap.Lock}
           title={t("denied.title")}
           body={t("denied.body")}
           cta={{ label: t("denied.open_event"), onPress: () => useNavStore.getState().push({ kind: "cleanup", id }) }}

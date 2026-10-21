@@ -36,9 +36,7 @@ export function OverviewScreen() {
         .join(" · ")
     : null
 
-  const when = event.endsAt
-    ? t("details.when_range", { start: format.stamp(event.scheduledAt), end: format.time(event.endsAt) })
-    : format.stamp(event.scheduledAt)
+  const when = format.eventWhen(event)
 
   const items: SettingRowItem[] = [
     ...(can("view_roster")

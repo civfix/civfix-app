@@ -27,7 +27,7 @@
   "breadcrumb": {
     "events": "Tus eventos"
   },
-  "not_found_title": "Organización no encontrada",
+  "not_found_title": "Esta organización no está disponible",
   "not_found_body": "Esta organización no existe o ya no eres miembro de ella.",
   "nav": {
     "events": "Eventos",
@@ -328,9 +328,9 @@
     "hours_label": "horas de voluntariado",
     "share": "Compartir",
     "donate": "Donar",
-    "not_found_title": "Organización no encontrada",
+    "not_found_title": "Esta organización no está disponible",
     "not_found_body": "Puede que se haya renombrado o eliminado.",
-    "back_to_map": "Ir al mapa",
+    "back_to_map": "Volver al mapa",
     "error_title": "No se pudo cargar esta organización",
     "error_body": "Revisa tu conexión e inténtalo de nuevo."
   },

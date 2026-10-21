@@ -141,7 +141,13 @@ export {
   useRevokeEventTeamInvite,
 } from "./hooks/host"
 export { useHostedEventsAnalytics } from "./hooks/dashboard"
-export { actableOrganizations, useMyOrganizations, useOrganization } from "./hooks/orgs"
+export {
+  actableOrganizations,
+  organizationEventRows,
+  useMyOrganizations,
+  useOrganization,
+  useOrganizationEvents,
+} from "./hooks/orgs"
 export { uploadMedia } from "./uploadMedia"
 export type { UploadProgress } from "./uploadMedia"
 export { fetchApproximateLocation } from "./fetchApproximateLocation"

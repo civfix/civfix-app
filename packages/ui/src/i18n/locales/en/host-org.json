@@ -27,7 +27,7 @@
   "breadcrumb": {
     "events": "Events you host"
   },
-  "not_found_title": "Organization not found",
+  "not_found_title": "This organization isn't available",
   "not_found_body": "This organization doesn't exist, or you aren't a member of it.",
   "nav": {
     "events": "Events",
@@ -328,9 +328,9 @@
     "hours_label": "volunteer hours",
     "share": "Share",
     "donate": "Donate",
-    "not_found_title": "Organization not found",
+    "not_found_title": "This organization isn't available",
     "not_found_body": "It may have been renamed or removed.",
-    "back_to_map": "Go to the map",
+    "back_to_map": "Back to map",
     "error_title": "Couldn't load this organization",
     "error_body": "Check your connection and try again."
   },

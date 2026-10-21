@@ -2,7 +2,7 @@
   "breadcrumb": {
     "events": "Deine Events"
   },
-  "not_found_title": "Event nicht gefunden",
+  "not_found_title": "Dieses Event ist nicht verfügbar",
   "not_found_body": "Der Link ist vielleicht falsch, oder das Event wurde gelöscht.",
   "no_access_title": "Deine Rolle kann diesen Bereich nicht öffnen",
   "no_access_body": "Bitte einen Gastgeber, deine Rolle zu ändern.",
@@ -18,7 +18,6 @@
     "settings": "Einstellungen"
   },
   "details": {
-    "when_range": "{{start}} – {{end}}",
     "no_address": "Keine Adresse hinterlegt"
   },
   "page": {
