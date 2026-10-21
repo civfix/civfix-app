@@ -17,7 +17,8 @@
   "placeholder": {
     "pick_date": "Elige una fecha",
     "pick_time": "Elige una hora",
-    "pick_end_time": "Elige una hora de fin"
+    "pick_end_time": "Elige una hora de fin",
+    "pick_date_time": "Elige una fecha y una hora"
   },
   "value": {
     "end_next_day": "{{time}} (día siguiente)",

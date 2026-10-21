@@ -18,6 +18,7 @@ import type { Translate } from "@civfix/ui/i18n"
 import { fieldErrorsFrom } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
 import { Chip } from "@/components/console/chips/chip"
+import { DateTimeField } from "@/components/console/forms/date-time-field"
 import { Field } from "@/components/console/forms/field"
 import { TextInput } from "@/components/console/forms/inputs"
 import { CheckList, ChoiceList } from "@/components/console/forms/choice-list"
@@ -733,12 +734,7 @@ function ScheduleSection({
         hint={zoneHint ? t("composer.schedule_zone_hint", { zone: zoneHint }) : undefined}
         error={error}
       >
-        <TextInput
-          id="broadcast-schedule"
-          type="datetime-local"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
+        <DateTimeField id="broadcast-schedule" value={value} onChange={onChange} />
       </Field>
       <ConsoleButton
         size="sm"

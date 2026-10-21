@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useTheme, typeScale } from "../theme"
+import React, { useCallback, useMemo, useRef, useState } from "react"
+import { useTheme } from "../theme"
 import { iconMap } from "../typography"
 import { DateTimeFieldRow, fieldRowChrome } from "./DateTimeFieldRow"
 import { InlineDateTimePickerLayout } from "./InlineDateTimePicker.shared"
@@ -37,38 +37,27 @@ function parseTimeInput(raw: string): { hours: number; minutes: number } | null 
   return { hours: Number(match[1]), minutes: Number(match[2]) }
 }
 
-const NATIVE_INPUT_CLASS = "civfix-native-datetime"
-
-/**
- * The row's own leading glyph opens the picker (`showPicker`), so the browser's trailing calendar/clock icon
- * is hidden: one glyph per field. A pseudo-element can't be styled inline, hence one injected rule.
- */
-function useHideNativePickerIcon() {
-  useEffect(() => {
-    if (typeof document === "undefined" || document.getElementById(NATIVE_INPUT_CLASS)) return
-    const tag = document.createElement("style")
-    tag.id = NATIVE_INPUT_CLASS
-    tag.textContent = `.${NATIVE_INPUT_CLASS}::-webkit-calendar-picker-indicator{display:none}`
-    document.head.appendChild(tag)
-  }, [])
-}
+// iOS Safari zooms the page into a focused input whose font is below 16px, an invisible one included.
+const IOS_NO_ZOOM_FONT_SIZE = 16
 
 function useNativeInputStyle(): React.CSSProperties {
   const th = useTheme()
   return useMemo(
     () => ({
-      flex: 1,
-      minWidth: 0,
-      outline: "none",
-      appearance: "none",
-      background: "transparent",
-      border: "none",
+      position: "absolute",
+      top: 0,
+      left: 0,
+      width: "100%",
+      height: "100%",
+      margin: 0,
       padding: 0,
+      border: "none",
+      opacity: 0,
+      // Clicks fall through to the row, whose press opens the picker; the input itself stays reachable by
+      // Tab and by a screen reader, which is how the field keeps keyboard and assistive access.
+      pointerEvents: "none",
       colorScheme: th.scheme,
-      color: th.colors.text,
-      fontFamily: typeScale.body.fontFamily,
-      fontSize: typeScale.body.fontSize,
-      lineHeight: `${typeScale.body.lineHeight}px`,
+      fontSize: IOS_NO_ZOOM_FONT_SIZE,
     }),
     [th],
   )
@@ -81,10 +70,9 @@ function useNativeInput() {
     () => ({ onFocus: () => setFocused(true), onBlur: () => setFocused(false) }),
     [],
   )
-  const open = useCallback(() => {
+  const showPicker = useCallback(() => {
     const input = ref.current
     if (input === null) return
-    input.focus()
     try {
       input.showPicker?.()
     } catch {
@@ -92,29 +80,40 @@ function useNativeInput() {
       // landed on the input, which still opens from the keyboard or a direct click.
     }
   }, [])
-  return { ref, open, focused, focusHandlers }
+  const open = useCallback(() => {
+    ref.current?.focus()
+    showPicker()
+  }, [showPicker])
+  // The input is invisible, so its segments can't be edited by sight: Enter or Space opens the picker
+  // instead, the same as a press on the row.
+  const onKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key !== "Enter" && event.key !== " ") return
+      event.preventDefault()
+      showPicker()
+    },
+    [showPicker],
+  )
+  return { ref, open, focused, focusHandlers, onKeyDown }
 }
 
 export function DateFieldRow(props: DateFieldRowProps) {
   const { value, accessibilityLabel, onChange, minDate } = props
   const style = useNativeInputStyle()
-  const { ref, open, focused, focusHandlers } = useNativeInput()
-  useHideNativePickerIcon()
+  const { ref, open, focused, focusHandlers, onKeyDown } = useNativeInput()
 
-  // The row draws the focus border (the shared field's 2pt action edge); a ring on the bare input inside
-  // it drew a second box around the value.
   return (
     <DateTimeFieldRow
       icon={iconMap.Calendar}
       {...fieldRowChrome(props)}
       focused={focused}
       onPress={open}
-      valueSlot={
+      nativeControl={
         <input
           ref={ref}
           type="date"
-          className={NATIVE_INPUT_CLASS}
           {...focusHandlers}
+          onKeyDown={onKeyDown}
           value={dateInputValue(value)}
           min={dateInputValue(minDate)}
           aria-label={accessibilityLabel}
@@ -133,8 +132,7 @@ export function DateFieldRow(props: DateFieldRowProps) {
 export function TimeFieldRow(props: TimeFieldRowProps) {
   const { value, accessibilityLabel, onChange, day, minTime, maxTime, minuteInterval } = props
   const style = useNativeInputStyle()
-  const { ref, open, focused, focusHandlers } = useNativeInput()
-  useHideNativePickerIcon()
+  const { ref, open, focused, focusHandlers, onKeyDown } = useNativeInput()
 
   return (
     <DateTimeFieldRow
@@ -142,12 +140,12 @@ export function TimeFieldRow(props: TimeFieldRowProps) {
       {...fieldRowChrome(props)}
       focused={focused}
       onPress={open}
-      valueSlot={
+      nativeControl={
         <input
           ref={ref}
           type="time"
-          className={NATIVE_INPUT_CLASS}
           {...focusHandlers}
+          onKeyDown={onKeyDown}
           step={(minuteInterval ?? TIME_PICKER_MINUTE_INTERVAL) * 60}
           value={timeInputValue(value)}
           min={timeInputValue(minTime)}

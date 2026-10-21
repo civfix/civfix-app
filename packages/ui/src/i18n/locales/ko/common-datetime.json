@@ -17,7 +17,8 @@
   "placeholder": {
     "pick_date": "날짜 선택",
     "pick_time": "시간 선택",
-    "pick_end_time": "종료 시간 선택"
+    "pick_end_time": "종료 시간 선택",
+    "pick_date_time": "날짜와 시간 선택"
   },
   "value": {
     "end_next_day": "{{time}} (다음 날)",

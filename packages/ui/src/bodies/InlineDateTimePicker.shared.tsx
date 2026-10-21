@@ -34,12 +34,15 @@ export function InlineDateTimePickerLayout({
   const { t: tForm } = useT("event-form")
   const { locale } = useLocale()
 
+  const today = todayInZone(timeZone)
+  // The app's day format ("Sun, Oct 25"), the year only outside the current one (DECISIONS "Absolute time
+  // stamps"); both Dates are form carriers, so their calendar fields already read in the event's zone.
   const dateValue = date
     ? date.toLocaleDateString(locale, {
         weekday: "short",
         month: "short",
         day: "numeric",
-        year: "numeric",
+        ...(date.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
       })
     : null
   const timeValue = time
@@ -54,9 +57,8 @@ export function InlineDateTimePickerLayout({
   const timeText = timeValue ?? t("placeholder.pick_time")
   const endText = endClock === null ? t("placeholder.pick_end_time") : endClock
 
-  const earliestDate = minDate ?? todayInZone(timeZone)
-  const startFloor =
-    date !== null && sameDay(date, todayInZone(timeZone)) ? nowClockInZone(timeZone) : null
+  const earliestDate = minDate ?? today
+  const startFloor = date !== null && sameDay(date, today) ? nowClockInZone(timeZone) : null
 
   // Date on its own line, then start and end side by side: the end already follows the start (+2 h), so a
   // row of duration chips was a second way to set one value.

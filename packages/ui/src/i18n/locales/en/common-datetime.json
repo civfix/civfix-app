@@ -17,7 +17,8 @@
   "placeholder": {
     "pick_date": "Pick a date",
     "pick_time": "Pick a time",
-    "pick_end_time": "Pick an end time"
+    "pick_end_time": "Pick an end time",
+    "pick_date_time": "Pick a date and time"
   },
   "value": {
     "end_next_day": "{{time}} (next day)",

@@ -10,6 +10,7 @@ import { useT } from "@civfix/ui/i18n"
 
 import { fieldErrorsFrom } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
+import { DateTimeField } from "@/components/console/forms/date-time-field"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, Select } from "@/components/console/forms/inputs"
 import { ChoiceList } from "@/components/console/forms/choice-list"
@@ -207,12 +208,7 @@ export function SettingsScreen() {
               optional
               error={fields.registrationOpensAt}
             >
-              <TextInput
-                id="settings-opens"
-                type="datetime-local"
-                value={opensAt}
-                onChange={(event) => setOpensAt(event.target.value)}
-              />
+              <DateTimeField id="settings-opens" value={opensAt} onChange={setOpensAt} />
             </Field>
             <Field
               label={t("registration.closes")}
@@ -220,12 +216,7 @@ export function SettingsScreen() {
               optional
               error={fields.registrationClosesAt}
             >
-              <TextInput
-                id="settings-closes"
-                type="datetime-local"
-                value={closesAt}
-                onChange={(event) => setClosesAt(event.target.value)}
-              />
+              <DateTimeField id="settings-closes" value={closesAt} onChange={setClosesAt} />
             </Field>
           </div>
           {zoneNames.hint ? (

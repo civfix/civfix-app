@@ -16,6 +16,7 @@ import { useT } from "@civfix/ui/i18n"
 import { Drawer } from "@/components/console/overlay/drawer"
 import { useConsoleToast } from "@/components/console/overlay/toast"
 import { ConsoleButton } from "@/components/console/button"
+import { DateTimeField } from "@/components/console/forms/date-time-field"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, TextArea } from "@/components/console/forms/inputs"
 import { ChoiceList } from "@/components/console/forms/choice-list"
@@ -262,11 +263,10 @@ export function TicketTypeDrawer({ eventId, ticketType, open, onClose }: TicketT
             optional
             error={submitCount > 0 ? fieldErrors.salesOpensAt : undefined}
           >
-            <TextInput
+            <DateTimeField
               id="ticket-opens"
-              type="datetime-local"
               value={draft.salesOpensAt}
-              onChange={(event) => patch({ salesOpensAt: event.target.value })}
+              onChange={(salesOpensAt) => patch({ salesOpensAt })}
             />
           </Field>
           <Field
@@ -276,11 +276,10 @@ export function TicketTypeDrawer({ eventId, ticketType, open, onClose }: TicketT
             optional
             error={submitCount > 0 ? fieldErrors.salesClosesAt : undefined}
           >
-            <TextInput
+            <DateTimeField
               id="ticket-closes"
-              type="datetime-local"
               value={draft.salesClosesAt}
-              onChange={(event) => patch({ salesClosesAt: event.target.value })}
+              onChange={(salesClosesAt) => patch({ salesClosesAt })}
             />
           </Field>
         </div>

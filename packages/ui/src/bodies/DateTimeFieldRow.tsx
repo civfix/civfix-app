@@ -18,12 +18,16 @@ export interface DateTimeFieldRowProps {
   accessibilityLabel: string
   label?: string | undefined
   placeholder?: boolean
-  valueSlot?: React.ReactNode
+  /**
+   * A web date or time input laid invisibly over the row: it owns focus and the accessible name, while the
+   * row keeps showing the formatted value, since the browser's own field renders "mm/dd/yyyy".
+   */
+  nativeControl?: React.ReactNode
   trailing?: React.ReactNode
   suffix?: string | null
   error?: string | null
   spaced?: boolean
-  /** The value slot holds the focus (a web date or time input): the row draws the field's focus border. */
+  /** The native control holds the focus: the row draws the field's focus border. */
   focused?: boolean
   onPress?: (() => void) | undefined
 }
@@ -34,7 +38,7 @@ export function DateTimeFieldRow({
   accessibilityLabel,
   label,
   placeholder = false,
-  valueSlot,
+  nativeControl,
   trailing,
   suffix,
   error,
@@ -45,6 +49,8 @@ export function DateTimeFieldRow({
   const styles = useStyles()
   const th = useTheme()
 
+  const controlOwnsAccessibility = nativeControl !== undefined
+
   const body = (
     <>
       <Icon icon={icon} size="sm" color={th.colors.text3} />
@@ -53,25 +59,25 @@ export function DateTimeFieldRow({
           {label}
         </Text>
       ) : null}
-      {valueSlot ?? (
-        <Text variant="body"
-          numberOfLines={1}
-          style={[styles.fieldValue, placeholder ? styles.fieldPlaceholder : null]}
-        >
-          {value}
-        </Text>
-      )}
+      <Text
+        variant="body"
+        numberOfLines={1}
+        aria-hidden={controlOwnsAccessibility || undefined}
+        style={[styles.fieldValue, placeholder ? styles.fieldPlaceholder : null]}
+      >
+        {value}
+      </Text>
       {suffix ? (
         <Text variant="captionStrong" numberOfLines={1} style={styles.fieldSuffix}>
           {suffix}
         </Text>
       ) : null}
       {trailing}
+      {nativeControl}
     </>
   )
 
-  const slotOwnsAccessibility = valueSlot !== undefined
-  const rowAccessibility = slotOwnsAccessibility
+  const rowAccessibility = controlOwnsAccessibility
     ? { focusable: false }
     : {
         accessibilityRole: "button" as const,

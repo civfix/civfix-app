@@ -132,9 +132,23 @@ describe("the date/time picker seam stays a seam", () => {
 
   it("leaves the row chrome out of the a11y tree when the native input is the control", () => {
     const row = SCROLLER_SOURCES["DateTimeFieldRow.tsx"]
-    expect(row).toContain("const slotOwnsAccessibility = valueSlot !== undefined")
+    expect(row).toContain("const controlOwnsAccessibility = nativeControl !== undefined")
     expect(row).toContain("? { focusable: false }")
+    expect(row).toContain("aria-hidden={controlOwnsAccessibility || undefined}")
     expect(row).not.toMatch(/<Pressable[\s\S]*?accessibilityRole="button"/)
+  })
+
+  it("shows the formatted value on web, with the browser's own date and time field as an invisible picker", () => {
+    // The bare input drew the browser's mask ("mm/dd/yyyy", "--:-- --") and machine format ("10/25/2026")
+    // where every other surface says "Sun, Oct 25" and "8:33 PM".
+    const web = SCROLLER_SOURCES["InlineDateTimePicker.web.tsx"]
+    const row = SCROLLER_SOURCES["DateTimeFieldRow.tsx"]
+    expect(web).not.toContain("valueSlot")
+    expect(web.match(/nativeControl=\{/g) ?? []).toHaveLength(2)
+    expect(web).toMatch(/opacity: 0,[\s\S]*?pointerEvents: "none",/)
+    expect(web.match(/onPress=\{open\}/g) ?? []).toHaveLength(2)
+    expect(web.match(/onKeyDown=\{onKeyDown\}/g) ?? []).toHaveLength(2)
+    expect(row).toMatch(/<Text\s+variant="body"[\s\S]*?>\s*\{value\}\s*<\/Text>/)
   })
 
   it("leaves no reference to the retired month grid", () => {
