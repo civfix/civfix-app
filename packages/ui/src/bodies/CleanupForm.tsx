@@ -210,7 +210,8 @@ function MeetLocationCompact({
   const [picking, setPicking] = useState(false)
   const pin = useMemo(() => eventPinTarget(value.eventKind), [value.eventKind])
   const label = useReverseLabel(value.coords)
-  const display = value.coords ? reverseLabelText(label.data, value.coords) : null
+  // The street address people will meet at reads first; the reverse-geocoded area is only the fallback.
+  const display = value.coords ? value.address?.trim() || reverseLabelText(label.data, value.coords) : null
 
   return (
     <View>
