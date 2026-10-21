@@ -18,16 +18,6 @@
     "email_helper": "Code und Bestätigung gehen an diese Adresse.",
     "slot_note": "Gäste sind für das Event eingetragen, nicht für eine Aufgabe; der Gastgeber sagt dir, wo du hilfst."
   },
-  "code": {
-    "caption_email": "Gib den 6-stelligen Code ein, der an {{contact}} ging.",
-    "caption_sms": "Gib den 6-stelligen Code ein, der per SMS an {{contact}} ging.",
-    "resend": "Neuen Code senden",
-    "resend_wait": "Neuer Code in {{seconds}} s",
-    "resend_a11y": "Bestätigungscode erneut senden",
-    "back": "Zurück",
-    "submit": "Bestätigen",
-    "start_over": "Neu starten"
-  },
   "success": {
     "title": "Du bist dabei",
     "body_email": "Bestätigung an {{contact}} gesendet. Sie enthält einen Link zum Absagen.",
@@ -41,8 +31,6 @@
     "event_gone": "Dieses Event ist nicht mehr verfügbar.",
     "closed": "Dieses Event nimmt keine Anmeldungen mehr an.",
     "ended": "Dieses Event ist bereits beendet.",
-    "bad_code": "Dieser Code stimmt nicht oder ist abgelaufen. Prüfe ihn und versuche es erneut.",
-    "attempts_exhausted": "Zu viele Versuche. Starte neu, um einen neuen Code zu erhalten.",
     "generic": "Deine Anmeldung hat nicht geklappt. Prüf deine Verbindung und versuch es nochmal.",
     "questions_required": "Beantworte die Pflichtfragen.",
     "consent_required": "Stimm den Nutzungsbedingungen und der Datenschutzerklärung zu, um dich anzumelden."

@@ -126,9 +126,17 @@ describe("delete-account dialog", () => {
     expect(src).toMatch(/if \(!visible \|\| codeFocusRequest === 0\) return[\s\S]{0,120}return \(\) => clearTimeout\(timer\)/)
   })
 
-  it("enters the code in the shared segmented field, not a one-off input", () => {
-    expect(src).toContain("<SegmentedCodeInput")
+  it("enters the code in the shared code step, not a one-off input", () => {
+    expect(src).toContain("<CodeEntryStep")
+    expect(src).not.toMatch(/<SegmentedCodeInput\s/)
     expect(src).not.toContain('placeholder="000000"')
+  })
+
+  it("keeps its destructive commit in place of Verify code, and the resend line with its timer", () => {
+    expect(src).toContain("actions={verifyActions}")
+    expect(src).not.toContain("onVerify=")
+    expect(src).toContain("startResendCountdown(res.resendAfterSec)")
+    expect(src).toContain("resendIn={resendIn}")
   })
 
   it("draws only the last step's button as destructive, Cancel first", () => {

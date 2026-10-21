@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { View } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
-import { ModalCardSheet, Button, SegmentedCodeInput, privacyRequestMailto, useToast, type SegmentedCodeInputHandle } from "../primitives"
+import { ModalCardSheet, Button, privacyRequestMailto, useToast, type SegmentedCodeInputHandle } from "../primitives"
+import { CodeEntryStep, useResendCountdown } from "../auth/CodeEntryStep"
 import { useOpenExternal } from "../capabilities"
 import { MODAL_DISMISS_FOCUS_DELAY_MS } from "./modalFocusDelay"
 import { useRequestEmailCode, useDeleteAccount } from "../data"
@@ -70,6 +71,7 @@ export function DeleteAccountModal({ visible, email, handle, onClose }: DeleteAc
   const [sendError, setSendError] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [codeFocusRequest, setCodeFocusRequest] = useState(0)
+  const [resendIn, startResendCountdown] = useResendCountdown()
   const codeRef = useRef<SegmentedCodeInputHandle>(null)
 
   useEffect(() => {
@@ -93,7 +95,8 @@ export function DeleteAccountModal({ visible, email, handle, onClose }: DeleteAc
     requestCode.mutate(
       { email },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
+          startResendCountdown(res.resendAfterSec)
           setStep("verify")
           setCode("")
           setDeleteError(null)
@@ -140,7 +143,11 @@ export function DeleteAccountModal({ visible, email, handle, onClose }: DeleteAc
         accessibilityLabel={t("a11y.emailCode")}
       />
     </>
-  ) : (
+  ) : null
+
+  // The one stated exception to the shared code step: an irreversible commit is pressed, never fired by the
+  // last digit, and keeps its way out beside it.
+  const verifyActions = (
     <>
       <Button variant="secondary" label={t("actions.cancel")} onPress={onClose} />
       <Button
@@ -197,47 +204,23 @@ export function DeleteAccountModal({ visible, email, handle, onClose }: DeleteAc
           ) : null}
         </>
       ) : (
-        <>
-          <Text variant="body">
-            {t("verify.enterPre")}
-            <Text variant="headline">{email}</Text>
-            {t("verify.enterPost")}
-          </Text>
-          <View style={styles.codeBlock}>
-            <SegmentedCodeInput
-              ref={codeRef}
-              value={code}
-              onChangeText={(next) => {
-                setCode(next)
-                if (deleteError) setDeleteError(null)
-              }}
-              length={EMAIL_OTP_CODE_LENGTH}
-              editable={!del.isPending}
-              autoFocus={false}
-            />
-            {deleteError ? (
-              <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
-                {deleteError}
-              </Text>
-            ) : null}
-            {sendError ? (
-              <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
-                {sendError}
-              </Text>
-            ) : null}
-          </View>
-          <Text variant="footnote">{t("lede")}</Text>
-          <View style={styles.resend}>
-            <Button
-              variant="tertiary"
-              size="compact"
-              edge="start"
-              label={requestCode.isPending ? t("actions.sending") : t("actions.resend")}
-              onPress={sendCode}
-              disabled={requestCode.isPending}
-            />
-          </View>
-        </>
+        <CodeEntryStep
+          contact={email}
+          code={code}
+          onCodeChange={(next) => {
+            setCode(next)
+            if (deleteError) setDeleteError(null)
+          }}
+          verifying={del.isPending}
+          error={deleteError ?? sendError}
+          resendIn={resendIn}
+          resending={requestCode.isPending}
+          onResend={sendCode}
+          note={<Text variant="footnote">{t("lede")}</Text>}
+          autoFocus={false}
+          codeRef={codeRef}
+          actions={verifyActions}
+        />
       )}
     </ModalCardSheet>
   )
@@ -261,11 +244,5 @@ const useStyles = makeThemedStyles((t) => ({
   },
   itemText: {
     flex: 1,
-  },
-  resend: {
-    alignItems: "flex-start",
-  },
-  codeBlock: {
-    gap: t.space["2"],
   },
 }))

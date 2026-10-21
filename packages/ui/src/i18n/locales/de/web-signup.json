@@ -53,16 +53,6 @@
     "not_found": "Diese Veranstaltung ist nicht mehr verfügbar.",
     "generic": "Deine Anmeldung hat nicht geklappt. Versuch es nochmal."
   },
-  "code": {
-    "title": "Prüfe deine E-Mails",
-    "sent": "Gib den 6-stelligen Code ein, der an {{email}} ging.",
-    "label": "Code",
-    "submit": "Bestätigen",
-    "resend": "Neuen Code senden",
-    "change_email": "Andere E-Mail-Adresse verwenden",
-    "resend_wait_one": "Neuer Code in {{count}} Sekunde",
-    "resend_wait_other": "Neuer Code in {{count}} Sekunden"
-  },
   "form": {
     "title_register": "Anmelden",
     "title_full": "Diese Veranstaltung ist ausgebucht",

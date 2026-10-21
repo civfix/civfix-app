@@ -1,7 +1,10 @@
 import * as React from "react"
 import {
   ErrorCode,
+  GUEST_OTP_ERROR_FIELD,
   GUEST_RSVP_TURNSTILE_ACTION,
+  GuestOtpErrorReason,
+  appErrorFields,
   currentVersion,
   type EventAnswerValue,
   type PublicEventPageDTO,
@@ -65,6 +68,9 @@ export function useRegistrationFlow(page: PublicEventPageDTO, initialAccessCode:
   // one attempt never sends two requests.
   const inFlight = React.useRef(false)
   const [resendAfter, setResendAfter] = React.useState(0)
+  // Which guest-code request `busy` belongs to, so the code step labels the right button.
+  const [codePending, setCodePending] = React.useState<"send" | "verify" | null>(null)
+  const [codeLocked, setCodeLocked] = React.useState(false)
   const [errorKey, setErrorKey] = React.useState<string | null>(null)
   const [showErrors, setShowErrors] = React.useState(false)
   const idempotencyKey = React.useRef(newIdempotencyKey())
@@ -174,6 +180,7 @@ export function useRegistrationFlow(page: PublicEventPageDTO, initialAccessCode:
       return
     }
     if (!begin()) return
+    setCodePending("send")
     try {
       const turnstileToken = await runTurnstile(GUEST_RSVP_TURNSTILE_ACTION)
       if (turnstileToken.length === 0) {
@@ -191,30 +198,38 @@ export function useRegistrationFlow(page: PublicEventPageDTO, initialAccessCode:
       })
       setResendAfter(response.resendAfterSec)
       setOtp("")
+      setCodeLocked(false)
       setStep({ kind: "code" })
       setErrorKey(null)
     } catch (cause) {
       setErrorKey(requestErrorKey(cause))
     } finally {
+      setCodePending(null)
       finish()
     }
   }
 
-  const verifyGuestCode = async () => {
-    if (!begin()) return
+  // The code is passed in when the last cell fills, before the state carrying it has re-rendered.
+  const verifyGuestCode = async (code: string = otp) => {
+    if (codeLocked || !begin()) return
+    setCodePending("verify")
     try {
       await api.guestRsvpVerify({
         id: page.event.id,
         channel: "email",
         email: guestEmail.trim(),
         ...registrationBase(),
-        code: otp.trim(),
+        code: code.trim(),
       })
       setStep({ kind: "registered", messageKey: "web-signup:outcome.registered" })
       setErrorKey(null)
     } catch (cause) {
-      setErrorKey(requestErrorKey(cause))
+      const reason = appErrorFields(cause)?.[GUEST_OTP_ERROR_FIELD]
+      if (reason === GuestOtpErrorReason.attemptsExhausted) setCodeLocked(true)
+      setErrorKey(verifyErrorKey(cause, reason))
+      setOtp("")
     } finally {
+      setCodePending(null)
       finish()
     }
   }
@@ -238,6 +253,7 @@ export function useRegistrationFlow(page: PublicEventPageDTO, initialAccessCode:
   const backToForm = () => {
     setErrorKey(null)
     setOtp("")
+    setCodeLocked(false)
     setStep({ kind: "form" })
   }
 
@@ -282,6 +298,8 @@ export function useRegistrationFlow(page: PublicEventPageDTO, initialAccessCode:
     step,
     busy,
     resendAfter,
+    codePending,
+    codeLocked,
     errorKey,
     showErrors,
     registerAsMember,
@@ -298,6 +316,14 @@ export type RegistrationFlow = ReturnType<typeof useRegistrationFlow>
 function newIdempotencyKey(): string {
   const random = globalThis.crypto?.randomUUID?.()
   return random ?? `signup-${Date.now()}-${Math.floor(Math.random() * 1e9)}`
+}
+
+// The sign-in sheet's copy for a wrong or used-up code, so every code step says it the same way.
+function verifyErrorKey(cause: unknown, reason: string | undefined): string {
+  if (reason === GuestOtpErrorReason.attemptsExhausted) return "auth:code.locked"
+  if (reason === GuestOtpErrorReason.invalidCode) return "auth:code.wrong"
+  if (reason === GuestOtpErrorReason.lockedOut) return "errors.rate_limited"
+  return requestErrorKey(cause)
 }
 
 function requestErrorKey(cause: unknown): string {

@@ -18,16 +18,6 @@
     "email_helper": "The code and your confirmation go here.",
     "slot_note": "Guests are signed up for the event, not a slot; the host tells you where to help."
   },
-  "code": {
-    "caption_email": "Enter the 6-digit code sent to {{contact}}.",
-    "caption_sms": "Enter the 6-digit code texted to {{contact}}.",
-    "resend": "Send a new code",
-    "resend_wait": "Send a new code in {{seconds}}s",
-    "resend_a11y": "Resend the verification code",
-    "back": "Back",
-    "submit": "Confirm",
-    "start_over": "Start over"
-  },
   "success": {
     "title": "You're going",
     "body_email": "Confirmation sent to {{contact}}. It has a link to cancel if your plans change.",
@@ -41,8 +31,6 @@
     "event_gone": "This event is no longer available.",
     "closed": "This event isn't taking new sign-ups.",
     "ended": "This event has already ended.",
-    "bad_code": "That code isn't right, or it may have expired. Check it and try again.",
-    "attempts_exhausted": "Too many tries. Start over to get a new code.",
     "generic": "Your sign-up didn't go through. Check your connection and try again.",
     "questions_required": "Answer the required questions.",
     "consent_required": "Agree to the Terms and Privacy Policy to sign up."

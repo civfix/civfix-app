@@ -18,14 +18,14 @@ import { initialAnswers } from "./questionModel"
 
 export type GuestRsvpStep = "form" | "code" | "success"
 
-export type GuestRsvpCommit = "submitForm" | "submitCode" | "startOver" | "close"
+export type GuestRsvpCommit = "submitForm" | "submitCode" | "resendCode" | "close"
 
 export function guestRsvpCommitFor(step: GuestRsvpStep, exhausted: boolean): GuestRsvpCommit | null {
   switch (step) {
     case "form":
       return "submitForm"
     case "code":
-      return exhausted ? "startOver" : "submitCode"
+      return exhausted ? "resendCode" : "submitCode"
     case "success":
       return "close"
   }
@@ -124,7 +124,7 @@ function namesChannel(fields: Record<string, string> | undefined): boolean {
 }
 
 const GUEST_VERIFY_ERROR_KEYS: ErrorCodeTable<string> = {
-  [ErrorCode.VALIDATION]: "error.bad_code",
+  [ErrorCode.VALIDATION]: "auth:code.wrong",
   [ErrorCode.NOT_FOUND]: "error.event_gone",
   [ErrorCode.RATE_LIMITED]: "error.rate_limited",
   [ErrorCode.CONFLICT]: "error.closed",
@@ -136,8 +136,8 @@ export function guestVerifyErrorKey(
 ): string {
   if (isEventEndedRefusal(fields)) return "error.ended"
   const reason = guestOtpErrorReason(fields)
-  if (reason === GuestOtpErrorReason.attemptsExhausted) return "error.attempts_exhausted"
-  if (reason === GuestOtpErrorReason.invalidCode) return "error.bad_code"
+  if (reason === GuestOtpErrorReason.attemptsExhausted) return "auth:code.locked"
+  if (reason === GuestOtpErrorReason.invalidCode) return "auth:code.wrong"
   if (reason === GuestOtpErrorReason.lockedOut) return "error.rate_limited"
   return byErrorCode(code, GUEST_VERIFY_ERROR_KEYS, "error.generic")
 }

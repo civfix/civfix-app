@@ -53,16 +53,6 @@
     "not_found": "This event is no longer available.",
     "generic": "Your sign-up didn't go through. Try again."
   },
-  "code": {
-    "title": "Check your email",
-    "sent": "Enter the 6-digit code sent to {{email}}.",
-    "label": "Code",
-    "submit": "Confirm",
-    "resend": "Send a new code",
-    "change_email": "Use a different email",
-    "resend_wait_one": "Send a new code in {{count}} second",
-    "resend_wait_other": "Send a new code in {{count}} seconds"
-  },
   "form": {
     "title_register": "Sign up",
     "title_full": "This event is full",

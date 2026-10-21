@@ -22,10 +22,9 @@ async function koreanI18n() {
 describe("a Korean word-order fragment that is deliberately empty", () => {
   it("renders as nothing instead of falling back to the English half of the sentence", async () => {
     const i18n = await koreanI18n()
-    expect(i18n.t("account-delete:verify.enterPre")).toBe("")
     expect(i18n.t("host-ticket:consent.terms_lead")).toBe("")
     expect(i18n.t("onboarding-terms:label.lead")).toBe("")
-    expect(i18n.t("account-delete:verify.enterPost")).not.toBe("")
+    expect(i18n.t("onboarding-terms:label.terms")).not.toBe("")
   })
 
   it("still falls back to English for a key a locale lacks", async () => {
@@ -61,7 +60,7 @@ describe("i18n:check rejects an empty value nobody allowlisted", () => {
     writeFileSync(path, JSON.stringify(catalog))
   }
 
-  it("accepts the four allowlisted Korean fragments", () => {
+  it("accepts the allowlisted Korean fragments", () => {
     const { status, stderr } = runCheck()
     expect(stderr).not.toContain("EMPTY VALUES")
     expect(status, stderr).toBe(0)

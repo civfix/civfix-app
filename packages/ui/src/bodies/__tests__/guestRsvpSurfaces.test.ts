@@ -96,19 +96,22 @@ describe("GuestRsvpSheet", () => {
     expect(sheet).toContain("guestResendReadyAt(sentAt, res.resendAfterSec)")
   })
 
-  it("uses the shared 6-digit segmented input and the shared modal scaffold", () => {
-    expect(sheet).toContain("<SegmentedCodeInput")
+  it("uses the shared code step and the shared modal scaffold", () => {
+    expect(sheet).toContain("<CodeEntryStep")
+    expect(sheet).not.toContain("<SegmentedCodeInput")
     expect(sheet).toContain("<ModalCardSheet")
-    expect(sheet).toContain("length={GUEST_RSVP_CODE_LENGTH}")
+    expect(sheet).toContain("value.length !== GUEST_RSVP_CODE_LENGTH")
   })
 
   it("auto-submits with the code the input hands it, not with stale state", () => {
-    expect(sheet).toContain("onComplete={runVerify}")
+    expect(sheet).toContain("onVerify={runVerify}")
     expect(sheet).toContain("const runVerify = useCallback(\n    (value: string) => {")
   })
 
   it("blocks resend while the server-supplied cooldown is running", () => {
-    expect(sheet).toContain("disabled={secondsLeft > 0 || sendPending}")
+    expect(sheet).toContain("resendIn={secondsLeft}")
+    expect(sheet).toContain("resending={sendPending}")
+    expect(strip(read("../../auth/CodeEntryStep.tsx"))).toContain("disabled={resendIn > 0 || resending || verifying}")
   })
 
   it("shows pending from the first press, through the Turnstile mint, not just the mutation", () => {

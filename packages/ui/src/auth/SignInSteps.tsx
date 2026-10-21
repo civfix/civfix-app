@@ -1,15 +1,15 @@
 import React from "react"
 import { View } from "react-native"
-import { EMAIL_OTP_CODE_LENGTH, REVIEWER_OTP_CODE_MAX_LENGTH } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text, iconMap } from "../typography"
-import { Trans, useT, type Translate } from "../i18n"
+import { useT, type Translate } from "../i18n"
 import { Button } from "../primitives/Button"
 import { TextField } from "../primitives/TextField"
-import { SegmentedCodeInput, type SegmentedCodeInputHandle } from "../primitives/SegmentedCodeInput"
+import type { SegmentedCodeInputHandle } from "../primitives/SegmentedCodeInput"
 import { KeyboardRevealGroup } from "../shell/keyboardRevealGroup"
 import { AppleMark, GoogleMark } from "./ProviderMarks"
 import { ErrorLine } from "./ErrorLine"
+import { CodeEntryStep } from "./CodeEntryStep"
 import { isPlausibleEmail, otpTriesLeft, type OtpAttemptState } from "./otpAttempts"
 
 export type SignInStep = "choices" | "email" | "code"
@@ -160,8 +160,6 @@ export function SignInCodeStep({
   reviewer = false,
   codeRef,
 }: SignInCodeStepProps) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("auth")
   const triesLeft = otpTriesLeft(attempts)
   const message = attempts.locked
@@ -171,70 +169,23 @@ export function SignInCodeStep({
         ? `${error} ${t("code.tries_left", { count: triesLeft })}`
         : error
       : null
-  const complete = reviewer ? code.trim().length > 0 : code.length === EMAIL_OTP_CODE_LENGTH
-  const resendLabel =
-    resendIn > 0 ? t("code.resend_in", { count: resendIn }) : resending ? t("code.sending") : t("code.resend")
-  const editable = !attempts.locked && !verifying
 
   return (
-    <View style={styles.stack}>
-      <Text variant="body" color={th.colors.text2}>
-        <Trans
-          t={t}
-          i18nKey={reviewer ? "code.reviewer_sent_to" : "code.sent_to"}
-          values={{ email }}
-          components={{ b: <Text variant="headline" color={th.colors.text} /> }}
-        />
-      </Text>
-      {reviewer ? (
-        <TextField
-          label={t("code.reviewer_label")}
-          value={code}
-          onChangeText={onCodeChange}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={REVIEWER_OTP_CODE_MAX_LENGTH}
-          returnKeyType="go"
-          onSubmitEditing={() => onVerify(code)}
-          editable={editable}
-          autoFocus
-        />
-      ) : (
-        <SegmentedCodeInput
-          ref={codeRef}
-          value={code}
-          onChangeText={onCodeChange}
-          length={EMAIL_OTP_CODE_LENGTH}
-          onComplete={onVerify}
-          editable={editable}
-        />
-      )}
-      {message ? <ErrorLine message={message} /> : null}
-      {attempts.locked ? (
-        <Button label={resendLabel} loading={resending} disabled={resendIn > 0} onPress={onResend} />
-      ) : (
-        <Button
-          label={verifying ? t("code.verifying") : t("code.verify")}
-          loading={verifying}
-          disabled={!complete}
-          onPress={() => onVerify(code)}
-        />
-      )}
-      <View style={styles.secondaryRow}>
-        {attempts.locked ? null : (
-          <Button
-            label={resendLabel}
-            variant="tertiary"
-            size="compact"
-            disabled={resendIn > 0 || resending || verifying}
-            onPress={onResend}
-          />
-        )}
-        <Button label={t("code.change_email")} variant="tertiary" size="compact" disabled={verifying} onPress={onChangeEmail} />
-      </View>
-    </View>
+    <CodeEntryStep
+      contact={email}
+      code={code}
+      onCodeChange={onCodeChange}
+      onVerify={onVerify}
+      verifying={verifying}
+      error={message}
+      locked={attempts.locked}
+      resendIn={resendIn}
+      resending={resending}
+      onResend={onResend}
+      onChangeContact={onChangeEmail}
+      reviewer={reviewer}
+      codeRef={codeRef}
+    />
   )
 }
 
@@ -247,11 +198,5 @@ const useStyles = makeThemedStyles((t) => ({
   },
   trust: {
     marginTop: t.space["1"],
-  },
-  secondaryRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: t.space["2"],
   },
 }))

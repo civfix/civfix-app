@@ -39,7 +39,7 @@ import {
   type ConsentState,
 } from "./consentModel"
 import { Button } from "../../../primitives/Button"
-import { SegmentedCodeInput } from "../../../primitives/SegmentedCodeInput"
+import { CodeEntryStep } from "../../../auth/CodeEntryStep"
 import { ModalCardSheet } from "../../../primitives/ModalCardSheet"
 import { SegmentedControl } from "../../../primitives/SegmentedControl"
 import {
@@ -323,7 +323,7 @@ export function GuestRsvpSheet({
   const commitHandlers: Record<GuestRsvpCommit, () => void> = {
     submitForm,
     submitCode,
-    startOver,
+    resendCode: onResend,
     close: onClose,
   }
   const commitKind = guestRsvpCommitFor(step, exhausted)
@@ -349,23 +349,8 @@ export function GuestRsvpSheet({
         />
       )
     }
-    if (step === "code") {
-      return (
-        <>
-          <Button variant="secondary" label={t("code.back")} onPress={startOver} size="compact" />
-          {exhausted ? (
-            <Button label={t("code.start_over")} onPress={startOver} />
-          ) : (
-            <Button
-              label={t("code.submit")}
-              onPress={submitCode}
-              loading={verify.isPending}
-              disabled={code.length !== GUEST_RSVP_CODE_LENGTH || verify.isPending}
-            />
-          )}
-        </>
-      )
-    }
+    // The code step carries its own Verify code and resend line, as the sign-in sheet does.
+    if (step === "code") return null
     return <Button label={t("success.done")} onPress={onClose} />
   })()
 
@@ -377,7 +362,7 @@ export function GuestRsvpSheet({
       title={step === "success" ? t("success.title") : t("title")}
       dismissLabel={t("dismiss_a11y")}
       backdropDismissDisabled={sendPending}
-      error={errorText}
+      error={step === "code" ? null : errorText}
       actions={actions}
     >
       {step === "form" ? (
@@ -506,30 +491,20 @@ export function GuestRsvpSheet({
       ) : null}
 
       {step === "code" ? (
-        <>
-          <Text variant="body" color={th.colors.text2}>
-            {sentTo?.channel === "sms"
-              ? t("code.caption_sms", { contact: contactLabel })
-              : t("code.caption_email", { contact: contactLabel })}
-          </Text>
-          <SegmentedCodeInput
-            value={code}
-            onChangeText={setCode}
-            length={GUEST_RSVP_CODE_LENGTH}
-            editable={!verify.isPending && !exhausted}
-            onComplete={runVerify}
-          />
-          <Button
-            variant="tertiary"
-            size="compact"
-            edge="start"
-            label={secondsLeft > 0 ? t("code.resend_wait", { seconds: secondsLeft }) : t("code.resend")}
-            accessibilityLabel={t("code.resend_a11y")}
-            onPress={onResend}
-            disabled={secondsLeft > 0 || sendPending}
-            style={styles.resend}
-          />
-        </>
+        <CodeEntryStep
+          contact={contactLabel}
+          channel={sentTo?.channel}
+          code={code}
+          onCodeChange={setCode}
+          onVerify={runVerify}
+          verifying={verify.isPending}
+          error={errorText}
+          locked={exhausted}
+          resendIn={secondsLeft}
+          resending={sendPending}
+          onResend={onResend}
+          onChangeContact={startOver}
+        />
       ) : null}
 
       {step === "success" ? (
@@ -554,8 +529,5 @@ const useStyles = makeThemedStyles((t) => ({
   noticeText: {
     flex: 1,
     color: t.colors.text2,
-  },
-  resend: {
-    alignSelf: "flex-start",
   },
 }))

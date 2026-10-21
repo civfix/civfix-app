@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Check, Loader2, Minus, Plus } from "lucide-react"
-import type { PublicEventPageDTO } from "@civfix/contract"
+import { EMAIL_OTP_CODE_LENGTH, type PublicEventPageDTO } from "@civfix/contract"
 
 import { Trans, useT } from "@civfix/ui/i18n"
 import type { Translate } from "@civfix/ui/i18n"
@@ -79,56 +79,136 @@ interface StepProps {
   errorMessage: React.ReactNode
 }
 
+/**
+ * The app's code step (CodeEntryStep in @civfix/ui) drawn in DOM: where the code went and how long it lasts,
+ * six cells, the error under them, one full-width Verify code, and the resend line under it. Same copy keys,
+ * so the public page and the app's sheets ask for a code the same way.
+ */
 function GuestCodeStep({ flow, t, errorMessage }: StepProps) {
-  const { busy, otp, resendAfter } = flow
+  const { busy, otp, resendAfter, codePending, codeLocked } = flow
+  const resendLabel =
+    resendAfter > 0
+      ? t("auth:code.resend_in", { count: resendAfter })
+      : codePending === "send"
+        ? t("auth:code.sending")
+        : t("auth:code.resend")
+  const resend = () => {
+    void flow.requestGuestCode()
+  }
   return (
     <section className="signup-widget" aria-labelledby="signup-widget-heading">
-      <h2 id="signup-widget-heading">{t("code.title")}</h2>
-      <p className="signup-lede">{t("code.sent", { email: flow.guestEmail.trim() })}</p>
-      <div className="signup-field">
-        <label htmlFor="signup-otp">{t("code.label")}</label>
-        <input
-          id="signup-otp"
-          className="signup-code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          value={otp}
-          disabled={busy}
-          aria-describedby={flow.errorKey ? ERROR_ID : undefined}
-          onChange={(event) => flow.setOtp(event.target.value)}
-        />
-      </div>
-      {errorMessage}
-      <button
-        type="button"
-        className="signup-button"
-        data-variant="primary"
-        data-wide="true"
-        disabled={busy || otp.trim().length === 0}
-        onClick={() => {
-          void flow.verifyGuestCode()
+      <h2 id="signup-widget-heading">{t("auth:title.code")}</h2>
+      <p className="signup-lede">
+        <Trans t={t} i18nKey="auth:code.sent_to" values={{ email: flow.guestEmail.trim() }} components={{ b: <strong /> }} />
+      </p>
+      <CodeCells
+        value={otp}
+        length={EMAIL_OTP_CODE_LENGTH}
+        label={t("common:verification_code.label")}
+        disabled={busy || codeLocked}
+        describedBy={flow.errorKey ? ERROR_ID : undefined}
+        onChange={flow.setOtp}
+        onComplete={(code) => {
+          void flow.verifyGuestCode(code)
         }}
-      >
-        <BusySpinner busy={busy} />
-        {t("code.submit")}
-      </button>
-      <div className="signup-links">
+      />
+      {errorMessage}
+      {codeLocked ? (
         <button
           type="button"
           className="signup-button"
-          data-variant="tertiary"
+          data-variant="primary"
+          data-wide="true"
           disabled={busy || resendAfter > 0}
+          onClick={resend}
+        >
+          <BusySpinner busy={codePending === "send"} />
+          {resendLabel}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="signup-button"
+          data-variant="primary"
+          data-wide="true"
+          disabled={busy || otp.length !== EMAIL_OTP_CODE_LENGTH}
           onClick={() => {
-            void flow.requestGuestCode()
+            void flow.verifyGuestCode()
           }}
         >
-          {resendAfter > 0 ? t("code.resend_wait", { count: resendAfter }) : t("code.resend")}
+          <BusySpinner busy={codePending === "verify"} />
+          {codePending === "verify" ? t("auth:code.verifying") : t("auth:code.verify")}
         </button>
+      )}
+      <div className="signup-links">
+        {codeLocked ? null : (
+          <button
+            type="button"
+            className="signup-button"
+            data-variant="tertiary"
+            disabled={busy || resendAfter > 0}
+            onClick={resend}
+          >
+            {resendLabel}
+          </button>
+        )}
         <button type="button" className="signup-button" data-variant="tertiary" disabled={busy} onClick={flow.backToForm}>
-          {t("code.change_email")}
+          {t("auth:code.change_email")}
         </button>
       </div>
     </section>
+  )
+}
+
+interface CodeCellsProps {
+  value: string
+  length: number
+  label: string
+  disabled: boolean
+  describedBy: string | undefined
+  onChange: (digits: string) => void
+  onComplete: (code: string) => void
+}
+
+/**
+ * SegmentedCodeInput in DOM: one real input, so paste and one-time-code autofill work, laid invisibly over
+ * the cells that draw the digits.
+ */
+function CodeCells({ value, length, label, disabled, describedBy, onChange, onComplete }: CodeCellsProps) {
+  const [focused, setFocused] = React.useState(false)
+  const activeIndex = Math.min(value.length, length - 1)
+  return (
+    <div className="signup-code" data-disabled={disabled ? "true" : undefined}>
+      {Array.from({ length }, (_, index) => (
+        <span
+          key={index}
+          className="signup-code-cell"
+          data-active={focused && !disabled && index === activeIndex ? "true" : undefined}
+          aria-hidden="true"
+        >
+          {value[index] ?? ""}
+        </span>
+      ))}
+      <input
+        className="signup-code-input"
+        aria-label={label}
+        aria-describedby={describedBy}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]*"
+        maxLength={length}
+        value={value}
+        disabled={disabled}
+        autoFocus
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onChange={(event) => {
+          const digits = event.target.value.replace(/\D/g, "").slice(0, length)
+          onChange(digits)
+          if (digits.length === length) onComplete(digits)
+        }}
+      />
+    </div>
   )
 }
 

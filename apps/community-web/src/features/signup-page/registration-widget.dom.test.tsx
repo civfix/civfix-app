@@ -2,7 +2,7 @@ import * as React from "react"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { GUEST_RSVP_TURNSTILE_ACTION } from "@civfix/contract"
+import { GUEST_OTP_ERROR_FIELD, GUEST_RSVP_TURNSTILE_ACTION, GuestOtpErrorReason } from "@civfix/contract"
 import type { PublicEventPageDTO } from "@civfix/contract"
 
 import type { api } from "@/lib/api"
@@ -243,7 +243,7 @@ describe("guest signup", () => {
     await user.type(screen.getByLabelText("form.name_label"), "Ada")
     await user.type(screen.getByLabelText("form.email_label"), "ada@example.org")
     await user.click(screen.getByRole("button", { name: /form\.register$/ }))
-    await screen.findByText("code.title")
+    await screen.findByText("auth:title.code")
     expect(runTurnstile).toHaveBeenCalledWith(GUEST_RSVP_TURNSTILE_ACTION)
     expect(guestRsvpRequest.mock.calls[0]?.[0]).toMatchObject({
       channel: "email",
@@ -271,10 +271,11 @@ describe("guest signup", () => {
     await user.type(screen.getByLabelText("form.name_label"), "Ada")
     await user.type(screen.getByLabelText("form.email_label"), "ada@example.org")
     await user.click(screen.getByRole("button", { name: /form\.register$/ }))
-    await screen.findByText("code.title")
-    await user.type(screen.getByLabelText("code.label"), "123456")
-    await user.click(screen.getByRole("button", { name: /code\.submit/ }))
+    await screen.findByText("auth:title.code")
+    // The last digit verifies on its own, as the app's code step does.
+    await user.type(screen.getByLabelText("common:verification_code.label"), "123456")
     expect(await screen.findByText("web-signup:outcome.registered")).toBeTruthy()
+    expect(guestRsvpVerify).toHaveBeenCalledTimes(1)
     expect(guestRsvpVerify.mock.calls[0]?.[0]?.code).toBe("123456")
   })
 })
@@ -421,7 +422,7 @@ describe("guest code step", () => {
     await user.type(screen.getByLabelText("form.name_label"), "Ada")
     await user.type(screen.getByLabelText("form.email_label"), "ada@example.org")
     await user.click(screen.getByRole("button", { name: /form\.register$/ }))
-    await screen.findByText("code.title")
+    await screen.findByText("auth:title.code")
   }
 
   it("keeps the code step on screen, disabled, while the code is being verified", async () => {
@@ -429,33 +430,81 @@ describe("guest code step", () => {
     let fail: (reason: unknown) => void = () => {}
     guestRsvpVerify.mockReturnValue(new Promise((_, reject) => (fail = reject)))
     await reachCodeStep(user)
-    await user.type(screen.getByLabelText("code.label"), "123456")
-    await user.click(screen.getByRole("button", { name: /code\.submit/ }))
-    expect(screen.getByText("code.title")).toBeTruthy()
+    await user.type(screen.getByLabelText("common:verification_code.label"), "123456")
+    expect(screen.getByText("auth:title.code")).toBeTruthy()
     expect(screen.queryByLabelText("form.name_label")).toBe(null)
-    expect((screen.getByRole("button", { name: /code\.submit/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole("button", { name: /auth:code\.verifying/ }) as HTMLButtonElement).disabled).toBe(true)
 
     await act(async () => {
       fail({ code: "VALIDATION", message: "bad code" })
     })
     expect(screen.getByRole("alert").textContent).toContain("errors.validation")
     // The server's resend cooldown survives a wrong code instead of being reset to zero.
-    expect(screen.getByRole("button", { name: /code\.resend_wait\(30\)/ })).toBeTruthy()
+    expect(screen.getByRole("button", { name: /auth:code\.resend_in\(30\)/ })).toBeTruthy()
+  })
+
+  it("draws the app's code step: sent-to line, six cells, a full-width Verify code, the resend line", async () => {
+    const user = userEvent.setup()
+    await reachCodeStep(user)
+    expect(screen.getByText("auth:code.sent_to")).toBeTruthy()
+    expect(document.querySelectorAll(".signup-code-cell")).toHaveLength(6)
+    const verify = screen.getByRole("button", { name: /auth:code\.verify$/ }) as HTMLButtonElement
+    expect(verify.dataset.wide).toBe("true")
+    expect(verify.disabled).toBe(true)
+    await user.type(screen.getByLabelText("common:verification_code.label"), "12a34")
+    expect((screen.getByLabelText("common:verification_code.label") as HTMLInputElement).value).toBe("1234")
+    expect(verify.disabled).toBe(true)
+    expect(guestRsvpVerify).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: /auth:code\.resend_in\(30\)/ })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /confirm|back/i })).toBe(null)
+  })
+
+  it("says a wrong code is wrong under the cells, instead of a generic failure", async () => {
+    const user = userEvent.setup()
+    guestRsvpVerify.mockRejectedValue({
+      code: "UNAUTHORIZED",
+      message: "x",
+      fields: { [GUEST_OTP_ERROR_FIELD]: GuestOtpErrorReason.invalidCode },
+    })
+    await reachCodeStep(user)
+    await user.type(screen.getByLabelText("common:verification_code.label"), "123456")
+    expect((await screen.findByRole("alert")).textContent).toContain("auth:code.wrong")
+    expect((screen.getByLabelText("common:verification_code.label") as HTMLInputElement).value).toBe("")
+  })
+
+  it("turns Verify code into the resend once the code is used up", async () => {
+    const user = userEvent.setup()
+    guestRsvpRequest.mockResolvedValue({ sent: true, resendAfterSec: 0 })
+    guestRsvpVerify.mockRejectedValue({
+      code: "UNAUTHORIZED",
+      message: "x",
+      fields: { [GUEST_OTP_ERROR_FIELD]: GuestOtpErrorReason.attemptsExhausted },
+    })
+    await reachCodeStep(user)
+    await user.type(screen.getByLabelText("common:verification_code.label"), "123456")
+    expect((await screen.findByRole("alert")).textContent).toContain("auth:code.locked")
+    expect(screen.queryByRole("button", { name: /auth:code\.verify$/ })).toBe(null)
+    expect((screen.getByLabelText("common:verification_code.label") as HTMLInputElement).disabled).toBe(true)
+    const resend = screen.getAllByRole("button", { name: /auth:code\.resend$/ })
+    expect(resend).toHaveLength(1)
+    await user.click(resend[0]!)
+    expect(guestRsvpRequest).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole("button", { name: /auth:code\.verify$/ })).toBeTruthy()
   })
 
   it("sends a new code once the cooldown allows it, staying on the code step", async () => {
     const user = userEvent.setup()
     guestRsvpRequest.mockResolvedValue({ sent: true, resendAfterSec: 0 })
     await reachCodeStep(user)
-    await user.click(screen.getByRole("button", { name: /code\.resend$/ }))
+    await user.click(screen.getByRole("button", { name: /auth:code\.resend$/ }))
     expect(guestRsvpRequest).toHaveBeenCalledTimes(2)
-    expect(screen.getByText("code.title")).toBeTruthy()
+    expect(screen.getByText("auth:title.code")).toBeTruthy()
   })
 
   it("goes back to the form to change the email, keeping what was typed", async () => {
     const user = userEvent.setup()
     await reachCodeStep(user)
-    await user.click(screen.getByRole("button", { name: /code\.change_email/ }))
+    await user.click(screen.getByRole("button", { name: /auth:code\.change_email/ }))
     expect((screen.getByLabelText("form.email_label") as HTMLInputElement).value).toBe(
       "ada@example.org",
     )

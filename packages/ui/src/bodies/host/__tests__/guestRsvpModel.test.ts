@@ -121,12 +121,9 @@ describe("error mapping", () => {
     const invalid = verifyError(GuestOtpErrorReason.invalidCode)
     const exhausted = verifyError(GuestOtpErrorReason.attemptsExhausted)
 
-    expect(guestVerifyErrorKey(appErrorCode(invalid), appErrorFields(invalid))).toBe(
-      "error.bad_code",
-    )
-    expect(guestVerifyErrorKey(appErrorCode(exhausted), appErrorFields(exhausted))).toBe(
-      "error.attempts_exhausted",
-    )
+    // The sign-in sheet's own copy, so a wrong or used-up code reads the same on every code step.
+    expect(guestVerifyErrorKey(appErrorCode(invalid), appErrorFields(invalid))).toBe("auth:code.wrong")
+    expect(guestVerifyErrorKey(appErrorCode(exhausted), appErrorFields(exhausted))).toBe("auth:code.locked")
   })
 
   it("tells a locked-out guest to wait instead of blaming their code", () => {
@@ -141,7 +138,7 @@ describe("error mapping", () => {
   it("degrades an un-annotated UNAUTHORIZED to generic, never to a false bad-code claim", () => {
     expect(guestVerifyErrorKey("UNAUTHORIZED", undefined)).toBe("error.generic")
     expect(guestVerifyErrorKey(undefined, undefined)).toBe("error.generic")
-    expect(guestVerifyErrorKey("VALIDATION", undefined)).toBe("error.bad_code")
+    expect(guestVerifyErrorKey("VALIDATION", undefined)).toBe("auth:code.wrong")
   })
 
   it("maps the remaining verify codes onto their own copy", () => {
@@ -227,10 +224,10 @@ describe("resend cooldown", () => {
 })
 
 describe("the web Cmd/Ctrl+Enter commit per step", () => {
-  it("submits the form, verifies the code, starts over once attempts run out, and closes on success", () => {
+  it("submits the form, verifies the code, sends a new code once attempts run out, and closes on success", () => {
     expect(guestRsvpCommitFor("form", false)).toBe("submitForm")
     expect(guestRsvpCommitFor("code", false)).toBe("submitCode")
-    expect(guestRsvpCommitFor("code", true)).toBe("startOver")
+    expect(guestRsvpCommitFor("code", true)).toBe("resendCode")
     expect(guestRsvpCommitFor("success", false)).toBe("close")
   })
 

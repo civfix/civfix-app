@@ -305,6 +305,54 @@
   margin-left: calc(var(--space-3) * -1);
 }
 
+/* The app's six-cell code input (SegmentedCodeInput): the cells draw the digits, and one transparent input
+   over them takes typing, paste and one-time-code autofill. The active cell is the focus indicator. */
+.signup-code {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.signup-code-cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 56px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono-stack);
+  font-size: var(--type-title2-size);
+  line-height: var(--type-title2-line);
+  font-weight: var(--type-title2-weight);
+}
+.signup-code-cell[data-active="true"] {
+  border: 2px solid var(--action);
+  background: var(--fill);
+}
+.signup-code[data-disabled="true"] .signup-code-cell {
+  border-color: var(--separator);
+  background: var(--fill);
+  color: var(--text3);
+}
+.signup-code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  opacity: 0;
+  font-size: var(--ios-focus-zoom-floor, 16px);
+  cursor: text;
+}
 .signup-field {
   margin: 0;
   padding: 0;
@@ -335,9 +383,6 @@
 }
 .signup-field input.signup-narrow {
   width: 120px;
-}
-.signup-field input.signup-code {
-  font-variant-numeric: tabular-nums;
 }
 .signup-field input[type="radio"],
 .signup-field input[type="checkbox"] {

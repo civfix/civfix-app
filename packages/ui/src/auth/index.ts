@@ -1,4 +1,6 @@
 export { AppleMark, GoogleMark } from "./ProviderMarks"
+export { CodeEntryStep, useResendCountdown } from "./CodeEntryStep"
+export type { CodeEntryStepProps, CodeEntryChannel } from "./CodeEntryStep"
 export { SignInChoices, SignInEmailStep, SignInCodeStep, signInTitle } from "./SignInSteps"
 export type {
   SignInChoicesProps,

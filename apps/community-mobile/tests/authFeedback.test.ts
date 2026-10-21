@@ -8,13 +8,15 @@ const otp = read("../app/auth/otp.tsx")
 const authOptions = read("../src/components/AuthOptions.tsx")
 const firstRun = read("../src/components/FirstRunGate.tsx")
 const steps = read("../../../packages/ui/src/auth/SignInSteps.tsx")
+const codeStep = read("../../../packages/ui/src/auth/CodeEntryStep.tsx")
 const form = read("../../../packages/ui/src/auth/FirstRunForm.tsx")
 const errorLine = read("../../../packages/ui/src/auth/ErrorLine.tsx")
 
 test("a sign-in or first-run error is said once: announced on native, an alert on the web", () => {
   assert.match(errorLine, /if \(Platform\.OS !== "web"\) announce\(message\)/)
   assert.match(errorLine, /accessibilityRole=\{Platform\.OS === "web" \? "alert" : undefined\}/)
-  assert.equal(steps.match(/<ErrorLine message=/g)?.length, 3)
+  assert.equal(steps.match(/<ErrorLine message=/g)?.length, 2)
+  assert.equal(codeStep.match(/<ErrorLine message=/g)?.length, 1)
   assert.match(form, /<ErrorLine message=\{form\.error\} \/>/)
   for (const [name, source] of [
     ["otp", otp],

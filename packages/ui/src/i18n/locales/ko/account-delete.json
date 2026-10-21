@@ -24,15 +24,10 @@
     "mail_body": "제 civfix 계정(@{{handle}})을 삭제해 주세요.",
     "open_error": "메일 앱을 열지 못했어요. 다시 시도해 주세요."
   },
-  "verify": {
-    "enterPre": "",
-    "enterPost": "(으)로 보낸 6자리 코드를 입력해 주세요."
-  },
   "actions": {
     "cancel": "취소",
     "close": "닫기",
     "emailCode": "코드 받기",
-    "resend": "코드 다시 보내기",
     "sending": "보내는 중…",
     "deleteConfirm": "계정 삭제"
   },

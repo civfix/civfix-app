@@ -24,15 +24,10 @@
     "mail_body": "Eliminen mi cuenta de civfix (@{{handle}}).",
     "open_error": "No se pudo abrir tu app de correo. Inténtalo de nuevo."
   },
-  "verify": {
-    "enterPre": "Escribe el código de 6 dígitos enviado a ",
-    "enterPost": "."
-  },
   "actions": {
     "cancel": "Cancelar",
     "close": "Cerrar",
     "emailCode": "Enviarme un código",
-    "resend": "Reenviar código",
     "sending": "Enviando…",
     "deleteConfirm": "Eliminar cuenta"
   },

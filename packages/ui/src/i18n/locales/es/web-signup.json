@@ -53,16 +53,6 @@
     "not_found": "Este evento ya no está disponible.",
     "generic": "Tu inscripción no se completó. Inténtalo de nuevo."
   },
-  "code": {
-    "title": "Revisa tu correo",
-    "sent": "Escribe el código de 6 dígitos enviado a {{email}}.",
-    "label": "Código",
-    "submit": "Confirmar",
-    "resend": "Enviar un código nuevo",
-    "change_email": "Usar otro correo",
-    "resend_wait_one": "Nuevo código en {{count}} segundo",
-    "resend_wait_other": "Nuevo código en {{count}} segundos"
-  },
   "form": {
     "title_register": "Inscribirme",
     "title_full": "Este evento está lleno",

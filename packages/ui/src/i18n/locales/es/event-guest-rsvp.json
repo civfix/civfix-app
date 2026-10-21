@@ -18,16 +18,6 @@
     "email_helper": "El código y tu confirmación llegarán aquí.",
     "slot_note": "Los invitados quedan inscritos en el evento, no en un puesto; el anfitrión te dirá dónde ayudar."
   },
-  "code": {
-    "caption_email": "Escribe el código de 6 dígitos enviado a {{contact}}.",
-    "caption_sms": "Escribe el código de 6 dígitos enviado por SMS a {{contact}}.",
-    "resend": "Enviar un código nuevo",
-    "resend_wait": "Nuevo código en {{seconds}} s",
-    "resend_a11y": "Reenviar el código de verificación",
-    "back": "Atrás",
-    "submit": "Confirmar",
-    "start_over": "Empezar de nuevo"
-  },
   "success": {
     "title": "Vas a ir",
     "body_email": "Confirmación enviada a {{contact}}. Incluye un enlace para cancelar si cambian tus planes.",
@@ -41,8 +31,6 @@
     "event_gone": "Este evento ya no está disponible.",
     "closed": "Este evento ya no acepta inscripciones.",
     "ended": "Este evento ya finalizó.",
-    "bad_code": "Ese código no es correcto o pudo haber caducado. Revísalo e inténtalo de nuevo.",
-    "attempts_exhausted": "Demasiados intentos. Empieza de nuevo para recibir otro código.",
     "generic": "Tu inscripción no se completó. Revisa tu conexión e inténtalo de nuevo.",
     "questions_required": "Responde las preguntas obligatorias.",
     "consent_required": "Acepta los Términos y la Política de privacidad para inscribirte."

@@ -53,15 +53,6 @@
     "not_found": "이 이벤트는 더 이상 볼 수 없어요.",
     "generic": "신청이 완료되지 않았어요. 다시 시도해 주세요."
   },
-  "code": {
-    "title": "이메일을 확인해 주세요",
-    "sent": "{{email}}(으)로 보낸 6자리 코드를 입력하세요.",
-    "label": "코드",
-    "submit": "확인",
-    "resend": "새 코드 받기",
-    "change_email": "다른 이메일 사용",
-    "resend_wait_other": "{{count}}초 후 새 코드 보내기"
-  },
   "form": {
     "title_register": "신청",
     "title_full": "정원이 찼어요",

@@ -24,15 +24,10 @@
     "mail_body": "Bitte löscht mein civfix-Konto (@{{handle}}).",
     "open_error": "Deine Mail-App ließ sich nicht öffnen. Versuch es nochmal."
   },
-  "verify": {
-    "enterPre": "Gib den 6-stelligen Code ein, der an ",
-    "enterPost": " ging."
-  },
   "actions": {
     "cancel": "Abbrechen",
     "close": "Schließen",
     "emailCode": "Code per E-Mail senden",
-    "resend": "Code erneut senden",
     "sending": "Wird gesendet…",
     "deleteConfirm": "Konto löschen"
   },
