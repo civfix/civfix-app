@@ -373,7 +373,6 @@ function SlotCard({
   onMove: (key: string, direction: -1 | 1) => void
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-slots")
   const { locale } = useLocale()
   const [focusedField, setFocusedField] = useState<SlotField | null>(null)

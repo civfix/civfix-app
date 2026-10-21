@@ -1,5 +1,4 @@
 import React from "react"
-import { View } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
 import { SkeletonBlock, SkeletonGroup, SkeletonText } from "../primitives"
 import { useScrollHost } from "../shell/ScrollHost"
