@@ -1,29 +1,21 @@
 "use client"
 
-import { useState } from "react"
 import { CalendarDays } from "lucide-react"
-import type { HostedEventsWhen } from "@civfix/contract"
-import { useMyHostedEvents, hostedEventRows } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
 import { useGate } from "@/components/console/query-state"
-import { ConsoleButton } from "@/components/console/button"
 import { EmptyState, StateGate } from "@/components/console/states"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
 
 import { useConsoleOrg } from "../console-context"
-import { HOSTED_WHENS, HostedEventRow, openEventCreator } from "../hosted-events"
+import { HostedEventsListBody, openEventCreator, useHostedEventsList } from "../hosted-events"
 
 export function OrgEventsSection() {
   const { t } = useT("host-org")
   const { t: tp } = useT("host-portfolio")
-  const { t: tc } = useT("host-common")
   const { orgId } = useConsoleOrg()
-  const [when, setWhen] = useState<HostedEventsWhen>("upcoming")
-
-  const events = useMyHostedEvents(when, orgId)
-  const gate = useGate(events)
-  const rows = hostedEventRows(events.data?.pages)
+  // The same one list as Events you host: upcoming, then the recent past.
+  const list = useHostedEventsList(orgId)
+  const gate = useGate(list.upcoming)
 
   return (
     <section aria-labelledby="org-events" className="flex flex-col gap-token-3">
@@ -33,7 +25,7 @@ export function OrgEventsSection() {
             {t("events.title", { defaultValue: "Events" })}
           </h2>
           {/* The empty state already says how to link one, so the hint is said once. */}
-          {rows.length > 0 ? (
+          {!list.empty ? (
             <p className="text-caption text-console-ink-3">
               {t("events.subtitle", {
                 defaultValue:
@@ -42,19 +34,12 @@ export function OrgEventsSection() {
             </p>
           ) : null}
         </div>
-        <SegmentedControl
-          size="sm"
-          label={tp("list.when")}
-          value={when}
-          onChange={setWhen}
-          options={HOSTED_WHENS.map((value) => ({ value, label: tp(`list.when_${value}`) }))}
-        />
       </div>
 
       <StateGate
         {...gate}
-        onRetry={() => void events.refetch()}
-        empty={rows.length === 0}
+        onRetry={list.refetch}
+        empty={list.empty}
         emptyState={
           <EmptyState
             icon={CalendarDays}
@@ -71,23 +56,7 @@ export function OrgEventsSection() {
           />
         }
       >
-        <div className="max-w-[672px]">
-          {rows.map((row) => (
-            <HostedEventRow key={row.id} row={row} />
-          ))}
-        </div>
-        {events.hasNextPage ? (
-          <div className="flex justify-center">
-            <ConsoleButton
-              variant="outline"
-              size="sm"
-              disabled={events.isFetchingNextPage}
-              onClick={() => void events.fetchNextPage()}
-            >
-              {events.isFetchingNextPage ? tc("action.loading") : tc("action.load_more")}
-            </ConsoleButton>
-          </div>
-        ) : null}
+        <HostedEventsListBody list={list} />
       </StateGate>
     </section>
   )

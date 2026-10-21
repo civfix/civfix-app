@@ -1,15 +1,8 @@
 "use client"
 
-import { useState } from "react"
 import { ChevronDown, Plus } from "lucide-react"
 import type { OrganizationDTO } from "@civfix/contract"
-import {
-  actableOrganizations,
-  hostedEventRows,
-  useAuthState,
-  useMyHostedEvents,
-  useMyOrganizations,
-} from "@civfix/ui/data"
+import { actableOrganizations, useAuthState, useMyOrganizations } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
 import { useConsoleUrlState } from "@/components/console/url-state"
@@ -25,7 +18,7 @@ import { SettingRows } from "@/components/console/setting-rows"
 import { ConsoleShell } from "../layout/console-shell"
 import { useConsoleHomeNav } from "../layout/home-nav"
 import { useConsoleNavigation } from "../console-context"
-import { HostedEventRow, openEventCreator } from "../hosted-events"
+import { HostedEventsListBody, openEventCreator, useHostedEventsList } from "../hosted-events"
 
 export interface PortfolioScreenProps {
   notFoundPath: string | null
@@ -39,21 +32,13 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
   const { go } = useConsoleNavigation()
 
   const orgFilter = params.status ?? null
-  const [allPast, setAllPast] = useState(false)
 
   const orgs = useMyOrganizations()
-  // The app's one list: what is coming up, then the most recent past events (the ones still waiting for
-  // hours or a duplicate), the rest one click away. No Upcoming / Past / All switch.
-  const upcoming = useMyHostedEvents("upcoming", orgFilter)
-  const past = useMyHostedEvents("past", orgFilter)
-
-  const eventsGate = useGate(upcoming)
-  const upcomingRows = hostedEventRows(upcoming.data?.pages)
-  const pastRows = hostedEventRows(past.data?.pages)
-  const shownPast = allPast ? pastRows : pastRows.slice(0, PAST_PREVIEW)
-  const empty = upcomingRows.length === 0 && pastRows.length === 0 && !past.isPending
+  const list = useHostedEventsList(orgFilter)
+  const eventsGate = useGate(list.upcoming)
+  const empty = list.empty
   // Nothing hosted yet: the empty state's own button is the way to create one, as the app's first-event card is.
-  const teaching = upcoming.isSuccess && empty
+  const teaching = list.upcoming.isSuccess && empty
 
   const navItems = useConsoleHomeNav(orgs.data, {
     portfolio: t("nav.events"),
@@ -107,10 +92,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
 
         <StateGate
           {...eventsGate}
-          onRetry={() => {
-            void upcoming.refetch()
-            void past.refetch()
-          }}
+          onRetry={list.refetch}
           empty={empty}
           emptyState={
             <EmptyState
@@ -120,42 +102,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
             />
           }
         >
-          {/* Flat ruled rows on the ground, as the app's list draws them; no card around the list. */}
-          <div className="flex max-w-[672px] flex-col gap-token-5">
-            <div>
-              <h2 className="mb-token-1 text-footnote font-semibold text-console-ink">{t("list.when_upcoming")}</h2>
-              {upcomingRows.length === 0 ? (
-                <p className="text-footnote text-console-ink-2">{t("list.empty_title_upcoming")}</p>
-              ) : (
-                upcomingRows.map((row) => <HostedEventRow key={row.id} row={row} showOrg showWaitlist />)
-              )}
-              {upcoming.hasNextPage ? (
-                <ShowMoreLink
-                  busy={upcoming.isFetchingNextPage}
-                  label={upcoming.isFetchingNextPage ? tc("action.loading") : t("list.show_more")}
-                  onClick={() => void upcoming.fetchNextPage()}
-                />
-              ) : null}
-            </div>
-            {pastRows.length > 0 ? (
-              <div>
-                <h2 className="mb-token-1 text-footnote font-semibold text-console-ink">{t("list.when_past")}</h2>
-                {shownPast.map((row) => (
-                  <HostedEventRow key={row.id} row={row} showOrg />
-                ))}
-                {(!allPast && pastRows.length > PAST_PREVIEW) || (allPast && past.hasNextPage) ? (
-                  <ShowMoreLink
-                    busy={past.isFetchingNextPage}
-                    label={past.isFetchingNextPage ? tc("action.loading") : t("list.show_more")}
-                    onClick={() => {
-                      if (!allPast) setAllPast(true)
-                      else void past.fetchNextPage()
-                    }}
-                  />
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+          <HostedEventsListBody list={list} showOrg />
         </StateGate>
 
         {teaching ? null : (
@@ -192,24 +139,6 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
         </div>
       ) : null}
     </ConsoleShell>
-  )
-}
-
-const PAST_PREVIEW = 3
-
-/** The app's "Show more": an underlined tertiary link in secondary ink at the list's leading edge. */
-function ShowMoreLink({ busy, label, onClick }: { busy: boolean; label: string; onClick: () => void }) {
-  return (
-    <div className="flex min-h-11 items-center">
-      <button
-        type="button"
-        disabled={busy}
-        onClick={onClick}
-        className="min-h-11 rounded-xs py-token-2 text-footnote font-semibold text-console-ink-2 underline transition-colors duration-d1 hover:text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring disabled:cursor-not-allowed disabled:text-console-ink-3"
-      >
-        {label}
-      </button>
-    </div>
   )
 }
 
