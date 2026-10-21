@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Trash2 } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type {
   EventQuestionCondition,
@@ -23,7 +23,7 @@ import { useT } from "@civfix/ui/i18n"
 
 import { useGate } from "@/components/console/query-state"
 import { fieldErrorsFrom } from "@/components/console/query-state"
-import { LoadingState, StateGate } from "@/components/console/states"
+import { EmptyState, LoadingState, StateGate } from "@/components/console/states"
 import { ConsoleButton, ConsoleIconButton } from "@/components/console/button"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, TextArea, Select } from "@/components/console/forms/inputs"
@@ -208,6 +208,23 @@ export function QuestionsEditor({
   const questions = useEventQuestions(eventId)
   const gate = useGate(questions)
   const [drafts, setDrafts] = useState<DraftQuestion[] | null>(null)
+  const addQuestion = () =>
+    setDrafts((prev) => [
+      ...(prev ?? []),
+      {
+        key: newKey(),
+        kind: "short_text",
+        prompt: "",
+        helpText: "",
+        required: false,
+        options: "",
+        savedOptions: [],
+        consentText: "",
+        ticketTypeId: "",
+        showIf: null,
+        maxSelections: null,
+      },
+    ])
   const [formError, setFormError] = useState<string | null>(null)
   const [seededFrom, setSeededFrom] = useState<EventQuestionDTO[] | null>(null)
 
@@ -269,32 +286,12 @@ export function QuestionsEditor({
           <p className="text-caption text-console-ink-3">{t("questions.hint")}</p>
         </div>
         <div className="flex items-center gap-token-2">
-          <ConsoleButton
-            variant="outline"
-            size="sm"
-            disabled={list.length >= MAX_EVENT_QUESTIONS}
-            onClick={() =>
-              setDrafts((prev) => [
-                ...(prev ?? []),
-                {
-                  key: newKey(),
-                  kind: "short_text",
-                  prompt: "",
-                  helpText: "",
-                  required: false,
-                  options: "",
-                  savedOptions: [],
-                  consentText: "",
-                  ticketTypeId: "",
-                  showIf: null,
-                  maxSelections: null,
-                },
-              ])
-            }
-          >
-            <Plus aria-hidden className="h-4 w-4" />
-            {t("questions.add")}
-          </ConsoleButton>
+          {/* With none yet, the empty state below offers Add a question: one way in, as for ticket types. */}
+          {list.length > 0 ? (
+            <ConsoleButton variant="outline" size="sm" disabled={list.length >= MAX_EVENT_QUESTIONS} onClick={addQuestion}>
+              {t("questions.add")}
+            </ConsoleButton>
+          ) : null}
           {/* Save appears with something to save: a standing Save beside "No questions yet" asks for nothing. */}
           {dirty ? (
             <ConsoleButton size="sm" disabled={save.isPending} onClick={() => save.mutate()}>
@@ -314,7 +311,7 @@ export function QuestionsEditor({
 
       <StateGate {...gate} onRetry={() => void questions.refetch()} skeleton={<LoadingState count={3} />}>
         {list.length === 0 ? (
-          <p className="text-footnote text-console-ink-3">{t("questions.empty")}</p>
+          <EmptyState title={t("questions.empty")} cta={{ label: t("questions.add"), onPress: addQuestion }} />
         ) : (
           <ol className="flex flex-col gap-token-4">
             {list.map((draft, index) => (
