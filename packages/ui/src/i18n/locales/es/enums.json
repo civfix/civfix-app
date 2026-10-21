@@ -146,6 +146,15 @@
     "not_checked_in": "Sin registrar",
     "guests_only": "Solo invitados"
   },
+  "broadcastSegmentPhrase": {
+    "all_registered": "todos los que van",
+    "ticket_types": "personas con los tipos de entrada elegidos",
+    "slots": "personas de los puestos elegidos",
+    "waitlist": "la lista de espera",
+    "checked_in": "personas registradas",
+    "not_checked_in": "personas sin registrar",
+    "guests_only": "solo invitados"
+  },
   "deliveryStatus": {
     "pending": "Pendiente",
     "in_flight": "Enviando",

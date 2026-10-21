@@ -146,6 +146,15 @@
     "not_checked_in": "Nicht eingecheckt",
     "guests_only": "Nur Gäste"
   },
+  "broadcastSegmentPhrase": {
+    "all_registered": "alle, die dabei sind",
+    "ticket_types": "Personen mit den gewählten Ticketarten",
+    "slots": "Personen der gewählten Aufgaben",
+    "waitlist": "die Warteliste",
+    "checked_in": "eingecheckte Personen",
+    "not_checked_in": "noch nicht eingecheckte Personen",
+    "guests_only": "nur Gäste"
+  },
   "deliveryStatus": {
     "pending": "Ausstehend",
     "in_flight": "Wird gesendet",

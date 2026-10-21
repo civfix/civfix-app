@@ -146,6 +146,15 @@
     "not_checked_in": "미체크인",
     "guests_only": "게스트만"
   },
+  "broadcastSegmentPhrase": {
+    "all_registered": "참석하는 모든 사람",
+    "ticket_types": "선택한 티켓 종류의 사람",
+    "slots": "선택한 역할의 사람",
+    "waitlist": "대기자",
+    "checked_in": "체크인한 사람",
+    "not_checked_in": "아직 체크인하지 않은 사람",
+    "guests_only": "게스트"
+  },
   "deliveryStatus": {
     "pending": "대기",
     "in_flight": "전송 중",
