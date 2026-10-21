@@ -1,8 +1,8 @@
 {
   "state": {
     "loading": "Cargando la organización…",
-    "error_title": "Organización no disponible",
-    "error_body": "No pudimos cargar esta organización. Revisa tu conexión e inténtalo de nuevo."
+    "error_title": "No se pudo cargar esta organización",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "header": {
     "slug": "@{{slug}}",

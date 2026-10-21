@@ -41,7 +41,7 @@
     "loading": "Cargando…",
     "empty_title": "No hay nada que mostrar",
     "empty_body": "No hay nada que mostrar en esta pantalla.",
-    "empty_filtered_title": "Sin resultados",
+    "empty_filtered_title": "Ningún resultado coincide con estos filtros",
     "empty_filtered_body": "Cambia o borra los filtros.",
     "error_title": "No se pudo cargar la página",
     "error_body": "Revisa tu conexión e inténtalo de nuevo.",

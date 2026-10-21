@@ -41,7 +41,7 @@
     "loading": "불러오는 중…",
     "empty_title": "표시할 내용이 없어요",
     "empty_body": "이 화면에 표시할 내용이 없습니다.",
-    "empty_filtered_title": "결과 없음",
+    "empty_filtered_title": "이 필터와 일치하는 결과가 없어요",
     "empty_filtered_body": "필터를 바꾸거나 지우세요.",
     "error_title": "페이지를 불러오지 못했어요",
     "error_body": "연결을 확인하고 다시 시도해 주세요.",

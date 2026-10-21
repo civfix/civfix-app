@@ -41,7 +41,7 @@
     "loading": "Wird geladen…",
     "empty_title": "Nichts anzuzeigen",
     "empty_body": "Auf diesem Bildschirm gibt es nichts anzuzeigen.",
-    "empty_filtered_title": "Keine Treffer",
+    "empty_filtered_title": "Keine Ergebnisse für diese Filter",
     "empty_filtered_body": "Ändere oder lösche die Filter.",
     "error_title": "Seite konnte nicht geladen werden",
     "error_body": "Prüf deine Verbindung und versuch es nochmal.",

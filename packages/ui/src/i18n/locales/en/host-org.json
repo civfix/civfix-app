@@ -1,8 +1,8 @@
 {
   "state": {
     "loading": "Loading the organization…",
-    "error_title": "Organization unavailable",
-    "error_body": "We couldn't load this organization. Check your connection and try again."
+    "error_title": "Couldn't load this organization",
+    "error_body": "Check your connection and try again."
   },
   "header": {
     "slug": "@{{slug}}",
