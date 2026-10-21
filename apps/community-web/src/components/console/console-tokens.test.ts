@@ -41,3 +41,12 @@ describe("--console-* variables are names over the shared roles", () => {
     expect(consoleVars().get("--console-scrim")).toBe("var(--scrim)")
   })
 })
+
+describe("the quiet fill follows the ground", () => {
+  it("is fill on a surface and surface on the grouped canvas or a fill band, as the app's Button ground does", () => {
+    expect(GLOBALS).toMatch(/:root,\s*\.bg-console-surface\s*\{\s*--console-quiet:\s*var\(--fill\);/)
+    expect(GLOBALS).toMatch(
+      /\.bg-console-canvas,\s*\.bg-console-tint,\s*\.bg-console-surface-alt\s*\{\s*--console-quiet:\s*var\(--surface\);/,
+    )
+  })
+})

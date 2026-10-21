@@ -2,10 +2,14 @@
 
 import type { HostedEventDTO, HostedEventsWhen } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
-import { hasHostCapability, hostedEventFacts } from "@civfix/ui/data"
+import { hasHostCapability, hostedEventActions, hostedEventFacts } from "@civfix/ui/data"
 import { useEventWhen, useLocale, useT } from "@civfix/ui/i18n"
+import { Ellipsis, Megaphone, MessageCircle, Pencil } from "lucide-react"
 import { ConsoleEventRow } from "@/components/console/event-row"
 import { ConsoleButton } from "@/components/console/button"
+import { ConsoleMenu, MENU_TRIGGER_ICON_CLASS, type ConsoleMenuItem } from "@/components/console/menu"
+import { hrefForRoute } from "@/components/console/route"
+import { webPathForEntry } from "@/components/home/nav-history"
 
 import { useConsoleNavigation } from "./console-context"
 
@@ -56,6 +60,7 @@ export function HostedEventRow({ row, showOrg = false, showWaitlist = false }: H
     .filter(Boolean)
     .join(" · ")
   const live = facts.lead?.key === "event-dashboard:events.meta_now" && hasHostCapability(row, "check_in")
+  const menu = hostedEventMenu(row, now, t)
   return (
     <ConsoleEventRow
       title={row.title}
@@ -70,11 +75,71 @@ export function HostedEventRow({ row, showOrg = false, showWaitlist = false }: H
       accessibilityLabel={t("list.open", { title: row.title })}
       trailing={
         live ? (
-          <ConsoleButton variant="outline" size="sm" onClick={() => go({ kind: "event", eventId: row.id, section: "checkin" })}>
+          <ConsoleButton
+            variant="secondary"
+            size="sm"
+            aria-label={t("event-dashboard:events.check_in_a11y", { title: row.title })}
+            onClick={() => go({ kind: "event", eventId: row.id, section: "checkin" })}
+          >
             {t("event-dashboard:events.check_in")}
           </ConsoleButton>
+        ) : menu.length > 0 ? (
+          <ConsoleMenu
+            label={t("event-dashboard:events.actions_a11y", { title: row.title })}
+            items={menu}
+            trigger={({ open, toggle }) => (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                aria-label={t("event-dashboard:events.actions_a11y", { title: row.title })}
+                onClick={toggle}
+                className={MENU_TRIGGER_ICON_CLASS}
+              >
+                <Ellipsis aria-hidden className="h-5 w-5" />
+              </button>
+            )}
+          />
         ) : undefined
       }
     />
   )
+}
+
+/**
+ * The app row's ⋯ menu (`hostedEventActions` decides for both), less what the console has no way to do: the
+ * row itself is the console's host tools, and duplicating is the app's sheet with no address to link to.
+ */
+function hostedEventMenu(
+  row: HostedEventDTO,
+  now: Date,
+  t: (key: string, values?: Record<string, unknown>) => string,
+): ConsoleMenuItem[] {
+  const actions = hostedEventActions(row, now)
+  const items: ConsoleMenuItem[] = []
+  if (actions.edit) {
+    items.push({
+      key: "edit",
+      label: t("event-dashboard:events.edit"),
+      icon: Pencil,
+      href: webPathForEntry({ kind: "edit-cleanup", id: row.id }),
+    })
+  }
+  if (actions.chat) {
+    items.push({
+      key: "chat",
+      label: t("event-dashboard:events.open_chat"),
+      icon: MessageCircle,
+      href: webPathForEntry({ kind: "thread", id: row.id, roomKind: "cleanup" }),
+    })
+  }
+  if (actions.announce) {
+    items.push({
+      key: "announce",
+      label: t("event-dashboard:events.announce"),
+      icon: Megaphone,
+      href: hrefForRoute({ kind: "broadcast-new", eventId: row.id }),
+    })
+  }
+  return items
 }

@@ -1,7 +1,16 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { ArrowLeft, ChevronLeft } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+import {
+  DETAIL_TOOLBAR_ROW_CLASS,
+  DETAIL_TOOLBAR_TITLE_CLASS,
+  DetailToolbarLeading,
+  scrollEdgeClass,
+  useWindowScrolled,
+} from "@/components/console/detail-toolbar"
 
 import { ConsoleLink } from "./console-link"
 
@@ -22,23 +31,7 @@ export interface ConsoleTopbarProps {
  */
 export function ConsoleTopbar({ title, subtitle, actions, back, extra, compact = false }: ConsoleTopbarProps) {
   if (compact && back) {
-    return (
-      <header className="sticky top-0 z-console-topbar flex flex-col border-b border-console-line bg-console-surface px-token-2 pb-token-2">
-        <div className="flex min-h-11 items-center gap-token-1">
-          <ConsoleLink
-            href={back.href}
-            aria-label={back.label}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
-          >
-            <ChevronLeft aria-hidden className="h-5 w-5" />
-          </ConsoleLink>
-          <h1 className="min-w-0 flex-1 truncate text-headline font-semibold text-console-ink">{title}</h1>
-          {actions ? <div className="flex shrink-0 items-center gap-token-2 pr-token-2">{actions}</div> : null}
-        </div>
-        {subtitle ? <div className="px-token-3 text-footnote text-console-ink-2">{subtitle}</div> : null}
-        {extra}
-      </header>
-    )
+    return <CompactTopbar title={title} subtitle={subtitle} actions={actions} back={back} extra={extra} />
   }
   return (
     <header className="sticky top-0 z-console-topbar flex flex-col gap-token-2 border-b border-console-line bg-console-surface px-token-4 py-token-3 md:px-token-6">
@@ -58,6 +51,33 @@ export function ConsoleTopbar({ title, subtitle, actions, back, extra, compact =
         </div>
         {actions ? <div className="flex shrink-0 items-center gap-token-2">{actions}</div> : null}
       </div>
+      {extra}
+    </header>
+  )
+}
+
+function CompactTopbar({
+  title,
+  subtitle,
+  actions,
+  back,
+  extra,
+}: Omit<ConsoleTopbarProps, "compact" | "back"> & { back: { label: string; href: string } }) {
+  const scrolled = useWindowScrolled()
+  return (
+    <header
+      className={cn(
+        "sticky top-0 z-console-topbar flex flex-col bg-console-surface pb-token-3",
+        scrollEdgeClass(scrolled),
+      )}
+    >
+      <div className={DETAIL_TOOLBAR_ROW_CLASS}>
+        <DetailToolbarLeading href={back.href} label={back.label} />
+        <h1 className={DETAIL_TOOLBAR_TITLE_CLASS}>{title}</h1>
+        {actions ? <div className="flex shrink-0 items-center gap-token-2">{actions}</div> : null}
+      </div>
+      {/* The event or organization, at the content's x, as the app's detail pages print it under the toolbar. */}
+      {subtitle ? <div className="px-token-4 text-footnote text-console-ink-2">{subtitle}</div> : null}
       {extra}
     </header>
   )

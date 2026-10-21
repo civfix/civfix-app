@@ -3,6 +3,7 @@
 import { useMyOrganizations } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
 
+import { hrefForRoute } from "@/components/console/route"
 
 import { ConsoleShell } from "../layout/console-shell"
 import { OrgSwitcher } from "../layout/org-switcher"
@@ -30,6 +31,7 @@ export function CreateOrgScreen() {
       title={t("create.title", { defaultValue: "New organization" })}
       subtitle={t("create.subtitle")}
       headerActions={<OrgSwitcher orgId={null} />}
+      up={{ label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) }}
     >
       <div className="mx-auto w-full max-w-3xl">
         <OrgProfileForm

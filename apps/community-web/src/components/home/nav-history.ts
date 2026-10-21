@@ -188,9 +188,14 @@ export function entryFromWebPath(path: string | null | undefined): DetailEntry |
   return entryFromPlatformPath(path, "web")
 }
 
+/** The web address the app writes for an entry, for a page outside the app shell (the console) that links in. */
+export function webPathForEntry(entry: DetailEntry): string {
+  return exportPath(platformPathForEntry(entry, "web"))
+}
+
 export function pathForSnapshot(snapshot: NavSnapshot): string {
   const active = snapshot.stack[snapshot.stack.length - 1]
-  if (active && active.kind !== "drop-pin") return exportPath(platformPathForEntry(active, "web"))
+  if (active && active.kind !== "drop-pin") return webPathForEntry(active)
   const viewPath = pathForView(snapshot.view)
   if (viewPath) return exportPath(viewPath)
   const listKind = LIST_KIND_FOR_VIEW[snapshot.view]

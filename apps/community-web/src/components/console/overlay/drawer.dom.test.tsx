@@ -211,3 +211,58 @@ describe("a non-modal drawer on a wide screen", () => {
     expect(document.activeElement).toBe(opener)
   })
 })
+
+describe("a drawer on a phone", () => {
+  const original = window.matchMedia
+
+  afterEach(() => {
+    window.matchMedia = original
+  })
+
+  function asPhone() {
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(max-width: 767px)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia
+  }
+
+  function leadingControl(): HTMLElement {
+    const dialog = screen.getByRole("dialog")
+    const first = dialog.querySelector("header button")
+    expect(first).not.toBeNull()
+    return first as HTMLElement
+  }
+
+  it("leads an input drawer with the app's cross, on the detail toolbar's metrics", () => {
+    asPhone()
+    renderConsole(
+      <Drawer open onClose={() => {}} title="Add a walk-up" task>
+        <button type="button">first</button>
+      </Drawer>,
+    )
+    const close = leadingControl()
+    expect(close.getAttribute("aria-label")).toBe("action.close")
+    expect(close.className).toContain("h-11 w-11")
+    expect(close.querySelector("svg")?.getAttribute("class")).toContain("h-6 w-6")
+    expect(screen.getByRole("heading", { name: "Add a walk-up" }).className).toContain("text-title3")
+  })
+
+  it("leads a detail drawer with the app's chevron back, and draws no hairline until content scrolls under it", () => {
+    asPhone()
+    renderConsole(
+      <Drawer open onClose={() => {}} title="Attendee">
+        <button type="button">first</button>
+      </Drawer>,
+    )
+    expect(leadingControl().getAttribute("aria-label")).toBe("action.back")
+    const header = screen.getByRole("dialog").querySelector("header") as HTMLElement
+    expect(header.className).toContain("border-transparent")
+    expect(header.className).not.toContain("border-console-line")
+  })
+})

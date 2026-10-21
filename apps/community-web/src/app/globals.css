@@ -88,6 +88,19 @@
   }
 }
 
+/* A console control's quiet fill (secondary and disabled buttons) is `fill` on a surface and `surface` on the
+   grouped canvas or a fill band, as the app's `Button ground="grouped"` picks it: `fill` there is ~1:1. The
+   ground sets it, so a button never has to be told where it sits. */
+:root,
+.bg-console-surface {
+  --console-quiet: var(--fill);
+}
+.bg-console-canvas,
+.bg-console-tint,
+.bg-console-surface-alt {
+  --console-quiet: var(--surface);
+}
+
 @layer base {
   * {
     @apply border-border;

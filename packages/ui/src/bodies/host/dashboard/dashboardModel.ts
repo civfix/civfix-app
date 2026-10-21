@@ -24,7 +24,6 @@ import { wallClockInZone, wallClockToInstantMs, type WallClock } from "@civfix/c
 import { can, deriveCleanupStatus, eventPhase, type EventWindowLike } from "@civfix/contract/host"
 import { addWallClockDays, formInstantMs } from "../../calendarModel"
 import { viewerTimeZone } from "../../../i18n"
-import { hasHostCapability } from "../../../data/hooks/host"
 import {
   hasActions,
   orderByRankThenName,
@@ -46,35 +45,11 @@ export function dashboardScope(
   return { orgId: org?.id ?? null, org, selectorVisible: orgs.length > 0 }
 }
 
-export interface HostedEventActions {
-  hostTools: boolean
-  chat: boolean
-  announce: boolean
-  duplicate: boolean
-  edit: boolean
-}
-
-export function hostedEventActions(event: HostedEventDTO, now: Date): HostedEventActions {
-  const manage = hasHostCapability(event, "manage_event")
-  const status = hostedEventStatus(event, now)
-  return {
-    hostTools: manage || hasHostCapability(event, "view_roster"),
-    chat: status !== "cancelled",
-    announce: hasHostCapability(event, "broadcast") && status !== "cancelled",
-    duplicate: manage,
-    edit: manage && status !== "done" && status !== "cancelled",
-  }
-}
-
-export function hostedEventHasActions(actions: HostedEventActions): boolean {
-  return (
-    actions.hostTools ||
-    actions.chat ||
-    actions.announce ||
-    actions.duplicate ||
-    actions.edit
-  )
-}
+export {
+  hostedEventActions,
+  hostedEventHasActions,
+  type HostedEventActions,
+} from "../../../data/hostedEventActions"
 
 function orgRoleCan(
   role: OrganizationMemberRole | null | undefined,

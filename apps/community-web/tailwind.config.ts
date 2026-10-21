@@ -131,6 +131,7 @@ const config: Config = {
         console: {
           surface: schemeVar("--console-surface"),
           "surface-alt": schemeVar("--console-surface-alt"),
+          quiet: schemeVar("--console-quiet"),
           tint: schemeVar("--console-tint"),
           canvas: schemeVar("--console-canvas"),
           line: schemeVar("--console-line"),

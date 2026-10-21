@@ -1,7 +1,7 @@
 "use client"
 
-import { ArrowLeft, ExternalLink, Link2, X } from "lucide-react"
-import { useId, useRef } from "react"
+import { ExternalLink, Link2, X } from "lucide-react"
+import { useId, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { useT } from "@civfix/ui/i18n"
@@ -9,6 +9,12 @@ import { useT } from "@civfix/ui/i18n"
 import { cn } from "@/lib/utils"
 
 import { ConsoleIconButton } from "../button"
+import {
+  DETAIL_TOOLBAR_ROW_CLASS,
+  DETAIL_TOOLBAR_TITLE_CLASS,
+  DetailToolbarLeading,
+  scrollEdgeClass,
+} from "../detail-toolbar"
 import { useIsNarrow, useMediaQuery, CONSOLE_DRAWER_SHRINK_QUERY } from "../use-media-query"
 import { Scrim } from "./scrim"
 import { useEscape, useFocusTrap } from "./use-focus-trap"
@@ -55,6 +61,9 @@ export function Drawer({
   const narrow = useIsNarrow()
   const wide = useMediaQuery(CONSOLE_DRAWER_SHRINK_QUERY)
   const panelRef = useRef<HTMLDivElement>(null)
+  const [scrolled, setScrolled] = useState(false)
+  // A drawer opens at the top of its content, so the scroll edge of a previous opening must not carry over.
+  if (!open && scrolled) setScrolled(false)
 
   const modal = task || narrow || !wide
 
@@ -79,16 +88,25 @@ export function Drawer({
       )}
       style={narrow ? undefined : { width: DRAWER_WIDTH[size], maxWidth: "100vw" }}
     >
-      <header className="flex shrink-0 flex-col gap-token-2 border-b border-console-line px-token-4 py-token-3">
-        <div className="flex items-center gap-token-2">
+      {/* On a phone the drawer is a full page, so it takes the app's detail toolbar: a cross for a task the
+          person can abandon (as "Host an event" leads), a chevron for a detail pushed from a list. */}
+      <header
+        className={cn(
+          "flex shrink-0 flex-col gap-token-2",
+          narrow ? cn("pb-token-3", scrollEdgeClass(scrolled)) : "border-b border-console-line px-token-4 py-token-3",
+        )}
+      >
+        <div className={narrow ? DETAIL_TOOLBAR_ROW_CLASS : "flex items-center gap-token-2"}>
           {narrow ? (
-            <ConsoleIconButton label={t("action.back")} onClick={onClose}>
-              <ArrowLeft aria-hidden className="h-4 w-4" />
-            </ConsoleIconButton>
+            <DetailToolbarLeading
+              kind={task ? "close" : "back"}
+              label={task ? t("action.close") : t("action.back")}
+              onPress={onClose}
+            />
           ) : null}
           <h2
             id={titleId}
-            className="min-w-0 flex-1 truncate text-headline font-semibold text-console-ink"
+            className={narrow ? DETAIL_TOOLBAR_TITLE_CLASS : "min-w-0 flex-1 truncate text-headline font-semibold text-console-ink"}
           >
             {title}
           </h2>
@@ -115,10 +133,15 @@ export function Drawer({
             ) : null}
           </div>
         </div>
-        {chips ? <div className="flex flex-wrap items-center gap-1">{chips}</div> : null}
-        {headerExtra}
+        {chips ? <div className={cn("flex flex-wrap items-center gap-1", narrow && "px-token-4")}>{chips}</div> : null}
+        {headerExtra ? <div className={narrow ? "px-token-4" : undefined}>{headerExtra}</div> : null}
       </header>
-      <div className="relative min-h-0 flex-1 overflow-y-auto">{children}</div>
+      <div
+        className="relative min-h-0 flex-1 overflow-y-auto"
+        onScroll={narrow ? (event) => setScrolled(event.currentTarget.scrollTop > 0) : undefined}
+      >
+        {children}
+      </div>
       {footer ? (
         <footer className="shrink-0 border-t border-console-line bg-console-tint px-token-4 py-token-3">
           {footer}
