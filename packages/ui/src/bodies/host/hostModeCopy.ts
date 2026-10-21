@@ -74,7 +74,7 @@ export function hostRelativeLine(
   relative: UseRelativeTime["relative"],
 ): string | null {
   const { stage, now } = input
-  if (stage === "cancelled") return t("phase.called_off")
+  if (stage === "cancelled") return t("phase.cancelled")
   if (stage === "past" || stage === "wrapping_up") {
     return relativeLineFor(relative(input.endsAt ?? input.scheduledAt, now), (when) =>
       t("phase.ended_on", { when }),

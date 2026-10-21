@@ -272,7 +272,7 @@ export function nextDuplicateStart(
 ): DuplicateStartSeed {
   const zone = timezone ?? viewerTimeZone()
   const parsed = Date.parse(startsAt)
-  const seed = Number.isNaN(parsed) ? now.getTime() + 7 * MS_PER_DAY : parsed
+  const seed = Number.isNaN(parsed) ? now.getTime() : parsed
   const behindMs = now.getTime() - seed
   // A copy of an event that has not happened yet lands a week after it, never on the original's own start.
   const weeks = behindMs > 0 ? Math.ceil(behindMs / (7 * MS_PER_DAY)) : 1

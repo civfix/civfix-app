@@ -98,7 +98,9 @@ export function HostedEventsSection({
           <MoreLink
             label={upcoming.isFetchingNextPage ? t("events.loading_more") : t("events.show_more")}
             disabled={upcoming.isFetchingNextPage}
-            onPress={() => void upcoming.fetchNextPage()}
+            onPress={() => {
+              if (!upcoming.isFetchingNextPage) void upcoming.fetchNextPage()
+            }}
           />
         ) : null}
       </View>
@@ -113,7 +115,7 @@ export function HostedEventsSection({
               disabled={past.isFetchingNextPage}
               onPress={() => {
                 if (!allPast) setAllPast(true)
-                else void past.fetchNextPage()
+                else if (!past.isFetchingNextPage) void past.fetchNextPage()
               }}
             />
           ) : null}

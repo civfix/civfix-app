@@ -30,6 +30,7 @@ import { useHostSheetActions } from "./useHostSheetActions"
 import { useHostSheetsOpen } from "./useHostSheetsOpen"
 import { HostBodyState } from "./HostBodyState"
 import { ShiftRow } from "./ShiftRow"
+import { slotDisplayOrder } from "../eventSlotsModel"
 import { linkSheetMode } from "../linkReportsModel"
 import { hostFactsLine, hostStatusWhen } from "./hostModeCopy"
 import {
@@ -273,7 +274,7 @@ export function HostModeBody({ id }: { id: string }) {
           <View>
             <SectionHeader title={t("shifts.section")} />
             <View style={styles.slots}>
-              {slots.map((slot) => (
+              {slotDisplayOrder(slots).map((slot) => (
                 <ShiftRow key={slot.id} slot={slot} timeZone={event.timezone ?? undefined} />
               ))}
             </View>
