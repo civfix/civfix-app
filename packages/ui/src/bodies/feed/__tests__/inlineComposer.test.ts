@@ -24,6 +24,19 @@ describe("the feed's composer launcher", () => {
     expect(FEED).toContain("{headerModel.showLauncher ? (")
   })
 
+  it("keeps the launcher down to the avatar and the prompt, with no dead Post button", () => {
+    expect(SRC).toContain("<Avatar")
+    expect(SRC).toContain("size={POST_AVATAR}")
+    expect(SRC).not.toContain("<Button")
+    expect(SRC).not.toMatch(/submit/i)
+    expect(SRC).toMatch(/prompt: \{[^}]*minHeight: MIN_TOUCH_TARGET/)
+  })
+
+  it("leaves no in-feed events block behind for the header to grow one back from", () => {
+    expect(FEED).not.toContain("YourEventsSection")
+    expect(FEED).not.toContain("invalidateMyEventInvites")
+  })
+
   it("re-opens a draft in the mode it was written, not as a new top-level post", () => {
     const reply = {
       mode: "reply",

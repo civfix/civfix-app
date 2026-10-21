@@ -49,6 +49,27 @@ describe("the feed's one way in to writing", () => {
   })
 })
 
+describe("the inbox header's compose control", () => {
+  const INBOX_SOURCE = readFileSync(new URL("../MessagingListBody.tsx", import.meta.url), "utf8")
+
+  it("is the shared header icon button, not a bespoke pill", () => {
+    expect(INBOX_SOURCE).toContain('import { HeaderIconButton } from "./HeaderIconButton"')
+    expect(INBOX_SOURCE).toContain('<HeaderIconButton icon="SquarePen"')
+    expect(INBOX_SOURCE).not.toContain("composeBtn")
+  })
+
+  it("keeps the new-message label behind the glyph", () => {
+    expect(INBOX_SOURCE).toContain('label={t("new_menu.a11y")}')
+  })
+
+  it("sits immediately LEFT of the profile button", () => {
+    const row = sliceBetween(INBOX_SOURCE, "<View style={styles.headerActions}>", "</View>")
+    expect(row).toContain("<ComposeButton />")
+    expect(row).toContain("<HeaderProfileButton />")
+    expect(row.indexOf("<ComposeButton />")).toBeLessThan(row.indexOf("<HeaderProfileButton />"))
+  })
+})
+
 describe("the feed's timeline is unfiltered", () => {
   const SRC = readFileSync(new URL("../FeedBody.tsx", import.meta.url), "utf8")
   const MODEL = readFileSync(new URL("../feedModel.ts", import.meta.url), "utf8")

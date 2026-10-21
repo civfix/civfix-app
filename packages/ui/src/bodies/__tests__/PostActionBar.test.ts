@@ -11,6 +11,7 @@ import {
   postActionHaloInset,
   postActionHaloOverhang,
   postActionLayout,
+  postActionRowWidth,
   type PostActionVariant,
 } from "../../primitives/postActionModel"
 
@@ -28,6 +29,15 @@ const viewer: PostViewer = {
 }
 
 const BAR = readFileSync(new URL("../../primitives/PostActionBar.tsx", import.meta.url), "utf8")
+
+/** Text between two markers, so a grep can be scoped to one style block or one JSX subtree. */
+const between = (source: string, from: string, to: string): string => {
+  const start = source.indexOf(from)
+  expect(start, `marker "${from}" is gone - re-scope the guard, do not delete it`).toBeGreaterThan(-1)
+  const end = source.indexOf(to, start + from.length)
+  expect(end, `marker "${to}" is gone - re-scope the guard, do not delete it`).toBeGreaterThan(-1)
+  return source.slice(start, end)
+}
 
 describe("PostActionBar densities", () => {
   it("gives a post Reply, Repost and Like in reading order, with Share pinned at the end", () => {
@@ -107,6 +117,13 @@ describe("PostActionBar model", () => {
     expect(model.map((action) => action.countLabel)).toEqual([null, null, null, null, null])
   })
 
+  it("omits only the requested keys and keeps the rest in canonical order", () => {
+    const model = buildPostActionModel({ postId: "post-1", counts, viewer }, {}, { omit: ["save"] })
+    expect(model.map((action) => action.key)).toEqual(["like", "repost", "comment", "share"])
+    expect(buildPostActionModel({ postId: "post-1", counts, viewer }, {}, { omit: [] }))
+      .toEqual(buildPostActionModel({ postId: "post-1", counts, viewer }))
+  })
+
   it("models an accessible repost and quote popover", () => {
     const labels = { repost: "Repost", undoRepost: "Undo repost", quote: "Quote post" }
     expect(buildPostActionMenuModel(false, labels)).toEqual([
@@ -144,6 +161,48 @@ describe("PostActionBar geometry", () => {
     }
   })
 
+  it("prices a counted button off the GLYPH, never off the disc", () => {
+    const timeline = postActionLayout("timeline")
+    const count = 26.2
+    expect(postActionButtonWidth(timeline, count)).toBe(
+      postActionGlyphInset(timeline) + timeline.glyphSize + postActionCountGap(timeline) + count,
+    )
+    const inFlow = 2 * postActionHaloInset(timeline) + timeline.haloSize + timeline.gap + count
+    expect(postActionButtonWidth(timeline, count)).toBeLessThan(inFlow)
+  })
+
+  it("charges the trailing action its spacer's gap", () => {
+    const timeline = postActionLayout("timeline")
+    const reply = postActionLayout("reply")
+    expect(postActionRowWidth(timeline, {})).toBe(timeline.keys.length * 44 + timeline.keys.length * timeline.gap)
+    expect(postActionRowWidth(reply, {})).toBe(reply.keys.length * 44 + (reply.keys.length - 1) * reply.gap)
+  })
+
+  it("lays the box out around the GLYPH and draws the halo absolutely", () => {
+    const box = between(BAR, "function buildBoxStyles", "const BOX_STYLES")
+    expect(box).toContain("paddingLeft: postActionGlyphInset(layout)")
+    expect(box).toContain("gap: postActionCountGap(layout)")
+    expect(box).toContain('position: "absolute"')
+    expect(box).not.toContain("paddingHorizontal")
+    expect(box).not.toContain("paddingRight")
+  })
+
+  it("runs the halo on the house curve", () => {
+    const halo = between(BAR, "const HALO_TRANSITION", "const RING_FOOTPRINT")
+    expect(halo).toContain('transitionProperty: "background-color"')
+    expect(halo).toContain("transitionTimingFunction: EASE_STANDARD_CSS")
+    expect(between(BAR, "{(state) => (", "</Pressable>")).toContain("HALO_TRANSITION")
+  })
+
+  it("gives the 44pt hit box the radius its halo owns, so the focus ring is not a square on a circle", () => {
+    expect(between(BAR, "  action: {", "  haloHovered:")).toContain("borderRadius: t.radius.pill")
+  })
+
+  it("gives the count a shrink path, so an over-constrained row truncates instead of colliding", () => {
+    expect(between(BAR, "  count: {", "}")).toContain("flexShrink: 1")
+    expect(between(BAR, "{layout.showCounts && action.countLabel != null ? (", "</Text>")).toContain("numberOfLines={1}")
+  })
+
   it("cancels the row's inset in the bar itself, so the first glyph sits on the text edge", () => {
     expect(BAR).toContain("marginLeft: -postActionGlyphInset(layout)")
     expect(BAR).toContain("marginRight: -postActionGlyphInset(layout)")
@@ -152,6 +211,9 @@ describe("PostActionBar geometry", () => {
   it("tints each halo with the neutral fill, never a hue", () => {
     expect(BAR).toContain("haloHovered: { backgroundColor: t.colors.fill }")
     expect(BAR).toContain("haloPressed: { backgroundColor: t.colors.fillPressed }")
+    const tints = between(BAR, "  haloHovered:", "  glyph:")
+    expect(tints).not.toMatch(/t\.colors\.(bloom|moss|sky|sun|lilac|brand|action)/)
+    expect(tints).not.toMatch(/#[0-9a-fA-F]{3,8}/)
   })
 })
 
@@ -160,6 +222,25 @@ describe("PostActionBar opens the repost choice through the house popover", () =
     expect(BAR).toContain("usePopoverAnchor(openRepostMenuAt)")
     expect(BAR).toContain('buttonRef={action.key === "repost" ? repostAnchorRef : undefined}')
     expect(BAR).toContain("anchorRect={repostAnchor}")
+  })
+
+  it("still opens CENTRED when the trigger cannot be measured", () => {
+    expect(BAR).toContain("if (measureRepostAnchor()) return")
+    expect(BAR).toMatch(/setRepostAnchor\(null\)\s+setRepostMenuOpen\(true\)/)
+  })
+
+  it("builds its rows from the shared model with the feed row's own two glyphs", () => {
+    expect(BAR).toContain("buildPostActionMenuModel(reposted, {")
+    expect(BAR).toContain('repost: "Repeat2"')
+    expect(BAR).toContain('quote: "MessageCircle"')
+    expect(BAR).toContain("<PopoverMenu")
+    expect(BAR).toContain('accessibilityLabel={t("post_actions.menu_label")}')
+  })
+
+  it("carries no menu presentation of its own", () => {
+    expect(BAR).not.toContain("<Modal")
+    expect(BAR).not.toContain('"./PostActionMenu"')
+    expect(BAR).not.toContain("measureInWindow")
   })
 
   it("reposts directly when the host gave it nowhere to quote to", () => {
@@ -183,5 +264,19 @@ describe("a viewer cannot repost their own post, and the row says so", () => {
     expect(BAR).toContain("const unavailable = disabled || !action.onPress")
     expect(BAR).toContain("accessibilityState={{ selected: action.active, disabled: unavailable }}")
     expect(BAR).toContain("unavailable ? t.colors.text3 : color")
+  })
+
+  it("still shows the count beside the disabled glyph", () => {
+    const count = between(BAR, "{layout.showCounts && action.countLabel != null ? (", "</Text>")
+    expect(count).not.toContain("unavailable")
+    expect(BAR).toContain("const isOwnPost = authorId != null && viewerId != null && authorId === viewerId")
+  })
+
+  it("carries the same bar on a thread's focal post and its replies, so the rule holds there too", () => {
+    for (const rel of ["../thread/ThreadFocalPost.tsx", "../thread/ThreadReplyRow.tsx"]) {
+      const source = readFileSync(new URL(rel, import.meta.url), "utf8")
+      expect(source, rel).toContain("<PostActionBar")
+      expect(source, rel).toContain("authorId={repostSubjectAuthorId(post)}")
+    }
   })
 })
