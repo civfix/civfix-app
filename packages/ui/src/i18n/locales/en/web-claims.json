@@ -29,6 +29,6 @@
   },
   "lookup_failed": {
     "title": "Couldn't check for your report",
-    "body": "Couldn't reach civfix to look for a report to claim. Check your connection and try again."
+    "body": "Check your connection and try again."
   }
 }

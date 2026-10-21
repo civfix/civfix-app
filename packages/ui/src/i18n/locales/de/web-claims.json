@@ -1,5 +1,5 @@
 {
-  "linking": "Meldung wird verknüpft...",
+  "linking": "Meldung wird verknüpft…",
   "empty": {
     "title": "Nichts zum Beanspruchen",
     "body": "Wir konnten keine Meldung zum Verknüpfen finden. Erstelle zuerst eine Meldung und komm dann zurück.",
@@ -29,6 +29,6 @@
   },
   "lookup_failed": {
     "title": "Suche nach deiner Meldung fehlgeschlagen",
-    "body": "Wir konnten civfix nicht erreichen, um nach einer Meldung zum Beanspruchen zu suchen. Prüfe deine Verbindung und versuche es erneut."
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   }
 }

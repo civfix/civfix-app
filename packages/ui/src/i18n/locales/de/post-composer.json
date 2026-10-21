@@ -34,7 +34,7 @@
   "action": {
     "post": "Posten",
     "reply": "Antworten",
-    "posting": "Wird gepostet..."
+    "posting": "Wird gepostet…"
   },
   "input_a11y": "Beitragstext",
   "close_a11y": "Editor schließen",

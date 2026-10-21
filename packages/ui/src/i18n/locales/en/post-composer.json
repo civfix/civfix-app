@@ -34,7 +34,7 @@
   "action": {
     "post": "Post",
     "reply": "Reply",
-    "posting": "Posting..."
+    "posting": "Posting…"
   },
   "input_a11y": "Post message",
   "close_a11y": "Close composer",

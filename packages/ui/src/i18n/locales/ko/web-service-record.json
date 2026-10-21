@@ -4,7 +4,7 @@
   "enter_code": "확인 코드",
   "code_placeholder": "CFX-A1B2-C3D4-E5F6",
   "verify": "확인",
-  "checking": "코드를 확인하는 중...",
+  "checking": "코드를 확인하는 중…",
   "valid_title": "확인됨",
   "valid_subtitle": "civfix가 {{name}}님에게 발급한 봉사 기록입니다.",
   "valid_a11y": "이 봉사 기록은 확인되었습니다",

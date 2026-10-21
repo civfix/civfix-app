@@ -34,7 +34,7 @@
   "action": {
     "post": "게시",
     "reply": "답글",
-    "posting": "게시 중..."
+    "posting": "게시 중…"
   },
   "input_a11y": "게시물 입력란",
   "close_a11y": "작성 화면 닫기",

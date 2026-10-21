@@ -14,7 +14,7 @@
   "bad_code": "That doesn't look like a civfix service record code.",
   "error": "Couldn't reach civfix. Check your connection and try again.",
   "try_again": "Check another code",
-  "disclaimer": "This confirms a record held by civfix. It does not disclose the individual activities.",
+  "disclaimer": "This confirms a record held by civfix. It doesn't disclose the individual activities.",
   "fingerprint": "Document fingerprint",
   "fingerprint_copy_a11y": "Copy the document fingerprint",
   "copied": "Copied",

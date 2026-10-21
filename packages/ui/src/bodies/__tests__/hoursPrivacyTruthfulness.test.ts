@@ -51,7 +51,15 @@ describe("formatHoursDisplay", () => {
     expect(formatHoursDisplay(2.5, "es")).toBe("2,5")
     expect(formatHoursDisplay(2.5, "de")).toBe("2,5")
     expect(formatHoursDisplay(12.46, "de")).toBe("12,5")
-    expect(formatHoursDisplay(0, "es")).toBe("0,0")
+    expect(formatHoursDisplay(0, "es")).toBe("0")
+  })
+
+  it("drops a whole number's \".0\" for reading, keeping one decimal otherwise", () => {
+    expect(formatHoursDisplay(3, "en")).toBe("3")
+    expect(formatHoursDisplay(27.04, "en")).toBe("27")
+    expect(formatHoursDisplay(8.5, "en")).toBe("8.5")
+    expect(formatHoursDisplay(2.96, "de")).toBe("3")
+    expect(formatHours(3)).toBe("3.0")
   })
 
   it("keeps the period for en/ko and for an unknown or absent locale", () => {
@@ -61,10 +69,11 @@ describe("formatHoursDisplay", () => {
     expect(formatHoursDisplay(2.5)).toBe("2.5")
   })
 
-  it("rounds exactly as formatHours does - only the separator differs", () => {
+  it("rounds exactly as formatHours does - only the separator and a whole number's \".0\" differ", () => {
     for (const hours of [0, 2, 2.46, 1.25, 1234.5]) {
-      expect(formatHoursDisplay(hours, "en")).toBe(formatHours(hours))
-      expect(formatHoursDisplay(hours, "de")).toBe(formatHours(hours).replace(".", ","))
+      const read = formatHours(hours).replace(/\.0$/, "")
+      expect(formatHoursDisplay(hours, "en")).toBe(read)
+      expect(formatHoursDisplay(hours, "de")).toBe(read.replace(".", ","))
     }
   })
 

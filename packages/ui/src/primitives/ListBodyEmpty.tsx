@@ -48,7 +48,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
   const copies = copy as Partial<ListBodyCopies>
   if (phase === "loading") {
     return skeleton ? (
-      <LoadingState skeleton={skeleton} rows={skeletonRows} />
+      <LoadingState skeleton={skeleton} rows={skeletonRows} ground={ground} />
     ) : (
       <LoadingState variant="detail" />
     )

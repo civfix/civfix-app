@@ -1,5 +1,5 @@
 {
-  "linking": "Vinculando tu reporte...",
+  "linking": "Vinculando tu reporte…",
   "empty": {
     "title": "Nada que reclamar",
     "body": "No encontramos un reporte para vincular. Envía un reporte primero y luego regresa para reclamarlo.",
@@ -29,6 +29,6 @@
   },
   "lookup_failed": {
     "title": "No pudimos buscar tu reporte",
-    "body": "No pudimos conectar con civfix para buscar un reporte que reclamar. Revisa tu conexión e inténtalo de nuevo."
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   }
 }

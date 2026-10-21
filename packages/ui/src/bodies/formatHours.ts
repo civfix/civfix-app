@@ -1,7 +1,7 @@
 /**
  * The one volunteer-hours formatter, so the leaderboard, the Discovery preview, the profile hours
- * surfaces and the per-attendee hours editor all print the same digits. One decimal, always ("2" ->
- * "2.0", "2.46" -> "2.5"). Rounding happens BEFORE `toFixed` so the tenth rounds half-up instead of
+ * surfaces and the per-attendee hours editor all print the same digits: rounded to one decimal ("2.46" ->
+ * "2.5"). Rounding happens BEFORE `toFixed` so the tenth rounds half-up instead of
  * through `toFixed`'s binary floating-point rounding (`(1.005).toFixed(2)` is the classic counter-example).
  *
  * Two functions, because the jobs pull in opposite directions. `formatHours` always uses a period:
@@ -22,11 +22,12 @@ export function formatHours(hours: number): string {
 }
 
 /**
- * The same one-decimal number, written the way the ACTIVE locale writes it. Use this everywhere hours are
+ * The same number for reading: a whole number drops its ".0" ("3 hours", not machine-looking "3.0 hours")
+ * and the rest is written the way the ACTIVE locale writes it. Use this everywhere hours are
  * rendered for reading (totals, chips, ledger rows, leaderboard rows, certificates, a11y labels) and keep
  * `formatHours` for the editor seed, which must stay `Number()`-parseable.
  */
 export function formatHoursDisplay(hours: number, locale?: SupportedLocale | string): string {
-  const digits = formatHours(hours)
+  const digits = formatHours(hours).replace(/\.0$/, "")
   return locale && DECIMAL_COMMA_LOCALES.includes(locale) ? digits.replace(".", ",") : digits
 }

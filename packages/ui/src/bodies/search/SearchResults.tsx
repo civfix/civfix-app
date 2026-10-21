@@ -255,9 +255,10 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
         </SkeletonGroup>
       </View>
     ) : view.phase === "error" ? (
+      // A failed search reads under the field like a no-match (DECISIONS "Empty-state placement").
       <EmptyState
         kind="error"
-        icon={iconMap.CloudOff}
+        variant="inline"
         title={t("search.error_title")}
         body={t("search.error")}
         onRetry={onRetry}

@@ -34,7 +34,7 @@
   "action": {
     "post": "Publicar",
     "reply": "Responder",
-    "posting": "Publicando..."
+    "posting": "Publicando…"
   },
   "input_a11y": "Mensaje de la publicación",
   "close_a11y": "Cerrar el editor",

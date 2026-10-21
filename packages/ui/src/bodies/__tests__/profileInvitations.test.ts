@@ -72,11 +72,14 @@ describe("invitations live on the viewer's own profile", () => {
     expect(card).toContain("inviteRowSlice(eventInvites, orgInvites)")
   })
 
-  it("keeps the accept secondary and the decline a plain link", () => {
+  it("answers with the inline pair: Decline secondary, then Accept", () => {
     const rows = source("../profile/InviteRows.tsx")
-    expect(rows).toMatch(/<Button variant="secondary"/)
-    expect(rows).not.toMatch(/<Button(?![^>]*variant="secondary")[^>]*\/>/)
-    expect(rows).toContain("<TextLink")
+    const decline = rows.indexOf('label={t("invites.decline")}')
+    const accept = rows.indexOf('label={t("invites.accept")}')
+    expect(decline).toBeGreaterThan(-1)
+    expect(accept).toBeGreaterThan(decline)
+    expect(rows).toMatch(/variant="secondary"\s*size="compact"\s*label=\{t\("invites\.decline"\)\}/)
+    expect(rows).not.toContain("<TextLink")
     expect(rows.match(/footer=\{/g) ?? [], "both invite rows act below their text").toHaveLength(2)
     expect(rows, "the trailing slot no longer squeezes the text column").not.toContain("trailing={")
     expect(rows.match(/titleLines=\{2\}/g) ?? []).toHaveLength(2)

@@ -221,7 +221,8 @@ describe("a send in flight can never seal the sheet", () => {
     expect(SESSION).toMatch(
       /const onCancel = useCallback\(\(\): void => \{\s*if \(sending\.current\) \{\s*liveRun\.current = 0\s*share\.abort\(\)/,
     )
-    expect(SHEET).toContain('<Button variant="tertiary" label={t("actions.cancel")} onPress={onCancel} />')
+    // In a pair the way back is the secondary, as in every ConfirmSheet.
+    expect(SHEET).toContain('<Button variant="secondary" label={t("actions.cancel")} onPress={onCancel} />')
   })
 
   it("parks the OS share sheet while a send is running, so the two cannot race", () => {

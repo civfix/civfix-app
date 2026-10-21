@@ -4,7 +4,7 @@
   "enter_code": "Prüfcode",
   "code_placeholder": "CFX-A1B2-C3D4-E5F6",
   "verify": "Prüfen",
-  "checking": "Code wird geprüft...",
+  "checking": "Code wird geprüft…",
   "valid_title": "Bestätigt",
   "valid_subtitle": "civfix hat diesen Einsatznachweis für {{name}} ausgestellt.",
   "valid_a11y": "Dieser Einsatznachweis ist bestätigt",

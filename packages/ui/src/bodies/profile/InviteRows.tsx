@@ -2,7 +2,6 @@ import React, { memo, useCallback } from "react"
 import { View } from "react-native"
 import type { PendingEventTeamInviteDTO, PendingOrganizationInviteDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../../theme"
-import { TextLink, iconMap } from "../../typography"
 import { RowIcon, ListRow, Button } from "../../primitives"
 import { useT } from "../../i18n"
 
@@ -29,23 +28,21 @@ function InviteActions({
   const { t } = useT("profile")
   return (
     <View style={styles.actions}>
-      <Button variant="secondary"
+      <Button
+        variant="secondary"
         size="compact"
-        icon={iconMap.Check}
+        label={t("invites.decline")}
+        accessibilityLabel={t("invites.decline_a11y", { title })}
+        disabled={pending}
+        onPress={onDecline}
+      />
+      <Button
+        size="compact"
         label={t("invites.accept")}
         accessibilityLabel={t("invites.accept_a11y", { title })}
         disabled={pending}
         onPress={onAccept}
       />
-      <TextLink
-        variant="footnoteStrong"
-        standalone
-        accessibilityLabel={t("invites.decline_a11y", { title })}
-        disabled={pending}
-        onPress={onDecline}
-      >
-        {t("invites.decline")}
-      </TextLink>
     </View>
   )
 }

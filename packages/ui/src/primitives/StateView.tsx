@@ -35,10 +35,13 @@ export function LoadingState({
   variant = "list",
   skeleton,
   rows = 6,
+  ground = "plain",
 }: {
   variant?: StateVariant
   skeleton?: SkeletonRowKind
   rows?: number
+  /** On the grouped ground the bones sit on a surface card, as the loaded rows do: `fill` equals `bgGrouped` in light. */
+  ground?: "plain" | "grouped"
 }) {
   const styles = useStyles()
   const t = useTheme()
@@ -46,7 +49,12 @@ export function LoadingState({
   const loading = tCommon("loading")
   if (skeleton) {
     return (
-      <View style={styles.skeletonList} accessible accessibilityRole="progressbar" accessibilityLabel={loading}>
+      <View
+        style={[styles.skeletonList, ground === "grouped" ? styles.skeletonCard : null]}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={loading}
+      >
         <SkeletonList rows={rows} kind={skeleton} />
       </View>
     )
@@ -167,6 +175,12 @@ export function SignInPrompt({ icon, title, body, onSignIn, variant = "list" }: 
 
 const useStyles = makeThemedStyles((t) => ({
   skeletonList: { paddingTop: t.space["2"] },
+  skeletonCard: {
+    paddingTop: 0,
+    backgroundColor: t.colors.surface,
+    borderRadius: t.radius.md,
+    overflow: "hidden",
+  },
   centerList: {
     flexGrow: 1,
     alignItems: "center",
