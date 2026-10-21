@@ -158,4 +158,11 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
     expect(eventDetail).toContain("else mutateJoin(true, done)")
     expect(eventDetail).toContain("<LeaveEventSheet")
   })
+
+  it("offers Leave only to a non-host who holds a place on an upcoming event", () => {
+    expect(eventDetail).toMatch(
+      /const canLeave =\s*!actsAsHost && isUpcoming && \(ticketed \? registration\?\.canCancel !== false : going\)/,
+    )
+    expect(eventDetail).toMatch(/\.\.\.\(canLeave\s*\?\s*\[\s*\{\s*key: "leave",/)
+  })
 })
