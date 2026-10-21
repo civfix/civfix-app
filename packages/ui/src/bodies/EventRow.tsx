@@ -71,9 +71,45 @@ export function EventRowFace(props: EventRowFaceProps) {
 }
 
 function EventRowFaceParts({ title, text }: { title: string; text: ReturnType<typeof useEventRowText> }) {
+  const { day, month, time, cancelled, lead, going, place, distance } = text
+  return (
+    <EventFaceLines
+      title={title}
+      day={day}
+      month={month}
+      lead={lead}
+      leadTone={cancelled ? "danger" : "default"}
+      time={time}
+      fact={going}
+      place={place}
+      distance={distance}
+    />
+  )
+}
+
+export interface EventFaceLinesProps {
+  title: string
+  /** The date mark's day and month. */
+  day: string
+  month: string
+  /** The info line's first word: the viewer's part, or "Cancelled". */
+  lead?: string | null
+  leadTone?: "default" | "danger"
+  /** Day and time ("Sun 9:00 AM"). */
+  time: string
+  /** One more fact after the time ("2 going", "12 of 20 signed up"). */
+  fact?: string | null
+  place?: string | null
+  distance?: string | null
+}
+
+/**
+ * The event face's drawing from plain text, for a row whose data is not a `CleanupDTO` (a host's portfolio entry):
+ * the date mark, a title of up to two lines, the info line and the place. `EventRowFace` feeds it from an event.
+ */
+export function EventFaceLines({ title, day, month, lead, leadTone = "default", time, fact, place, distance }: EventFaceLinesProps) {
   const styles = useStyles()
   const th = useTheme()
-  const { day, month, time, cancelled, lead, going, place, distance } = text
   return (
     <>
       <DateTile day={day} month={month} />
@@ -83,13 +119,13 @@ function EventRowFaceParts({ title, text }: { title: string; text: ReturnType<ty
         </Text>
         <Text variant="footnote" numeric color={th.colors.text2} numberOfLines={1}>
           {lead ? (
-            <Text variant="footnoteStrong" color={cancelled ? th.colors.danger : th.colors.text}>
+            <Text variant="footnoteStrong" color={leadTone === "danger" ? th.colors.danger : th.colors.text}>
               {lead}
             </Text>
           ) : null}
           {lead && time ? " · " : null}
           {time}
-          {going ? ` · ${going}` : null}
+          {fact ? ` · ${fact}` : null}
         </Text>
         {place || distance ? (
           <View style={styles.placeLine}>
@@ -110,6 +146,45 @@ function EventRowFaceParts({ title, text }: { title: string; text: ReturnType<ty
   )
 }
 
+export interface EventRowFrameProps {
+  onPress: () => void
+  accessibilityLabel: string
+  divider?: boolean
+  /** At most one control beside the row's pressable (a host's ⋯ or Check in), never inside it. */
+  trailing?: React.ReactNode
+  children: React.ReactNode
+}
+
+/** The event row's list frame: one press target, a hairline under it, an optional control beside it. */
+export function EventRowFrame({ onPress, accessibilityLabel, divider = true, trailing, children }: EventRowFrameProps) {
+  const styles = useStyles()
+  const row = (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      {...focusRingProps}
+      style={(state) => [
+        styles.row,
+        trailing ? styles.rowWithTrailing : null,
+        !trailing && divider ? styles.divider : null,
+        webTransition,
+        webCursor(false),
+        webHover(state) || state.pressed ? styles.active : null,
+      ]}
+    >
+      {children}
+    </Pressable>
+  )
+  if (!trailing) return row
+  return (
+    <View style={[styles.withTrailing, divider ? styles.divider : null]}>
+      {row}
+      <View style={styles.trailing}>{trailing}</View>
+    </View>
+  )
+}
+
 /**
  * The one event row, wherever events are listed (the Events tab, profiles, search, a map cluster, an
  * organization's page, a report's linked events): the date mark, a title of up to two lines, an info line
@@ -127,27 +202,14 @@ export const EventRowView = React.memo(function EventRowView({
   divider = true,
   accessibilityLabel,
 }: EventRowViewProps) {
-  const styles = useStyles()
   const text = useEventRowText({ event, role, showGoing, distanceMeters })
   const label = accessibilityLabel ?? eventRowLabel(event.title, text)
   const press = onPress ?? (() => pushCleanup(event))
 
   return (
-    <Pressable
-      onPress={press}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      {...focusRingProps}
-      style={(state) => [
-        styles.row,
-        divider ? styles.divider : null,
-        webTransition,
-        webCursor(false),
-        webHover(state) || state.pressed ? styles.active : null,
-      ]}
-    >
+    <EventRowFrame onPress={press} accessibilityLabel={label} divider={divider}>
       <EventRowFaceParts title={event.title} text={text} />
-    </Pressable>
+    </EventRowFrame>
   )
 })
 
@@ -158,6 +220,18 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["3"],
     minHeight: 64,
     paddingVertical: t.space["3"],
+  },
+  rowWithTrailing: {
+    flex: 1,
+    minWidth: 0,
+  },
+  withTrailing: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+  },
+  trailing: {
+    flexShrink: 0,
   },
   divider: {
     borderBottomWidth: StyleSheet.hairlineWidth,

@@ -14,7 +14,7 @@ describe("the event row's separator dots can never orphan", () => {
   it("keeps the info line to one line, so its in-flow dots always sit between two segments", () => {
     expect(row).toMatch(/<Text variant="footnote" numeric color=\{th\.colors\.text2\} numberOfLines=\{1\}>\s*\{lead \?/)
     expect(row).toContain('{lead && time ? " · " : null}')
-    expect(row).toContain("{going ? ` · ${going}` : null}")
+    expect(row).toContain("{fact ? ` · ${fact}` : null}")
   })
 
   it("carries the distance's dot inside the distance text, tied by a no-break space, and only after a place", () => {

@@ -7,7 +7,7 @@ import type { IconName } from "../../../typography"
 import { Button, IconButton, PopoverMenu, usePopoverAnchor } from "../../../primitives"
 import type { AnchorRect, PopoverMenuItem } from "../../../primitives"
 import { useEventWhen, useLocale, useT } from "../../../i18n"
-import { HostedEventFace } from "./HostedEventFace"
+import { EventFaceLines, EventRowFrame } from "../../EventRow"
 import { formatHoursDisplay } from "../../formatHours"
 import {
   hostedEventActions,
@@ -108,14 +108,7 @@ export const HostedEventRow = memo(function HostedEventRow({
 
   return (
     <>
-      <HostedEventFace
-        title={event.title}
-        day={day}
-        month={month}
-        lead={lead}
-        leadTone={facts.leadTone}
-        time={time}
-        fact={fact}
+      <EventRowFrame
         onPress={open}
         accessibilityLabel={[event.title, lead, time, fact].filter(Boolean).join(", ")}
         trailing={
@@ -138,7 +131,17 @@ export const HostedEventRow = memo(function HostedEventRow({
             />
           ) : null
         }
-      />
+      >
+        <EventFaceLines
+          title={event.title}
+          day={day}
+          month={month}
+          lead={lead}
+          leadTone={facts.leadTone}
+          time={time}
+          fact={fact}
+        />
+      </EventRowFrame>
       {hasMenu ? (
         <PopoverMenu
           visible={menuOpen === "actions"}
