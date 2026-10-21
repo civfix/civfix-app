@@ -91,6 +91,17 @@ describe("the one-time code field exposes its progress", () => {
   })
 })
 
+describe("the event row's label keeps the date and the place", () => {
+  it("builds the label from the same text the row draws, title, time and place included", () => {
+    const row = code("../../bodies/EventRow.tsx")
+    expect(row).toContain(
+      "return [title, text.lead, text.time, text.going, text.place, text.distance].filter(Boolean).join(\", \")",
+    )
+    expect(row).toContain("const label = accessibilityLabel ?? eventRowLabel(event.title, text)")
+    expect(row).toContain("accessibilityLabel={label}")
+  })
+})
+
 describe("toasts interrupt only for errors, and hold while in use", () => {
   it("uses status for success and info, alert for errors", () => {
     expect(toastLiveSemantics("success", true)).toEqual({ role: "status", liveRegion: "polite" })
