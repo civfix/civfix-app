@@ -12,7 +12,7 @@
     "tickets": "티켓",
     "attendees": "신청",
     "checkin": "체크인",
-    "broadcasts": "메시지",
+    "broadcasts": "공지",
     "analytics": "분석",
     "team": "팀",
     "settings": "설정"
@@ -35,7 +35,7 @@
   "back_to_your_events": "주최 이벤트",
   "not_on_team_title": "이 이벤트의 팀원이 아니에요",
   "not_on_team_body": "주최 도구는 주최자와 팀을 위한 거예요. 주최자에게 추가를 요청하세요.",
-  "view_event": "이벤트 보기",
+  "view_event": "이벤트 열기",
   "header": {
     "visibility_unlisted": "목록 비공개",
     "visibility_private": "비공개",

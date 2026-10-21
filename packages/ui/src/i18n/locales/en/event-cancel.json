@@ -1,9 +1,9 @@
 {
   "title": "Cancel this event?",
-  "caption": "Everyone going gets a notification, and the event leaves the map. You can't undo this.",
+  "caption": "Everyone signed up gets a notification. The event shows as cancelled and leaves the map. You can't undo this.",
   "reason": {
     "a11y": "Cancel reason (optional)",
-    "label": "Message to people going (optional)"
+    "label": "Message to people signed up (optional)"
   },
   "actions": {
     "keep": "Keep event",

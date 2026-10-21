@@ -77,7 +77,7 @@
   "state": {
     "unavailable_title": "Dieses Event ist nicht verfügbar",
     "unavailable_body": "Es wurde vielleicht entfernt.",
-    "unavailable_cta": "Alle Events ansehen",
+    "unavailable_cta": "Zurück zu Events",
     "error_title": "Dieses Event wurde nicht geladen",
     "error_body": "Prüf deine Verbindung und versuch es nochmal."
   },

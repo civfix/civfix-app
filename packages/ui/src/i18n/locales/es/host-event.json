@@ -12,7 +12,7 @@
     "tickets": "Entradas",
     "attendees": "Inscripciones",
     "checkin": "Registro de entrada",
-    "broadcasts": "Mensajes",
+    "broadcasts": "Anuncios",
     "analytics": "Estadísticas",
     "team": "Equipo",
     "settings": "Ajustes"
@@ -35,7 +35,7 @@
   "back_to_your_events": "Tus eventos",
   "not_on_team_title": "No estás en el equipo de este evento",
   "not_on_team_body": "Las herramientas son para los anfitriones y el equipo. Pide a un anfitrión que te añada.",
-  "view_event": "Ver evento",
+  "view_event": "Abrir evento",
   "header": {
     "visibility_unlisted": "No listado",
     "visibility_private": "Privado",

@@ -51,7 +51,7 @@
     "waitlist": "Warteliste",
     "cancelled": "Abgemeldet",
     "spots_left": "Freie Plätze",
-    "messages": "Gesendete Nachrichten",
+    "messages": "Gesendete Ankündigungen",
     "expected": "Noch erwartet",
     "walkups": "Spontan",
     "no_shows": "Nicht erschienen",
@@ -87,7 +87,7 @@
     "a11y": "Ankünfte in {{buckets}} Fünfzehn-Minuten-Blöcken rund um den Beginn"
   },
   "messages": {
-    "title": "Nachrichten",
+    "title": "Ankündigungen",
     "row": "{{sent}} gesendet · {{failed}} fehlgeschlagen · {{suppressed}} übersprungen",
     "pending": "Noch nicht gesendet"
   },

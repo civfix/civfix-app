@@ -4,7 +4,7 @@
     "label": "Sección de estadísticas",
     "registration": "Inscripción",
     "attendance": "Asistencia",
-    "messaging": "Mensajes",
+    "messaging": "Anuncios",
     "page": "Página de registro"
   },
   "range": {
@@ -78,7 +78,7 @@
     "no_show_line": "{{rate}} no vinieron"
   },
   "messaging": {
-    "totals": "Mensajes",
+    "totals": "Anuncios",
     "recipients": "Destinatarios",
     "unsubscribes": "Bajas",
     "no_tracking": "civfix no rastrea aperturas ni clics, así que aquí no hay nada que mostrar.",
@@ -91,9 +91,9 @@
     "over_time_a11y": "Envíos por día",
     "sends": "Envíos",
     "broadcasts_sent": "Mensajes enviados",
-    "empty": "Todavía no se enviaron mensajes.",
-    "sent_line_one": "{{count}} mensaje enviado",
-    "sent_line_other": "{{count}} mensajes enviados",
+    "empty": "Todavía no se enviaron anuncios.",
+    "sent_line_one": "{{count}} anuncio enviado",
+    "sent_line_other": "{{count}} anuncios enviados",
     "recipients_line_one": "a {{count}} persona",
     "recipients_line_other": "a {{count}} personas",
     "unsubscribes_line_one": "{{count}} canceló la suscripción",

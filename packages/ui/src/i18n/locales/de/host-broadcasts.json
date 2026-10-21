@@ -27,7 +27,7 @@
     "channels_email_note": "Wird per E-Mail an alle Angemeldeten gesendet. In-App- und Push-Nachrichten findest du im Host-Dashboard."
   },
   "toast": {
-    "sent": "Nachricht gesendet",
+    "sent": "Ankündigung gesendet",
     "discarded": "Entwurf verworfen."
   },
   "error": {
@@ -39,24 +39,24 @@
     "generic": "Deine Nachricht konnte nicht gesendet werden. Bitte versuche es erneut."
   },
   "confirm": {
-    "title": "Diese Nachricht senden?",
+    "title": "Diese Ankündigung senden?",
     "subject": "Betreff: {{subject}}",
     "body": "Sie geht jetzt an {{audience}} - in der App und als Push. Sie lässt sich nicht zurückholen.",
-    "send": "Nachricht senden",
+    "send": "Ankündigung senden",
     "cancel": "Zurück",
     "dismiss_a11y": "Sendebestätigung schließen"
   },
-  "cancelled": "Nachricht abgebrochen",
+  "cancelled": "Ankündigung abgebrochen",
   "list": {
-    "title": "Nachrichten",
-    "new": "Neue Nachricht",
-    "untitled": "Nachricht ohne Betreff",
+    "title": "Ankündigungen",
+    "new": "Neue Ankündigung",
+    "untitled": "Ankündigung ohne Betreff",
     "open": "{{subject}} öffnen",
     "deliveries": "Zustellungen",
     "counts": "{{sent}} von {{recipients}} gesendet",
     "failed_one": "{{count}} fehlgeschlagen",
     "failed_other": "{{count}} fehlgeschlagen",
-    "empty_title": "Keine Nachrichten gesendet",
+    "empty_title": "Noch keine Ankündigungen",
     "empty_body": "Schick allen Angemeldeten ein Update oder eine Erinnerung. Sie können sich abmelden, und du siehst ihre Adresse nie."
   },
   "composer": {
@@ -83,7 +83,7 @@
     "schedule": "Planen",
     "schedule_at": "Sendezeitpunkt",
     "schedule_action": "Planen",
-    "scheduled": "Nachricht geplant",
+    "scheduled": "Ankündigung geplant",
     "scheduled_for": "Geplant für {{when}}",
     "error_subject": "Gib einen Betreff ein.",
     "error_body": "Schreibe die Nachricht.",
@@ -153,17 +153,17 @@
     "empty_body": "Zustellungen erscheinen, sobald die Nachricht versendet wird."
   },
   "send_confirm": {
-    "title": "Diese Nachricht senden?",
+    "title": "Diese Ankündigung senden?",
     "body": "Sie geht an {{count}} Personen und lässt sich nicht zurückholen.",
     "banner": "Ab dieser Nachricht kann sich jede empfangende Person von deinen Nachrichten abmelden.",
     "agreement": "Ich habe die Nachricht gelesen und möchte sie jetzt senden.",
-    "confirm": "Nachricht senden"
+    "confirm": "Ankündigung senden"
   },
   "cancel_confirm": {
-    "title": "Diese Nachricht abbrechen?",
+    "title": "Diese Ankündigung abbrechen?",
     "body": "Was bereits gesendet wurde, bleibt gesendet.",
     "banner": "Ausstehende Zustellungen werden gestoppt und als nicht gesendet markiert.",
-    "confirm": "Nachricht abbrechen"
+    "confirm": "Ankündigung abbrechen"
   },
   "announce": {
     "section": "Ankündigungen",

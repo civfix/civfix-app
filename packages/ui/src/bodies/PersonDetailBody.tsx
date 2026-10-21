@@ -132,7 +132,13 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
         {header}
         <View style={styles.stateFill}>
           {appErrorCode(query.error) === ErrorCode.NOT_FOUND || (!query.isError && !profile) ? (
-            <EmptyState variant="detail" icon={iconMap.User} title={t("gone.title")} body={t("gone.body")} />
+            <EmptyState
+              variant="detail"
+              icon={iconMap.User}
+              title={t("gone.title")}
+              body={t("gone.body")}
+              cta={{ label: t("gone.cta"), onPress: () => useNavStore.getState().push({ kind: "people" }) }}
+            />
           ) : (
             <EmptyState
               kind="error"

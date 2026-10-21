@@ -28,10 +28,6 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     flex: 1,
     minWidth: 0,
   },
-  confirm: {
-    marginTop: t.space["3"],
-    gap: t.space["2"],
-  },
   revoke: {
     alignItems: "flex-start",
     marginTop: t.space["2"],

@@ -4,7 +4,7 @@
     "label": "Analytics section",
     "registration": "Registration",
     "attendance": "Attendance",
-    "messaging": "Messaging",
+    "messaging": "Announcements",
     "page": "Sign-up page"
   },
   "range": {
@@ -78,7 +78,7 @@
     "no_show_line": "{{rate}} didn't come"
   },
   "messaging": {
-    "totals": "Messaging",
+    "totals": "Announcements",
     "recipients": "Recipients",
     "unsubscribes": "Unsubscribes",
     "no_tracking": "civfix doesn't track opens or clicks, so there is nothing here to report.",
@@ -91,9 +91,9 @@
     "over_time_a11y": "Sends per day",
     "sends": "Sends",
     "broadcasts_sent": "Broadcasts sent",
-    "empty": "No messages sent yet.",
-    "sent_line_one": "{{count}} message sent",
-    "sent_line_other": "{{count}} messages sent",
+    "empty": "No announcements sent yet.",
+    "sent_line_one": "{{count}} announcement sent",
+    "sent_line_other": "{{count}} announcements sent",
     "recipients_line_one": "to {{count}} person",
     "recipients_line_other": "to {{count}} people",
     "unsubscribes_line_one": "{{count}} unsubscribed",

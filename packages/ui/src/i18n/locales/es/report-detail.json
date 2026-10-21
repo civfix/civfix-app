@@ -1,7 +1,7 @@
 {
   "loading_error": {
-    "title": "Reporte no disponible",
-    "body": "No se pudo cargar este reporte. Puede que se haya eliminado o que no tengas conexión."
+    "title": "No se pudo cargar este reporte",
+    "body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "actions": {
     "notify": "Notificarme",
@@ -114,5 +114,10 @@
     "button": "Chat del reporte",
     "button_a11y": "Chat del reporte, {{meta}}"
   },
-  "reference": "Referencia {{code}}"
+  "reference": "Referencia {{code}}",
+  "gone": {
+    "title": "Este reporte no está disponible",
+    "body": "Puede que se haya eliminado.",
+    "cta": "Volver al mapa"
+  }
 }

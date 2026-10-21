@@ -1,6 +1,6 @@
 "use client"
 
-import type { LucideIcon } from "lucide-react"
+import { Lock, type LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { useT } from "@civfix/ui/i18n"
 
@@ -164,12 +164,14 @@ interface ExitStateProps {
 }
 
 function ExitState({
+  icon: Glyph,
   title,
   body,
   exitLabel,
   onExit,
   className,
 }: {
+  icon?: LucideIcon
   title: string
   body: string
   exitLabel?: string
@@ -184,6 +186,7 @@ function ExitState({
         className,
       )}
     >
+      {Glyph ? <Glyph aria-hidden className="mb-token-1 h-8 w-8 text-console-ink-3" /> : null}
       <StateHeading title={title} body={body} />
       {onExit ? (
         <ConsoleButton variant="outline" size="sm" onClick={onExit} className="mt-token-2">
@@ -197,7 +200,9 @@ function ExitState({
 export function NoAccessState({ title, body, ...rest }: ExitStateProps) {
   const { t } = useT("host-common")
   return (
+    // The app's denied state (HostBodyState) carries the lock; the console's twin says it the same way.
     <ExitState
+      icon={Lock}
       title={title ?? t("state.no_access_title")}
       body={body ?? t("state.no_access_body")}
       {...rest}

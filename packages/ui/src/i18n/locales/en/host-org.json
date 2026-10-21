@@ -261,8 +261,8 @@
     "events_title": "Link an event",
     "events_body": "Open an event's Settings and pick this organization under Organization."
   },
-  "no_access_title": "Only owners and admins can change this",
-  "no_access_body": "Ask an owner or admin of {{org}}.",
+  "no_access_title": "Owners and admins only",
+  "no_access_body": "Ask an owner or admin of {{org}} to make the change.",
   "settings": {
     "intro": "Changes show on the public page and on every event linked to this organization."
   },
@@ -334,5 +334,5 @@
     "error_title": "Couldn't load this organization",
     "error_body": "Check your connection and try again."
   },
-  "no_access_exit": "Go to overview"
+  "no_access_exit": "Open organization"
 }

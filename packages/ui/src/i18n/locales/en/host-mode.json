@@ -51,7 +51,7 @@
     "waitlist": "Waitlist",
     "cancelled": "Cancelled",
     "spots_left": "Spots left",
-    "messages": "Messages sent",
+    "messages": "Announcements sent",
     "expected": "Still expected",
     "walkups": "Walk-ups",
     "no_shows": "No-shows",
@@ -87,7 +87,7 @@
     "a11y": "Arrivals in {{buckets}} fifteen-minute blocks around the start time"
   },
   "messages": {
-    "title": "Messages",
+    "title": "Announcements",
     "row": "{{sent}} sent · {{failed}} failed · {{suppressed}} skipped",
     "pending": "Not sent yet"
   },

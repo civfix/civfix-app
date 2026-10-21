@@ -46,9 +46,18 @@ const PHASE_TICK_MS = 60_000
 /** The column the event page reads in; host tools sit in the same frame on a wide window. */
 const HOST_COLUMN_MAX = 672
 
-const BUTTON_ICONS: Partial<Record<HostButtonKey, typeof iconMap.Share>> = {
+// Every host action carries its glyph, the same glyph the event page's action row gives the same action.
+const BUTTON_ICONS: Record<HostButtonKey, typeof iconMap.Share> = {
+  share: iconMap.Share,
+  announce: iconMap.Megaphone,
+  chat: iconMap.MessageCircle,
+  edit: iconMap.Pencil,
   check_in: iconMap.QrCode,
   scan: iconMap.ScanLine,
+  walkup: iconMap.UserPlus,
+  log_hours: iconMap.Clock,
+  mark_no_shows: iconMap.UserX,
+  duplicate: iconMap.Copy,
 }
 
 function StatusLine({ phase, when }: { phase: EventPhase; when: string | null }) {
@@ -263,7 +272,7 @@ export function HostModeBody({ id }: { id: string }) {
                 variant={button.primary ? "primary" : "secondary"}
                 size="compact"
                 label={t(`button.${button.key}`, { count: unmarked })}
-                {...(BUTTON_ICONS[button.key] ? { icon: BUTTON_ICONS[button.key] } : {})}
+                icon={BUTTON_ICONS[button.key]}
                 onPress={actionFor(button.key)}
               />
             ))}

@@ -4,7 +4,7 @@
     "label": "Bereich der Auswertung",
     "registration": "Anmeldung",
     "attendance": "Teilnahme",
-    "messaging": "Nachrichten",
+    "messaging": "Ankündigungen",
     "page": "Anmeldeseite"
   },
   "range": {
@@ -78,7 +78,7 @@
     "no_show_line": "{{rate}} nicht gekommen"
   },
   "messaging": {
-    "totals": "Nachrichten",
+    "totals": "Ankündigungen",
     "recipients": "Empfänger*innen",
     "unsubscribes": "Abmeldungen",
     "no_tracking": "civfix erfasst weder Öffnungen noch Klicks, deshalb gibt es hier nichts zu berichten.",
@@ -91,9 +91,9 @@
     "over_time_a11y": "Versand pro Tag",
     "sends": "Sendungen",
     "broadcasts_sent": "Gesendete Rundnachrichten",
-    "empty": "Noch keine Nachrichten gesendet.",
-    "sent_line_one": "{{count}} Nachricht gesendet",
-    "sent_line_other": "{{count}} Nachrichten gesendet",
+    "empty": "Noch keine Ankündigungen gesendet.",
+    "sent_line_one": "{{count}} Ankündigung gesendet",
+    "sent_line_other": "{{count}} Ankündigungen gesendet",
     "recipients_line_one": "an {{count}} Person",
     "recipients_line_other": "an {{count}} Personen",
     "unsubscribes_line_one": "{{count}} abgemeldet",

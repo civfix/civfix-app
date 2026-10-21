@@ -1,7 +1,7 @@
 {
   "loading_error": {
-    "title": "Report unavailable",
-    "body": "Couldn't load this report. It may have been removed, or you may be offline."
+    "title": "Couldn't load this report",
+    "body": "Check your connection and try again."
   },
   "actions": {
     "notify": "Notify me",
@@ -114,5 +114,10 @@
     "button": "Report chat",
     "button_a11y": "Report chat, {{meta}}"
   },
-  "reference": "Reference {{code}}"
+  "reference": "Reference {{code}}",
+  "gone": {
+    "title": "This report isn't available",
+    "body": "It may have been removed.",
+    "cta": "Back to map"
+  }
 }

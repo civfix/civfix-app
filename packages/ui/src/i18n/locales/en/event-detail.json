@@ -77,7 +77,7 @@
   "state": {
     "unavailable_title": "This event isn't available",
     "unavailable_body": "It may have been removed.",
-    "unavailable_cta": "See all events",
+    "unavailable_cta": "Back to events",
     "error_title": "Couldn't load this event",
     "error_body": "Check your connection and try again."
   },

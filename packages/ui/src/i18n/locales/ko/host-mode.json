@@ -51,7 +51,7 @@
     "waitlist": "대기자",
     "cancelled": "취소",
     "spots_left": "남은 자리",
-    "messages": "보낸 메시지",
+    "messages": "보낸 공지",
     "expected": "아직 대기 중",
     "walkups": "현장 등록",
     "no_shows": "불참",
@@ -87,7 +87,7 @@
     "a11y": "시작 시각 전후 15분 단위 {{buckets}}구간의 도착 분포"
   },
   "messages": {
-    "title": "메시지",
+    "title": "공지",
     "row": "발송 {{sent}} · 실패 {{failed}} · 제외 {{suppressed}}",
     "pending": "아직 발송되지 않음"
   },

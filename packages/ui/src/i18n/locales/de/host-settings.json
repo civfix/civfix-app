@@ -17,8 +17,8 @@
     "time_not_in_zone": "Diese Uhrzeit gibt es in {{zone}} wegen der Zeitumstellung nicht. Wähle eine andere."
   },
   "messaging": {
-    "title": "Nachrichten",
-    "reminders": "Erinnerungen",
+    "title": "Erinnerungen",
+    "reminders": "Erinnerung senden",
     "reminders_hint": "civfix schickt allen Angemeldeten zu jedem dieser Zeitpunkte vor der Veranstaltung eine Erinnerung.",
     "offset_60": "1 Stunde vorher",
     "offset_180": "3 Stunden vorher",
@@ -43,7 +43,7 @@
     "cancelled": "Veranstaltung abgesagt",
     "reason": "Nachricht an die Angemeldeten",
     "confirm_title": "Diese Veranstaltung absagen?",
-    "confirm_body": "Alle Angemeldeten werden benachrichtigt, und das Event wird als abgesagt angezeigt. Das lässt sich nicht rückgängig machen.",
+    "confirm_body": "Alle Angemeldeten werden benachrichtigt. Das Event wird als abgesagt angezeigt und verschwindet von der Karte. Das lässt sich nicht rückgängig machen.",
     "keep": "Event behalten"
   }
 }

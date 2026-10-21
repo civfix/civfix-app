@@ -4,7 +4,7 @@
     "label": "분석 섹션",
     "registration": "등록",
     "attendance": "참석",
-    "messaging": "메시지",
+    "messaging": "공지",
     "page": "신청 페이지"
   },
   "range": {
@@ -78,7 +78,7 @@
     "no_show_line": "{{rate}} 불참"
   },
   "messaging": {
-    "totals": "메시지",
+    "totals": "공지",
     "recipients": "수신자",
     "unsubscribes": "수신 거부",
     "no_tracking": "civfix는 열람이나 클릭을 추적하지 않으므로 여기에 표시할 내용이 없습니다.",
@@ -91,8 +91,8 @@
     "over_time_a11y": "일별 전송",
     "sends": "전송",
     "broadcasts_sent": "보낸 메시지",
-    "empty": "아직 보낸 메시지가 없어요.",
-    "sent_line_other": "메시지 {{count}}개 보냄",
+    "empty": "아직 보낸 공지가 없어요.",
+    "sent_line_other": "공지 {{count}}개 보냄",
     "recipients_line_other": "{{count}}명에게",
     "unsubscribes_line_other": "{{count}}명 수신 거부"
   },

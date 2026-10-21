@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { View, ActivityIndicator } from "react-native"
 import type { ReportDTO } from "@civfix/contract"
-import { makeThemedStyles, useTheme, useLayoutMode, headingLevel, MIN_TOUCH_TARGET } from "../theme"
+import { makeThemedStyles, useTheme, useLayoutMode } from "../theme"
 import { Text, iconMap } from "../typography"
 import {
   ListBodyEmpty,
@@ -14,8 +14,7 @@ import {
 import { useMyReports, useAuthState, useRequireAuth } from "../data"
 import { useNavStore } from "../nav"
 import { useScrollHost } from "../shell/ScrollHost"
-import { tabRootTitleStyle } from "../shell/detailHeader"
-import { ScreenHeader } from "../shell/ScreenHeader"
+import { DetailBodyHeader } from "./DetailBodyHeader"
 import { idKeyExtractor } from "../primitives/listKeys"
 import { ReportRowView } from "./ReportRow"
 import { useListTimeAgo } from "./useListTimeAgo"
@@ -113,7 +112,7 @@ export function ReportsBody() {
   const phase =
     listLoading || searchLoading ? "loading" : query.isError ? "error" : q ? "noMatch" : "empty"
 
-  return (
+  const list = (
     <FlatList
       data={signedOut ? [] : entries}
       keyExtractor={idKeyExtractor}
@@ -127,7 +126,6 @@ export function ReportsBody() {
       onEndReachedThreshold={0.4}
       ListHeaderComponent={
         <>
-          {showTitle ? <ReportsHeader compact={layout === "compact"} /> : null}
           {showSearch ? (
             <ListSearchField
               value={search}
@@ -185,34 +183,36 @@ export function ReportsBody() {
       }
     />
   )
-}
-
-/**
- * Your reports is not a tab: on a phone it opens from the profile, so it reads as a pushed page with a way
- * back to the profile, never as a root place with nowhere to go.
- */
-function ReportsHeader({ compact }: { compact: boolean }) {
-  const styles = useStyles()
-  const { t } = useT("report-list")
-  if (compact) {
-    return (
-      <ScreenHeader
-        title={t("section_title")}
-        onBack={() => useNavStore.getState().navigateTo({ kind: "profile" }, "compact")}
-        backLabel={t("back_to_profile")}
-      />
-    )
-  }
+  if (!showTitle) return list
   return (
-    <View style={styles.titleRow}>
-      <Text variant="title1" style={styles.title} accessibilityRole="header" {...headingLevel(1)}>
-        {t("section_title")}
-      </Text>
+    <View style={styles.fill}>
+      <ReportsHeader />
+      {list}
     </View>
   )
 }
 
+/**
+ * Your reports is not a tab: it opens from the profile, so it reads as a pushed page in the one detail
+ * toolbar with a way back to the profile, never as a root place with nowhere to go.
+ */
+function ReportsHeader() {
+  const { t } = useT("report-list")
+  const layout = useLayoutMode()
+  return (
+    <DetailBodyHeader
+      title={t("section_title")}
+      onBack={() => useNavStore.getState().navigateTo({ kind: "profile" }, layout)}
+      backLabel={t("back_to_profile")}
+      compactTitle="heading"
+    />
+  )
+}
+
 const useStyles = makeThemedStyles((t) => ({
+  fill: {
+    flex: 1,
+  },
   groupHeader: {
     marginTop: t.space["5"],
   },
@@ -220,12 +220,4 @@ const useStyles = makeThemedStyles((t) => ({
     textAlign: "center",
     paddingVertical: t.space["4"],
   },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    minHeight: MIN_TOUCH_TARGET,
-    marginTop: t.space["4"],
-    marginBottom: t.space["1"],
-  },
-  title: tabRootTitleStyle(t),
 }))

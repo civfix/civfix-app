@@ -37,6 +37,7 @@
   },
   "gone": {
     "title": "This profile isn't available",
-    "body": "The account may have been deleted, or the link may be wrong."
+    "body": "The account may have been deleted.",
+    "cta": "Back to people"
   }
 }

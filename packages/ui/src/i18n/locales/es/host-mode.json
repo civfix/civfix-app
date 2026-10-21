@@ -51,7 +51,7 @@
     "waitlist": "Lista de espera",
     "cancelled": "Cancelados",
     "spots_left": "Plazas libres",
-    "messages": "Mensajes enviados",
+    "messages": "Anuncios enviados",
     "expected": "Aún se esperan",
     "walkups": "Sin cita previa",
     "no_shows": "No asistieron",
@@ -87,7 +87,7 @@
     "a11y": "Llegadas en {{buckets}} bloques de quince minutos alrededor de la hora de inicio"
   },
   "messages": {
-    "title": "Mensajes",
+    "title": "Anuncios",
     "row": "{{sent}} enviados · {{failed}} fallidos · {{suppressed}} omitidos",
     "pending": "Aún sin enviar"
   },

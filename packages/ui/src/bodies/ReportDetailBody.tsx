@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react"
 import { View } from "react-native"
 import type { ReportDTO } from "@civfix/contract"
-import { isVerifiedReportAddress } from "@civfix/contract"
+import { ErrorCode, appErrorCode, isVerifiedReportAddress } from "@civfix/contract"
 import { makeThemedStyles, radius, useTheme, headingLevel } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import {
@@ -186,6 +186,20 @@ export function ReportDetailBody({ id }: { id: string }) {
   const query = useReport(id)
 
   if (query.isLoading) return <ReportDetailSkeleton />
+  if (appErrorCode(query.error) === ErrorCode.NOT_FOUND) {
+    // A retry cannot bring back a removed report, so the way on is the map, not "Try again".
+    return (
+      <View style={styles.stateFill}>
+        <EmptyState
+          variant="detail"
+          icon={iconMap.Map}
+          title={t("gone.title")}
+          body={t("gone.body")}
+          cta={{ label: t("gone.cta"), onPress: () => useNavStore.getState().selectView("map") }}
+        />
+      </View>
+    )
+  }
   if (query.isError || !query.data) {
     return (
       <View style={styles.stateFill}>

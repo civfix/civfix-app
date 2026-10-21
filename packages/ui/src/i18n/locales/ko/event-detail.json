@@ -75,7 +75,7 @@
   "state": {
     "unavailable_title": "볼 수 없는 이벤트예요",
     "unavailable_body": "삭제되었을 수 있어요.",
-    "unavailable_cta": "모든 이벤트 보기",
+    "unavailable_cta": "이벤트로 돌아가기",
     "error_title": "이벤트를 불러오지 못했어요",
     "error_body": "연결을 확인하고 다시 시도해 주세요."
   },

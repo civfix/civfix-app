@@ -12,7 +12,7 @@
     "tickets": "Tickets",
     "attendees": "Anmeldungen",
     "checkin": "Check-in",
-    "broadcasts": "Nachrichten",
+    "broadcasts": "Ankündigungen",
     "analytics": "Auswertung",
     "team": "Team",
     "settings": "Einstellungen"
@@ -35,7 +35,7 @@
   "back_to_your_events": "Deine Events",
   "not_on_team_title": "Du bist nicht im Team dieses Events",
   "not_on_team_body": "Gastgeber-Tools sind für Gastgeber und Team. Bitte einen Gastgeber, dich hinzuzufügen.",
-  "view_event": "Event ansehen",
+  "view_event": "Event öffnen",
   "header": {
     "visibility_unlisted": "Nicht gelistet",
     "visibility_private": "Privat",

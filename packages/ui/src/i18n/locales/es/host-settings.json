@@ -17,8 +17,8 @@
     "time_not_in_zone": "Esa hora no existe en {{zone}} por el cambio de horario. Elige otra hora."
   },
   "messaging": {
-    "title": "Mensajes",
-    "reminders": "Recordatorios",
+    "title": "Recordatorios",
+    "reminders": "Enviar un recordatorio",
     "reminders_hint": "civfix envía un recordatorio a todas las personas inscritas en cada uno de estos momentos antes del evento.",
     "offset_60": "1 hora antes",
     "offset_180": "3 horas antes",
@@ -43,7 +43,7 @@
     "cancelled": "Evento cancelado",
     "reason": "Mensaje para las personas inscritas",
     "confirm_title": "¿Cancelar este evento?",
-    "confirm_body": "Se avisa a todos los apuntados y el evento aparece como cancelado. No se puede deshacer.",
+    "confirm_body": "Se avisa a todos los apuntados. El evento aparece como cancelado y sale del mapa. No se puede deshacer.",
     "keep": "Mantener evento"
   }
 }

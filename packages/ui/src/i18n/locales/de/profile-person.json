@@ -37,6 +37,7 @@
   },
   "gone": {
     "title": "Dieses Profil ist nicht verfügbar",
-    "body": "Das Konto wurde vielleicht gelöscht, oder der Link ist falsch."
+    "body": "Das Konto wurde vielleicht gelöscht.",
+    "cta": "Zurück zu Personen"
   }
 }

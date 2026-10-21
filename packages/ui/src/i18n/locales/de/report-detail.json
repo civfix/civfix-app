@@ -1,7 +1,7 @@
 {
   "loading_error": {
-    "title": "Meldung nicht verfügbar",
-    "body": "Diese Meldung konnte nicht geladen werden. Sie wurde vielleicht entfernt, oder du bist offline."
+    "title": "Diese Meldung konnte nicht geladen werden",
+    "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "actions": {
     "notify": "Benachrichtigen",
@@ -114,5 +114,10 @@
     "button": "Meldungs-Chat",
     "button_a11y": "Meldungs-Chat, {{meta}}"
   },
-  "reference": "Referenz {{code}}"
+  "reference": "Referenz {{code}}",
+  "gone": {
+    "title": "Diese Meldung ist nicht verfügbar",
+    "body": "Sie wurde vielleicht entfernt.",
+    "cta": "Zurück zur Karte"
+  }
 }

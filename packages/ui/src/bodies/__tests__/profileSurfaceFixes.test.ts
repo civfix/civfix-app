@@ -62,8 +62,9 @@ describe("service-hours transcript card", () => {
 
   it("draws revoke and both confirm buttons with the shared Button, which owns the 44pt target", () => {
     const revoke = read("../profile/certificate/CertificateRevokeControl.tsx")
-    expect(revoke.match(/<Button\b/g) ?? []).toHaveLength(3)
-    expect(revoke).toMatch(/variant="destructive"/)
+    expect(revoke.match(/<Button\b/g) ?? []).toHaveLength(1)
+    // The question and both buttons are the shared ConfirmSheet's, so the 44pt target is its Button's.
+    expect(revoke).toMatch(/<ConfirmSheet\b[\s\S]*?confirmLabel=\{t\("transcript\.revoke_ok"\)\}/)
     expect(revoke).not.toMatch(/<Pressable\b/)
   })
 })

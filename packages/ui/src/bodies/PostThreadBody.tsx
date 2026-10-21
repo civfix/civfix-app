@@ -238,6 +238,7 @@ function PostThread({ id, onBack, onOpenEntry }: PostThreadBodyProps) {
         {header}
         <EmptyState
           variant="detail"
+          icon={iconMap.Newspaper}
           title={t("thread.post_gone")}
           body={t("thread.post_gone_body")}
           cta={{ label: t("thread.back_to_feed"), onPress: collapseToParent }}

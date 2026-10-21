@@ -261,8 +261,8 @@
     "events_title": "Vincula un evento",
     "events_body": "Abre los Ajustes de un evento y elige esta organización en Organización."
   },
-  "no_access_title": "Solo propietarios y administradores pueden cambiarlo",
-  "no_access_body": "Pídeselo a un propietario o administrador de {{org}}.",
+  "no_access_title": "Solo propietarios y administradores",
+  "no_access_body": "Pide a un propietario o administrador de {{org}} que haga el cambio.",
   "settings": {
     "intro": "Los cambios se muestran en la página pública y en cada evento vinculado a esta organización."
   },
@@ -334,5 +334,5 @@
     "error_title": "No se pudo cargar esta organización",
     "error_body": "Revisa tu conexión e inténtalo de nuevo."
   },
-  "no_access_exit": "Ir al resumen"
+  "no_access_exit": "Abrir organización"
 }

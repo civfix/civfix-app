@@ -30,7 +30,6 @@ describe("the tab-root title type is one recipe", () => {
     ["MessagingListBody", inbox],
     ["SocialBody", people],
     ["EventsBody", events],
-    ["ReportsBody", reports],
   ])("%s draws title1 at its view root", (_name, src) => {
     expect(src).toMatch(TITLE1)
     expect(src).not.toMatch(/fontSize: (28|32),/)
@@ -57,7 +56,6 @@ describe("every tab-root title is a HEADING, not just large text", () => {
     ["SearchBody", search],
     ["MessagingListBody", inbox],
     ["SocialBody", people],
-    ["ReportsBody", reports],
     ["EventsBody", events],
   ])("%s names its view-root title with accessibilityRole=header", (_name, src) => {
     expect(src).toContain('accessibilityRole="header"')
@@ -79,11 +77,11 @@ describe("the tab-root title row is one box", () => {
     expect(src).toContain("HeaderProfileButton")
   })
 
-  it.each([
-    ["ReportsBody", reports],
-  ])("%s carries no header control, so its row keeps the bare 44pt minimum", (_name, src) => {
-    expect(src).toMatch(/alignItems: "center",[\s\S]{0,120}?minHeight: (?:44|MIN_TOUCH_TARGET)/)
-    expect(src).not.toContain("HeaderProfileButton")
+  it("ReportsBody is not a tab root: it opens from the profile in the one detail toolbar", () => {
+    expect(reports).toMatch(/<DetailBodyHeader\b[\s\S]{0,240}?backLabel=\{t\("back_to_profile"\)\}/)
+    expect(reports).toContain('compactTitle="heading"')
+    expect(reports).not.toContain("HeaderProfileButton")
+    expect(reports).not.toContain("tabRootTitleStyle")
   })
 })
 
@@ -104,7 +102,6 @@ describe("every view root starts on the same rule", () => {
     ["SearchBody", search, /paddingTop: t\.space\["4"\]/],
     ["MessagingListBody", inbox, /contentExpanded: \{ paddingTop: t\.space\["4"\] \}/],
     ["SocialBody", people, /minHeight: HEADER_CONTROL_SIZE,\s*marginTop: t\.space\["4"\]/],
-    ["ReportsBody", reports, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: t\.space\["4"\]/],
     ["EventsBody", events, /rootTitleRowExpanded: \{\s*marginTop: t\.space\["4"\]/],
   ])("%s opens its first line one 16pt step below the card edge", (_name, src, re) => {
     expect(src).toMatch(re)
@@ -113,10 +110,11 @@ describe("every view root starts on the same rule", () => {
 })
 
 describe("title first, then the surface's own field", () => {
-  it("ReportsBody no longer renders its filter above its own title", () => {
+  it("ReportsBody draws its toolbar above the list, so the filter is never above the title", () => {
     const header = reports.match(/ListHeaderComponent=\{[\s\S]*?\n {6}\}/)?.[0]
     expect(header, "the ListHeaderComponent block must still be findable").toBeTruthy()
-    expect(header!.indexOf("ReportsHeader")).toBeLessThan(header!.indexOf("<ListSearchField"))
+    expect(header).not.toContain("ReportsHeader")
+    expect(reports).toMatch(/<ReportsHeader \/>\s*\{list\}/)
   })
 
   it("SocialBody and EventsBody keep the same order", () => {
@@ -148,8 +146,8 @@ describe("every view root names itself, and only at a view root", () => {
 })
 
 describe("portrait keeps its own rhythms", () => {
-  it("ReportsBody draws the same title1 view-root title in both layouts", () => {
-    expect(reports).toMatch(/<Text variant="title1" style=\{styles\.title\} accessibilityRole="header"/)
+  it("ReportsBody draws the same detail toolbar in both layouts", () => {
+    expect(reports).toMatch(/function ReportsHeader\(\) \{/)
     expect(reports).not.toContain("sectionTitle")
   })
 

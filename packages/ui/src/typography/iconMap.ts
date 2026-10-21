@@ -105,12 +105,14 @@ import {
   CalendarCheck,
   Repeat2,
   ArrowUpRight,
+  UserX,
 } from "lucide-react-native/icons"
 import type { LucideIcon } from "./Icon"
 
 export type IconName =
   | "Check"
   | "UserPlus"
+  | "UserX"
   | "LogIn"
   | "Trash2"
   | "Leaf"
@@ -325,4 +327,5 @@ export const iconMap: Record<IconName, LucideIcon> = {
   CalendarCheck,
   Repeat2,
   ArrowUpRight,
+  UserX,
 }

@@ -17,8 +17,8 @@
     "time_not_in_zone": "That time doesn't exist in {{zone}} because the clocks change. Pick another time."
   },
   "messaging": {
-    "title": "Messaging",
-    "reminders": "Reminders",
+    "title": "Reminders",
+    "reminders": "Send a reminder",
     "reminders_hint": "civfix sends a reminder to everyone registered at each of these times before the event.",
     "offset_60": "1 hour before",
     "offset_180": "3 hours before",
@@ -43,7 +43,7 @@
     "cancelled": "Event cancelled",
     "reason": "Message to people signed up",
     "confirm_title": "Cancel this event?",
-    "confirm_body": "Everyone signed up is notified, and the event shows as cancelled. You can't undo this.",
+    "confirm_body": "Everyone signed up gets a notification. The event shows as cancelled and leaves the map. You can't undo this.",
     "keep": "Keep event"
   }
 }

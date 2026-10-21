@@ -261,8 +261,8 @@
     "events_title": "Veranstaltung verknüpfen",
     "events_body": "Öffne die Einstellungen einer Veranstaltung und wähle unter Organisation diese Organisation aus."
   },
-  "no_access_title": "Nur Inhaber und Admins können das ändern",
-  "no_access_body": "Frag eine*n Inhaber*in oder Admin von {{org}}.",
+  "no_access_title": "Nur für Inhaber und Admins",
+  "no_access_body": "Bitte eine Inhaberin oder einen Admin von {{org}}, die Änderung vorzunehmen.",
   "settings": {
     "intro": "Änderungen erscheinen auf der öffentlichen Seite und bei jeder Veranstaltung, die mit dieser Organisation verknüpft ist."
   },
@@ -334,5 +334,5 @@
     "error_title": "Diese Organisation konnte nicht geladen werden",
     "error_body": "Prüfe deine Verbindung und versuche es erneut."
   },
-  "no_access_exit": "Zur Übersicht"
+  "no_access_exit": "Organisation öffnen"
 }

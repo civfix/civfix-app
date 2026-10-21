@@ -27,7 +27,7 @@
     "channels_email_note": "Sent by email to everyone registered. In-app and push messages live in the host dashboard."
   },
   "toast": {
-    "sent": "Message sent",
+    "sent": "Announcement sent",
     "discarded": "Draft discarded."
   },
   "error": {
@@ -39,24 +39,24 @@
     "generic": "Your message couldn't be sent. Try again."
   },
   "confirm": {
-    "title": "Send this message?",
+    "title": "Send this announcement?",
     "subject": "Subject: {{subject}}",
     "body": "This goes to {{audience}} now, in the app and as a push notification. It can't be unsent.",
-    "send": "Send message",
+    "send": "Send announcement",
     "cancel": "Back",
     "dismiss_a11y": "Close the send confirmation"
   },
-  "cancelled": "Message cancelled",
+  "cancelled": "Announcement cancelled",
   "list": {
-    "title": "Messages",
-    "new": "New message",
-    "untitled": "Untitled message",
+    "title": "Announcements",
+    "new": "New announcement",
+    "untitled": "Untitled announcement",
     "open": "Open {{subject}}",
     "deliveries": "Deliveries",
     "counts": "{{sent}} of {{recipients}} sent",
     "failed_one": "{{count}} failed",
     "failed_other": "{{count}} failed",
-    "empty_title": "No messages sent",
+    "empty_title": "No announcements yet",
     "empty_body": "Send an update or a reminder to everyone signed up. They can unsubscribe, and you never see their address."
   },
   "composer": {
@@ -83,7 +83,7 @@
     "schedule": "Schedule",
     "schedule_at": "Send at",
     "schedule_action": "Schedule",
-    "scheduled": "Message scheduled",
+    "scheduled": "Announcement scheduled",
     "scheduled_for": "Scheduled for {{when}}",
     "error_subject": "Add a subject.",
     "error_body": "Write the message.",
@@ -153,17 +153,17 @@
     "empty_body": "Deliveries appear once the message starts sending."
   },
   "send_confirm": {
-    "title": "Send this message?",
+    "title": "Send this announcement?",
     "body": "It goes to {{count}} people and can't be recalled.",
     "banner": "Every recipient can unsubscribe from your messages after this one.",
     "agreement": "I have read the message and want to send it now.",
-    "confirm": "Send message"
+    "confirm": "Send announcement"
   },
   "cancel_confirm": {
-    "title": "Cancel this message?",
+    "title": "Cancel this announcement?",
     "body": "Anything already sent stays sent.",
     "banner": "Remaining deliveries are stopped and marked as not sent.",
-    "confirm": "Cancel the message"
+    "confirm": "Cancel the announcement"
   },
   "announce": {
     "section": "Announcements",
