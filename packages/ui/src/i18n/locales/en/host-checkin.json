@@ -1,21 +1,18 @@
 {
   "state": {
     "loading": "Loading check-in…",
-    "error_title": "Check-in is unavailable",
-    "error_body": "We could not load this event. Check your connection and try again.",
-    "denied_title": "Not on the door team",
-    "denied_body": "Only the event's hosts and staff can check attendees in."
+    "error_title": "Couldn't load check-in",
+    "error_body": "Check your connection and try again.",
+    "denied_title": "You can't check people in here",
+    "denied_body": "Ask a host to add you to the team as staff."
   },
   "action": {
-    "scan": "Scan a ticket",
-    "scan_unavailable": "Scanning is not available on this device. Type the ticket code instead."
+    "scan": "Scan tickets"
   },
   "manual": {
     "label": "Ticket code",
-    "placeholder": "Ticket code",
     "submit": "Check in",
-    "title": "Check someone in",
-    "hint": "Type the full code printed on the ticket. Scanning happens in the civfix app."
+    "title": "Check in by ticket code"
   },
   "outbox": {
     "queued": "Saved. It will be sent when you are back online.",
@@ -24,15 +21,15 @@
     "retry": "Retry now"
   },
   "replay": {
-    "title": "Replay report",
+    "title": "Offline check-ins",
     "sent_one": "{{count}} queued check-in went through.",
     "sent_other": "{{count}} queued check-ins went through.",
     "refused_line_one": "{{count}} ticket: {{label}}",
     "refused_line_other": "{{count}} tickets: {{label}}",
-    "forbidden_one": "{{count}} check-in could not be replayed: you no longer have check-in access.",
-    "forbidden_other": "{{count}} check-ins could not be replayed: you no longer have check-in access.",
-    "discarded_one": "{{count}} check-in could not be sent and was discarded.",
-    "discarded_other": "{{count}} check-ins could not be sent and were discarded.",
+    "forbidden_one": "{{count}} check-in couldn't be replayed: you no longer have check-in access.",
+    "forbidden_other": "{{count}} check-ins couldn't be replayed: you no longer have check-in access.",
+    "discarded_one": "{{count}} check-in couldn't be sent and was discarded.",
+    "discarded_other": "{{count}} check-ins couldn't be sent and were discarded.",
     "held_one": "{{count}} check-in is still waiting. Sign in again to finish it.",
     "held_other": "{{count}} check-ins are still waiting. Sign in again to finish them.",
     "dismiss": "Dismiss"
@@ -43,33 +40,35 @@
     "already_title": "Already checked in",
     "already_body": "This ticket was scanned earlier.",
     "waitlisted_title": "On the waitlist",
-    "waitlisted_body": "This person is on the waitlist and has no seat yet.",
+    "waitlisted_body": "This person is on the waitlist and has no spot yet.",
     "cancelled_title": "Cancelled ticket",
     "cancelled_body": "This registration was cancelled.",
     "no_show_title": "Marked as a no-show",
     "no_show_body": "This ticket was marked as a no-show after the event.",
     "wrong_event_title": "Not for this event",
     "wrong_event_body": "This ticket belongs to a different event.",
-    "unknown_title": "Ticket not recognised",
-    "unknown_body": "We do not recognise this code for this event.",
-    "party_one": "{{count}} seat",
-    "party_other": "{{count}} seats",
+    "unknown_title": "Ticket not recognized",
+    "unknown_body": "This code doesn't match a ticket for this event.",
     "undo": "Undo",
     "undo_done": "Check-in undone.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "party_one": "{{count}} spot",
+    "party_other": "{{count}} spots"
   },
   "error": {
-    "code_length": "That code does not look right. Check it and try again.",
-    "generic": "Something went wrong. Please try again."
+    "code_length": "Ticket codes are at least 8 characters. Check the code and try again.",
+    "generic": "Check-in didn't go through. Try again."
   },
   "counters": {
-    "heading": "Live counters",
     "registered": "Registered",
     "checked_in": "Checked in",
     "waitlist": "Waitlist",
     "no_show": "No-show",
     "as_of": "As of {{time}}",
-    "units": "Registered and waitlist count seats; checked in and no-show count people."
+    "line": "{{checked}} of {{registered}} checked in",
+    "waitlist_line": "{{count}} on the waitlist",
+    "error": "Couldn't load the count.",
+    "none": "No one has signed up yet"
   },
   "roster": {
     "title": "Not checked in yet",
@@ -77,8 +76,10 @@
     "check_in": "Check in",
     "guest": "Guest",
     "deleted": "Deleted user",
-    "empty_title": "Everyone is in",
-    "empty_body": "Nobody on the list is still waiting to be checked in."
+    "empty_title": "Everyone who signed up is checked in.",
+    "title_count": "Not checked in ({{count}})",
+    "empty_none": "No one has signed up yet.",
+    "no_match": "No people match “{{query}}”"
   },
   "arrivals": {
     "title": "Arrivals",
@@ -93,28 +94,28 @@
     "empty": "This event has no ticket types."
   },
   "walkup": {
-    "open": "Walk-up",
-    "title": "Add a walk-up attendee",
-    "notice": "This creates a registration at the door and checks them in. civfix records no contact details for a walk-up.",
+    "open": "Add walk-up",
+    "title": "Add a walk-up",
+    "notice": "For someone who shows up without signing up. They're checked in at once; no email or phone is stored.",
     "name": "Name",
-    "party": "Seats",
+    "party": "People",
     "ticket_type": "Ticket type",
     "ticket_placeholder": "Choose a ticket type",
     "submit": "Add and check in",
     "done": "{{name}} is checked in",
     "outcome_full": "That ticket type is full.",
-    "outcome_party_too_large": "That is more seats than this ticket type allows.",
+    "outcome_party_too_large": "That is more spots than this ticket type allows.",
     "outcome_sales_closed": "Sales for that ticket type are closed.",
     "outcome_registration_closed": "Registration for this event is closed.",
     "outcome_ticket_type_not_found": "Choose a ticket type.",
     "outcome_closed": "This event is closed.",
-    "outcome_banned": "That person cannot be added to this event.",
+    "outcome_banned": "That person can't be added to this event.",
     "outcome_already_registered": "That person is already registered.",
     "outcome_access_code_required": "That ticket type needs an access code.",
-    "outcome_access_code_invalid": "That access code is not valid.",
-    "outcome_answers_invalid": "That ticket type asks questions that cannot be answered at the door.",
+    "outcome_access_code_invalid": "That access code isn't valid.",
+    "outcome_answers_invalid": "That ticket type asks questions that can't be answered at the door.",
     "outcome_waitlisted": "They were added to the waitlist instead.",
-    "outcome_not_found": "This event could not be found.",
+    "outcome_not_found": "This event couldn't be found.",
     "outcome_registered": "Added.",
     "outcome_replayed": "Already added."
   }

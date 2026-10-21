@@ -1,6 +1,5 @@
 "use client"
 
-import { CircleAlert, Lock, SearchX, WifiOff } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { useT } from "@civfix/ui/i18n"
@@ -58,47 +57,28 @@ export function LoadingState({
   )
 }
 
-const NEUTRAL_ICON_TONE = "bg-console-surface-alt text-console-ink-3"
-
-function StateHeading({
-  icon: Icon,
-  iconTone,
-  title,
-  titleSize,
-  body,
-}: {
-  icon: LucideIcon
-  iconTone: string
-  title: string
-  titleSize: "text-body" | "text-title3"
-  body?: string
-}) {
+/**
+ * The app's in-surface state, drawn for the console: a title that says what is empty or failed, one line of
+ * why, at most one action. No icon bubble, tint or dashed panel, so a console state reads like the same
+ * state in the app.
+ */
+function StateHeading({ title, body }: { title: string; body?: string }) {
   return (
     <>
-      <span className={cn("flex h-10 w-10 items-center justify-center rounded-pill", iconTone)}>
-        <Icon aria-hidden className="h-5 w-5" />
-      </span>
-      <p className={`font-display ${titleSize} font-bold text-console-ink`}>{title}</p>
-      {body ? <p className="max-w-sm text-footnote text-console-ink-3">{body}</p> : null}
+      <p className="text-title3 font-semibold text-console-ink">{title}</p>
+      {body ? <p className="max-w-sm text-footnote text-console-ink-2">{body}</p> : null}
     </>
   )
 }
 
 export type EmptyTone = "neutral" | "sun" | "moss" | "bloom" | "sky" | "lilac"
 
-const EMPTY_TONE_CLASSES: Record<EmptyTone, string> = {
-  neutral: NEUTRAL_ICON_TONE,
-  sun: "bg-console-sun-soft text-console-sun-strong",
-  moss: "bg-console-moss-soft text-console-moss-strong",
-  bloom: "bg-console-bloom-soft text-console-bloom-strong",
-  sky: "bg-console-sky-soft text-console-sky-strong",
-  lilac: "bg-console-lilac-soft text-console-lilac-strong",
-}
-
 export interface EmptyStateProps {
+  /** Kept for callers; states draw no glyph (the app's state anatomy). */
   icon?: LucideIcon
   title?: string
   body?: string
+  /** Kept for callers; states carry no tint. */
   tone?: EmptyTone
   variant?: "none" | "filtered"
   cta?: { label: string; onPress: () => void }
@@ -107,10 +87,8 @@ export interface EmptyStateProps {
 }
 
 export function EmptyState({
-  icon,
   title,
   body,
-  tone = "neutral",
   variant = "none",
   cta,
   onClearFilters,
@@ -124,17 +102,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-token-2 rounded-md border border-dashed border-console-line bg-console-surface-alt/50 px-token-6 py-token-8 text-center",
+        "flex flex-col items-center justify-center gap-token-2 px-token-6 py-token-8 text-center",
         className,
       )}
     >
-      <StateHeading
-        icon={icon ?? (variant === "filtered" ? SearchX : CircleAlert)}
-        iconTone={EMPTY_TONE_CLASSES[tone]}
-        title={resolvedTitle}
-        titleSize="text-body"
-        body={resolvedBody}
-      />
+      <StateHeading title={resolvedTitle} body={resolvedBody} />
       {variant === "filtered" || cta ? (
         <div className="mt-token-1 flex items-center gap-token-2">
           {variant === "filtered" && onClearFilters ? (
@@ -143,7 +115,7 @@ export function EmptyState({
             </ConsoleButton>
           ) : null}
           {cta ? (
-            <ConsoleButton size="sm" onClick={cta.onPress}>
+            <ConsoleButton variant="outline" size="sm" onClick={cta.onPress}>
               {cta.label}
             </ConsoleButton>
           ) : null}
@@ -168,17 +140,11 @@ export function ErrorRegion({
   return (
     <div
       role="alert"
-      className={cn(
-        "flex items-center gap-token-3 rounded-sm border border-console-bloom-strong/30 bg-console-bloom-soft px-token-4 py-token-3",
-        className,
-      )}
+      className={cn("flex items-center gap-token-3 py-token-3", className)}
     >
-      <CircleAlert aria-hidden className="h-4 w-4 shrink-0 text-console-bloom-strong" />
       <div className="min-w-0 flex-1">
-        <p className="text-footnote font-bold text-console-bloom-strong">
-          {title ?? t("state.error_title")}
-        </p>
-        <p className="text-caption text-console-ink-2">{body ?? t("state.error_body")}</p>
+        <p className="text-headline font-semibold text-console-ink">{title ?? t("state.error_title")}</p>
+        <p className="text-footnote text-console-ink-2">{body ?? t("state.error_body")}</p>
       </div>
       {onRetry ? (
         <ConsoleButton variant="outline" size="sm" onClick={onRetry} className="shrink-0">
@@ -198,19 +164,15 @@ interface ExitStateProps {
 }
 
 function ExitState({
-  icon,
   title,
   body,
   exitLabel,
-  exitVariant,
   onExit,
   className,
 }: {
-  icon: LucideIcon
   title: string
   body: string
   exitLabel?: string
-  exitVariant?: "outline"
   onExit?: () => void
   className?: string
 }) {
@@ -218,19 +180,13 @@ function ExitState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-token-2 rounded-md border border-console-line bg-console-surface px-token-6 py-token-10 text-center shadow-console-1",
+        "flex flex-col items-center justify-center gap-token-2 px-token-6 py-token-10 text-center",
         className,
       )}
     >
-      <StateHeading
-        icon={icon}
-        iconTone={NEUTRAL_ICON_TONE}
-        title={title}
-        titleSize="text-title3"
-        body={body}
-      />
+      <StateHeading title={title} body={body} />
       {onExit ? (
-        <ConsoleButton variant={exitVariant} size="sm" onClick={onExit} className="mt-token-1">
+        <ConsoleButton variant="outline" size="sm" onClick={onExit} className="mt-token-2">
           {exitLabel ?? t("action.back_to_events")}
         </ConsoleButton>
       ) : null}
@@ -242,7 +198,6 @@ export function NoAccessState({ title, body, ...rest }: ExitStateProps) {
   const { t } = useT("host-common")
   return (
     <ExitState
-      icon={Lock}
       title={title ?? t("state.no_access_title")}
       body={body ?? t("state.no_access_body")}
       {...rest}
@@ -254,10 +209,8 @@ export function NotFoundState({ title, body, ...rest }: ExitStateProps) {
   const { t } = useT("host-common")
   return (
     <ExitState
-      icon={SearchX}
       title={title ?? t("state.not_found_title")}
       body={body ?? t("state.not_found_body")}
-      exitVariant="outline"
       {...rest}
     />
   )
@@ -281,17 +234,11 @@ function OfflineState({
     <div
       role="status"
       className={cn(
-        "flex flex-col items-center justify-center gap-token-2 rounded-md border border-dashed border-console-sun-strong/40 bg-console-sun-soft/60 px-token-6 py-token-8 text-center",
+        "flex flex-col items-center justify-center gap-token-2 px-token-6 py-token-8 text-center",
         className,
       )}
     >
-      <StateHeading
-        icon={WifiOff}
-        iconTone="bg-console-sun-soft text-console-sun-strong"
-        title={title ?? t("state.offline_title")}
-        titleSize="text-body"
-        body={body ?? t("state.offline_body")}
-      />
+      <StateHeading title={title ?? t("state.offline_title")} body={body ?? t("state.offline_body")} />
       {onRetry ? (
         <ConsoleButton variant="outline" size="sm" onClick={onRetry} className="mt-token-1">
           {retryLabel ?? t("action.retry")}

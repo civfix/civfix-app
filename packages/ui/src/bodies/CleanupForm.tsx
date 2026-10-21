@@ -9,7 +9,6 @@ import {
   type EventKind,
   type EventSlotDTO,
   type OrganizationRefDTO,
-  type PersonDTO,
   appErrorCode,
 } from "@civfix/contract"
 import type { LatLng } from "@civfix/contract/geocode"
@@ -23,10 +22,10 @@ import {
   focusRingProps,
 } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
-import { MIN_TOUCH_TARGET } from "../theme/touchTarget"
-import { TextField, BringInput, MetaDot, Button } from "../primitives"
+import { AVATAR_SIZE, Avatar, BringInput, Button, ChoiceField, TextField, Toggle } from "../primitives"
 import {
   actableOrganizations,
+  useAuthState,
   useMyOrganizations,
   useResolveAddress,
   useReverseLabel,
@@ -46,12 +45,12 @@ import { uploadMedia } from "../data/uploadMedia"
 import { useCamera } from "../capabilities"
 import { eventCoverErrorKey } from "./eventCoverModel"
 import { LocationPicker, PortraitMapPickStep, eventPinTarget } from "../map"
-import { useLocale, useT } from "../i18n"
+import { useT } from "../i18n"
 import { AddressSearch, type AddressPick } from "./AddressSearch"
-import { AuthorAsChips, authorAsSelection, type AuthorAsOption } from "./AuthorAsChips"
-import { buildEventPreviewCard } from "./feedShare"
-import { FeedShareBlock, FeedShareEventCard } from "./FeedShareBlock"
-import { draftWhenLabel, scheduleFieldErrors } from "./calendarModel"
+import { authorAsSelection, type AuthorAsOption } from "./AuthorAsChips"
+import { FEED_CAPTION_MAX } from "./feedShare"
+import { scheduleFieldErrors } from "./calendarModel"
+import { OrgLogo } from "./host/OrgLogo"
 import { InlineDateTimePicker } from "./InlineDateTimePicker"
 import { ReportLinkPicker } from "./ReportLinkPicker"
 import { linkBlockState } from "./linkReportsModel"
@@ -67,76 +66,128 @@ import {
 
 const COVER_RATIO = 16 / 9
 
-export type CleanupFormSection = "basics" | "when" | "where" | "extras" | "share"
+const PERSONAL_HOST = "personal"
+
+/** Rows lead with a 32pt mark, so the rule between them starts where the names do. */
+const HOST_DIVIDER_INSET = 16 + AVATAR_SIZE.compact + 12
+
+/**
+ * The form's parts in the order they render: what it is, when, where (with the reports it covers), the
+ * sign-up slots, the optional details, then the feed post. A host can publish after the first three.
+ */
+export type CleanupFormSection = "basics" | "when" | "where" | "slots" | "details" | "share"
 
 const ALL_CLEANUP_FORM_SECTIONS: readonly CleanupFormSection[] = [
   "basics",
   "when",
   "where",
-  "extras",
+  "slots",
+  "details",
   "share",
 ]
 
-const PREVIEW_ORGANIZER: PersonDTO = {
-  id: "draft",
-  name: "",
-  handle: null,
-  bio: null,
-  avatar: null,
-  avatarUrl: null,
-  followers: 0,
-  following: 0,
-  isFollowing: false,
-}
+/** The first three parts are all a minimal event needs; the rest is optional or already filled in. */
+export const ESSENTIAL_CLEANUP_FORM_SECTIONS: readonly CleanupFormSection[] = ["basics", "when", "where"]
+export const EXTRA_CLEANUP_FORM_SECTIONS: readonly CleanupFormSection[] = ["slots", "details", "share"]
 
-function KindSelector({
+
+function KindField({
   value,
   onChange,
 }: {
   value: EventKind
   onChange: (kind: EventKind) => void
 }) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-form")
+  const options = useMemo(
+    () =>
+      EVENT_KIND_VALUES.map((kind) => ({
+        key: kind,
+        label: t(`enums:eventKind.${kind}`),
+        ...(kind === "cleanup" ? { sub: t("field.eventType_cleanup") } : {}),
+      })),
+    [t],
+  )
+  return <ChoiceField label={t("field.eventType")} options={options} value={value} onChange={onChange} />
+}
+
+function HostField({
+  organizations,
+  value,
+  onChange,
+}: {
+  organizations: AuthorAsOption[]
+  value: string | null
+  onChange: (organizationId: string | null) => void
+}) {
+  const { t } = useT("event-create")
+  const { user } = useAuthState()
+  const options = useMemo(
+    () => [
+      {
+        key: PERSONAL_HOST,
+        label: user?.displayName ?? t("host_as.personal"),
+        leading: (
+          <Avatar
+            name={user?.displayName ?? ""}
+            seed={user?.id ?? PERSONAL_HOST}
+            photoUrl={user?.avatarUrl ?? null}
+            size={AVATAR_SIZE.compact}
+            decorative
+          />
+        ),
+      },
+      ...organizations.map((org) => ({
+        key: org.id,
+        label: org.name,
+        leading: (
+          <OrgLogo name={org.name} logoUrl={org.logoUrl ?? null} size={AVATAR_SIZE.compact} />
+        ),
+      })),
+    ],
+    [organizations, t, user?.avatarUrl, user?.displayName, user?.id],
+  )
+  if (organizations.length === 0) return null
   return (
-    <View style={styles.fieldBlock}>
-      <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.eventType")}</Text>
-      <View style={styles.segment} accessibilityRole="radiogroup">
-        {EVENT_KIND_VALUES.map((kind) => {
-          const active = value === kind
-          return (
-            <Pressable
-              key={kind}
-              onPress={() => onChange(kind)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: active }}
-              accessibilityLabel={t(`enums:eventKind.${kind}`)}
-              {...focusRingProps}
-              style={(state) => [
-                styles.segmentItem,
-                webCursorPointer,
-                webTransition,
-                active ? styles.segmentItemActive : null,
-                webHover(state) && !active ? styles.segmentItemHovered : null,
-                state.pressed && !active ? styles.pressed : null,
-              ]}
-            >
-              <Icon
-                icon={kind === "cleanup" ? iconMap.Leaf : iconMap.Heart}
-                size="sm"
-                color={active ? th.colors.surface : th.colors.text2}
-              />
-              <Text variant="footnoteStrong"
-                style={[styles.segmentText, active ? styles.segmentTextActive : null]}
-                numberOfLines={2}
-              >
-                {t(`enums:eventKind.${kind}`)}
-              </Text>
-            </Pressable>
-          )
-        })}
-      </View>
+    <ChoiceField
+      label={t("host_as.label")}
+      options={options}
+      value={value ?? PERSONAL_HOST}
+      onChange={(key) => onChange(key === PERSONAL_HOST ? null : key)}
+      dividerInset={HOST_DIVIDER_INSET}
+      helper={t("host_as.helper")}
+    />
+  )
+}
+
+/** One titled part of the form: the title, an optional line of why, then its fields. */
+function FormSection({
+  title,
+  helper,
+  showTitle,
+  children,
+}: {
+  title: string
+  helper?: string
+  showTitle: boolean
+  children: React.ReactNode
+}) {
+  const styles = useStyles()
+  return (
+    <View style={styles.section}>
+      {showTitle ? (
+        <View style={styles.sectionHead}>
+          <Text variant="title3" accessibilityRole="header">
+            {title}
+          </Text>
+          {helper ? (
+            <Text variant="footnote" style={styles.sectionHelper}>
+              {helper}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+      {children}
     </View>
   )
 }
@@ -144,26 +195,25 @@ function KindSelector({
 function MeetLocationCompact({
   value,
   onConfirmPoint,
-  onClear,
   initialCenter,
   centerSettled,
 }: {
   value: CleanupFormValue
   onConfirmPoint: (lat: number, lng: number) => void
-  onClear: () => void
   initialCenter: LatLng | null
   centerSettled: boolean | undefined
 }) {
   const styles = useStyles()
   const th = useTheme()
   const { t: tMap } = useT("map-ui")
+  const { t } = useT("event-form")
   const [picking, setPicking] = useState(false)
   const pin = useMemo(() => eventPinTarget(value.eventKind), [value.eventKind])
   const label = useReverseLabel(value.coords)
   const display = value.coords ? reverseLabelText(label.data, value.coords) : null
 
   return (
-    <View style={styles.compactLoc}>
+    <View>
       <Pressable
         onPress={() => setPicking(true)}
         accessibilityRole="button"
@@ -177,42 +227,18 @@ function MeetLocationCompact({
           state.pressed ? styles.pressed : null,
         ]}
       >
-        <Icon icon={iconMap.MapPin} size="md" color={th.colors.action} />
-        <View style={styles.compactLocMeta}>
-          {display ? (
-            <Text variant="headline" style={styles.compactLocValue} numberOfLines={2}>
-              {display}
-            </Text>
-          ) : (
-            <Text variant="body" style={styles.compactLocPlaceholder} numberOfLines={1}>
-              {tMap("pickStep.open")}
-            </Text>
-          )}
-        </View>
-        <Icon
-          icon={value.coords ? iconMap.ChevronRight : iconMap.Plus}
-          size="sm"
-          color={th.colors.text2}
-        />
-      </Pressable>
-      {value.coords ? (
-        <Pressable
-          onPress={onClear}
-          accessibilityRole="button"
-          accessibilityLabel={tMap("actions.reset")}
-          {...focusRingProps}
-          style={(state) => [
-            styles.compactLocClear,
-            webCursorPointer,
-            webTransition,
-            webHover(state) ? styles.compactLocClearHovered : null,
-            state.pressed ? styles.pressed : null,
-          ]}
+        <Icon icon={iconMap.MapPin} size="sm" color={value.coords ? th.colors.text : th.colors.text3} />
+        <Text
+          variant="body"
+          style={[styles.compactLocValue, display ? null : styles.compactLocPlaceholder]}
+          numberOfLines={1}
         >
-          <Icon icon={iconMap.Close} size="sm" color={th.colors.text2} />
-          <Text variant="captionStrong" style={styles.compactLocClearText}>{tMap("actions.reset")}</Text>
-        </Pressable>
-      ) : null}
+          {display ?? t("field.meetPointPlaceholder")}
+        </Text>
+        <Text variant="footnoteStrong" style={styles.compactLocAction}>
+          {value.coords ? t("field.meetPointMove") : t("field.meetPointPick")}
+        </Text>
+      </Pressable>
 
       <PortraitMapPickStep
         visible={picking}
@@ -275,6 +301,25 @@ function MeetAddressField({
   const missing = value.coords !== null && status !== "resolving" && !isEventAddressComplete(value.address)
   const cityHint = resolution.data?.cityStateLabel?.trim() ?? ""
 
+  const line =
+    value.coords === null
+      ? { tone: "muted" as const, text: t("address.pinFirst") }
+      : status === "resolving"
+        ? { tone: "muted" as const, text: t("address.resolving") }
+        : status === "manual" && value.address.trim().length === 0
+          ? {
+              tone: "danger" as const,
+              text:
+                cityHint.length > 0
+                  ? t("address.manualRequiredNear", { cityState: cityHint })
+                  : t("address.manualRequired"),
+            }
+          : missing
+            ? { tone: "danger" as const, text: t("address.tooShort") }
+            : pinMoved
+              ? { tone: "muted" as const, text: t("address.pinMoved") }
+              : { tone: "muted" as const, text: t("address.confirmHint") }
+
   return (
     <View style={styles.addressBlock}>
       <TextField
@@ -286,36 +331,18 @@ function MeetAddressField({
         }
         maxLength={MAX_EVENT_ADDRESS_LENGTH}
         editable={value.coords !== null}
+        invalid={line.tone === "danger"}
       />
-      {value.coords === null ? (
-        <Text variant="caption" style={styles.addressHint}>{t("address.pinFirst")}</Text>
-      ) : status === "resolving" ? (
-        <View style={styles.addressNote}>
-          <ActivityIndicator size="small" color={th.colors.text3} />
-          <Text variant="caption" style={styles.addressHint}>{t("address.resolving")}</Text>
-        </View>
-      ) : status === "manual" && value.address.trim().length === 0 ? (
-        <View style={styles.addressNote}>
-          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
-          <Text variant="caption" style={styles.addressError}>
-            {cityHint.length > 0
-              ? t("address.manualRequiredNear", { cityState: cityHint })
-              : t("address.manualRequired")}
-          </Text>
-        </View>
-      ) : missing ? (
-        <View style={styles.addressNote}>
-          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
-          <Text variant="caption" style={styles.addressError}>{t("address.tooShort")}</Text>
-        </View>
-      ) : pinMoved ? (
-        <View style={styles.addressNote}>
-          <Icon icon={iconMap.Info} size="sm" color={th.colors.text3} />
-          <Text variant="caption" style={styles.addressHint}>{t("address.pinMoved")}</Text>
-        </View>
-      ) : (
-        <Text variant="caption" style={styles.addressHint}>{t("address.confirmHint")}</Text>
-      )}
+      <View style={styles.addressNote}>
+        {status === "resolving" ? <ActivityIndicator size="small" color={th.colors.text2} /> : null}
+        <Text
+          variant="footnote"
+          style={line.tone === "danger" ? styles.addressError : styles.addressHint}
+          accessibilityLiveRegion={line.tone === "danger" ? "polite" : undefined}
+        >
+          {line.text}
+        </Text>
+      </View>
     </View>
   )
 }
@@ -419,7 +446,6 @@ function CoverField({ value, cover }: { value: CleanupFormValue; cover: CoverUpl
   return (
     <View style={styles.fieldBlock}>
       <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("cover.label")}</Text>
-      <Text variant="caption" style={styles.coverHint}>{t("cover.hint")}</Text>
       {value.coverPreviewUrl ? (
         <View style={styles.coverFrame}>
           <Image
@@ -431,7 +457,8 @@ function CoverField({ value, cover }: { value: CleanupFormValue; cover: CoverUpl
         </View>
       ) : null}
       <View style={styles.coverActions}>
-        <Button variant="secondary"
+        <Button
+          variant="secondary"
           size="compact"
           label={
             coverUploading
@@ -444,23 +471,20 @@ function CoverField({ value, cover }: { value: CleanupFormValue; cover: CoverUpl
           disabled={coverUploading}
         />
         {value.coverPreviewUrl ? (
-          <Pressable
+          <Button
+            variant="tertiary"
+            size="compact"
+            label={t("cover.remove")}
             onPress={onRemoveCover}
             disabled={coverUploading}
-            accessibilityRole="button"
-            accessibilityLabel={t("cover.remove")}
-            {...focusRingProps}
-            style={(state) => [
-              styles.coverGhost,
-              webCursorPointer,
-              state.pressed ? styles.coverGhostPressed : null,
-            ]}
-          >
-            <Text variant="footnoteStrong" style={styles.coverGhostText}>{t("cover.remove")}</Text>
-          </Pressable>
+          />
         ) : null}
       </View>
-      {coverErrorKey ? <Text variant="caption" style={styles.coverError}>{t(coverErrorKey)}</Text> : null}
+      {coverErrorKey ? (
+        <Text variant="footnote" style={styles.coverError}>{t(coverErrorKey)}</Text>
+      ) : (
+        <Text variant="footnote" style={styles.fieldHelp}>{t("cover.hint")}</Text>
+      )}
     </View>
   )
 }
@@ -470,30 +494,17 @@ function BasicsSection({
   patch,
   hostOrganizations,
   hostOrganizationId,
-  cover,
 }: {
   value: CleanupFormValue
   patch: FormPatch
   hostOrganizations: AuthorAsOption[]
   hostOrganizationId: string | null
-  cover: CoverUpload
 }) {
   const { t } = useT("event-form")
-  const { t: tCreate } = useT("event-create")
   const onChangeKind = useCallback((eventKind: EventKind) => patch({ eventKind }), [patch])
 
   return (
     <>
-      <AuthorAsChips
-        organizations={hostOrganizations}
-        value={hostOrganizationId}
-        onChange={(organizationId) => patch({ organizationId })}
-        label={tCreate("host_as.label")}
-        personalLabel={tCreate("host_as.personal")}
-        chipA11y={(name) => tCreate("host_as.a11y", { name })}
-        groupA11y={tCreate("host_as.group_a11y")}
-      />
-
       <TextField
         label={t("field.title")}
         placeholder={t("field.titlePlaceholder")}
@@ -502,16 +513,43 @@ function BasicsSection({
         maxLength={MAX_EVENT_TITLE}
       />
 
+      <KindField value={value.eventKind} onChange={onChangeKind} />
+
+      <HostField
+        organizations={hostOrganizations}
+        value={hostOrganizationId}
+        onChange={(organizationId) => patch({ organizationId })}
+      />
+    </>
+  )
+}
+
+function DetailsSection({
+  value,
+  patch,
+  cover,
+}: {
+  value: CleanupFormValue
+  patch: FormPatch
+  cover: CoverUpload
+}) {
+  const styles = useStyles()
+  const { t } = useT("event-form")
+  return (
+    <>
       <TextField
         label={t("field.description")}
-        placeholder={t("field.descriptionPlaceholder")}
+        helper={t("field.descriptionHelp")}
         value={value.description}
         onChangeText={(description) => patch({ description })}
         multiline
         maxLength={MAX_EVENT_DESCRIPTION}
       />
 
-      <KindSelector value={value.eventKind} onChange={onChangeKind} />
+      <View style={styles.fieldBlock}>
+        <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.whatToBring")}</Text>
+        <BringInput value={value.bring} onChange={(bring) => patch({ bring })} />
+      </View>
 
       <CoverField value={value} cover={cover} />
     </>
@@ -547,30 +585,32 @@ function MeetLocationField({
   )
 
   return (
-    <View style={styles.fieldBlock}>
-      <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.meetLocation")}</Text>
-      {compact ? (
-        <MeetLocationCompact
-          value={value}
-          onConfirmPoint={onDropPin}
-          onClear={() => patch({ coords: null })}
-          initialCenter={initialCenter ?? null}
-          centerSettled={centerSettled}
-        />
-      ) : (
-        <>
-          <AddressSearch value={value.addrQuery} onChangeText={(addrQuery) => patch({ addrQuery })} onPick={onPickPlace} />
-          <LocationPicker value={value.coords} onChange={onDropPin} onClear={() => patch({ coords: null })} initialCenter={initialCenter ?? undefined} centerSettled={centerSettled} mode={pickMode} pin={pin} />
-        </>
-      )}
+    <>
+      <View style={styles.fieldBlock}>
+        <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.meetLocation")}</Text>
+        {compact ? (
+          <MeetLocationCompact
+            value={value}
+            onConfirmPoint={onDropPin}
+            initialCenter={initialCenter ?? null}
+            centerSettled={centerSettled}
+          />
+        ) : (
+          <>
+            <AddressSearch value={value.addrQuery} onChangeText={(addrQuery) => patch({ addrQuery })} onPick={onPickPlace} />
+            <LocationPicker value={value.coords} onChange={onDropPin} onClear={() => patch({ coords: null })} initialCenter={initialCenter ?? undefined} centerSettled={centerSettled} mode={pickMode} pin={pin} />
+          </>
+        )}
+      </View>
+      <MeetAddressField value={value} onPatch={patch} />
       <TextField
+        label={t("field.landmark")}
         placeholder={t("field.spotPlaceholder")}
         value={value.spot}
         onChangeText={(spot) => patch({ spot })}
         maxLength={MAX_EVENT_ADDRESS_LENGTH}
       />
-      <MeetAddressField value={value} onPatch={patch} />
-    </View>
+    </>
   )
 }
 
@@ -583,7 +623,6 @@ function WhenSection({
   patch: FormPatch
   scheduleUnchanged: boolean
 }) {
-  const styles = useStyles()
   const { t } = useT("event-form")
 
   const onChangeDate = useCallback((date: Date) => patch(dateChangePatch(value, date)), [patch, value])
@@ -611,8 +650,7 @@ function WhenSection({
   }, [scheduleUnchanged, t, value])
 
   return (
-    <View style={styles.fieldBlock}>
-      <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.dateTime")}</Text>
+    <>
       <InlineDateTimePicker
         date={value.date}
         time={value.time}
@@ -624,49 +662,6 @@ function WhenSection({
         onEndTimeChange={(endTime) => patch({ endTime })}
       />
       <TimezoneField value={value.timezone} onChange={onChangeTimezone} />
-    </View>
-  )
-}
-
-function ExtrasSection({
-  value,
-  patch,
-  existingSlots,
-  eventEndUnsaved,
-}: {
-  value: CleanupFormValue
-  patch: FormPatch
-  existingSlots: readonly EventSlotDTO[] | undefined
-  eventEndUnsaved: boolean
-}) {
-  const styles = useStyles()
-  const th = useTheme()
-  const { t } = useT("event-form")
-  return (
-    <>
-      <View style={styles.fieldBlock}>
-        <View style={styles.labelRow}>
-          <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.slots")}</Text>
-        </View>
-        <Text variant="caption" style={styles.fieldHelp}>{t("field.slotsHelp")}</Text>
-        <SlotEditor
-          value={value.slots}
-          onChange={(slots) => patch({ slots })}
-          window={cleanupFormWindow(value)}
-          timeZone={value.timezone}
-          eventEndUnsaved={eventEndUnsaved}
-          {...(existingSlots ? { existing: existingSlots } : {})}
-        />
-      </View>
-
-      <View style={styles.fieldBlock}>
-        <View style={styles.labelRow}>
-          <Text variant="footnoteStrong" style={styles.fieldLabel}>{t("field.whatToBring")}</Text>
-          <MetaDot color={th.colors.text3} style={styles.labelDot} />
-          <Text variant="caption" style={styles.optional}>{t("field.optional")}</Text>
-        </View>
-        <BringInput value={value.bring} onChange={(bring) => patch({ bring })} />
-      </View>
     </>
   )
 }
@@ -675,45 +670,34 @@ function ShareSection({
   value,
   patch,
   busy,
-  onRequestReveal,
 }: {
   value: CleanupFormValue
   patch: FormPatch
   busy: boolean
-  onRequestReveal: ((y: number) => void) | undefined
 }) {
   const { t } = useT("event-form")
-  const { locale } = useLocale()
-
-  const eventPreview = useMemo(() => {
-    const ref = buildEventPreviewCard(value, PREVIEW_ORGANIZER)
-    if (!ref) return null
-    return {
-      title: ref.title,
-      whenLabel: draftWhenLabel(new Date(ref.scheduledAt), locale, value.timezone),
-    }
-  }, [value, locale])
-
   return (
-    <FeedShareBlock
-      enabled={value.shareToFeed}
-      onToggle={(shareToFeed) => patch({ shareToFeed })}
-      caption={value.feedCaption}
-      onChangeCaption={(feedCaption) => patch({ feedCaption })}
-      label={t("share.label")}
-      helper={t("share.helper")}
-      captionPlaceholder={t("share.caption_placeholder")}
-      captionA11yLabel={t("share.caption_a11y")}
-      nowLabel={t("share.now")}
-      attachmentPlaceholder={t("share.card_placeholder")}
-      busy={busy}
-      onRequestReveal={onRequestReveal}
-      attachment={
-        eventPreview ? (
-          <FeedShareEventCard title={eventPreview.title} whenLabel={eventPreview.whenLabel} />
-        ) : null
-      }
-    />
+    <>
+      <Toggle
+        label={t("share.label")}
+        helper={t("share.helper")}
+        value={value.shareToFeed}
+        onValueChange={(shareToFeed) => {
+          if (!busy) patch({ shareToFeed })
+        }}
+      />
+      {value.shareToFeed ? (
+        <TextField
+          label={t("share.caption_label")}
+          placeholder={t("share.caption_placeholder")}
+          value={value.feedCaption}
+          onChangeText={(feedCaption) => patch({ feedCaption })}
+          multiline
+          maxLength={FEED_CAPTION_MAX}
+          editable={!busy}
+        />
+      ) : null}
+    </>
   )
 }
 
@@ -730,7 +714,7 @@ export function CleanupForm({
   showFeedShare = false,
   feedShareBusy = false,
   currentOrganization,
-  onRequestFeedShareReveal,
+  showSectionTitles = true,
 }: {
   value: CleanupFormValue
   onChange: (next: CleanupFormValue) => void
@@ -746,8 +730,11 @@ export function CleanupForm({
   sections?: readonly CleanupFormSection[]
   showFeedShare?: boolean
   feedShareBusy?: boolean
-  onRequestFeedShareReveal?: (y: number) => void
+  /** Off when the host already names the one part it shows (a step title), so it is not said twice. */
+  showSectionTitles?: boolean
 }) {
+  const styles = useStyles()
+  const { t } = useT("event-form")
   const patch = useCallback(
     (partial: Partial<CleanupFormValue>) => onChange({ ...value, ...partial }),
     [onChange, value],
@@ -760,75 +747,106 @@ export function CleanupForm({
   )
 
   const shows = (section: CleanupFormSection) => sections.includes(section)
+  const linkState = linkBlockState({
+    isCleanup: value.eventKind === "cleanup",
+    hasCoords: value.coords !== null,
+    linkedCount: value.linkedReportIds.length,
+  })
 
   return (
-    <>
+    <View style={styles.form}>
       {shows("basics") ? (
-        <BasicsSection
-          value={value}
-          patch={patch}
-          hostOrganizations={hostOrganizations}
-          hostOrganizationId={hostOrganizationId}
-          cover={cover}
-        />
+        <FormSection title={t("section.event")} showTitle={false}>
+          <BasicsSection
+            value={value}
+            patch={patch}
+            hostOrganizations={hostOrganizations}
+            hostOrganizationId={hostOrganizationId}
+          />
+        </FormSection>
+      ) : null}
+
+      {shows("when") ? (
+        <FormSection title={t("section.when")} showTitle={showSectionTitles}>
+          <WhenSection value={value} patch={patch} scheduleUnchanged={scheduleUnchanged} />
+        </FormSection>
       ) : null}
 
       {shows("where") ? (
-        <>
+        <FormSection title={t("section.where")} showTitle={showSectionTitles}>
           <MeetLocationField
             value={value}
             patch={patch}
             initialCenter={initialCenter}
             centerSettled={centerSettled}
           />
+        </FormSection>
+      ) : null}
 
+      {shows("where") && linkState !== "hidden" ? (
+        <FormSection
+          title={t("linkedReports.label")}
+          helper={t("linkedReports.help")}
+          showTitle={showSectionTitles}
+        >
           <ReportLinkPicker
             value={value.linkedReportIds}
             onChange={(linkedReportIds) => patch({ linkedReportIds })}
             center={value.coords}
-            state={linkBlockState({
-              isCleanup: value.eventKind === "cleanup",
-              hasCoords: value.coords !== null,
-              linkedCount: value.linkedReportIds.length,
-            })}
+            state={linkState}
           />
-        </>
+        </FormSection>
       ) : null}
 
-      {shows("when") ? (
-        <WhenSection value={value} patch={patch} scheduleUnchanged={scheduleUnchanged} />
+      {shows("slots") ? (
+        <FormSection title={t("field.slots")} helper={t("field.slotsHelp")} showTitle={showSectionTitles}>
+          <SlotEditor
+            value={value.slots}
+            onChange={(slots) => patch({ slots })}
+            window={cleanupFormWindow(value)}
+            timeZone={value.timezone}
+            eventEndUnsaved={eventEndUnsaved}
+            {...(existingSlots ? { existing: existingSlots } : {})}
+          />
+        </FormSection>
       ) : null}
 
-      {shows("extras") ? (
-        <ExtrasSection
-          value={value}
-          patch={patch}
-          existingSlots={existingSlots}
-          eventEndUnsaved={eventEndUnsaved}
-        />
+      {shows("details") ? (
+        <FormSection title={t("section.details")} helper={t("section.details_help")} showTitle={showSectionTitles}>
+          <DetailsSection value={value} patch={patch} cover={cover} />
+        </FormSection>
       ) : null}
 
       {shows("share") && showFeedShare ? (
-        <ShareSection
-          value={value}
-          patch={patch}
-          busy={feedShareBusy}
-          onRequestReveal={onRequestFeedShareReveal}
-        />
+        <FormSection title={t("section.share")} showTitle={showSectionTitles}>
+          <ShareSection value={value} patch={patch} busy={feedShareBusy} />
+        </FormSection>
       ) : null}
-    </>
+    </View>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  form: {
+    gap: t.space["8"],
+  },
+  section: {
+    gap: t.space["4"],
+  },
+  sectionHead: {
+    gap: t.space["1"],
+  },
+  sectionHelper: {
+    color: t.colors.text2,
+  },
   fieldBlock: {
     gap: t.space["2"],
   },
   fieldLabel: {
     color: t.colors.text2,
   },
-  coverHint: {
-    color: t.colors.text3,
+  fieldHelp: {
+    color: t.colors.text2,
   },
   coverFrame: {
     aspectRatio: COVER_RATIO,
@@ -845,74 +863,14 @@ const useStyles = makeThemedStyles((t) => ({
   coverActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["3"],
-  },
-  coverGhost: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
-    paddingHorizontal: t.space["2"],
-  },
-  coverGhostPressed: {
-    opacity: 0.7,
-  },
-  coverGhostText: {
-    color: t.colors.text3,
+    gap: t.space["2"],
   },
   coverError: {
     color: t.colors.danger,
   },
-  labelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  labelDot: {
-    marginHorizontal: t.space["1"],
-  },
-  optional: {
-    color: t.colors.text3,
-  },
-  fieldHelp: {
-    color: t.colors.text3,
-    marginTop: -t.space["1"],
-  },
-
-  segment: {
-    flexDirection: "row",
-    gap: t.space["1"],
-    padding: t.space["1"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-  },
-  segmentItem: {
-    flex: 1,
-    flexShrink: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    minHeight: t.space["10"],
-    paddingVertical: t.space["1"],
-    paddingHorizontal: t.space["2"],
-    borderRadius: t.radius.pill,
-  },
-  segmentItemActive: {
-    backgroundColor: t.colors.text,
-  },
-  segmentItemHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  segmentText: {
-    flexShrink: 1,
-    textAlign: "center",
-    color: t.colors.text2,
-  },
-  segmentTextActive: {
-    color: t.colors.surface,
-  },
 
   addressBlock: {
-    gap: t.space["1"],
+    gap: t.space["2"],
   },
   addressNote: {
     flexDirection: "row",
@@ -921,60 +879,41 @@ const useStyles = makeThemedStyles((t) => ({
   },
   addressHint: {
     flexShrink: 1,
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   addressError: {
     flexShrink: 1,
     color: t.colors.danger,
   },
 
-  compactLoc: {
-    gap: t.space["2"],
-  },
+  // The phone's meeting point opens the full-screen map pick; it is drawn as the form's field box.
   compactLocBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["3"],
-    minHeight: 52,
+    gap: t.space["2"],
+    minHeight: 48,
     paddingHorizontal: t.space["4"],
-    paddingVertical: t.space["3"],
     borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
+    borderWidth: 1,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.surface,
   },
   compactLocBtnHovered: {
     backgroundColor: t.colors.fill,
-    borderColor: t.colors.outline,
-  },
-  compactLocMeta: {
-    flex: 1,
-    minWidth: 0,
   },
   compactLocValue: {
+    flex: 1,
+    minWidth: 0,
     color: t.colors.text,
   },
   compactLocPlaceholder: {
     color: t.colors.text3,
   },
-  compactLocClear: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: t.space["1"],
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["2"],
-    borderRadius: t.radius.pill,
-  },
-  compactLocClearHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  compactLocClearText: {
-    color: t.colors.text2,
+  compactLocAction: {
+    color: t.colors.text,
   },
 
   pressed: {
     opacity: 0.85,
   },
 }))
-

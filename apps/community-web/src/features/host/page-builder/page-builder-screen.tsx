@@ -20,7 +20,6 @@ import { ConsoleButton, ConsoleIconButton } from "@/components/console/button"
 import { Chip } from "@/components/console/chips/chip"
 import { Field } from "@/components/console/forms/field"
 import { TextInput } from "@/components/console/forms/inputs"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
 import { CoverField } from "@/components/console/forms/image-upload"
 import type { ConsoleImage } from "@/components/console/forms/image-upload"
 import { ToggleRow } from "@/components/console/forms/toggle-row"
@@ -32,7 +31,6 @@ import { useConsoleErrors } from "../error-copy"
 import { consoleKeys } from "../console-keys"
 import {
   BLOCK_KINDS,
-  THEME_ACCENTS,
   blockSaveErrors,
   blocksDiffer,
   canAddBlock,
@@ -66,6 +64,7 @@ export function PageBuilderScreen() {
 
   const [blocks, setBlocks] = useState<EventPageBlock[] | null>(null)
   const [slug, setSlug] = useState<string | null>(null)
+  // The page's stored accent is carried through a save unchanged: it no longer colours anything a visitor sees.
   const [accent, setAccent] = useState<ThemeAccent | null>(null)
   const [cover, setCover] = useState<ConsoleImage | null>(null)
   const [noindex, setNoindex] = useState<boolean | null>(null)
@@ -205,7 +204,7 @@ export function PageBuilderScreen() {
   return (
     <StateGate {...gate} onRetry={() => void page.refetch()} skeleton={<LoadingState count={6} />}>
       <div className="flex flex-col gap-token-5">
-        <section className="flex flex-wrap items-center justify-between gap-token-3 rounded-md border border-console-line bg-console-surface px-token-4 py-token-3 shadow-console-1">
+        <section className="flex flex-wrap items-center justify-between gap-token-3 rounded-md bg-console-surface px-token-4 py-token-3">
           <div className="flex flex-wrap items-center gap-token-3">
             {page.data ? <Chip kind="page-state" value={page.data.status} /> : null}
             {page.data?.flaggedAt ? (
@@ -225,14 +224,12 @@ export function PageBuilderScreen() {
             ) : null}
           </div>
           <div className="flex items-center gap-token-2">
-            <ConsoleButton
-              variant="outline"
-              size="sm"
-              disabled={save.isPending}
-              onClick={() => saveBlocks()}
-            >
-              {tc("action.save")}
-            </ConsoleButton>
+            {/* Save is offered only with changes; Publish says why it waits instead of sitting greyed out. */}
+            {dirty ? (
+              <ConsoleButton variant="outline" size="sm" disabled={save.isPending} onClick={() => saveBlocks()}>
+                {tc("action.save_changes")}
+              </ConsoleButton>
+            ) : null}
             {published ? (
               <ConsoleButton
                 variant="secondary"
@@ -253,12 +250,15 @@ export function PageBuilderScreen() {
               </ConsoleButton>
             )}
           </div>
+          {!published && !canPublish ? (
+            <p className="w-full text-footnote text-console-ink-2">{t("publish_blocked")}</p>
+          ) : null}
         </section>
 
         <div className="grid gap-token-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="flex flex-col gap-token-4">
-            <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-              <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
+            <section className="rounded-md bg-console-surface p-token-4">
+              <h2 className="mb-token-3 text-headline font-semibold text-console-ink">
                 {t("settings.title")}
               </h2>
               <div className="flex flex-col gap-token-4">
@@ -283,18 +283,6 @@ export function PageBuilderScreen() {
                   </p>
                 ) : null}
 
-                <Field label={t("theme.label")}>
-                  <SegmentedControl
-                    label={t("theme.label")}
-                    value={accent ?? "bloom"}
-                    onChange={(value) => setAccent(value)}
-                    options={THEME_ACCENTS.map((value) => ({
-                      value,
-                      label: t(`theme.${value}`),
-                    }))}
-                  />
-                </Field>
-
                 <Field label={t("cover.label")} hint={t("cover.hint")}>
                   <CoverField value={cover} onChange={setCover} />
                 </Field>
@@ -308,9 +296,9 @@ export function PageBuilderScreen() {
               </div>
             </section>
 
-            <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
+            <section className="rounded-md bg-console-surface p-token-4">
               <div className="mb-token-3 flex flex-wrap items-center justify-between gap-token-2">
-                <h2 className="font-display text-title3 font-bold text-console-ink">
+                <h2 className="text-headline font-semibold text-console-ink">
                   {t("blocks.title")}
                 </h2>
                 <div className="flex items-center gap-token-2">
@@ -321,7 +309,7 @@ export function PageBuilderScreen() {
                     id="page-add-block"
                     value={addKind}
                     onChange={(event) => setAddKind(event.target.value as EventPageBlockKind)}
-                    className="h-8 rounded-xs border border-console-line bg-console-surface px-token-2 text-footnote text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
+                    className="h-8 rounded-xs border border-console-line-strong bg-console-surface px-token-2 text-footnote text-console-ink focus-visible:outline-none focus-visible:shadow-console-ring"
                   >
                     {BLOCK_KINDS.map((kind) => (
                       <option key={kind} value={kind} disabled={!canAddBlock(list, kind)}>
@@ -402,7 +390,6 @@ export function PageBuilderScreen() {
             </h2>
             <PagePreview
               title={event.title ?? ""}
-              accent={accent ?? "bloom"}
               coverUrl={cover?.url ?? null}
               blocks={list}
             />

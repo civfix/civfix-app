@@ -8,7 +8,7 @@ import {
   webTransition,
   webHover,
 } from "../theme"
-import { Text, Icon, iconMap, type LucideIcon } from "../typography"
+import { Text, Icon, type LucideIcon } from "../typography"
 import type { DateFieldRowProps, TimeFieldRowProps } from "./InlineDateTimePicker.types"
 import { FORM_CONTROL_HEIGHT } from "./eventFormParts"
 
@@ -23,6 +23,8 @@ export interface DateTimeFieldRowProps {
   suffix?: string | null
   error?: string | null
   spaced?: boolean
+  /** The value slot holds the focus (a web date or time input): the row draws the field's focus border. */
+  focused?: boolean
   onPress?: (() => void) | undefined
 }
 
@@ -37,6 +39,7 @@ export function DateTimeFieldRow({
   suffix,
   error,
   spaced = false,
+  focused = false,
   onPress,
 }: DateTimeFieldRowProps) {
   const styles = useStyles()
@@ -88,21 +91,28 @@ export function DateTimeFieldRow({
             webCursorPointer,
             webTransition,
             webHover(state) ? styles.fieldRowHovered : null,
+            focused ? styles.fieldRowFocused : null,
+            error ? styles.fieldRowInvalid : null,
             state.pressed ? styles.pressed : null,
           ]}
         >
           {body}
         </Pressable>
       ) : (
-        <View style={styles.fieldRow}>{body}</View>
+        <View style={[styles.fieldRow, focused ? styles.fieldRowFocused : null, error ? styles.fieldRowInvalid : null]}>
+          {body}
+        </View>
       )}
       {error ? (
-        <View style={styles.errorRow} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.text} />
-          <Text variant="caption" numberOfLines={2} style={styles.errorText}>
-            {error}
-          </Text>
-        </View>
+        <Text
+          variant="footnote"
+          numberOfLines={3}
+          style={styles.errorText}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+        >
+          {error}
+        </Text>
       ) : null}
     </View>
   )
@@ -130,20 +140,28 @@ const useStyles = makeThemedStyles((t) => ({
   blockSpaced: {
     marginTop: t.space["2"],
   },
+  // The shared TextField's box: a 1pt outline, 2pt action border while focused, danger when invalid.
   fieldRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
     backgroundColor: t.colors.surface,
     borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
+    borderWidth: 1,
+    borderColor: t.colors.outline,
     minHeight: FORM_CONTROL_HEIGHT,
     paddingHorizontal: t.space["4"],
   },
   fieldRowHovered: {
     backgroundColor: t.colors.fill,
-    borderColor: t.colors.outline,
+  },
+  fieldRowFocused: {
+    borderWidth: 2,
+    borderColor: t.colors.action,
+    paddingHorizontal: t.space["4"] - 1,
+  },
+  fieldRowInvalid: {
+    borderColor: t.colors.danger,
   },
   fieldLabel: {
     color: t.colors.text3,
@@ -158,16 +176,9 @@ const useStyles = makeThemedStyles((t) => ({
   fieldSuffix: {
     color: t.colors.text3,
   },
-  errorRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["1"],
-    marginTop: t.space["1"],
-    paddingHorizontal: t.space["1"],
-  },
   errorText: {
-    flexShrink: 1,
-    color: t.colors.text,
+    marginTop: t.space["2"],
+    color: t.colors.danger,
   },
   pressed: {
     opacity: 0.85,

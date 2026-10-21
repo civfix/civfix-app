@@ -7,13 +7,16 @@ import { Text, TextLink, iconMap } from "../../../typography"
 import type { IconName } from "../../../typography"
 import {
   Avatar,
+  Button,
+  EmptyState,
   IconButton,
   RowIcon,
-  LIST_DIVIDER_INSET,
   LIST_LEADING,
   ListRow,
+  ModalCardSheet,
+  PersonRow,
   PopoverMenu,
-  SectionCard,
+  SectionHeader,
   useToast,
   usePopoverAnchor,
 } from "../../../primitives"
@@ -29,7 +32,6 @@ import {
 } from "../../../data/hooks/orgs"
 import { useT } from "../../../i18n"
 import { useNavStore } from "../../../nav"
-import { FeedNotice } from "../../FeedNotice"
 import { RowsSkeleton } from "../HostSkeletons"
 import { lastAdminSeat } from "../orgManageModel"
 import { OrgInviteSheet } from "./OrgInviteSheet"
@@ -49,7 +51,6 @@ const CLOSED = "closed"
 
 const ACTIONS = "actions"
 
-const CONFIRM_REMOVE = "confirm-remove"
 
 function MemberRow({
   member,
@@ -70,7 +71,7 @@ function MemberRow({
   pending: boolean
   onOpenPerson: (navId: string) => void
   onSetRole: (userId: string, role: OrgSettableRole) => void
-  onRemove: (userId: string) => void
+  onRemove: (member: OrganizationMemberDTO) => void
 }) {
   const th = useTheme()
   const { t } = useT("event-dashboard")
@@ -89,6 +90,7 @@ function MemberRow({
         title={DELETED_USER_LABEL}
         titleLines={1}
         sub={roleLabel}
+        inset="none"
       />
     )
   }
@@ -108,7 +110,10 @@ function MemberRow({
             label: t("team.remove"),
             icon: "UserMinus" as const,
             destructive: true,
-            onPress: () => setMenuStep(CONFIRM_REMOVE),
+            onPress: () => {
+              setMenuStep(CLOSED)
+              onRemove(member)
+            },
           },
         ]
       : []),
@@ -117,19 +122,15 @@ function MemberRow({
 
   return (
     <>
-      <ListRow
-        leading={
-          <Avatar
-            name={person.name}
-            seed={person.id}
-            photoUrl={person.avatarUrl}
-            gradient={person.avatar ?? null}
-            size={LIST_LEADING}
-          />
-        }
-        title={person.name}
-        titleLines={1}
-        sub={roleLabel}
+      <PersonRow
+        person={{
+          id: person.id,
+          name: person.name,
+          handle: person.handle ?? null,
+          avatarUrl: person.avatarUrl ?? null,
+          avatar: person.avatar ?? null,
+        }}
+        meta={person.id === viewerId ? `${roleLabel} · ${t("team.you")}` : roleLabel}
         accessibilityLabel={t("team.open_person_a11y", { name: person.name })}
         onPress={() => onOpenPerson(person.handle ?? person.id)}
         trailing={
@@ -149,33 +150,12 @@ function MemberRow({
         }
       />
       {hasKebab ? (
-        <>
-          <PopoverMenu
-            visible={menuStep === ACTIONS}
-            anchorRect={menuRect}
-            onClose={() => setMenuStep(CLOSED)}
-            items={items}
-          />
-          <PopoverMenu
-            visible={menuStep === CONFIRM_REMOVE}
-            anchorRect={menuRect}
-            onClose={() => setMenuStep(CLOSED)}
-            items={[
-              { key: "cancel", label: t("common:cancel"), onPress: () => setMenuStep(CLOSED) },
-              {
-                key: CONFIRM_REMOVE,
-                label: t("team.remove_confirm"),
-                icon: "UserMinus",
-                destructive: true,
-                disabled: pending,
-                onPress: () => {
-                  setMenuStep(CLOSED)
-                  onRemove(person.id)
-                },
-              },
-            ]}
-          />
-        </>
+        <PopoverMenu
+          visible={menuStep === ACTIONS}
+          anchorRect={menuRect}
+          onClose={() => setMenuStep(CLOSED)}
+          items={items}
+        />
       ) : null}
     </>
   )
@@ -199,6 +179,7 @@ function PendingInviteRow({
       leading={<RowIcon icon="Mail" />}
       title={name}
       titleLines={1}
+      inset="none"
       sub={t("team.invite_row_sub", {
         role: tEnums(`organizationMemberRole.${invite.role}`),
       })}
@@ -223,6 +204,7 @@ export interface CollaboratorsSectionProps {
 
 export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
   const styles = useStyles()
+  const th = useTheme()
   const { t } = useT("event-dashboard")
   const toast = useToast()
 
@@ -265,24 +247,27 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
     [onError, setRole],
   )
 
-  const onRemove = useCallback(
-    (userId: string) => {
-      removeMember.mutate({ userId }, { onError })
-    },
-    [onError, removeMember],
-  )
+  const [pendingRemove, setPendingRemove] = useState<OrganizationMemberDTO | null>(null)
+  const onConfirmRemove = useCallback(() => {
+    if (pendingRemove === null) return
+    removeMember.mutate(
+      { userId: pendingRemove.person.id },
+      {
+        onSuccess: () => setPendingRemove(null),
+        onError: (err) => {
+          setPendingRemove(null)
+          onError(err)
+        },
+      },
+    )
+  }, [onError, pendingRemove, removeMember])
 
   const onRevoke = useCallback(
     (inviteId: string) => {
-      revokeInvite.mutate(
-        { inviteId },
-        {
-          onSuccess: () => toast.show(t("team.invite_revoked"), { variant: "success" }),
-          onError,
-        },
-      )
+      // The row leaving the list says it was revoked.
+      revokeInvite.mutate({ inviteId }, { onError })
     },
-    [onError, revokeInvite, t, toast],
+    [onError, revokeInvite],
   )
 
   if (!canManage) return null
@@ -290,52 +275,46 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
   if (membersQuery.isPending) return <RowsSkeleton rows={3} />
 
   const invite = (
-    <TextLink
-      variant="footnoteStrong"
-      standalone
+    <Button
+      label={t("team.invite")}
+      variant="secondary"
+      size="compact"
       disabled={quotaReached}
-      accessibilityLabel={t("team.invite")}
       onPress={() => setInviteOpen(true)}
-    >
-      {t("team.invite")}
-    </TextLink>
+    />
   )
 
   if (membersQuery.isError) {
     return (
-      <SectionCard label={t("team.section")} trailing={invite}>
-        <FeedNotice
-          icon="CloudOff"
+      <View>
+        <SectionHeader title={t("team.section")} trailing={invite} />
+        <EmptyState
+          kind="error"
+          variant="inline"
           title={t("team.error_title")}
           body={t("team.error_body")}
-          actionLabel={t("team.retry")}
-          onAction={() => void membersQuery.refetch()}
+          onRetry={() => void membersQuery.refetch()}
         />
         <OrgInviteSheet visible={inviteOpen} orgId={org.id} onClose={() => setInviteOpen(false)} />
-      </SectionCard>
+      </View>
     )
   }
 
   const notes = invitesQuery.isError ? [t("team.invites_error")] : []
 
   return (
+    // The event team's anatomy (Host tools > Team): a section header with Invite, then flat person rows.
     <View>
-      <SectionCard
-        label={t("team.section")}
-        trailing={invite}
-        variant="list"
-        dividerInset={LIST_DIVIDER_INSET}
-        listHeader={
-          quotaReached ? (
-            <View style={styles.noteRow}>
-              <Text variant="caption">{t("team.invite_quota")}</Text>
-            </View>
-          ) : undefined
-        }
-      >
+      <SectionHeader title={t("team.section_count", { count: members.length })} trailing={invite} />
+      <View>
+        {quotaReached ? (
+          <View style={styles.noteRow}>
+            <Text variant="footnote">{t("team.invite_quota")}</Text>
+          </View>
+        ) : null}
         {members.length === 0 && invites.length === 0 ? (
           <View style={styles.noteRow}>
-            <Text variant="footnoteStrong">{t("team.empty")}</Text>
+            <Text variant="footnote">{t("team.empty")}</Text>
           </View>
         ) : null}
         {members.map((member) => (
@@ -349,7 +328,7 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
             pending={managePending}
             onOpenPerson={onOpenPerson}
             onSetRole={onSetRole}
-            onRemove={onRemove}
+            onRemove={setPendingRemove}
           />
         ))}
         {invites.map((row) => (
@@ -378,15 +357,45 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
         {notes.length > 0 ? (
           <View style={styles.noteRow}>
             {notes.map((note) => (
-              <Text key={note} variant="caption">
+              <Text key={note} variant="footnote">
                 {note}
               </Text>
             ))}
           </View>
         ) : null}
-      </SectionCard>
+      </View>
 
       <OrgInviteSheet visible={inviteOpen} orgId={org.id} onClose={() => setInviteOpen(false)} />
+
+      <ModalCardSheet
+        visible={pendingRemove !== null}
+        onClose={() => setPendingRemove(null)}
+        onCommit={onConfirmRemove}
+        title={t("team.remove_title", { name: pendingRemove?.person.name ?? "" })}
+        dismissLabel={t("common:dismiss")}
+        backdropDismissDisabled={removeMember.isPending}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              label={t("common:cancel")}
+              disabled={removeMember.isPending}
+              onPress={() => setPendingRemove(null)}
+            />
+            <Button
+              label={t("team.remove_confirm")}
+              variant="destructive"
+              onPress={onConfirmRemove}
+              loading={removeMember.isPending}
+              disabled={removeMember.isPending}
+            />
+          </>
+        }
+      >
+        <Text variant="footnote" color={th.colors.text2}>
+          {t("team.remove_body")}
+        </Text>
+      </ModalCardSheet>
     </View>
   )
 }
@@ -394,13 +403,11 @@ export function CollaboratorsSection({ org }: CollaboratorsSectionProps) {
 const useStyles = makeThemedStyles((t) => ({
   noteRow: {
     gap: t.space["1"],
-    paddingHorizontal: t.space["4"],
     paddingVertical: t.space["2"],
   },
   moreRow: {
     alignItems: "center",
     justifyContent: "center",
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["4"],
   },
 }))

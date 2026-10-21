@@ -25,7 +25,7 @@
     "share_a11y": "Compartir un enlace a esta organización"
   },
   "breadcrumb": {
-    "events": "Eventos"
+    "events": "Tus eventos"
   },
   "not_found_title": "Organización no encontrada",
   "not_found_body": "Esta organización no existe o ya no eres miembro de ella.",
@@ -36,24 +36,27 @@
     "new_org": "Nueva organización",
     "events_section": "Eventos",
     "verification": "Verificación",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "organizations": "Organizaciones"
   },
   "overview": {
     "title": "Organización",
     "events": "Eventos",
     "members": "Miembros",
-    "created": "Creada",
     "donation_link": "Enlace de donación",
-    "no_donation_link": "Sin enlace de donación",
-    "add_donation_link": "Añadir un enlace",
-    "edit_donation_link": "Editar enlace",
+    "no_donation_link": "Sin definir",
     "verification": "Verificación",
-    "about": "Acerca de",
-    "edit": "Editar perfil",
     "no_description": "Todavía no hay descripción. Cuéntale a la gente qué hace esta organización.",
     "public_title": "Página pública",
-    "public_body": "Cualquiera con el enlace ve tu logo, tu descripción, tus enlaces y tu insignia de verificación.",
-    "your_role": "Tu rol"
+    "verification_unverified": "Sin verificar",
+    "verification_pending": "Verificación pendiente",
+    "verification_verified": "Verificada",
+    "verification_rejected": "Verificación rechazada",
+    "role_owner": "Eres el propietario",
+    "role_admin": "Eres administrador",
+    "role_member": "Eres miembro",
+    "members_count_one": "{{count}} miembro",
+    "members_count_other": "{{count}} miembros"
   },
   "members": {
     "title": "Miembros",
@@ -62,7 +65,8 @@
     "subtitle": "Los propietarios gestionan los roles; los administradores llevan el perfil y los eventos; los miembros ven la lista de miembros.",
     "you": "Tú",
     "empty_title": "Todavía no hay miembros",
-    "empty_body": "Invita a tu equipo para que pueda coorganizar eventos con esta organización."
+    "empty_body": "Invita a miembros para que organicen eventos con esta organización.",
+    "role_joined": "{{role}}, se unió el {{when}}"
   },
   "events": {
     "upcoming": "Próximos eventos",
@@ -76,7 +80,7 @@
     "load_more_upcoming_a11y": "Cargar más próximos eventos",
     "load_more_past_a11y": "Cargar más eventos pasados",
     "title": "Eventos",
-    "subtitle": "Eventos vinculados a esta organización. Vincula uno desde los Ajustes del evento, en Organización.",
+    "subtitle": "Vincula un evento desde su Configuración, en Organización.",
     "empty_title": "Todavía no hay eventos vinculados",
     "empty_body": "Crea un evento, abre sus Ajustes y elige esta organización en Organización. Los eventos vinculados muestran el nombre y la insignia de verificación de la organización."
   },
@@ -106,7 +110,7 @@
     "website_hint": "Debe empezar por https://",
     "website_invalid": "Escribe una dirección https:// completa.",
     "social_title": "Redes sociales",
-    "social_body": "Solo el nombre de usuario; nosotros creamos el enlace. Todo es opcional.",
+    "social_body": "Escribe solo el usuario; civfix crea el enlace. Todo opcional.",
     "whatsapp_invalid": "Escribe el número con prefijo de país, solo dígitos.",
     "handle_invalid": "Los nombres de usuario admiten letras, números, puntos y guiones bajos.",
     "create_action": "Crear organización",
@@ -125,7 +129,7 @@
     "description_hint": "Qué hacéis y a quién servís. Se muestra en vuestra página pública.",
     "website": "Sitio web",
     "https_hint": "Debe empezar por https://",
-    "social_hint": "Escribe solo el usuario; civfix crea el enlace. Todo es opcional.",
+    "social_hint": "Escribe solo el usuario; civfix crea el enlace. Todo opcional.",
     "logo_change": "Cambiar el logo",
     "logo_uploading": "Subiendo…",
     "logo_remove": "Quitar el logo",
@@ -156,25 +160,27 @@
     "donate": "Donar a {{name}}"
   },
   "accept": {
-    "signed_out_title": "Inicia sesión para aceptar tu invitación",
-    "signed_out_body": "Usa el correo al que se envió la invitación. Volverás aquí directamente en cuanto inicies sesión.",
+    "signed_out_title": "Inicia sesión para aceptar la invitación",
+    "signed_out_body": "Usa el correo al que se envió la invitación. Volverás aquí al iniciar sesión.",
     "sign_in": "Iniciar sesión",
     "title": "Invitación a una organización",
-    "heading": "Te invitaron a unirte a una organización",
-    "body": "Al aceptar, te unes a su equipo: verás los eventos y la consola de la organización, y podrás organizar eventos en su nombre.",
+    "heading": "¿Aceptar esta invitación?",
+    "body": "Podrás organizar eventos con su nombre y ver a sus miembros.",
     "not_now": "Ahora no",
     "action": "Aceptar la invitación",
     "joined": "Te uniste a {{name}}",
     "joined_as_owner": "Eres el propietario.",
     "joined_as_admin": "Eres administrador.",
     "joined_as_member": "Eres miembro.",
-    "error_invalid_title": "Esta invitación no es válida o fue revocada",
-    "error_invalid_body": "Comprueba que iniciaste sesión con el correo al que se envió la invitación, o pide a la organización que te envíe una nueva.",
+    "error_invalid_title": "Esta invitación ya no funciona",
+    "error_invalid_body": "Se usó, se retiró o se envió a otra cuenta. Pide una nueva a la organización.",
     "error_expired_title": "Esta invitación caducó",
     "error_expired_body": "Pide a la organización que te envíe una nueva.",
     "error_wrong_email_title": "Esta invitación se envió a otro correo",
     "error_wrong_email_body": "Inicia sesión con la dirección que la recibió y vuelve a abrir el enlace.",
-    "error_other_body": "No cambió nada. Puedes intentarlo de nuevo."
+    "error_other_body": "No se aceptó la invitación. Inténtalo de nuevo.",
+    "error_incomplete_title": "Este enlace de invitación está incompleto",
+    "error_incomplete_body": "Vuelve a abrir el enlace del correo de invitación."
   },
   "switcher": {
     "label": "Organizaciones",
@@ -183,18 +189,12 @@
   },
   "create": {
     "title": "Nueva organización",
-    "subtitle": "Organiza eventos con un nombre compartido, invita a tu equipo y obtén la verificación."
+    "subtitle": "Los eventos de una organización muestran su nombre e insignia."
   },
   "invite": {
     "action": "Invitar",
     "title": "Invitar a un miembro",
-    "identifier_kind": "Buscar por",
-    "by_handle": "Usuario de civfix",
-    "by_email": "Correo",
-    "handle": "Nombre de usuario",
-    "email": "Dirección de correo",
-    "email_hint": "Le enviaremos una invitación por correo; caduca en {{days}} días.",
-    "handle_hint": "El @usuario de su perfil de civfix.",
+    "email_hint": "Recibirán una invitación por correo. Caduca en {{days}} días.",
     "role": "Rol",
     "role_admin_hint": "Los administradores editan el perfil, solicitan la verificación e invitan a miembros.",
     "role_member_hint": "Los miembros ven los eventos y la lista de miembros de la organización.",
@@ -209,8 +209,10 @@
     "sent_hint": "La aceptan iniciando sesión en civfix con la dirección invitada. Puedes revocarla desde la lista de invitaciones pendientes.",
     "another": "Invitar a otra persona",
     "done": "Listo",
-    "error_not_found": "No encontramos a nadie con ese nombre de usuario.",
-    "error_conflict": "Esa persona ya es miembro o ya tiene una invitación abierta."
+    "error_not_found": "Ninguna cuenta coincide con ese usuario.",
+    "error_conflict": "Esa persona ya es miembro o ya tiene una invitación abierta.",
+    "identifier": "Usuario o correo",
+    "identifier_placeholder": "@usuario o nombre@example.org"
   },
   "role": {
     "change_a11y": "Cambiar el rol de {{name}}",
@@ -246,21 +248,21 @@
   },
   "next": {
     "title": "Próximos pasos",
-    "welcome_title": "{{name}} está lista. Próximos pasos:",
+    "welcome_title": "Configura {{name}}",
     "progress": "{{done}} de {{total}} completados",
     "dismiss": "Ocultar",
     "done": "Hecho",
     "profile_title": "Completa el perfil",
     "profile_body": "Añade un logo y una descripción para que la gente te reconozca en la página pública.",
-    "members_title": "Invita a tu equipo",
+    "members_title": "Invitar miembros",
     "members_body": "Los administradores pueden llevar eventos y editar el perfil; los miembros ven la lista de miembros.",
     "verification_title": "Solicita la verificación",
     "verification_body": "Una insignia en cada evento que organices.",
     "events_title": "Vincula un evento",
     "events_body": "Abre los Ajustes de un evento y elige esta organización en Organización."
   },
-  "no_access_title": "Solo propietarios y administradores",
-  "no_access_body": "Pide a un propietario o administrador de esta organización que haga el cambio.",
+  "no_access_title": "Solo propietarios y administradores pueden cambiarlo",
+  "no_access_body": "Pídeselo a un propietario o administrador de {{org}}.",
   "settings": {
     "intro": "Los cambios se muestran en la página pública y en cada evento vinculado a esta organización."
   },
@@ -271,13 +273,13 @@
   },
   "verification": {
     "verified_title": "Esta organización está verificada",
-    "verified_body": "Tus eventos llevan una insignia de verificación en la que la gente puede confiar.",
+    "verified_body": "Tus eventos muestran una insignia de verificación.",
     "pending_title": "Solicitud en revisión",
-    "pending_body": "Estamos revisando tus documentos. Te avisaremos en cuanto haya una decisión, normalmente en unos pocos días hábiles.",
+    "pending_body": "Revisores de civfix están comprobando tus documentos. Recibirás un aviso con la decisión, normalmente en pocos días hábiles.",
     "rejected_title": "Solicitud no aprobada",
     "rejected_body": "Revisa el motivo de abajo, corrige lo que falta y vuelve a solicitarla con documentos actualizados.",
     "unverified_title": "Aún sin verificar",
-    "unverified_body": "La verificación añade una insignia a tus eventos. Cuéntanos qué tipo de organización es la tuya y adjunta pruebas.",
+    "unverified_body": "La verificación añade una insignia a tus eventos. Elige el tipo de organización y adjunta pruebas.",
     "submitted": "Enviada",
     "reviewed": "Revisada",
     "reason": "Motivo",
@@ -292,10 +294,10 @@
     "ein_hint": "Formato XX-XXXXXXX. Agiliza la revisión.",
     "ein_invalid": "Escribe el EIN de 9 dígitos como XX-XXXXXXX.",
     "field_documents": "Documentos",
-    "documents_hint": "Fotos o escaneos (imágenes) de tu carta de determinación del IRS, acta constitutiva, papel membretado o una credencial oficial del gobierno, hasta {{max}}. Solo nuestros revisores los ven.",
+    "documents_hint": "Fotos o escaneos de tu carta del IRS, estatutos, membrete o identificación oficial, hasta {{max}}. Solo los revisores de civfix los ven.",
     "documents_required": "Adjunta al menos un documento.",
     "field_note": "Nota para quien revisa",
-    "note_placeholder": "Cualquier dato que nos ayude a relacionar los documentos con esta organización.",
+    "note_placeholder": "Cualquier cosa que ayude a los revisores a relacionar los documentos.",
     "submit": "Enviar a revisión",
     "confirm_title": "¿Enviar a revisión?",
     "confirm_body_one": "Tipo de organización: {{kind}}, con {{count}} documento adjunto. No podrás editar la solicitud mientras esté en revisión.",
@@ -303,9 +305,9 @@
     "submitted_toast": "Solicitud enviada"
   },
   "portfolio": {
-    "empty_title": "Organiza eventos como organización",
-    "empty_body": "Una organización es una identidad compartida para una entidad sin fines de lucro, una agencia o un grupo comunitario: los eventos llevan su nombre y su insignia, y tu equipo coorganiza con ella.",
-    "empty_cta": "Crear una organización"
+    "empty_title": "Organizaciones",
+    "empty_body": "Organiza con un nombre compartido: los eventos muestran el nombre y la insignia, y los miembros pueden coorganizar.",
+    "empty_cta": "Crear organización"
   },
   "event_link": {
     "title": "Organización",
@@ -331,5 +333,6 @@
     "back_to_map": "Ir al mapa",
     "error_title": "No se pudo cargar esta organización",
     "error_body": "Revisa tu conexión e inténtalo de nuevo."
-  }
+  },
+  "no_access_exit": "Ir al resumen"
 }

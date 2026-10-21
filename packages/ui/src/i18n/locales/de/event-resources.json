@@ -1,10 +1,10 @@
 {
-  "title": "Ressourcen anfragen",
+  "title": "Material bei der Stadt anfragen",
   "dismiss_a11y": "Ressourcenanfrage schließen",
-  "caption": "Teile {{city}} mit, was dein Event braucht (Material, Container, Straßensperrungen). Wir leiten das direkt weiter.",
+  "caption": "Sag {{city}}, was dein Event braucht (Material, Container, Straßensperren). civfix leitet es weiter.",
   "city_fallback": "die Stadt",
-  "message_placeholder": "Was brauchst du von der Stadt?",
   "message_a11y": "Nachricht zur Ressourcenanfrage",
   "cancel": "Abbrechen",
-  "submit": "Anfrage senden"
+  "submit": "Anfrage senden",
+  "message_label": "Was du brauchst"
 }

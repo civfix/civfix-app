@@ -14,14 +14,14 @@ export type ConsoleButtonSize = "sm" | "md" | "lg" | "icon"
 
 const VARIANT_CLASSES: Record<ConsoleButtonVariant, string> = {
   primary:
-    "bg-console-ink text-console-surface shadow-console-1 hover:opacity-90 disabled:hover:opacity-100",
+    "bg-console-ink text-console-surface hover:opacity-90 disabled:hover:opacity-100",
   secondary:
     "bg-console-surface-alt text-console-ink hover:bg-console-tint",
   outline:
     "border border-console-line bg-console-surface text-console-ink hover:bg-console-surface-alt",
   ghost: "text-console-ink-2 hover:bg-console-surface-alt hover:text-console-ink",
   destructive:
-    "bg-console-bloom-strong text-console-surface shadow-console-1 hover:opacity-90 disabled:hover:opacity-100",
+    "bg-console-bloom-strong text-console-surface hover:opacity-90 disabled:hover:opacity-100",
 }
 
 const SIZE_CLASSES: Record<ConsoleButtonSize, string> = {

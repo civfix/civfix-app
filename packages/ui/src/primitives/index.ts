@@ -85,6 +85,8 @@ export { TextInput } from "./TextInput"
 export type { TextInputProps } from "./TextInput.types"
 
 export { TextField } from "./TextField"
+export { ChoiceField } from "./ChoiceField"
+export type { ChoiceFieldOption, ChoiceFieldProps } from "./ChoiceField"
 export type { TextFieldProps } from "./TextField"
 
 export { SegmentedCodeInput } from "./SegmentedCodeInput"

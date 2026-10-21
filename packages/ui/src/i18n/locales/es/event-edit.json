@@ -1,27 +1,26 @@
 {
   "save": {
     "button": "Guardar cambios",
-    "saving": "Guardando...",
+    "saving": "Guardando…",
     "error": {
-      "validation": "Revisa los detalles del evento e inténtalo de nuevo.",
+      "validation": "Algunos datos no son válidos. Corrígelos y guarda de nuevo.",
       "rate_limited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
       "forbidden": "Solo los anfitriones que pueden gestionar este evento pueden editarlo.",
-      "generic": "No pudimos guardar ahora mismo. Inténtalo de nuevo."
+      "generic": "No se guardaron los cambios. Revisa tu conexión e inténtalo de nuevo."
     }
   },
-  "validation": {
-    "incomplete": "El evento necesita un título, un punto de encuentro, una fecha y una hora."
-  },
+  "validation": {},
   "unavailable": {
-    "title": "Evento no disponible",
-    "body": "No pudimos cargar este evento. Es posible que haya sido eliminado o que estés sin conexión."
+    "title": "No se pudo cargar el evento",
+    "body": "Puede que se haya eliminado o que no tengas conexión."
   },
   "denied": {
-    "title": "Solo los anfitriones que pueden gestionar este evento pueden editarlo",
-    "body": "Pide al anfitrión que actualice los detalles, o inscríbete en un puesto desde la página del evento."
+    "title": "No puedes editar este evento",
+    "body": "Solo sus anfitriones pueden cambiar los detalles.",
+    "open_event": "Abrir evento"
   },
   "signIn": {
     "title": "Inicia sesión para editar este evento",
-    "body": "Los anfitriones que gestionan este evento pueden cambiar sus detalles después de iniciar sesión."
+    "body": "Solo los anfitriones del evento pueden cambiar los detalles."
   }
 }

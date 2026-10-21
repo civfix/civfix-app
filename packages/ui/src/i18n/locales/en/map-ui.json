@@ -24,7 +24,8 @@
   "actions": {
     "locate": "Recenter on my location",
     "notifications": "Notifications",
-    "reset": "Reset"
+    "reset": "Reset",
+    "clear_pin": "Clear pin"
   },
   "stack": {
     "events": "Events and cleanups",
@@ -53,10 +54,11 @@
   "hint": {
     "place": "Tap the map to place the pin",
     "move": "Tap to move the pin",
-    "moveMainMap": "Tap the map to move the pin",
+    "moveMainMap": "Pin placed. Click the map to move it.",
     "empty": "No location set yet",
     "pending": "Finding your area. You can also search for an address to place the pin.",
-    "search_address": "We couldn't find your area. Search for an address to place the pin."
+    "search_address": "We couldn't find your area. Search for an address to place the pin.",
+    "placeMainMap": "Or click the map to place the pin."
   },
   "pickStep": {
     "title": "Set the location",

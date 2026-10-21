@@ -1,11 +1,10 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { View, Pressable, ActivityIndicator } from "react-native"
+import { StyleSheet, View } from "react-native"
 import type { AttendeeDTO, EventHoursResponse } from "@civfix/contract"
 import { MAX_EVENT_HOURS } from "@civfix/contract"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { MIN_TOUCH_TARGET } from "../theme/touchTarget"
-import { Avatar, TextField, useToast } from "../primitives"
+import { makeThemedStyles } from "../theme"
+import { Text, iconMap } from "../typography"
+import { AVATAR_SIZE, Avatar, Button, TextField } from "../primitives"
 import { useAuthState, useCleanupAttendees, useLogEventHours } from "../data"
 import { useLocale, useRelativeTime, useT } from "../i18n"
 import { formatHours, formatHoursDisplay } from "./formatHours"
@@ -36,10 +35,8 @@ export function LogHoursEditor({
   onClose,
 }: LogHoursEditorProps) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-detail")
   const { user } = useAuthState()
-  const toast = useToast()
   const logHours = useLogEventHours()
   const attendeesQuery = useCleanupAttendees(cleanupId)
   const roster: AttendeeDTO[] = useMemo(
@@ -77,6 +74,7 @@ export function LogHoursEditor({
   const [open, setOpen] = useState(openOnMount)
   const [defaultHoursDraft, setDefaultHoursDraft] = useState(plannedDraft)
   const [hoursDrafts, setHoursDrafts] = useState<Record<string, string>>(seeded)
+  const [saveFailed, setSaveFailed] = useState(false)
 
   const defaultDraftValid = hoursDraftValid(defaultHoursDraft, MAX_EVENT_HOURS)
   const anyRowInvalid = attendees.some(
@@ -121,32 +119,30 @@ export function LogHoursEditor({
     logHours.mutate(
       { id: cleanupId, entries },
       {
-        onSuccess: (res) => {
+        // The summary that replaces the editor is the confirmation; a failure stays under the buttons.
+        onSuccess: () => {
+          setSaveFailed(false)
           setOpen(false)
           setDefaultHoursDraft("")
           setHoursDrafts({})
-          toast.show(t("log_hours.success_toast", { count: res.credited }), { variant: "success" })
           onClose?.()
         },
-        onError: () => {
-          toast.show(t("log_hours.error_toast"), { variant: "error" })
-        },
+        onError: () => setSaveFailed(true),
       },
     )
-  }, [entries, logHours, cleanupId, toast, t, onClose])
+  }, [entries, logHours, cleanupId, onClose])
 
   if (!open) {
     return (
-      <Pressable
-        onPress={onOpen}
-        accessibilityRole="button"
-        accessibilityLabel={t("log_hours.action_a11y")}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.openBtn, pressed ? styles.pressed : null]}
-      >
-        <Icon icon={iconMap.Clock} size="sm" color={th.colors.text2} />
-        <Text variant="headline" style={styles.openBtnText}>{t("log_hours.action")}</Text>
-      </Pressable>
+      <View style={styles.openRow}>
+        <Button
+          variant="secondary"
+          icon={iconMap.Clock}
+          label={t("log_hours.action")}
+          accessibilityLabel={t("log_hours.action_a11y")}
+          onPress={onOpen}
+        />
+      </View>
     )
   }
 
@@ -156,87 +152,67 @@ export function LogHoursEditor({
         <TextField
           containerStyle={styles.defaultField}
           label={t("log_hours.default_label")}
-          placeholder={t("log_hours.placeholder")}
           keyboardType="decimal-pad"
           value={defaultHoursDraft}
           onChangeText={setDefaultHoursDraft}
           editable={!logHours.isPending}
           accessibilityLabel={t("log_hours.default_a11y")}
         />
-        <Pressable
+        <Button
+          variant="secondary"
+          label={t("log_hours.apply_all")}
+          accessibilityLabel={t("log_hours.apply_all_a11y")}
           onPress={onApplyDefault}
           disabled={logHours.isPending || defaultHoursDraft.trim().length === 0 || !defaultDraftValid}
-          accessibilityRole="button"
-          accessibilityLabel={t("log_hours.apply_all_a11y")}
-          {...focusRingProps}
-          style={({ pressed }) => [
-            styles.applyBtn,
-            defaultHoursDraft.trim().length === 0 || !defaultDraftValid ? styles.saveDisabled : null,
-            pressed ? styles.pressed : null,
-          ]}
-        >
-          <Text variant="footnoteStrong" style={styles.applyText}>{t("log_hours.apply_all")}</Text>
-        </Pressable>
+        />
       </View>
+      <Text variant="footnote" style={styles.hint}>
+        {hasLoggedRows ? t("log_hours.blank_hint_edit") : t("log_hours.blank_hint")}
+      </Text>
       {attendees.length === 0 ? (
-        <Text variant="caption" style={styles.hint}>
+        <Text variant="footnote" style={styles.hint}>
           {attendeesQuery.isLoading ? t("log_hours.loading_roster") : t("log_hours.empty_roster")}
         </Text>
       ) : (
-        attendees.map((a) => (
-          <HoursRow
-            key={a.id}
-            attendee={a}
-            draft={hoursDrafts[a.id] ?? ""}
-            loggedAt={loggedAtById[a.id]}
-            suggestion={suggestionById.get(a.id)}
-            pending={logHours.isPending}
-            onChangeRow={onChangeRow}
-          />
-        ))
+        <View>
+          {attendees.map((a) => (
+            <HoursRow
+              key={a.id}
+              attendee={a}
+              draft={hoursDrafts[a.id] ?? ""}
+              loggedAt={loggedAtById[a.id]}
+              suggestion={suggestionById.get(a.id)}
+              pending={logHours.isPending}
+              onChangeRow={onChangeRow}
+            />
+          ))}
+        </View>
       )}
       {anyRowInvalid ? (
-        <Text variant="captionStrong" style={styles.error}>{t("log_hours.invalid", { max: MAX_EVENT_HOURS })}</Text>
+        <Text variant="footnote" style={styles.error}>{t("log_hours.invalid", { max: MAX_EVENT_HOURS })}</Text>
       ) : null}
-      {attendees.length > 0 ? (
-        <Text variant="caption" style={styles.blankHint}>
-          {hasLoggedRows ? t("log_hours.blank_hint_edit") : t("log_hours.blank_hint")}
-        </Text>
+      {viewerOnRoster ? <Text variant="footnote" style={styles.hint}>{t("log_hours.self_note")}</Text> : null}
+      {saveFailed ? (
+        <Text variant="footnote" style={styles.error} accessibilityRole="alert">{t("log_hours.error_toast")}</Text>
       ) : null}
-      {attendees.length > 0 && (planned !== null || suggestionById.size > 0) ? (
-        <Text variant="caption" style={styles.blankHint}>{t("log_hours.suggest_hint")}</Text>
-      ) : null}
-      {viewerOnRoster ? <Text variant="caption" style={styles.blankHint}>{t("log_hours.self_note")}</Text> : null}
       <View style={styles.actions}>
-        <Pressable
-          onPress={onCancel}
-          disabled={logHours.isPending}
-          accessibilityRole="button"
-          accessibilityLabel={t("log_hours.cancel_a11y")}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.btn, pressed ? styles.pressed : null]}
-        >
-          <Text variant="footnoteStrong" style={styles.cancelText}>{t("log_hours.cancel")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={onSubmit}
-          disabled={logHours.isPending || !entries}
-          accessibilityRole="button"
+        {/* Only an editor opened over saved hours has somewhere to go back to; the first log is the section itself. */}
+        {onClose ? (
+          <Button
+            variant="secondary"
+            label={t("log_hours.cancel")}
+            accessibilityLabel={t("log_hours.cancel_a11y")}
+            onPress={onCancel}
+            disabled={logHours.isPending}
+          />
+        ) : null}
+        <Button
+          label={t("log_hours.save")}
           accessibilityLabel={t("log_hours.save_a11y")}
-          {...focusRingProps}
-          style={({ pressed }) => [
-            styles.btn,
-            styles.save,
-            logHours.isPending || !entries ? styles.saveDisabled : null,
-            pressed && !!entries && !logHours.isPending ? styles.pressed : null,
-          ]}
-        >
-          {logHours.isPending ? (
-            <ActivityIndicator size="small" color={th.colors.onAction} />
-          ) : (
-            <Text variant="footnoteStrong" style={styles.saveText}>{t("log_hours.save")}</Text>
-          )}
-        </Pressable>
+          onPress={onSubmit}
+          loading={logHours.isPending}
+          disabled={logHours.isPending || !entries}
+        />
       </View>
     </View>
   )
@@ -258,7 +234,6 @@ const HoursRow = React.memo(function HoursRow({
   onChangeRow: (userId: string, value: string) => void
 }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("event-detail")
   const { locale } = useLocale()
   const { relative } = useRelativeTime()
@@ -270,78 +245,55 @@ const HoursRow = React.memo(function HoursRow({
         seed={attendee.id}
         photoUrl={attendee.avatarUrl ?? null}
         gradient={attendee.avatar ?? null}
-        size={28}
+        size={AVATAR_SIZE.row}
       />
       <View style={styles.rowMain}>
-        <View style={styles.rowNameLine}>
-          <Text variant="footnoteStrong" style={styles.rowName} numberOfLines={1}>
-            {attendee.name}
+        <Text variant="headline" numberOfLines={1}>
+          {attendee.name}
+        </Text>
+        {suggestion ? (
+          <Text
+            variant="footnote"
+            style={styles.rowSub}
+            numberOfLines={1}
+            onPress={pending ? undefined : () => onChangeRow(attendee.id, formatHours(suggestion.hours))}
+            accessibilityRole="button"
+            accessibilityLabel={t("log_hours.suggest_chip_a11y", {
+              hours: formatHoursDisplay(suggestion.hours, locale),
+              slot: suggestion.slotTitle,
+              name: attendee.name,
+            })}
+          >
+            {t("log_hours.suggest_chip", {
+              hours: formatHoursDisplay(suggestion.hours, locale),
+              slot: suggestion.slotTitle,
+            })}
           </Text>
-          {suggestion ? (
-            <Pressable
-              onPress={() => onChangeRow(attendee.id, formatHours(suggestion.hours))}
-              disabled={pending}
-              accessibilityRole="button"
-              accessibilityLabel={t("log_hours.suggest_chip_a11y", {
-                hours: formatHoursDisplay(suggestion.hours, locale),
-                slot: suggestion.slotTitle,
-                name: attendee.name,
-              })}
-              hitSlop={6}
-              {...focusRingProps}
-              style={({ pressed }) => [styles.suggestChip, pressed ? styles.pressed : null]}
-            >
-              <Text variant="captionStrong" style={styles.suggestChipText} numberOfLines={1}>
-                {t("log_hours.suggest_chip", {
-                  hours: formatHoursDisplay(suggestion.hours, locale),
-                  slot: suggestion.slotTitle,
-                })}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-        {loggedAt ? (
-          <Text variant="caption" style={styles.rowLogged} numberOfLines={1}>
+        ) : loggedAt ? (
+          <Text variant="footnote" style={styles.rowSub} numberOfLines={1}>
             {t("log_hours.row_logged", { ago: relative(loggedAt) })}
           </Text>
         ) : null}
       </View>
       <TextField
         containerStyle={styles.rowField}
-        placeholder={t("log_hours.row_placeholder")}
         keyboardType="decimal-pad"
         value={draft}
         onChangeText={(v) => onChangeRow(attendee.id, v)}
         editable={!pending}
+        invalid={rowInvalid}
         accessibilityLabel={t("log_hours.row_a11y", { name: attendee.name })}
       />
-      {rowInvalid ? (
-        <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
-      ) : null}
     </View>
   )
 })
 
 const useStyles = makeThemedStyles((t) => ({
-  openBtn: {
+  openRow: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: t.space["2"],
-    marginTop: t.space["3"],
-    paddingVertical: t.space["3"],
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-    borderWidth: 1.5,
-    borderColor: t.colors.fill,
-  },
-  openBtnText: {
-    color: t.colors.text2,
   },
   editor: {
-    marginTop: t.space["3"],
-    gap: t.space["2"],
+    gap: t.space["3"],
   },
   defaultRow: {
     flexDirection: "row",
@@ -350,63 +302,30 @@ const useStyles = makeThemedStyles((t) => ({
   },
   defaultField: {
     flex: 1,
-    marginBottom: 0,
+    width: "auto",
   },
-  applyBtn: {
-    height: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: t.colors.surface,
-    borderWidth: 1.5,
-    borderColor: t.colors.outline,
-  },
-  applyText: {
-    color: t.colors.text,
-  },
+  // The person-row metrics (40pt face, 64pt row, hairline), with the hours field as the one trailing control.
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    gap: t.space["3"],
+    minHeight: 64,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: t.colors.separator,
   },
   rowMain: {
     flex: 1,
     minWidth: 0,
+    gap: t.space.hair,
   },
-  rowNameLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    minWidth: 0,
-  },
-  rowName: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  suggestChip: {
-    flexShrink: 0,
-    maxWidth: 140,
-    paddingHorizontal: t.space["2"],
-    paddingVertical: t.space["1"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.fill,
-  },
-  suggestChipText: {
+  rowSub: {
     color: t.colors.text2,
   },
-  rowLogged: {
-    color: t.colors.text3,
-  },
   rowField: {
-    width: 86,
-    marginBottom: 0,
+    width: 88,
   },
   hint: {
-    color: t.colors.text3,
-  },
-  blankHint: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
   error: {
     color: t.colors.danger,
@@ -416,28 +335,5 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "flex-end",
     gap: t.space["2"],
-  },
-  btn: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["4"],
-    borderRadius: t.radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cancelText: {
-    color: t.colors.text2,
-  },
-  save: {
-    minWidth: 96,
-    backgroundColor: t.colors.action,
-  },
-  saveDisabled: {
-    opacity: 0.5,
-  },
-  saveText: {
-    color: t.colors.surface,
-  },
-  pressed: {
-    opacity: 0.85,
   },
 }))

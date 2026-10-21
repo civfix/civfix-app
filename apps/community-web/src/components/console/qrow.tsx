@@ -56,34 +56,29 @@ export function QRow({
   const { t } = useT("host-common")
   const interactive = Boolean(onPress) && !disabled
 
+  // The app's row anatomy: the title, then ONE footnote line of facts in secondary ink (handle first, as a
+  // person row reads, then the row's own facts, then its status words), never a mono ident or a chip row.
+  const facts = [ident, sub, chips].filter((part) => part !== undefined && part !== null && part !== false)
   const titleBlock = (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span
         className={cn(
-          "flex min-w-0 gap-token-2",
-          clampTitle ? "flex-col items-start gap-0.5" : "items-baseline",
+          "min-w-0 text-headline font-semibold text-console-ink",
+          wrapTitle ? "break-words" : clampTitle ? "line-clamp-2 break-words" : "truncate",
         )}
       >
-        {ident ? (
-          <span className="shrink-0 whitespace-nowrap font-mono text-caption text-console-ink-3">
-            {ident}
-          </span>
-        ) : null}
-        <span
-          className={cn(
-            "min-w-0 text-body font-semibold text-console-ink",
-            wrapTitle ? "break-words" : clampTitle ? "line-clamp-2 break-words" : "truncate",
-          )}
-        >
-          {title}
-        </span>
+        {title}
       </span>
-      {sub ? (
-        <span className="flex min-w-0 items-center truncate text-caption text-console-ink-3">
-          {sub}
+      {facts.length > 0 ? (
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-footnote text-console-ink-2">
+          {facts.map((part, index) => (
+            <span key={index} className="flex min-w-0 items-center gap-x-1">
+              {index > 0 ? <span aria-hidden>·</span> : null}
+              <span className="min-w-0 truncate">{part}</span>
+            </span>
+          ))}
         </span>
       ) : null}
-      {chips ? <span className="mt-0.5 flex flex-wrap items-center gap-1">{chips}</span> : null}
     </span>
   )
 
@@ -93,23 +88,14 @@ export function QRow({
         "group relative flex w-full min-w-0 items-center gap-token-3 text-left",
         density === "tight" ? `px-token-4 ${TIGHT_ROW_PAD_Y}` : "px-token-4 py-token-4",
         as === "card"
-          ? "rounded-sm border border-console-line bg-console-surface shadow-console-1"
+          ? "rounded-sm bg-console-surface"
           : "border-b border-console-line last:border-b-0",
         interactive && "transition-colors duration-d1 ease-out hover:bg-console-surface-alt/60",
-        current && "bg-console-surface-alt",
+        (current || selected) && "bg-console-surface-alt",
         disabled && "opacity-50",
         className,
       )}
     >
-      {selected ? (
-        <span
-          aria-hidden
-          className={cn(
-            "absolute bottom-1 left-0 top-1 w-[3px] rounded-pill bg-console-accent",
-            as === "card" && "bottom-2 top-2",
-          )}
-        />
-      ) : null}
       {selectable ? (
         <input
           type="checkbox"
@@ -141,7 +127,7 @@ export function QRow({
           {titleBlock}
           <ChevronRight
             aria-hidden
-            className="h-4 w-4 shrink-0 text-console-ink-3 opacity-0 transition-opacity duration-d1 group-hover:opacity-100 group-focus-within:opacity-100"
+            className="h-4 w-4 shrink-0 text-console-ink-3"
           />
         </button>
       ) : (

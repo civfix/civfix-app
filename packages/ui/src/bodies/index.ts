@@ -24,7 +24,6 @@ export { NotFoundBody } from "./NotFoundBody"
 export type { NotFoundBodyProps } from "./NotFoundBody"
 export type { LeaderboardBodyProps } from "./LeaderboardBody"
 export type { LeaderboardRowProps, LeaderboardRowEmphasis } from "./LeaderboardRow"
-export type { TopVolunteersCardProps } from "./host/TopVolunteersCard"
 export type { DiscoveryGeoid } from "./leaderboardGeoid"
 
 export { MembersBody } from "./MembersBody"

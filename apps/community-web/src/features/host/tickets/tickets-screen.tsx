@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowDown, ArrowUp, Plus, Ticket, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Trash2 } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { TicketTypeDTO } from "@civfix/contract"
 import { MAX_TICKET_TYPES_PER_EVENT } from "@civfix/contract"
@@ -73,31 +73,36 @@ export function TicketsScreen() {
     <div className="flex flex-col gap-token-5">
       <section
         aria-labelledby="ticket-types-heading"
-        className="rounded-md border border-console-line bg-console-surface shadow-console-1"
+        className="rounded-md bg-console-surface"
       >
         <div className="flex flex-wrap items-center justify-between gap-token-3 border-b border-console-line px-token-4 py-token-3">
           <div>
             <h2
               id="ticket-types-heading"
-              className="font-display text-title3 font-bold text-console-ink"
+              className="text-headline font-semibold text-console-ink"
             >
               {t("types.title")}
             </h2>
-            <p className="text-caption text-console-ink-3">
-              {t("types.count", { count: types.length, max: MAX_TICKET_TYPES_PER_EVENT })}
-            </p>
+            {types.length > 0 ? (
+              <p className="text-footnote text-console-ink-2">
+                {t("types.count", { count: types.length, max: MAX_TICKET_TYPES_PER_EVENT })}
+              </p>
+            ) : null}
           </div>
-          <ConsoleButton
-            size="sm"
-            disabled={types.length >= MAX_TICKET_TYPES_PER_EVENT}
-            onClick={() => {
-              setEditing(null)
-              setDrawerOpen(true)
-            }}
-          >
-            <Plus aria-hidden className="h-4 w-4" />
-            {t("types.add")}
-          </ConsoleButton>
+          {/* With none yet, the empty state below offers Add ticket type; one way in, not two. */}
+          {types.length > 0 ? (
+            <ConsoleButton
+              variant="outline"
+              size="sm"
+              disabled={types.length >= MAX_TICKET_TYPES_PER_EVENT}
+              onClick={() => {
+                setEditing(null)
+                setDrawerOpen(true)
+              }}
+            >
+              {t("types.add")}
+            </ConsoleButton>
+          ) : null}
         </div>
 
         <StateGate
@@ -107,7 +112,6 @@ export function TicketsScreen() {
           emptyState={
             <div className="p-token-4">
               <EmptyState
-                icon={Ticket}
                 title={t("types.empty_title")}
                 body={t("types.empty_body")}
                 cta={{

@@ -23,7 +23,7 @@
   },
   "eventKind": {
     "cleanup": "Limpieza",
-    "other_volunteer": "Otro voluntariado"
+    "other_volunteer": "Evento de voluntariado"
   },
   "reportType": {
     "dump": "Vertedero",
@@ -91,7 +91,7 @@
     "waitlist": "Lista de espera"
   },
   "cleanupMemberRole": {
-    "organizer": "Organizador",
+    "organizer": "Anfitrión",
     "cohost": "Coanfitrión",
     "member": "Asistente",
     "staff": "Personal",
@@ -138,9 +138,9 @@
     "sms": "SMS"
   },
   "broadcastSegment": {
-    "all_registered": "Todos los inscritos",
+    "all_registered": "Todos los que van",
     "ticket_types": "Por tipo de entrada",
-    "slots": "Por turno",
+    "slots": "Personas de un puesto",
     "waitlist": "Lista de espera",
     "checked_in": "Registrados",
     "not_checked_in": "Sin registrar",

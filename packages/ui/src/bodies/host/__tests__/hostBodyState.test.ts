@@ -33,13 +33,13 @@ describe("HostBodyState", () => {
     expect(state).toContain("const { ScrollView } = useScrollHost()")
   })
 
-  it("renders error and denied as full-screen notices with their own icons", () => {
-    expect(state).toContain(
-      '<HostStateNotice icon="CloudOff" title={t("state.error_title")} body={t("state.error_body")} />',
-    )
-    expect(state).toContain(
-      '<HostStateNotice icon="Lock" title={t("state.denied_title")} body={t("state.denied_body")} />',
-    )
+  it("renders error and denied as the shared in-surface state, with Try again and the event page as ways out", () => {
+    expect(state).toContain('kind="error"')
+    expect(state).toContain('title={t("state.error_title")}')
+    expect(state).toContain('title={t("state.denied_title")}')
+    expect(state).toContain("onRetry")
+    expect(state).toContain('push({ kind: "cleanup", id: eventId })')
+    expect(state).not.toContain("HostStateNotice")
   })
 
   for (const { file, ns, states } of CALLERS) {
@@ -47,7 +47,7 @@ describe("HostBodyState", () => {
       const body = strip(read(`../${file}`))
       expect(body).toContain(`useT("${ns}")`)
       for (const kind of states) {
-        expect(body).toContain(`<HostBodyState state="${kind}" t={t} />`)
+        expect(body).toMatch(new RegExp(`<HostBodyState state="${kind}" t=\\{t\\}`))
         for (const locale of LOCALES) {
           const catalog = JSON.parse(read(`../../../i18n/locales/${locale}/${ns}.json`)) as {
             state?: Record<string, string>

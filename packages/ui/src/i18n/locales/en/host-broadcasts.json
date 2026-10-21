@@ -1,9 +1,9 @@
 {
   "state": {
-    "error_title": "Messaging is unavailable",
-    "error_body": "We could not load this event. Check your connection and try again.",
-    "denied_title": "Not allowed to message",
-    "denied_body": "Only the event's hosts can message attendees."
+    "error_title": "Couldn't load this event",
+    "error_body": "Check your connection and try again.",
+    "denied_title": "You can't send announcements here",
+    "denied_body": "Only this event's hosts can send them."
   },
   "quick": {
     "caption": "A short message to the people at your event. In-app and push only.",
@@ -19,37 +19,36 @@
     "preview_empty": "Nothing to preview yet.",
     "audience_label": "Who gets this",
     "send": "Send now",
-    "retry_note": "Sending again reuses the same draft, applying any edits you made. It cannot go out twice.",
+    "retry_note": "Sending again reuses the same draft, applying any edits you made. It can't go out twice.",
     "discard": "Discard draft",
-    "discard_already_sending": "That message already started sending, so it cannot be discarded.",
+    "discard_already_sending": "That message already started sending, so it can't be discarded.",
     "edits_lost": "The earlier version of this message already went out. The edits you just made were not sent.",
     "channels_note": "Sent in the app and as a push notification. Email and scheduling live in the host dashboard.",
     "channels_email_note": "Sent by email to everyone registered. In-app and push messages live in the host dashboard."
   },
   "toast": {
-    "sent": "Your message is on its way.",
+    "sent": "Message sent",
     "discarded": "Draft discarded."
   },
   "error": {
-    "rate_limited": "You have sent a lot of messages recently. Please wait before sending another.",
-    "forbidden": "You do not have permission to message this event.",
+    "rate_limited": "You have sent a lot of messages recently. Wait before sending another.",
+    "forbidden": "You don't have permission to message this event.",
     "conflict": "This event is closed to messaging.",
-    "validation": "Please check the subject, the message and any links.",
+    "validation": "Check the subject, the message and any links.",
     "held": "This message was held for review.",
-    "generic": "Your message could not be sent. Please try again."
+    "generic": "Your message couldn't be sent. Try again."
   },
   "confirm": {
     "title": "Send this message?",
     "subject": "Subject: {{subject}}",
-    "body": "This goes to {{audience}} now, in the app and as a push notification. It cannot be unsent.",
-    "send": "Send",
+    "body": "This goes to {{audience}} now, in the app and as a push notification. It can't be unsent.",
+    "send": "Send message",
     "cancel": "Back",
     "dismiss_a11y": "Close the send confirmation"
   },
   "cancelled": "Message cancelled",
   "list": {
     "title": "Messages",
-    "hint": "civfix relays your message. You never see an attendee's address, and they can unsubscribe from any of them.",
     "new": "New message",
     "untitled": "Untitled message",
     "open": "Open {{subject}}",
@@ -57,8 +56,8 @@
     "counts": "{{sent}} of {{recipients}} sent",
     "failed_one": "{{count}} failed",
     "failed_other": "{{count}} failed",
-    "empty_title": "No messages yet",
-    "empty_body": "Send an update, a reminder or a thank-you to the people who signed up."
+    "empty_title": "No messages sent",
+    "empty_body": "Send an update or a reminder to everyone signed up. They can unsubscribe, and you never see their address."
   },
   "composer": {
     "subject": "Subject",
@@ -70,7 +69,7 @@
     "audience": "Who receives this",
     "audience_ticket_types": "Ticket types",
     "audience_slots": "Shifts",
-    "slots_members_only": "Guests do not hold shifts, so a shift audience reaches members only.",
+    "slots_members_only": "Guests don't hold shifts, so a shift audience reaches members only.",
     "channels": "Channels",
     "preview": "Preview",
     "recipients": "{{count}} people will receive this",
@@ -90,8 +89,8 @@
     "error_body": "Write the message.",
     "error_audience": "Choose who receives this.",
     "error_channels": "Choose at least one channel.",
-    "save_before_send": "Save your changes before you send, test or schedule this message.",
-    "schedule_not_in_zone": "That time does not exist in {{zone}} because the clocks change. Pick another time.",
+    "save_before_send": "Save before sending: send, test and schedule use the saved message.",
+    "schedule_not_in_zone": "That time doesn't exist in {{zone}} because the clocks change. Pick another time.",
     "schedule_zone_hint": "Sends at this time in the event's time zone ({{zone}})."
   },
   "audience": {
@@ -101,7 +100,14 @@
     "waitlist": "Waitlist",
     "checked_in": "Checked in",
     "not_checked_in": "Not checked in",
-    "guests_only": "Guests only"
+    "guests_only": "Guests only",
+    "all_registered_hint": "Everyone signed up, guests included.",
+    "ticket_types_hint": "People holding the ticket types you pick.",
+    "slots_hint": "Members in the slots you pick (guests hold no slot).",
+    "waitlist_hint": "People waiting for a spot.",
+    "checked_in_hint": "People who have arrived.",
+    "not_checked_in_hint": "People signed up who haven't arrived yet.",
+    "guests_only_hint": "People who signed up without an account."
   },
   "channel": {
     "inapp": "In app",
@@ -113,7 +119,7 @@
     "in_flight": "Sending",
     "sent": "Sent",
     "failed": "Failed",
-    "suppressed": "Suppressed",
+    "suppressed": "Not sent",
     "skipped": "Skipped"
   },
   "suppression": {
@@ -148,15 +154,15 @@
   },
   "send_confirm": {
     "title": "Send this message?",
-    "body": "It goes to {{count}} people and cannot be recalled.",
+    "body": "It goes to {{count}} people and can't be recalled.",
     "banner": "Every recipient can unsubscribe from your messages after this one.",
     "agreement": "I have read the message and want to send it now.",
-    "confirm": "Send"
+    "confirm": "Send message"
   },
   "cancel_confirm": {
     "title": "Cancel this message?",
     "body": "Anything already sent stays sent.",
-    "banner": "Remaining deliveries are stopped and recorded as suppressed.",
+    "banner": "Remaining deliveries are stopped and marked as not sent.",
     "confirm": "Cancel the message"
   },
   "announce": {
@@ -169,45 +175,46 @@
     "sent_when": "Sent {{when}} ago",
     "notified": "{{sent}} of {{total}} notified",
     "failed": "{{failed}} failed",
-    "delivery_line": "Sent to {{audience}} · {{notified}} notified",
+    "delivery_line": "Sent to {{audience}}. {{notified}} notified.",
     "open_event": "Open event",
-    "empty": "No announcements yet.",
+    "empty": "No announcements yet",
     "retry": "Try again",
     "show_more": "Show more",
     "loading_more": "Loading…",
     "list_error_title": "Couldn't load announcements",
-    "list_error_body": "We could not reach civfix. Check your connection and try again.",
+    "list_error_body": "Check your connection and try again.",
     "detail_error_title": "Announcement unavailable",
-    "detail_error_body": "This announcement could not be loaded. Check your connection and try again.",
+    "detail_error_body": "This announcement couldn't be loaded. Check your connection and try again.",
     "sent_section": "Announcements you sent",
-    "caption": "A short, one-way note for your event. It goes out by email and notification, and it stays on the event page for everyone.",
-    "title_label": "Title",
-    "title_placeholder": "Title (optional)",
+    "title_label": "Title (optional)",
     "body_label": "Message",
-    "body_placeholder": "Write your announcement…",
     "body_counter": "{{used}} / {{max}}",
-    "markdown_hint": "You can use **bold**, *italic*, links and lists.",
+    "markdown_hint": "Bold, italics, links and lists work.",
     "preview": "Preview",
     "edit": "Edit",
     "preview_on_a11y": "Preview the announcement",
     "preview_off_a11y": "Back to editing the announcement",
     "preview_empty": "Nothing to preview yet.",
-    "audience_label": "Notify",
+    "audience_label": "Who gets it",
     "no_slots": "This event has no shifts to pick from.",
-    "count": "{{total}} people",
-    "count_loading": "Counting…",
-    "count_unknown": "Count unavailable",
     "send": "Send announcement",
-    "send_to": "Send to {{total}} people",
-    "sent_toast": "Announcement sent.",
-    "channels_note": "Sent right away by email, push and in-app. It cannot be unsent.",
-    "nobody_note": "No one to notify yet - it will still appear on the event page.",
-    "error_rate_limited": "Announcement limit reached for today - use the group chat for ongoing discussion.",
-    "error_forbidden": "You do not have permission to announce on this event.",
+    "channels_note": "Goes out now by email, push and in the app, and stays on the event page. You can't unsend it.",
+    "nobody_note": "No one to notify yet. It still appears on the event page.",
+    "error_rate_limited": "Daily announcement limit reached. Use the event chat for ongoing updates.",
+    "error_forbidden": "You don't have permission to announce on this event.",
     "error_conflict": "This event is closed to announcements.",
-    "error_validation": "Please check the title, the message and any links.",
+    "error_validation": "Check the title, the message and any links.",
     "error_held": "This announcement was held for review.",
-    "error_generic": "Your announcement could not be sent. Please try again.",
-    "see_all_open": "All announcements"
+    "error_generic": "The announcement wasn't sent. Try again.",
+    "see_all_open": "All announcements",
+    "preview_label": "Preview",
+    "empty_body": "Announcements you send appear here and on the event page.",
+    "byline_line": "{{name}}, {{when}} ago",
+    "missing_message": "To send, add a message.",
+    "count_unavailable_note": "Couldn't count who gets it. It still goes to everyone in this group, by email, push and in the app.",
+    "count_one": "{{count}} person",
+    "count_other": "{{count}} people",
+    "send_to_one": "Send to {{count}} person",
+    "send_to_other": "Send to {{count}} people"
   }
 }

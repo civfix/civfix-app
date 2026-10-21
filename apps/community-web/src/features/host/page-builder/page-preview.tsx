@@ -1,19 +1,11 @@
 "use client"
 
 import type { ReactNode } from "react"
-import type { EventPageBlock, ThemeAccent } from "@civfix/contract"
+import type { EventPageBlock } from "@civfix/contract"
 import { useT } from "@civfix/ui/i18n"
 
 import { cn } from "@/lib/utils"
 import { MarkdownPreview } from "@/components/console/forms/rich-text/preview"
-
-const ACCENT_CLASS: Record<ThemeAccent, string> = {
-  bloom: "text-console-bloom-strong",
-  moss: "text-console-moss-strong",
-  sun: "text-console-sun-strong",
-  sky: "text-console-sky-strong",
-  lilac: "text-console-lilac-strong",
-}
 
 function PreviewSection({
   block,
@@ -25,7 +17,7 @@ function PreviewSection({
   const { t } = useT("host-page-builder")
   return (
     <section>
-      <h4 className="mb-token-1 font-display text-title3 font-bold text-console-ink">
+      <h4 className="mb-token-1 text-headline font-semibold text-console-ink">
         {block.title ?? t(`block.kind.${block.kind}`)}
       </h4>
       {children}
@@ -35,18 +27,17 @@ function PreviewSection({
 
 export interface PagePreviewProps {
   title: string
-  accent: ThemeAccent
   coverUrl: string | null
   blocks: readonly EventPageBlock[]
   className?: string
 }
 
-export function PagePreview({ title, accent, coverUrl, blocks, className }: PagePreviewProps) {
+export function PagePreview({ title, coverUrl, blocks, className }: PagePreviewProps) {
   const { t } = useT("host-page-builder")
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-md border border-console-line bg-console-surface shadow-console-1",
+        "overflow-hidden rounded-md bg-console-surface",
         className,
       )}
     >
@@ -55,7 +46,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
         <img src={coverUrl} alt="" className="aspect-[16/9] w-full object-cover" />
       ) : null}
       <div className="flex flex-col gap-token-5 p-token-4">
-        <h3 className={cn("font-display text-title2 font-bold", ACCENT_CLASS[accent])}>
+        <h3 className="text-title2 font-bold text-console-ink">
           {title}
         </h3>
         {blocks.length === 0 ? (
@@ -67,7 +58,7 @@ export function PagePreview({ title, accent, coverUrl, blocks, className }: Page
               return (
                 <section key={block.id}>
                   {block.headline ? (
-                    <p className="font-display text-title2 font-bold text-console-ink">
+                    <p className="text-title2 font-bold text-console-ink">
                       {block.headline}
                     </p>
                   ) : null}

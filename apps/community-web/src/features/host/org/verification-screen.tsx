@@ -23,7 +23,7 @@ import { ConsoleButton } from "@/components/console/button"
 import { Chip } from "@/components/console/chips/chip"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, TextArea } from "@/components/console/forms/inputs"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { ChoiceList } from "@/components/console/forms/choice-list"
 import { ErrorSummary } from "@/components/console/forms/error-summary"
 import type { FieldError } from "@/components/console/forms/error-summary"
 import { GalleryField } from "@/components/console/forms/image-upload"
@@ -116,14 +116,14 @@ function StatusPanel({
   const body = t(presentation.bodyKey, { defaultValue: presentation.bodyDefault })
 
   return (
-    <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
+    <section className="rounded-md bg-console-surface p-token-4">
       <div className="flex items-start gap-token-3">
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill ${presentation.tone}`}>
           <Icon aria-hidden className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-token-2">
-            <h2 className="font-display text-title3 font-bold text-console-ink">{title}</h2>
+            <h2 className="text-headline font-semibold text-console-ink">{title}</h2>
             <Chip kind="org-verification" value={status} size="sm" />
             {verification.kind ? <Chip kind="org-kind" value={verification.kind} size="sm" /> : null}
           </div>
@@ -267,40 +267,30 @@ function ApplyForm({ orgId, onSubmitted }: { orgId: string; onSubmitted: () => v
     >
       <ErrorSummary errors={submitCount > 0 ? summary : []} submitCount={submitCount} />
 
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("verification.apply_title", { defaultValue: "Apply for verification" })}
         </h2>
         <div className="flex flex-col gap-token-4">
-          <Field
-            announceError={false}
+          <ChoiceList
             label={t("verification.field_kind", { defaultValue: "Organization type" })}
-            hint={
-              kind === "nonprofit"
-                ? t("verification.kind_nonprofit_hint", {
-                    defaultValue:
-                      "A registered 501(c)(3) or similar.",
-                  })
-                : kind === "government"
-                  ? t("verification.kind_government_hint", {
-                      defaultValue: "A city, county, state or federal agency or department.",
-                    })
-                  : t("verification.kind_community_hint", {
-                      defaultValue:
-                        "A neighborhood council, school club, mutual-aid group or other informal group.",
-                    })
-            }
-          >
-            <SegmentedControl
-              label={t("verification.field_kind", { defaultValue: "Organization type" })}
-              value={kind}
-              onChange={setKind}
-              options={KINDS.map((value) => ({
-                value,
-                label: t(`enums:orgVerificationKind.${value}`),
-              }))}
-            />
-          </Field>
+            value={kind}
+            onChange={setKind}
+            options={KINDS.map((value) => ({
+              value,
+              label: t(`enums:orgVerificationKind.${value}`),
+              description:
+                value === "nonprofit"
+                  ? t("verification.kind_nonprofit_hint", { defaultValue: "A registered 501(c)(3) or similar." })
+                  : value === "government"
+                    ? t("verification.kind_government_hint", {
+                        defaultValue: "A city, county, state or federal agency or department.",
+                      })
+                    : t("verification.kind_community_hint", {
+                        defaultValue: "A neighborhood council, school club, mutual-aid group or other informal group.",
+                      }),
+            }))}
+          />
 
           {kind === "nonprofit" ? (
             <Field

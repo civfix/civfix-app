@@ -1,9 +1,9 @@
 {
   "state": {
-    "error_title": "Der Gastgeber-Modus ist nicht verfügbar",
-    "error_body": "Wir konnten diese Veranstaltung nicht laden. Prüfe deine Verbindung und versuch es erneut.",
-    "denied_title": "Du bist hier kein Gastgeber",
-    "denied_body": "Nur Gastgeber und Helfende der Veranstaltung können den Gastgeber-Modus öffnen.",
+    "error_title": "Event konnte nicht geladen werden",
+    "error_body": "Prüf deine Verbindung und versuch es nochmal.",
+    "denied_title": "Du kannst dieses Event nicht verwalten",
+    "denied_body": "Nur Gastgeber und Team können die Gastgeber-Tools öffnen.",
     "insights_error_title": "Zahlen nicht verfügbar",
     "insights_error_body": "Wir konnten die Zahlen dieser Veranstaltung nicht laden. Alles andere funktioniert weiter.",
     "cancel_error": "Diese Veranstaltung konnte nicht abgesagt werden.",
@@ -17,8 +17,7 @@
     "cancelled": "Abgesagt",
     "starts": "Beginnt in {{when}}",
     "started": "Vor {{when}} begonnen",
-    "ended_on": "Vor {{when}} beendet",
-    "called_off": "Findet nicht mehr statt"
+    "ended_on": "Vor {{when}} beendet"
   },
   "cta": {
     "share": "Veranstaltung teilen",
@@ -35,13 +34,13 @@
     "attended": "Teilgenommen",
     "of_capacity": "von {{limit}} Plätzen",
     "of_registered": "von {{limit}} Angemeldeten",
-    "no_cap": "Plätze, ohne Limit",
+    "no_cap": "Keine Platzgrenze",
     "as_of": "Stand {{when}}",
     "rate": "{{rate}} sind gekommen",
     "stale": "Gerade nicht aktualisierbar. Das sind die letzten Zahlen, die wir haben."
   },
   "shifts": {
-    "section": "Schichten",
+    "section": "Aufgaben",
     "of": "{{claimed}} von {{capacity}}",
     "signed_up": "{{count}} angemeldet",
     "row_a11y": "{{title}}, {{range}}, {{claimed}} von {{capacity}}",
@@ -93,12 +92,10 @@
     "pending": "Noch nicht gesendet"
   },
   "section": {
-    "grow": "Bekannt machen",
-    "communicate": "Kommunizieren",
-    "operate": "Vor Ort",
-    "configure": "Einrichten",
-    "danger": "Gefahrenzone",
-    "attendees": "Teilnehmende"
+    "going": "Dabei ({{count}})",
+    "manage": "Verwalten",
+    "signed_up": "Wer sich angemeldet hat",
+    "signed_up_count": "Wer sich angemeldet hat ({{count}})"
   },
   "row": {
     "share": "Link teilen",
@@ -110,53 +107,54 @@
     "mark_no_shows": "Nicht Erschienene markieren",
     "mark_no_shows_sub_one": "{{count}} Platz blieb unmarkiert",
     "mark_no_shows_sub_other": "{{count}} Plätze blieben unmarkiert",
-    "edit": "Veranstaltung bearbeiten",
+    "edit": "Event bearbeiten",
     "team": "Team",
-    "tickets": "Tickets",
-    "resources": "Stadt um Unterstützung bitten",
+    "tickets": "Tickets und Anmeldeseite",
+    "resources": "Material bei der Stadt anfragen",
     "resources_no_city": "Diesem Ort ist noch keine Kommune zugeordnet.",
-    "duplicate": "Veranstaltung duplizieren",
-    "cancel": "Veranstaltung absagen",
+    "duplicate": "Event duplizieren",
+    "cancel": "Event absagen",
     "log_hours": "Ehrenamtsstunden eintragen",
     "log_hours_sub_one": "{{count}} eingecheckt",
     "log_hours_sub_other": "{{count}} eingecheckt",
     "log_hours_none": "Niemand hat eingecheckt",
-    "linked_reports": "Verknüpfte Meldungen",
+    "linked_reports": "Meldungen zu diesem Event",
     "linked_reports_sub": "Meldungen, die dieser Cleanup bearbeitet",
     "linked_reports_none": "Noch nichts verknüpft",
-    "chat": "Gruppenchat öffnen",
+    "chat": "Event-Chat",
     "chat_sub": "Mit allen bei der Veranstaltung sprechen",
     "announce": "Ankündigung schreiben",
-    "announce_sub": "Benachrichtigt die ausgewählten Personen per E-Mail und Push"
+    "announce_sub": "Benachrichtigt die ausgewählten Personen per E-Mail und Push",
+    "none": "Keine",
+    "analytics": "Analysen"
   },
   "no_shows": {
-    "title": "Den Rest als nicht erschienen markieren?",
-    "body_one": "{{count}} nie eingecheckter Platz wird als nicht erschienen markiert.",
-    "body_other": "{{count}} nie eingecheckte Plätze werden als nicht erschienen markiert.",
-    "confirm": "Als nicht erschienen markieren",
-    "cancel": "So lassen",
+    "cancel": "Abbrechen",
     "dismiss_a11y": "Bestätigung für nicht Erschienene schließen",
     "success_one": "{{count}} Platz als nicht erschienen markiert.",
     "success_other": "{{count}} Plätze als nicht erschienen markiert.",
-    "error": "Diese Plätze konnten nicht markiert werden."
+    "error": "Diese Plätze konnten nicht markiert werden.",
+    "title_one": "{{count}} Person als nicht erschienen markieren?",
+    "title_other": "{{count}} Personen als nicht erschienen markieren?",
+    "body_one": "Angemeldet, aber nicht eingecheckt. Das ändert nur deine Aufzeichnungen.",
+    "body_other": "Angemeldet, aber nicht eingecheckt. Das ändert nur deine Aufzeichnungen.",
+    "confirm_one": "{{count}} markieren",
+    "confirm_other": "{{count}} markieren"
   },
-  "cancelled_notice": "Diese Veranstaltung wurde abgesagt.",
   "walkup": {
-    "title": "Spontane Anmeldung",
-    "caption": "Melde jemanden an der Tür an. Der Check-in passiert sofort.",
+    "title": "Spontan dazu",
+    "caption": "Für jemanden, der ohne Anmeldung kommt. Sofort eingecheckt; keine E-Mail oder Telefonnummer wird gespeichert.",
     "dismiss_a11y": "Spontane Anmeldung schließen",
     "name_label": "Name",
-    "name_placeholder": "Name der Person",
     "type_label": "Ticketart",
     "cancel": "Abbrechen",
     "submit": "Hinzufügen und einchecken",
-    "success": "{{name}} ist eingecheckt.",
-    "error": "Diese spontane Anmeldung konnte nicht hinzugefügt werden.",
+    "error": "Nicht hinzugefügt. Versuch es nochmal.",
     "error_forbidden": "Du hast keine Berechtigung, spontane Anmeldungen hinzuzufügen."
   },
   "linked_reports_sheet": {
-    "title": "Verknüpfte Meldungen",
-    "caption": "Füge Meldungen hinzu oder entferne sie. Wer sie gemeldet hat, sieht das Event bei seiner Meldung.",
+    "title": "Meldungen zu diesem Event",
+    "caption": "Füge Meldungen hinzu oder entferne sie. Wer gemeldet hat, sieht das Event bei der Meldung.",
     "caption_readonly": "Dieses Event ist vorbei. Seine verknüpften Meldungen lassen sich nicht mehr ändern.",
     "caption_pin_first": "Lege zuerst den Treffpunkt des Events fest. Meldungen werden auf der Karte darum herum ausgewählt.",
     "save": "Speichern",
@@ -166,5 +164,41 @@
     "saved": "Verknüpfte Meldungen aktualisiert",
     "error": "Die verknüpften Meldungen konnten nicht aktualisiert werden. Erneut versuchen.",
     "error_forbidden": "Nur Gastgeber:innen, die dieses Event verwalten dürfen, können seine Meldungen ändern."
+  },
+  "status": {
+    "cancelled": "Abgesagt",
+    "starts_in": "Beginnt in {{span}}",
+    "started_ago": "Seit {{span}}",
+    "ended_ago": "vor {{span}}"
+  },
+  "span": {
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tagen",
+    "hours_one": "{{count}} Stunde",
+    "hours_other": "{{count}} Stunden",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten"
+  },
+  "facts": {
+    "going_no_limit": "{{count}} dabei · Keine Platzgrenze",
+    "going_of": "{{count}} von {{capacity}} Plätzen belegt",
+    "waitlist": "{{count}} auf der Warteliste",
+    "checked_in": "{{checked}} von {{registered}} eingecheckt",
+    "came": "{{came}} von {{registered}} kamen",
+    "hours_one": "{{count}} Stunde gutgeschrieben",
+    "hours_other": "{{count}} Stunden gutgeschrieben"
+  },
+  "button": {
+    "share": "Teilen",
+    "announce": "Ankündigen",
+    "chat": "Event-Chat",
+    "edit": "Bearbeiten",
+    "check_in": "Einchecken",
+    "scan": "Tickets scannen",
+    "walkup": "Spontan dazu",
+    "log_hours": "Stunden eintragen",
+    "duplicate": "Duplizieren",
+    "mark_no_shows_one": "{{count}} als nicht erschienen markieren",
+    "mark_no_shows_other": "{{count}} als nicht erschienen markieren"
   }
 }

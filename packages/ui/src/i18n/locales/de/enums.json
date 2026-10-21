@@ -23,7 +23,7 @@
   },
   "eventKind": {
     "cleanup": "Aufräumaktion",
-    "other_volunteer": "Andere Freiwilligenarbeit"
+    "other_volunteer": "Freiwilligen-Event"
   },
   "reportType": {
     "dump": "Müllablagerung",
@@ -91,7 +91,7 @@
     "waitlist": "Warteliste"
   },
   "cleanupMemberRole": {
-    "organizer": "Organisator*in",
+    "organizer": "Gastgeber",
     "cohost": "Co-Host",
     "member": "Teilnehmende*r",
     "staff": "Team",
@@ -138,9 +138,9 @@
     "sms": "SMS"
   },
   "broadcastSegment": {
-    "all_registered": "Alle Angemeldeten",
+    "all_registered": "Alle, die dabei sind",
     "ticket_types": "Nach Ticketart",
-    "slots": "Nach Schicht",
+    "slots": "Personen einer Aufgabe",
     "waitlist": "Warteliste",
     "checked_in": "Eingecheckt",
     "not_checked_in": "Nicht eingecheckt",

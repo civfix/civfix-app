@@ -4,7 +4,8 @@
     "none_signed_up": "No slots picked yet",
     "none_yet": "The host hasn't added sign-up slots yet.",
     "signed_up_one": "{{count}} in a slot",
-    "signed_up_other": "{{count}} in slots"
+    "signed_up_other": "{{count}} in slots",
+    "none_signed_up_host": "No one signed up yet"
   },
   "row": {
     "open": "Open",
@@ -66,12 +67,16 @@
     "split_count_a11y": "Split the event into {{count}} equal shifts",
     "generated_title_prefix": "Shift",
     "generated_title": "{{prefix}} {{n}}",
-    "prefix_a11y": "Name prefix for generated shifts",
     "window_outside_event": "Shifts must fit inside the event's hours.",
     "suggest_general": "General volunteers",
     "suggest_general_a11y": "Use \"General volunteers\" as the first slot's name",
     "title_placeholder_first": "e.g. General volunteers",
-    "remove_last_hint": "Every event needs at least one slot."
+    "remove_last_hint": "Every event needs at least one slot.",
+    "title_label": "Slot name",
+    "description_label": "What it involves (optional)",
+    "own_time": "Set a time for this slot",
+    "split_count_one": "{{count}} shift",
+    "split_count_other": "{{count}} shifts"
   },
   "error": {
     "empty_title": "Give this slot a name.",

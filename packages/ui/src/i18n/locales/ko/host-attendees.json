@@ -46,8 +46,9 @@
     "event_total": "행사 전체 등록 {{total}}"
   },
   "empty": {
-    "title": "아직 아무도 없습니다",
-    "body": "누군가 신청하면 여기에 바로 표시됩니다."
+    "title": "아직 신청한 사람이 없어요",
+    "body": "이벤트 페이지를 공유해 신청을 받으세요.",
+    "view_page": "이벤트 페이지 보기"
   },
   "source": {
     "self": "직접 등록",
@@ -94,7 +95,7 @@
     "title": "이 등록을 삭제할까요?",
     "body": "{{name}} 님의 자리가 사라집니다. 등록이 마감되지 않았다면 다시 신청할 수 있습니다.",
     "reason": "사유",
-    "confirm": "삭제"
+    "confirm": "신청 삭제"
   },
   "no_show": {
     "title": "불참으로 표시할까요?",
@@ -110,10 +111,14 @@
     "removed_other": "등록 {{count}}건을 삭제했습니다",
     "partial_other": "{{count}}건은 처리하지 못했습니다.",
     "export_hint": "내보내기",
-    "export_reason": "내보내기는 선택 항목이 아니라 행사 전체를 대상으로 합니다. 위의 내보내기 버튼을 사용하세요."
+    "export_reason": "내보내기는 선택 항목이 아니라 행사 전체를 대상으로 합니다. 위의 내보내기 버튼을 사용하세요.",
+    "checked_in_one": "{{count}} spot checked in",
+    "no_show_one": "{{count}} spot marked as a no-show",
+    "partial_one": "{{count}} couldn't be done."
   },
   "bulk_remove": {
     "title_other": "등록 {{count}}건을 삭제할까요?",
-    "body_other": "등록 {{count}}건의 자리가 사라집니다. 등록이 마감되지 않았다면 다시 신청할 수 있습니다."
+    "body_other": "등록 {{count}}건의 자리가 사라집니다. 등록이 마감되지 않았다면 다시 신청할 수 있습니다.",
+    "body_one": "{{count}} registration will lose its spots. They can sign up again unless registration is closed."
   }
 }

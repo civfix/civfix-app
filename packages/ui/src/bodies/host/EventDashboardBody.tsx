@@ -4,36 +4,22 @@ import type { HostedEventDTO } from "@civfix/contract"
 import { nextEventBoundaryMs } from "@civfix/contract/host"
 import { makeThemedStyles } from "../../theme"
 import { iconMap } from "../../typography"
-import { SignInPrompt } from "../../primitives"
-import { NOW_TICK_MS, useAuthState, useEventBoundaryRefresh, useNow, useRequireAuth } from "../../data"
+import { EmptyState, ListRow, SignInPrompt } from "../../primitives"
+import { NOW_TICK_MS, useAuthState, useNow, useRequireAuth } from "../../data"
 import { actableOrganizations, useMyOrganizations } from "../../data/hooks/orgs"
-import { hostedEventRows, useEventInsights, useMyHostedEvents } from "../../data/hooks/host"
-import { useCleanup } from "../../data/hooks/cleanups"
-import { useHostedEventsAnalytics } from "../../data/hooks/dashboard"
+import { hostedEventRows, useMyHostedEvents } from "../../data/hooks/host"
 import { useT } from "../../i18n"
+import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
-import { NextUpSkeleton } from "./HostSkeletons"
-import { TopVolunteersCard } from "./TopVolunteersCard"
-import { AnalyticsCarouselCard } from "./dashboard/AnalyticsCarouselCard"
 import { CollaboratorsSection } from "./dashboard/CollaboratorsSection"
 import { DashboardHeader, ScopeMenu } from "./dashboard/DashboardHeader"
 import { useScopeMenu } from "./dashboard/useScopeMenu"
 import { DuplicateEventSheet } from "./dashboard/DuplicateEventSheet"
 import { FirstEventCard } from "./dashboard/FirstEventCard"
-import { HostedEventsSection, type EventWindow } from "./dashboard/HostedEventsSection"
-import { ImpactCard } from "./dashboard/ImpactCard"
-import { NextUpCard } from "./dashboard/NextUpCard"
-import {
-  dashboardScope,
-  firstEventState,
-  hostedEventWindow,
-  nextUpEvent,
-  portfolioKpis,
-} from "./dashboard/dashboardModel"
+import { HostedEventsSection } from "./dashboard/HostedEventsSection"
+import { dashboardScope, firstEventState, hostedEventWindow, portfolioKpis } from "./dashboard/dashboardModel"
 import { useDashboardStore } from "./dashboard/dashboardStore"
 import { useHostedEventNav } from "./dashboard/useHostedEventNav"
-
-const ANALYTICS_RANGE = "all"
 
 function soonestBoundary(events: readonly HostedEventDTO[], at: number): number | null {
   const ahead = events.flatMap((event) => {
@@ -53,7 +39,6 @@ export function EventDashboardBody() {
   const requestedOrgId = useDashboardStore((s) => s.orgId)
   const setOrgId = useDashboardStore((s) => s.setOrgId)
 
-  const [eventWindow, setEventWindow] = useState<EventWindow>("upcoming")
   const [duplicating, setDuplicating] = useState<HostedEventDTO | null>(null)
   const scopeMenu = useScopeMenu()
 
@@ -62,36 +47,18 @@ export function EventDashboardBody() {
   const scope = useMemo(() => dashboardScope(orgs, requestedOrgId), [orgs, requestedOrgId])
   const activeOrgId = scope.orgId
 
-  const analytics = useHostedEventsAnalytics(ANALYTICS_RANGE, activeOrgId)
   const upcoming = useMyHostedEvents("upcoming", activeOrgId)
   const past = useMyHostedEvents("past", activeOrgId)
 
   const upcomingEvents = useMemo(() => hostedEventRows(upcoming.data?.pages), [upcoming.data])
-  const pastEvents = useMemo(() => hostedEventRows(past.data?.pages), [past.data])
   const boundaryAt = soonestBoundary(upcomingEvents, Date.now())
   const nowMs = useNow(NOW_TICK_MS, { boundaryAt })
   const now = useMemo(() => new Date(nowMs), [nowMs])
-  const nextUp = nextUpEvent([...upcomingEvents, ...pastEvents], now)
   const kpis = portfolioKpis(upcoming.data?.pages)
-  useEventBoundaryRefresh(
-    nextUp ? hostedEventWindow(nextUp.event) : null,
-    nowMs,
-    nextUp?.event.id ?? null,
-  )
   const teaching = firstEventState(kpis, upcomingEvents)
 
-  const nextUpCleanup = useCleanup(nextUp?.event.id)
-  const nextUpInsights = useEventInsights(nextUp?.event.id, {
-    enabled: nextUp?.phase === "live",
-    live: true,
-  })
-  const liveCheckedIn =
-    nextUp?.phase === "live"
-      ? (nextUpInsights.data?.seats.checkedIn ?? nextUp.event.checkedInCount)
-      : null
-
   const nav = useHostedEventNav(activeOrgId)
-  const { onCreate, onOpenEvent, onHostTools, onShare } = nav
+  const { onCreate } = nav
 
   if (!isAuthenticated && !authPending) {
     return (
@@ -111,6 +78,10 @@ export function EventDashboardBody() {
     )
   }
 
+  const listFailed = upcoming.isError && past.isError
+
+  // The page is the list of events you host: no next-up card, chart carousel, totals or ranking above it.
+  // The numbers live one row away, on the analytics screen.
   return (
     <ScrollView
       style={styles.scroll}
@@ -118,58 +89,37 @@ export function EventDashboardBody() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.stack}>
-        <DashboardHeader
-          scope={scope}
-          kpis={kpis}
-          teaching={teaching}
-          scopeMenu={scopeMenu}
-          onCreate={onCreate}
-        />
+        <DashboardHeader scope={scope} teaching={teaching} scopeMenu={scopeMenu} onCreate={onCreate} />
 
-        {upcoming.isPending ? <NextUpSkeleton /> : null}
-
-        {teaching || upcoming.isPending ? null : nextUp ? (
-          <NextUpCard
-            event={nextUp.event}
-            phase={nextUp.phase}
-            slots={nextUpCleanup.data?.slots ?? []}
-            liveCheckedIn={liveCheckedIn}
-            now={nowMs}
-            onOpen={onOpenEvent}
-            onHostTools={onHostTools}
-            onShare={onShare}
+        {listFailed ? (
+          <EmptyState
+            kind="error"
+            variant="detail"
+            title={t("events.error_title")}
+            body={t("events.error_body")}
+            onRetry={() => {
+              void upcoming.refetch()
+              void past.refetch()
+            }}
           />
-        ) : null}
-
-        {teaching ? <FirstEventCard onCreate={onCreate} /> : null}
-
-        {teaching ? null : (
+        ) : teaching ? (
+          <FirstEventCard onCreate={onCreate} orgName={scope.org?.name ?? null} />
+        ) : (
           <>
-            <AnalyticsCarouselCard orgId={activeOrgId} />
-
-            <ImpactCard
-              analytics={analytics.data}
-              isPending={analytics.isPending}
-              isError={analytics.isError}
-              onRetry={() => void analytics.refetch()}
-            />
-
-            {analytics.isPending || analytics.isError ? null : (
-              <TopVolunteersCard
-                entries={analytics.data?.topVolunteers ?? []}
-                label={t("top_volunteers.section")}
-                caption={t("top_volunteers.caption")}
-              />
-            )}
-
             <HostedEventsSection
-              eventWindow={eventWindow}
-              onWindowChange={setEventWindow}
               upcoming={upcoming}
               past={past}
               now={now}
               nav={nav}
               onDuplicate={setDuplicating}
+            />
+
+            <ListRow
+              variant="setting"
+              inset="none"
+              title={t("numbers.row")}
+              onPress={() => useNavStore.getState().push({ kind: "host-analytics" })}
+              chevron
             />
           </>
         )}

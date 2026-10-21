@@ -1,28 +1,8 @@
 {
-  "title": "Your events",
-  "subtitle": "Everything you host, in one place.",
-  "unknown_route": "That console page does not exist ({{path}}). Here is your event list instead.",
+  "title": "Events you host",
+  "unknown_route": "That page doesn't exist. Showing your events instead.",
   "nav": {
-    "events": "Events"
-  },
-  "kpis": {
-    "heading": "Hosting summary",
-    "events_hosted": "Events hosted",
-    "upcoming": "Upcoming",
-    "registrations": "Registrations",
-    "checked_in": "Checked in",
-    "this_page": "on this page"
-  },
-  "trend": {
-    "title": "Registrations over time",
-    "range": "Last 90 days",
-    "a11y": "Registrations from {{from}} to {{to}}",
-    "not_enough_data": "There is not enough history yet to draw a trend.",
-    "registrations": "Registrations",
-    "unique": "Unique attendees",
-    "check_in_rate": "Average check-in rate",
-    "by_event": "Busiest events",
-    "by_event_a11y": "Registrations by event"
+    "events": "Events you host"
   },
   "list": {
     "title": "Events",
@@ -30,13 +10,19 @@
     "when_upcoming": "Upcoming",
     "when_past": "Past",
     "when_all": "All",
-    "org_filter": "Organization",
-    "all_orgs": "All",
+    "org_filter": "Hosted as",
+    "all_orgs": "All hosts",
     "open": "Open {{title}}",
-    "counts": "{{registered}} registered · {{checked}} checked in",
     "waitlist": "{{count}} on the waitlist",
-    "empty_title": "No events here yet",
-    "empty_body": "Events you host appear here as soon as you create one.",
-    "create": "Create an event"
+    "empty_body": "Events you create are listed here.",
+    "create": "Create event",
+    "empty_title_upcoming": "No upcoming events",
+    "empty_title_past": "No past events",
+    "empty_title_all": "No events yet",
+    "analytics_link": "Analytics for all your events",
+    "analytics_row": "Analytics",
+    "signed_up_one": "{{count}} signed up",
+    "signed_up_other": "{{count}} signed up",
+    "show_more": "Show more"
   }
 }

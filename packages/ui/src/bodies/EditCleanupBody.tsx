@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { View, Pressable, ActivityIndicator } from "react-native"
+import { StyleSheet, View } from "react-native"
 import type { CleanupDTO, UpdateCleanupRequest } from "@civfix/contract"
 import { ErrorCode, errorCopyKey, geocodePointKey, type ErrorCodeTable } from "@civfix/contract"
-import { makeThemedStyles, useTheme, noShadow, focusRingProps } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { EmptyState, SignInPrompt } from "../primitives"
+import { makeThemedStyles } from "../theme"
+import { Text, iconMap } from "../typography"
+import { Button, EmptyState, KeyboardPinnedFooter, KeyboardPinnedSurface, SignInPrompt } from "../primitives"
 import { useCleanup, useUpdateCleanup, useAuthState, useRequireAuth } from "../data"
 import { cleanupHostStanding, managesEvent } from "../data/hooks/host"
 import { pathForEntry, useNavStore } from "../nav"
@@ -20,13 +20,13 @@ import {
 } from "./calendarModel"
 import { wallClockInZone } from "@civfix/contract/datetime"
 import { CleanupForm } from "./CleanupForm"
-import { isCleanupFormComplete, type CleanupFormValue } from "./cleanupFormModel"
+import { isCleanupFormComplete, missingCleanupFields, type CleanupFormValue } from "./cleanupFormModel"
 import { composeEventAddress } from "./eventAddressField"
 import { linkedRefToCardData, useLinkedReportCards } from "./linkedReportCards"
 import { useCleanupDraft } from "./cleanupDraftStore"
 import { mustPersistEventEnd, seededEndTime } from "./eventWizard"
 import { eventCoverChanged } from "./eventCoverModel"
-import { EventFormSkeleton, FORM_CONTROL_HEIGHT, FormValidationRow } from "./eventFormParts"
+import { EventFormSkeleton } from "./eventFormParts"
 import { buildSlotInputs, slotsFromCleanup } from "./eventSlotsForm"
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
@@ -76,11 +76,14 @@ function formFromCleanup(cleanup: CleanupDTO): CleanupFormValue {
 function EditForm({ cleanup }: { cleanup: CleanupDTO }) {
   const { ScrollView } = useScrollHost()
   const styles = useStyles()
-  const th = useTheme()
+  const { t: tCreate } = useT("event-create")
   const { t } = useT("event-edit")
   const { t: tForm } = useT("event-form")
   const update = useUpdateCleanup()
   const [form, setForm] = useState<CleanupFormValue>(() => formFromCleanup(cleanup))
+  // Save changes waits for a change: the form as first seeded, compared by value.
+  const [seededForm] = useState(() => JSON.stringify(formFromCleanup(cleanup)))
+  const changed = JSON.stringify(form) !== seededForm
   // The cover the form was seeded from. A refetch mid-edit must not turn an untouched cover field into
   // a change: compared against a newer URL, the seeded null would send a delete of a co-host's cover.
   const [seededCoverUrl] = useState(() => cleanup.coverUrl ?? null)
@@ -185,50 +188,48 @@ function EditForm({ cleanup }: { cleanup: CleanupDTO }) {
     tForm,
   ])
 
+  const missing = missingCleanupFields(form, cleanup.slots)
+
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      <CleanupForm
-        value={form}
-        onChange={setForm}
-        onPatch={mergeForm}
-        centerSettled
-        initialCenter={form.coords}
-        existingSlots={cleanup.slots}
-        eventEndUnsaved={cleanup.endsAt == null}
-        scheduleUnchanged={scheduleUntouched}
-        currentOrganization={cleanup.organization ?? null}
-      />
-
-      <FormValidationRow
-        error={saveError}
-        hint={!canSave && !update.isPending ? t("validation.incomplete") : null}
-      />
-
-      <Pressable
-        onPress={onSave}
-        disabled={!canSave}
-        accessibilityRole="button"
-        accessibilityLabel={t("save.button")}
-        {...focusRingProps}
-        style={({ pressed }) => [
-          styles.saveBtn,
-          !canSave ? styles.saveDisabled : null,
-          pressed && canSave ? styles.pressed : null,
-        ]}
+    <KeyboardPinnedSurface style={styles.fill}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        {update.isPending ? (
-          <ActivityIndicator size="small" color={th.colors.onAction} />
-        ) : (
-          <Icon icon={iconMap.Check} size="md" color={th.colors.onAction} />
-        )}
-        <Text variant="headline" style={styles.saveText}>{update.isPending ? t("save.saving") : t("save.button")}</Text>
-      </Pressable>
-    </ScrollView>
+        <CleanupForm
+          value={form}
+          onChange={setForm}
+          onPatch={mergeForm}
+          centerSettled
+          initialCenter={form.coords}
+          existingSlots={cleanup.slots}
+          eventEndUnsaved={cleanup.endsAt == null}
+          scheduleUnchanged={scheduleUntouched}
+          currentOrganization={cleanup.organization ?? null}
+        />
+      </ScrollView>
+
+      <KeyboardPinnedFooter style={styles.footer}>
+        {saveError ? (
+          <Text variant="footnote" style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {saveError}
+          </Text>
+        ) : !update.isPending && missing.length > 0 ? (
+          <Text variant="footnote" style={styles.missing} accessibilityLiveRegion="polite">
+            {tCreate("missing.line", {
+              list: missing.map((field) => tCreate(`missing.${field}`)).join(", "),
+            })}
+          </Text>
+        ) : null}
+        <Button
+          label={update.isPending ? t("save.saving") : t("save.button")}
+          onPress={onSave}
+          disabled={!canSave || !changed || update.isPending}
+        />
+      </KeyboardPinnedFooter>
+    </KeyboardPinnedSurface>
   )
 }
 
@@ -259,7 +260,6 @@ export function EditCleanupBody({ id }: { id: string }) {
         <EmptyState
           kind="error"
           variant="detail"
-          icon={iconMap.CloudOff}
           title={t("unavailable.title")}
           body={t("unavailable.body")}
           onRetry={() => void query.refetch()}
@@ -274,9 +274,9 @@ export function EditCleanupBody({ id }: { id: string }) {
       <View style={styles.stateFill}>
         <EmptyState
           variant="detail"
-          icon={iconMap.Lock}
           title={t("denied.title")}
           body={t("denied.body")}
+          cta={{ label: t("denied.open_event"), onPress: () => useNavStore.getState().push({ kind: "cleanup", id }) }}
         />
       </View>
     )
@@ -286,36 +286,33 @@ export function EditCleanupBody({ id }: { id: string }) {
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  fill: {
+    flex: 1,
+  },
   scroll: {
     flex: 1,
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["10"],
-    gap: t.space["4"],
+    paddingTop: t.space["4"],
+    paddingBottom: t.space["8"],
   },
   stateFill: {
     flex: 1,
   },
-  saveBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+  footer: {
     gap: t.space["2"],
-    height: FORM_CONTROL_HEIGHT,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.action,
-    ...t.shadows.pin,
+    paddingHorizontal: t.space["4"],
+    paddingTop: t.space["3"],
+    paddingBottom: t.space["4"],
+    backgroundColor: t.colors.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: t.colors.separator,
   },
-  saveDisabled: {
-    backgroundColor: t.colors.outline,
-    ...noShadow,
+  missing: {
+    color: t.colors.text2,
   },
-  saveText: {
-    color: t.colors.onAction,
-  },
-  pressed: {
-    opacity: 0.9,
+  error: {
+    color: t.colors.danger,
   },
 }))

@@ -10,15 +10,18 @@
   "notification_action_view_ticket": "Ticket ansehen",
   "notification_action_open_event": "Veranstaltung öffnen",
   "scan": {
-    "title": "Ticket scannen",
-    "hint": "Richte die Kamera auf den QR-Code auf dem Ticket der teilnehmenden Person.",
+    "title": "Tickets scannen",
+    "hint": "Halte den QR-Code in den Rahmen.",
     "gate": {
-      "title": "Kamerazugriff",
-      "body": "civfix nutzt die Kamera, um beim Check-in den QR-Code auf einem Ticket zu lesen.",
+      "title": "Kamera erlauben, um Tickets zu scannen",
+      "body": "civfix liest am Einlass den QR-Code jedes Tickets. Nichts wird aufgezeichnet.",
       "continue": "Kamera erlauben",
       "open_settings": "Einstellungen öffnen",
       "no_camera_title": "Keine Kamera gefunden",
-      "no_camera_body": "Dieses Gerät hat keine verfügbare Kamera. Gib stattdessen den Ticketcode ein."
+      "no_camera_body": "Dieses Gerät hat keine nutzbare Kamera. Gib den Ticketcode im Check-in ein.",
+      "blocked_title": "Die Kamera ist für civfix aus",
+      "blocked_body": "Schalte sie in den Einstellungen ein, oder gib den Code im Check-in ein.",
+      "type_code": "Code stattdessen eingeben"
     }
   }
 }

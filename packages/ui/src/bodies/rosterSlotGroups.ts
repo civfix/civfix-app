@@ -96,6 +96,11 @@ export function groupRosterBySlot<P extends RosterSlotPerson>(
     if (!known.has(slotId)) orphaned.push(...members)
   }
   const trailing = [...unassigned, ...orphaned]
+  // A roster where nobody holds a slot is one plain list: a lone "No slot" header names nothing.
+  if (trailing.length > 0 && items.length === 0) {
+    for (const person of trailing) items.push({ kind: "member", person })
+    return items
+  }
   if (trailing.length > 0) {
     items.push({
       kind: "slot-header",

@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react"
 import type { TFunction } from "i18next"
-import { useToast } from "../../primitives"
 import { appErrorCode } from "@civfix/contract"
 import { inviteIdentifierValue } from "./hostTeamModel"
 import type { InviteIdentifierKind } from "./InviteIdentifierFields"
@@ -20,7 +19,8 @@ export interface InviteFormOptions<Role> {
   t: TFunction
   identifierErrorKey: (kind: InviteIdentifierKind) => string
   errorKey: (code: string | undefined) => string
-  sentMessage: () => string
+  /** Kept for callers; the list the sheet closes onto confirms the invite, so no toast is shown. */
+  sentMessage?: () => string
   onClose: () => void
 }
 
@@ -30,10 +30,8 @@ export function useInviteForm<Role>({
   t,
   identifierErrorKey,
   errorKey,
-  sentMessage,
   onClose,
 }: InviteFormOptions<Role>) {
-  const toast = useToast()
   const [identifierKind, setIdentifierKind] = useState<InviteIdentifierKind>("handle")
   const [identifier, setIdentifier] = useState("")
   const [role, setRole] = useState<Role>(defaultRole)
@@ -68,14 +66,12 @@ export function useInviteForm<Role>({
     invite.mutate(
       { identifierKind, identifier: value, role },
       {
-        onSuccess: () => {
-          toast.show(sentMessage(), { variant: "success" })
-          onClose()
-        },
+        // The pending invite appears in the list the sheet closes onto; that is the confirmation.
+        onSuccess: () => onClose(),
         onError: (err) => setErrorText(t(errorKey(appErrorCode(err)))),
       },
     )
-  }, [errorKey, identifierErrorKey, identifierKind, invite, onClose, role, sentMessage, t, toast, value])
+  }, [errorKey, identifierErrorKey, identifierKind, invite, onClose, role, t, value])
 
   return {
     identifierKind,

@@ -2,7 +2,7 @@
   "state": {
     "loading": "Loading the organization…",
     "error_title": "Organization unavailable",
-    "error_body": "We could not load this organization. Check your connection and try again."
+    "error_body": "We couldn't load this organization. Check your connection and try again."
   },
   "header": {
     "slug": "@{{slug}}",
@@ -25,10 +25,10 @@
     "share_a11y": "Share a link to this organization"
   },
   "breadcrumb": {
-    "events": "Events"
+    "events": "Events you host"
   },
   "not_found_title": "Organization not found",
-  "not_found_body": "This organization does not exist, or you are not a member of it.",
+  "not_found_body": "This organization doesn't exist, or you aren't a member of it.",
   "nav": {
     "events": "Events",
     "overview": "Overview",
@@ -36,24 +36,27 @@
     "new_org": "New organization",
     "events_section": "Events",
     "verification": "Verification",
-    "settings": "Settings"
+    "settings": "Settings",
+    "organizations": "Organizations"
   },
   "overview": {
     "title": "Organization",
     "events": "Events",
     "members": "Members",
-    "created": "Created",
     "donation_link": "Donation link",
-    "no_donation_link": "No donation link",
-    "add_donation_link": "Add a link",
-    "edit_donation_link": "Edit link",
+    "no_donation_link": "Not set",
     "verification": "Verification",
-    "about": "About",
-    "edit": "Edit profile",
     "no_description": "No description yet. Tell people what this organization does.",
     "public_title": "Public page",
-    "public_body": "Anyone with the link sees your logo, description, links and verification badge.",
-    "your_role": "Your role"
+    "verification_unverified": "Not verified",
+    "verification_pending": "Verification pending",
+    "verification_verified": "Verified",
+    "verification_rejected": "Verification declined",
+    "role_owner": "You're the owner",
+    "role_admin": "You're an admin",
+    "role_member": "You're a member",
+    "members_count_one": "{{count}} member",
+    "members_count_other": "{{count}} members"
   },
   "members": {
     "title": "Members",
@@ -62,7 +65,8 @@
     "subtitle": "Owners manage roles; admins run the profile and events; members see the roster.",
     "you": "You",
     "empty_title": "No members yet",
-    "empty_body": "Invite teammates so they can co-host under this organization."
+    "empty_body": "Invite members so they can host events under this organization.",
+    "role_joined": "{{role}}, joined {{when}}"
   },
   "events": {
     "upcoming": "Upcoming events",
@@ -76,7 +80,7 @@
     "load_more_upcoming_a11y": "Load more upcoming events",
     "load_more_past_a11y": "Load more past events",
     "title": "Events",
-    "subtitle": "Events linked to this organization. Link one from the event's Settings under Organization.",
+    "subtitle": "Link an event from its Settings, under Organization.",
     "empty_title": "No events linked yet",
     "empty_body": "Create an event, then open its Settings and pick this organization under Organization. Linked events show the organization's name and verification badge."
   },
@@ -91,7 +95,7 @@
     "name": "Name",
     "slug": "Handle",
     "slug_hint": "Your public page lives at {{host}}/orgs/<handle>. Lowercase letters, numbers and dashes.",
-    "slug_locked": "Handles cannot be changed once the organization exists.",
+    "slug_locked": "Handles can't be changed once the organization exists.",
     "slug_ok": "Looks good",
     "slug_empty": "Choose a handle for the public page.",
     "slug_short": "Handles need at least {{min}} characters.",
@@ -106,7 +110,7 @@
     "website_hint": "Must start with https://",
     "website_invalid": "Enter a full https:// address.",
     "social_title": "Social links",
-    "social_body": "Just the handle: we build the link. All optional.",
+    "social_body": "Enter only the handle; civfix builds the link. All optional.",
     "whatsapp_invalid": "Enter the number with country code, digits only.",
     "handle_invalid": "Handles use letters, numbers, dots and underscores.",
     "create_action": "Create organization",
@@ -129,8 +133,8 @@
     "logo_change": "Change logo",
     "logo_uploading": "Uploading…",
     "logo_remove": "Remove logo",
-    "logo_error": "That logo could not be uploaded. Try again.",
-    "logo_rejected": "That file could not be used as a logo.",
+    "logo_error": "That logo couldn't be uploaded. Try again.",
+    "logo_rejected": "That file couldn't be used as a logo.",
     "counter": "{{used}} / {{max}}",
     "save": "Save changes",
     "discard": "Discard",
@@ -143,10 +147,10 @@
     "error_handle": "Handles use letters, numbers, dots and underscores.",
     "error_whatsapp": "Enter the number with country code, digits only.",
     "error_last_admin": "An organization needs at least one admin.",
-    "error_forbidden": "You do not have permission to change this organization.",
-    "error_validation": "Please check the fields and try again.",
-    "error_rate_limited": "Too many changes just now. Please wait and try again.",
-    "error_generic": "That change could not be saved. Please try again.",
+    "error_forbidden": "You don't have permission to change this organization.",
+    "error_validation": "Check the fields and try again.",
+    "error_rate_limited": "Too many changes just now. Wait and try again.",
+    "error_generic": "That change couldn't be saved. Try again.",
     "social_section": "Social profiles"
   },
   "public": {
@@ -157,44 +161,40 @@
   },
   "accept": {
     "signed_out_title": "Sign in to accept your invitation",
-    "signed_out_body": "Use the email address the invitation was sent to. You'll come straight back here once you're signed in.",
+    "signed_out_body": "Use the email address the invitation was sent to. You'll come back here after signing in.",
     "sign_in": "Sign in",
     "title": "Organization invitation",
-    "heading": "You've been invited to join an organization",
-    "body": "Accepting adds you to its team: you'll see the organization's events and console, and you can host events under its name.",
+    "heading": "Accept this organization invitation?",
+    "body": "You'll be able to host events under its name and see its members.",
     "not_now": "Not now",
     "action": "Accept invitation",
     "joined": "You joined {{name}}",
     "joined_as_owner": "You're the owner.",
     "joined_as_admin": "You're an admin.",
     "joined_as_member": "You're a member.",
-    "error_invalid_title": "This invitation is invalid or was revoked",
-    "error_invalid_body": "Check that you're signed in with the email address the invitation was sent to, or ask the organization to send a new one.",
+    "error_invalid_title": "This invitation no longer works",
+    "error_invalid_body": "It was used, withdrawn or sent to another account. Ask the organization for a new one.",
     "error_expired_title": "This invitation has expired",
     "error_expired_body": "Ask the organization to send a new one.",
     "error_wrong_email_title": "This invitation was sent to a different email",
     "error_wrong_email_body": "Sign in with the address that received it, then open the link again.",
-    "error_other_body": "Nothing changed. You can try again."
+    "error_other_body": "The invitation wasn't accepted. Try again.",
+    "error_incomplete_title": "This invitation link is incomplete",
+    "error_incomplete_body": "Open the link from the invitation email again."
   },
   "switcher": {
     "label": "Organizations",
-    "empty": "You are not part of an organization yet.",
+    "empty": "You aren't part of an organization yet.",
     "new": "New organization"
   },
   "create": {
     "title": "New organization",
-    "subtitle": "Host events under a shared name, invite teammates and get verified."
+    "subtitle": "Events hosted under an organization show its name and badge."
   },
   "invite": {
     "action": "Invite",
     "title": "Invite a member",
-    "identifier_kind": "Find them by",
-    "by_handle": "civfix handle",
-    "by_email": "Email",
-    "handle": "Handle",
-    "email": "Email address",
-    "email_hint": "We'll email them an invite; it expires in {{days}} days.",
-    "handle_hint": "The @handle on their civfix profile.",
+    "email_hint": "They'll get an email invite. It expires in {{days}} days.",
     "role": "Role",
     "role_admin_hint": "Admins edit the profile, apply for verification and invite members.",
     "role_member_hint": "Members see the organization's events and roster.",
@@ -209,8 +209,10 @@
     "sent_hint": "They accept by signing in to civfix with the invited address. You can revoke it from the pending invites list.",
     "another": "Invite another",
     "done": "Done",
-    "error_not_found": "We could not find anyone with that handle.",
-    "error_conflict": "They are already a member, or already have an open invitation."
+    "error_not_found": "No account matches that handle.",
+    "error_conflict": "They are already a member, or already have an open invitation.",
+    "identifier": "Handle or email",
+    "identifier_placeholder": "@handle or name@example.org"
   },
   "role": {
     "change_a11y": "Change role for {{name}}",
@@ -246,21 +248,21 @@
   },
   "next": {
     "title": "Next steps",
-    "welcome_title": "{{name}} is ready. Next steps:",
+    "welcome_title": "Set up {{name}}",
     "progress": "{{done}} of {{total}} done",
     "dismiss": "Hide",
     "done": "Done",
     "profile_title": "Complete the profile",
     "profile_body": "Add a logo and a description so people recognize you on the public page.",
-    "members_title": "Invite your team",
+    "members_title": "Invite members",
     "members_body": "Admins can run events and edit the profile; members see the roster.",
     "verification_title": "Apply for verification",
     "verification_body": "A badge on every event you host.",
     "events_title": "Link an event",
     "events_body": "Open an event's Settings and pick this organization under Organization."
   },
-  "no_access_title": "Owners and admins only",
-  "no_access_body": "Ask an owner or admin of this organization to make the change.",
+  "no_access_title": "Only owners and admins can change this",
+  "no_access_body": "Ask an owner or admin of {{org}}.",
   "settings": {
     "intro": "Changes show on the public page and on every event linked to this organization."
   },
@@ -271,13 +273,13 @@
   },
   "verification": {
     "verified_title": "This organization is verified",
-    "verified_body": "Your events carry a verified badge people can trust.",
+    "verified_body": "Your events show a verified badge.",
     "pending_title": "Application under review",
-    "pending_body": "We are reviewing your documents. We will notify you as soon as there is a decision, usually within a few business days.",
+    "pending_body": "civfix reviewers are checking your documents. You'll get a notification with the decision, usually within a few business days.",
     "rejected_title": "Application not approved",
     "rejected_body": "Review the reason below, fix what is missing, and apply again with updated documents.",
     "unverified_title": "Not yet verified",
-    "unverified_body": "Verification adds a badge to your events. Tell us what kind of organization you are and attach proof.",
+    "unverified_body": "Verification adds a badge to your events. Choose your organization type and attach proof.",
     "submitted": "Submitted",
     "reviewed": "Reviewed",
     "reason": "Reason",
@@ -292,10 +294,10 @@
     "ein_hint": "Format XX-XXXXXXX. Speeds up review.",
     "ein_invalid": "Enter the 9-digit EIN as XX-XXXXXXX.",
     "field_documents": "Documents",
-    "documents_hint": "Photos or scans (images) of your IRS determination letter, charter, letterhead or a government ID card, up to {{max}}. Only our reviewers see them.",
+    "documents_hint": "Photos or scans of your IRS determination letter, charter, letterhead or a government ID card, up to {{max}}. Only civfix reviewers see them.",
     "documents_required": "Attach at least one document.",
     "field_note": "Note for the reviewer",
-    "note_placeholder": "Anything that helps us match the documents to this organization.",
+    "note_placeholder": "Anything that helps reviewers match the documents to this organization.",
     "submit": "Submit for review",
     "confirm_title": "Submit for review?",
     "confirm_body_one": "Organization type: {{kind}}, with {{count}} document attached. You will not be able to edit the application while it is under review.",
@@ -303,8 +305,8 @@
     "submitted_toast": "Application submitted"
   },
   "portfolio": {
-    "empty_title": "Host as an organization",
-    "empty_body": "An organization is a shared identity for a nonprofit, agency or community group: events carry its name and badge, and teammates co-host under it.",
+    "empty_title": "Organizations",
+    "empty_body": "Host under a shared name: events show the organization's name and badge, and members can co-host.",
     "empty_cta": "Create an organization"
   },
   "event_link": {
@@ -315,7 +317,7 @@
     "current_suspended": "Linked to {{name}}, which is suspended: it stays linked, but it can't be chosen again once unlinked.",
     "personal": "Personal (no organization)",
     "personal_hint": "Personal events are hosted under your own name.",
-    "none": "You are not an owner or admin of any organization yet.",
+    "none": "You aren't an owner or admin of any organization yet.",
     "create": "Create one"
   },
   "page": {
@@ -331,5 +333,6 @@
     "back_to_map": "Go to the map",
     "error_title": "Couldn't load this organization",
     "error_body": "Check your connection and try again."
-  }
+  },
+  "no_access_exit": "Go to overview"
 }

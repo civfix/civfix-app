@@ -8,7 +8,7 @@ import { useT } from "@civfix/ui/i18n"
 
 import { LazyAuthModal } from "@/components/auth/lazy-auth-modal"
 import { useWebNavAdapter } from "@/components/home/use-web-nav-adapter"
-import { useTeamInviteAccept } from "@/components/home/use-team-invite-accept"
+import { TeamInviteSheet } from "@/components/home/team-invite-sheet"
 
 /**
  * maplibre-gl touches `window` and pulls in the maplibre-gl bundle and the react-native-web pin renderer,
@@ -64,11 +64,14 @@ const AppDownloadBanner = dynamic(
  * SPA-fallback placeholder such as "/pin/_"). BootSplash and FirstRunGate mount in <Providers/>, not here.
  */
 export function HomeShell() {
-  useTeamInviteAccept()
-
   useWebNavAdapter()
 
-  return <AppShellFrame />
+  return (
+    <>
+      <AppShellFrame />
+      <TeamInviteSheet />
+    </>
+  )
 }
 
 /** The tabbable set the skip link searches for the card's first control (`tabindex="-1"` is a

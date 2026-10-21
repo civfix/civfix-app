@@ -10,7 +10,8 @@ import { Text } from "../../typography"
 export function OrgLogo({ name, logoUrl, size }: { name: string; logoUrl: string | null | undefined; size: number }) {
   const styles = useStyles()
   const th = useTheme()
-  const frame = { width: size, height: size }
+  // A rounded square at every size: the corner scales down with small marks, or a 20pt logo reads as a circle.
+  const frame = { width: size, height: size, borderRadius: Math.min(th.radius.md, Math.round(size * 0.22)) }
   if (logoUrl) {
     return <Image source={{ uri: logoUrl }} style={[styles.logo, frame]} resizeMode="cover" accessibilityIgnoresInvertColors />
   }

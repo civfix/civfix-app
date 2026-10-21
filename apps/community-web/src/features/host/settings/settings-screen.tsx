@@ -12,7 +12,7 @@ import { fieldErrorsFrom } from "@/components/console/query-state"
 import { ConsoleButton } from "@/components/console/button"
 import { Field } from "@/components/console/forms/field"
 import { TextInput, Select } from "@/components/console/forms/inputs"
-import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { ChoiceList } from "@/components/console/forms/choice-list"
 import { ChipMultiSelect } from "@/components/console/forms/chip-multi-select"
 import { ConfirmModal } from "@/components/console/overlay/confirm-modal"
 import { useConsoleToast } from "@/components/console/overlay/toast"
@@ -28,6 +28,7 @@ import {
   zonedFieldPatch,
 } from "../format"
 import type { ZonedFieldPatch } from "../format"
+import { SaveBar } from "@/components/console/save-bar"
 
 const REMINDER_OFFSETS = [60, 180, 1440, 2880, 10080] as const
 
@@ -69,7 +70,6 @@ function settingsDraftDiffers(draft: SettingsDraft, saved: SettingsDraft): boole
 
 export function SettingsScreen() {
   const { t } = useT("host-settings")
-  const { t: tc } = useT("host-common")
   const api = useApi()
   const qc = useQueryClient()
   const toast = useConsoleToast()
@@ -127,6 +127,13 @@ export function SettingsScreen() {
   const currentWindow = { registrationOpensAt: opensAt, registrationClosesAt: closesAt }
   const windowPatch = zonedFieldPatch(savedWindow, currentWindow, zone)
 
+  const dirty =
+    (settingsDraftDiffers(
+      { visibility, opensAt, closesAt, donationUrl, reminders, organizationId },
+      settingsDraftFrom(event, zone),
+    ) ||
+      replyTo.trim() !== "")
+
   const save = useMutation({
     mutationFn: ({
       patch,
@@ -178,23 +185,21 @@ export function SettingsScreen() {
 
   return (
     <div className="flex flex-col gap-token-5">
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("registration.title")}
         </h2>
         <div className="flex flex-col gap-token-4">
-          <Field label={t("registration.visibility")}>
-            <SegmentedControl
-              label={t("registration.visibility")}
-              value={visibility}
-              onChange={setVisibility}
-              options={[
-                { value: "public", label: t("visibility.public") },
-                { value: "unlisted", label: t("visibility.unlisted") },
-                { value: "private", label: t("visibility.private") },
-              ]}
-            />
-          </Field>
+          <ChoiceList
+            label={t("registration.visibility")}
+            value={visibility}
+            onChange={setVisibility}
+            options={[
+              { value: "public", label: t("visibility.public"), description: t("visibility.public_hint") },
+              { value: "unlisted", label: t("visibility.unlisted"), description: t("visibility.unlisted_hint") },
+              { value: "private", label: t("visibility.private"), description: t("visibility.private_hint") },
+            ]}
+          />
           <div className="grid gap-token-3 sm:grid-cols-2">
             <Field
               label={t("registration.opens")}
@@ -231,8 +236,8 @@ export function SettingsScreen() {
         </div>
       </section>
 
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("messaging.title")}
         </h2>
         <div className="flex flex-col gap-token-4">
@@ -276,8 +281,8 @@ export function SettingsScreen() {
       </section>
 
       {canLinkOrg ? (
-        <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-          <h2 className="mb-token-1 font-display text-title3 font-bold text-console-ink">
+        <section className="rounded-md bg-console-surface p-token-4">
+          <h2 className="mb-token-1 text-headline font-semibold text-console-ink">
             {to("event_link.title", { defaultValue: "Organization" })}
           </h2>
           <p className="mb-token-4 text-footnote text-console-ink-3">
@@ -339,8 +344,8 @@ export function SettingsScreen() {
         </section>
       ) : null}
 
-      <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-        <h2 className="mb-token-4 font-display text-title3 font-bold text-console-ink">
+      <section className="rounded-md bg-console-surface p-token-4">
+        <h2 className="mb-token-4 text-headline font-semibold text-console-ink">
           {t("donations.title")}
         </h2>
         <Field
@@ -365,40 +370,29 @@ export function SettingsScreen() {
         ) : null}
       </section>
 
-      <div className="flex justify-end">
-        <ConsoleButton disabled={save.isPending} onClick={onSave}>
-          {tc("action.save")}
-        </ConsoleButton>
-      </div>
 
-      <section className="rounded-md border border-console-bloom-strong/40 bg-console-bloom-soft p-token-4">
-        <h2 className="mb-token-2 font-display text-title3 font-bold text-console-bloom-strong">
-          {t("danger.title")}
-        </h2>
-        <p className="mb-token-3 text-footnote text-console-ink-2">{t("danger.body")}</p>
-        <ConsoleButton
-          variant="destructive"
-          size="sm"
-          disabled={event.status === "cancelled"}
-          onClick={() => setConfirmCancel(true)}
-        >
-          {t("danger.cancel_event")}
-        </ConsoleButton>
-      </section>
+      {event.status === "cancelled" ? null : (
+        <section className="flex flex-col items-start gap-token-1">
+          <ConsoleButton variant="ghost" size="sm" className="-ml-token-3 text-console-bloom-strong" onClick={() => setConfirmCancel(true)}>
+            {t("danger.cancel_event")}
+          </ConsoleButton>
+          <p className="text-footnote text-console-ink-2">{t("danger.body")}</p>
+        </section>
+      )}
 
       <ConfirmModal
         open={confirmCancel}
         severity="danger"
         title={t("danger.confirm_title")}
         body={t("danger.confirm_body")}
-        banner={t("danger.confirm_banner")}
         reasonField={{ label: t("danger.reason"), required: false }}
-        agreement={{ label: t("danger.agreement") }}
+        cancelLabel={t("danger.keep")}
         confirmLabel={t("danger.cancel_event")}
         busy={cancelEvent.isPending}
         onCancel={() => setConfirmCancel(false)}
         onConfirm={(payload) => cancelEvent.mutate(payload.reason)}
       />
+      <SaveBar visible={dirty || save.isPending} busy={save.isPending} onSave={onSave} />
     </div>
   )
 }

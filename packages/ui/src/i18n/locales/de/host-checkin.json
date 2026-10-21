@@ -1,21 +1,18 @@
 {
   "state": {
     "loading": "Check-in wird geladen…",
-    "error_title": "Der Check-in ist nicht verfügbar",
-    "error_body": "Wir konnten diese Veranstaltung nicht laden. Prüfe deine Verbindung und versuche es erneut.",
-    "denied_title": "Nicht im Einlassteam",
-    "denied_body": "Nur Hosts und das Team der Veranstaltung können Teilnehmende einchecken."
+    "error_title": "Check-in konnte nicht geladen werden",
+    "error_body": "Prüf deine Verbindung und versuch es nochmal.",
+    "denied_title": "Du kannst hier niemanden einchecken",
+    "denied_body": "Bitte einen Gastgeber, dich als Helfer ins Team aufzunehmen."
   },
   "action": {
-    "scan": "Ticket scannen",
-    "scan_unavailable": "Scannen ist auf diesem Gerät nicht möglich. Gib stattdessen den Ticketcode ein."
+    "scan": "Tickets scannen"
   },
   "manual": {
     "label": "Ticketcode",
-    "placeholder": "Code auf dem Ticket eingeben",
     "submit": "Einchecken",
-    "title": "Jemanden einchecken",
-    "hint": "Gib den vollständigen Code vom Ticket ein. Gescannt wird in der civfix-App."
+    "title": "Per Ticketcode einchecken"
   },
   "outbox": {
     "queued": "Gespeichert. Wird gesendet, sobald du wieder online bist.",
@@ -24,7 +21,7 @@
     "retry": "Jetzt erneut versuchen"
   },
   "replay": {
-    "title": "Versandbericht",
+    "title": "Offline-Check-ins",
     "sent_one": "{{count}} wartender Check-in wurde übermittelt.",
     "sent_other": "{{count}} wartende Check-ins wurden übermittelt.",
     "refused_line_one": "{{count}} Ticket: {{label}}",
@@ -51,25 +48,27 @@
     "wrong_event_title": "Nicht für diese Veranstaltung",
     "wrong_event_body": "Dieses Ticket gehört zu einer anderen Veranstaltung.",
     "unknown_title": "Ticket nicht erkannt",
-    "unknown_body": "Wir erkennen diesen Code für diese Veranstaltung nicht.",
-    "party_one": "{{count}} Platz",
-    "party_other": "{{count}} Plätze",
+    "unknown_body": "Dieser Code passt zu keinem Ticket für dieses Event.",
     "undo": "Rückgängig",
     "undo_done": "Check-in rückgängig gemacht.",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "party_one": "{{count}} Platz",
+    "party_other": "{{count}} Plätze"
   },
   "error": {
-    "code_length": "Dieser Code sieht nicht richtig aus. Prüfe ihn und versuche es erneut.",
-    "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    "code_length": "Ticketcodes haben mindestens 8 Zeichen. Prüf den Code und versuch es nochmal.",
+    "generic": "Check-in hat nicht geklappt. Versuch es nochmal."
   },
   "counters": {
-    "heading": "Live-Zähler",
     "registered": "Angemeldet",
     "checked_in": "Eingecheckt",
     "waitlist": "Warteliste",
     "no_show": "Nicht erschienen",
     "as_of": "Stand {{time}}",
-    "units": "Angemeldet und Warteliste zählen Plätze; eingecheckt und nicht erschienen zählen Personen."
+    "line": "{{checked}} von {{registered}} eingecheckt",
+    "waitlist_line": "{{count}} auf der Warteliste",
+    "error": "Zahl konnte nicht geladen werden.",
+    "none": "Noch niemand hat sich angemeldet"
   },
   "roster": {
     "title": "Noch nicht eingecheckt",
@@ -77,8 +76,10 @@
     "check_in": "Einchecken",
     "guest": "Gast",
     "deleted": "Gelöschtes Konto",
-    "empty_title": "Alle sind da",
-    "empty_body": "Auf der Liste wartet niemand mehr auf den Check-in."
+    "empty_title": "Alle Angemeldeten sind eingecheckt.",
+    "title_count": "Noch nicht eingecheckt ({{count}})",
+    "empty_none": "Noch niemand hat sich eingetragen.",
+    "no_match": "Niemand passt zu „{{query}}“"
   },
   "arrivals": {
     "title": "Ankünfte",
@@ -93,11 +94,11 @@
     "empty": "Diese Veranstaltung hat keine Ticketarten."
   },
   "walkup": {
-    "open": "Vor Ort",
-    "title": "Person vor Ort hinzufügen",
-    "notice": "Das legt eine Anmeldung an der Tür an und checkt die Person direkt ein. civfix speichert dabei keine Kontaktdaten.",
+    "open": "Spontan dazu",
+    "title": "Spontane Teilnahme hinzufügen",
+    "notice": "Für alle, die ohne Anmeldung kommen. Sie werden sofort eingecheckt; E-Mail oder Telefon werden nicht gespeichert.",
     "name": "Name",
-    "party": "Plätze",
+    "party": "Personen",
     "ticket_type": "Ticketart",
     "ticket_placeholder": "Ticketart wählen",
     "submit": "Hinzufügen und einchecken",

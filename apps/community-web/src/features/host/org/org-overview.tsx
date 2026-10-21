@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BadgeCheck, CalendarDays, Circle, CircleCheck, ExternalLink, Sparkles, UserPlus, Users } from "lucide-react"
+import { BadgeCheck, CalendarDays, Circle, CircleCheck, Sparkles, UserPlus } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useT } from "@civfix/ui/i18n"
 
@@ -9,20 +9,15 @@ import { cn } from "@/lib/utils"
 import { hrefForRoute } from "@/components/console/route"
 import type { OrgSection } from "@/components/console/route"
 import { useConsoleUrlState } from "@/components/console/url-state"
-import { Chip } from "@/components/console/chips/chip"
-import { KpiCell } from "@/components/console/charts"
+import { SettingRows } from "@/components/console/setting-rows"
 import { ConsoleButton } from "@/components/console/button"
 import { safeExternalHref } from "@/components/console/safe-url"
 
 import { ConsoleLink } from "../layout/console-link"
 import { useConsoleOrg } from "../console-context"
 import { useConsoleFormat } from "../format"
-import { EmptyValue } from "../analytics/analytics-value"
 import { publicOrgPath, publicOrgUrlLabel } from "./org-slug"
 import { useOrgVerification } from "./use-org-verification"
-
-const QUICK_LINK_CLASS =
-  "inline-flex h-8 items-center gap-1.5 rounded-sm border border-console-line bg-console-surface px-token-3 text-footnote font-semibold text-console-ink transition-colors duration-d1 hover:bg-console-surface-alt focus-visible:outline-none focus-visible:shadow-console-ring"
 
 function hostnameOf(url: string): string {
   try {
@@ -56,8 +51,6 @@ export function OrgOverview() {
   const memberCount = org.memberCount ?? 0
   const eventCount = org.eventCount ?? 0
   const website = safeExternalHref(org.websiteUrl)
-  const donationLink = safeExternalHref(org.donationUrl)
-  const donationHost = donationLink === null ? null : hostnameOf(donationLink)
 
   const allSteps: NextStep[] = [
     {
@@ -116,16 +109,11 @@ export function OrgOverview() {
       {showSteps ? (
         <section
           aria-labelledby="org-next-steps"
-          className={cn(
-            "rounded-md border p-token-4 shadow-console-1",
-            welcome
-              ? "border-console-lilac-strong/30 bg-console-lilac-soft"
-              : "border-console-line bg-console-surface",
-          )}
+          className="rounded-md bg-console-surface p-token-4"
         >
           <div className="mb-token-3 flex flex-wrap items-start justify-between gap-token-2">
             <div>
-              <h2 id="org-next-steps" className="font-display text-title3 font-bold text-console-ink">
+              <h2 id="org-next-steps" className="text-headline font-semibold text-console-ink">
                 {welcome
                   ? t("next.welcome_title", {
                       name: org.name,
@@ -189,160 +177,50 @@ export function OrgOverview() {
         </section>
       ) : null}
 
-      <section aria-labelledby="org-stats">
-        <h2 id="org-stats" className="sr-only">
-          {t("overview.title")}
-        </h2>
-        <div className="grid grid-cols-2 gap-token-3 lg:grid-cols-4">
-          <KpiCell label={t("overview.events")} value={format.number(eventCount)} />
-          <KpiCell label={t("overview.members")} value={format.number(memberCount)} />
-          <KpiCell
-            label={t("overview.verification", { defaultValue: "Verification" })}
-            value={
-              <span className="flex flex-wrap items-center gap-token-1">
-                <Chip kind="org-verification" value={status} size="sm" />
-                {org.verifiedKind ? <Chip kind="org-kind" value={org.verifiedKind} size="sm" /> : null}
-              </span>
-            }
-            sub={org.verifiedAt ? format.date(org.verifiedAt) : undefined}
+      <section className="flex items-start gap-token-4">
+        {org.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- static export: next/image cannot optimize
+          <img
+            src={org.logoUrl}
+            alt=""
+            width={64}
+            height={64}
+            className="h-16 w-16 shrink-0 rounded-md border border-console-line object-cover"
           />
-          <KpiCell
-            label={t("overview.donation_link")}
-            value={
-              donationLink === null ? (
-                <span className="text-body text-console-ink-3">
-                  {t("overview.no_donation_link")}
-                </span>
-              ) : (
-                <a
-                  href={donationLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xs text-body font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
-                >
-                  {donationHost}
-                  <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-                </a>
-              )
-            }
-            sub={
-              canManage ? (
-                <ConsoleLink
-                  href={hrefForRoute({ kind: "org", orgId, section: "settings" })}
-                  className="rounded-xs font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
-                >
-                  {donationLink === null
-                    ? t("overview.add_donation_link")
-                    : t("overview.edit_donation_link")}
-                </ConsoleLink>
-              ) : undefined
-            }
-          />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          {/* The facts (handle, verification, role) are the header's line; the body starts with what it says. */}
+          {org.description ? (
+            <p className="whitespace-pre-line text-body text-console-ink">{org.description}</p>
+          ) : canManage ? (
+            <p className="text-footnote text-console-ink-2">{t("overview.no_description")}</p>
+          ) : null}
+          {website ? (
+            <a
+              href={website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-token-2 inline-flex max-w-full items-center gap-1 rounded-xs text-footnote font-semibold text-console-ink underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
+            >
+              <span className="truncate">{hostnameOf(website)}</span>
+            </a>
+          ) : null}
         </div>
       </section>
 
-      <section className="grid gap-token-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-          <div className="mb-token-3 flex flex-wrap items-center justify-between gap-token-2">
-            <h2 className="font-display text-title3 font-bold text-console-ink">
-              {t("overview.about", { defaultValue: "About" })}
-            </h2>
-            {canManage ? (
-              <ConsoleLink
-                href={hrefForRoute({ kind: "org", orgId, section: "settings" })}
-                className="rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
-              >
-                {t("overview.edit", { defaultValue: "Edit profile" })}
-              </ConsoleLink>
-            ) : null}
-          </div>
-          <div className="flex items-start gap-token-4">
-            {org.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- static export: next/image cannot optimize
-              <img
-                src={org.logoUrl}
-                alt=""
-                width={64}
-                height={64}
-                className="h-16 w-16 shrink-0 rounded-md bg-console-surface-alt object-cover"
-              />
-            ) : null}
-            <div className="min-w-0 flex-1">
-              {org.description ? (
-                <p className="whitespace-pre-line text-footnote text-console-ink-2">{org.description}</p>
-              ) : (
-                <p className="text-footnote text-console-ink-3">
-                  {t("overview.no_description", {
-                    defaultValue: "No description yet. Tell people what this organization does.",
-                  })}
-                </p>
-              )}
-              {website ? (
-                <a
-                  href={website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-token-2 inline-flex max-w-full items-center gap-1 rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
-                >
-                  <span className="truncate">{org.websiteUrl}</span>
-                  <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-          <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">
-            {t("overview.public_title", { defaultValue: "Public page" })}
-          </h2>
-          <p className="text-footnote text-console-ink-2">
-            {t("overview.public_body", {
-              defaultValue:
-                "Anyone with the link sees your logo, description, links and verification badge.",
-            })}
-          </p>
-          <a
-            href={publicOrgPath(org.slug)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-token-3 inline-flex items-center gap-1 rounded-xs text-footnote font-semibold text-console-sky-strong underline underline-offset-2 focus-visible:outline-none focus-visible:shadow-console-ring"
-          >
-            {publicOrgUrlLabel(org.slug)}
-            <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-          </a>
-          <dl className="mt-token-4 grid grid-cols-2 gap-token-3 text-caption">
-            <div>
-              <dt className="text-console-ink-3">{t("overview.created")}</dt>
-              <dd className="font-semibold text-console-ink-2">{format.date(org.createdAt)}</dd>
-            </div>
-            <div>
-              <dt className="text-console-ink-3">
-                {t("overview.your_role", { defaultValue: "Your role" })}
-              </dt>
-              <dd>
-                {org.myRole ? <Chip kind="org-role" value={org.myRole} size="sm" /> : <EmptyValue />}
-              </dd>
-            </div>
-          </dl>
-          <div className="mt-token-4 flex flex-wrap gap-token-2">
-            <ConsoleLink
-              href={hrefForRoute({ kind: "org", orgId, section: "members" })}
-              className={QUICK_LINK_CLASS}
-            >
-              <Users aria-hidden className="h-4 w-4" />
-              {t("nav.members")}
-            </ConsoleLink>
-            <ConsoleLink
-              href={hrefForRoute({ kind: "org", orgId, section: "events" })}
-              className={QUICK_LINK_CLASS}
-            >
-              <CalendarDays aria-hidden className="h-4 w-4" />
-              {t("nav.events_section", { defaultValue: "Events" })}
-            </ConsoleLink>
-          </div>
-        </div>
-      </section>
+      <SettingRows
+        items={[
+          { key: "members", label: t("nav.members"), value: format.number(memberCount), href: hrefForRoute({ kind: "org", orgId, section: "members" }) },
+          { key: "events", label: t("nav.events_section"), value: format.number(eventCount), href: hrefForRoute({ kind: "org", orgId, section: "events" }) },
+          ...(canManage
+            ? [
+                { key: "verification", label: t("nav.verification"), value: t(`overview.verification_${status}`), href: hrefForRoute({ kind: "org", orgId, section: "verification" }) },
+                { key: "settings", label: t("nav.settings"), href: hrefForRoute({ kind: "org", orgId, section: "settings" }) },
+              ]
+            : []),
+          { key: "public", label: t("overview.public_title"), value: publicOrgUrlLabel(org.slug), href: publicOrgPath(org.slug), external: true },
+        ]}
+      />
     </div>
   )
 }

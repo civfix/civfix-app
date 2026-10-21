@@ -131,7 +131,7 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        "relative rounded-md border border-console-line bg-console-surface shadow-console-1",
+        "relative rounded-md bg-console-surface",
         className,
       )}
     >

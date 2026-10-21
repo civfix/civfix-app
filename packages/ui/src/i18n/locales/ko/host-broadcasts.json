@@ -1,9 +1,9 @@
 {
   "state": {
-    "error_title": "메시지를 사용할 수 없습니다",
-    "error_body": "이 행사를 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.",
-    "denied_title": "메시지를 보낼 수 없습니다",
-    "denied_body": "행사의 호스트만 참가자에게 메시지를 보낼 수 있습니다."
+    "error_title": "이벤트를 불러오지 못했어요",
+    "error_body": "연결을 확인하고 다시 시도해 주세요.",
+    "denied_title": "여기서 공지를 보낼 수 없어요",
+    "denied_body": "이 이벤트의 주최자만 보낼 수 있어요."
   },
   "quick": {
     "caption": "행사 참가자에게 보내는 짧은 메시지입니다. 앱 내 알림과 푸시로만 전송됩니다.",
@@ -27,7 +27,7 @@
     "channels_email_note": "신청한 모든 사람에게 이메일로 전송됩니다. 앱 알림과 푸시는 호스트 대시보드에서 사용할 수 있습니다."
   },
   "toast": {
-    "sent": "메시지를 전송하고 있습니다.",
+    "sent": "메시지를 보냈어요",
     "discarded": "초안을 삭제했습니다."
   },
   "error": {
@@ -42,22 +42,21 @@
     "title": "이 메시지를 보낼까요?",
     "subject": "제목: {{subject}}",
     "body": "지금 {{audience}}에게 앱 알림과 푸시로 전송됩니다. 전송 후에는 취소할 수 없습니다.",
-    "send": "보내기",
+    "send": "메시지 보내기",
     "cancel": "뒤로",
     "dismiss_a11y": "전송 확인 닫기"
   },
   "cancelled": "메시지를 취소했습니다",
   "list": {
     "title": "메시지",
-    "hint": "civfix가 메시지를 대신 전달합니다. 호스트는 참가자의 주소를 볼 수 없으며, 참가자는 언제든 수신을 거부할 수 있습니다.",
     "new": "새 메시지",
     "untitled": "제목 없는 메시지",
     "open": "{{subject}} 열기",
     "deliveries": "전송 내역",
     "counts": "{{recipients}}명 중 {{sent}}명 전송",
     "failed_other": "{{count}}건 실패",
-    "empty_title": "아직 메시지가 없습니다",
-    "empty_body": "등록한 분들에게 소식이나 리마인더, 감사 인사를 보내 보세요."
+    "empty_title": "보낸 메시지 없음",
+    "empty_body": "신청자 모두에게 소식이나 알림을 보내세요. 수신 거부할 수 있고 주소는 보이지 않아요."
   },
   "composer": {
     "subject": "제목",
@@ -89,7 +88,7 @@
     "error_body": "메시지를 작성하세요.",
     "error_audience": "받는 사람을 선택하세요.",
     "error_channels": "채널을 하나 이상 선택하세요.",
-    "save_before_send": "이 메시지를 보내거나 테스트 전송 또는 예약하기 전에 변경 사항을 저장하세요.",
+    "save_before_send": "보내기 전에 저장하세요. 보내기, 테스트, 예약은 저장된 메시지를 써요.",
     "schedule_not_in_zone": "서머타임 전환으로 {{zone}}에는 없는 시간입니다. 다른 시간을 선택하세요.",
     "schedule_zone_hint": "행사 시간대({{zone}}) 기준으로 이 시각에 전송됩니다."
   },
@@ -100,7 +99,14 @@
     "waitlist": "대기자",
     "checked_in": "체크인 완료",
     "not_checked_in": "미체크인",
-    "guests_only": "게스트만"
+    "guests_only": "게스트만",
+    "all_registered_hint": "게스트를 포함해 신청한 모든 사람.",
+    "ticket_types_hint": "선택한 티켓 종류를 가진 사람.",
+    "slots_hint": "선택한 역할의 회원 (게스트는 역할이 없어요).",
+    "waitlist_hint": "자리를 기다리는 사람.",
+    "checked_in_hint": "도착한 사람.",
+    "not_checked_in_hint": "신청했지만 아직 도착하지 않은 사람.",
+    "guests_only_hint": "계정 없이 신청한 사람."
   },
   "channel": {
     "inapp": "앱 내",
@@ -112,7 +118,7 @@
     "in_flight": "전송 중",
     "sent": "전송됨",
     "failed": "실패",
-    "suppressed": "차단됨",
+    "suppressed": "보내지 않음",
     "skipped": "건너뜀"
   },
   "suppression": {
@@ -150,12 +156,12 @@
     "body": "{{count}}명에게 전송되며, 전송 후에는 되돌릴 수 없습니다.",
     "banner": "이 메시지부터 받는 사람은 누구나 호스트 메시지 수신을 거부할 수 있습니다.",
     "agreement": "메시지를 확인했으며 지금 보내겠습니다.",
-    "confirm": "보내기"
+    "confirm": "메시지 보내기"
   },
   "cancel_confirm": {
     "title": "이 메시지를 취소할까요?",
     "body": "이미 전송된 메시지는 그대로 남습니다.",
-    "banner": "남은 전송은 중단되고 차단됨으로 기록됩니다.",
+    "banner": "남은 발송은 멈추고 보내지 않음으로 표시돼요.",
     "confirm": "메시지 취소"
   },
   "announce": {
@@ -168,45 +174,44 @@
     "sent_when": "{{when}} 전에 보냄",
     "notified": "{{total}}명 중 {{sent}}명에게 알림",
     "failed": "{{failed}}건 실패",
-    "delivery_line": "{{audience}} 대상 · {{notified}}명에게 알림",
+    "delivery_line": "{{audience}}에게 보냄. {{notified}}명에게 알림.",
     "open_event": "행사 열기",
-    "empty": "아직 공지가 없습니다.",
+    "empty": "아직 공지가 없어요",
     "retry": "다시 시도",
     "show_more": "더 보기",
     "loading_more": "불러오는 중…",
     "list_error_title": "공지를 불러오지 못했습니다",
-    "list_error_body": "civfix에 연결하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.",
+    "list_error_body": "연결을 확인하고 다시 시도해 주세요.",
     "detail_error_title": "공지를 볼 수 없습니다",
     "detail_error_body": "이 공지를 불러오지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.",
     "sent_section": "보낸 공지",
-    "caption": "행사 참여자에게 보내는 짧은 일방향 알림입니다. 이메일과 알림으로 바로 전달되고, 행사 페이지에는 모두가 볼 수 있게 남습니다.",
-    "title_label": "제목",
-    "title_placeholder": "제목 (선택)",
-    "body_label": "내용",
-    "body_placeholder": "공지 내용을 작성하세요…",
+    "title_label": "제목 (선택)",
+    "body_label": "메시지",
     "body_counter": "{{used}} / {{max}}",
-    "markdown_hint": "**굵게**, *기울임*, 링크, 목록을 쓸 수 있습니다.",
-    "preview": "미리보기",
-    "edit": "편집",
+    "markdown_hint": "굵게, 기울임, 링크, 목록을 쓸 수 있어요.",
+    "preview": "미리 보기",
+    "edit": "수정",
     "preview_on_a11y": "공지 미리보기",
     "preview_off_a11y": "공지 편집으로 돌아가기",
     "preview_empty": "아직 미리 볼 내용이 없습니다.",
-    "audience_label": "알림 대상",
+    "audience_label": "받는 사람",
     "no_slots": "이 행사에는 선택할 시간대가 없습니다.",
-    "count": "{{total}}명",
-    "count_loading": "세는 중…",
-    "count_unknown": "인원을 확인할 수 없습니다",
     "send": "공지 보내기",
-    "send_to": "{{total}}명에게 보내기",
-    "sent_toast": "공지를 보냈습니다.",
-    "channels_note": "이메일, 푸시, 앱 내 알림으로 바로 전송되며 취소할 수 없습니다.",
-    "nobody_note": "아직 알릴 사람이 없지만 행사 페이지에는 그대로 표시됩니다.",
-    "error_rate_limited": "오늘 보낼 수 있는 공지 수를 모두 사용했습니다. 이어지는 대화는 그룹 채팅을 이용하세요.",
+    "channels_note": "이메일, 푸시, 앱으로 바로 보내지고 이벤트 페이지에 남아요. 보낸 뒤에는 취소할 수 없어요.",
+    "nobody_note": "아직 알릴 사람이 없어요. 이벤트 페이지에는 보여요.",
+    "error_rate_limited": "오늘 보낼 수 있는 공지를 모두 보냈어요. 이벤트 채팅을 이용하세요.",
     "error_forbidden": "이 행사에 공지를 올릴 권한이 없습니다.",
     "error_conflict": "이 행사는 더 이상 공지를 받지 않습니다.",
-    "error_validation": "제목과 내용, 링크를 확인해 주세요.",
+    "error_validation": "제목, 메시지, 링크를 확인해 주세요.",
     "error_held": "이 공지는 검토를 위해 보류되었습니다.",
-    "error_generic": "공지를 보내지 못했습니다. 다시 시도해 주세요.",
-    "see_all_open": "공지 전체 보기"
+    "error_generic": "공지를 보내지 못했어요. 다시 시도해 주세요.",
+    "see_all_open": "공지 전체 보기",
+    "preview_label": "미리 보기",
+    "empty_body": "보낸 공지는 여기와 이벤트 페이지에 보여요.",
+    "byline_line": "{{name}}, {{when}} 전",
+    "missing_message": "보내려면 메시지를 입력하세요.",
+    "count_unavailable_note": "받는 사람 수를 셀 수 없어요. 그래도 이 그룹의 모두에게 보내져요.",
+    "count_other": "{{count}}명",
+    "send_to_other": "{{count}}명에게 보내기"
   }
 }

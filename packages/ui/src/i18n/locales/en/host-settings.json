@@ -3,7 +3,10 @@
   "visibility": {
     "public": "Public",
     "unlisted": "Unlisted",
-    "private": "Private"
+    "private": "Private",
+    "public_hint": "On the map and in event lists.",
+    "unlisted_hint": "Anyone with the link can open it; it isn't listed.",
+    "private_hint": "Only the team and your organization's members see it."
   },
   "registration": {
     "title": "Registration",
@@ -11,7 +14,7 @@
     "opens": "Registration opens",
     "closes": "Registration closes",
     "zone_hint": "Times are in the event's time zone ({{zone}}).",
-    "time_not_in_zone": "That time does not exist in {{zone}} because the clocks change. Pick another time."
+    "time_not_in_zone": "That time doesn't exist in {{zone}} because the clocks change. Pick another time."
   },
   "messaging": {
     "title": "Messaging",
@@ -24,7 +27,7 @@
     "offset_10080": "1 week before",
     "reply_to": "Reply-to address",
     "reply_to_placeholder": "you@example.org",
-    "reply_to_unverified": "Replies are not yet delivered to a host address; this is stored for when that ships.",
+    "reply_to_unverified": "Replies aren't forwarded to this address yet.",
     "reminders_max_one": "Pick up to {{count}}.",
     "reminders_max_other": "Pick up to {{count}}."
   },
@@ -35,14 +38,12 @@
     "org_fallback": "Leave this blank to use {{org}}'s donation link."
   },
   "danger": {
-    "title": "Danger zone",
-    "body": "Cancelling tells everyone who registered and cannot be undone.",
-    "cancel_event": "Cancel the event",
+    "body": "Everyone signed up is notified. You can't undo it.",
+    "cancel_event": "Cancel event",
     "cancelled": "Event cancelled",
-    "reason": "Reason (shared with attendees)",
+    "reason": "Message to people signed up",
     "confirm_title": "Cancel this event?",
-    "confirm_body": "Everyone registered is notified. The event stays visible as cancelled.",
-    "confirm_banner": "This cannot be undone.",
-    "agreement": "I understand this notifies everyone who registered."
+    "confirm_body": "Everyone signed up is notified, and the event shows as cancelled. You can't undo this.",
+    "keep": "Keep event"
   }
 }

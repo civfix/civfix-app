@@ -5,7 +5,7 @@ import { useT } from "@civfix/ui/i18n"
 import { cn } from "@/lib/utils"
 
 import type { ChipKind, ChipValue } from "./chip-kinds"
-import { chipEntry, CHIP_HUE_CLASSES, CHIP_HUE_OUTLINE_CLASSES } from "./chip-kinds"
+import { chipEntry } from "./chip-kinds"
 
 export type ChipSize = "sm" | "md" | "dot"
 
@@ -17,54 +17,49 @@ export interface ChipProps<K extends ChipKind> {
   className?: string
 }
 
-const HAIRLINE = { borderColor: "color-mix(in srgb, currentColor 25%, transparent)" }
+/**
+ * Kinds whose value is a status a host acts on; only these keep a colour, and only in the word itself.
+ * Roles, channels and visibility are facts, so they read as plain words (a role is a word, never a chip).
+ */
+const STATUS_KINDS = new Set<ChipKind>([
+  "event-status",
+  "registration-state",
+  "registration-status",
+  "attendance",
+  "broadcast-status",
+  "delivery-status",
+  "org-verification",
+  "seat-status",
+  "waitlist-status",
+  "page-state",
+  "export-status",
+] as ChipKind[])
 
-export function Chip<K extends ChipKind>({
-  kind,
-  value,
-  size = "md",
-  reason,
-  className,
-}: ChipProps<K>) {
+const STATUS_TONE: Partial<Record<string, string>> = {
+  moss: "text-console-moss-strong",
+  sun: "text-console-sun-strong",
+  bloom: "text-console-bloom-strong",
+}
+
+/**
+ * An enum value written as a word: no pill, no glyph, no tint. A status keeps its tone in the text
+ * (success, warning, danger); everything else is secondary ink. `dot` is the compact form for a dense
+ * table cell: the same word.
+ */
+export function Chip<K extends ChipKind>({ kind, value, reason, className }: ChipProps<K>) {
   const { t } = useT()
   const entry = chipEntry(kind, value)
-  const Icon = entry.icon
   const base = entry.labelKey === "" ? String(value) : t(entry.labelKey)
   const label = reason ? `${base}: ${reason}` : base
-  const hueClasses = entry.outline
-    ? CHIP_HUE_OUTLINE_CLASSES[entry.hue]
-    : CHIP_HUE_CLASSES[entry.hue]
-
-  if (size === "dot") {
-    return (
-      <span
-        className={cn(
-          "inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-pill border",
-          hueClasses,
-          className,
-        )}
-        style={HAIRLINE}
-        title={label}
-      >
-        <Icon aria-hidden className="h-3 w-3" />
-        <span className="sr-only">{label}</span>
-      </span>
-    )
-  }
-
+  const tone = STATUS_KINDS.has(kind) ? (STATUS_TONE[entry.hue] ?? "text-console-ink-2") : "text-console-ink-2"
   return (
     <span
       className={cn(
-        "inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap rounded-pill border font-semibold",
-        size === "sm" ? "h-token-5 px-token-2 text-caption" : "h-[22px] px-[10px] text-caption",
-        entry.bold && "font-bold",
-        hueClasses,
+        "inline-flex max-w-full shrink-0 items-center whitespace-nowrap text-footnote font-semibold",
+        tone,
         className,
       )}
-      style={HAIRLINE}
-      title={label}
     >
-      <Icon aria-hidden className="h-3 w-3 shrink-0" />
       <span className="truncate">{label}</span>
     </span>
   )

@@ -1,12 +1,11 @@
 import React from "react"
 import { View } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
-import { Text, Icon, iconMap } from "../typography"
 import { SkeletonBlock, SkeletonGroup, SkeletonText } from "../primitives"
 import { useScrollHost } from "../shell/ScrollHost"
 
-/** The host form's control height: its field rows and its footer buttons share one size. */
-export const FORM_CONTROL_HEIGHT = 52
+/** The host form's field height: its date and time rows match the shared TextField box. */
+export const FORM_CONTROL_HEIGHT = 48
 
 const SKELETON_FIELDS = [44, 88, 44, 44, 44] as const
 
@@ -31,26 +30,6 @@ export function EventFormSkeleton() {
   )
 }
 
-export function FormValidationRow({ error, hint }: { error: string | null; hint: string | null }) {
-  const styles = useStyles()
-  const th = useTheme()
-  if (error) {
-    return (
-      <View style={styles.validationRow}>
-        <Icon icon={iconMap.AlertCircle} size="sm" color={th.colors.danger} />
-        <Text variant="caption" style={styles.errorText}>{error}</Text>
-      </View>
-    )
-  }
-  if (!hint) return null
-  return (
-    <View style={styles.validationRow}>
-      <Icon icon={iconMap.Info} size="sm" color={th.colors.text3} />
-      <Text variant="caption" style={styles.hintText}>{hint}</Text>
-    </View>
-  )
-}
-
 const useStyles = makeThemedStyles((t) => ({
   scroll: {
     flex: 1,
@@ -62,18 +41,4 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["4"],
   },
   skeletonField: { gap: t.space["2"] },
-  validationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    justifyContent: "center",
-  },
-  errorText: {
-    flexShrink: 1,
-    color: t.colors.text,
-  },
-  hintText: {
-    flexShrink: 1,
-    color: t.colors.text3,
-  },
 }))

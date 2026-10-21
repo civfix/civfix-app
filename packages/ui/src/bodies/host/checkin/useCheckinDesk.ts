@@ -86,7 +86,6 @@ export function useCheckinDesk(id: string) {
     )
   }, [state?.seatId, t, toast, undo])
 
-  const dismissResult = useCallback(() => setState(null), [])
 
   return {
     scan,
@@ -101,6 +100,5 @@ export function useCheckinDesk(id: string) {
     onScan,
     onSubmitCode,
     onUndo,
-    dismissResult,
   }
 }

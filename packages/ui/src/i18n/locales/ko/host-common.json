@@ -29,29 +29,38 @@
     "loading_more": "불러오는 중…",
     "load_more": "더 보기",
     "load_more_a11y": "참가자 더 불러오기",
-    "empty": "이 필터에 해당하는 사람이 아직 없습니다.",
+    "empty": "이 필터와 일치하는 사람이 없어요.",
     "error": "참가자 목록을 불러오지 못했습니다.",
-    "error_forbidden": "그 작업을 수행할 권한이 없습니다."
+    "error_forbidden": "그 작업을 수행할 권한이 없습니다.",
+    "empty_none": "아직 신청한 사람이 없어요.",
+    "seats_one": "{{count}} spot",
+    "checked_in_at": "{{time}} 체크인",
+    "not_checked_in": "체크인 안 함"
   },
   "state": {
     "loading": "불러오는 중…",
-    "empty_title": "아직 아무것도 없습니다",
+    "empty_title": "표시할 내용이 없어요",
     "empty_body": "이 화면에 표시할 내용이 없습니다.",
     "empty_filtered_title": "결과 없음",
-    "empty_filtered_body": "적용한 필터와 일치하는 결과가 없습니다.",
-    "error_title": "문제가 발생했습니다",
-    "error_body": "이 내용을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    "offline_title": "오프라인 상태입니다",
-    "offline_body": "다시 연결하면 하던 곳부터 이어서 진행됩니다.",
+    "empty_filtered_body": "필터를 바꾸거나 지우세요.",
+    "error_title": "페이지를 불러오지 못했어요",
+    "error_body": "연결을 확인하고 다시 시도해 주세요.",
+    "offline_title": "오프라인이에요",
+    "offline_body": "다시 연결하면 페이지를 불러와요.",
     "no_access_title": "접근 권한이 없습니다",
-    "no_access_body": "필요한 역할을 받으려면 주최자에게 요청하세요.",
+    "no_access_body": "주최자에게 역할 변경을 요청하세요.",
     "not_found_title": "찾을 수 없습니다",
     "not_found_body": "이 페이지가 존재하지 않거나 삭제되었습니다.",
-    "no_value": "없음"
+    "no_value": "없음",
+    "open_event": "이벤트 열기"
   },
   "hours": {
-    "not_yet_title": "이 행사는 아직 끝나지 않았습니다",
-    "not_yet_body": "행사가 끝나면 시간을 기록할 수 있습니다."
+    "not_yet_title": "이벤트가 끝나면 시간을 기록할 수 있어요",
+    "not_yet_body": "끝난 뒤에 다시 오세요.",
+    "not_yet_body_at": "{{when}}에 끝나요.",
+    "back_to_tools": "주최 도구로 돌아가기",
+    "denied_title": "이 이벤트의 시간을 기록할 수 없어요",
+    "denied_body": "주최자에게 공동 주최자로 지정해 달라고 하세요."
   },
   "action": {
     "back": "뒤로",
@@ -66,12 +75,15 @@
     "open_full_page": "전체 페이지로 열기",
     "retry": "다시 시도",
     "save": "저장",
-    "undo": "실행 취소"
+    "undo": "실행 취소",
+    "save_changes": "변경 사항 저장",
+    "saving": "저장 중…"
   },
   "auth": {
-    "signed_out_title": "행사를 관리하려면 로그인하세요",
-    "signed_out_body": "호스트 콘솔은 행사를 주최하는 분만 사용할 수 있습니다.",
-    "go_home": "civfix로 이동"
+    "signed_out_title": "로그인하고 이벤트를 관리하세요",
+    "signed_out_body": "이벤트를 주최하는 계정으로 로그인하세요.",
+    "go_home": "civfix로 이동",
+    "sign_in": "로그인"
   },
   "common": {
     "yes": "예",
@@ -80,7 +92,8 @@
   "shell": {
     "skip_to_content": "본문으로 건너뛰기",
     "sections": "콘솔 섹션",
-    "breadcrumbs": "탐색 경로"
+    "breadcrumbs": "탐색 경로",
+    "home": "civfix 홈"
   },
   "table": {
     "select_all": "모든 행 선택",
@@ -131,7 +144,7 @@
     "show_more_other": "{{count}}개 더 보기"
   },
   "error": {
-    "generic": "문제가 발생했습니다. 다시 시도해 주세요.",
+    "generic": "완료되지 않았어요. 연결을 확인하고 다시 시도해 주세요.",
     "validation": "일부 항목이 올바르지 않습니다. 표시된 필드를 확인해 주세요.",
     "rate_limited": "한 번에 너무 많은 요청이 있었습니다. 잠시 기다렸다가 다시 시도해 주세요.",
     "unauthorized": "계속하려면 다시 로그인해 주세요.",
@@ -141,8 +154,8 @@
     "abuse_held": "전송 전에 검토를 진행하고 있습니다."
   },
   "crash": {
-    "title": "콘솔에 문제가 발생했습니다",
-    "body": "서버에 저장된 내용은 사라지지 않았습니다. 이 화면을 새로 고쳐 계속하세요.",
+    "title": "이 화면이 멈췄어요",
+    "body": "저장한 내용은 안전해요. 새로고침해서 계속하세요.",
     "retry": "화면 새로 고침"
   },
   "toast": {

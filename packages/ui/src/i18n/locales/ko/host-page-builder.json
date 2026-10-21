@@ -52,7 +52,7 @@
     "move_up": "위로",
     "move_down": "아래로",
     "remove": "이 블록 제거",
-    "fix_errors": "페이지를 저장하려면 일부 블록을 먼저 수정해야 합니다.",
+    "fix_errors": "표시된 블록을 고쳐야 저장할 수 있어요.",
     "item_name": "{{kind}} 블록 {{n}}",
     "move_up_named": "{{name}} 위로 이동",
     "move_down_named": "{{name}} 아래로 이동",
@@ -61,7 +61,7 @@
   "block": {
     "title": "제목",
     "kind": {
-      "hero": "히어로",
+      "hero": "머리말",
       "about": "행사 소개",
       "agenda": "일정",
       "hosts": "호스트",
@@ -74,7 +74,7 @@
     },
     "hero": {
       "headline": "헤드라인",
-      "subhead": "서브헤드라인"
+      "subhead": "부제"
     },
     "about": {
       "body": "본문"
@@ -115,7 +115,7 @@
       "url_hint": "비워 두면 단체의 civfix 기부 페이지를 사용합니다."
     },
     "registration": {
-      "note": "신청 양식 위에 표시할 안내"
+      "note": "신청 양식 위 안내"
     },
     "contact": {
       "body": "연락처 정보",
@@ -134,7 +134,7 @@
     "title": "미리보기",
     "empty": "블록을 추가하면 페이지가 어떻게 완성되는지 볼 수 있습니다.",
     "map_placeholder": "행사 장소 지도가 여기에 표시됩니다.",
-    "registration_placeholder": "신청 양식이 여기에 표시됩니다."
+    "registration_placeholder": "여기에 신청 양식이 나와요."
   },
   "unpublish_confirm": {
     "title": "이 페이지 게시를 취소할까요?",

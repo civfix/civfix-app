@@ -1,9 +1,9 @@
 {
   "title": "¿Cancelar este evento?",
-  "caption": "Se notificará a los asistentes y se eliminará del mapa. Esta acción no se puede deshacer.",
+  "caption": "Todos los que van reciben un aviso y el evento sale del mapa. No se puede deshacer.",
   "reason": {
-    "placeholder": "Añadir un motivo (opcional)",
-    "a11y": "Motivo de cancelación (opcional)"
+    "a11y": "Motivo de cancelación (opcional)",
+    "label": "Mensaje para quienes van (opcional)"
   },
   "actions": {
     "keep": "Mantener evento",

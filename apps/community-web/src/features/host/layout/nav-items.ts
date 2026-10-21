@@ -6,6 +6,3 @@ export interface ConsoleNavItem {
   icon: LucideIcon
   href: string
 }
-
-/** The narrow-screen tab bar fits five tabs; any further entries stay in the rail. */
-export const MAX_BOTTOM_TABS = 5

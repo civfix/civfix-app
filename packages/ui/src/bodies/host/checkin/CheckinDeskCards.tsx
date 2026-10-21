@@ -5,41 +5,45 @@ import { checkinResultRender, type CheckinTone } from "@civfix/contract/host"
 import type { CheckinReplayReport } from "../../../data/checkinOutbox"
 import { makeThemedStyles, useTheme, type Theme } from "../../../theme"
 import { Text, Icon, iconMap, type IconName } from "../../../typography"
-import { Button, StatTile, StatTileRow } from "../../../primitives"
-import { formatStatValue } from "../../../primitives/statTileModel"
+import { Button } from "../../../primitives"
 import { joinParts } from "../../../primitives/joinParts"
-import { useLocale, useT } from "../../../i18n"
+import { useT } from "../../../i18n"
 import type { CheckinResultState } from "./useCheckinDesk"
-import { TilesSkeleton } from "../HostSkeletons"
 
+/**
+ * The desk's one number: who has arrived out of who signed up, large enough to read across a table.
+ * No-shows are marked after the event and the waitlist is not the door's concern, so neither is a tile.
+ */
 export function CheckinCounters({
   counters,
 }: {
   counters: { data?: EventCheckinCountersDTO; isLoading: boolean; isError: boolean }
 }) {
-  const { t } = useT("host-common")
-  const { locale } = useLocale()
-  if (counters.isLoading) return <TilesSkeleton columns={4} />
+  const styles = useStyles()
+  const th = useTheme()
+  const { t } = useT("host-checkin")
+  if (counters.isLoading) return <View style={styles.counterPlaceholder} />
   const data = counters.data
   if (counters.isError || !data) {
     return (
-      <Text variant="caption" accessibilityRole="alert">
+      <Text variant="footnote" color={th.colors.text2} accessibilityRole="alert">
         {t("counters.error")}
       </Text>
     )
   }
-  const shown = (value: number) => formatStatValue(value, locale) ?? String(value)
   return (
-    <StatTileRow columns={4}>
-      <StatTile label={t("counters.checked_in")} value={shown(data.checkedIn)} />
-      <StatTile
-        label={t("counters.registered")}
-        value={shown(data.registered)}
-        hint={data.capacity != null ? t("counters.of_capacity", { capacity: data.capacity }) : undefined}
-      />
-      <StatTile label={t("counters.waitlist")} value={shown(data.waitlisted)} />
-      <StatTile label={t("counters.no_show")} value={shown(data.noShow)} />
-    </StatTileRow>
+    <View style={styles.counter} accessibilityRole="summary">
+      <Text variant="title2" numeric>
+        {data.registered === 0 && data.checkedIn === 0
+          ? t("counters.none")
+          : t("counters.line", { checked: data.checkedIn, registered: data.registered })}
+      </Text>
+      {data.waitlisted > 0 ? (
+        <Text variant="footnote" color={th.colors.text2} numeric>
+          {t("counters.waitlist_line", { count: data.waitlisted })}
+        </Text>
+      ) : null}
+    </View>
   )
 }
 
@@ -120,44 +124,40 @@ function checkinToneColor(th: Theme, tone: CheckinTone): string {
   return byTone[tone]
 }
 
+/**
+ * The answer to the last code, under the field it came from: a glyph and the outcome in its tone, who it
+ * was, and Undo when the check-in can be taken back. No card: the desk keeps its place between scans.
+ */
 export function CheckinResultCard({
   state,
   undoPending,
   onUndo,
-  onDismiss,
 }: {
   state: CheckinResultState
   undoPending: boolean
   onUndo: () => void
-  onDismiss: () => void
 }) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("host-checkin")
   const render = checkinResultRender(state.result.outcome, state.result.firstTime)
   const toneColor = checkinToneColor(th, render.tone)
+  const who = joinParts([
+    state.result.attendeeName ?? null,
+    state.result.ticketTypeName ?? null,
+    state.result.partySize != null && state.result.partySize > 1 ? t("result.party", { count: state.result.partySize }) : null,
+  ])
   return (
-    <View style={[styles.result, { borderColor: toneColor }]} accessibilityRole="alert">
-      <View style={styles.resultHead}>
-        <Icon icon={iconMap[CHECKIN_ICON[render.shown]]} size="md" color={toneColor} />
-        <Text variant="title3" style={[styles.resultTitle, { color: toneColor }]}>{t(render.titleKey)}</Text>
+    <View style={styles.result} accessibilityRole="alert" accessibilityLiveRegion="polite">
+      <Icon icon={iconMap[CHECKIN_ICON[render.shown]]} size="md" color={toneColor} />
+      <View style={styles.resultText}>
+        <Text variant="headline" color={toneColor}>{t(render.titleKey)}</Text>
+        <Text variant="footnote" color={th.colors.text2}>{who.length > 0 ? who : t(render.bodyKey)}</Text>
       </View>
-      <Text variant="footnote" style={styles.resultBody}>{t(render.bodyKey)}</Text>
-      {state.result.attendeeName ? (
-        <Text variant="headline" style={styles.resultName}>{state.result.attendeeName}</Text>
+      {/* The next code replaces this line, so only a check-in that can be taken back gets an action. */}
+      {render.undoable && state.seatId ? (
+        <Button variant="tertiary" label={t("result.undo")} size="compact" disabled={undoPending} onPress={onUndo} edge="end" />
       ) : null}
-      <Text variant="caption" style={styles.resultMeta}>
-        {joinParts([
-          state.result.ticketTypeName ?? null,
-          state.result.partySize != null ? t("result.party", { count: state.result.partySize }) : null,
-        ])}
-      </Text>
-      <View style={styles.resultActions}>
-        {render.undoable && state.seatId ? (
-          <Button variant="secondary" label={t("result.undo")} size="compact" disabled={undoPending} onPress={onUndo} />
-        ) : null}
-        <Button variant="secondary" label={t("result.dismiss")} size="compact" onPress={onDismiss} />
-      </View>
     </View>
   )
 }
@@ -192,29 +192,26 @@ const useStyles = makeThemedStyles((t) => ({
   replayWarn: {
     color: t.colors.danger,
   },
-  result: {
+  counter: {
     gap: t.space["1"],
-    padding: t.space["3"],
-    borderRadius: t.radius.lg,
-    borderWidth: 1.5,
-    backgroundColor: t.colors.surface,
+  },
+  counterPlaceholder: {
+    height: 25,
+  },
+  result: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["3"],
+  },
+  resultText: {
+    flex: 1,
+    minWidth: 0,
+    gap: t.space.hair,
   },
   resultHead: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-  },
-  resultTitle: {
-  },
-  resultBody: {
-    color: t.colors.text2,
-  },
-  resultName: {
-    color: t.colors.text,
-    marginTop: t.space["1"],
-  },
-  resultMeta: {
-    color: t.colors.text3,
   },
   resultActions: {
     flexDirection: "row",

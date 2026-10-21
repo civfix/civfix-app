@@ -1,47 +1,51 @@
 {
   "field": {
-    "title": "Titel der Veranstaltung",
-    "titlePlaceholder": "z. B. Aufräumaktion am Riverside Park",
+    "title": "Titel",
+    "titlePlaceholder": "z. B. Aufräumen im Uferpark",
     "description": "Beschreibung",
-    "descriptionPlaceholder": "Was sollen Nachbarn mitbringen? Was nehmen wir in Angriff?",
-    "eventType": "Art der Veranstaltung",
+    "eventType": "Art des Events",
     "meetLocation": "Treffpunkt",
-    "spotPlaceholder": "Ort benennen, z. B. Bootshaus-Steg",
-    "dateTime": "Datum und Uhrzeit",
-    "startTime": "Beginnt",
-    "whatToBring": "Was mitbringen",
+    "spotPlaceholder": "z. B. am Bootshaus-Steg",
+    "startTime": "Beginn",
+    "whatToBring": "Mitbringen",
     "slots": "Aufgaben zum Eintragen",
-    "slotsHelp": "Mindestens eine. Man trägt sich für eine Aufgabe ein, um teilzunehmen.",
+    "slotsHelp": "Man trägt sich für eine Aufgabe ein. Für die meisten Events reicht eine allgemeine.",
     "optional": "optional",
-    "endTime": "Endet",
-    "runsFor": "Dauer",
-    "duration_hours": "{{count}} Std."
+    "endTime": "Ende",
+    "eventType_cleanup": "Du kannst die Meldungen verknüpfen, die ihr beseitigt.",
+    "eventType_other_volunteer": "Andere Freiwilligenarbeit: Lebensmittelsammlung, Pflanztag.",
+    "descriptionHelp": "Was Freiwillige tun und was sie vorher wissen sollten.",
+    "meetPointPlaceholder": "Noch nicht gewählt",
+    "meetPointPick": "Auf Karte wählen",
+    "meetPointMove": "Pin versetzen",
+    "landmark": "Orientierungspunkt (optional)",
+    "date": "Datum",
+    "endsNextDay": "Endet am nächsten Tag."
   },
   "cover": {
     "label": "Titelbild",
-    "hint": "Erscheint oben auf deiner Veranstaltungsseite.",
-    "add": "Titelbild hinzufügen",
-    "replace": "Titelbild ersetzen",
-    "remove": "Titelbild entfernen",
-    "uploading": "Wird hochgeladen...",
+    "hint": "Erscheint oben auf der Event-Seite.",
+    "add": "Foto hinzufügen",
+    "replace": "Foto ersetzen",
+    "remove": "Entfernen",
+    "uploading": "Wird hochgeladen…",
     "error_rejected": "Dieses Bild konnte nicht verwendet werden. Probiere ein anderes Foto.",
     "error_rate_limited": "Zu viele Uploads. Warte kurz und versuche es erneut.",
     "error_generic": "Bild konnte nicht hochgeladen werden. Versuche es erneut.",
-    "error_not_image": "Wähle ein Bild - ein Video kann nicht als Titelbild verwendet werden."
+    "error_not_image": "Wähl ein Foto. Videos gehen nicht als Titelbild."
   },
   "linkedReports": {
-    "label": "Meldungen an diesem Ort",
-    "loadError": "Meldungen konnten nicht geladen werden. Erneut versuchen.",
-    "help": "Verknüpfe die Meldungen, die ihr aufräumt. Wer sie gemeldet hat, sieht das Event bei seiner Meldung.",
-    "pin_first": "Setze den Treffpunkt, um Meldungen in der Nähe zu sehen.",
+    "label": "Meldungen zu diesem Event",
+    "loadError": "Meldungen in der Nähe wurden nicht geladen.",
+    "help": "Optional. Wer gemeldet hat, sieht das Event bei der Meldung.",
+    "pin_first": "Wähl den Treffpunkt, um Meldungen in der Nähe zu sehen.",
     "nearby_heading": "In der Nähe",
-    "nearby_empty": "Noch keine offenen Meldungen in der Nähe dieses Orts.",
+    "nearby_empty": "Keine offenen Meldungen in der Nähe.",
     "linked_count_one": "{{count}} verknüpft",
     "linked_count_other": "{{count}} verknüpft",
-    "pick_on_map": "Meldungen auf der Karte auswählen",
-    "pick_on_map_sub": "Nach Art filtern und auf der Karte auswählen",
+    "pick_on_map": "Auf der Karte wählen",
     "pick_on_map_a11y": "Karte öffnen, um Meldungen für diese Veranstaltung auszuwählen",
-    "retry": "Erneut versuchen",
+    "retry": "Nochmal versuchen",
     "added_announce": "{{title}} verknüpft",
     "removed_announce": "Verknüpfung mit {{title}} gelöst",
     "limit_reached": "Du hast das Maximum von {{max}} Meldungen verknüpft.",
@@ -49,21 +53,19 @@
     "unavailable_sub": "Sie wurde vielleicht entfernt. Du kannst die Verknüpfung trotzdem lösen."
   },
   "share": {
-    "label": "Im Feed ankündigen",
-    "helper": "Follower werden ohnehin benachrichtigt. Ein Beitrag macht es für alle auffindbar.",
-    "caption_placeholder": "Sag, warum man kommen sollte.",
-    "caption_a11y": "Text deines Feed-Beitrags",
-    "now": "jetzt",
-    "card_placeholder": "Hier erscheint deine Event-Karte",
-    "event_failed": "Event veröffentlicht. Der Feed-Beitrag ging nicht raus."
+    "label": "Im Feed posten",
+    "helper": "Deine Follower werden so oder so benachrichtigt. Ein Beitrag macht es für alle auffindbar.",
+    "caption_placeholder": "Warum sollten Nachbarn kommen?",
+    "event_failed": "Event veröffentlicht. Der Feed-Beitrag ging nicht raus.",
+    "caption_label": "Text (optional)"
   },
   "timezone": {
-    "caption": "Zeiten in {{zone}}",
+    "caption": "Zeiten in {{zone}}.",
     "change": "Ändern",
     "device_hint": "Dein Gerät steht auf {{deviceZone}}.",
     "search_placeholder": "Zeitzonen suchen",
     "use_device": "Zeitzone meines Geräts verwenden ({{deviceZone}})",
-    "no_match": "Keine Zeitzone passt dazu."
+    "no_match": "Keine Zeitzone passt zu „{{query}}“"
   },
   "error": {
     "date_past": "Wähle heute oder ein späteres Datum.",
@@ -72,16 +74,24 @@
     "time_dst_gap": "Diese Uhrzeit gibt es an diesem Datum nicht, weil die Uhren vorgestellt werden. Wähle eine andere Uhrzeit."
   },
   "address": {
-    "label": "Treffpunkt-Adresse",
+    "label": "Adresse",
     "placeholder": "Adresse, zu der die Teilnehmenden navigieren",
     "placeholderManual": "Adresse des Treffpunkts eingeben",
     "near": "In der Nähe von {{address}}",
-    "resolving": "Adresse für diesen Punkt wird gesucht ...",
-    "confirmHint": "Das sehen die Teilnehmenden zum Navigieren. Passe es an, falls es nicht stimmt.",
-    "manualRequired": "Für diesen Punkt gibt es keine Straßenadresse - bitte den Treffpunkt eingeben.",
-    "manualRequiredNear": "Für diesen Punkt in {{cityState}} gibt es keine Straßenadresse - bitte den Treffpunkt eingeben.",
+    "resolving": "Adresse wird gesucht…",
+    "confirmHint": "Teilnehmende sehen diese Adresse und navigieren dorthin.",
+    "manualRequired": "Für diesen Pin gibt es keine Straßenadresse. Gib die Adresse ein.",
+    "manualRequiredNear": "Für diesen Pin in {{cityState}} gibt es keine Straßenadresse. Gib die Adresse ein.",
     "tooShort": "Gib mindestens 3 Zeichen ein, damit der Ort auffindbar ist.",
-    "pinMoved": "Punkt verschoben - prüfe die Adresse.",
-    "pinFirst": "Setze zuerst den Punkt, dann suchen wir die Adresse."
+    "pinMoved": "Pin versetzt. Prüf die Adresse.",
+    "pinFirst": "Wird vom Treffpunkt übernommen."
+  },
+  "section": {
+    "event": "Event",
+    "when": "Wann",
+    "where": "Wo",
+    "details": "Details",
+    "details_help": "Optional. Erscheint auf der Event-Seite.",
+    "share": "Beitrag im Feed"
   }
 }

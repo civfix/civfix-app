@@ -8,10 +8,18 @@ export const ROSTER_FILTERS: readonly RegistrationRosterFilter[] = [
   "waitlisted",
 ]
 
+/**
+ * Check-in filters mean something only once the door has opened; before that (and on a cancelled event) the
+ * only split left is the waitlist. A single remaining filter is no choice, so none are shown.
+ */
 export function visibleRosterFilters(
   hasTicketTypes: boolean,
+  checkInsMatter = true,
 ): readonly RegistrationRosterFilter[] {
-  return hasTicketTypes ? ROSTER_FILTERS : ROSTER_FILTERS.filter((f) => f !== "waitlisted")
+  const shown = ROSTER_FILTERS.filter(
+    (f) => (hasTicketTypes || f !== "waitlisted") && (checkInsMatter || (f !== "checked_in" && f !== "not_checked_in")),
+  )
+  return shown.length > 1 ? shown : []
 }
 
 export function rosterMutationErrorKey(err: unknown): "roster.error_forbidden" | "roster.error" {

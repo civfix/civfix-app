@@ -46,8 +46,9 @@
     "event_total": "{{total}} angemeldet in der gesamten Veranstaltung"
   },
   "empty": {
-    "title": "Hier ist noch niemand",
-    "body": "Anmeldungen erscheinen hier, sobald sich Leute eintragen."
+    "title": "Noch niemand angemeldet",
+    "body": "Teile die Event-Seite, um Anmeldungen zu bekommen.",
+    "view_page": "Event-Seite ansehen"
   },
   "source": {
     "self": "Selbst angemeldet",
@@ -94,7 +95,7 @@
     "title": "Diese Anmeldung entfernen?",
     "body": "{{name}} verliert die Plätze. Eine erneute Anmeldung ist möglich, solange die Anmeldung offen ist.",
     "reason": "Grund",
-    "confirm": "Entfernen"
+    "confirm": "Anmeldung entfernen"
   },
   "no_show": {
     "title": "Als nicht erschienen markieren?",

@@ -46,8 +46,9 @@
     "event_total": "{{total}} inscritos en todo el evento"
   },
   "empty": {
-    "title": "Todavía no hay nadie",
-    "body": "Las inscripciones aparecen aquí en cuanto alguien se apunta."
+    "title": "Nadie se ha apuntado todavía",
+    "body": "Comparte la página del evento para conseguir inscripciones.",
+    "view_page": "Ver la página del evento"
   },
   "source": {
     "self": "Se apuntó",
@@ -94,7 +95,7 @@
     "title": "¿Quitar esta inscripción?",
     "body": "{{name}} perderá sus plazas. Puede volver a apuntarse mientras la inscripción siga abierta.",
     "reason": "Motivo",
-    "confirm": "Quitar"
+    "confirm": "Quitar inscripción"
   },
   "no_show": {
     "title": "¿Marcar como no asistidas?",

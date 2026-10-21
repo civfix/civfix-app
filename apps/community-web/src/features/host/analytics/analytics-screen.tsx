@@ -28,13 +28,12 @@ import { useConsoleUrlState } from "@/components/console/url-state"
 import { useGate } from "@/components/console/query-state"
 import { LoadingState, StateGate } from "@/components/console/states"
 import { SegmentedControl } from "@/components/console/forms/segmented-control"
+import { SectionTabs } from "@/components/console/section-tabs"
 import { ConsoleButton } from "@/components/console/button"
 import {
-  Donut,
   FunnelRibbon,
   HBarRanked,
   Histogram,
-  KpiCell,
   LineArea,
   StackedBars,
 } from "@/components/console/charts"
@@ -44,7 +43,7 @@ import type { CsvRow } from "@/components/console/export"
 import { useConsoleEvent } from "../console-context"
 import { consoleKeys } from "../console-keys"
 import { EMPTY_VALUE, useConsoleFormat } from "../format"
-import { AnalyticsValue, PanelSuppressed, SuppressionNote } from "./analytics-value"
+import { PanelSuppressed, SuppressionNote } from "./analytics-value"
 
 const RANGES: readonly AnalyticsRange[] = ["7d", "30d", "90d", "all"]
 const TABS = ["registration", "attendance", "messaging", "page"] as const
@@ -93,10 +92,42 @@ function PanelBars({
   )
 }
 
+/** A series has something to chart when any point is above zero or hidden for privacy (which means some). */
+function seriesHasData(series: readonly { value: number | null; suppressed: boolean }[]): boolean {
+  return series.some((point) => point.suppressed || (point.value ?? 0) > 0)
+}
+
+function overviewHasFunnel(data: EventAnalyticsOverviewResponse): boolean {
+  return (data.kpis.registered ?? 1) > 0 && data.funnel.some((step) => (step.value ?? 0) > 0)
+}
+
+function EmptyLine({ children }: { children: ReactNode }) {
+  return <p className="text-footnote text-console-ink-2">{children}</p>
+}
+
+/**
+ * The event's totals as one sentence, the way the app's Analytics page says them: tiles of "0" and "-"
+ * compared nothing, and the rate tile repeated the two numbers beside it.
+ */
+function OverviewLine({ data, k }: { data: EventAnalyticsOverviewResponse; k: number }) {
+  const { t } = useT("host-analytics")
+  const registered = data.kpis.registered
+  const checkedIn = data.kpis.checkedIn ?? 0
+  const views = data.kpis.pageViews ?? 0
+  const parts = [
+    registered === null ? t("summary.signups_hidden", { k }) : t("summary.signups", { count: registered }),
+    registered !== null && registered > 0 && checkedIn > 0
+      ? t("summary.checked_in_count", { checkedIn, signups: registered })
+      : null,
+    views > 0 ? t("summary.page_views", { count: views }) : null,
+  ].filter(Boolean)
+  return <p className="text-title3 font-semibold text-console-ink">{parts.join(" · ")}</p>
+}
+
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1">
-      <h2 className="mb-token-3 font-display text-title3 font-bold text-console-ink">{title}</h2>
+    <section className="rounded-md bg-console-surface p-token-4">
+      <h2 className="mb-token-3 text-headline font-semibold text-console-ink">{title}</h2>
       {children}
     </section>
   )
@@ -251,34 +282,27 @@ export function AnalyticsScreen() {
 
   return (
     <div className="flex flex-col gap-token-5">
+      <SectionTabs
+        label={t("tab.label")}
+        value={tab}
+        onChange={(value) => set({ tab: value })}
+        tabs={TABS.map((value) => ({ value, label: t(`tab.${value}`) }))}
+      />
       <div className="flex flex-wrap items-center justify-between gap-token-3">
-        <SegmentedControl
-          label={t("tab.label")}
-          value={tab}
-          onChange={(value) => set({ tab: value })}
-          options={TABS.map((value) => ({ value, label: t(`tab.${value}`) }))}
-        />
-        <div className="flex items-center gap-token-2">
-          {rangeApplies ? (
-            <SegmentedControl
-              size="sm"
-              label={t("range.label")}
-              value={range}
-              onChange={(value) => set({ range: value })}
-              options={RANGES.map((value) => ({ value, label: t(`range.${value}`) }))}
-            />
-          ) : (
-            <p className="text-caption text-console-ink-3">{t("range.whole_event")}</p>
-          )}
-          <ConsoleButton
-            variant="outline"
+        {rangeApplies ? (
+          <SegmentedControl
             size="sm"
-            disabled={!tabQuery.data}
-            onClick={exportCurrent}
-          >
-            {t("export_csv")}
-          </ConsoleButton>
-        </div>
+            label={t("range.label")}
+            value={range}
+            onChange={(value) => set({ range: value })}
+            options={RANGES.map((value) => ({ value, label: t(`range.${value}`) }))}
+          />
+        ) : (
+          <p className="text-caption text-console-ink-3">{t("range.whole_event")}</p>
+        )}
+        <ConsoleButton variant="outline" size="sm" disabled={!tabQuery.data} onClick={exportCurrent}>
+          {t("export_csv")}
+        </ConsoleButton>
       </div>
 
       <StateGate
@@ -288,50 +312,36 @@ export function AnalyticsScreen() {
       >
         {overview.data ? (
           <>
-            <div className="grid grid-cols-2 gap-token-3 lg:grid-cols-4">
-              <KpiCell
-                label={t("kpi.registered")}
-                value={<AnalyticsValue value={overview.data.kpis.registered} k={k} />}
-              />
-              <KpiCell
-                label={t("kpi.checked_in")}
-                value={<AnalyticsValue value={overview.data.kpis.checkedIn} k={k} />}
-              />
-              <KpiCell
-                label={t("kpi.check_in_rate")}
-                value={
-                  <AnalyticsValue value={overview.data.checkInRate.value} kind="rate" k={k} />
-                }
-              />
-              <KpiCell
-                label={t("kpi.page_views")}
-                value={<AnalyticsValue value={overview.data.kpis.pageViews} k={k} />}
-              />
-            </div>
-            {overview.data.funnel.length > 0 ? (
+            <OverviewLine data={overview.data} k={k} />
+            {overviewHasFunnel(overview.data) ? (
               <FunnelRibbon
                 summary={t("funnel.a11y")}
                 stages={overview.data.funnel.map((step, index) => ({
                   id: step.step,
-                  label: step.label,
+                  label: t(`kpi.${step.step}`, { defaultValue: step.label }),
                   value: step.value === null ? EMPTY_VALUE : format.number(step.value),
                   tone: index === 0 ? "sky" : index === overview.data!.funnel.length - 1 ? "moss" : "neutral",
                 }))}
               />
             ) : null}
-            <SuppressionNote k={k} />
+            {overviewHasFunnel(overview.data) ? <SuppressionNote k={k} /> : null}
           </>
         ) : null}
       </StateGate>
 
       {tab === "registration" ? (
-        <RegistrationTab query={registrations} k={k} />
+        <RegistrationTab
+          query={registrations}
+          k={k}
+          none={overview.data?.kpis.registered === 0}
+          noCancellations={overview.data?.kpis.cancelled === 0}
+        />
       ) : tab === "attendance" ? (
-        <AttendanceTab query={checkins} k={k} />
+        <AttendanceTab query={checkins} k={k} none={overview.data?.kpis.checkedIn === 0} />
       ) : tab === "messaging" ? (
-        <MessagingTab query={broadcasts} k={k} />
+        <MessagingTab query={broadcasts} />
       ) : (
-        <PageTab query={sources} k={k} />
+        <PageTab query={sources} k={k} none={overview.data?.kpis.pageViews === 0} />
       )}
     </div>
   )
@@ -340,9 +350,14 @@ export function AnalyticsScreen() {
 function RegistrationTab({
   query,
   k,
+  none,
+  noCancellations,
 }: {
   query: UseQueryResult<EventAnalyticsRegistrationsResponse>
   k: number
+  noCancellations: boolean
+  /** The overview's exact zero: the series alone cannot tell it apart, small counts (zero included) come back hidden. */
+  none: boolean
 }) {
   const { t } = useT("host-analytics")
   const format = useConsoleFormat()
@@ -351,53 +366,60 @@ function RegistrationTab({
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          <Card title={t("registration.over_time")}>
-            <LineArea
-              area
-              suppressedLabel={t("suppressed.point")}
-              summary={t("registration.over_time_a11y")}
-              labels={data.series.map((point) => dayLabel(point.day))}
-              series={[
-                { id: "new", label: t("registration.new"), values: seriesValues(data.series) },
-                {
-                  id: "cumulative",
-                  label: t("registration.cumulative"),
-                  values: seriesValues(data.cumulative),
-                },
-              ]}
-            />
-            {seriesHasSuppressedPoints(data.series) ? <SuppressionNote k={k} /> : null}
-          </Card>
-          <Card title={t("registration.cancellations")}>
-            <StackedBars
-              suppressedLabel={t("suppressed.point")}
-              summary={t("registration.cancellations_a11y")}
-              labels={data.cancellations.map((point) => dayLabel(point.day))}
-              series={[
-                {
-                  id: "cancelled",
-                  label: t("registration.cancelled"),
-                  values: seriesValues(data.cancellations),
-                },
-              ]}
-            />
-          </Card>
-          <Card title={t("registration.breakdowns")}>
-            <div className="grid gap-token-4 lg:grid-cols-2">
-              <PanelBars
-                panel={data.byTicketType}
-                title={t("registration.by_ticket_type")}
-                summary={t("registration.by_ticket_type")}
-                k={k}
+          {/* "0 signed up" above already says an empty range; the tab adds nothing rather than repeat it. */}
+          {!none && seriesHasData(data.series) ? (
+            <Card title={t("registration.over_time")}>
+              <LineArea
+                area
+                suppressedLabel={t("suppressed.point")}
+                summary={t("registration.over_time_a11y")}
+                labels={data.series.map((point) => dayLabel(point.day))}
+                series={[
+                  { id: "new", label: t("registration.new"), values: seriesValues(data.series) },
+                  {
+                    id: "cumulative",
+                    label: t("registration.cumulative"),
+                    values: seriesValues(data.cumulative),
+                  },
+                ]}
               />
-              <PanelBars
-                panel={data.byAudience}
-                title={t("registration.by_audience")}
-                summary={t("registration.by_audience")}
-                k={k}
+              {seriesHasSuppressedPoints(data.series) ? <SuppressionNote k={k} /> : null}
+            </Card>
+          ) : null}
+          {!none && !noCancellations && seriesHasData(data.cancellations) ? (
+            <Card title={t("registration.cancellations")}>
+              <StackedBars
+                suppressedLabel={t("suppressed.point")}
+                summary={t("registration.cancellations_a11y")}
+                labels={data.cancellations.map((point) => dayLabel(point.day))}
+                series={[
+                  {
+                    id: "cancelled",
+                    label: t("registration.cancelled"),
+                    values: seriesValues(data.cancellations),
+                  },
+                ]}
               />
-            </div>
-          </Card>
+            </Card>
+          ) : null}
+          {none || (panelIsBlank(data.byTicketType) && panelIsBlank(data.byAudience)) ? null : (
+            <Card title={t("registration.breakdowns")}>
+              <div className="grid gap-token-4 lg:grid-cols-2">
+                <PanelBars
+                  panel={data.byTicketType}
+                  title={t("registration.by_ticket_type")}
+                  summary={t("registration.by_ticket_type")}
+                  k={k}
+                />
+                <PanelBars
+                  panel={data.byAudience}
+                  title={t("registration.by_audience")}
+                  summary={t("registration.by_audience")}
+                  k={k}
+                />
+              </div>
+            </Card>
+          )}
         </div>
       )}
     </AnalyticsTabGate>
@@ -407,76 +429,77 @@ function RegistrationTab({
 function AttendanceTab({
   query,
   k,
+  none,
 }: {
   query: UseQueryResult<EventAnalyticsCheckinsResponse>
   k: number
+  /** The overview's exact zero: the series alone cannot tell it apart, small counts (zero included) come back hidden. */
+  none: boolean
 }) {
   const { t } = useT("host-analytics")
+  const format = useConsoleFormat()
   return (
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          <Card title={t("attendance.arrivals")}>
-            <p className="mb-token-2 text-caption text-console-ink-3">
-              {t("attendance.arrivals_hint")}
-            </p>
-            <Histogram
-              summary={t("attendance.arrivals_a11y")}
-              valueLabel={t("attendance.arrivals_value")}
-              bins={data.arrivals
-                .filter((point) => point.value !== null)
-                .map((point) => ({
-                  label: t("attendance.minute", { minutes: point.day }),
-                  count: point.value as number,
-                }))}
-            />
-            {seriesHasSuppressedPoints(data.arrivals) ? <SuppressionNote k={k} /> : null}
-          </Card>
-          <Card title={t("attendance.rates")}>
-            <dl className="grid grid-cols-2 gap-token-4">
-              <div>
-                <dt className="text-caption text-console-ink-3">{t("attendance.check_in_rate")}</dt>
-                <dd className="text-title2 font-bold text-console-ink">
-                  <AnalyticsValue value={data.checkInRate.value} kind="rate" k={k} />
-                </dd>
-              </div>
-              <div>
-                <dt className="text-caption text-console-ink-3">{t("attendance.no_show_rate")}</dt>
-                <dd className="text-title2 font-bold text-console-ink">
-                  <AnalyticsValue value={data.noShowRate.value} kind="rate" k={k} />
-                </dd>
-              </div>
-            </dl>
-          </Card>
-          <Card title={t("attendance.breakdowns")}>
-            <div className="grid gap-token-4 lg:grid-cols-2">
-              <PanelBars
-                panel={data.byTicketType}
-                title={t("attendance.by_ticket_type")}
-                summary={t("attendance.by_ticket_type")}
-                k={k}
+          {none ? <EmptyLine>{t("attendance.empty")}</EmptyLine> : null}
+          {!none && seriesHasData(data.arrivals) ? (
+            <Card title={t("attendance.arrivals")}>
+              <p className="mb-token-2 text-caption text-console-ink-3">
+                {t("attendance.arrivals_hint")}
+              </p>
+              <Histogram
+                summary={t("attendance.arrivals_a11y")}
+                valueLabel={t("attendance.arrivals_value")}
+                bins={data.arrivals
+                  .filter((point) => point.value !== null)
+                  .map((point) => ({
+                    label: t("attendance.minute", { minutes: point.day }),
+                    count: point.value as number,
+                  }))}
               />
-              <PanelBars
-                panel={data.bySlot}
-                title={t("attendance.by_slot")}
-                summary={t("attendance.by_slot")}
-                k={k}
-              />
-            </div>
-          </Card>
+              {seriesHasSuppressedPoints(data.arrivals) ? <SuppressionNote k={k} /> : null}
+              {data.checkInRate.value !== null || data.noShowRate.value !== null ? (
+                <p className="mt-token-3 text-body text-console-ink">
+                  {[
+                    data.checkInRate.value !== null
+                      ? t("attendance.check_in_line", { rate: format.percent(data.checkInRate.value) })
+                      : null,
+                    data.noShowRate.value !== null
+                      ? t("attendance.no_show_line", { rate: format.percent(data.noShowRate.value) })
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              ) : null}
+            </Card>
+          ) : null}
+          {none || (panelIsBlank(data.byTicketType) && panelIsBlank(data.bySlot)) ? null : (
+            <Card title={t("attendance.breakdowns")}>
+              <div className="grid gap-token-4 lg:grid-cols-2">
+                <PanelBars
+                  panel={data.byTicketType}
+                  title={t("attendance.by_ticket_type")}
+                  summary={t("attendance.by_ticket_type")}
+                  k={k}
+                />
+                <PanelBars
+                  panel={data.bySlot}
+                  title={t("attendance.by_slot")}
+                  summary={t("attendance.by_slot")}
+                  k={k}
+                />
+              </div>
+            </Card>
+          )}
         </div>
       )}
     </AnalyticsTabGate>
   )
 }
 
-function MessagingTab({
-  query,
-  k,
-}: {
-  query: UseQueryResult<EventAnalyticsBroadcastsResponse>
-  k: number
-}) {
+function MessagingTab({ query }: { query: UseQueryResult<EventAnalyticsBroadcastsResponse> }) {
   const { t } = useT("host-analytics")
   const { t: te } = useT("enums")
   const format = useConsoleFormat()
@@ -485,67 +508,60 @@ function MessagingTab({
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          <Card title={t("messaging.totals")}>
-            <dl className="grid grid-cols-3 gap-token-4">
-              <div>
-                <dt className="text-caption text-console-ink-3">
-                  {t("messaging.broadcasts_sent")}
-                </dt>
-                <dd className="text-title2 font-bold text-console-ink">
-                  <AnalyticsValue value={data.broadcastsSent} k={k} />
-                </dd>
-              </div>
-              <div>
-                <dt className="text-caption text-console-ink-3">{t("messaging.recipients")}</dt>
-                <dd className="text-title2 font-bold text-console-ink">
-                  <AnalyticsValue value={data.recipients} k={k} />
-                </dd>
-              </div>
-              <div>
-                <dt className="text-caption text-console-ink-3">{t("messaging.unsubscribes")}</dt>
-                <dd className="text-title2 font-bold text-console-ink">
-                  <AnalyticsValue value={data.unsubscribes} k={k} />
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-token-2 text-caption text-console-ink-3">
-              {t("messaging.no_tracking")}
+          {(data.broadcastsSent ?? 0) === 0 ? (
+            <EmptyLine>{t("messaging.empty")}</EmptyLine>
+          ) : (
+            <p className="text-body text-console-ink">
+              {[
+                t("messaging.sent_line", { count: data.broadcastsSent ?? 0 }),
+                data.recipients !== null ? t("messaging.recipients_line", { count: data.recipients }) : null,
+                data.unsubscribes !== null && data.unsubscribes > 0
+                  ? t("messaging.unsubscribes_line", { count: data.unsubscribes })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              <span className="block text-caption text-console-ink-3">{t("messaging.no_tracking")}</span>
             </p>
-          </Card>
-          <Card title={t("messaging.by_channel")}>
-            <StackedBars
-              suppressedLabel={t("suppressed.point")}
-              summary={t("messaging.by_channel_a11y")}
-              labels={data.byChannel.map((row) => te(`broadcastChannel.${row.channel}`))}
-              series={[
-                {
-                  id: "sent",
-                  label: t("messaging.sent"),
-                  values: data.byChannel.map((row) => row.sent),
-                },
-                {
-                  id: "failed",
-                  label: t("messaging.failed"),
-                  values: data.byChannel.map((row) => row.failed),
-                },
-                {
-                  id: "suppressed",
-                  label: t("messaging.suppressed"),
-                  values: data.byChannel.map((row) => row.suppressed),
-                },
-              ]}
-            />
-          </Card>
-          <Card title={t("messaging.over_time")}>
-            <LineArea
-              suppressedLabel={t("suppressed.point")}
-              summary={t("messaging.over_time_a11y")}
-              labels={data.series.map((point) => dayLabel(point.day))}
-              series={[
-                { id: "sends", label: t("messaging.sends"), values: seriesValues(data.series) },
-              ]}
-            />
-          </Card>
+          )}
+          {(data.broadcastsSent ?? 0) === 0 ? null : (
+            <>
+              <Card title={t("messaging.by_channel")}>
+                <StackedBars
+                  suppressedLabel={t("suppressed.point")}
+                  summary={t("messaging.by_channel_a11y")}
+                  labels={data.byChannel.map((row) => te(`broadcastChannel.${row.channel}`))}
+                  series={[
+                    {
+                      id: "sent",
+                      label: t("messaging.sent"),
+                      values: data.byChannel.map((row) => row.sent),
+                    },
+                    {
+                      id: "failed",
+                      label: t("messaging.failed"),
+                      values: data.byChannel.map((row) => row.failed),
+                    },
+                    {
+                      id: "suppressed",
+                      label: t("messaging.suppressed"),
+                      values: data.byChannel.map((row) => row.suppressed),
+                    },
+                  ]}
+                />
+              </Card>
+              <Card title={t("messaging.over_time")}>
+                <LineArea
+                  suppressedLabel={t("suppressed.point")}
+                  summary={t("messaging.over_time_a11y")}
+                  labels={data.series.map((point) => dayLabel(point.day))}
+                  series={[
+                    { id: "sends", label: t("messaging.sends"), values: seriesValues(data.series) },
+                  ]}
+                />
+              </Card>
+            </>
+          )}
         </div>
       )}
     </AnalyticsTabGate>
@@ -555,9 +571,12 @@ function MessagingTab({
 function PageTab({
   query,
   k,
+  none,
 }: {
   query: UseQueryResult<EventAnalyticsSourcesResponse>
   k: number
+  /** The overview's exact zero: the series alone cannot tell it apart, small counts (zero included) come back hidden. */
+  none: boolean
 }) {
   const { t } = useT("host-analytics")
   const format = useConsoleFormat()
@@ -566,46 +585,35 @@ function PageTab({
     <AnalyticsTabGate query={query}>
       {(data) => (
         <div className="flex flex-col gap-token-4">
-          <Card title={t("page.views")}>
-            <LineArea
-              area
-              suppressedLabel={t("suppressed.point")}
-              summary={t("page.views_a11y")}
-              labels={data.pageViews.map((point) => dayLabel(point.day))}
-              series={[
-                { id: "views", label: t("page.views"), values: seriesValues(data.pageViews) },
-              ]}
-            />
-          </Card>
-          <Card title={t("page.by_source")}>
-            <PanelBars
-              panel={data.bySource}
-              title={t("page.by_source")}
-              summary={t("page.by_source")}
-              k={k}
-            />
-          </Card>
-          <Card title={t("page.donation_clicks")}>
-            <Donut
-              summary={t("page.donation_clicks")}
-              size={120}
-              centerValue={
-                data.donationClicks === null ? EMPTY_VALUE : format.number(data.donationClicks)
-              }
-              centerLabel={t("page.donation_clicks")}
-              segments={
-                data.donationClicks === null
-                  ? []
-                  : [
-                      {
-                        id: "clicks",
-                        label: t("page.donation_clicks"),
-                        value: data.donationClicks,
-                      },
-                    ]
-              }
-            />
-          </Card>
+          {none ? <EmptyLine>{t("page.views_empty")}</EmptyLine> : null}
+          {!none && seriesHasData(data.pageViews) ? (
+            <Card title={t("page.views")}>
+              <LineArea
+                area
+                suppressedLabel={t("suppressed.point")}
+                summary={t("page.views_a11y")}
+                labels={data.pageViews.map((point) => dayLabel(point.day))}
+                series={[
+                  { id: "views", label: t("page.views"), values: seriesValues(data.pageViews) },
+                ]}
+              />
+            </Card>
+          ) : null}
+          {none || panelIsBlank(data.bySource) ? null : (
+            <Card title={t("page.by_source")}>
+              <PanelBars
+                panel={data.bySource}
+                title={t("page.by_source")}
+                summary={t("page.by_source")}
+                k={k}
+              />
+            </Card>
+          )}
+          {data.donationClicks !== null && data.donationClicks > 0 ? (
+            <p className="text-body text-console-ink">
+              {t("summary.donations", { count: data.donationClicks })}
+            </p>
+          ) : null}
         </div>
       )}
     </AnalyticsTabGate>

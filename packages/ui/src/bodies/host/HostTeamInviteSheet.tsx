@@ -1,16 +1,8 @@
 import React from "react"
-import { View, Pressable } from "react-native"
 import type { EventTeamRole } from "@civfix/contract"
-import {
-  focusRingProps,
-  makeThemedStyles,
-  useTheme,
-  webCursor,
-  webHover,
-  webTransition,
-} from "../../theme"
-import { Text, Icon, iconMap } from "../../typography"
-import { ModalCardSheet, Button } from "../../primitives"
+import { useTheme } from "../../theme"
+import { Text } from "../../typography"
+import { Button, ChoiceField, ModalCardSheet } from "../../primitives"
 import { useT } from "../../i18n"
 import { useInviteEventTeamMember } from "../../data/hooks/host"
 import { eventTeamTiers } from "../../data/eventTeamTiers"
@@ -27,7 +19,6 @@ export interface HostTeamInviteSheetProps {
 }
 
 export function HostTeamInviteSheet({ visible, cleanupId, onClose }: HostTeamInviteSheetProps) {
-  const styles = useStyles()
   const th = useTheme()
   const { t } = useT("host-team")
   const invite = useInviteEventTeamMember(cleanupId)
@@ -37,7 +28,6 @@ export function HostTeamInviteSheet({ visible, cleanupId, onClose }: HostTeamInv
     t,
     identifierErrorKey: inviteIdentifierErrorKey,
     errorKey: inviteErrorKey,
-    sentMessage: () => t("invite.sent"),
     onClose,
   })
   const { role, setRole } = form
@@ -87,83 +77,19 @@ export function HostTeamInviteSheet({ visible, cleanupId, onClose }: HostTeamInv
         disabled={invite.isPending}
       />
 
-      <Text variant="footnoteStrong">{t("invite.role")}</Text>
-      <View style={styles.tiers} accessibilityRole="radiogroup" accessibilityLabel={t("invite.role")}>
-        {tiers.map((tier) => {
-          const selected = tier.role === role
-          return (
-            <Pressable
-              key={tier.role}
-              onPress={() => setRole(tier.role)}
-              disabled={invite.isPending}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected, disabled: invite.isPending }}
-              accessibilityLabel={t(tier.labelKey)}
-              {...focusRingProps}
-              style={(state) => [
-                styles.tier,
-                webTransition,
-                webCursor(invite.isPending),
-                selected ? styles.tierSelected : null,
-                !selected && webHover(state) ? styles.tierHovered : null,
-                state.pressed && !invite.isPending ? styles.tierPressed : null,
-              ]}
-            >
-              <Icon
-                icon={selected ? iconMap.CircleDot : iconMap.Circle}
-                size="md"
-                color={selected ? th.colors.text : th.colors.text3}
-              />
-              <View style={styles.tierMeta}>
-                <Text variant="headline" style={styles.tierName}>{t(tier.labelKey)}</Text>
-                <Text variant="caption" style={styles.tierHint}>{t(tier.hintKey)}</Text>
-              </View>
-            </Pressable>
-          )
-        })}
-      </View>
+      <ChoiceField
+        label={t("invite.role")}
+        options={tiers.map((tier) => ({ key: tier.role, label: t(tier.labelKey), sub: t(tier.hintKey) }))}
+        value={role}
+        onChange={setRole}
+        disabled={invite.isPending}
+      />
 
-      <Text variant="caption" color={th.colors.text3}>
-        {t("invite.privacy_note")}
-      </Text>
+      {form.identifierKind === "email" ? (
+        <Text variant="footnote" color={th.colors.text2}>
+          {t("invite.privacy_note")}
+        </Text>
+      ) : null}
     </ModalCardSheet>
   )
 }
-
-const useStyles = makeThemedStyles((t) => ({
-  tiers: {
-    gap: t.space["2"],
-  },
-  tier: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: t.space["3"],
-    paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["2"],
-    borderRadius: t.radius.lg,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-  },
-  tierSelected: {
-    borderColor: t.colors.outline,
-    backgroundColor: t.colors.fill,
-  },
-  tierHovered: {
-    borderColor: t.colors.outline,
-  },
-  tierPressed: {
-    opacity: 0.9,
-  },
-  tierMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  tierName: {
-    color: t.colors.text,
-  },
-  tierHint: {
-    color: t.colors.text2,
-    marginTop: t.space.hair,
-  },
-}))

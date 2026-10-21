@@ -1,24 +1,37 @@
 {
   "state": {
     "loading": "팀을 불러오는 중…",
-    "error_title": "팀을 볼 수 없습니다",
-    "error_body": "이 행사의 팀을 불러오지 못했습니다. 연결을 확인한 뒤 다시 시도하세요.",
-    "denied_title": "이 행사의 호스트가 아닙니다",
-    "denied_body": "팀을 관리할 수 있는 호스트만 이 화면을 열 수 있습니다."
+    "error_title": "팀을 불러오지 못했어요",
+    "error_body": "연결을 확인하고 다시 시도해 주세요.",
+    "denied_title": "이 팀을 관리할 수 없어요",
+    "denied_body": "주최자와 공동 주최자만 할 수 있어요."
   },
   "accept": {
-    "joined": "{{role}}(으)로 팀에 참여했습니다",
     "error_invalid": "이 초대는 더 이상 유효하지 않습니다. 이미 사용되었거나 취소되었거나 다른 계정으로 보낸 초대일 수 있습니다.",
     "error_unavailable": "이 초대는 더 이상 수락할 수 없습니다. 호스트에게 새 초대를 요청하세요.",
     "error_removed": "호스트가 회원님을 이 이벤트에서 내보냈기 때문에 다시 참여할 수 없습니다.",
-    "error_generic": "초대를 수락하지 못했습니다. 링크를 다시 열어 보세요."
+    "error_generic": "초대를 수락하지 못했어요. 링크를 다시 열어 주세요.",
+    "title": "팀에 참여할까요?",
+    "body": "주최자가 이 이벤트 운영을 도와 달라고 초대했어요. 주최 도구를 받고, 할 수 있는 일은 정해진 역할에 따라 달라요.",
+    "join": "팀 참여",
+    "not_now": "나중에",
+    "close": "닫기",
+    "sign_in": "로그인",
+    "signed_out_title": "로그인하고 팀에 참여하세요",
+    "dismiss_a11y": "팀 초대 닫기",
+    "body_named": "주최자가 {{title}} 운영을 도와 달라고 초대했어요. 주최 도구를 받고, 할 수 있는 일은 정해진 역할에 따라 달라요.",
+    "title_named": "{{title}} 팀에 참여할까요?"
   },
   "members": {
     "title": "팀",
     "joined": "{{when}} 합류",
     "empty_title": "아직 팀 구성원이 없습니다",
-    "empty_body": "함께 준비할 공동 호스트를 초대하거나, 입장을 도와줄 스태프를 초대해 보세요.",
-    "role_joined": "{{role}}, {{when}} 합류"
+    "empty_body": "일을 나눌 공동 주최자나 입구를 도울 스태프를 초대하세요.",
+    "role_joined": "{{role}}, {{when}} 합류",
+    "title_count": "팀 ({{count}})",
+    "remove_title": "{{name}} 님을 팀에서 내보낼까요?",
+    "remove_body": "이 이벤트의 주최 도구를 더 이상 쓸 수 없어요. 신청했다면 신청은 유지돼요.",
+    "remove_confirm": "팀에서 내보내기"
   },
   "role": {
     "cohost": "공동 호스트",
@@ -40,26 +53,26 @@
     "error_generic": "변경하지 못했습니다. 다시 시도하세요.",
     "error_conflict": "다른 사람이 먼저 이 팀을 변경했습니다. 새로 고친 뒤 다시 시도하세요.",
     "error_forbidden": "이 행사에서는 그렇게 변경할 수 없습니다.",
-    "error_gone": "이 팀에 더 이상 없습니다."
+    "error_gone": "그 사람은 더 이상 팀에 없어요."
   },
   "invite": {
     "action": "초대",
-    "title": "초대하기",
-    "identifier_kind": "초대 방법",
+    "title": "팀에 초대",
+    "identifier_kind": "핸들 또는 이메일",
     "by_handle": "핸들",
     "by_email": "이메일",
-    "handle": "핸들",
+    "handle": "@핸들 또는 name@example.org",
     "email": "이메일 주소",
     "role": "역할",
     "send": "초대 보내기",
     "sent": "초대를 보냈습니다",
     "revoked": "초대를 취소했습니다",
-    "privacy_note": "초대한 이메일은 가려진 형태로 저장됩니다. 전체 주소는 볼 수 없습니다.",
+    "privacy_note": "초대한 이메일은 가려서 저장되며 전체 주소는 보이지 않아요.",
     "dismiss_a11y": "초대 양식 닫기",
     "limit_reached": "이 행사는 이미 열린 초대가 최대치입니다.",
     "handle_invalid": "핸들은 영문자, 숫자, 밑줄 3~20자입니다.",
     "email_invalid": "완전한 이메일 주소를 입력하세요.",
-    "error_generic": "초대를 보내지 못했습니다.",
+    "error_generic": "초대를 보내지 못했어요. 다시 시도해 주세요.",
     "error_no_account": "그 핸들과 일치하는 계정이 없습니다.",
     "error_conflict": "그 사람은 이미 팀에 있거나 대기 중인 초대가 있습니다.",
     "error_forbidden": "그 사람은 이 행사에 초대할 수 없습니다.",
@@ -78,6 +91,9 @@
     "status_revoked": "취소됨",
     "status_declined": "거절됨",
     "status_expired": "만료됨",
-    "expires": "{{when}} 만료"
+    "expires": "{{when}} 만료",
+    "title_count": "초대됨 ({{count}})",
+    "as_role": "{{role}}(으)로 초대",
+    "revoke_confirm": "초대 취소"
   }
 }

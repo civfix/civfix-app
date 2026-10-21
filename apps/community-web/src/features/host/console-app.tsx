@@ -8,12 +8,13 @@ import { LazyAuthModal } from "@/components/auth/lazy-auth-modal"
 import { ConsoleToastProvider } from "@/components/console/overlay/toast"
 import { hrefForRoute, parseConsoleRoute } from "@/components/console/route"
 import type { ConsoleRoute } from "@/components/console/route"
-import { LoadingState, NoAccessState } from "@/components/console/states"
+import { LoadingState } from "@/components/console/states"
 import { useUiStore } from "@/store/ui-store"
 
 import { ConsoleBootSkeleton } from "./console-boot"
 import { ConsoleNavigationProvider, useConsoleNavigation } from "./console-context"
 import { ConsoleErrorBoundary } from "./console-error-boundary"
+import { ConsolePageState } from "./console-page-state"
 import {
   readStashedInviteToken,
   stashInviteToken,
@@ -66,37 +67,32 @@ function ConsoleSignedOut() {
 
   if (inviteToken !== null) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-token-3 bg-console-canvas p-token-5">
-        <NoAccessState
-          title={to("accept.signed_out_title", { defaultValue: "Sign in to accept your invitation" })}
-          body={to("accept.signed_out_body", {
-            defaultValue:
-              "Use the email address the invitation was sent to. You'll come straight back here once you're signed in.",
-          })}
-          exitLabel={to("accept.sign_in", { defaultValue: "Sign in" })}
-          onExit={openAuthModal}
+      <>
+        <ConsolePageState
+          title={to("accept.signed_out_title")}
+          body={to("accept.signed_out_body")}
+          actions={[
+            { label: to("accept.sign_in"), onPress: openAuthModal, variant: "primary" },
+            { label: t("auth.go_home"), onPress: goHome, variant: "tertiary" },
+          ]}
         />
-        <button
-          type="button"
-          onClick={goHome}
-          className="text-footnote font-semibold text-console-ink-3 underline-offset-2 hover:text-console-ink hover:underline focus-visible:outline-none focus-visible:shadow-console-ring"
-        >
-          {t("auth.go_home")}
-        </button>
         <LazyAuthModal oauthReturnPath={INVITE_ACCEPT_RETURN_PATH} />
-      </div>
+      </>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-console-canvas p-token-5">
-      <NoAccessState
+    <>
+      <ConsolePageState
         title={t("auth.signed_out_title")}
         body={t("auth.signed_out_body")}
-        exitLabel={t("auth.go_home")}
-        onExit={goHome}
+        actions={[
+          { label: t("auth.sign_in"), onPress: openAuthModal, variant: "primary" },
+          { label: t("auth.go_home"), onPress: goHome, variant: "tertiary" },
+        ]}
       />
-    </div>
+      <LazyAuthModal />
+    </>
   )
 }
 

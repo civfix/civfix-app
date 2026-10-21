@@ -104,6 +104,32 @@ export function isCleanupFormComplete(
   )
 }
 
+export type MissingEventField = "title" | "date" | "time" | "end" | "where" | "address" | "slots"
+
+/**
+ * What still stands between the form and Publish, in the order the form asks for it, so the footer can name
+ * exactly what to fill in instead of a disabled button that does not say why.
+ */
+export function missingCleanupFields(
+  value: CleanupFormValue,
+  existingSlots?: readonly EventSlotDTO[],
+): MissingEventField[] {
+  const missing: MissingEventField[] = []
+  if (value.title.trim().length === 0) missing.push("title")
+  if (value.date === null) missing.push("date")
+  if (value.time === null) missing.push("time")
+  else if (value.date !== null && !hasValidEventEnd(value)) missing.push("end")
+  if (value.coords === null) missing.push("where")
+  else if (!isEventAddressComplete(value.address)) missing.push("address")
+  if (
+    !hasNamedSlot(value.slots) ||
+    !slotsValid(value.slots, existingSlots ? claimedBySlotId(existingSlots) : undefined, cleanupFormWindow(value))
+  ) {
+    missing.push("slots")
+  }
+  return missing
+}
+
 /** Timed slots ride along when the event's start instant moves, so each keeps its place in the event. */
 function slotsFollowingStart(
   slots: SlotDraft[],

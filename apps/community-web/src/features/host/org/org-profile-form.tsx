@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { ExternalLink } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -51,11 +51,13 @@ import {
 import type { OrgSlugProblem } from "./org-slug"
 import { suspendedForbiddenCopy } from "./org-copy"
 import type { Translate } from "@civfix/ui/i18n"
+import { SaveBar } from "@/components/console/save-bar"
 
 const SECTION_CLASSES =
-  "rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
+  "rounded-md bg-console-surface p-token-4"
+// The prefix sits inside the field's outline (the app's OrgField), not in a grey add-on block beside it.
 const PREFIX_BOX_CLASSES =
-  "inline-flex items-center rounded-l-xs border border-r-0 border-console-line bg-console-surface-alt"
+  "inline-flex items-center rounded-l-sm border border-r-0 border-console-line-strong bg-console-surface"
 
 export interface OrgProfileDraft {
   name: string
@@ -404,6 +406,7 @@ export function OrgProfileForm({
     t("form.slug_ok", { defaultValue: "Looks good" }),
   )
 
+  const formRef = useRef<HTMLFormElement>(null)
   const canSubmit =
     !disabled &&
     !save.isPending &&
@@ -411,6 +414,7 @@ export function OrgProfileForm({
 
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -558,24 +562,27 @@ export function OrgProfileForm({
         </div>
       </FormSection>
 
-      <div className="flex flex-wrap items-center justify-end gap-token-2">
-        {onCancel ? (
-          <ConsoleButton variant="ghost" onClick={onCancel} disabled={save.isPending}>
-            {tc("action.cancel")}
+      {/* Create shows its one action from the start; edit pins "Save changes" once something changed. */}
+      {mode === "create" ? (
+        <div className="flex flex-wrap items-center justify-end gap-token-2">
+          {onCancel ? (
+            <ConsoleButton variant="ghost" onClick={onCancel} disabled={save.isPending}>
+              {tc("action.cancel")}
+            </ConsoleButton>
+          ) : null}
+          <ConsoleButton type="submit" disabled={!canSubmit}>
+            {save.isPending ? tc("action.loading") : t("form.create_action", { defaultValue: "Create organization" })}
           </ConsoleButton>
-        ) : null}
-        <ConsoleButton
-          type="submit"
-          disabled={!canSubmit}
-          title={disabled ? suspendedForbiddenCopy(t) : undefined}
-        >
-          {save.isPending
-            ? tc("action.loading")
-            : mode === "edit"
-              ? tc("action.save")
-              : t("form.create_action", { defaultValue: "Create organization" })}
-        </ConsoleButton>
-      </div>
+        </div>
+      ) : (
+        <SaveBar
+          visible={canSubmit || save.isPending}
+          busy={save.isPending}
+          disabled={disabled}
+          note={disabled ? suspendedForbiddenCopy(t) : undefined}
+          onSave={() => formRef.current?.requestSubmit()}
+        />
+      )}
     </form>
   )
 }
@@ -592,7 +599,7 @@ function FormSection({
   return (
     <section className={SECTION_CLASSES}>
       <h2
-        className={`${intro === undefined ? "mb-token-4" : "mb-token-1"} font-display text-title3 font-bold text-console-ink`}
+        className={`${intro === undefined ? "mb-token-4" : "mb-token-1"} text-headline font-semibold text-console-ink`}
       >
         {title}
       </h2>
@@ -662,7 +669,7 @@ function NewSlugField({
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
-          className="rounded-l-none"
+          className="rounded-l-none border-l-0 pl-0"
           invalid={failing}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -729,7 +736,7 @@ function SocialLinkField({
           inputMode={whatsapp ? "tel" : "text"}
           maxLength={whatsapp ? WHATSAPP_NUMBER_MAX_LENGTH : SOCIAL_HANDLE_MAX_LENGTH}
           aria-invalid={error ? true : undefined}
-          className={cn(CONSOLE_INPUT_CLASSES, "rounded-l-none", error && "border-console-bloom-strong")}
+          className={cn(CONSOLE_INPUT_CLASSES, "rounded-l-none border-l-0 pl-0", error && "border-danger")}
           onChange={(event) => onChange(event.target.value)}
         />
       </InputPrefix>

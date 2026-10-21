@@ -221,6 +221,7 @@ export function QuestionsEditor({
   }
 
   const list = drafts ?? []
+  const dirty = drafts !== null && questionDraftsDiffer(drafts, seededFrom ?? [])
 
   const save = useMutation({
     mutationFn: () =>
@@ -255,13 +256,13 @@ export function QuestionsEditor({
   return (
     <section
       aria-labelledby="questions-heading"
-      className="rounded-md border border-console-line bg-console-surface p-token-4 shadow-console-1"
+      className="rounded-md bg-console-surface p-token-4"
     >
       <div className="mb-token-3 flex flex-wrap items-center justify-between gap-token-2">
         <div>
           <h2
             id="questions-heading"
-            className="font-display text-title3 font-bold text-console-ink"
+            className="text-headline font-semibold text-console-ink"
           >
             {t("questions.title")}
           </h2>
@@ -294,9 +295,12 @@ export function QuestionsEditor({
             <Plus aria-hidden className="h-4 w-4" />
             {t("questions.add")}
           </ConsoleButton>
-          <ConsoleButton size="sm" disabled={save.isPending} onClick={() => save.mutate()}>
-            {tc("action.save")}
-          </ConsoleButton>
+          {/* Save appears with something to save: a standing Save beside "No questions yet" asks for nothing. */}
+          {dirty ? (
+            <ConsoleButton size="sm" disabled={save.isPending} onClick={() => save.mutate()}>
+              {tc("action.save")}
+            </ConsoleButton>
+          ) : null}
         </div>
       </div>
 

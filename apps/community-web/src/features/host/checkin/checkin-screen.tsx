@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import type { CheckinResultDTO } from "@civfix/contract"
 import { useHostCounters, useEventTicketTypes } from "@civfix/ui/data"
-import { useT } from "@civfix/ui/i18n"
 
 import { useGate } from "@/components/console/query-state"
 import { LoadingState, StateGate } from "@/components/console/states"
@@ -11,19 +10,16 @@ import { LoadingState, StateGate } from "@/components/console/states"
 import { useConsoleEvent } from "../console-context"
 import { useConsoleFormat } from "../format"
 import { useConsoleRoster } from "../attendees/use-roster"
-import { CountersStrip, type CounterCell } from "../event/counters-strip"
 import {
   CheckinCharts,
+  DoorCount,
   DoorRoster,
   ManualCheckinForm,
   ScanResultCard,
   WalkupSheet,
 } from "./checkin-sections"
 
-const DOOR_COUNTER_CELLS: readonly CounterCell[] = ["checked_in", "registered", "waitlist", "no_show"]
-
 export function CheckinScreen() {
-  const { t } = useT("host-checkin")
   const { eventId, event, can } = useConsoleEvent()
   const format = useConsoleFormat(event.timezone ?? undefined)
 
@@ -49,33 +45,21 @@ export function CheckinScreen() {
 
   return (
     <div className="flex flex-col gap-token-5">
-      <section aria-labelledby="checkin-counters">
-        <h2 id="checkin-counters" className="sr-only">
-          {t("counters.heading")}
-        </h2>
-        <StateGate
-          {...countersGate}
-          onRetry={() => void counters.refetch()}
-          skeleton={<LoadingState shape="kpi" count={1} />}
-        >
-          {counters.data ? (
-            <CountersStrip
-              counters={counters.data}
-              cells={DOOR_COUNTER_CELLS}
-              namespace="host-checkin"
-              format={format}
-            />
-          ) : null}
-        </StateGate>
-      </section>
-
-      {result ? <ScanResultCard result={result} onDismiss={() => setResult(null)} /> : null}
+      <StateGate
+        {...countersGate}
+        onRetry={() => void counters.refetch()}
+        skeleton={<LoadingState shape="text" count={1} />}
+      >
+        <DoorCount counters={counters.data} />
+      </StateGate>
 
       <ManualCheckinForm
         eventId={eventId}
         onResult={setResult}
         onOpenWalkup={() => setWalkupOpen(true)}
       />
+
+      {result ? <ScanResultCard result={result} /> : null}
 
       <DoorRoster
         eventId={eventId}
@@ -84,8 +68,8 @@ export function CheckinScreen() {
         search={search}
         onSearchChange={setSearch}
         canCheckIn={can("check_in")}
-        format={format}
         onResult={setResult}
+        registered={counters.data?.registered ?? rows.length}
       />
 
       <CheckinCharts counters={counters.data} format={format} />

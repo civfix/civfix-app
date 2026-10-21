@@ -29,7 +29,7 @@ export function OrgEventsSection() {
     <section aria-labelledby="org-events" className="flex flex-col gap-token-3">
       <div className="flex flex-wrap items-center justify-between gap-token-3">
         <div>
-          <h2 id="org-events" className="font-display text-title3 font-bold text-console-ink">
+          <h2 id="org-events" className="text-headline font-semibold text-console-ink">
             {t("events.title", { defaultValue: "Events" })}
           </h2>
           <p className="text-caption text-console-ink-3">
@@ -68,7 +68,7 @@ export function OrgEventsSection() {
           />
         }
       >
-        <div className="overflow-hidden rounded-md border border-console-line bg-console-surface shadow-console-1">
+        <div className="max-w-[672px]">
           {rows.map((row) => (
             <HostedEventRow key={row.id} row={row} />
           ))}

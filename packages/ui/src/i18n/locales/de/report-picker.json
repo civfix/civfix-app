@@ -1,6 +1,6 @@
 {
-  "title_draft": "Meldungen auswählen",
-  "title_commit": "Verknüpfte Meldungen",
+  "title_draft": "Meldungen zu diesem Event",
+  "title_commit": "Meldungen zu diesem Event",
   "close_a11y": "Meldungsauswahl schließen",
   "map_a11y": "Karte der Meldungen rund um den Treffpunkt",
   "meeting_point_a11y": "Treffpunkt",

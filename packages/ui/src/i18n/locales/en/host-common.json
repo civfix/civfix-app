@@ -3,7 +3,7 @@
     "a11y": "Live event counters",
     "checked_in": "Checked in",
     "registered": "Registered",
-    "of_capacity": "of {{capacity}} seats",
+    "of_capacity": "of {{capacity}} spots",
     "waitlist": "Waitlist",
     "no_show": "No-show",
     "error": "Counters are unavailable right now."
@@ -18,8 +18,8 @@
       "checked_in": "Checked in",
       "waitlisted": "Waitlist"
     },
-    "seats_one": "{{count}} seat",
-    "seats_other": "{{count}} seats",
+    "seats_one": "{{count}} spot",
+    "seats_other": "{{count}} spots",
     "guest": "Guest",
     "waitlist_position": "Waitlist #{{position}}",
     "check_in": "Check in",
@@ -30,29 +30,37 @@
     "loading_more": "Loading…",
     "load_more": "Load more",
     "load_more_a11y": "Load more attendees",
-    "empty": "Nobody matches this filter yet.",
-    "error": "The roster could not be loaded.",
-    "error_forbidden": "You do not have permission to do that."
+    "empty": "No people match this filter.",
+    "error": "The roster couldn't be loaded.",
+    "error_forbidden": "You don't have permission to do that.",
+    "empty_none": "No one has signed up yet.",
+    "checked_in_at": "Checked in {{time}}",
+    "not_checked_in": "Didn't check in"
   },
   "state": {
     "loading": "Loading…",
-    "empty_title": "Nothing here yet",
+    "empty_title": "Nothing to show",
     "empty_body": "There is nothing to show on this screen.",
     "empty_filtered_title": "No matches",
-    "empty_filtered_body": "No results match the filters you have applied.",
-    "error_title": "Something went wrong",
-    "error_body": "We could not load this. Try again in a moment.",
-    "offline_title": "You are offline",
-    "offline_body": "Reconnect and we will pick up where you left off.",
-    "no_access_title": "You do not have access",
-    "no_access_body": "Ask an organizer to give you the right role.",
+    "empty_filtered_body": "Change or clear the filters.",
+    "error_title": "Couldn't load this page",
+    "error_body": "Check your connection and try again.",
+    "offline_title": "You're offline",
+    "offline_body": "Reconnect to load this page.",
+    "no_access_title": "You don't have access",
+    "no_access_body": "Ask a host to change your role.",
     "not_found_title": "Not found",
-    "not_found_body": "This page does not exist, or it has been removed.",
-    "no_value": "None"
+    "not_found_body": "This page doesn't exist, or it has been removed.",
+    "no_value": "None",
+    "open_event": "Open event"
   },
   "hours": {
-    "not_yet_title": "This event has not ended yet",
-    "not_yet_body": "You can log hours once the event ends."
+    "not_yet_title": "You can log hours after the event ends",
+    "not_yet_body": "Come back once it's over.",
+    "not_yet_body_at": "It ends {{when}}.",
+    "back_to_tools": "Back to Host tools",
+    "denied_title": "You can't log hours for this event",
+    "denied_body": "Ask a host to make you a co-host."
   },
   "action": {
     "back": "Back",
@@ -67,12 +75,15 @@
     "open_full_page": "Open as a full page",
     "retry": "Try again",
     "save": "Save",
-    "undo": "Undo"
+    "undo": "Undo",
+    "save_changes": "Save changes",
+    "saving": "Saving…"
   },
   "auth": {
     "signed_out_title": "Sign in to manage your events",
-    "signed_out_body": "The host console is only available to people who host events.",
-    "go_home": "Go to civfix"
+    "signed_out_body": "Use the account you host events with.",
+    "go_home": "Go to civfix",
+    "sign_in": "Sign in"
   },
   "common": {
     "yes": "Yes",
@@ -81,7 +92,8 @@
   "shell": {
     "skip_to_content": "Skip to content",
     "sections": "Console sections",
-    "breadcrumbs": "Breadcrumbs"
+    "breadcrumbs": "Breadcrumbs",
+    "home": "civfix home"
   },
   "table": {
     "select_all": "Select every row",
@@ -121,7 +133,7 @@
   "upload": {
     "hint": "Drop an image here, or click to choose one.",
     "in_progress": "Uploading…",
-    "failed": "That image could not be uploaded.",
+    "failed": "That image couldn't be uploaded.",
     "remove": "Remove this image"
   },
   "guided": {
@@ -135,18 +147,18 @@
     "show_more_other": "Show {{count}} more"
   },
   "error": {
-    "generic": "Something went wrong. Please try again.",
-    "validation": "Some of the details are not valid. Check the highlighted fields.",
+    "generic": "That didn't go through. Check your connection and try again.",
+    "validation": "Some of the details aren't valid. Check the highlighted fields.",
     "rate_limited": "That is a lot of activity at once. Wait a moment and try again.",
     "unauthorized": "Sign in again to continue.",
-    "forbidden": "You do not have permission to do that.",
+    "forbidden": "You don't have permission to do that.",
     "conflict": "Someone changed this before you did. Reload and try again.",
-    "not_found": "We could not find that.",
+    "not_found": "We couldn't find that.",
     "abuse_held": "This is being reviewed before it goes out."
   },
   "crash": {
-    "title": "The console hit a problem",
-    "body": "Nothing you did was lost on the server. Reload this screen to carry on.",
+    "title": "This screen stopped working",
+    "body": "Changes you saved are safe. Reload to continue.",
     "retry": "Reload this screen"
   },
   "toast": {

@@ -17,7 +17,8 @@ import { Drawer } from "@/components/console/overlay/drawer"
 import { useConsoleToast } from "@/components/console/overlay/toast"
 import { ConsoleButton } from "@/components/console/button"
 import { Field } from "@/components/console/forms/field"
-import { TextInput, TextArea, Select } from "@/components/console/forms/inputs"
+import { TextInput, TextArea } from "@/components/console/forms/inputs"
+import { ChoiceList } from "@/components/console/forms/choice-list"
 import { ToggleRow } from "@/components/console/forms/toggle-row"
 import { ErrorSummary } from "@/components/console/forms/error-summary"
 import type { FieldError } from "@/components/console/forms/error-summary"
@@ -288,20 +289,20 @@ export function TicketTypeDrawer({ eventId, ticketType, open, onClose }: TicketT
           </p>
         ) : null}
 
-        <Field announceError={false} label={t("field.visibility")} htmlFor="ticket-visibility">
-          <Select
-            id="ticket-visibility"
-            value={draft.visibility}
-            onChange={(event) =>
-              patch({ visibility: event.target.value as TicketTypeVisibility })
-            }
-            options={[
-              { value: "public", label: t("visibility.public") },
-              { value: "hidden", label: t("visibility.hidden") },
-              { value: "access_code", label: t("visibility.access_code") },
-            ]}
-          />
-        </Field>
+        <ChoiceList
+          label={t("field.visibility")}
+          value={draft.visibility}
+          onChange={(visibility: TicketTypeVisibility) => patch({ visibility })}
+          options={[
+            { value: "public", label: t("visibility.public"), description: t("visibility.public_hint") },
+            { value: "hidden", label: t("visibility.hidden"), description: t("visibility.hidden_hint") },
+            {
+              value: "access_code",
+              label: t("visibility.access_code"),
+              description: t("visibility.access_code_hint"),
+            },
+          ]}
+        />
 
         {draft.visibility === "access_code" ? (
           <Field

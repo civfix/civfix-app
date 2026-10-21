@@ -19,16 +19,16 @@ import { useT } from "@civfix/ui/i18n"
 import { hrefForRoute, railSectionForRoute } from "@/components/console/route"
 import type { ConsoleRoute, EventSection } from "@/components/console/route"
 import { useGate } from "@/components/console/query-state"
-import { LoadingState, NoAccessState, NotFoundState, StateGate } from "@/components/console/states"
-import { Chip } from "@/components/console/chips/chip"
+import { LoadingState, NoAccessState, StateGate } from "@/components/console/states"
 
 import { ConsoleShell } from "../layout/console-shell"
-import { Breadcrumbs } from "../layout/breadcrumbs"
 import { EventSwitcher } from "../layout/event-switcher"
-import { MAX_BOTTOM_TABS } from "../layout/nav-items"
 import type { ConsoleNavItem } from "../layout/nav-items"
 import { ConsoleEventProvider, useConsoleNavigation } from "../console-context"
+import { ConsolePageState } from "../console-page-state"
+import { EventStatusLine } from "./event-status-line"
 import { useConsoleFormat } from "../format"
+import { useConsoleRailMode } from "@/components/console/use-media-query"
 
 const OverviewScreen = lazy(() =>
   import("./overview-screen").then((m) => ({ default: m.OverviewScreen })),
@@ -80,14 +80,6 @@ const SECTION_ICON = {
   settings: Settings,
 } as const
 
-const BOTTOM_TAB_ORDER: readonly EventSection[] = [
-  "overview",
-  "attendees",
-  "checkin",
-  "broadcasts",
-  "settings",
-]
-
 /** Overview is the fallback only for someone who may see it; otherwise exit would loop back here. */
 export function noAccessExitRoute(canViewOverview: boolean, eventId: string): ConsoleRoute {
   return canViewOverview ? { kind: "event", eventId, section: "overview" } : { kind: "portfolio" }
@@ -95,7 +87,6 @@ export function noAccessExitRoute(canViewOverview: boolean, eventId: string): Co
 
 export function EventRouter({ route }: { route: ConsoleRoute }) {
   const { t } = useT("host-event")
-  const { t: tc } = useT("host-common")
   const { go } = useConsoleNavigation()
 
   const eventId =
@@ -113,6 +104,7 @@ export function EventRouter({ route }: { route: ConsoleRoute }) {
   const viewerId = useAuthState().user?.id ?? null
   const standing = useMemo(() => cleanupHostStanding(event, viewerId), [event, viewerId])
   const section = railSectionForRoute(route)
+  const phoneSection = useConsoleRailMode() === "bottom-tabs" && section !== "overview"
 
   const navItems = useMemo<ConsoleNavItem[]>(() => {
     if (!event) return []
@@ -129,57 +121,55 @@ export function EventRouter({ route }: { route: ConsoleRoute }) {
       }))
   }, [event, eventId, standing, t])
 
-  const bottomTabs = useMemo(
-    () =>
-      BOTTOM_TAB_ORDER.map((id) => navItems.find((item) => item.id === id)).filter(
-        (item): item is ConsoleNavItem => item !== undefined,
-      ),
-    [navItems],
-  )
 
   const allowed =
     section !== null && event !== null && hasHostCapability(standing, SECTION_CAPABILITY[section])
 
+  // A link to an event the console cannot show at all (gone, or you are not on its team) gets the app's
+  // page outside the shell, never the shell with an empty rail and a "Loading…" title over a card.
+  if (gate.notFound) {
+    return (
+      <ConsolePageState
+        title={t("not_found_title")}
+        body={t("not_found_body")}
+        actions={[{ label: t("back_to_your_events"), onPress: () => go({ kind: "portfolio" }) }]}
+      />
+    )
+  }
+  if (event !== null && navItems.length === 0) {
+    return (
+      <ConsolePageState
+        title={t("not_on_team_title")}
+        body={t("not_on_team_body")}
+        actions={[{ label: t("view_event"), onPress: () => window.location.assign(`/cleanups/${eventId}/`) }]}
+      />
+    )
+  }
+
   return (
     <ConsoleShell
       navItems={navItems}
-      bottomTabs={bottomTabs.length > 0 ? bottomTabs : navItems.slice(0, MAX_BOTTOM_TABS)}
       activeId={section}
-      title={event?.title ?? tc("state.loading")}
-      headerActions={<EventSwitcher eventId={eventId} section={section} />}
-      breadcrumbs={
-        <Breadcrumbs
-          items={[
-            { label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) },
-            { label: event?.title ?? "…" },
-          ]}
-        />
+      back={{ label: t("breadcrumb.events"), href: hrefForRoute({ kind: "portfolio" }) }}
+      up={
+        route.kind === "broadcast" || route.kind === "broadcast-new"
+          ? { label: t("nav.broadcasts"), href: hrefForRoute({ kind: "broadcasts", eventId }) }
+          : section === "overview"
+            ? undefined
+            : { label: t("nav.overview"), href: hrefForRoute({ kind: "event", eventId, section: "overview" }) }
       }
+      // On a phone a section names itself, with the event as its context; the overview names the event.
+      title={phoneSection && section ? t(`nav.${section}`) : (event?.title ?? "")}
+      headerActions={phoneSection ? undefined : <EventSwitcher eventId={eventId} section={section} />}
       subtitle={
-        event ? (
-          <>
-            <span>{format.whenLabel(event.scheduledAt)}</span>
-            <Chip kind="event-status" value={event.status} size="sm" />
-            <Chip kind="event-visibility" value={event.visibility} size="sm" />
-            {event.registrationState ? (
-              <Chip kind="registration-state" value={event.registrationState} size="sm" />
-            ) : null}
-          </>
-        ) : undefined
+        phoneSection
+          ? (event?.title ?? undefined)
+          : event
+            ? <EventStatusLine event={event} whenLabel={format.whenLabel(event.scheduledAt)} />
+            : undefined
       }
     >
-      <StateGate
-        {...gate}
-        onRetry={() => void cleanup.refetch()}
-        skeleton={<LoadingState count={6} />}
-        notFoundState={
-          <NotFoundState
-            title={t("not_found_title")}
-            body={t("not_found_body")}
-            onExit={() => go({ kind: "portfolio" })}
-          />
-        }
-      >
+      <StateGate {...gate} onRetry={() => void cleanup.refetch()} skeleton={<LoadingState count={6} />}>
         {event === null ? null : !allowed ? (
           <NoAccessState
             title={t("no_access_title")}

@@ -1,10 +1,10 @@
 {
-  "title": "Solicitar recursos",
+  "title": "Pedir recursos a la ciudad",
   "dismiss_a11y": "Cerrar solicitud de recursos",
-  "caption": "Dile a {{city}} qué necesita tu evento (materiales, contenedores, cierres de calles). Lo enviamos directamente a su bandeja de entrada.",
+  "caption": "Dile a {{city}} qué necesita tu evento (material, contenedores, cortes de calle). civfix lo reenvía a su bandeja.",
   "city_fallback": "la ciudad",
-  "message_placeholder": "¿Qué necesitas de la ciudad?",
   "message_a11y": "Mensaje de solicitud de recursos",
   "cancel": "Cancelar",
-  "submit": "Enviar solicitud"
+  "submit": "Enviar solicitud",
+  "message_label": "Qué necesitas"
 }

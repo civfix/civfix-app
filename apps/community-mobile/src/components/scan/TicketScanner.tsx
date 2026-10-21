@@ -6,7 +6,7 @@ import {
   useCameraPermission,
   useCodeScanner,
 } from "react-native-vision-camera"
-import { Text } from "@civfix/ui"
+import { Button, Text } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 import { CAMERA_CHROME_THEME, makeThemedStyles, radius, useTheme } from "@/theme"
 import { acceptsScannedCode, cameraSessionRunning, firstCodeValue } from "@/lib/cameraSession"
@@ -16,9 +16,11 @@ import { CameraPermissionGate } from "@/components/camera/CameraPermissionGate"
 export interface TicketScannerProps {
   active: boolean
   onScanned: (token: string) => void
+  /** Leaves the scanner for the check-in screen, where the code can be typed. */
+  onTypeCode: () => void
 }
 
-export function TicketScanner({ active, onScanned }: TicketScannerProps): React.JSX.Element {
+export function TicketScanner({ active, onScanned, onTypeCode }: TicketScannerProps): React.JSX.Element {
   const { t } = useT("mobile-system")
   const th = useTheme()
   const styles = useStyles()
@@ -51,12 +53,19 @@ export function TicketScanner({ active, onScanned }: TicketScannerProps): React.
 
   if (!permission.hasPermission || device == null) {
     const denied = !permission.hasPermission
+    // The system asks only once; after a no, the gate sends the person to Settings instead.
+    const status = Camera.getCameraPermissionStatus()
+    const blocked = status === "denied" || status === "restricted"
     return (
       <CameraPermissionGate
         denied={denied}
+        blocked={blocked}
+        secondaryAction={
+          denied ? null : <Button label={t("scan.gate.type_code")} onPress={onTypeCode} style={styles.gateAction} />
+        }
         copy={{
-          title: denied ? t("scan.gate.title") : t("scan.gate.no_camera_title"),
-          body: denied ? t("scan.gate.body") : t("scan.gate.no_camera_body"),
+          title: denied ? (blocked ? t("scan.gate.blocked_title") : t("scan.gate.title")) : t("scan.gate.no_camera_title"),
+          body: denied ? (blocked ? t("scan.gate.blocked_body") : t("scan.gate.body")) : t("scan.gate.no_camera_body"),
           continueLabel: t("scan.gate.continue"),
           openSettingsLabel: t("scan.gate.open_settings"),
         }}
@@ -103,6 +112,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.bg,
   },
   hint: { textAlign: "center" },
+  gateAction: { width: "100%" },
 }))
 
 const scannerStyles = StyleSheet.create({

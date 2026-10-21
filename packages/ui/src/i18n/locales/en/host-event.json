@@ -1,67 +1,67 @@
 {
   "breadcrumb": {
-    "events": "Events"
+    "events": "Events you host"
   },
   "not_found_title": "Event not found",
-  "not_found_body": "This event does not exist, or you no longer have access to it.",
-  "no_access_title": "You do not have access to this section",
-  "no_access_body": "Ask an organizer to change your role if you need it.",
+  "not_found_body": "The link may be wrong, or the event was deleted.",
+  "no_access_title": "Your role can't open this section",
+  "no_access_body": "Ask a host to change your role.",
   "nav": {
     "overview": "Overview",
-    "page": "Signup page",
+    "page": "Sign-up page",
     "tickets": "Tickets",
-    "attendees": "Attendees",
+    "attendees": "Sign-ups",
     "checkin": "Check-in",
     "broadcasts": "Messages",
     "analytics": "Analytics",
     "team": "Team",
     "settings": "Settings"
   },
-  "counters": {
-    "heading": "Live counters",
-    "registered": "Registered",
-    "checked_in": "Checked in",
-    "waitlist": "Waitlist",
-    "no_show": "No-show",
-    "capacity": "Capacity",
-    "unlimited": "Unlimited",
-    "as_of": "As of {{time}}",
-    "units": "Registered and waitlist count seats; checked in and no-show count people."
-  },
   "details": {
-    "title": "Event details",
-    "when": "When",
-    "when_range": "{{start}} to {{end}}",
-    "timezone": "Time zone",
-    "where": "Where",
-    "no_address": "No address set",
-    "registration": "Registration window",
-    "registration_open": "Open now",
-    "registration_range": "{{opens}} to {{closes}}",
-    "registration_open_until": "Open now until {{closes}}",
-    "team": "Team members",
-    "organization": "Organization"
+    "when_range": "{{start}} – {{end}}",
+    "no_address": "No address set"
   },
   "page": {
-    "title": "Signup page",
-    "none": "No signup page yet",
-    "edit": "Edit the page"
+    "title": "Sign-up page"
   },
   "tickets": {
-    "title": "Tickets",
-    "none": "This event has no ticket types.",
-    "sold": "claimed",
-    "a11y": "Seats claimed by ticket type"
-  },
-  "quick": {
-    "heading": "Shortcuts",
-    "attendees": "Attendees",
-    "tickets": "Tickets",
-    "public_view": "View as an attendee"
+    "title": "Tickets"
   },
   "switcher": {
     "label": "Switch event",
     "empty": "No other upcoming events.",
     "personal": "Personal event"
+  },
+  "back_to_your_events": "Events you host",
+  "not_on_team_title": "You're not on this event's team",
+  "not_on_team_body": "Host tools are for the event's hosts and team. Ask a host to add you.",
+  "view_event": "View event",
+  "header": {
+    "visibility_unlisted": "Unlisted",
+    "visibility_private": "Private",
+    "registration_not_yet_open": "Sign-ups not open yet",
+    "registration_closed": "Sign-ups closed",
+    "registration_full": "Full",
+    "registration_waitlist": "Waitlist only"
+  },
+  "facts": {
+    "no_limit": "No spot limit",
+    "of_capacity": "{{capacity}} spots",
+    "waitlist": "{{count}} on the waitlist",
+    "checked_in": "{{count}} checked in",
+    "error": "Couldn't load the sign-up count.",
+    "signed_up_one": "{{count}} signed up",
+    "signed_up_other": "{{count}} signed up"
+  },
+  "rows": {
+    "attendees": "Sign-ups",
+    "page_none": "Not created",
+    "page_draft": "Draft",
+    "page_published": "Published",
+    "page_unpublished": "Unpublished",
+    "none": "None",
+    "team": "Team",
+    "public_view": "Event page",
+    "checked_in_of": "{{checked}} of {{registered}}"
   }
 }

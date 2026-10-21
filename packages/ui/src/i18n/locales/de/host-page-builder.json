@@ -52,7 +52,7 @@
     "move_up": "Nach oben",
     "move_down": "Nach unten",
     "remove": "Diesen Block entfernen",
-    "fix_errors": "Einige Blöcke müssen korrigiert werden, bevor die Seite gespeichert werden kann.",
+    "fix_errors": "Korrigiere die markierten Blöcke, um zu speichern.",
     "item_name": "Block {{n}} ({{kind}})",
     "move_up_named": "{{name}} nach oben verschieben",
     "move_down_named": "{{name}} nach unten verschieben",
@@ -74,7 +74,7 @@
     },
     "hero": {
       "headline": "Überschrift",
-      "subhead": "Unterzeile"
+      "subhead": "Untertitel"
     },
     "about": {
       "body": "Text"

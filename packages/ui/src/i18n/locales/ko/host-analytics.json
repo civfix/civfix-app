@@ -27,7 +27,7 @@
     "checked_in_of": "{{signups}}명 중 {{checkedIn}}명",
     "hours": "자원봉사 시간",
     "hours_people": "{{people}}명",
-    "donation_clicks": "기부 링크 클릭",
+    "donation_clicks": "후원 링크 열림",
     "checked_in_held": "{{registered}}명 중 {{checkIns}}명 · 진행한 이벤트 {{count}}개",
     "events_held": "진행한 이벤트",
     "reports_linked": "연결된 신고"
@@ -41,7 +41,7 @@
   },
   "suppressed": {
     "explain": "이 그룹의 인원이 {{k}}명 미만이라 숨겼습니다.",
-    "note": "인원이 {{k}}명 미만인 그룹은 숨깁니다. 빈 칸은 0이 아니라 숨겨졌다는 뜻입니다.",
+    "note": "개인정보 보호를 위해 {{k}}명 미만인 그룹은 보여 주지 않아요.",
     "panel": "그룹 인원이 {{k}}명 미만이어서 이 분류는 숨겼습니다.",
     "point": "숨김 (그룹이 너무 작음)"
   },
@@ -55,7 +55,8 @@
     "cancelled": "취소됨",
     "breakdowns": "세부 분류",
     "by_ticket_type": "티켓 종류별",
-    "by_audience": "회원과 게스트"
+    "by_audience": "회원과 게스트",
+    "empty": "이 기간에는 신청이 없어요."
   },
   "attendance": {
     "arrivals": "참가자 도착 시각",
@@ -71,7 +72,10 @@
     "by_slot": "교대별",
     "offset_start": "시작",
     "offset_before": "−{{hours}}시간",
-    "offset_after": "+{{hours}}시간"
+    "offset_after": "+{{hours}}시간",
+    "empty": "아직 체크인한 사람이 없어요.",
+    "check_in_line": "{{rate}} 체크인",
+    "no_show_line": "{{rate}} 불참"
   },
   "messaging": {
     "totals": "메시지",
@@ -82,22 +86,26 @@
     "by_channel_a11y": "채널별 전송·실패·차단",
     "sent": "전송됨",
     "failed": "실패",
-    "suppressed": "차단됨",
+    "suppressed": "보내지 않음",
     "over_time": "기간별 전송 추이",
     "over_time_a11y": "일별 전송",
     "sends": "전송",
-    "broadcasts_sent": "보낸 메시지"
+    "broadcasts_sent": "보낸 메시지",
+    "empty": "아직 보낸 메시지가 없어요.",
+    "sent_line_other": "메시지 {{count}}개 보냄",
+    "recipients_line_other": "{{count}}명에게",
+    "unsubscribes_line_other": "{{count}}명 수신 거부"
   },
   "page": {
     "views": "페이지 조회수",
     "views_a11y": "일별 신청 페이지 조회수",
     "by_source": "방문 유입 경로",
-    "donation_clicks": "기부 클릭",
-    "title": "행사 분석",
+    "donation_clicks": "후원 링크 열림",
+    "title": "분석",
     "updated": "{{when}} 전에 업데이트됨",
     "updated_just_now": "방금 업데이트됨",
     "signups_section": "신청",
-    "signups_empty": "이 구간에는 아직 신청이 없습니다.",
+    "signups_empty": "이 기간에는 신청이 없어요.",
     "funnel_section": "신청부터 봉사 시간까지",
     "funnel_empty": "행사가 진행되면서 단계가 채워집니다.",
     "sources_section": "신청 유입 경로",
@@ -110,7 +118,7 @@
     "checked_in_count": "체크인 {{checkedIn}}명",
     "no_show_count": "불참 {{noShow}}명",
     "walkup_count": "현장 참여 {{walkUps}}명",
-    "impact_section": "성과와 후속 조치",
+    "impact_section": "시간과 후속 조치",
     "hours_total": "자원봉사 {{hours}}시간",
     "hours_distribution": "자원봉사자별 시간",
     "hours_empty": "아직 기록된 시간이 없습니다.",
@@ -119,7 +127,7 @@
     "posts_line_one": "이 행사에 대한 게시물 {{count}}개",
     "posts_line_other": "이 행사에 대한 게시물 {{count}}개",
     "donations_line": "기부 링크 클릭 {{clicks}}회",
-    "comparison_section": "이전 행사와 비교",
+    "comparison_section": "이전 이벤트와 비교",
     "comparison_caption": "최근 완료된 행사 {{events}}건의 중앙값과 비교했습니다.",
     "comparison_signups": "신청",
     "comparison_check_in_rate": "체크인 비율",
@@ -135,7 +143,8 @@
     "by_event_a11y": "{{name}}, 신청 {{value}}건. 이 이벤트의 분석 열기.",
     "by_event_unknown_a11y": "{{name}}, 신청 정보 없음. 이 이벤트의 분석 열기.",
     "capacity_line": "{{capacity}}자리 중 {{signups}}자리",
-    "sources_caption": "페이지 조회 {{views}}회 중 {{rate}}%가 신청했습니다"
+    "sources_caption": "페이지 조회 {{views}}회 중 {{rate}}%가 신청했습니다",
+    "views_empty": "이 기간에는 페이지 조회가 없어요."
   },
   "csv": {
     "title": "{{event}} · {{tab}}",
@@ -155,22 +164,22 @@
     "channel": "채널",
     "sent": "전송됨",
     "failed": "실패",
-    "suppressed": "차단됨",
+    "suppressed": "보내지 않음",
     "page_views": "페이지 조회수"
   },
   "card": {
     "title": "분석",
     "view_full": "전체 분석 보기",
     "retry": "다시 시도",
-    "error_title": "수치를 볼 수 없습니다",
-    "error_body": "분석을 불러오지 못했습니다. 다른 기능은 정상적으로 작동합니다.",
+    "error_title": "통계를 불러오지 못했어요",
+    "error_body": "연결을 확인하고 다시 시도해 주세요. 나머지는 그대로 쓸 수 있어요.",
     "carousel_a11y": "분석 패널",
     "panel_a11y": "{{total}}개 중 {{index}}번째 패널, {{name}}",
     "previous_a11y": "이전 패널",
     "next_a11y": "다음 패널",
     "panel_signups": "신청",
     "panel_checkins": "체크인",
-    "panel_impact": "성과",
+    "panel_impact": "연결된 신고",
     "signups_caption": "이벤트 {{events}}개의 신청",
     "signups_spark_a11y": "일별 신청 수",
     "signups_empty": "최근 30일간 신청이 없습니다",
@@ -190,15 +199,29 @@
     "impact_posts": "내 이벤트 관련 게시물 {{n}}개"
   },
   "state": {
-    "denied_title": "이 행사의 호스트가 아닙니다",
-    "denied_body": "행사 호스트와 스태프만 분석을 볼 수 있습니다.",
+    "denied_title": "이 이벤트의 통계를 볼 수 없어요",
+    "denied_body": "주최자와 팀만 볼 수 있어요.",
     "error_title": "분석을 볼 수 없습니다",
-    "error_body": "이 행사의 분석을 불러오지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요."
+    "error_body": "연결을 확인하고 다시 시도해 주세요."
   },
   "filter": {
     "all_events": "모든 이벤트",
     "event_a11y": "이벤트: {{name}}",
     "more_events": "이벤트 더 보기",
     "loading_more": "이벤트를 더 불러오는 중…"
+  },
+  "summary": {
+    "checked_in": "{{rate}}% 체크인",
+    "checked_in_of": "{{signups}}명 중 {{checkedIn}}명 체크인 ({{rate}}%)",
+    "after_event": "체크인과 시간은 이벤트 후에 나와요.",
+    "signups_hidden": "{{k}}명 미만 신청",
+    "checked_in_count": "{{signups}}명 중 {{checkedIn}}명 체크인",
+    "nothing_range": "이 기간에는 아직 신청, 이벤트, 시간이 없어요.",
+    "signups_other": "{{count}}명 신청",
+    "held_other": "이벤트 {{count}}개",
+    "hours_other": "{{count}}명이 {{hours}}시간",
+    "reports_other": "신고 {{count}}건 연결",
+    "page_views_other": "페이지 조회 {{count}}회",
+    "donations_other": "후원 링크 {{count}}회"
   }
 }

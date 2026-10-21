@@ -1,67 +1,67 @@
 {
   "breadcrumb": {
-    "events": "Eventos"
+    "events": "Tus eventos"
   },
   "not_found_title": "Evento no encontrado",
-  "not_found_body": "Este evento no existe o ya no tienes acceso a él.",
-  "no_access_title": "No tienes acceso a esta sección",
-  "no_access_body": "Pide a una persona organizadora que cambie tu rol si lo necesitas.",
+  "not_found_body": "Puede que el enlace sea incorrecto o que el evento se haya eliminado.",
+  "no_access_title": "Tu rol no puede abrir esta sección",
+  "no_access_body": "Pide a un anfitrión que cambie tu rol.",
   "nav": {
     "overview": "Resumen",
-    "page": "Página de inscripción",
+    "page": "Página de registro",
     "tickets": "Entradas",
-    "attendees": "Asistentes",
+    "attendees": "Inscripciones",
     "checkin": "Registro de entrada",
     "broadcasts": "Mensajes",
     "analytics": "Estadísticas",
     "team": "Equipo",
     "settings": "Ajustes"
   },
-  "counters": {
-    "heading": "Contadores en vivo",
-    "registered": "Inscritos",
-    "checked_in": "Registrados",
-    "waitlist": "Lista de espera",
-    "no_show": "No asistieron",
-    "capacity": "Aforo",
-    "unlimited": "Sin límite",
-    "as_of": "A las {{time}}",
-    "units": "Los inscritos y la lista de espera cuentan plazas; los registrados y las ausencias cuentan personas."
-  },
   "details": {
-    "title": "Detalles del evento",
-    "when": "Cuándo",
-    "when_range": "{{start}} a {{end}}",
-    "timezone": "Zona horaria",
-    "where": "Dónde",
-    "no_address": "Sin dirección",
-    "registration": "Periodo de inscripción",
-    "registration_open": "Abierto ahora",
-    "registration_range": "Del {{opens}} al {{closes}}",
-    "registration_open_until": "Abierto ahora hasta el {{closes}}",
-    "team": "Miembros del equipo",
-    "organization": "Organización"
+    "when_range": "{{start}} – {{end}}",
+    "no_address": "Sin dirección"
   },
   "page": {
-    "title": "Página de inscripción",
-    "none": "Todavía no hay página de inscripción",
-    "edit": "Editar la página"
+    "title": "Página de registro"
   },
   "tickets": {
-    "title": "Entradas",
-    "none": "Este evento no tiene tipos de entrada.",
-    "sold": "reservadas",
-    "a11y": "Plazas reservadas por tipo de entrada"
-  },
-  "quick": {
-    "heading": "Accesos rápidos",
-    "attendees": "Asistentes",
-    "tickets": "Entradas",
-    "public_view": "Ver como asistente"
+    "title": "Entradas"
   },
   "switcher": {
     "label": "Cambiar de evento",
     "empty": "No hay más eventos próximos.",
     "personal": "Evento personal"
+  },
+  "back_to_your_events": "Tus eventos",
+  "not_on_team_title": "No estás en el equipo de este evento",
+  "not_on_team_body": "Las herramientas son para los anfitriones y el equipo. Pide a un anfitrión que te añada.",
+  "view_event": "Ver evento",
+  "header": {
+    "visibility_unlisted": "No listado",
+    "visibility_private": "Privado",
+    "registration_not_yet_open": "Inscripción aún cerrada",
+    "registration_closed": "Inscripción cerrada",
+    "registration_full": "Lleno",
+    "registration_waitlist": "Solo lista de espera"
+  },
+  "facts": {
+    "no_limit": "Sin límite de lugares",
+    "of_capacity": "{{capacity}} lugares",
+    "waitlist": "{{count}} en lista de espera",
+    "checked_in": "{{count}} registrados",
+    "error": "No se pudo cargar el recuento.",
+    "signed_up_one": "{{count}} apuntado",
+    "signed_up_other": "{{count}} apuntados"
+  },
+  "rows": {
+    "attendees": "Inscripciones",
+    "page_none": "Sin crear",
+    "page_draft": "Borrador",
+    "page_published": "Publicada",
+    "page_unpublished": "No publicada",
+    "none": "Ninguno",
+    "team": "Equipo",
+    "public_view": "Página del evento",
+    "checked_in_of": "{{checked}} de {{registered}}"
   }
 }

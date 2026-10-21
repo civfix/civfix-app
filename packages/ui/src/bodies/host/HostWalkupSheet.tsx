@@ -1,22 +1,15 @@
 import React, { useCallback, useState } from "react"
 import { View } from "react-native"
-import { TextInput } from "../../primitives/TextInput"
 import type { TicketTypeDTO } from "@civfix/contract"
 import { ErrorCode, MAX_ATTENDEE_NAME, appErrorCode } from "@civfix/contract"
 import { clampPartySize, registerOutcomeKey, sortedTicketTypes } from "@civfix/contract/host"
-import { makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../../theme"
+import { makeThemedStyles, useTheme } from "../../theme"
 import { Text } from "../../typography"
-import {
-  ModalCardSheet,
-  Button,
-  modalSheetInputStyle,
-  useToast,
-} from "../../primitives"
+import { Button, ModalCardSheet, TextField } from "../../primitives"
 import { useT } from "../../i18n"
 import { useWalkupRegistration } from "../../data/hooks/host"
 import { TicketTypePicker } from "./registration/TicketTypePicker"
 import { PartySizeStepper } from "./registration/PartySizeStepper"
-import { INPUT_MIN_HEIGHT } from "./hostLayout"
 import { resolveTicketTypeId } from "./registration/registrationModel"
 
 export interface HostWalkupSheetProps {
@@ -30,14 +23,12 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("host-mode")
-  const toast = useToast()
   const walkup = useWalkupRegistration(cleanupId)
 
   const types = sortedTicketTypes(ticketTypes)
   const [name, setName] = useState("")
   const [pickedTypeId, setPickedTypeId] = useState<string | null>(null)
   const [partySize, setPartySize] = useState(1)
-  const [focused, setFocused] = useState(false)
   const [errorText, setErrorText] = useState<string | null>(null)
 
   const ticketTypeId = resolveTicketTypeId(types, pickedTypeId)
@@ -47,7 +38,6 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
     setPartySize(1)
     setErrorText(null)
     setPickedTypeId(null)
-    setFocused(false)
     if (!walkup.isPending) walkup.reset()
   }, [walkup])
 
@@ -72,14 +62,13 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
             setErrorText(t(`host-ticket:${key}`))
             return
           }
-          toast.show(t("walkup.success", { name: trimmed }), { variant: "success" })
           onClose()
         },
         onError: (err) =>
           setErrorText(appErrorCode(err) === ErrorCode.FORBIDDEN ? t("walkup.error_forbidden") : t("walkup.error")),
       },
     )
-  }, [canSubmit, onClose, partySize, selected, t, toast, trimmed, walkup])
+  }, [canSubmit, onClose, partySize, selected, t, trimmed, walkup])
 
   return (
     <ModalCardSheet
@@ -103,24 +92,18 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
         </>
       }
     >
-      <Text variant="caption" color={th.colors.text3}>
+      <Text variant="body" color={th.colors.text2}>
         {t("walkup.caption")}
       </Text>
 
-      <Text variant="footnoteStrong">{t("walkup.name_label")}</Text>
-      <TextInput
+      <TextField
+        label={t("walkup.name_label")}
         value={name}
         onChangeText={(next) => setName(next.slice(0, MAX_ATTENDEE_NAME))}
         editable={!walkup.isPending}
         maxLength={MAX_ATTENDEE_NAME}
-        placeholder={t("walkup.name_placeholder")}
-        placeholderTextColor={th.colors.text3}
-        accessibilityLabel={t("walkup.name_label")}
         autoCapitalize="words"
         autoCorrect={false}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={[webInputReset, styles.input, focused ? inputFocusedStyle(th) : null]}
       />
 
       {types.length > 1 ? (
@@ -148,10 +131,6 @@ export function HostWalkupSheet({ visible, cleanupId, ticketTypes, onClose }: Ho
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  input: {
-    ...modalSheetInputStyle(t),
-    minHeight: INPUT_MIN_HEIGHT,
-  },
   section: {
     gap: t.space["2"],
   },

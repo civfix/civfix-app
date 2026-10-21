@@ -1,9 +1,9 @@
 {
   "state": {
-    "error_title": "El modo anfitrión no está disponible",
-    "error_body": "No pudimos cargar este evento. Revisa tu conexión e inténtalo de nuevo.",
-    "denied_title": "No eres anfitrión aquí",
-    "denied_body": "Solo los anfitriones y el personal del evento pueden abrir el modo anfitrión.",
+    "error_title": "No se pudo cargar el evento",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo.",
+    "denied_title": "No puedes gestionar este evento",
+    "denied_body": "Solo sus anfitriones y su equipo pueden abrir estas herramientas.",
     "insights_error_title": "Las cifras no están disponibles",
     "insights_error_body": "No pudimos cargar las cifras de este evento. Todo lo demás sigue funcionando.",
     "cancel_error": "No se pudo cancelar este evento.",
@@ -17,8 +17,7 @@
     "cancelled": "Cancelado",
     "starts": "Empieza en {{when}}",
     "started": "Empezó hace {{when}}",
-    "ended_on": "Terminó hace {{when}}",
-    "called_off": "Ya no se celebra"
+    "ended_on": "Terminó hace {{when}}"
   },
   "cta": {
     "share": "Compartir evento",
@@ -35,13 +34,13 @@
     "attended": "Asistieron",
     "of_capacity": "de {{limit}} plazas",
     "of_registered": "de {{limit}} inscritos",
-    "no_cap": "plazas, sin límite",
+    "no_cap": "Sin límite de lugares",
     "as_of": "A las {{when}}",
     "rate": "{{rate}} asistió",
     "stale": "No se pudo actualizar ahora mismo. Estos son los últimos datos que tenemos."
   },
   "shifts": {
-    "section": "Turnos",
+    "section": "Puestos",
     "of": "{{claimed}} de {{capacity}}",
     "signed_up": "{{count}} apuntados",
     "row_a11y": "{{title}}, {{range}}, {{claimed}} de {{capacity}}",
@@ -93,12 +92,10 @@
     "pending": "Aún sin enviar"
   },
   "section": {
-    "grow": "Difundir",
-    "communicate": "Comunicar",
-    "operate": "Gestionar el día",
-    "configure": "Configurar",
-    "danger": "Zona de riesgo",
-    "attendees": "Asistentes"
+    "going": "Van ({{count}})",
+    "manage": "Gestionar",
+    "signed_up": "Quiénes se inscribieron",
+    "signed_up_count": "Quiénes se inscribieron ({{count}})"
   },
   "row": {
     "share": "Compartir enlace",
@@ -112,8 +109,8 @@
     "mark_no_shows_sub_other": "{{count}} plazas quedaron sin marcar",
     "edit": "Editar evento",
     "team": "Equipo",
-    "tickets": "Entradas",
-    "resources": "Pedir recursos al ayuntamiento",
+    "tickets": "Entradas y página de registro",
+    "resources": "Pedir recursos a la ciudad",
     "resources_no_city": "Todavía no hay un municipio vinculado a esta ubicación.",
     "duplicate": "Duplicar evento",
     "cancel": "Cancelar evento",
@@ -121,42 +118,43 @@
     "log_hours_sub_one": "{{count}} con entrada registrada",
     "log_hours_sub_other": "{{count}} con entrada registrada",
     "log_hours_none": "Nadie registró su entrada",
-    "linked_reports": "Reportes vinculados",
+    "linked_reports": "Reportes que cubre",
     "linked_reports_sub": "Reportes que atenderá esta limpieza",
     "linked_reports_none": "Aún no hay ninguno vinculado",
-    "chat": "Abrir el chat del grupo",
+    "chat": "Chat del evento",
     "chat_sub": "Habla con toda la gente del evento",
     "announce": "Publicar un anuncio",
-    "announce_sub": "Avisa por correo y notificación a quien elijas"
+    "announce_sub": "Avisa por correo y notificación a quien elijas",
+    "none": "Ninguno",
+    "analytics": "Analíticas"
   },
   "no_shows": {
-    "title": "¿Marcar el resto como ausencias?",
-    "body_one": "{{count}} plaza sin registrar se marcará como ausencia.",
-    "body_other": "{{count}} plazas sin registrar se marcarán como ausencias.",
-    "confirm": "Marcar ausencias",
-    "cancel": "Dejarlo como está",
+    "cancel": "Cancelar",
     "dismiss_a11y": "Cerrar la confirmación de ausencias",
     "success_one": "{{count}} plaza marcada como ausencia.",
     "success_other": "{{count}} plazas marcadas como ausencias.",
-    "error": "No se pudieron marcar esas plazas."
+    "error": "No se pudieron marcar esas plazas.",
+    "title_one": "¿Marcar a {{count}} persona como ausente?",
+    "title_other": "¿Marcar a {{count}} personas como ausentes?",
+    "body_one": "Se apuntó pero no registró su entrada. Solo cambia tus registros.",
+    "body_other": "Se apuntaron pero no registraron su entrada. Solo cambia tus registros.",
+    "confirm_one": "Marcar {{count}} ausencia",
+    "confirm_other": "Marcar {{count}} ausencias"
   },
-  "cancelled_notice": "Este evento fue cancelado.",
   "walkup": {
-    "title": "Registro sin cita previa",
-    "caption": "Registra a alguien en la puerta. Su entrada queda validada al instante.",
+    "title": "Añadir sin registro",
+    "caption": "Para quien llega sin apuntarse. Entra al instante; no se guarda correo ni teléfono.",
     "dismiss_a11y": "Cerrar el registro sin cita previa",
     "name_label": "Nombre",
-    "name_placeholder": "Su nombre",
     "type_label": "Tipo de entrada",
     "cancel": "Cancelar",
     "submit": "Añadir y registrar entrada",
-    "success": "{{name}} tiene la entrada registrada.",
-    "error": "No se pudo añadir ese registro.",
+    "error": "No se añadió. Inténtalo de nuevo.",
     "error_forbidden": "No tienes permiso para añadir registros sin cita previa."
   },
   "linked_reports_sheet": {
-    "title": "Reportes vinculados",
-    "caption": "Agrega o quita los reportes que atiende esta limpieza. Quien los envió verá el evento en su reporte.",
+    "title": "Reportes que cubre este evento",
+    "caption": "Añade o quita los reportes que cubre. Quien reportó verá el evento en su reporte.",
     "caption_readonly": "Este evento ya terminó. Sus reportes vinculados no se pueden cambiar.",
     "caption_pin_first": "Primero fija el punto de encuentro del evento. Los reportes se eligen en el mapa alrededor de ese punto.",
     "save": "Guardar",
@@ -166,5 +164,41 @@
     "saved": "Reportes vinculados actualizados",
     "error": "No se pudieron actualizar los reportes vinculados. Intenta de nuevo.",
     "error_forbidden": "Solo quienes pueden administrar este evento pueden cambiar sus reportes."
+  },
+  "status": {
+    "cancelled": "Cancelado",
+    "starts_in": "Empieza en {{span}}",
+    "started_ago": "Empezó hace {{span}}",
+    "ended_ago": "hace {{span}}"
+  },
+  "span": {
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos"
+  },
+  "facts": {
+    "going_no_limit": "{{count}} van · Sin límite de lugares",
+    "going_of": "{{count}} de {{capacity}} lugares ocupados",
+    "waitlist": "{{count}} en lista de espera",
+    "checked_in": "{{checked}} de {{registered}} registrados en la entrada",
+    "came": "Vinieron {{came}} de {{registered}}",
+    "hours_one": "{{count}} hora acreditada",
+    "hours_other": "{{count}} horas acreditadas"
+  },
+  "button": {
+    "share": "Compartir",
+    "announce": "Anunciar",
+    "chat": "Chat del evento",
+    "edit": "Editar",
+    "check_in": "Registrar entrada",
+    "scan": "Escanear entradas",
+    "walkup": "Añadir sin registro",
+    "log_hours": "Registrar horas",
+    "duplicate": "Duplicar",
+    "mark_no_shows_one": "Marcar {{count}} ausencia",
+    "mark_no_shows_other": "Marcar {{count}} ausencias"
   }
 }

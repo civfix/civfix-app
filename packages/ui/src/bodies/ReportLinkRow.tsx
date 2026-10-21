@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from "react"
-import { Animated, StyleSheet } from "react-native"
+import { StyleSheet, View } from "react-native"
 import type { LatLng } from "@civfix/contract/geocode"
 import { useTheme } from "../theme"
-import { SkeletonBlock, POP_ENABLED, usePopScale } from "../primitives"
+import { SkeletonBlock } from "../primitives"
 import { useReport } from "../data"
 import { useT } from "../i18n"
 import { LinkedReportCard } from "./LinkedReportCard"
@@ -47,7 +47,6 @@ export function ReportLinkRow({
     () => (fetchedId && query.data ? reportToCardData(query.data) : null),
     [fetchedId, query.data],
   )
-  const popScale = usePopScale(selected)
 
   useEffect(() => {
     if (fetchedId) {
@@ -81,26 +80,27 @@ export function ReportLinkRow({
     if (query.isLoading) return <SkeletonBlock width="100%" height={ROW_SKELETON_HEIGHT} radius={th.radius.lg} />
     const unavailable = t("linkedReports.unavailable_row")
     return (
-      <LinkedReportCard
-        report={{ id, category: "other", status: null, title: unavailable }}
-        layout="list"
-        headline="title"
-        subtitle={t("linkedReports.unavailable_sub")}
-        selectable
-        selected={selected}
-        disabled={disabled}
-        onPress={() => onToggle(id, unavailable)}
-      />
+      <View style={[styles.row, { borderBottomColor: th.colors.separator }]}>
+        <LinkedReportCard
+          report={{ id, category: "other", status: null, title: unavailable }}
+          layout="row"
+          headline="title"
+          subtitle={t("linkedReports.unavailable_sub")}
+          selectable
+          selected={selected}
+          disabled={disabled}
+          onPress={() => onToggle(id, unavailable)}
+        />
+      </View>
     )
   }
 
   const content = (
     <LinkedReportCard
       report={card}
-      layout="list"
+      layout="row"
       headline="title"
       subtitle={view.subtitle}
-      code={view.code}
       a11yLabel={view.a11yLabel}
       selectable
       selected={selected}
@@ -109,12 +109,12 @@ export function ReportLinkRow({
     />
   )
 
-  if (!POP_ENABLED) return content
-  return <Animated.View style={[styles.pop, { transform: [{ scale: popScale }] }]}>{content}</Animated.View>
+  return <View style={[styles.row, { borderBottomColor: th.colors.separator }]}>{content}</View>
 }
 
 const styles = StyleSheet.create({
-  pop: {
+  row: {
     width: "100%",
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
 })

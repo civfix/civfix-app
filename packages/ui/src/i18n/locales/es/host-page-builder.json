@@ -52,7 +52,7 @@
     "move_up": "Subir",
     "move_down": "Bajar",
     "remove": "Quitar este bloque",
-    "fix_errors": "Algunos bloques necesitan correcciones antes de poder guardar la página.",
+    "fix_errors": "Corrige los bloques marcados para guardar.",
     "item_name": "bloque {{kind}} {{n}}",
     "move_up_named": "Subir {{name}}",
     "move_down_named": "Bajar {{name}}",
@@ -61,7 +61,7 @@
   "block": {
     "title": "Encabezado",
     "kind": {
-      "hero": "Portada",
+      "hero": "Encabezado",
       "about": "Sobre el evento",
       "agenda": "Programa",
       "hosts": "Anfitriones",
@@ -115,7 +115,7 @@
       "url_hint": "Déjalo vacío para usar la página de donaciones de tu organización en civfix."
     },
     "registration": {
-      "note": "Nota encima del formulario de inscripción"
+      "note": "Nota sobre el formulario"
     },
     "contact": {
       "body": "Datos de contacto",
@@ -134,7 +134,7 @@
     "title": "Vista previa",
     "empty": "Añade un bloque para ver cómo toma forma la página.",
     "map_placeholder": "Aquí aparece un mapa con la ubicación del evento.",
-    "registration_placeholder": "Aquí aparece el formulario de inscripción."
+    "registration_placeholder": "Aquí aparece el formulario."
   },
   "unpublish_confirm": {
     "title": "¿Despublicar esta página?",

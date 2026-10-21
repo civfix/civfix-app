@@ -1,8 +1,7 @@
 import React from "react"
 import { View } from "react-native"
-import { TextInput } from "../../../primitives/TextInput"
-import { Button } from "../../../primitives"
-import { MIN_TOUCH_TARGET, makeThemedStyles, useTheme, webInputReset, inputFocusedStyle } from "../../../theme"
+import { Button, TextField } from "../../../primitives"
+import { makeThemedStyles, useTheme } from "../../../theme"
 import { Text } from "../../../typography"
 import { useT } from "../../../i18n"
 import { TICKET_TOKEN_MAX } from "@civfix/contract"
@@ -15,6 +14,10 @@ export interface ManualCodeEntryProps {
   busy: boolean
   focused: boolean
   onFocusChange: (focused: boolean) => void
+  /** The reason the last code was refused, read under the field so the volunteer fixes it in place. */
+  error?: string | null
+  /** The camera is the desk's main way in; typing a code steps back to a secondary button. */
+  secondary?: boolean
 }
 
 export function ManualCodeEntry({
@@ -22,35 +25,44 @@ export function ManualCodeEntry({
   onChangeCode,
   onSubmit,
   busy,
-  focused,
   onFocusChange,
+  error,
+  secondary = false,
 }: ManualCodeEntryProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("host-checkin")
   return (
     <View style={styles.manual}>
-      <Text variant="footnoteStrong" style={styles.manualLabel}>{t("manual.label")}</Text>
-      <TextInput
-        value={code}
-        onChangeText={onChangeCode}
-        editable={!busy}
-        maxLength={TICKET_TOKEN_MAX}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        placeholder={t("manual.placeholder")}
-        placeholderTextColor={th.colors.text3}
-        accessibilityLabel={t("manual.label")}
-        onSubmitEditing={onSubmit}
-        onFocus={() => onFocusChange(true)}
-        onBlur={() => onFocusChange(false)}
-        style={[webInputReset, styles.input, focused ? inputFocusedStyle(th) : null]}
-      />
-      <Button variant="secondary"
-        label={t("manual.submit")}
-        onPress={onSubmit}
-        disabled={busy || !ticketCodeReady(code)}
-      />
+      <View style={styles.row}>
+        <TextField
+          containerStyle={styles.field}
+          label={t("manual.label")}
+          value={code}
+          onChangeText={onChangeCode}
+          editable={!busy}
+          maxLength={TICKET_TOKEN_MAX}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          onSubmitEditing={onSubmit}
+          onFocus={() => onFocusChange(true)}
+          onBlur={() => onFocusChange(false)}
+          invalid={!!error}
+        />
+        <Button
+          variant={secondary ? "secondary" : "primary"}
+          label={t("manual.submit")}
+          onPress={onSubmit}
+          loading={busy}
+          disabled={busy || !ticketCodeReady(code)}
+          style={styles.submit}
+        />
+      </View>
+      {error ? (
+        <Text variant="footnote" color={th.colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
     </View>
   )
 }
@@ -59,17 +71,17 @@ const useStyles = makeThemedStyles((t) => ({
   manual: {
     gap: t.space["2"],
   },
-  manualLabel: {
-    color: t.colors.text,
+  row: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: t.space["2"],
   },
-  input: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-    ...t.type.body,
-    color: t.colors.text,
+  field: {
+    flex: 1,
+    width: "auto",
+    minWidth: 0,
+  },
+  submit: {
+    flexShrink: 0,
   },
 }))

@@ -1,45 +1,49 @@
 {
   "field": {
-    "title": "Título del evento",
-    "titlePlaceholder": "p. ej. Limpieza del parque Riverside",
+    "title": "Título",
+    "titlePlaceholder": "p. ej. Limpieza del parque",
     "description": "Descripción",
-    "descriptionPlaceholder": "¿Qué deben traer los vecinos? ¿Qué vamos a hacer?",
     "eventType": "Tipo de evento",
-    "meetLocation": "Lugar de encuentro",
-    "spotPlaceholder": "Nombra el lugar, p. ej. Muelle del embarcadero",
-    "dateTime": "Fecha y hora",
+    "meetLocation": "Punto de encuentro",
+    "spotPlaceholder": "p. ej. junto al muelle",
     "startTime": "Empieza",
     "whatToBring": "Qué traer",
-    "slots": "Puestos de inscripción",
-    "slotsHelp": "Al menos uno. La gente se inscribe en un puesto para unirse a tu evento.",
+    "slots": "Puestos para apuntarse",
+    "slotsHelp": "La gente se apunta a un puesto. Para la mayoría basta uno general.",
     "optional": "opcional",
     "endTime": "Termina",
-    "runsFor": "Dura",
-    "duration_hours": "{{count}} h"
+    "eventType_cleanup": "Puedes vincular los reportes que resuelve.",
+    "eventType_other_volunteer": "Otro voluntariado: colecta de alimentos, día de plantación.",
+    "descriptionHelp": "Qué harán los voluntarios y qué deben saber antes de llegar.",
+    "meetPointPlaceholder": "Aún sin elegir",
+    "meetPointPick": "Elegir en el mapa",
+    "meetPointMove": "Mover pin",
+    "landmark": "Referencia (opcional)",
+    "date": "Fecha",
+    "endsNextDay": "Termina al día siguiente."
   },
   "cover": {
-    "label": "Imagen de portada",
-    "hint": "Aparece arriba en la página de tu evento.",
-    "add": "Añadir portada",
-    "replace": "Cambiar portada",
-    "remove": "Quitar portada",
-    "uploading": "Subiendo...",
+    "label": "Foto de portada",
+    "hint": "Aparece arriba en la página del evento.",
+    "add": "Añadir foto",
+    "replace": "Cambiar foto",
+    "remove": "Quitar",
+    "uploading": "Subiendo…",
     "error_rejected": "No se pudo usar esa imagen. Prueba con otra foto.",
     "error_rate_limited": "Demasiadas subidas. Espera un momento e inténtalo de nuevo.",
     "error_generic": "No se pudo subir la imagen. Inténtalo de nuevo.",
-    "error_not_image": "Elige una imagen: no se puede usar un video como portada."
+    "error_not_image": "Elige una foto. Un video no puede ser portada."
   },
   "linkedReports": {
-    "label": "Reportes en este lugar",
-    "loadError": "No se pudieron cargar los reportes. Intenta de nuevo.",
-    "help": "Vincula los reportes que van a limpiar. Quien los envió verá el evento en su reporte.",
-    "pin_first": "Marca el punto de encuentro para ver los reportes cercanos.",
+    "label": "Reportes que cubre este evento",
+    "loadError": "No se cargaron los reportes cercanos.",
+    "help": "Opcional. Quien reportó verá el evento en su reporte.",
+    "pin_first": "Elige el punto de encuentro para ver reportes cercanos.",
     "nearby_heading": "Cerca",
-    "nearby_empty": "Todavía no hay reportes abiertos cerca de este lugar.",
+    "nearby_empty": "No hay reportes abiertos cerca.",
     "linked_count_one": "{{count}} vinculado",
     "linked_count_other": "{{count}} vinculados",
-    "pick_on_map": "Elegir reportes en el mapa",
-    "pick_on_map_sub": "Filtra por tipo y selecciona en el mapa",
+    "pick_on_map": "Elegir en el mapa",
     "pick_on_map_a11y": "Abrir el mapa para elegir reportes para este evento",
     "retry": "Reintentar",
     "added_announce": "{{title}} vinculado",
@@ -49,21 +53,19 @@
     "unavailable_sub": "Puede que se haya eliminado. Aun así puedes desvincularlo."
   },
   "share": {
-    "label": "Anunciar en el feed",
-    "helper": "Tus seguidores ya reciben aviso. Una publicación permite que cualquiera lo encuentre.",
-    "caption_placeholder": "Cuenta por qué deberían venir.",
-    "caption_a11y": "Texto de tu publicación en el feed",
-    "now": "ahora",
-    "card_placeholder": "Aquí aparecerá la tarjeta de tu evento",
-    "event_failed": "Evento publicado. La publicación del feed no se creó."
+    "label": "Publicarlo en el feed",
+    "helper": "Tus seguidores reciben un aviso igualmente. Una publicación deja que cualquiera lo encuentre.",
+    "caption_placeholder": "¿Por qué deberían venir tus vecinos?",
+    "event_failed": "Evento publicado. La publicación del feed no se creó.",
+    "caption_label": "Texto (opcional)"
   },
   "timezone": {
-    "caption": "Horas en {{zone}}",
+    "caption": "Horas en {{zone}}.",
     "change": "Cambiar",
     "device_hint": "Tu dispositivo está en {{deviceZone}}.",
     "search_placeholder": "Buscar zonas horarias",
     "use_device": "Usar la zona horaria de mi dispositivo ({{deviceZone}})",
-    "no_match": "Ninguna zona horaria coincide."
+    "no_match": "Ninguna zona horaria coincide con «{{query}}»"
   },
   "error": {
     "date_past": "Elige hoy o una fecha posterior.",
@@ -72,16 +74,24 @@
     "time_dst_gap": "Esa hora no existe en esta fecha porque los relojes se adelantan. Elige otra hora."
   },
   "address": {
-    "label": "Dirección del punto de encuentro",
+    "label": "Dirección",
     "placeholder": "Dirección a la que navegarán los asistentes",
     "placeholderManual": "Escribe la dirección del punto de encuentro",
     "near": "Cerca de {{address}}",
-    "resolving": "Buscando la dirección de este punto...",
-    "confirmHint": "Esto es lo que verán los asistentes para llegar. Edítalo si no es correcto.",
-    "manualRequired": "No encontramos una dirección para este punto: escribe la dirección del encuentro.",
-    "manualRequiredNear": "No encontramos una dirección para este punto en {{cityState}}: escribe la dirección del encuentro.",
+    "resolving": "Buscando la dirección…",
+    "confirmHint": "Quienes vayan verán esta dirección y llegarán con ella.",
+    "manualRequired": "No hay dirección para este pin. Escribe la dirección de encuentro.",
+    "manualRequiredNear": "No hay dirección para este pin en {{cityState}}. Escribe la dirección de encuentro.",
     "tooShort": "Escribe al menos 3 caracteres para que puedan encontrar el sitio.",
-    "pinMoved": "Moviste el punto: revisa la dirección.",
-    "pinFirst": "Coloca primero el punto y buscaremos la dirección."
+    "pinMoved": "Pin movido. Revisa la dirección.",
+    "pinFirst": "Se completa con el punto de encuentro."
+  },
+  "section": {
+    "event": "Evento",
+    "when": "Cuándo",
+    "where": "Dónde",
+    "details": "Detalles",
+    "details_help": "Opcional. Se muestra en la página del evento.",
+    "share": "Publicación en el feed"
   }
 }

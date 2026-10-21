@@ -3,7 +3,10 @@
   "visibility": {
     "public": "Öffentlich",
     "unlisted": "Nicht gelistet",
-    "private": "Privat"
+    "private": "Privat",
+    "public_hint": "Auf der Karte und in Eventlisten.",
+    "unlisted_hint": "Wer den Link hat, kann es öffnen; es wird nicht gelistet.",
+    "private_hint": "Nur das Team und die Mitglieder deiner Organisation sehen es."
   },
   "registration": {
     "title": "Anmeldung",
@@ -24,7 +27,7 @@
     "offset_10080": "1 Woche vorher",
     "reply_to": "Antwortadresse",
     "reply_to_placeholder": "du@beispiel.org",
-    "reply_to_unverified": "Antworten werden noch nicht an eine Host-Adresse zugestellt; wir speichern das für den Zeitpunkt, an dem die Funktion kommt.",
+    "reply_to_unverified": "Antworten werden noch nicht an diese Adresse weitergeleitet.",
     "reminders_max_one": "Wähle bis zu {{count}}.",
     "reminders_max_other": "Wähle bis zu {{count}}."
   },
@@ -35,14 +38,12 @@
     "org_fallback": "Leer lassen, um den Spendenlink von {{org}} zu verwenden."
   },
   "danger": {
-    "title": "Gefahrenzone",
-    "body": "Eine Absage benachrichtigt alle Angemeldeten und lässt sich nicht rückgängig machen.",
-    "cancel_event": "Veranstaltung absagen",
+    "body": "Alle Angemeldeten werden benachrichtigt. Das lässt sich nicht rückgängig machen.",
+    "cancel_event": "Event absagen",
     "cancelled": "Veranstaltung abgesagt",
-    "reason": "Grund (wird den Teilnehmenden mitgeteilt)",
+    "reason": "Nachricht an die Angemeldeten",
     "confirm_title": "Diese Veranstaltung absagen?",
-    "confirm_body": "Alle Angemeldeten werden benachrichtigt. Die Veranstaltung bleibt als abgesagt sichtbar.",
-    "confirm_banner": "Das lässt sich nicht rückgängig machen.",
-    "agreement": "Mir ist klar, dass dadurch alle Angemeldeten benachrichtigt werden."
+    "confirm_body": "Alle Angemeldeten werden benachrichtigt, und das Event wird als abgesagt angezeigt. Das lässt sich nicht rückgängig machen.",
+    "keep": "Event behalten"
   }
 }

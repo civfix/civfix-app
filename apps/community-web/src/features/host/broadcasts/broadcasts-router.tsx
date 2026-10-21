@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Megaphone, Plus } from "lucide-react"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { MAX_BROADCAST_BODY } from "@civfix/contract"
 import type { BroadcastDTO, ListEventBroadcastsResponse } from "@civfix/contract"
 import { useApi } from "@civfix/ui/data"
 import { useT } from "@civfix/ui/i18n"
@@ -21,6 +21,7 @@ import { useConsoleEvent, useConsoleNavigation } from "../console-context"
 import { useConsoleErrors } from "../error-copy"
 import { useConsoleFormat } from "../format"
 import { consoleKeys } from "../console-keys"
+import { MarkdownPreview } from "@/components/console/forms/rich-text/preview"
 import { BroadcastComposer } from "./broadcast-composer"
 import { DeliveryDrawer } from "./delivery-drawer"
 import { broadcastCan, deliveryStatusFrom } from "./audience"
@@ -65,18 +66,15 @@ function BroadcastsList() {
 
   return (
     <div className="flex flex-col gap-token-4">
-      <div className="flex flex-wrap items-center justify-between gap-token-3">
-        <div>
-          <h2 className="font-display text-title3 font-bold text-console-ink">
-            {t("list.title")}
-          </h2>
-          <p className="text-caption text-console-ink-3">{t("list.hint")}</p>
+      {/* The empty list offers New message itself; the header repeats it only once there are messages. */}
+      {rows.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-token-3">
+          <h2 className="text-footnote font-semibold text-console-ink">{t("list.title")}</h2>
+          <ConsoleButton size="sm" onClick={() => go({ kind: "broadcast-new", eventId })}>
+            {t("list.new")}
+          </ConsoleButton>
         </div>
-        <ConsoleButton size="sm" onClick={() => go({ kind: "broadcast-new", eventId })}>
-          <Plus aria-hidden className="h-4 w-4" />
-          {t("list.new")}
-        </ConsoleButton>
-      </div>
+      ) : null}
 
       <StateGate
         {...gate}
@@ -85,14 +83,13 @@ function BroadcastsList() {
         empty={rows.length === 0}
         emptyState={
           <EmptyState
-            icon={Megaphone}
             title={t("list.empty_title")}
             body={t("list.empty_body")}
             cta={{ label: t("list.new"), onPress: () => go({ kind: "broadcast-new", eventId }) }}
           />
         }
       >
-        <div className="overflow-hidden rounded-md border border-console-line bg-console-surface shadow-console-1">
+        <div className="overflow-hidden rounded-md bg-console-surface">
           {rows.map((row) => {
             const gates = broadcastCan(row.status)
             return (
@@ -205,15 +202,55 @@ function BroadcastDetail({ broadcastId }: { broadcastId: string }) {
       onRetry={() => void broadcast.refetch()}
       skeleton={<LoadingState count={6} />}
     >
-      {broadcast.data ? (
+      {broadcast.data === undefined ? null : broadcast.data.status === "sent" ||
+        broadcast.data.status === "failed" ||
+        broadcast.data.status === "cancelled" ? (
+        <SentBroadcast broadcast={broadcast.data} />
+      ) : (
         // Keyed on the server's version: after a save or schedule the composer re-seeds from the
         // saved broadcast instead of keeping the pre-save draft it was mounted with.
         <BroadcastComposer
           key={broadcast.data.updatedAt ?? broadcast.data.createdAt}
           broadcast={broadcast.data}
         />
-      ) : null}
+      )}
     </StateGate>
+  )
+}
+
+/**
+ * A message that has gone out reads as the message, the way the app's announcement page does: what it said,
+ * then one line of when, to whom and how far it got. A disabled composer with Preview and Send a test asked a
+ * host to act on something that can no longer change.
+ */
+function SentBroadcast({ broadcast }: { broadcast: BroadcastDTO }) {
+  const { t } = useT("host-broadcasts")
+  const { t: te } = useT("enums")
+  const format = useConsoleFormat()
+  const at = broadcast.finishedAt ?? broadcast.startedAt ?? broadcast.createdAt
+  const facts = [
+    te(`broadcastStatus.${broadcast.status}`, { defaultValue: broadcast.status }),
+    format.dateTime(at),
+    broadcast.segment ? te(`broadcastSegment.${broadcast.segment.kind}`) : null,
+    broadcast.channels.map((channel) => te(`broadcastChannel.${channel}`)).join(", ") || null,
+    t("list.counts", {
+      sent: format.number(broadcast.sentCount),
+      recipients: format.number(broadcast.recipientCount),
+    }),
+  ].filter(Boolean)
+  return (
+    <article className="flex max-w-[672px] flex-col gap-token-3">
+      <p className="text-footnote text-console-ink-2">
+        {facts.join(" · ")}
+        {broadcast.failedCount > 0 ? (
+          <span className="font-semibold text-console-bloom-strong">
+            {` · ${t("list.failed", { count: broadcast.failedCount })}`}
+          </span>
+        ) : null}
+      </p>
+      <h2 className="text-title3 font-semibold text-console-ink">{broadcast.subject ?? t("list.untitled")}</h2>
+      {broadcast.bodyMd ? <MarkdownPreview source={broadcast.bodyMd} maxChars={MAX_BROADCAST_BODY} /> : null}
+    </article>
   )
 }
 

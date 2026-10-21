@@ -1,9 +1,10 @@
 import React, { useMemo } from "react"
 import { View } from "react-native"
-import type { HostPortfolioKpis, OrganizationDTO } from "@civfix/contract"
-import { headingLevel, makeThemedStyles } from "../../../theme"
-import { Text, iconMap, type LucideIcon } from "../../../typography"
-import { Avatar, MetaDot, PopoverMenu, Button } from "../../../primitives"
+import type { OrganizationDTO } from "@civfix/contract"
+import { makeThemedStyles } from "../../../theme"
+import { iconMap, type LucideIcon } from "../../../typography"
+import { Avatar, PopoverMenu, Button } from "../../../primitives"
+import { OrgLogo } from "../OrgLogo"
 import { useAuthState } from "../../../data"
 import { useT } from "../../../i18n"
 import type { DashboardScope } from "./dashboardModel"
@@ -13,25 +14,30 @@ const SCOPE_AVATAR = 20
 
 const SCOPE_MENU_SELF = "self"
 
-const HEADER_ROW_HEIGHT = 32
-
 const SCOPE_PILL_MAX_WIDTH = "60%"
 
-function avatarIcon(name: string, seed: string, photoUrl: string | null): LucideIcon {
-  return function ScopeAvatar() {
-    return <Avatar name={name} seed={seed} photoUrl={photoUrl} size={SCOPE_AVATAR} decorative />
+function scopeMarkIcon(name: string, seed: string, photoUrl: string | null, org: boolean): LucideIcon {
+  return function ScopeMark() {
+    return org ? (
+      <OrgLogo name={name} logoUrl={photoUrl} size={SCOPE_AVATAR} />
+    ) : (
+      <Avatar name={name} seed={seed} photoUrl={photoUrl} size={SCOPE_AVATAR} decorative />
+    )
   }
 }
 
 export interface DashboardHeaderProps {
   scope: DashboardScope
-  kpis: HostPortfolioKpis | null
   teaching: boolean
   scopeMenu: ScopeMenuState
   onCreate: () => void
 }
 
-export function DashboardHeader({ scope, kpis, teaching, scopeMenu, onCreate }: DashboardHeaderProps) {
+/**
+ * One line above the list: whose events these are (when you also host for an organization) and the way to
+ * add one. The page title is the toolbar's; a count of the list below it would only repeat the list.
+ */
+export function DashboardHeader({ scope, teaching, scopeMenu, onCreate }: DashboardHeaderProps) {
   const styles = useStyles()
   const { t } = useT("event-dashboard")
   const { user } = useAuthState()
@@ -40,60 +46,43 @@ export function DashboardHeader({ scope, kpis, teaching, scopeMenu, onCreate }: 
   const avatarName = scope.org ? scope.org.name : (user?.displayName ?? t("scope.you"))
   const avatarSeed = scope.org ? scope.org.id : (user?.id ?? SCOPE_MENU_SELF)
   const avatarPhoto = scope.org ? (scope.org.logoUrl ?? null) : (user?.avatarUrl ?? null)
-  // A new component type per render would remount the avatar image on every dashboard tick.
+  // A new component type per render would remount the mark's image on every dashboard tick.
   const scopeIcon = useMemo(
-    () => avatarIcon(avatarName, avatarSeed, avatarPhoto),
-    [avatarName, avatarSeed, avatarPhoto],
+    () => scopeMarkIcon(avatarName, avatarSeed, avatarPhoto, scope.org !== null),
+    [avatarName, avatarSeed, avatarPhoto, scope.org],
   )
+
+  if (!scope.selectorVisible && teaching) return null
 
   return (
     <View style={styles.header}>
-      <View style={styles.headerTop}>
-        <Text
-          variant="title2"
-          style={styles.headerTitle}
-          accessibilityRole="header"
-          {...headingLevel(1)}
-        >
-          {t("header.title")}
-        </Text>
-        {teaching ? null : (
-          <Button variant="secondary"
+      {scope.selectorVisible ? (
+        <View ref={scopeMenu.anchorRef} style={styles.scopeSlot}>
+          <Button
+            variant="secondary"
             size="compact"
-            icon={iconMap.Plus}
-            label={t("create.short")}
-            accessibilityLabel={
-              scope.org
-                ? t("create.a11y_org", { org: scope.org.name })
-                : t("create.a11y_personal")
-            }
-            onPress={onCreate}
+            menu
+            icon={scopeIcon}
+            label={scopeName}
+            accessibilityLabel={t("scope.a11y", { name: scopeName })}
+            onPress={scopeMenu.show}
           />
-        )}
-      </View>
-      <View style={styles.headerMeta}>
-        {scope.selectorVisible ? (
-          <View ref={scopeMenu.anchorRef} style={styles.scopeSlot}>
-            <Button variant="secondary"
-              size="compact"
-          menu
-              icon={scopeIcon}
-              label={scopeName}
-              accessibilityLabel={t("scope.a11y", { name: scopeName })}
-              onPress={scopeMenu.show}
-            />
-          </View>
-        ) : null}
-        {scope.selectorVisible && kpis ? <MetaDot /> : null}
-        {kpis ? (
-          <Text variant="caption" numberOfLines={1} style={styles.headerSummary}>
-            {t("header.summary", {
-              upcoming: kpis.upcomingEvents,
-              hosted: kpis.eventsHosted,
-            })}
-          </Text>
-        ) : null}
-      </View>
+        </View>
+      ) : (
+        <View style={styles.spacer} />
+      )}
+      {teaching ? null : (
+        <Button
+          variant="secondary"
+          size="compact"
+          icon={iconMap.Plus}
+          label={t("create.short")}
+          accessibilityLabel={
+            scope.org ? t("create.a11y_org", { org: scope.org.name }) : t("create.a11y_personal")
+          }
+          onPress={onCreate}
+        />
+      )}
     </View>
   )
 }
@@ -140,29 +129,16 @@ export function ScopeMenu({ scopeMenu, orgs, activeOrgId, onSelect }: ScopeMenuP
 
 const useStyles = makeThemedStyles((t) => ({
   header: {
-    gap: t.space["2"],
-  },
-  headerTop: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: t.space["3"],
-    minHeight: HEADER_ROW_HEIGHT,
-  },
-  headerTitle: {
-    flex: 1,
-    minWidth: 0,
-  },
-  headerMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["2"],
-    minHeight: HEADER_ROW_HEIGHT,
   },
   scopeSlot: {
     flexShrink: 1,
     maxWidth: SCOPE_PILL_MAX_WIDTH,
   },
-  headerSummary: {
-    flexShrink: 1,
+  spacer: {
+    flex: 1,
   },
 }))

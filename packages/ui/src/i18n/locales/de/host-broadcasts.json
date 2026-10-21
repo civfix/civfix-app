@@ -1,9 +1,9 @@
 {
   "state": {
-    "error_title": "Nachrichten sind nicht verfügbar",
-    "error_body": "Wir konnten diese Veranstaltung nicht laden. Prüfe deine Verbindung und versuche es erneut.",
-    "denied_title": "Keine Berechtigung zum Schreiben",
-    "denied_body": "Nur die Hosts der Veranstaltung können Teilnehmenden schreiben."
+    "error_title": "Event konnte nicht geladen werden",
+    "error_body": "Prüf deine Verbindung und versuch es nochmal.",
+    "denied_title": "Du kannst hier keine Ankündigungen senden",
+    "denied_body": "Nur die Gastgeber dieses Events können das."
   },
   "quick": {
     "caption": "Eine kurze Nachricht an die Leute bei deiner Veranstaltung. Nur in der App und als Push.",
@@ -27,7 +27,7 @@
     "channels_email_note": "Wird per E-Mail an alle Angemeldeten gesendet. In-App- und Push-Nachrichten findest du im Host-Dashboard."
   },
   "toast": {
-    "sent": "Deine Nachricht ist unterwegs.",
+    "sent": "Nachricht gesendet",
     "discarded": "Entwurf verworfen."
   },
   "error": {
@@ -42,14 +42,13 @@
     "title": "Diese Nachricht senden?",
     "subject": "Betreff: {{subject}}",
     "body": "Sie geht jetzt an {{audience}} - in der App und als Push. Sie lässt sich nicht zurückholen.",
-    "send": "Senden",
+    "send": "Nachricht senden",
     "cancel": "Zurück",
     "dismiss_a11y": "Sendebestätigung schließen"
   },
   "cancelled": "Nachricht abgebrochen",
   "list": {
     "title": "Nachrichten",
-    "hint": "civfix leitet deine Nachricht weiter. Du siehst nie die Adresse einer teilnehmenden Person, und alle können sich jederzeit abmelden.",
     "new": "Neue Nachricht",
     "untitled": "Nachricht ohne Betreff",
     "open": "{{subject}} öffnen",
@@ -57,8 +56,8 @@
     "counts": "{{sent}} von {{recipients}} gesendet",
     "failed_one": "{{count}} fehlgeschlagen",
     "failed_other": "{{count}} fehlgeschlagen",
-    "empty_title": "Noch keine Nachrichten",
-    "empty_body": "Schick den Angemeldeten ein Update, eine Erinnerung oder ein Dankeschön."
+    "empty_title": "Keine Nachrichten gesendet",
+    "empty_body": "Schick allen Angemeldeten ein Update oder eine Erinnerung. Sie können sich abmelden, und du siehst ihre Adresse nie."
   },
   "composer": {
     "subject": "Betreff",
@@ -90,7 +89,7 @@
     "error_body": "Schreibe die Nachricht.",
     "error_audience": "Wähle aus, wer das bekommt.",
     "error_channels": "Wähle mindestens einen Kanal.",
-    "save_before_send": "Speichere deine Änderungen, bevor du diese Nachricht sendest, testest oder planst.",
+    "save_before_send": "Vor dem Senden speichern: Senden, Testen und Planen nutzen die gespeicherte Nachricht.",
     "schedule_not_in_zone": "Diese Uhrzeit gibt es in {{zone}} wegen der Zeitumstellung nicht. Wähle eine andere.",
     "schedule_zone_hint": "Wird zu dieser Uhrzeit in der Zeitzone der Veranstaltung ({{zone}}) gesendet."
   },
@@ -101,7 +100,14 @@
     "waitlist": "Warteliste",
     "checked_in": "Eingecheckt",
     "not_checked_in": "Nicht eingecheckt",
-    "guests_only": "Nur Gäste"
+    "guests_only": "Nur Gäste",
+    "all_registered_hint": "Alle Angemeldeten, auch Gäste.",
+    "ticket_types_hint": "Wer die gewählten Tickettypen hat.",
+    "slots_hint": "Mitglieder in den gewählten Aufgaben (Gäste haben keine).",
+    "waitlist_hint": "Wer auf einen Platz wartet.",
+    "checked_in_hint": "Wer schon da ist.",
+    "not_checked_in_hint": "Angemeldete, die noch nicht da sind.",
+    "guests_only_hint": "Wer sich ohne Konto angemeldet hat."
   },
   "channel": {
     "inapp": "In der App",
@@ -113,7 +119,7 @@
     "in_flight": "Wird gesendet",
     "sent": "Gesendet",
     "failed": "Fehlgeschlagen",
-    "suppressed": "Unterdrückt",
+    "suppressed": "Nicht gesendet",
     "skipped": "Übersprungen"
   },
   "suppression": {
@@ -151,12 +157,12 @@
     "body": "Sie geht an {{count}} Personen und lässt sich nicht zurückholen.",
     "banner": "Ab dieser Nachricht kann sich jede empfangende Person von deinen Nachrichten abmelden.",
     "agreement": "Ich habe die Nachricht gelesen und möchte sie jetzt senden.",
-    "confirm": "Senden"
+    "confirm": "Nachricht senden"
   },
   "cancel_confirm": {
     "title": "Diese Nachricht abbrechen?",
     "body": "Was bereits gesendet wurde, bleibt gesendet.",
-    "banner": "Ausstehende Zustellungen werden gestoppt und als unterdrückt vermerkt.",
+    "banner": "Ausstehende Zustellungen werden gestoppt und als nicht gesendet markiert.",
     "confirm": "Nachricht abbrechen"
   },
   "announce": {
@@ -169,45 +175,46 @@
     "sent_when": "Gesendet vor {{when}}",
     "notified": "{{sent}} von {{total}} benachrichtigt",
     "failed": "{{failed}} fehlgeschlagen",
-    "delivery_line": "Gesendet an {{audience}} · {{notified}} benachrichtigt",
+    "delivery_line": "An {{audience}} gesendet. {{notified}} benachrichtigt.",
     "open_event": "Veranstaltung öffnen",
-    "empty": "Noch keine Ankündigungen.",
+    "empty": "Noch keine Ankündigungen",
     "retry": "Erneut versuchen",
     "show_more": "Mehr anzeigen",
     "loading_more": "Wird geladen…",
     "list_error_title": "Ankündigungen konnten nicht geladen werden",
-    "list_error_body": "civfix war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+    "list_error_body": "Prüf deine Verbindung und versuch es nochmal.",
     "detail_error_title": "Ankündigung nicht verfügbar",
     "detail_error_body": "Diese Ankündigung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
     "sent_section": "Deine Ankündigungen",
-    "caption": "Eine kurze Mitteilung an deine Veranstaltung. Sie geht per E-Mail und Benachrichtigung raus und bleibt für alle auf der Veranstaltungsseite stehen.",
-    "title_label": "Titel",
-    "title_placeholder": "Titel (optional)",
+    "title_label": "Titel (optional)",
     "body_label": "Nachricht",
-    "body_placeholder": "Schreibe deine Ankündigung…",
     "body_counter": "{{used}} / {{max}}",
-    "markdown_hint": "Du kannst **fett**, *kursiv*, Links und Listen verwenden.",
+    "markdown_hint": "Fett, kursiv, Links und Listen funktionieren.",
     "preview": "Vorschau",
     "edit": "Bearbeiten",
     "preview_on_a11y": "Vorschau der Ankündigung ansehen",
     "preview_off_a11y": "Zurück zum Bearbeiten der Ankündigung",
     "preview_empty": "Noch nichts für die Vorschau.",
-    "audience_label": "Benachrichtigen",
+    "audience_label": "Wer es bekommt",
     "no_slots": "Diese Veranstaltung hat keine Schichten zur Auswahl.",
-    "count": "{{total}} Personen",
-    "count_loading": "Wird gezählt…",
-    "count_unknown": "Anzahl nicht verfügbar",
     "send": "Ankündigung senden",
-    "send_to": "An {{total}} Personen senden",
-    "sent_toast": "Ankündigung gesendet.",
-    "channels_note": "Geht sofort per E-Mail, Push und in der App raus. Das lässt sich nicht zurücknehmen.",
-    "nobody_note": "Noch niemand zu benachrichtigen - sie erscheint trotzdem auf der Veranstaltungsseite.",
-    "error_rate_limited": "Das Tageslimit für Ankündigungen ist erreicht - nutze den Gruppenchat zum Weiterreden.",
+    "channels_note": "Geht sofort per E-Mail, Push und in der App raus und bleibt auf der Event-Seite. Du kannst sie nicht zurücknehmen.",
+    "nobody_note": "Noch niemand zu benachrichtigen. Sie erscheint trotzdem auf der Event-Seite.",
+    "error_rate_limited": "Tageslimit für Ankündigungen erreicht. Nutze den Event-Chat für laufende Updates.",
     "error_forbidden": "Du darfst für diese Veranstaltung nichts ankündigen.",
     "error_conflict": "Diese Veranstaltung nimmt keine Ankündigungen mehr an.",
-    "error_validation": "Prüfe bitte Titel, Nachricht und Links.",
+    "error_validation": "Prüf Titel, Nachricht und Links.",
     "error_held": "Diese Ankündigung wurde zur Prüfung zurückgehalten.",
-    "error_generic": "Deine Ankündigung konnte nicht gesendet werden. Versuche es erneut.",
-    "see_all_open": "Alle Ankündigungen"
+    "error_generic": "Die Ankündigung wurde nicht gesendet. Versuch es nochmal.",
+    "see_all_open": "Alle Ankündigungen",
+    "preview_label": "Vorschau",
+    "empty_body": "Gesendete Ankündigungen erscheinen hier und auf der Event-Seite.",
+    "byline_line": "{{name}}, vor {{when}}",
+    "missing_message": "Zum Senden fehlt noch eine Nachricht.",
+    "count_unavailable_note": "Die Empfänger konnten nicht gezählt werden. Die Nachricht geht trotzdem an alle in dieser Gruppe.",
+    "count_one": "{{count}} Person",
+    "count_other": "{{count}} Personen",
+    "send_to_one": "An {{count}} Person senden",
+    "send_to_other": "An {{count}} Personen senden"
   }
 }

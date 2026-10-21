@@ -1,20 +1,16 @@
 import React, { useCallback, useMemo, useState } from "react"
-import { Pressable, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { MAX_ANNOUNCEMENT_BODY, MAX_ANNOUNCEMENT_TITLE, appErrorCode } from "@civfix/contract"
-import { TextInput } from "../../primitives/TextInput"
+import { makeThemedStyles } from "../../theme"
+import { Text } from "../../typography"
 import {
-  focusRingProps,
-  makeThemedStyles,
-  hitSlopToTarget,
-  MIN_TOUCH_TARGET,
-  useTheme,
-  webCursor,
-  webHover,
-  webInputReset,
-  inputFocusedStyle,
-} from "../../theme"
-import { Icon, Text, iconMap } from "../../typography"
-import { FilterChip, Button, useToast } from "../../primitives"
+  Button,
+  ChoiceField,
+  FilterChip,
+  KeyboardPinnedFooter,
+  KeyboardPinnedSurface,
+  TextField,
+} from "../../primitives"
 import { Markdown } from "../../primitives/Markdown"
 import { useAuthState, useCleanup } from "../../data"
 import { useDebouncedValue } from "../../data/hooks/useDebouncedValue"
@@ -29,7 +25,6 @@ import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
 import { HostBodyState } from "./HostBodyState"
 import {
-  AUDIENCE_ICONS,
   AUDIENCE_OPTIONS,
   announcementErrorKey,
   announcementReady,
@@ -39,22 +34,11 @@ import {
   type AnnouncementAudienceKindOption,
 } from "./announcementModel"
 
-
-const TOGGLE_MIN_HEIGHT = 24
-
-const COMPOSER_MIN_HEIGHT = 140
-
-const TOGGLE_SLOP_Y = hitSlopToTarget(TOGGLE_MIN_HEIGHT)
-
-const TOGGLE_HIT_SLOP = { top: TOGGLE_SLOP_Y, bottom: TOGGLE_SLOP_Y }
-
 export function HostAnnounceBody({ id }: { id: string }) {
   const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("host-broadcasts")
   const { t: tEnums } = useT("enums")
   const { ScrollView } = useScrollHost()
-  const toast = useToast()
 
   const cleanup = useCleanup(id)
   const create = useCreateAnnouncement(id)
@@ -65,7 +49,6 @@ export function HostAnnounceBody({ id }: { id: string }) {
   const [slotIds, setSlotIds] = useState<readonly string[]>([])
   const [preview, setPreview] = useState(false)
   const [errorText, setErrorText] = useState<string | null>(null)
-  const [focusedField, setFocusedField] = useState<"title" | "body" | null>(null)
 
   const slots = cleanup.data?.slots ?? []
   const viewerId = useAuthState().user?.id ?? null
@@ -91,7 +74,6 @@ export function HostAnnounceBody({ id }: { id: string }) {
       },
       {
         onSuccess: (announcement) => {
-          toast.show(t("announce.sent_toast"), { variant: "success" })
           useNavStore.getState().back()
           useNavStore
             .getState()
@@ -100,7 +82,7 @@ export function HostAnnounceBody({ id }: { id: string }) {
         onError: (err) => setErrorText(t(announcementErrorKey(appErrorCode(err)))),
       },
     )
-  }, [audience, body, canBroadcast, create, id, ready, t, title, toast])
+  }, [audience, body, canBroadcast, create, id, ready, t, title])
 
   const toggleSlot = useCallback((slotId: string) => {
     setSlotIds((current) =>
@@ -111,203 +93,155 @@ export function HostAnnounceBody({ id }: { id: string }) {
   }, [])
 
   if (cleanup.isError) {
-    return <HostBodyState state="error" t={t} />
+    return <HostBodyState state="error" t={t} onRetry={() => void cleanup.refetch()} />
   }
 
   if (cleanup.data && !canBroadcast) {
-    return <HostBodyState state="denied" t={t} />
+    return <HostBodyState state="denied" t={t} eventId={id} />
   }
 
   const count = recipients.data?.recipientCount ?? null
-  const countLabel = recipients.isError
-    ? t("announce.count_unknown")
-    : count === null
-      ? t("announce.count_loading")
-      : t("announce.count", { total: count })
-  const sendLabel =
-    count === null ? t("announce.send") : t("announce.send_to", { total: count })
+  const sendLabel = count === null ? t("announce.send") : t("announce.send_to", { count })
+  // Check-in audiences mean nothing until people can arrive, so they are offered from the start time on.
+  const started = cleanup.data ? Date.parse(cleanup.data.scheduledAt) <= Date.now() : false
+  const audienceOptions = AUDIENCE_OPTIONS.filter(
+    (option) =>
+      (started || (option !== "checked_in" && option !== "not_checked_in")) &&
+      (option !== "slots" || slots.length > 1),
+  ).map((option) => ({
+    key: option,
+    label: tEnums(`broadcastSegment.${option}`),
+    ...(option === audienceKind && count !== null ? { sub: t("announce.count", { count }) } : {}),
+  }))
 
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      <Text variant="caption" style={styles.caption}>{t("announce.caption")}</Text>
-
-      <View style={styles.field}>
-        <Text variant="footnoteStrong" style={styles.label}>{t("announce.title_label")}</Text>
-        <TextInput
+    <KeyboardPinnedSurface style={styles.fill}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <TextField
+          label={t("announce.title_label")}
           value={title}
           onChangeText={(next) => setTitle(next.slice(0, MAX_ANNOUNCEMENT_TITLE))}
           editable={!create.isPending}
           maxLength={MAX_ANNOUNCEMENT_TITLE}
-          placeholder={t("announce.title_placeholder")}
-          placeholderTextColor={th.colors.text3}
-          accessibilityLabel={t("announce.title_label")}
-          onFocus={() => setFocusedField("title")}
-          onBlur={() => setFocusedField(null)}
-          style={[
-            webInputReset,
-            styles.input,
-            focusedField === "title" ? inputFocusedStyle(th) : null,
-          ]}
         />
-      </View>
 
-      <View style={styles.field}>
-        <View style={styles.labelRow}>
-          <Text variant="footnoteStrong" style={styles.label}>{t("announce.body_label")}</Text>
-          <Pressable
-            onPress={() => setPreview((value) => !value)}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: preview }}
-            accessibilityLabel={
-              preview ? t("announce.preview_off_a11y") : t("announce.preview_on_a11y")
-            }
-            hitSlop={TOGGLE_HIT_SLOP}
-            {...focusRingProps}
-            style={(state) => [
-              styles.toggle,
-              webCursor(),
-              webHover(state) ? styles.toggleHovered : null,
-            ]}
-          >
-            <Text variant="captionStrong" style={styles.toggleText}>
-              {preview ? t("announce.edit") : t("announce.preview")}
-            </Text>
-          </Pressable>
-        </View>
         {preview ? (
-          <View style={styles.previewBox}>
-            {body.trim().length > 0 ? (
-              <Markdown source={body} />
-            ) : (
-              <Text variant="caption" style={styles.caption}>{t("announce.preview_empty")}</Text>
-            )}
+          <View style={styles.field}>
+            <View style={styles.labelRow}>
+              <Text variant="footnoteStrong" style={styles.label}>{t("announce.preview_label")}</Text>
+              <Button
+                variant="tertiary"
+                size="compact"
+                edge="end"
+                label={t("announce.edit")}
+                accessibilityLabel={t("announce.preview_off_a11y")}
+                onPress={() => setPreview(false)}
+              />
+            </View>
+            <View style={styles.previewBox}>
+              {title.trim().length > 0 ? <Text variant="headline">{title.trim()}</Text> : null}
+              {body.trim().length > 0 ? (
+                <Markdown source={body} />
+              ) : (
+                <Text variant="footnote" style={styles.caption}>{t("announce.preview_empty")}</Text>
+              )}
+            </View>
           </View>
         ) : (
-          <TextInput
-            value={body}
-            onChangeText={(next) => setBody(next.slice(0, MAX_ANNOUNCEMENT_BODY))}
-            editable={!create.isPending}
-            maxLength={MAX_ANNOUNCEMENT_BODY}
-            multiline
-            placeholder={t("announce.body_placeholder")}
-            placeholderTextColor={th.colors.text3}
-            accessibilityLabel={t("announce.body_label")}
-            onFocus={() => setFocusedField("body")}
-            onBlur={() => setFocusedField(null)}
-            style={[
-              webInputReset,
-              styles.input,
-              styles.inputMultiline,
-              focusedField === "body" ? inputFocusedStyle(th) : null,
-            ]}
-          />
-        )}
-        <View style={styles.labelRow}>
-          <Text variant="caption" style={styles.caption}>{t("announce.markdown_hint")}</Text>
-          {bodyCounterVisible(body.length) ? (
-            <Text variant="caption" style={styles.caption}>
-              {t("announce.body_counter", { used: body.length, max: MAX_ANNOUNCEMENT_BODY })}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      <View style={styles.field}>
-        <Text variant="footnoteStrong" style={styles.label}>{t("announce.audience_label")}</Text>
-        <View
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t("announce.audience_label")}
-          style={styles.options}
-        >
-          {AUDIENCE_OPTIONS.map((option) => {
-            const selected = option === audienceKind
-            return (
-              <Pressable
-                key={option}
-                onPress={() => setAudienceKind(option)}
-                disabled={create.isPending}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected, disabled: create.isPending }}
-                accessibilityLabel={tEnums(`broadcastSegment.${option}`)}
-                {...focusRingProps}
-                style={(state) => [
-                  styles.option,
-                  webCursor(),
-                  webHover(state) ? styles.optionHovered : null,
-                  selected ? styles.optionSelected : null,
-                ]}
-              >
-                <Icon
-                  icon={iconMap[AUDIENCE_ICONS[option]]}
-                  size="sm"
-                  color={selected ? th.colors.text : th.colors.text2}
+          <View style={styles.field}>
+            <TextField
+              label={t("announce.body_label")}
+              helper={t("announce.markdown_hint")}
+              value={body}
+              onChangeText={(next) => setBody(next.slice(0, MAX_ANNOUNCEMENT_BODY))}
+              editable={!create.isPending}
+              maxLength={MAX_ANNOUNCEMENT_BODY}
+              multiline
+            />
+            <View style={styles.labelRow}>
+              {body.trim().length > 0 ? (
+                <Button
+                  variant="tertiary"
+                  size="compact"
+                  edge="start"
+                  label={t("announce.preview")}
+                  accessibilityLabel={t("announce.preview_on_a11y")}
+                  onPress={() => setPreview(true)}
                 />
-                <Text variant="footnoteStrong" style={[styles.optionText, selected ? styles.optionTextSelected : null]}>
-                  {tEnums(`broadcastSegment.${option}`)}
+              ) : null}
+              {bodyCounterVisible(body.length) ? (
+                <Text variant="footnote" style={styles.caption}>
+                  {t("announce.body_counter", { used: body.length, max: MAX_ANNOUNCEMENT_BODY })}
                 </Text>
-                {selected ? (
-                  <Text variant="caption" numberOfLines={1}>
-                    {countLabel}
-                  </Text>
-                ) : null}
-              </Pressable>
-            )
-          })}
-        </View>
+              ) : null}
+            </View>
+          </View>
+        )}
+
+        <ChoiceField
+          label={t("announce.audience_label")}
+          options={audienceOptions}
+          value={audienceKind}
+          onChange={setAudienceKind}
+          disabled={create.isPending}
+        />
 
         {audienceKind === "slots" ? (
           <View style={styles.slots}>
-            {slots.length === 0 ? (
-              <Text variant="caption">{t("announce.no_slots")}</Text>
-            ) : (
-              slots.map((slot) => (
-                <FilterChip
-                  key={slot.id}
-                  label={slot.title}
-                  selected={slotIds.includes(slot.id)}
-                  selection="multiple"
-                  onPress={() => toggleSlot(slot.id)}
-                />
-              ))
-            )}
+            {slots.map((slot) => (
+              <FilterChip
+                key={slot.id}
+                label={slot.title}
+                selected={slotIds.includes(slot.id)}
+                selection="multiple"
+                onPress={() => toggleSlot(slot.id)}
+              />
+            ))}
           </View>
         ) : null}
-      </View>
+      </ScrollView>
 
-      {errorText ? (
-        <Text variant="captionStrong" style={styles.error} accessibilityRole="alert">
-          {errorText}
-        </Text>
-      ) : null}
-
-      <Button
-        label={sendLabel}
-        icon={iconMap.Megaphone}
-        onPress={submit}
-        loading={create.isPending}
-        disabled={!ready || !canBroadcast}
-      />
-      <Text variant="caption" style={styles.caption}>
-        {count === 0 ? t("announce.nobody_note") : t("announce.channels_note")}
-      </Text>
-    </ScrollView>
+      <KeyboardPinnedFooter style={styles.footer}>
+        {/* The line over Send always says why it is waiting or what it will do: an unknown count never holds
+            a ready announcement back, it only changes what the line says. */}
+        {errorText ? (
+          <Text variant="footnote" style={styles.error} accessibilityRole="alert">
+            {errorText}
+          </Text>
+        ) : (
+          <Text variant="footnote" style={styles.caption} accessibilityLiveRegion="polite">
+            {!announcementReady(body)
+              ? t("announce.missing_message")
+              : recipients.isError
+                ? t("announce.count_unavailable_note")
+                : count === 0
+                  ? t("announce.nobody_note")
+                  : t("announce.channels_note")}
+          </Text>
+        )}
+        <Button label={sendLabel} onPress={submit} loading={create.isPending} disabled={!ready || !canBroadcast} />
+      </KeyboardPinnedFooter>
+    </KeyboardPinnedSurface>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  fill: {
+    flex: 1,
+  },
   scroll: {
     flex: 1,
   },
   content: {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["2"],
-    paddingBottom: t.space["10"],
-    gap: t.space["4"],
+    paddingTop: t.space["4"],
+    paddingBottom: t.space["8"],
+    gap: t.space["5"],
   },
   field: {
     gap: t.space["2"],
@@ -319,78 +253,33 @@ const useStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
   },
   label: {
-    color: t.colors.text,
+    color: t.colors.text2,
   },
   caption: {
-    color: t.colors.text3,
+    color: t.colors.text2,
   },
-  input: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["3"],
-    paddingVertical: t.space["2"],
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
-    ...t.type.body,
-    color: t.colors.text,
-  },
-  inputMultiline: {
-    minHeight: COMPOSER_MIN_HEIGHT,
-    textAlignVertical: "top",
-  },
+  // The preview shows the announcement as people going read it: title, then the formatted message.
   previewBox: {
-    minHeight: COMPOSER_MIN_HEIGHT,
-    padding: t.space["3"],
-    borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.fill,
-  },
-  toggle: {
-    minHeight: TOGGLE_MIN_HEIGHT,
-    justifyContent: "center",
-    paddingHorizontal: t.space["2"],
-    borderRadius: t.radius.sm,
-  },
-  toggleHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  toggleText: {
-    color: t.colors.text,
-  },
-  options: {
-    gap: t.space["1"],
-  },
-  option: {
-    flexDirection: "row",
-    alignItems: "center",
     gap: t.space["2"],
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["3"],
+    padding: t.space["4"],
     borderRadius: t.radius.md,
-    borderWidth: 1.5,
-    borderColor: t.colors.separator,
+    borderWidth: 1,
+    borderColor: t.colors.outline,
     backgroundColor: t.colors.surface,
-  },
-  optionHovered: {
-    backgroundColor: t.colors.fill,
-  },
-  optionSelected: {
-    borderColor: t.colors.action,
-  },
-  optionText: {
-    flex: 1,
-    minWidth: 0,
-    color: t.colors.text,
-  },
-  optionTextSelected: {
-    color: t.colors.text,
   },
   slots: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: t.space["2"],
+  },
+  footer: {
+    gap: t.space["2"],
+    paddingHorizontal: t.space["4"],
+    paddingTop: t.space["3"],
+    paddingBottom: t.space["4"],
+    backgroundColor: t.colors.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: t.colors.separator,
   },
   error: {
     color: t.colors.danger,

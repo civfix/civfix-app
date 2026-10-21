@@ -136,8 +136,8 @@ export function RichTextEditor({
     <div className={cn("flex flex-col gap-token-2", className)}>
       <div
         className={cn(
-          "overflow-hidden rounded-xs border bg-console-surface",
-          invalid ? "border-console-bloom-strong" : "border-console-line",
+          "overflow-hidden rounded-sm border bg-console-surface focus-within:border-action focus-within:shadow-[inset_0_0_0_1px_var(--action)]",
+          invalid ? "border-danger" : "border-console-line-strong",
         )}
       >
         <RichTextToolbar onCommand={runCommand} disabled={disabled} />
@@ -153,35 +153,29 @@ export function RichTextEditor({
           aria-describedby={describedBy ? `${describedBy} ${counterId}` : counterId}
           onKeyDown={onKeyDown}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full resize-y bg-console-surface px-token-3 py-token-2 font-mono text-footnote leading-normal text-console-ink placeholder:text-console-ink-3 focus-visible:outline-none focus-visible:shadow-console-ring"
+          className="w-full resize-y bg-console-surface px-token-3 py-token-2 text-body leading-normal text-console-ink placeholder:text-console-ink-3 focus-visible:outline-none"
         />
       </div>
       {linkError ? (
-        <p role="alert" className="text-caption font-normal text-console-bloom-strong">
+        <p role="alert" className="text-footnote font-normal text-danger">
           {linkError}
         </p>
       ) : null}
-      <div className="flex items-baseline justify-between gap-token-2">
-        <p className="text-caption font-semibold text-console-ink-3">
-          {t("editor.preview")}
-        </p>
-        <span
-          aria-hidden
-          className="text-caption text-console-ink-3 [font-feature-settings:'tnum']"
-        >
-          {remaining}
-        </span>
-        <span id={counterId} className="sr-only">
-          {t("editor.remaining", { count: remaining })}
-        </span>
-      </div>
-      <div className="rounded-xs border border-console-line bg-console-tint px-token-3 py-token-3">
-        {value.trim().length === 0 ? (
-          <p className="text-footnote text-console-ink-3">{t("editor.preview_empty")}</p>
-        ) : (
-          <MarkdownPreview source={value} maxChars={maxChars} />
-        )}
-      </div>
+      {/* The count reads "0/8000" right under the field; the preview appears once there is something to show. */}
+      <p aria-hidden className="text-right text-caption text-console-ink-3 [font-feature-settings:'tnum']">
+        {`${value.length}/${maxChars}`}
+      </p>
+      <span id={counterId} className="sr-only">
+        {t("editor.remaining", { count: remaining })}
+      </span>
+      {value.trim().length > 0 ? (
+        <div className="flex flex-col gap-token-1">
+          <p className="text-footnote font-semibold text-console-ink">{t("editor.preview")}</p>
+          <div className="rounded-sm bg-console-surface-alt px-token-3 py-token-3">
+            <MarkdownPreview source={value} maxChars={maxChars} />
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

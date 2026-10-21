@@ -5,7 +5,7 @@
     "registration": "Inscripción",
     "attendance": "Asistencia",
     "messaging": "Mensajes",
-    "page": "Página de inscripción"
+    "page": "Página de registro"
   },
   "range": {
     "label": "Periodo",
@@ -27,7 +27,7 @@
     "checked_in_of": "{{checkedIn}} de {{signups}}",
     "hours": "Horas de voluntariado",
     "hours_people": "{{people}} personas",
-    "donation_clicks": "Clics en donación",
+    "donation_clicks": "Aperturas del enlace de donación",
     "checked_in_held": "{{checkIns}} de {{registered}} · {{count}} eventos celebrados",
     "events_held": "Eventos celebrados",
     "reports_linked": "Reportes vinculados"
@@ -41,7 +41,7 @@
   },
   "suppressed": {
     "explain": "Oculto porque en este grupo hay menos de {{k}} personas.",
-    "note": "Los grupos de menos de {{k}} personas se ocultan. Una celda en blanco no es un cero.",
+    "note": "Los grupos de menos de {{k}} personas no se muestran, para proteger su privacidad.",
     "panel": "Este desglose está oculto porque los grupos tienen menos de {{k}} personas.",
     "point": "Oculto (grupo demasiado pequeño)"
   },
@@ -55,7 +55,8 @@
     "cancelled": "Canceladas",
     "breakdowns": "Desgloses",
     "by_ticket_type": "Por tipo de entrada",
-    "by_audience": "Miembros e invitados"
+    "by_audience": "Miembros e invitados",
+    "empty": "No hay inscripciones en este periodo."
   },
   "attendance": {
     "arrivals": "Cuándo llegó la gente",
@@ -71,7 +72,10 @@
     "by_slot": "Por turno",
     "offset_start": "inicio",
     "offset_before": "−{{hours}} h",
-    "offset_after": "+{{hours}} h"
+    "offset_after": "+{{hours}} h",
+    "empty": "Nadie ha registrado su llegada todavía.",
+    "check_in_line": "{{rate}} registraron llegada",
+    "no_show_line": "{{rate}} no vinieron"
   },
   "messaging": {
     "totals": "Mensajes",
@@ -82,22 +86,29 @@
     "by_channel_a11y": "Enviados, fallidos y suprimidos por canal",
     "sent": "Enviados",
     "failed": "Fallidos",
-    "suppressed": "Suprimidos",
+    "suppressed": "No enviado",
     "over_time": "Envíos a lo largo del tiempo",
     "over_time_a11y": "Envíos por día",
     "sends": "Envíos",
-    "broadcasts_sent": "Mensajes enviados"
+    "broadcasts_sent": "Mensajes enviados",
+    "empty": "Todavía no se enviaron mensajes.",
+    "sent_line_one": "{{count}} mensaje enviado",
+    "sent_line_other": "{{count}} mensajes enviados",
+    "recipients_line_one": "a {{count}} persona",
+    "recipients_line_other": "a {{count}} personas",
+    "unsubscribes_line_one": "{{count}} canceló la suscripción",
+    "unsubscribes_line_other": "{{count}} cancelaron la suscripción"
   },
   "page": {
     "views": "Visitas a la página",
     "views_a11y": "Visitas diarias a la página de inscripción",
     "by_source": "De dónde llegaron las visitas",
-    "donation_clicks": "Clics en donar",
-    "title": "Analíticas del evento",
+    "donation_clicks": "Aperturas del enlace de donación",
+    "title": "Analíticas",
     "updated": "Actualizado hace {{when}}",
     "updated_just_now": "Actualizado ahora mismo",
     "signups_section": "Inscripciones",
-    "signups_empty": "Todavía no hay inscripciones en este tramo.",
+    "signups_empty": "No hay inscripciones en este periodo.",
     "funnel_section": "De la inscripción a las horas",
     "funnel_empty": "El embudo se completa a medida que avanza el evento.",
     "sources_section": "De dónde vinieron las inscripciones",
@@ -108,9 +119,9 @@
     "event_day_pre": "En directo durante tu evento: los registros de entrada aparecen aquí según vayas escaneando.",
     "arrivals_empty": "No se registraron llegadas.",
     "checked_in_count": "{{checkedIn}} registrados",
-    "no_show_count": "{{noShow}} no vinieron",
+    "no_show_count": "{{noShow}} ausencias",
     "walkup_count": "{{walkUps}} sin inscripción previa",
-    "impact_section": "Impacto y seguimiento",
+    "impact_section": "Horas y seguimiento",
     "hours_total": "{{hours}} horas de voluntariado",
     "hours_distribution": "Horas por voluntario",
     "hours_empty": "Todavía no se han registrado horas.",
@@ -119,7 +130,7 @@
     "posts_line_one": "{{count}} publicación sobre este evento",
     "posts_line_other": "{{count}} publicaciones sobre este evento",
     "donations_line": "{{clicks}} clics en el enlace de donación",
-    "comparison_section": "Frente a tus eventos anteriores",
+    "comparison_section": "Comparado con tus eventos anteriores",
     "comparison_caption": "Comparado con la mediana de tus últimos {{events}} eventos completados.",
     "comparison_signups": "Inscripciones",
     "comparison_check_in_rate": "Tasa de asistencia",
@@ -135,7 +146,8 @@
     "by_event_a11y": "{{name}}, {{value}} inscripciones. Abrir las analíticas de este evento.",
     "by_event_unknown_a11y": "{{name}}, inscripciones no disponibles. Abrir las analíticas de este evento.",
     "capacity_line": "{{signups}} de {{capacity}} plazas",
-    "sources_caption": "El {{rate}} % de {{views}} visitas a la página se inscribió"
+    "sources_caption": "El {{rate}} % de {{views}} visitas a la página se inscribió",
+    "views_empty": "No hay visitas en este periodo."
   },
   "csv": {
     "title": "{{event}} · {{tab}}",
@@ -155,22 +167,22 @@
     "channel": "Canal",
     "sent": "Enviados",
     "failed": "Fallidos",
-    "suppressed": "Suprimidos",
+    "suppressed": "No enviado",
     "page_views": "Visitas a la página"
   },
   "card": {
     "title": "Analíticas",
     "view_full": "Ver todas las analíticas",
     "retry": "Reintentar",
-    "error_title": "No hay datos disponibles",
-    "error_body": "No pudimos cargar tus analíticas. Todo lo demás sigue funcionando.",
+    "error_title": "No se pudieron cargar las estadísticas",
+    "error_body": "Revisa tu conexión e inténtalo de nuevo. El resto de la página funciona.",
     "carousel_a11y": "Paneles de analíticas",
     "panel_a11y": "Panel {{index}} de {{total}}, {{name}}",
     "previous_a11y": "Panel anterior",
     "next_a11y": "Panel siguiente",
     "panel_signups": "Inscripciones",
     "panel_checkins": "Registros de entrada",
-    "panel_impact": "Impacto",
+    "panel_impact": "Reportes vinculados",
     "signups_caption": "Inscripciones en {{events}} eventos",
     "signups_spark_a11y": "Inscripciones por día",
     "signups_empty": "Sin inscripciones en los últimos 30 días",
@@ -190,15 +202,35 @@
     "impact_posts": "{{n}} publicaciones sobre tus eventos"
   },
   "state": {
-    "denied_title": "No eres anfitrión aquí",
-    "denied_body": "Solo los anfitriones y el equipo del evento pueden ver sus analíticas.",
+    "denied_title": "No puedes ver las estadísticas de este evento",
+    "denied_body": "Solo sus anfitriones y su equipo pueden.",
     "error_title": "Analíticas no disponibles",
-    "error_body": "No pudimos cargar las analíticas de este evento. Revisa tu conexión e inténtalo de nuevo."
+    "error_body": "Revisa tu conexión e inténtalo de nuevo."
   },
   "filter": {
     "all_events": "Todos los eventos",
     "event_a11y": "Evento: {{name}}",
     "more_events": "Mostrar más eventos",
     "loading_more": "Cargando más eventos…"
+  },
+  "summary": {
+    "checked_in": "{{rate}} % registró su entrada",
+    "checked_in_of": "{{checkedIn}} de {{signups}} entraron ({{rate}} %)",
+    "after_event": "La entrada y las horas aparecen después del evento.",
+    "signups_hidden": "Menos de {{k}} inscritos",
+    "checked_in_count": "{{checkedIn}} de {{signups}} registraron llegada",
+    "nothing_range": "Nada en este periodo todavía: sin inscripciones, eventos ni horas.",
+    "signups_one": "{{count}} apuntado",
+    "signups_other": "{{count}} apuntados",
+    "held_one": "{{count}} evento realizado",
+    "held_other": "{{count}} eventos realizados",
+    "hours_one": "{{hours}} horas de {{count}} persona",
+    "hours_other": "{{hours}} horas de {{count}} personas",
+    "reports_one": "{{count}} reporte vinculado",
+    "reports_other": "{{count}} reportes vinculados",
+    "page_views_one": "{{count}} visita",
+    "page_views_other": "{{count}} visitas",
+    "donations_one": "{{count}} apertura del enlace de donación",
+    "donations_other": "{{count}} aperturas del enlace de donación"
   }
 }

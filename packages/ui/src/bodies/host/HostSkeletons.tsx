@@ -82,30 +82,6 @@ export function RowsSkeleton({ rows = 3, leading = true }: RowsSkeletonProps) {
   )
 }
 
-export function NextUpSkeleton() {
-  const styles = useStyles()
-  return (
-    <SectionCard>
-      <SkeletonGroup style={styles.nextUp}>
-        <View style={styles.headRow}>
-          <SkeletonBlock
-            width={LIST_TILE_HEIGHT}
-            height={LIST_TILE_HEIGHT}
-            radius={radiusScale.sm}
-          />
-          <View style={styles.rowCopy}>
-            <SkeletonText width="62%" height={12} />
-            <SkeletonText width="44%" height={10} />
-          </View>
-        </View>
-        <SkeletonBlock width="100%" height={METER_HEIGHT} radius={METER_HEIGHT / 2} />
-        <SkeletonText width="40%" height={10} />
-        <SkeletonBlock width="100%" height={CTA_HEIGHT} radius={radiusScale.pill} />
-      </SkeletonGroup>
-    </SectionCard>
-  )
-}
-
 export function ImpactSkeleton() {
   const styles = useStyles()
   return (

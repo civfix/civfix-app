@@ -36,7 +36,7 @@ export class ConsoleErrorBoundary extends React.Component<
         role="alert"
         className="flex min-h-screen flex-col items-center justify-center gap-token-3 bg-console-canvas px-token-5 text-center"
       >
-        <p className="font-display text-title3 font-bold text-console-ink">
+        <p className="text-headline font-semibold text-console-ink">
           {this.props.title}
         </p>
         <p className="max-w-md text-footnote text-console-ink-2">{this.props.body}</p>
