@@ -210,8 +210,9 @@ describe("MembersScreen invite drawer", () => {
     await user.click(await screen.findByRole("button", { name: /invite\.action/ }))
 
     const drawer = await screen.findByRole("dialog", { name: "invite.title" })
-    await user.type(within(drawer).getByLabelText("invite.handle"), "@rosa")
-    await user.selectOptions(within(drawer).getByLabelText("invite.role"), "admin")
+    await user.type(within(drawer).getByLabelText("invite.identifier"), "@rosa")
+    expect(within(drawer).queryByText(/invite\.email_hint/)).toBeNull()
+    await user.click(within(drawer).getByRole("radio", { name: /organizationMemberRole\.admin/ }))
     await user.click(within(drawer).getByRole("button", { name: "invite.send" }))
 
     await waitFor(() =>
@@ -227,14 +228,13 @@ describe("MembersScreen invite drawer", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "invite.title" })).toBeNull())
   })
 
-  it("switching to an email invite explains the emailed link and its expiry", async () => {
+  it("typing an email address explains the emailed link and its expiry", async () => {
     const user = userEvent.setup()
     renderMembers([OWNER_ROW])
     await user.click(await screen.findByRole("button", { name: /invite\.action/ }))
     const drawer = await screen.findByRole("dialog", { name: "invite.title" })
-    await user.click(within(drawer).getByRole("button", { name: "invite.by_email" }))
+    await user.type(within(drawer).getByLabelText("invite.identifier"), "sam@example.org")
     expect(within(drawer).getByText("invite.email_hint(days=14)")).toBeTruthy()
-    expect(within(drawer).getByLabelText("invite.email").getAttribute("type")).toBe("email")
   })
 
   it("shows the pending invite it created, stays open, and the list below picks it up", async () => {
@@ -248,8 +248,7 @@ describe("MembersScreen invite drawer", () => {
 
     await user.click(screen.getByRole("button", { name: /invite\.action/ }))
     const drawer = await screen.findByRole("dialog", { name: "invite.title" })
-    await user.click(within(drawer).getByRole("button", { name: "invite.by_email" }))
-    await user.type(within(drawer).getByLabelText("invite.email"), "sam@example.org")
+    await user.type(within(drawer).getByLabelText("invite.identifier"), "sam@example.org")
     await user.click(within(drawer).getByRole("button", { name: "invite.send" }))
 
     const sent = await within(drawer).findByTestId("org-invite-sent")

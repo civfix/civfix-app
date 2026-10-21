@@ -29,11 +29,9 @@ vi.mock("react-native-safe-area-context", () => ({
   SafeAreaProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
 
-const teamInviteAccept = vi.hoisted(() => vi.fn())
+const TeamInviteSheet = vi.hoisted(() => () => null)
 
-vi.mock("@/components/home/use-team-invite-accept", () => ({
-  useTeamInviteAccept: teamInviteAccept,
-}))
+vi.mock("@/components/home/team-invite-sheet", () => ({ TeamInviteSheet }))
 
 const { HomeShell, AppShellFrame } = await import("./home-shell")
 
@@ -59,9 +57,14 @@ function asElement<Props>(node: React.ReactNode): React.ReactElement<Props> {
   return node
 }
 
+function homeShellChildren(): React.ReactNode[] {
+  const delegated = HomeShell() as React.ReactElement<{ children?: React.ReactNode }>
+  expect(delegated.type).toBe(React.Fragment)
+  return React.Children.toArray(delegated.props.children)
+}
+
 function renderShell(): React.ReactElement<{ children?: React.ReactNode }> {
-  const delegated = HomeShell()
-  expect(delegated.type).toBe(AppShellFrame)
+  expect(homeShellChildren().some((child) => React.isValidElement(child) && child.type === AppShellFrame)).toBe(true)
   return AppShellFrame()
 }
 
@@ -92,11 +95,12 @@ function lazySlotType(slot: React.ReactNode): React.ReactElement["type"] {
 }
 
 describe("HomeShell boot wiring", () => {
-  it("takes the emailed team-invite token out of the URL on every boot", () => {
-    teamInviteAccept.mockClear()
-    renderShell()
+  it("mounts the team-invite sheet beside the shell on every boot, so an emailed token is taken from the URL", () => {
+    const sheets = homeShellChildren().filter(
+      (child) => React.isValidElement(child) && child.type === TeamInviteSheet,
+    )
 
-    expect(teamInviteAccept).toHaveBeenCalled()
+    expect(sheets).toHaveLength(1)
   })
 })
 

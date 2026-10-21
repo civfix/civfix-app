@@ -98,7 +98,10 @@ describe("PageBuilderScreen blocks", () => {
       }),
     )
     await screen.findByLabelText("slug.label")
-    await user.click(screen.getByRole("button", { name: "action.save" }))
+    // Save is offered only once there is a change; the answer stays blank.
+    expect(screen.queryByRole("button", { name: "action.save_changes" })).toBeNull()
+    await user.type(screen.getByLabelText("block.faq.question"), " Bikes?")
+    await user.click(screen.getByRole("button", { name: "action.save_changes" }))
     expect(await screen.findByText("block.error.required")).toBeTruthy()
     expect(client.saveEventPage).not.toHaveBeenCalled()
   })

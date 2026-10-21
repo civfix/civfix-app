@@ -77,9 +77,13 @@ describe("SettingsScreen registration window", () => {
         "2026-09-12T10:00",
       ),
     )
-    await user.click(screen.getByRole("button", { name: "action.save" }))
+    // Save appears only once something changed: change another setting, not the window.
+    expect(screen.queryByRole("button", { name: "action.save_changes" })).toBeNull()
+    await user.type(screen.getByLabelText(/donations\.link/), "https://give.example.org")
+    await user.click(screen.getByRole("button", { name: "action.save_changes" }))
     await waitFor(() => expect(client.updateCleanup).toHaveBeenCalledTimes(1))
     const body = client.updateCleanup.mock.calls[0]![0] as Record<string, unknown>
+    expect(body).toHaveProperty("donationUrl", "https://give.example.org")
     expect(body).not.toHaveProperty("registrationOpensAt")
     expect(body).not.toHaveProperty("registrationClosesAt")
   })

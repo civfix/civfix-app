@@ -160,12 +160,16 @@ describe("QuestionsEditor", () => {
   it("saves a question without rewriting its option values, condition or limit", async () => {
     const user = userEvent.setup()
     const client = renderTickets([], [QUESTION, CONDITION_TARGET])
-    await screen.findAllByLabelText("questions.prompt", {}, { timeout: 3000 })
+    const [prompt] = await screen.findAllByLabelText("questions.prompt", {}, { timeout: 3000 })
+    // Save is offered only once there is a change: edit the prompt, leave the rest as the server sent it.
+    expect(screen.queryByRole("button", { name: "action.save" })).toBeNull()
+    await user.type(prompt!, "?")
     await user.click(screen.getByRole("button", { name: "action.save" }))
     await waitFor(() => expect(client.saveEventQuestions).toHaveBeenCalledTimes(1))
     const [saved] = (client.saveEventQuestions.mock.calls[0]![0] as { questions: unknown[] })
       .questions
     expect(saved).toMatchObject({
+      prompt: "Shirt size?",
       options: QUESTION.options,
       maxSelections: 1,
       showIf: QUESTION.showIf,

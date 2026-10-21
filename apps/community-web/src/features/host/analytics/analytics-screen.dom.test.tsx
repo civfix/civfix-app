@@ -96,7 +96,7 @@ describe("AnalyticsScreen", () => {
         series: [],
       }),
     })
-    expect(await screen.findByText("messaging.broadcasts_sent")).toBeTruthy()
+    expect(await screen.findByText(/messaging\.sent_line\(count=3\)/)).toBeTruthy()
     expect(screen.queryByText("messaging.active_days")).toBeNull()
     expect((await screen.findAllByText("broadcastChannel.inapp")).length).toBeGreaterThan(0)
     expect(screen.queryByText("inapp")).toBeNull()
@@ -152,8 +152,10 @@ describe("AnalyticsScreen", () => {
         bySlot: PANEL,
       }),
     })
-    await screen.findByText("attendance.arrivals_hint")
-    // One note for the overview KPIs, one for the arrivals chart.
-    expect(screen.getAllByText("suppressed.note(k=5)")).toHaveLength(2)
+    const hint = await screen.findByText("attendance.arrivals_hint")
+    // The overview sentence has no funnel here, so the arrivals chart is the only place that hides bins.
+    const notes = screen.getAllByText("suppressed.note(k=5)")
+    expect(notes).toHaveLength(1)
+    expect(hint.closest("section")?.contains(notes[0]!)).toBe(true)
   })
 })

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { cleanup, screen, within } from "@testing-library/react"
+import { cleanup, screen } from "@testing-library/react"
 
 vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
@@ -39,6 +39,7 @@ function renderPortfolio() {
     </ConsoleNavigationProvider>,
     { api: client as never },
   )
+  return client
 }
 
 beforeEach(() => {
@@ -49,19 +50,15 @@ afterEach(() => {
   cleanup()
 })
 
-describe("PortfolioScreen suppression", () => {
-  it("explains suppressed totals with the threshold the server applied", async () => {
-    renderPortfolio()
-    expect(await screen.findByText("suppressed.note(k=11)")).toBeTruthy()
-    expect(screen.getAllByLabelText("suppressed.explain(k=11)")).toHaveLength(3)
-  })
-})
-
-describe("PortfolioScreen KPIs", () => {
-  it("tells screen readers None for each KPI the server did not return", async () => {
-    renderPortfolio()
-    await screen.findByText("suppressed.note(k=11)")
-    const kpis = screen.getByRole("region", { name: "kpis.heading" })
-    expect(within(kpis).getAllByText("state.no_value")).toHaveLength(4)
+describe("PortfolioScreen analytics", () => {
+  it("leaves totals to the analytics page: no KPI tiles, no analytics read, one row that links there", async () => {
+    const client = renderPortfolio()
+    expect(await screen.findByText("list.empty_title_all")).toBeTruthy()
+    expect(screen.queryByRole("region", { name: "kpis.heading" })).toBeNull()
+    expect(screen.queryByText(/suppressed\.note/)).toBeNull()
+    expect(client.hostedEventsAnalytics).not.toHaveBeenCalled()
+    expect(screen.getByRole("link", { name: /list\.analytics_row/ }).getAttribute("href")).toBe(
+      "/host/analytics/",
+    )
   })
 })

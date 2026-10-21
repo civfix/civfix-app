@@ -114,9 +114,8 @@ describe("AcceptInviteScreen", () => {
 
     await user.click(await screen.findByRole("button", { name: "accept.action" }))
 
-    const alert = await screen.findByTestId("org-invite-problem")
-    expect(alert.textContent).toContain("accept.error_invalid_title")
-    expect(screen.getByRole("button", { name: "action.back_to_events" })).toBeTruthy()
+    expect(await screen.findByRole("heading", { name: "accept.error_invalid_title" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "auth.go_home" })).toBeTruthy()
     expect(screen.queryByRole("button", { name: "accept.action" })).toBeNull()
     expect(window.sessionStorage.getItem(ORG_INVITE_TOKEN_STASH_KEY)).toBeNull()
   })
@@ -128,19 +127,17 @@ describe("AcceptInviteScreen", () => {
       vi.fn().mockRejectedValue(new AppError(ErrorCode.CONFLICT, "expired")),
     )
     await user.click(await screen.findByRole("button", { name: "accept.action" }))
-    expect((await screen.findByTestId("org-invite-problem")).textContent).toContain("accept.error_expired_title")
+    expect(await screen.findByRole("heading", { name: "accept.error_expired_title" })).toBeTruthy()
     expired.unmount()
 
     renderAccept(TOKEN, vi.fn().mockRejectedValue(new AppError(ErrorCode.FORBIDDEN, "nope")))
     await user.click(await screen.findByRole("button", { name: "accept.action" }))
-    expect((await screen.findByTestId("org-invite-problem")).textContent).toContain(
-      "accept.error_wrong_email_title",
-    )
+    expect(await screen.findByRole("heading", { name: "accept.error_wrong_email_title" })).toBeTruthy()
   })
 
   it("never calls the API for a missing or malformed token", async () => {
     const { client } = renderAccept("short")
-    expect((await screen.findByTestId("org-invite-problem")).textContent).toContain("accept.error_invalid_title")
+    expect(await screen.findByRole("heading", { name: "accept.error_incomplete_title" })).toBeTruthy()
     expect(screen.queryByRole("button", { name: "accept.action" })).toBeNull()
     expect(client.acceptOrganizationInvite).not.toHaveBeenCalled()
   })

@@ -48,18 +48,22 @@ describe("OverviewScreen details", () => {
     expect(when.textContent).not.toContain("–")
   })
 
-  it("joins the registration window through translatable copy, not a bare arrow", () => {
+  it("leaves the registration window to Settings and links there, instead of a details line", () => {
     renderOverview({
+      myCapabilities: ["manage_event"],
       registrationOpensAt: "2026-09-12T17:00:00.000Z",
       registrationClosesAt: "2026-09-19T17:00:00.000Z",
-    })
-    const window = screen.getByText(/details\.registration_range\(/)
-    expect(window.textContent).not.toContain("→")
+    } as Partial<CleanupDTO>)
+    expect(screen.queryByText(/details\.registration/)).toBeNull()
+    expect(document.body.textContent).not.toContain("→")
+    expect(screen.getByRole("link", { name: /nav\.settings/ }).getAttribute("href")).toBe(
+      `/manage/events/${EVENT_ID}/settings/`,
+    )
   })
 
-  it("says the window is open now until it closes when no opening time was set", () => {
+  it("offers no Settings row to a helper who cannot change the window", () => {
     renderOverview({ registrationClosesAt: "2026-09-19T17:00:00.000Z" })
-    const window = screen.getByText(/details\.registration_open_until\(/)
-    expect(window.textContent).not.toContain("→")
+    expect(screen.queryByText(/details\.registration/)).toBeNull()
+    expect(screen.queryByRole("link", { name: /nav\.settings/ })).toBeNull()
   })
 })

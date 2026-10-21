@@ -169,9 +169,7 @@ describe("ConsoleApp invite token", () => {
     window.history.back()
     await waitFor(() => expect(window.location.pathname).toBe(ACCEPT_PATH))
     expect(window.location.hash).toBe("")
-    expect((await screen.findByTestId("org-invite-problem")).textContent).toContain(
-      "accept.error_invalid_title",
-    )
+    expect(await screen.findByRole("heading", { name: "accept.error_incomplete_title" })).toBeTruthy()
     expect(screen.queryByRole("button", { name: "accept.action" })).toBeNull()
     expect(client.acceptOrganizationInvite).toHaveBeenCalledTimes(1)
   })

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest"
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { CleanupDTO, EventTeamMemberDTO, PersonDTO } from "@civfix/contract"
 import { EventTeamRoleSchema, SetMemberRoleRequestSchema } from "@civfix/contract"
@@ -159,28 +159,30 @@ describe("TeamScreen role cell", () => {
 })
 
 describe("TeamScreen invite drawer", () => {
-  it("offers all three tiers and swaps the hint to the selected one", async () => {
+  it("offers all three tiers, each with the line that says what it means, staff by default", async () => {
     const user = userEvent.setup()
     renderTeam([member()])
     await user.click(await screen.findByRole("button", { name: /invite.action/ }))
 
-    const select = await screen.findByLabelText("invite.role")
-    const values = Array.from(select.querySelectorAll("option")).map((option) =>
-      option.getAttribute("value"),
-    )
-    expect(values).toEqual(["cohost", "coordinator", "staff"])
+    const group = await screen.findByRole("group", { name: "invite.role" })
+    const radios = within(group).getAllByRole<HTMLInputElement>("radio")
+    expect(radios.map((radio) => radio.value)).toEqual(["cohost", "coordinator", "staff"])
+    for (const tier of ["cohost", "coordinator", "staff"]) {
+      expect(within(group).getByText(`role.hint_${tier}`)).toBeTruthy()
+    }
 
-    expect(screen.getByText("role.hint_staff")).toBeTruthy()
-    await user.selectOptions(select, "coordinator")
-    expect(await screen.findByText("role.hint_coordinator")).toBeTruthy()
+    expect(within(group).getByRole("radio", { name: /role\.staff/ })).toHaveProperty("checked", true)
+    await user.click(within(group).getByRole("radio", { name: /role\.coordinator/ }))
+    expect(within(group).getByRole("radio", { name: /role\.coordinator/ })).toHaveProperty("checked", true)
+    expect(within(group).getByRole("radio", { name: /role\.staff/ })).toHaveProperty("checked", false)
   })
 
   it("sends the coordinator tier the invite endpoint expects", async () => {
     const user = userEvent.setup()
     const { client } = renderTeam([member()])
     await user.click(await screen.findByRole("button", { name: /invite.action/ }))
-    await user.selectOptions(await screen.findByLabelText("invite.role"), "coordinator")
-    await user.type(screen.getByLabelText("invite.handle"), "rosa")
+    await user.click(await screen.findByRole("radio", { name: /role\.coordinator/ }))
+    await user.type(screen.getByLabelText("invite.identifier_kind"), "rosa")
     await user.click(screen.getByRole("button", { name: "invite.send" }))
 
     await waitFor(() =>
@@ -197,7 +199,7 @@ describe("TeamScreen invite drawer", () => {
     const user = userEvent.setup()
     const { client } = renderTeam([member()])
     await user.click(await screen.findByRole("button", { name: /invite.action/ }))
-    await user.type(screen.getByLabelText("invite.handle"), " @rosa ")
+    await user.type(screen.getByLabelText("invite.identifier_kind"), " @rosa ")
     await user.click(screen.getByRole("button", { name: "invite.send" }))
 
     await waitFor(() => expect(client.inviteEventTeamMember).toHaveBeenCalledTimes(1))

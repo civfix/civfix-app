@@ -133,7 +133,7 @@ describe("VerificationScreen", () => {
     const user = userEvent.setup()
     const { client } = renderVerification({ status: "unverified", kind: null })
     await screen.findByText("verification.unverified_title")
-    await user.click(screen.getByRole("button", { name: "enums:orgVerificationKind.community" }))
+    await user.click(screen.getByRole("radio", { name: /enums:orgVerificationKind\.community/ }))
     expect(screen.queryByLabelText(/verification\.field_einNumber/)).toBeNull()
 
     await user.click(screen.getByRole("button", { name: "verification.submit" }))
