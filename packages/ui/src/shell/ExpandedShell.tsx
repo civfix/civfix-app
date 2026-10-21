@@ -311,7 +311,6 @@ function PanelHeader({
   showBack: boolean
   trailingAction: DetailTrailingAction | null
 }) {
-  const styles = useStyles()
   const { t } = useT("nav")
   return (
     <DetailHeaderFrame>
