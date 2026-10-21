@@ -65,7 +65,6 @@ export const PickerReportRow = memo(function PickerReportRow({
         layout="row"
         headline="title"
         subtitle={view.subtitle}
-        code={view.code}
         a11yLabel={view.a11yLabel}
         selectable
         selected={chosen}

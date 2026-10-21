@@ -128,13 +128,14 @@ describe("the picker surface fetches bounded regions and keeps map and list in s
     expect(surface).toMatch(/if \(more === "fetch"\) search\.fetchNextPage\(\)/)
   })
 
-  it("prints the short code on every row and reads the human title as the headline", () => {
+  // DECISIONS "Console anatomy" retires printed short IDs: the code stays in the model (search, a11y), not on the line.
+  it("reads the human title as the headline and prints no short code on the line", () => {
     expect(pickerRow).toContain('headline="title"')
-    expect(pickerRow).toContain("code={view.code}")
+    expect(pickerRow).not.toContain("code={view.code}")
     expect(pickerRow).toContain("reportShortCode(card)")
     expect(pickerRow).toContain("localReportThumb(data.id)")
     expect(row).toContain('headline="title"')
-    expect(row).toContain("code={view.code}")
+    expect(row).not.toContain("code={view.code}")
     expect(row).toContain("localReportThumb(resolved.id)")
   })
 
