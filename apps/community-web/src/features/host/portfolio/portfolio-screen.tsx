@@ -119,7 +119,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
               {upcoming.hasNextPage ? (
                 <MoreButton
                   busy={upcoming.isFetchingNextPage}
-                  label={upcoming.isFetchingNextPage ? tc("action.loading") : tc("action.load_more")}
+                  label={upcoming.isFetchingNextPage ? tc("action.loading") : t("list.show_more")}
                   onClick={() => void upcoming.fetchNextPage()}
                 />
               ) : null}
@@ -133,7 +133,7 @@ export function PortfolioScreen({ notFoundPath }: PortfolioScreenProps) {
                 {(!allPast && pastRows.length > PAST_PREVIEW) || (allPast && past.hasNextPage) ? (
                   <MoreButton
                     busy={past.isFetchingNextPage}
-                    label={past.isFetchingNextPage ? tc("action.loading") : tc("action.load_more")}
+                    label={past.isFetchingNextPage ? tc("action.loading") : t("list.show_more")}
                     onClick={() => {
                       if (!allPast) setAllPast(true)
                       else void past.fetchNextPage()
