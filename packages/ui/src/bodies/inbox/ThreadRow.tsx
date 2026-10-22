@@ -476,7 +476,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  // A muted room still counts, but quietly: the count stays, the ink fill does not.
+  // A muted room still counts, but quietly: the count stays, the coral fill does not.
   unreadMuted: {
     backgroundColor: t.colors.fill,
   },

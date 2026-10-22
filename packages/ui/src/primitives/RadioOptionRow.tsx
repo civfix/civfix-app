@@ -21,7 +21,7 @@ export interface RadioOptionRowProps {
 
 /**
  * One choice of a single-choice list inside a SettingsSection (language, appearance, the organization on
- * your profile): the setting row's geometry, the choice marked by a check in ink at the trailing edge. The
+ * your profile): the setting row's geometry, the choice marked by a coral check at the trailing edge. The
  * label keeps its weight when chosen, because the check already says it and a second signal reads as a
  * heading.
  */

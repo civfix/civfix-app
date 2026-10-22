@@ -163,8 +163,8 @@ export const focusRingProps: { dataSet?: Record<string, string> } = isWeb
 
 /**
  * A text field strips the UA outline with `webInputReset`, so it draws its own focus state: the action border
- * on every platform, plus the ring token on web. The ring is the scheme's own: the light ring is ink, which on
- * the dark ground is invisible. A field whose native focus is shown some other way passes its own native style.
+ * on every platform, plus the ring token on web. The ring is the scheme's own: the light ring's coral alpha
+ * is tuned for the cream ground and too faint on the dark one. A field whose native focus is shown some other way passes its own native style.
  */
 export function inputFocusedStyle(t: Theme, native: ViewStyle = { borderColor: t.colors.action }): ViewStyle {
   return isWeb

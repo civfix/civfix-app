@@ -67,10 +67,10 @@ export function SegmentedControl<V extends string>({
               className={cn(
                 "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm font-semibold transition-colors duration-d1 ease-out focus-visible:outline-none focus-visible:shadow-console-ring",
                 SEGMENT_SIZE[size],
-                // The app's segmented control: the chosen segment filled in ink, the rest quiet on the fill.
+                // The app's segmented control: the chosen segment raised as a surface, the rest quiet on the fill.
                 active
-                  ? "bg-console-ink text-console-surface"
-                  : "text-console-ink-2 hover:text-console-ink",
+                  ? "bg-console-surface text-console-ink"
+                  : "text-console-ink-3 hover:text-console-ink-2",
                 option.disabled && "cursor-not-allowed opacity-50",
               )}
             >

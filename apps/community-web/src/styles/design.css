@@ -155,8 +155,8 @@ body:not(:has(.cf-shell)) {
   user-select: none;
 }
 
-/* Web only: the native map draws the OS location dot. Ink with a surface ring, neutral shadow: the dot
-   is a position, not a category, so it takes no hue from the pin palette. */
+/* Web only: the native map draws the OS location dot. The action coral with a surface ring and a neutral
+   shadow, no halo: the dot is a position, not a category, so it takes no hue from the pin palette. */
 .cf-map-user-dot {
   width: 16px;
   height: 16px;
