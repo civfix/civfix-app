@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { View, Pressable, StyleSheet, Animated, Easing, Platform } from "react-native"
 import { TextInput } from "../primitives/TextInput"
-import { makeThemedStyles, useTheme, focusRingProps, MIN_TOUCH_TARGET } from "../theme"
+import { makeThemedStyles, useTheme, focusRingProps, webInputReset, inputFocusedStyle, MIN_TOUCH_TARGET } from "../theme"
 import { useReducedMotion } from "../theme/useReducedMotion"
 import { useT } from "../i18n"
 import { Text, Icon, iconMap } from "../typography"
@@ -122,6 +122,7 @@ export function FeedSharePreview({
   const t = useTheme()
   const { t: tc } = useT("common")
   const reducedMotion = useReducedMotion()
+  const [captionFocused, setCaptionFocused] = useState(false)
   const [enter] = useState(() => new Animated.Value(0))
   useEffect(() => {
     if (reducedMotion == null) return
@@ -176,7 +177,9 @@ export function FeedSharePreview({
         ) : null
       ) : (
         <TextInput
-          style={styles.caption}
+          style={[webInputReset, styles.caption, captionFocused ? inputFocusedStyle(t) : null]}
+          onFocus={() => setCaptionFocused(true)}
+          onBlur={() => setCaptionFocused(false)}
           value={caption}
           onChangeText={onChangeCaption}
           placeholder={placeholder}

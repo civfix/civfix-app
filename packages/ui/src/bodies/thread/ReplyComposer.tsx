@@ -395,13 +395,13 @@ export function ReplyComposer({ focalPost, rootHeight, onPosted, ref }: ReplyCom
             onKeyPress={onKeyPress}
             style={[
               // `webInputReset` FIRST (so `styles.input`'s own border/colour still win): it strips the
-              // browser's default blue `outline` on the sand card, and `inputFocused` then draws the
-              // house coral treatment. Driven by the field's own focus state, not `focusRingProps`: a
-              // text field must show focus for POINTER focus too, which `:focus-visible` withholds.
-              inCard ? webInputReset : null,
+              // browser's own focus outline in every layout, and `inputFocused` then draws the house coral
+              // treatment. Driven by the field's own focus state, not `focusRingProps`: a text field must
+              // show focus for POINTER focus too, which `:focus-visible` withholds.
+              webInputReset,
               styles.input,
               { maxHeight: plan.inputMax, height: expanded ? grow.height : REPLY_INPUT_COLLAPSED },
-              inCard && focused ? styles.inputFocused : null,
+              focused ? styles.inputFocused : null,
             ]}
           />
         </View>
@@ -647,8 +647,8 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text,
     textAlignVertical: "top",
   },
-  // EXPANDED ONLY: the house focused-field treatment (`SearchBody.styles.fieldFocused` verbatim), in place
-  // of the browser's default blue outline.
+  // The house focused-field treatment (`SearchBody.styles.fieldFocused` verbatim), in place of the browser's
+  // own outline, in the card and the phone layout alike.
   inputFocused: inputFocusedStyle(t),
   toolsRow: {
     minHeight: MIN_TOUCH_TARGET,

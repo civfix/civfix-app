@@ -1,4 +1,4 @@
-import { Platform } from "react-native"
+import { Platform, StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../theme"
 import { AVATAR_SIZE } from "../../primitives/PersonRow"
 
@@ -107,7 +107,9 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       borderBottomRightRadius: t.radius.xs,
     },
     bubbleTheirs: {
-      backgroundColor: t.colors.fill,
+      backgroundColor: t.colors.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: t.colors.separator,
       borderBottomLeftRadius: t.radius.xs,
     },
     bubbleBare: {
