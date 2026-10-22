@@ -21,8 +21,8 @@ export function schemeCustomProperties(scheme: ColorSchemeName): Readonly<Record
   for (const [name, value] of Object.entries(palette.category)) out[`--cat-${name}`] = value
   out["--cat-cleanup"] = palette.cleanup
   for (const [name, value] of Object.entries(palette.brand)) out[`--brand-${kebab(name)}`] = value
-  // The hue ramps exist on web only for the event page accent a host picks (contract ThemeAccent);
-  // app chrome never reads them.
+  // The hue ramps exist on web for the event page accent a host picks (contract ThemeAccent) and for the
+  // host console's chip ink (globals.css); app chrome reads roles.
   for (const hue of HOST_ACCENT_HUES) {
     for (const [step, value] of Object.entries(palette[hue])) {
       out[step === "500" ? `--${hue}` : `--${hue}-${step}`] = value

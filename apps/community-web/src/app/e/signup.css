@@ -135,7 +135,7 @@
   padding-left: var(--space-5);
 }
 .signup-page a {
-  color: var(--text);
+  color: var(--action-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

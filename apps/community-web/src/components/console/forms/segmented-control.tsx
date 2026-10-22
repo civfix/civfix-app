@@ -37,13 +37,11 @@ export function SegmentedControl<V extends string>({
 }: SegmentedControlProps<V>) {
   const reasonIdBase = useId()
   return (
-    // The track is `console-quiet`, not a plain fill: fill is the grouped canvas's own grey, so on the canvas the
-    // track would vanish and the chosen segment would float alone.
     <div
       role="group"
       aria-label={label}
       className={cn(
-        "no-scrollbar inline-flex max-w-full items-center gap-token-1 overflow-x-auto rounded-md bg-console-quiet p-token-1",
+        "no-scrollbar inline-flex max-w-full items-center gap-token-1 overflow-x-auto rounded-md bg-console-surface-alt p-token-1",
         className,
       )}
     >

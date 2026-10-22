@@ -55,7 +55,8 @@
     --font-mono-stack: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 
     /* Host Console (`/manage/*`): the same roles, under the names the console's Tailwind group reads.
-       Status pairs put status ink on the neutral fill; the console has no pastel tints of its own. */
+       Status pairs put the console's chip ink (a ramp's 700 step, as before) on the neutral fill; the console
+       has no pastel tints of its own. */
     --console-canvas: var(--bg-grouped);
     --console-surface: var(--surface);
     --console-surface-alt: var(--fill);
@@ -75,11 +76,11 @@
     --console-hue-moss-soft: var(--fill);
     --console-hue-moss-strong: var(--success);
     --console-hue-sun-soft: var(--fill);
-    --console-hue-sun-strong: var(--warning);
+    --console-hue-sun-strong: var(--sun-700);
     --console-hue-sky-soft: var(--fill);
-    --console-hue-sky-strong: var(--text2);
+    --console-hue-sky-strong: var(--sky-700);
     --console-hue-lilac-soft: var(--fill);
-    --console-hue-lilac-strong: var(--text2);
+    --console-hue-lilac-strong: var(--lilac-700);
     --console-shadow-1: var(--shadow-1);
     --console-shadow-2: var(--shadow-1);
     --console-shadow-3: var(--shadow-2);

@@ -31,7 +31,9 @@ describe("--console-* variables are names over the shared roles", () => {
     const vars = consoleVars()
     expect(vars.get("--console-hue-bloom-strong")).toBe("var(--danger)")
     expect(vars.get("--console-hue-moss-strong")).toBe("var(--success)")
-    expect(vars.get("--console-hue-sun-strong")).toBe("var(--warning)")
+    expect(vars.get("--console-hue-sun-strong")).toBe("var(--sun-700)")
+    expect(vars.get("--console-hue-sky-strong")).toBe("var(--sky-700)")
+    expect(vars.get("--console-hue-lilac-strong")).toBe("var(--lilac-700)")
     for (const hue of ["moss", "sun", "sky", "lilac"]) {
       expect(vars.get(`--console-hue-${hue}-soft`)).toBe("var(--fill)")
     }
