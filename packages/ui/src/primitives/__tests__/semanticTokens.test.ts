@@ -171,3 +171,32 @@ describe("the phase dot is the only phase colour", () => {
     expect(header).toContain("reducedMotion !== false")
   })
 })
+
+describe("main's palette roles the restore brought back", () => {
+  it("draws the other person's chat bubble as a card with a hairline edge", () => {
+    const bubbles = strip(read("../../bodies/conversation/bubbleStyles.ts"))
+    expect(bubbles).toMatch(
+      /bubbleTheirs: \{\s*backgroundColor: t\.colors\.surface,\s*borderWidth: StyleSheet\.hairlineWidth,\s*borderColor: t\.colors\.separator,/,
+    )
+  })
+
+  it("wears messaging's green to join a chat, pick its members and choose who sees it", () => {
+    const composer = strip(read("../../bodies/conversation/ConversationComposer.tsx"))
+    const convo = strip(read("../../bodies/ConversationBody.tsx"))
+    expect(composer).toMatch(/label=\{t\("channel\.join"\)\} size="compact" variant="secondary" success/)
+    expect(convo).toMatch(/label=\{t\("join\.action"\)\} size="compact" variant="secondary" success/)
+    const box = strip(read("../CheckboxBox.tsx"))
+    expect(box).toMatch(/boxCheckedMessaging: \{\s*backgroundColor: t\.colors\.messaging,/)
+    const picker = strip(read("../../bodies/MemberPicker.tsx"))
+    expect(picker).toContain('tone = "messaging",')
+    expect(strip(read("../../share/SharePostSheet.web.tsx"))).toContain('tone="action"')
+    for (const rel of ["../../bodies/NewChannelBody.tsx", "../../bodies/GroupInfoBody.tsx"]) {
+      expect(strip(read(rel)), rel).toContain('tone="messaging"')
+    }
+  })
+
+  it("puts the owner's Mark as resolved in the success green, and Reopen back in the text ink", () => {
+    const actions = strip(read("../../bodies/reportDetail/ReportActions.tsx"))
+    expect(actions).toContain("success={!isResolved}")
+  })
+})

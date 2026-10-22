@@ -61,10 +61,11 @@ describe("SettingsSection", () => {
 })
 
 describe("one single-choice row", () => {
-  it("shares the setting row's geometry and marks the choice with an ink check, never a bolder label", () => {
+  it("shares the setting row's geometry and marks the choice with a coral check (messaging's green for a chat), never a bolder label", () => {
     expect(radio).toContain("minHeight: SETTING_ROW_MIN_HEIGHT")
     expect(radio).toContain('paddingHorizontal: t.space["4"]')
-    expect(radio).toContain('<Icon icon={iconMap.Check} size="md" color={th.colors.action} />')
+    expect(radio).toContain('const mark = tone === "messaging" ? th.colors.messaging : th.colors.action')
+    expect(radio).toContain('<Icon icon={iconMap.Check} size="md" color={mark} />')
     expect(radio).not.toContain("bodyBold")
   })
 

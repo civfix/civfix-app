@@ -94,9 +94,11 @@ describe("NotificationsBody rows answer the pointer like every other list root",
     expect(row).toContain("focusRingProps")
   })
 
-  it("marks unread by section and weight, not by a filled card or a dot", () => {
+  it("marks unread by section, weight and the inbox's coral dot, never by a filled card", () => {
     expect(notifications).toMatch(/variant=\{item\.read \? "body" : "headline"\}/)
-    expect(notifications).not.toMatch(/rowUnread|unreadDot/)
+    expect(notifications).toContain("{item.read ? null : <View style={styles.unreadDot} />}")
+    expect(notifications).toMatch(/unreadDot: \{[\s\S]*?backgroundColor: t\.colors\.action,/)
+    expect(notifications).not.toMatch(/rowUnread/)
   })
 })
 

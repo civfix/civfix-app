@@ -67,6 +67,20 @@ describe("the focus ring's ink clears 3:1 on every civfix surface", () => {
   })
 })
 
+describe("text fields draw the house focus, never the browser's ring", () => {
+  it("resets the reply composer's outline and draws the coral focus in every layout, not only the card", () => {
+    const reply = strip(read("../../bodies/thread/ReplyComposer.tsx"))
+    expect(reply).toMatch(/\[\s*webInputReset,\s*styles\.input,/)
+    expect(reply).toContain("focused ? styles.inputFocused : null")
+    expect(reply).not.toContain("inCard ? webInputReset")
+  })
+
+  it("does the same for the share-to-feed caption", () => {
+    const share = strip(read("../../bodies/FeedShareBlock.tsx"))
+    expect(share).toContain("style={[webInputReset, styles.caption, captionFocused ? inputFocusedStyle(t) : null]}")
+  })
+})
+
 describe("the ring's geometry", () => {
   it("keeps the token's 3px footprint, spending 1px of it as a gap", () => {
     expect(affordancesCode).toContain("export const FOCUS_RING_OFFSET = 1")

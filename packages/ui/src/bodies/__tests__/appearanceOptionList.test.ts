@@ -213,8 +213,9 @@ describe("the tapped row answers before the theme commit", () => {
   })
 
   it("paints the spinner with the checkmark's own token color", () => {
-    expect(RADIO_ROW).toContain('<ActivityIndicator size="small" color={th.colors.action} />')
-    expect(RADIO_ROW).toContain('<Icon icon={iconMap.Check} size="md" color={th.colors.action} />')
+    expect(RADIO_ROW).toContain('const mark = tone === "messaging" ? th.colors.messaging : th.colors.action')
+    expect(RADIO_ROW).toContain('<ActivityIndicator size="small" color={mark} />')
+    expect(RADIO_ROW).toContain('<Icon icon={iconMap.Check} size="md" color={mark} />')
   })
 
   it("takes the spinner from react-native and pins the slot so nothing reflows", () => {
