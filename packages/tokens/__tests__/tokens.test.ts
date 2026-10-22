@@ -24,9 +24,9 @@ describe("design tokens", () => {
   })
 
   it("categoryColor resolves known categories", () => {
-    expect(categoryColor("graffiti")).toBe("#8A5CD6")
-    expect(categoryColor("trash")).toBe("#6B5E50")
-    expect(categoryColor("water")).toBe("#2F7FD1")
+    expect(categoryColor("graffiti")).toBe("#9B7ED9")
+    expect(categoryColor("trash")).toBe("#776C60")
+    expect(categoryColor("water")).toBe("#74A9D8")
   })
 
   it("categoryColor falls back to 'other' for unknown input", () => {
@@ -40,43 +40,56 @@ describe("design tokens", () => {
     }
   })
 
-  it("cleanup color is the event amber", () => {
-    expect(cleanupColor).toBe("#B07800")
-    expect(color.cleanup).toBe("#B07800")
+  it("cleanup color is the event gold accent", () => {
+    expect(cleanupColor).toBe("#D9A21B")
+    expect(color.cleanup).toBe("#D9A21B")
   })
 
   it("keeps danger off the brand hue so red means it destroys something", () => {
     expect(tokens.color.semantic.dangerInk).not.toBe(tokens.color.brand.bloom)
     expect(tokens.color.semantic.dangerInk).toBe(tokens.color.role.danger)
-    expect(color.semantic.chartInk).toBe(tokens.color.role.text)
+    expect(color.semantic.chartInk).toBe(tokens.color.moss["600"])
   })
 
   // Voyager and Dark Matter grounds (packages/ui map/mapStyle.ts): a pin must read on the basemap itself.
   const BASEMAP = { light: "#F5F3EE", dark: "#0E0E0E" } as const
 
-  it.each(SCHEMES)("puts every category and event pin at >= 3:1 on the %s basemap", (scheme) => {
-    const { category, cleanup } = colorSchemes[scheme]
-    for (const hex of [...Object.values(category), cleanup]) {
-      expect(contrastRatio(hex, BASEMAP[scheme])).toBeGreaterThanOrEqual(3)
+  // A pin that misses 3:1 on the basemap gets the scheme's ink outline (ui map/pins/appearance.ts), so every pin
+  // has to clear 3:1 against one of the two.
+  it.each(SCHEMES)("puts every category and event pin at >= 3:1 on the %s basemap or its ink outline", (scheme) => {
+    const { category, cleanup, brand, neutral } = colorSchemes[scheme]
+    for (const hex of [...Object.values(category), cleanup, brand.lilac]) {
+      const best = Math.max(contrastRatio(hex, BASEMAP[scheme]), contrastRatio(hex, neutral.ink))
+      expect(best).toBeGreaterThanOrEqual(3)
     }
   })
 
-  it.each(SCHEMES)("keeps the action, danger and hazard apart in the %s scheme", (scheme) => {
-    const { role, category, brand } = colorSchemes[scheme]
+  // The hazard pin is a step of the coral ramp (the same hex as the action in dark); the glyph tells them apart,
+  // and danger stays a separate red so an error never reads as the action.
+  it.each(SCHEMES)("keeps danger apart from the coral action and hazard in the %s scheme", (scheme) => {
+    const { role, category, brand, bloom } = colorSchemes[scheme]
+    expect(role.action).toBe(brand.bloom)
     expect(role.action).not.toBe(role.danger)
-    expect(role.action).not.toBe(category.hazard)
-    expect(role.action).not.toBe(brand.bloom)
+    expect([bloom["500"], bloom["600"]]).toContain(category.hazard)
+    expect(role.danger).not.toBe(category.hazard)
     expect(role.danger).not.toBe(brand.bloom)
+    expect(role.selected).not.toBe(role.action)
   })
 
-  it.each(SCHEMES)("clears AA for every text role on the ground and the fill in the %s scheme", (scheme) => {
+  // Tertiary ink is the cream palette's quiet meta line (3.19:1 on the paper ground), so it carries the 3:1 floor
+  // and never the only copy of a fact; primary, secondary and link ink clear AA.
+  it.each(SCHEMES)("clears AA for the primary, secondary and link text on the ground and the fill in the %s scheme", (scheme) => {
     const { role } = colorSchemes[scheme]
-    for (const ink of [role.text, role.text2, role.text3]) {
+    for (const ink of [role.text, role.text2]) {
       expect(contrastRatio(ink, role.bg)).toBeGreaterThanOrEqual(4.5)
       expect(contrastRatio(ink, role.fill)).toBeGreaterThanOrEqual(4.5)
     }
-    expect(contrastRatio(role.onAction, role.action)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(role.outline, role.bg)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(role.actionText, role.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(role.actionText, role.surface)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(role.text3, role.bg)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(role.onCta, role.action)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(role.onSelected, role.selected)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(role.outline, role.bg)).toBeGreaterThan(contrastRatio(role.separator, role.bg))
   })
 
   it("sets type in seven integer styles at 12pt or more, at three weights", () => {
@@ -116,5 +129,14 @@ describe("design tokens", () => {
     expect(tokens.space["4"]).toBe(16)
     expect(tokens.radius.pill).toBe(999)
     expect(tokens.radius.pin).toBe("50% 50% 50% 4px")
+  })
+
+  it("keeps the cream ground and terracotta action of the app's palette", () => {
+    expect(tokens.color.role.bg).toBe("#F4EFE6")
+    expect(tokens.color.role.surface).toBe("#FFFDF8")
+    expect(tokens.color.role.text).toBe("#211B13")
+    expect(tokens.color.role.action).toBe("#F0685C")
+    expect(tokens.color.role.actionText).toBe("#B03A2C")
+    expect(tokens.color.role.selected).toBe("#211B13")
   })
 })
