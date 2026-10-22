@@ -37,6 +37,7 @@ export function ReportActions({ report, onShare }: { report: ReportDTO; onShare:
           label={isResolved ? t("actions.reopen") : t("actions.mark_resolved")}
           accessibilityLabel={isResolved ? t("actions.reopen_a11y") : t("actions.mark_resolved_a11y")}
           icon={isResolved ? iconMap.RefreshCw : iconMap.CheckCircle2}
+          success={!isResolved}
           loading={resolve.isPending}
           onPress={onResolve}
         />

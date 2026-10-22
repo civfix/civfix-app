@@ -22,8 +22,8 @@ import {
 /**
  * The one notification row: the type as a bare glyph in the leading slot (no tinted tile, S43), the
  * sentence that says what happened, a detail line when the notification has one, and the age at the
- * trailing edge. Unread is carried by the section it sits in ("New") and by the sentence's weight, not by
- * a dot and a filled card on every row.
+ * trailing edge. Unread is carried by the section it sits in ("New"), the sentence's weight and the coral
+ * dot under the age (the inbox's unread colour), never by a filled card.
  */
 const NotificationRow = memo(function NotificationRow({
   row,
@@ -77,12 +77,17 @@ const NotificationRow = memo(function NotificationRow({
           </Text>
         ) : null}
       </View>
-      <Text variant="footnote" numeric color={th.colors.text2} style={styles.age}>
-        {age}
-      </Text>
+      <View style={styles.trailing}>
+        <Text variant="footnote" numeric color={th.colors.text2}>
+          {age}
+        </Text>
+        {item.read ? null : <View style={styles.unreadDot} />}
+      </View>
     </Pressable>
   )
 })
+
+const UNREAD_DOT = 8
 
 export function NotificationsBody() {
   const styles = useStyles()
@@ -253,8 +258,16 @@ const useStyles = makeThemedStyles((t) => ({
     // Centres the first line of text on the 40pt glyph box beside it.
     paddingTop: t.space["2"] + t.space.hair,
   },
-  age: {
+  trailing: {
     flexShrink: 0,
+    alignItems: "flex-end",
+    gap: t.space["1"],
     paddingTop: t.space["2"] + t.space.hair,
+  },
+  unreadDot: {
+    width: UNREAD_DOT,
+    height: UNREAD_DOT,
+    borderRadius: UNREAD_DOT / 2,
+    backgroundColor: t.colors.action,
   },
 }))
