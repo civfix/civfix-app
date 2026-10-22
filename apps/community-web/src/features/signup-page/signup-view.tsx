@@ -13,6 +13,7 @@ import { downloadBlob } from "@/lib/download-blob"
 import { BlockRouter } from "./block-router"
 import { RegistrationWidget } from "./registration-widget"
 import { accessCodeFromSearch, signupSlugFromPath } from "./signup-slug"
+import { accentVars } from "./page-theme"
 import { eventWhenLabel } from "@civfix/contract/datetime"
 import { registrationWindowState } from "./registration-state"
 
@@ -61,6 +62,12 @@ export function SignupView() {
   }, [slug, reloadKey])
 
   const viewedSlug = state.kind === "ready" ? state.page.slug : null
+  const accent = state.kind === "ready" ? state.page.theme.accent : null
+  // The host picks the page's accent; it colours the page's actions, choices and links (signup.css).
+  const accentStyle = React.useMemo(
+    () => (accent ? (accentVars(accent) as React.CSSProperties) : undefined),
+    [accent],
+  )
 
   React.useEffect(() => {
     if (viewedSlug === null) return
@@ -71,7 +78,7 @@ export function SignupView() {
   }, [viewedSlug])
 
   return (
-    <main className="signup-page" aria-busy={state.kind === "loading" ? true : undefined}>
+    <main className="signup-page" style={accentStyle} aria-busy={state.kind === "loading" ? true : undefined}>
       <header className="signup-top">
         <Link href="/map/" aria-label={t("home_a11y")} className="signup-home">
           <Wordmark size={PAGE_WORDMARK_SIZE} />

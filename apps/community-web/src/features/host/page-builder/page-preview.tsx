@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import type { EventPageBlock } from "@civfix/contract"
+import type { EventPageBlock, ThemeAccent } from "@civfix/contract"
 import { useT } from "@civfix/ui/i18n"
 
 import { cn } from "@/lib/utils"
@@ -25,14 +25,24 @@ function PreviewSection({
   )
 }
 
+// The preview's title wears the accent the host picked, as the public page's actions and links do.
+const ACCENT_CLASS: Record<ThemeAccent, string> = {
+  bloom: "text-console-bloom-strong",
+  moss: "text-console-moss-strong",
+  sun: "text-console-sun-strong",
+  sky: "text-console-sky-strong",
+  lilac: "text-console-lilac-strong",
+}
+
 export interface PagePreviewProps {
   title: string
+  accent: ThemeAccent
   coverUrl: string | null
   blocks: readonly EventPageBlock[]
   className?: string
 }
 
-export function PagePreview({ title, coverUrl, blocks, className }: PagePreviewProps) {
+export function PagePreview({ title, accent, coverUrl, blocks, className }: PagePreviewProps) {
   const { t } = useT("host-page-builder")
   return (
     <div
@@ -46,7 +56,7 @@ export function PagePreview({ title, coverUrl, blocks, className }: PagePreviewP
         <img src={coverUrl} alt="" className="aspect-[16/9] w-full object-cover" />
       ) : null}
       <div className="flex flex-col gap-token-5 p-token-4">
-        <h3 className="text-title2 font-bold text-console-ink">
+        <h3 className={cn("text-title2 font-bold", ACCENT_CLASS[accent])}>
           {title}
         </h3>
         {blocks.length === 0 ? (

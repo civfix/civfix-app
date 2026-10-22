@@ -88,6 +88,18 @@ describe("PageBuilderScreen publish", () => {
   })
 })
 
+describe("PageBuilderScreen accent", () => {
+  it("lets the host pick the page's accent and saves it with the page", async () => {
+    const user = userEvent.setup()
+    const client = renderBuilder(page({ slug: "river-day" }))
+    await screen.findByLabelText("slug.label")
+    await user.click(screen.getByRole("button", { name: "theme.sky" }))
+    await user.click(screen.getByRole("button", { name: "publish" }))
+    await waitFor(() => expect(client.saveEventPage).toHaveBeenCalledTimes(1))
+    expect(client.saveEventPage.mock.calls[0]![0]).toMatchObject({ theme: { accent: "sky" } })
+  })
+})
+
 describe("PageBuilderScreen blocks", () => {
   it("shows a blank-row error at its field instead of sending an invalid save", async () => {
     const user = userEvent.setup()

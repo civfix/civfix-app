@@ -22,8 +22,17 @@ describe("signup page column", () => {
     expect(cover).not.toMatch(/margin[^;]*calc\(/)
   })
 
-  it("draws every color from a role token, so the page follows the color scheme", () => {
+  it("draws every color from a role token or the host's accent ramp, so the page follows the color scheme", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
-    expect(css).not.toMatch(/--signup-accent|--fg-|--bg-1|--bg-card|--bloom/)
+    expect(css).not.toMatch(/--fg-|--bg-1|--bg-card/)
+  })
+
+  it("paints the primary action, choices and links in the host's accent, coral by default", () => {
+    const page = rule(css, ".signup-page")
+    expect(page).toContain("--signup-accent: var(--bloom)")
+    expect(page).toContain("--signup-accent-600: var(--bloom-600)")
+    expect(rule(css, '.signup-button[data-variant="primary"]')).toContain("background: var(--signup-accent)")
+    expect(rule(css, ".signup-page a")).toContain("color: var(--signup-accent-600)")
+    expect(css).not.toMatch(/var\(--action\)/)
   })
 })

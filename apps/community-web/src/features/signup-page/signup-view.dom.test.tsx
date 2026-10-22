@@ -61,3 +61,22 @@ describe("SignupView copy", () => {
     expect(screen.getByRole("button", { name: /calendar/ })).toBeTruthy()
   })
 })
+
+describe("SignupView accent", () => {
+  it("publishes the host's accent ramp on the page, so its action, choices and links wear it", async () => {
+    getPublicEventPage.mockResolvedValue({
+      slug: "beach-cleanup",
+      theme: { accent: "sky" },
+      coverUrl: null,
+      organization: null,
+      event: { id: "evt_1", title: "Beach cleanup", startsAt: "2099-05-10T17:00:00.000Z" },
+      blocks: [],
+      ticketTypes: [],
+      questions: [],
+    } as unknown as PublicEventPageDTO)
+    await renderAt("/e/beach-cleanup/")
+    const page = document.querySelector("main.signup-page") as HTMLElement
+    expect(page.style.getPropertyValue("--signup-accent")).toBe("var(--sky)")
+    expect(page.style.getPropertyValue("--signup-accent-600")).toBe("var(--sky-600)")
+  })
+})

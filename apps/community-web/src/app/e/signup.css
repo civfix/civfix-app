@@ -2,9 +2,13 @@
    shared link, often on mobile data, so the page is plain semantic HTML that paints without the app
    shell, the map or the RN stack. It follows the anatomy of every page outside the shell (DECISIONS:
    pages outside the app shell): the wordmark on the content's edge, an h1, then the facts and actions,
-   in one 672 column. Every value is a role token, so the page flips with the color scheme. */
+   in one 672 column. Every value is a role token, so the page flips with the color scheme.
+   The host picks one of five accents; the view publishes `--signup-accent*` on the page (page-theme.ts), and
+   the page's primary action, choices, checks and links wear it. The defaults are the app's coral. */
 
 .signup-page {
+  --signup-accent: var(--bloom);
+  --signup-accent-600: var(--bloom-600);
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
@@ -135,7 +139,7 @@
   padding-left: var(--space-5);
 }
 .signup-page a {
-  color: var(--action-text);
+  color: var(--signup-accent-600);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -253,7 +257,7 @@
   text-decoration: none;
 }
 .signup-button[data-variant="primary"] {
-  background: var(--action);
+  background: var(--signup-accent);
   color: var(--on-action);
 }
 .signup-page a.signup-button[data-variant="primary"] {
@@ -330,7 +334,7 @@
   font-weight: var(--type-title2-weight);
 }
 .signup-code-cell[data-active="true"] {
-  border: 2px solid var(--action);
+  border: 2px solid var(--signup-accent);
   background: var(--fill);
 }
 .signup-code[data-disabled="true"] .signup-code-cell {
@@ -449,14 +453,14 @@
   width: 20px;
   height: 20px;
   margin-top: 2px;
-  color: var(--action);
+  color: var(--signup-accent);
   visibility: hidden;
 }
 .signup-choice:has(input:checked) .signup-choice-check {
   visibility: visible;
 }
 .signup-choice:has(input:focus-visible) {
-  outline: 2px solid var(--action);
+  outline: 2px solid var(--signup-accent);
   outline-offset: -2px;
 }
 
@@ -500,7 +504,7 @@
   cursor: not-allowed;
 }
 .signup-step:focus-visible {
-  outline: 2px solid var(--action);
+  outline: 2px solid var(--signup-accent);
   outline-offset: 2px;
 }
 .signup-step-glyph {
@@ -541,7 +545,7 @@
   height: 20px;
   margin: 2px 0 0;
   flex: none;
-  accent-color: var(--action);
+  accent-color: var(--signup-accent);
 }
 .signup-check label {
   margin: 0;

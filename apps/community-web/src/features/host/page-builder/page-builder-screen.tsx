@@ -23,6 +23,7 @@ import { TextInput } from "@/components/console/forms/inputs"
 import { CoverField } from "@/components/console/forms/image-upload"
 import type { ConsoleImage } from "@/components/console/forms/image-upload"
 import { ToggleRow } from "@/components/console/forms/toggle-row"
+import { SegmentedControl } from "@/components/console/forms/segmented-control"
 import { useConsoleToast } from "@/components/console/overlay/toast"
 import { ConfirmModal } from "@/components/console/overlay/confirm-modal"
 
@@ -31,6 +32,7 @@ import { useConsoleErrors } from "../error-copy"
 import { consoleKeys } from "../console-keys"
 import {
   BLOCK_KINDS,
+  THEME_ACCENTS,
   blockSaveErrors,
   blocksDiffer,
   canAddBlock,
@@ -64,7 +66,6 @@ export function PageBuilderScreen() {
 
   const [blocks, setBlocks] = useState<EventPageBlock[] | null>(null)
   const [slug, setSlug] = useState<string | null>(null)
-  // The page's stored accent is carried through a save unchanged: it no longer colours anything a visitor sees.
   const [accent, setAccent] = useState<ThemeAccent | null>(null)
   const [cover, setCover] = useState<ConsoleImage | null>(null)
   const [noindex, setNoindex] = useState<boolean | null>(null)
@@ -283,6 +284,15 @@ export function PageBuilderScreen() {
                   </p>
                 ) : null}
 
+                <Field label={t("theme.label")}>
+                  <SegmentedControl
+                    label={t("theme.label")}
+                    value={accent ?? "bloom"}
+                    onChange={(value) => setAccent(value)}
+                    options={THEME_ACCENTS.map((value) => ({ value, label: t(`theme.${value}`) }))}
+                  />
+                </Field>
+
                 <Field label={t("cover.label")} hint={t("cover.hint")}>
                   <CoverField value={cover} onChange={setCover} />
                 </Field>
@@ -390,6 +400,7 @@ export function PageBuilderScreen() {
             </h2>
             <PagePreview
               title={event.title ?? ""}
+              accent={accent ?? "bloom"}
               coverUrl={cover?.url ?? null}
               blocks={list}
             />
