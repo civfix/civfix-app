@@ -34,8 +34,8 @@ describe("the new host surfaces are token-only", () => {
 describe("the one Button", () => {
   const button = strip(read("../Button.tsx"))
 
-  it("fills the primary with the ink action and labels it with onAction, never the brand coral", () => {
-    expect(button).toContain("return { fill: t.colors.action, label: t.colors.onAction }")
+  it("fills the primary with the coral action role and labels it with the CTA ink, never a raw brand value", () => {
+    expect(button).toContain("return { fill: t.colors.action, label: t.colors.onCta }")
     expect(button).not.toMatch(/t\.colors\.brand/)
   })
 
@@ -77,15 +77,15 @@ describe("destructive affordances read as danger, not as the brand accent", () =
 describe("selection is neutral", () => {
   it("fills a selected chip with the selection role, never the accent", () => {
     const chip = strip(read("../FilterChip.tsx"))
-    expect(chip).toContain("backgroundColor: t.colors.action")
-    expect(chip).toContain("color: t.colors.onAction")
-    expect(chip).not.toMatch(/t\.colors\.(brand\.bloom|accent\b)/)
+    expect(chip).toContain("backgroundColor: t.colors.selected")
+    expect(chip).toContain("color: t.colors.onSelected")
+    expect(chip).not.toMatch(/t\.colors\.(brand\.bloom|accent\b|action\b)/)
   })
 
-  it("marks the selected segment with the action ink, the same selected state as a chip", () => {
+  it("marks the selected segment as a raised surface with the text ink, never the accent", () => {
     const segmented = strip(read("../SegmentedControl.tsx"))
-    expect(segmented).toContain("backgroundColor: t.colors.action")
-    expect(segmented).toContain("color: t.colors.onAction")
+    expect(segmented).toContain("segmentOn: {\n    backgroundColor: t.colors.surface")
+    expect(segmented).toContain("segmentTextOn: {\n    color: t.colors.text,")
     expect(segmented).not.toContain("t.shadows.raised")
     expect(segmented).not.toMatch(/t\.colors\.(brand\.bloom|accent\b)/)
   })

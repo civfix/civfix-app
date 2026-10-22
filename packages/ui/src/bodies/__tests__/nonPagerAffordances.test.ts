@@ -17,9 +17,9 @@ function styleBlock(source: string, name: string): string {
 }
 
 describe("the pill's ink separates a pager from an affordance that is not one", () => {
-  it("offers a full-ink variant alongside the secondary-ink pager text", () => {
+  it("offers a link-ink variant alongside the secondary-ink pager text", () => {
     expect(styleBlock(SECTION_STYLES, "loadMoreText")).toMatch(/color: t\.colors\.text2/)
-    expect(styleBlock(SECTION_STYLES, "loadMoreAccentText")).toMatch(/color: t\.colors\.text,/)
+    expect(styleBlock(SECTION_STYLES, "loadMoreAccentText")).toMatch(/color: t\.colors\.actionText,/)
     expect(styleBlock(SECTION_STYLES, "loadMoreError")).toMatch(/color: t\.colors\.danger/)
   })
 

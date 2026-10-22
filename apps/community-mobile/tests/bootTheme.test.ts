@@ -82,7 +82,7 @@ test("the wordmark screen resolves its styles once, against the launch scheme", 
 
 test("the wordmark screen spells out its ink, so no label falls back to the live scheme", () => {
   assert.match(splash, /\n  connectingText: \{[^}]+\n    color: t\.colors\.text2,\n  \}/)
-  assert.match(splash, /\n  connectingActionLabel: \{[^}]*\n    color: t\.colors\.text,\n  \}/)
+  assert.match(splash, /\n  connectingActionLabel: \{[^}]*\n    color: t\.colors\.actionText,\n  \}/)
 })
 
 test("the offline boot gate is painted light too, while the sign-in notice stays live", () => {

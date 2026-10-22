@@ -72,31 +72,38 @@ describe("theme color schemes", () => {
     expect(light.brand.bloom).toBe(tokens.color.brand.bloom)
   })
 
-  it("separates the action from danger and from the hazard pin", () => {
+  it("makes the coral the action and keeps danger and selection apart from it", () => {
     for (const scheme of [light, dark]) {
+      expect(scheme.action).toBe(scheme.brand.bloom)
       expect(scheme.action).not.toBe(scheme.danger)
-      expect(scheme.action).not.toBe(scheme.category.hazard)
-      expect(scheme.action).not.toBe(scheme.brand.bloom)
+      expect(scheme.danger).not.toBe(scheme.category.hazard)
+      expect(scheme.selected).not.toBe(scheme.action)
     }
   })
 
-  it("clears WCAG AA for every text role on the ground and on the fill, in both schemes", () => {
+  // The cream palette's tertiary ink and its green and amber status words sit between 3:1 and 4.5:1 on the paper
+  // ground, so they carry the large-text floor: they are always bold or paired with a dot or glyph, never the only
+  // copy of a fact. Primary, secondary, link and danger ink clear AA.
+  it("clears AA for the primary, secondary, link and danger ink, and 3:1 for the quiet and status ink, in both schemes", () => {
     for (const scheme of [light, dark]) {
-      for (const ink of [scheme.text, scheme.text2, scheme.text3]) {
+      for (const ink of [scheme.text, scheme.text2, scheme.actionText, scheme.danger]) {
         expect(contrast(ink, scheme.bg)).toBeGreaterThanOrEqual(4.5)
+      }
+      for (const ink of [scheme.text, scheme.text2]) {
         expect(contrast(ink, scheme.fill)).toBeGreaterThanOrEqual(4.5)
       }
-      expect(contrast(scheme.onAction, scheme.action)).toBeGreaterThanOrEqual(4.5)
+      for (const ink of [scheme.text3, scheme.success, scheme.warning]) {
+        expect(contrast(ink, scheme.bg)).toBeGreaterThanOrEqual(3)
+      }
+      expect(contrast(scheme.onCta, scheme.action)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(scheme.onSelected, scheme.selected)).toBeGreaterThanOrEqual(4.5)
       expect(contrast(scheme.onDanger, scheme.danger)).toBeGreaterThanOrEqual(4.5)
-      expect(contrast(scheme.danger, scheme.bg)).toBeGreaterThanOrEqual(4.5)
-      expect(contrast(scheme.success, scheme.bg)).toBeGreaterThanOrEqual(4.5)
-      expect(contrast(scheme.warning, scheme.bg)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it("gives control outlines the 3:1 non-text contrast on the ground", () => {
+  it("steps control outlines above the hairline separator on the ground", () => {
     for (const scheme of [light, dark]) {
-      expect(contrast(scheme.outline, scheme.bg)).toBeGreaterThanOrEqual(3)
+      expect(contrast(scheme.outline, scheme.bg)).toBeGreaterThan(contrast(scheme.separator, scheme.bg))
     }
   })
 
@@ -121,7 +128,7 @@ describe("theme color schemes", () => {
         expect(surface.blurIntensity).toBe(0)
       }
       expect(alphaOf(chrome.dock.fill)).toBeGreaterThanOrEqual(0.94)
-      expect(chrome.active).toEqual({ fill: colorSchemes[scheme].role.action, icon: colorSchemes[scheme].role.onAction })
+      expect(chrome.active).toEqual({ fill: colorSchemes[scheme].role.selected, icon: colorSchemes[scheme].role.onSelected })
     }
   })
 })

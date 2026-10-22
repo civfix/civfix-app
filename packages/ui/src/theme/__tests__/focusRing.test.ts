@@ -42,20 +42,20 @@ function contrast(a: string, b: string): number {
 
 const GROUND = tokens.color.role.bg
 const FILL = tokens.color.role.fill
-const RING = tokens.color.role.action
-const RING_DARK = darkColor.role.action
+const RING = tokens.color.role.actionText
+const RING_DARK = darkColor.role.actionText
 
 describe("the focus ring's ink clears 3:1 on every civfix surface", () => {
-  it("is the action ink, single-sourced with theme.colors.action", () => {
+  it("is the action text ink, single-sourced with theme.colors.actionText", () => {
     expect(ACTION_INK.light).toBe(RING)
     expect(affordancesCode).toContain("export const FOCUS_RING_COLOR = ACTION_INK.light")
-    expect(makeThemeColors("light").action).toBe(RING)
+    expect(makeThemeColors("light").actionText).toBe(RING)
   })
 
-  it("has a dark-scheme ink, single-sourced with the dark action, injected under :root.dark", () => {
+  it("has a dark-scheme ink, single-sourced with the dark action text, injected under :root.dark", () => {
     expect(ACTION_INK.dark).toBe(RING_DARK)
     expect(affordancesCode).toContain("export const FOCUS_RING_COLOR_DARK = ACTION_INK.dark")
-    expect(makeThemeColors("dark").action).toBe(RING_DARK)
+    expect(makeThemeColors("dark").actionText).toBe(RING_DARK)
     expect(affordancesCode).toContain(":root.dark")
     expect(contrast(RING_DARK, darkColor.role.bg)).toBeGreaterThanOrEqual(3)
     expect(contrast(RING_DARK, darkColor.role.surface)).toBeGreaterThanOrEqual(3)

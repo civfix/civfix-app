@@ -9,11 +9,12 @@ import { PIN_NON_TEXT_CONTRAST, inkOnFill, pinOutlineFor } from "../pins/appeara
 const SCHEMES: ColorSchemeName[] = ["light", "dark"]
 
 function pinFills(scheme: ColorSchemeName): Record<string, string> {
-  const { role, category } = colorSchemes[scheme]
+  const { role, category, brand } = colorSchemes[scheme]
   return {
     ...Object.fromEntries(Object.keys(category).map((key) => [key, categoryColor(key, scheme)])),
     cleanup: cleanupColorFor(scheme),
     action: role.action,
+    volunteer: brand.lilac,
   }
 }
 
@@ -27,12 +28,13 @@ describe("every pin body reads against the basemap (WCAG 1.4.11, 3:1)", () => {
     }
   })
 
-  it("light draws no outline either: the category palette is tuned so every fill clears Voyager alone", () => {
+  it("light needs the outline at all: water, cleanup and the coral action fail on their own", () => {
     const ground = basemapPaper("light")
-    for (const [name, fill] of Object.entries(pinFills("light"))) {
-      expect(contrastRatio(fill, ground), name).toBeGreaterThanOrEqual(PIN_NON_TEXT_CONTRAST)
+    const fills = pinFills("light")
+    for (const name of ["water", "cleanup", "action"]) {
+      expect(contrastRatio(fills[name]!, ground), name).toBeLessThan(PIN_NON_TEXT_CONTRAST)
     }
-    expect(pinOutlineFor("light")).toBeNull()
+    expect(pinOutlineFor("light")).toBe(colorSchemes.light.role.text)
   })
 
   it("dark draws no outline, since every dark fill already clears the dark-matter ground", () => {
