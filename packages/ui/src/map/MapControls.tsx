@@ -159,10 +159,10 @@ function StackCell({
         styles.cell,
         webCursor(),
         webTransition,
-        selected || state.pressed || webHover(state) ? styles.cellActive : null,
+        selected ? styles.cellSelected : state.pressed || webHover(state) ? styles.cellActive : null,
       ]}
     >
-      <Icon icon={icon} size={HEADER_GLYPH_SIZE} color={selected ? th.colors.text : th.colors.text2} />
+      <Icon icon={icon} size={HEADER_GLYPH_SIZE} color={selected ? th.chrome.active.icon : th.colors.text2} />
       {/* Hidden layers are hidden data: the dot says the map is not showing everything. */}
       {dot ? <View style={[styles.dot, styles.noPointer]} /> : null}
     </Pressable>
@@ -206,6 +206,9 @@ const useStyles = makeThemedStyles((t) => ({
   },
   cellActive: {
     backgroundColor: t.colors.fill,
+  },
+  cellSelected: {
+    backgroundColor: t.chrome.active.fill,
   },
   dot: {
     position: "absolute",

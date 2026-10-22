@@ -26,10 +26,10 @@ export function reportPinTarget(category: string | null | undefined): PinTarget 
 
 export function pinAppearanceFor(target: PinTarget, scheme: ColorSchemeName): PinAppearance {
   if (target.kind === "event") {
-    // Every event pin shares the one event hue; the glyph tells a cleanup from other volunteering, so
-    // no second event hue competes with the eight report categories.
-    const glyph = target.eventKind === "other_volunteer" ? PIN_GLYPHS.other_volunteer! : PIN_GLYPHS.cleanup!
-    return { fill: cleanupColorFor(scheme), glyph }
+    if (target.eventKind === "other_volunteer") {
+      return { fill: colorSchemes[scheme].brand.lilac, glyph: PIN_GLYPHS.other_volunteer! }
+    }
+    return { fill: cleanupColorFor(scheme), glyph: PIN_GLYPHS.cleanup! }
   }
   if (!target.category) {
     return { fill: colorSchemes[scheme].role.action, glyph: DROP_PIN_GLYPH }
@@ -64,8 +64,13 @@ const inkByFill = new Map<string, string>()
 const outlineByScheme = new Map<ColorSchemeName, string | null>()
 
 function pinFillsOf(scheme: ColorSchemeName): string[] {
-  const { role, category } = colorSchemes[scheme]
-  return [...Object.keys(category).map((key) => categoryColor(key, scheme)), cleanupColorFor(scheme), role.action]
+  const { role, category, brand } = colorSchemes[scheme]
+  return [
+    ...Object.keys(category).map((key) => categoryColor(key, scheme)),
+    cleanupColorFor(scheme),
+    role.action,
+    brand.lilac,
+  ]
 }
 
 /**
