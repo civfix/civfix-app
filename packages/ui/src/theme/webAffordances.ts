@@ -119,10 +119,10 @@ const RING_SPEC = /^0 0 0 (\d+(?:\.\d+)?)px\s+(.+)$/.exec(tokens.shadow.ring)
 export const FOCUS_RING_FOOTPRINT = RING_SPEC ? Number(RING_SPEC[1]) : 3
 
 /**
- * The ring is the opaque action ink, so focus and the primary action agree; `focusRing.test.ts` recomputes
+ * The ring is the opaque action text colour, so focus and links agree; `focusRing.test.ts` recomputes
  * its contrast on the ground and the surface against the WCAG 2.4.11 floor of 3:1. The 1px offset keeps
- * the ring legible against an ink-filled control by spending part of the footprint on the page behind it,
- * and leaves a 2px stroke, the WCAG 2.4.13 minimum thickness.
+ * the ring legible against a coral- or ink-filled control by spending part of the footprint on the page
+ * behind it, and leaves a 2px stroke, the WCAG 2.4.13 minimum thickness.
  */
 export const FOCUS_RING_COLOR = ACTION_INK.light
 export const FOCUS_RING_OFFSET = 1

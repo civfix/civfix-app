@@ -86,6 +86,13 @@
     --console-shadow-4: var(--shadow-2);
     --console-shadow-ring: var(--focus-ring);
   }
+
+  /* The dark toast is a raised warm surface with light ink, not an inverted light chip. */
+  :root.dark {
+    --console-toast-surface: var(--fill-pressed);
+    --console-toast-ink: var(--text);
+    --console-toast-ink-dim: var(--text2);
+  }
 }
 
 /* A console control's quiet fill (secondary and disabled buttons) is `fill` on a surface and `surface` on the

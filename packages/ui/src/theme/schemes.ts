@@ -39,10 +39,10 @@ export function resolveColorScheme(
   return preference
 }
 
-/** The web focus ring's ink (webAffordances): the action colour, so focus and the primary action agree. */
+/** The web focus ring's ink (webAffordances): the action text colour, so focus and links agree. */
 export const ACTION_INK: Readonly<Record<ColorSchemeName, string>> = {
-  light: colorSchemes.light.role.action,
-  dark: colorSchemes.dark.role.action,
+  light: colorSchemes.light.role.actionText,
+  dark: colorSchemes.dark.role.actionText,
 }
 
 type Roles = ColorPalette["role"]
@@ -64,7 +64,7 @@ export function makeThemeColors(scheme: ColorSchemeName): ThemeColors {
     category: palette.category,
     cleanup: palette.cleanup,
     brand: palette.brand,
-    shadowColor: "#000000",
+    shadowColor: scheme === "dark" ? "#000000" : palette.neutral.ink,
     stage: "#000000",
   }
 }
@@ -93,7 +93,8 @@ export interface ThemeChrome {
 // at >= 0.94 alpha so labels keep AA over the busiest tiles.
 export function makeChrome(scheme: ColorSchemeName): ThemeChrome {
   const r = colorSchemes[scheme].role
-  const dockAlpha = scheme === "dark" ? "rgba(28,28,26,0.94)" : "rgba(255,255,255,0.94)"
+  const dark = scheme === "dark"
+  const dockAlpha = dark ? "rgba(33,28,21,0.94)" : "rgba(253,250,244,0.94)"
   return {
     button: { fill: r.surface, border: r.separator, blurIntensity: 0 },
     sheet: { fill: r.surface, border: r.separator, blurIntensity: 0, input: r.fill },
@@ -103,11 +104,11 @@ export function makeChrome(scheme: ColorSchemeName): ThemeChrome {
       fillFallback: r.surface,
       border: r.separator,
       blurIntensity: 30,
-      selected: r.fill,
-      shadow: { color: "rgba(0,0,0,0.12)", offsetY: 2, radius: 8 },
+      selected: dark ? "rgba(241,234,224,0.12)" : "rgba(33,27,19,0.10)",
+      shadow: { color: dark ? "rgba(0,0,0,0.45)" : "rgba(33,27,19,0.14)", offsetY: 2, radius: 8 },
     },
-    grabHandle: r.outline,
-    active: { fill: r.action, icon: r.onAction },
+    grabHandle: dark ? "rgba(235,235,245,0.30)" : "rgba(60,60,67,0.26)",
+    active: { fill: r.selected, icon: r.onSelected },
   }
 }
 

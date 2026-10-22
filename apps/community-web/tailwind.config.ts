@@ -82,7 +82,14 @@ const config: Config = {
         action: {
           DEFAULT: schemeVar("--action"),
           foreground: schemeVar("--on-action"),
+          cta: schemeVar("--on-cta"),
+          text: schemeVar("--action-text"),
         },
+        selected: {
+          DEFAULT: schemeVar("--selected"),
+          foreground: schemeVar("--on-selected"),
+        },
+        verified: schemeVar("--verified"),
         danger: {
           DEFAULT: schemeVar("--danger"),
           foreground: schemeVar("--on-danger"),

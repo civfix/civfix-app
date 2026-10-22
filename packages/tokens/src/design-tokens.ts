@@ -1,31 +1,27 @@
-// The ground is white so the CARTO basemap is the only warm field on screen and text keeps AA outdoors;
-// grouped (settings-shaped) screens step to one neutral grey, never a tint.
 const lightNeutral = {
-  paper: "#FFFFFF",
-  paper2: "#F2F2F0",
-  card: "#FFFFFF",
-  cardTint: "#F2F2F0",
-  ink: "#1A1917",
-  ink2: "#55524D",
-  ink3: "#6B6862",
-  ink4: "#8C8983",
-  ink5: "#E3E2DF",
+  paper: "#F4EFE6",
+  paper2: "#EAE3D6",
+  card: "#FFFDF8",
+  cardTint: "#FAF6EE",
+  ink: "#211B13",
+  ink2: "#5C5546",
+  ink3: "#8D8577",
+  ink4: "#BDB5A6",
+  ink5: "#E6DFD2",
 } as const
 
 const darkNeutral = {
-  paper: "#121211",
-  paper2: "#232321",
-  card: "#1C1C1A",
-  cardTint: "#232321",
-  ink: "#F2F1EE",
-  ink2: "#BDBAB4",
-  ink3: "#9A9790",
-  ink4: "#6E6B66",
-  ink5: "#2E2D2B",
+  paper: "#17130E",
+  paper2: "#211C15",
+  card: "#2A241C",
+  cardTint: "#332C22",
+  ink: "#F1EAE0",
+  ink2: "#BDB4A4",
+  ink3: "#948C7F",
+  ink4: "#4F473C",
+  ink5: "#332D25",
 } as const
 
-// The hue ramps now only feed the wordmark and the registry consumers that still read them
-// (civfix-admin's Tailwind theme, the backend email layout). civfix-app UI reads `role` and `category`.
 const lightBloom = {
   "50": "#FDEAE7",
   "100": "#FAD0CB",
@@ -112,58 +108,61 @@ const darkLilac = {
   "700": "#D5C7F1",
 } as const
 
-// Category colours are tuned for discrimination on the basemap (each >= 3:1 on Voyager #F5F3EE and
-// Dark Matter #0E0E0E), not for harmony with the chrome. Eight hues cannot all clear dE 15 at pin size,
-// so a pin always carries its category glyph as well.
 const lightCategory = {
-  trash: "#6B5E50",
-  recycling: "#2E9B4A",
-  graffiti: "#8A5CD6",
-  hazard: "#D92D20",
-  encampment: "#0E8C8C",
-  water: "#2F7FD1",
-  other: "#8A8780",
+  trash: "#776C60",
+  recycling: lightMoss["500"],
+  graffiti: lightLilac["500"],
+  hazard: lightBloom["600"],
+  encampment: "#3E9E8E",
+  water: lightSky["500"],
+  other: lightNeutral.ink3,
 } as const
 
 const darkCategory = {
-  trash: "#B8A894",
-  recycling: "#5CC277",
-  graffiti: "#B79FF0",
-  hazard: "#FF6B5E",
-  encampment: "#3CC4C4",
-  water: "#6FB2F2",
-  other: "#8F8C86",
+  trash: "#A89C8E",
+  recycling: darkMoss["500"],
+  graffiti: "#B79FE6",
+  hazard: darkBloom["500"],
+  encampment: "#5EBBAA",
+  water: darkSky["500"],
+  other: "#A39B8D",
 } as const
 
-// One job per role. The action colour is ink because every hue on the map already means a category;
-// red is reserved for danger and the hazard pin; coral (`brand.bloom`) is the wordmark only.
+// One job per role. The values are the cream ground and terracotta accent the app has always worn:
+// the action is the brand coral, and selection (filter chips, an active map control) is ink.
 const lightRole = {
   bg: lightNeutral.paper,
-  bgGrouped: lightNeutral.paper2,
+  bgGrouped: lightNeutral.paper,
   surface: lightNeutral.card,
   fill: lightNeutral.paper2,
-  fillPressed: "#E6E5E1",
+  fillPressed: lightNeutral.ink5,
   separator: lightNeutral.ink5,
   outline: lightNeutral.ink4,
   text: lightNeutral.ink,
   text2: lightNeutral.ink2,
   text3: lightNeutral.ink3,
-  action: lightNeutral.ink,
+  action: lightBloom["500"],
   onAction: "#FFFFFF",
-  danger: "#B42318",
+  // White on coral is 3.07:1, so the primary button's label is ink.
+  onCta: lightNeutral.ink,
+  actionText: "#B03A2C",
+  selected: lightNeutral.ink,
+  onSelected: lightNeutral.card,
+  verified: lightSky["600"],
+  danger: "#A62F22",
   onDanger: "#FFFFFF",
-  dangerWash: "#FDECEA",
-  success: "#2F7D46",
-  warning: "#81610E",
-  scrim: "rgba(0,0,0,0.40)",
-  scrimLightbox: "rgba(0,0,0,0.92)",
-  overlayOnMedia: "rgba(0,0,0,0.55)",
+  dangerWash: "#F9E4E1",
+  success: lightMoss["700"],
+  warning: "#A77B0A",
+  scrim: "rgba(26,23,20,0.45)",
+  scrimLightbox: "rgba(26,23,20,0.92)",
+  overlayOnMedia: "rgba(26,23,20,0.55)",
   onMedia: "#FFFFFF",
-  pressed: "rgba(0,0,0,0.06)",
+  pressed: "rgba(33,27,19,0.06)",
   onActionFill: "rgba(255,255,255,0.14)",
   onActionLine: "rgba(255,255,255,0.28)",
-  onActionMuted: "rgba(255,255,255,0.72)",
-  actionWash: "rgba(26,25,23,0.12)",
+  onActionMuted: "rgba(255,255,255,0.78)",
+  actionWash: "rgba(240,104,92,0.12)",
 } as const
 
 const darkRole = {
@@ -171,28 +170,33 @@ const darkRole = {
   bgGrouped: darkNeutral.paper,
   surface: darkNeutral.card,
   fill: darkNeutral.paper2,
-  fillPressed: "#2C2C2A",
+  fillPressed: darkNeutral.ink5,
   separator: darkNeutral.ink5,
   outline: darkNeutral.ink4,
   text: darkNeutral.ink,
   text2: darkNeutral.ink2,
   text3: darkNeutral.ink3,
-  action: darkNeutral.ink,
+  action: darkBloom["500"],
   onAction: darkNeutral.paper,
-  danger: "#FF8A80",
+  onCta: darkNeutral.paper,
+  actionText: darkBloom["600"],
+  selected: darkNeutral.ink,
+  onSelected: darkNeutral.card,
+  verified: darkSky["500"],
+  danger: "#FFB4AB",
   onDanger: darkNeutral.paper,
-  dangerWash: "#3A1F1C",
-  success: "#8FD19A",
-  warning: "#F5D480",
+  dangerWash: darkBloom["50"],
+  success: darkMoss["700"],
+  warning: "#F5D27A",
   scrim: "rgba(0,0,0,0.60)",
   scrimLightbox: "rgba(0,0,0,0.94)",
-  overlayOnMedia: "rgba(0,0,0,0.55)",
+  overlayOnMedia: "rgba(0,0,0,0.70)",
   onMedia: "#FFFFFF",
-  pressed: "rgba(255,255,255,0.08)",
-  onActionFill: "rgba(0,0,0,0.08)",
-  onActionLine: "rgba(0,0,0,0.20)",
-  onActionMuted: "rgba(18,18,17,0.68)",
-  actionWash: "rgba(242,241,238,0.16)",
+  pressed: "rgba(241,234,224,0.08)",
+  onActionFill: "rgba(23,19,14,0.14)",
+  onActionLine: "rgba(23,19,14,0.28)",
+  onActionMuted: "rgba(23,19,14,0.78)",
+  actionWash: "rgba(244,121,108,0.16)",
 } as const
 
 export const tokens = {
@@ -219,21 +223,21 @@ export const tokens = {
       lilac: lightLilac["700"],
     },
     semantic: {
-      selectedFill: lightRole.action,
-      selectedInk: lightRole.onAction,
+      selectedFill: lightRole.selected,
+      selectedInk: lightRole.onSelected,
       dangerInk: lightRole.danger,
       dangerFill: lightRole.danger,
       onDanger: lightRole.onDanger,
       dangerWash: lightRole.dangerWash,
       successInk: lightRole.success,
-      successWash: lightRole.fill,
-      chartInk: lightRole.text,
+      successWash: lightMoss["50"],
+      chartInk: lightMoss["600"],
       chartInkMuted: lightRole.outline,
       chartTrack: lightRole.fill,
     },
     neutral: lightNeutral,
     category: lightCategory,
-    cleanup: "#B07800",
+    cleanup: lightSun["500"],
   },
   scan: {
     qrInk: "#000000",
@@ -306,16 +310,17 @@ export const tokens = {
     pill: 999,
     pin: "50% 50% 50% 4px",
   },
-  // Neutral only: no coloured shadows or glows. Level 1 (`s1`) floats a control over the map, level 2
+  // No coloured shadows or glows; the shadow ink is the warm near-black of the ink ramp. Level 1 (`s1`)
+  // floats a control over the map, level 2
   // (`s3`) lifts a sheet, popover or toast; s2/s4 remain for registry consumers.
   shadow: {
-    s1: "0 1px 2px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.08)",
-    s2: "0 2px 4px rgba(0,0,0,0.08), 0 6px 14px rgba(0,0,0,0.08)",
-    s3: "0 4px 12px rgba(0,0,0,0.10), 0 16px 32px rgba(0,0,0,0.12)",
-    s4: "0 8px 20px rgba(0,0,0,0.12), 0 28px 56px rgba(0,0,0,0.16)",
-    pin: "0 1px 2px rgba(0,0,0,0.30), 0 2px 6px rgba(0,0,0,0.18)",
+    s1: "0 1px 2px rgba(26,23,20,0.10), 0 2px 6px rgba(26,23,20,0.08)",
+    s2: "0 2px 4px rgba(26,23,20,0.08), 0 6px 14px rgba(26,23,20,0.08)",
+    s3: "0 4px 12px rgba(26,23,20,0.10), 0 16px 32px rgba(26,23,20,0.12)",
+    s4: "0 8px 20px rgba(26,23,20,0.12), 0 28px 56px rgba(26,23,20,0.16)",
+    pin: "0 1px 2px rgba(26,23,20,0.30), 0 2px 6px rgba(26,23,20,0.18)",
     sheenTop: "none",
-    ring: "0 0 0 3px #1A1917",
+    ring: "0 0 0 3px rgba(240,104,92,0.30)",
   },
   motion: {
     ease: {
@@ -368,21 +373,21 @@ export const darkColor: ColorPalette = {
     lilac: darkLilac["700"],
   },
   semantic: {
-    selectedFill: darkRole.action,
-    selectedInk: darkRole.onAction,
+    selectedFill: darkRole.selected,
+    selectedInk: darkRole.onSelected,
     dangerInk: darkRole.danger,
     dangerFill: darkRole.danger,
     onDanger: darkRole.onDanger,
     dangerWash: darkRole.dangerWash,
     successInk: darkRole.success,
-    successWash: darkRole.fill,
-    chartInk: darkRole.text,
+    successWash: darkMoss["50"],
+    chartInk: "#5FA05A",
     chartInkMuted: darkRole.outline,
     chartTrack: darkRole.fill,
   },
   neutral: darkNeutral,
   category: darkCategory,
-  cleanup: "#F2B630",
+  cleanup: darkSun["500"],
 }
 
 // Dark mode separates level 1 with a hairline, not a shadow, so the dark shadows only carry level 2.
@@ -393,7 +398,7 @@ export const darkShadow: ShadowTokens = {
   s4: "0 10px 24px rgba(0,0,0,0.55), 0 30px 60px rgba(0,0,0,0.50)",
   pin: "0 1px 2px rgba(0,0,0,0.60), 0 2px 6px rgba(0,0,0,0.40)",
   sheenTop: "none",
-  ring: "0 0 0 3px #F2F1EE",
+  ring: "0 0 0 3px rgba(244,121,108,0.40)",
 }
 
 export const colorSchemes: Readonly<Record<ColorSchemeName, ColorPalette>> = {
