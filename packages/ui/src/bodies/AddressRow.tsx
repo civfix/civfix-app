@@ -287,7 +287,7 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   showMapText: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
   text: {
     flexShrink: 1,

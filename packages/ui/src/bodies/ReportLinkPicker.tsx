@@ -199,7 +199,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text2,
   },
   limit: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
   // Flat report rows with a rule between them (the picker row decision), not a stack of cards.
   rows: {

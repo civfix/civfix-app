@@ -103,6 +103,6 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text,
   },
   footerLimit: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
 }))

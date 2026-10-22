@@ -50,5 +50,5 @@ const useStyles = makeThemedStyles((t) => ({
   modeText: {
     color: t.colors.text2,
   },
-  modeOn: { color: t.colors.text },
+  modeOn: { color: t.colors.actionText },
 }))

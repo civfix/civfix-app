@@ -293,7 +293,7 @@ const useStyles = makeThemedStyles((t) => ({
     alignSelf: "flex-end",
     color: t.colors.text3,
   },
-  counterMax: { color: t.colors.text },
+  counterMax: { color: t.colors.actionText },
 
   attach: { marginTop: t.space["2"] },
   dashed: {

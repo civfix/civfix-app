@@ -198,7 +198,7 @@ const useStyles = makeThemedStyles((t) => ({
     paddingHorizontal: t.space["2"],
   },
   retryText: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
   attribution: {
     color: t.colors.text3,

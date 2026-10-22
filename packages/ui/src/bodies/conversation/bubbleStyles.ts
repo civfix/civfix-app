@@ -135,10 +135,10 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     bubbleBodyTheirs: {
       color: t.colors.text,
     },
-    // A link or a resolved @mention is underlined in the bubble's own ink (DECISIONS: an inline link is
-    // underlined), at body weight, so it reads as tappable on either fill.
+    // A link or a resolved @mention is underlined (DECISIONS: an inline link is underlined), at body
+    // weight, in the link colour on their bubble and the bubble's own ink on mine.
     mentionToken: {
-      color: t.colors.text,
+      color: t.colors.actionText,
       textDecorationLine: "underline",
     },
     mentionTokenMine: {

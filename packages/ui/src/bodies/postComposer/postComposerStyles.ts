@@ -20,6 +20,6 @@ export const usePostComposerStyles = makeThemedStyles((t) => ({
   listAction: { minHeight: MIN_TOUCH_TARGET, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: t.space["2"], borderRadius: t.radius.pill },
   listActionFlush: { paddingHorizontal: 0 },
   listActionPressed: { opacity: 0.55 },
-  listActionText: { color: t.colors.text },
+  listActionText: { color: t.colors.actionText },
   error: { color: t.colors.danger },
 }))

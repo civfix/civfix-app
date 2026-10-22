@@ -155,6 +155,6 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text2,
   },
   chipTextActive: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
 }))

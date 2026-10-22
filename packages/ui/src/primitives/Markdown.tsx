@@ -122,7 +122,7 @@ const useStyles = makeThemedStyles((t) => ({
     fontStyle: "italic",
   },
   link: {
-    color: t.colors.text,
+    color: t.colors.actionText,
     textDecorationLine: "underline",
   },
   list: {

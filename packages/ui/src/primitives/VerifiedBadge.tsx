@@ -28,7 +28,7 @@ export function VerifiedBadge({ size = "sm", color, label }: VerifiedBadgeProps)
       <BadgeCheck
         size={glyph}
         color={th.colors.onAction}
-        fill={color ?? th.colors.action}
+        fill={color ?? th.colors.verified}
         strokeWidth={2}
       />
     </View>

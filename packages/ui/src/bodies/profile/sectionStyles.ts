@@ -30,7 +30,7 @@ export const useSectionStyles = makeThemedStyles((t) => ({
   },
   loadMoreAccentText: {
     ...t.type.footnoteStrong,
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
   loadMoreError: {
     ...t.type.footnote,

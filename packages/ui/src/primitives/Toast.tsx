@@ -424,6 +424,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   action: {
     flexShrink: 0,
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
 }))

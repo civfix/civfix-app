@@ -36,7 +36,7 @@ export function PostText({ body, mentions, t, onOpenPerson, clamp = false, muted
             <Text
               key={`${segment.userId}-${index}`}
               variant="headline"
-              color={th.colors.action}
+              color={th.colors.actionText}
               accessibilityRole="link"
               accessibilityLabel={t("post_card.profile_a11y", { name: segment.handle })}
               onPress={(event) => {

@@ -125,7 +125,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 1,
   },
   link: {
-    color: t.colors.text,
+    color: t.colors.actionText,
     textDecorationLine: "underline",
   },
 }))

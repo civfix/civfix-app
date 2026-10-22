@@ -121,6 +121,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   shareFailText: {
     flexShrink: 1,
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
 }))

@@ -66,18 +66,20 @@ interface Ink {
   label: string
 }
 
-function inkFor(variant: ButtonVariant, disabled: boolean, t: Theme, grouped: boolean): Ink {
+// An inline tertiary (`edge`) is a text link beside copy, so it takes the link colour; a free-standing
+// tertiary (Cancel, Not now) stays in the text ink.
+function inkFor(variant: ButtonVariant, disabled: boolean, t: Theme, grouped: boolean, inline: boolean): Ink {
   const quietFill = grouped ? t.colors.surface : t.colors.fill
   if (disabled) return { fill: variant === "tertiary" ? undefined : quietFill, label: t.colors.text3 }
   switch (variant) {
     case "primary":
-      return { fill: t.colors.action, label: t.colors.onAction }
+      return { fill: t.colors.action, label: t.colors.onCta }
     case "destructive":
       return { fill: t.colors.danger, label: t.colors.onDanger }
     case "secondary":
       return { fill: quietFill, label: t.colors.text }
     case "tertiary":
-      return { fill: undefined, label: t.colors.text }
+      return { fill: undefined, label: inline ? t.colors.actionText : t.colors.text }
   }
 }
 
@@ -110,7 +112,7 @@ export function Button({
   const t = useTheme()
   const resolved: ButtonVariant = selected === undefined ? variant : selected ? "primary" : "secondary"
   const inert = disabled || loading
-  const base = inkFor(resolved, disabled, t, ground === "grouped")
+  const base = inkFor(resolved, disabled, t, ground === "grouped", edge !== undefined)
   const ink = danger && resolved === "tertiary" && !disabled ? { ...base, label: t.colors.danger } : base
   const compact = size === "compact"
   return (

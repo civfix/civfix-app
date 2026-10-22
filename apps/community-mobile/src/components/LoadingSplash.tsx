@@ -93,7 +93,7 @@ const styles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   connectingActionLabel: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
   pressed: { opacity: 0.82 },
 })).for(LAUNCH_SCHEME)

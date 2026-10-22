@@ -115,10 +115,10 @@ const useStyles = makeThemedStyles((t) => ({
     height: SEGMENT_HEIGHT_SM - t.space["2"],
   },
   segmentOn: {
-    backgroundColor: t.colors.action,
+    backgroundColor: t.colors.surface,
   },
   segmentHovered: {
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.fillPressed,
   },
   segmentPressed: {
     opacity: 0.8,
@@ -130,7 +130,7 @@ const useStyles = makeThemedStyles((t) => ({
     ...t.type.caption,
   },
   segmentTextOn: {
-    color: t.colors.onAction,
+    color: t.colors.text,
   },
   segmentTextDisabled: {
     color: t.colors.text3,

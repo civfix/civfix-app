@@ -786,7 +786,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderRadius: t.radius.pill,
   },
   addMoreText: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
   capReached: {
     color: t.colors.text3,

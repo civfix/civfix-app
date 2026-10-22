@@ -43,7 +43,7 @@ const BADGE_SIZE = 17
 export function PinBadge({ badge }: { badge: PinBadge }) {
   const t = useTheme()
   if (!badge) return null
-  const fill = badge === "check" ? t.colors.action : t.colors.action
+  const fill = badge === "check" ? t.colors.brand.moss : t.colors.action
   return (
     <View
       pointerEvents="none"

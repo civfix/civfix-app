@@ -112,7 +112,7 @@ function PlainChip({
       ]}
     >
       {icon ? (
-        <Icon icon={iconMap[icon]} size="sm" color={selected ? th.colors.onAction : th.colors.text3} />
+        <Icon icon={iconMap[icon]} size="sm" color={selected ? th.colors.onSelected : th.colors.text3} />
       ) : null}
       <Text variant="footnoteStrong" numberOfLines={1} style={[styles.label, selected ? styles.plainLabelOn : null]}>
         {label}
@@ -197,8 +197,8 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   plainOn: {
-    backgroundColor: t.colors.action,
-    borderColor: t.colors.action,
+    backgroundColor: t.colors.selected,
+    borderColor: t.colors.selected,
   },
   pressed: {
     opacity: PRESSED_OPACITY_SUBTLE,
@@ -210,7 +210,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text,
   },
   plainLabelOn: {
-    color: t.colors.onAction,
+    color: t.colors.onSelected,
   },
   count: {
     color: t.colors.text3,

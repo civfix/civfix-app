@@ -93,10 +93,10 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.fill,
   },
   chipOn: {
-    backgroundColor: t.colors.action,
+    backgroundColor: t.colors.selected,
   },
   chipHovered: {
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.fillPressed,
   },
   chipPressed: {
     opacity: 0.86,
@@ -105,7 +105,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text,
   },
   labelOn: {
-    color: t.colors.onAction,
+    color: t.colors.onSelected,
   },
   labelDisabled: {
     color: t.colors.text3,

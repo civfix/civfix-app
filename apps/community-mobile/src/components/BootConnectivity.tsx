@@ -151,6 +151,6 @@ const useStyles = makeThemedStyles((t) => ({
     marginTop: t.space["1"],
   },
   noticeActionLabel: {
-    color: t.colors.text,
+    color: t.colors.actionText,
   },
 }))
