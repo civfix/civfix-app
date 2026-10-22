@@ -79,6 +79,7 @@ export function NewChannelBody() {
             <RadioOptionRow
               key={value}
               inset="none"
+              tone="messaging"
               label={t(`${value}_label`)}
               sub={t(`${value}_hint`)}
               selected={visibility === value}

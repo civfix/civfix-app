@@ -243,7 +243,7 @@ export function ChannelPillBar({
         <Text variant="footnote" color={th.colors.text2} style={styles.channelCaption}>
           {t("channel.join_prompt")}
         </Text>
-        <Button label={t("channel.join")} size="compact" onPress={onJoin} loading={joinPending} disabled={joinPending} />
+        <Button label={t("channel.join")} size="compact" variant="secondary" success onPress={onJoin} loading={joinPending} disabled={joinPending} />
       </View>
     )
   }

@@ -3,6 +3,7 @@ import { View, Pressable, ActivityIndicator } from "react-native"
 import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { SETTING_ROW_MIN_HEIGHT } from "./ListRow"
+import type { SelectionTone } from "./CheckboxBox"
 
 const TRAILING_SLOT = 24
 
@@ -17,6 +18,8 @@ export interface RadioOptionRowProps {
   disabled?: boolean
   /** `none` when the list already sits in a page gutter (a create form, a sheet), so the text lines up with its header. */
   inset?: "gutter" | "none"
+  /** `messaging` for who-can-see-it choices of a chat, which wear messaging's green check. */
+  tone?: SelectionTone
 }
 
 /**
@@ -34,9 +37,11 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
   leading,
   disabled = false,
   inset = "gutter",
+  tone = "action",
 }: RadioOptionRowProps) {
   const styles = useStyles()
   const th = useTheme()
+  const mark = tone === "messaging" ? th.colors.messaging : th.colors.action
   return (
     <Pressable
       onPress={disabled ? undefined : onPress}
@@ -66,9 +71,9 @@ export const RadioOptionRow = React.memo(function RadioOptionRow({
       </View>
       <View style={styles.trailing}>
         {pending ? (
-          <ActivityIndicator size="small" color={th.colors.action} />
+          <ActivityIndicator size="small" color={mark} />
         ) : selected ? (
-          <Icon icon={iconMap.Check} size="md" color={th.colors.action} />
+          <Icon icon={iconMap.Check} size="md" color={mark} />
         ) : null}
       </View>
     </Pressable>

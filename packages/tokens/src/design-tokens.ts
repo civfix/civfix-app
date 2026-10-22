@@ -150,6 +150,8 @@ const lightRole = {
   onSelected: lightNeutral.card,
   verified: lightSky["600"],
   info: lightSky["700"],
+  // Messaging's own green: joining a chat, picking its members, choosing who can see it.
+  messaging: lightMoss["500"],
   danger: "#A62F22",
   onDanger: "#FFFFFF",
   dangerWash: "#F9E4E1",
@@ -185,6 +187,7 @@ const darkRole = {
   onSelected: darkNeutral.card,
   verified: darkSky["500"],
   info: darkSky["700"],
+  messaging: darkMoss["500"],
   danger: "#FFB4AB",
   onDanger: darkNeutral.paper,
   dangerWash: darkBloom["50"],

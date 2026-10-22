@@ -5,7 +5,7 @@ import { DELETED_USER_LABEL } from "@civfix/contract"
 import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../theme"
 import { Text } from "../typography"
 import { Avatar } from "./Avatar"
-import { CheckboxBox } from "./CheckboxBox"
+import { CheckboxBox, type SelectionTone } from "./CheckboxBox"
 import { LIST_LEADING } from "./ListRow"
 import { OrgAffiliationBadge } from "./OrgAffiliationBadge"
 import { VerifiedBadge } from "./VerifiedBadge"
@@ -56,6 +56,8 @@ export interface PersonRowProps {
   /** A picker row: the whole row toggles, and the trailing slot is the shared checkbox. */
   selectable?: boolean
   selected?: boolean
+  /** The picker check's colour: `messaging` when the row picks a chat's members. */
+  selectTone?: SelectionTone
   accessibilityLabel?: string
   accessibilityHint?: string
   /** A hairline under the row; off for the last row of a group or a row inside a sheet's own list. */
@@ -81,6 +83,7 @@ export const PersonRow = React.memo(function PersonRow({
   onPress,
   selectable = false,
   selected = false,
+  selectTone = "action",
   accessibilityLabel,
   accessibilityHint,
   divider = true,
@@ -137,7 +140,7 @@ export const PersonRow = React.memo(function PersonRow({
           </Text>
         ) : null}
       </View>
-      {selectable ? <CheckboxBox checked={selected} /> : null}
+      {selectable ? <CheckboxBox checked={selected} tone={selectTone} /> : null}
     </>
   )
 

@@ -5,6 +5,7 @@ import type { PersonDTO, UserSearchResultDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme, webInputReset, focusRingProps, inputFocusedStyle } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { Avatar, EmptyState, LoadingState, PersonRow, SectionHeader } from "../primitives"
+import type { SelectionTone } from "../primitives/CheckboxBox"
 import { useUserSearch, normalizeUserSearchTerm } from "../data"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useT } from "../i18n"
@@ -22,6 +23,8 @@ export interface MemberPickerProps {
   inset?: "page" | "none"
   /** Fields that belong above the people (a new group's name), so one list scrolls the whole form. */
   header?: React.ReactNode
+  /** Picking a chat's members wears messaging's green; picking recipients to share with keeps the coral. */
+  tone?: SelectionTone
 }
 
 const NO_SUGGESTIONS: readonly UserSearchResultDTO[] = []
@@ -62,10 +65,12 @@ const SelectedChip = memo(function SelectedChip({
 const ResultRow = memo(function ResultRow({
   person,
   selected,
+  tone,
   onToggle,
 }: {
   person: UserSearchResultDTO
   selected: boolean
+  tone: SelectionTone
   onToggle: (person: UserSearchResultDTO) => void
 }) {
   const { t } = useT("group-create")
@@ -74,6 +79,7 @@ const ResultRow = memo(function ResultRow({
       person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
       selectable
       selected={selected}
+      selectTone={tone}
       onPress={() => onToggle(person)}
       accessibilityLabel={t("row.toggle_a11y", { name: person.displayName })}
     />
@@ -89,6 +95,7 @@ export function MemberPicker({
   suggestedLabel,
   inset = "page",
   header,
+  tone = "messaging",
 }: MemberPickerProps) {
   const styles = useStyles()
   const th = useTheme()
@@ -128,10 +135,11 @@ export function MemberPicker({
       <ResultRow
         person={item}
         selected={selectedIds.has(item.id)}
+        tone={tone}
         onToggle={onToggle}
       />
     ),
-    [selectedIds, onToggle],
+    [selectedIds, onToggle, tone],
   )
 
   return (

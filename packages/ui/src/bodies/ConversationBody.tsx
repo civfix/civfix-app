@@ -699,7 +699,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
           <Text variant="footnote" color={th.colors.text2} style={styles.joinBannerLabel}>
             {t("join.prompt")}
           </Text>
-          <Button label={t("join.action")} size="compact" onPress={onJoin} loading={joinChat.isPending} disabled={joinChat.isPending} />
+          <Button label={t("join.action")} size="compact" variant="secondary" success onPress={onJoin} loading={joinChat.isPending} disabled={joinChat.isPending} />
         </View>
       ) : null}
 

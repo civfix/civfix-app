@@ -335,5 +335,5 @@ export { FacePile } from "./FacePile"
 export type { FacePilePerson } from "./FacePile"
 
 export { ConfirmSheet } from "./ConfirmSheet"
-export { CheckboxBox } from "./CheckboxBox"
+export { CheckboxBox, type SelectionTone } from "./CheckboxBox"
 export type { ConfirmSheetProps } from "./ConfirmSheet"
