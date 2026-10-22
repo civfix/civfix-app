@@ -20,8 +20,8 @@
   margin-bottom: var(--space-4);
 }
 
-/* The four documents are siblings, so the switcher is a quiet row of links: the current one is ink and
-   underlined, the rest secondary. No pill chrome, and no action colour on a navigation state. */
+/* The four documents are siblings, so the switcher is a quiet row of links: the current one is in the link
+   colour and underlined in the coral, the rest secondary. No pill chrome. */
 .legal-nav {
   display: flex;
   flex-wrap: wrap;
@@ -47,8 +47,8 @@
   color: var(--text);
 }
 .legal-nav a[aria-current="page"] {
-  color: var(--text);
-  border-bottom-color: var(--text);
+  color: var(--action-text);
+  border-bottom-color: var(--action);
 }
 
 .legal-title {
@@ -121,12 +121,12 @@
   color: var(--fg-3);
 }
 .legal-prose a {
-  color: var(--text);
+  color: var(--action-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .legal-prose a:hover {
-  color: var(--text2);
+  color: var(--text);
 }
 .legal-prose strong {
   font-weight: 700;
