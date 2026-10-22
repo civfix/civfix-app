@@ -21,7 +21,9 @@ describe("IconButton", () => {
     expect(BUTTON).toMatch(/accessibilityLabel: string\n/)
     expect(BUTTON).toContain('accessibilityRole="button"')
     expect(BUTTON).toContain("accessibilityLabel={accessibilityLabel}")
-    expect(BUTTON).toContain("{...focusRingProps}")
+    // The ring sits just inside the round box, so a close button flush with a clipping sheet edge keeps it whole.
+    expect(BUTTON).toContain("{...focusRingInsetProps}")
+    expect(BUTTON).toMatch(/box: \{\s*width: MIN_TOUCH_TARGET,\s*height: MIN_TOUCH_TARGET,\s*borderRadius: t\.radius\.pill,/)
   })
 
   it("draws the surface circle only for the overlay surface, at the full touch-target size", () => {

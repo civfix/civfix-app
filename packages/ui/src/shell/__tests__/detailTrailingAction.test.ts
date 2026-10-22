@@ -107,7 +107,7 @@ describe("the trailing chip", () => {
   })
 
   it("shows the keyboard focus ring like every other header chip", () => {
-    expect(read("../../primitives/IconButton.tsx")).toContain("{...focusRingProps}")
+    expect(read("../../primitives/IconButton.tsx")).toContain("{...focusRingInsetProps}")
   })
 })
 

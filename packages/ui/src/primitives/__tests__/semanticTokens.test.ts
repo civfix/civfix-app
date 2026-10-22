@@ -180,7 +180,7 @@ describe("main's palette roles the restore brought back", () => {
     )
   })
 
-  it("wears messaging's green to join a chat, pick its members and choose who sees it", () => {
+  it("wears messaging's green to join a chat, pick its members or a share's recipients, and choose who sees it", () => {
     const composer = strip(read("../../bodies/conversation/ConversationComposer.tsx"))
     const convo = strip(read("../../bodies/ConversationBody.tsx"))
     expect(composer).toMatch(/label=\{t\("channel\.join"\)\} size="compact" variant="secondary" success/)
@@ -189,7 +189,10 @@ describe("main's palette roles the restore brought back", () => {
     expect(box).toMatch(/boxCheckedMessaging: \{\s*backgroundColor: t\.colors\.messaging,/)
     const picker = strip(read("../../bodies/MemberPicker.tsx"))
     expect(picker).toContain('tone = "messaging",')
-    expect(strip(read("../../share/SharePostSheet.web.tsx"))).toContain('tone="action"')
+    expect(strip(read("../../share/SharePostSheet.web.tsx"))).not.toContain('tone="action"')
+    const people = strip(read("../../share/SharePeople.tsx"))
+    expect(people).toContain('selectTone="messaging"')
+    expect(people).toMatch(/badge: \{[\s\S]*?backgroundColor: t\.colors\.messaging,/)
     for (const rel of ["../../bodies/NewChannelBody.tsx", "../../bodies/GroupInfoBody.tsx"]) {
       expect(strip(read(rel)), rel).toContain('tone="messaging"')
     }

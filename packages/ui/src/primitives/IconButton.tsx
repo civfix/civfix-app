@@ -9,7 +9,7 @@ import {
 } from "react-native"
 import {
   MIN_TOUCH_TARGET,
-  focusRingProps,
+  focusRingInsetProps,
   makeThemedStyles,
   useTheme,
   webCursor,
@@ -74,7 +74,7 @@ export function IconButton({
       accessibilityState={{ disabled, expanded, ...accessibilityState }}
       aria-expanded={expanded}
       testID={testID}
-      {...focusRingProps}
+      {...focusRingInsetProps}
       style={[styles.box, webCursor(disabled), style]}
     >
       {(state) => (
@@ -97,6 +97,7 @@ const useStyles = makeThemedStyles((t) => ({
   box: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
   },

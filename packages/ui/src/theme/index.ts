@@ -126,6 +126,7 @@ export {
   webTransition,
   webHover,
   focusRingProps,
+  focusRingInsetProps,
   webScrimProps,
   headingLevel,
   stopPress,

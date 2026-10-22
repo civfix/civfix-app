@@ -23,7 +23,7 @@ export interface MemberPickerProps {
   inset?: "page" | "none"
   /** Fields that belong above the people (a new group's name), so one list scrolls the whole form. */
   header?: React.ReactNode
-  /** Picking a chat's members wears messaging's green; picking recipients to share with keeps the coral. */
+  /** Picking people (a chat's members, a share's recipients) wears messaging's green, as main drew it. */
   tone?: SelectionTone
 }
 

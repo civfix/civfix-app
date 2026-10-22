@@ -149,7 +149,8 @@ function ensureFocusRingStyle(): void {
     `[${FOCUS_RING_ATTR}]:focus{outline:none;}` +
     `[${FOCUS_RING_ATTR}]:focus-visible{outline:${FOCUS_RING_OUTLINE};` +
     `outline-offset:${FOCUS_RING_OFFSET}px;}` +
-    `${DARK_ROOT} [${FOCUS_RING_ATTR}]:focus-visible{outline:${FOCUS_RING_OUTLINE_DARK};}`
+    `${DARK_ROOT} [${FOCUS_RING_ATTR}]:focus-visible{outline:${FOCUS_RING_OUTLINE_DARK};}` +
+    `[${FOCUS_RING_ATTR}="inset"]:focus-visible{outline-offset:-${FOCUS_RING_WIDTH}px;}`
   document.head.appendChild(el)
 }
 
@@ -159,6 +160,14 @@ ensureFocusRingStyle()
 /** RNW maps `dataSet` to `data-*` attributes, so this becomes the `data-focus-ring` the stylesheet targets. */
 export const focusRingProps: { dataSet?: Record<string, string> } = isWeb
   ? { dataSet: { focusRing: "" } }
+  : {}
+
+/**
+ * The same ring drawn just inside a round control's own edge, for a control that sits flush against an edge that
+ * clips (a sheet's close button): the outline follows the control's radius and is never cut off.
+ */
+export const focusRingInsetProps: { dataSet?: Record<string, string> } = isWeb
+  ? { dataSet: { focusRing: "inset" } }
   : {}
 
 /**

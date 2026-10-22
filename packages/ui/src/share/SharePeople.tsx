@@ -103,6 +103,7 @@ const RecipientRow = memo(function RecipientRow({
     <PersonRow
       person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
       selectable
+      selectTone="messaging"
       selected={selected}
       onPress={() => onToggle(person)}
       accessibilityLabel={t("recipients.select_a11y", { name: person.displayName })}
@@ -208,7 +209,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderColor: "transparent",
   },
   tileAvatarSelected: {
-    borderColor: t.colors.action,
+    borderColor: t.colors.messaging,
   },
   tileBadge: {
     position: "absolute",
@@ -222,7 +223,7 @@ const useStyles = makeThemedStyles((t) => ({
   badge: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.action,
+    backgroundColor: t.colors.messaging,
     borderWidth: 2,
     borderColor: t.colors.surface,
   },

@@ -81,6 +81,13 @@ describe("text fields draw the house focus, never the browser's ring", () => {
   })
 })
 
+describe("the inset ring for round controls", () => {
+  it("draws the same ring inside the control's edge, never cut off by a clipping sheet", () => {
+    expect(affordancesCode).toContain('[${FOCUS_RING_ATTR}="inset"]:focus-visible{outline-offset:-${FOCUS_RING_WIDTH}px;}')
+    expect(affordancesCode).toContain('dataSet: { focusRing: "inset" }')
+  })
+})
+
 describe("the ring's geometry", () => {
   it("keeps the token's 3px footprint, spending 1px of it as a gap", () => {
     expect(affordancesCode).toContain("export const FOCUS_RING_OFFSET = 1")
