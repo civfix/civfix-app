@@ -30,21 +30,24 @@ export const NODE_GLYPH: Record<NodeKind, IconName> = {
   note: "Info",
 }
 
-/** Matches the status palette (statusTone), so a timeline dot and the status word above it agree. */
+/**
+ * A status node takes its status word's colour (statusTone, in TimelineRow); every other node keeps the
+ * timeline's own key: green for the report's own milestones, amber while it waits, grey for bookkeeping.
+ */
 export function nodeColor(kind: NodeKind, scheme: ColorSchemeName): string {
   const colors = themeFor(scheme).colors
   switch (kind) {
-    case "resolved":
-      return colors.success
-    case "progress":
-      return colors.warning
-    case "rejected":
-      return colors.danger
     case "submitted":
-    case "forwarded":
+    case "resolved":
     case "linked":
-      return colors.text
+      return colors.brand.moss
     case "pending":
+      return colors.brand.sun
+    case "rejected":
+      return colors.action
+    case "progress":
+      return colors.brand.sky
+    case "forwarded":
     case "reopened":
     case "hidden":
     case "unhidden":

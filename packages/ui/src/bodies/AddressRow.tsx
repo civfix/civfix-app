@@ -234,7 +234,7 @@ export function AddressRow({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.Map} size="sm" color={th.colors.text} />
+          <Icon icon={iconMap.Map} size="sm" color={th.colors.actionText} />
           <Text variant="footnoteStrong" style={[styles.showMapText, webNoSelect]}>{t("row.show_map")}</Text>
         </Pressable>
       ) : null}

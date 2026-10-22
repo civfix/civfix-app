@@ -114,9 +114,12 @@ const BOX_STYLES = new Map<PostActionLayout, ActionBoxStyles>([
   [REPLY_LAYOUT, buildBoxStyles(REPLY_LAYOUT)],
 ])
 
-/** Selected is the action ink, unselected the secondary ink: the state reads in the glyph fill, not a hue. */
 function actionColor(action: PostActionModel, t: Theme): string {
-  return action.active ? t.colors.action : t.colors.text2
+  if (!action.active) return t.colors.text2
+  if (action.key === "like") return t.colors.action
+  if (action.key === "repost") return t.colors.success
+  if (action.key === "save") return t.colors.info
+  return t.colors.text
 }
 
 function ActionGlyph({ action, color, size }: { action: PostActionModel; color: string; size: number }) {

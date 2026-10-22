@@ -58,7 +58,7 @@ export function LeaderboardRow({
         </Text>
       }
       trailing={
-        <Text variant="footnoteStrong" numeric color={th.colors.text} numberOfLines={1}>
+        <Text variant="footnoteStrong" numeric color={th.colors.actionText} numberOfLines={1}>
           {t("hours_unit", { hours })}
         </Text>
       }

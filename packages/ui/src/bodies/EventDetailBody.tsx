@@ -129,7 +129,7 @@ function StatusLine({ status }: { status: EventStatusLine }) {
   const th = useTheme()
   const { t } = useT("event-detail")
   const color =
-    status.tone === "cancelled" ? th.colors.danger : status.tone === "ended" ? th.colors.text2 : th.colors.text
+    status.tone === "cancelled" ? th.colors.danger : status.tone === "ended" ? th.colors.text2 : th.colors.success
   return (
     <View style={styles.statusRow}>
       {status.going ? <Icon icon={iconMap.Check} size="sm" color={color} /> : null}

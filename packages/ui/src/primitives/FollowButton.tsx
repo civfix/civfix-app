@@ -49,6 +49,7 @@ export function FollowButton({ personId, isFollowing, nextPath, size = "md", emp
       size={size === "sm" ? "compact" : "regular"}
       variant={variant}
       edge={variant === "tertiary" ? "end" : undefined}
+      success={isFollowing}
       loading={follow.isPending}
       onPress={onPress}
       style={style}

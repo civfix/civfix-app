@@ -51,6 +51,11 @@ export interface ButtonProps {
    */
   danger?: boolean
   /**
+   * A quiet button that names a state already reached ("Following"): the label in `success`, the colour
+   * the app gives a relationship or sign-up that is in place.
+   */
+  success?: boolean
+  /**
    * `grouped` when the button sits on the grouped ground (`bgGrouped`): the secondary and disabled fill is then the
    * surface, because `fill` on that ground is ~1:1 and the button reads as bare text.
    */
@@ -102,6 +107,7 @@ export function Button({
   selected,
   edge,
   danger = false,
+  success = false,
   ground = "plain",
   accessibilityLabel,
   accessibilityHint,
@@ -113,7 +119,13 @@ export function Button({
   const resolved: ButtonVariant = selected === undefined ? variant : selected ? "primary" : "secondary"
   const inert = disabled || loading
   const base = inkFor(resolved, disabled, t, ground === "grouped", edge !== undefined)
-  const ink = danger && resolved === "tertiary" && !disabled ? { ...base, label: t.colors.danger } : base
+  const quiet = resolved === "tertiary" || resolved === "secondary"
+  const ink =
+    danger && resolved === "tertiary" && !disabled
+      ? { ...base, label: t.colors.danger }
+      : success && quiet && !disabled
+        ? { ...base, label: t.colors.success }
+        : base
   const compact = size === "compact"
   return (
     <Pressable

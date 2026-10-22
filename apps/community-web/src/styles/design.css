@@ -39,7 +39,6 @@
 
   --accent:    var(--action);
   --accent-fg: var(--on-action);
-  --info:      var(--text2);
 
   --fs-12: var(--type-caption-size);
   --fs-13: var(--type-footnote-size);

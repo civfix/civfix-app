@@ -2,7 +2,7 @@ import React from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import type { CleanupDTO } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
-import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../theme"
+import { focusRingProps, makeThemedStyles, useTheme, webCursor, webHover, webTransition, type Theme } from "../theme"
 import { Text } from "../typography"
 import { DateTile } from "../primitives/DateBadge"
 import { useEventWhen, useLocale, useT } from "../i18n"
@@ -60,6 +60,13 @@ function eventRowLabel(title: string, text: ReturnType<typeof useEventRowText>):
   return [title, text.lead, text.time, text.going, text.place, text.distance].filter(Boolean).join(", ")
 }
 
+// The viewer's part in an event (Going, Hosting) reads in the app's sign-up green, as the Going chip always has.
+function leadToneColor(tone: "default" | "danger" | "success", th: Theme): string {
+  if (tone === "danger") return th.colors.danger
+  if (tone === "success") return th.colors.success
+  return th.colors.text
+}
+
 /**
  * The event's face without a frame or a press target: the date mark, the title, the info line and the place.
  * `EventRowView` puts it in a list row; the map's preview card puts it in its own frame (DECISIONS "One event
@@ -78,7 +85,7 @@ function EventRowFaceParts({ title, text }: { title: string; text: ReturnType<ty
       day={day}
       month={month}
       lead={lead}
-      leadTone={cancelled ? "danger" : "default"}
+      leadTone={cancelled ? "danger" : "success"}
       time={time}
       fact={going}
       place={place}
@@ -94,7 +101,7 @@ export interface EventFaceLinesProps {
   month: string
   /** The info line's first word: the viewer's part, or "Cancelled". */
   lead?: string | null
-  leadTone?: "default" | "danger"
+  leadTone?: "default" | "danger" | "success"
   /** Day and time ("Sun 9:00 AM"). */
   time: string
   /** One more fact after the time ("2 going", "12 of 20 signed up"). */
@@ -119,7 +126,7 @@ export function EventFaceLines({ title, day, month, lead, leadTone = "default", 
         </Text>
         <Text variant="footnote" numeric color={th.colors.text2} numberOfLines={1}>
           {lead ? (
-            <Text variant="footnoteStrong" color={leadTone === "danger" ? th.colors.danger : th.colors.text}>
+            <Text variant="footnoteStrong" color={leadToneColor(leadTone, th)}>
               {lead}
             </Text>
           ) : null}
