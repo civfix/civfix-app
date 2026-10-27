@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../../theme"
 
 export const useCertificateCardStyles = makeThemedStyles((t) => ({
@@ -15,7 +16,9 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     marginTop: t.space["3"],
     padding: t.space["3"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.fill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.bg,
   },
   readyHead: {
     flexDirection: "row",
