@@ -12,10 +12,9 @@ export type ConsoleButtonVariant =
   | "destructive"
 export type ConsoleButtonSize = "sm" | "md" | "lg" | "icon"
 
-// The quiet fill is `--console-quiet`, which follows the ground the button sits on (globals.css): `fill` on a
+// A disabled fill is `--console-quiet`, which follows the ground the button sits on (globals.css): `fill` on a
 // surface, `surface` on the grouped canvas, as the app's `Button ground="grouped"` does. `fill` on the canvas
 // is ~1:1 and the button would read as bare text.
-const QUIET = "bg-console-quiet text-console-ink"
 const QUIET_DISABLED = "disabled:bg-console-quiet disabled:text-console-ink-3"
 // The app's secondary: a white pill with a strong outline, which the cream ground needs to hold a fill.
 const OUTLINED =
