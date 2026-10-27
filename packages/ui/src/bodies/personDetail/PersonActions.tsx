@@ -5,7 +5,6 @@ import { makeThemedStyles, useTheme } from "../../theme"
 import { Text, iconMap } from "../../typography"
 import { Button, FollowButton, IconButton } from "../../primitives"
 import { useT } from "../../i18n"
-import { useAuthState } from "../../data"
 import type { PersonModeration } from "./usePersonModeration"
 
 /**
@@ -35,8 +34,6 @@ export function PersonActions({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("profile-person")
-  // Signed out, Follow is the page's one commitment; signed in it is one of the profile's compact actions.
-  const { isAuthenticated } = useAuthState()
   return (
     <>
       {profile.blockedByMe ? (
@@ -59,7 +56,6 @@ export function PersonActions({
             isFollowing={profile.isFollowing}
             nextPath={profilePath}
             size="sm"
-            emphasis={isAuthenticated ? "quiet" : "primary"}
           />
           <Button
             label={t("actions.message")}

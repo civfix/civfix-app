@@ -567,6 +567,7 @@ export function ConversationBody({ id, roomKind, peer, fullScreen = false, onBac
           <ReportMetaLine
             status={report.data.status ?? null}
             kind={t(reportKindLabelKey(report.data.category, report.data.type))}
+            statusStyle="word"
           />
         )
       : roomKind === "cleanup" && cleanup.data?.scheduledAt

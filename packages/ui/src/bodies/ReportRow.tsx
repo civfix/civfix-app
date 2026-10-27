@@ -9,6 +9,7 @@ import { ReportMark } from "../map/ReportMark"
 import { useNavStore } from "../nav"
 import { useT } from "../i18n"
 import { reportKindLabelKey } from "../report/categoryLabel"
+import { useListCardStyles } from "./listCard"
 
 export interface ReportRowViewProps {
   id: string
@@ -24,8 +25,17 @@ export interface ReportRowViewProps {
   /** Ends the place line and stays whole while the place truncates (DECISIONS "Place line"). */
   distance?: string | null
   when?: string | null
+  /** In a card list: another card follows, keep the gap. In a flat list: the rule under the row. */
   divider?: boolean
-  /** The embedded face (post, chat, composer, picker): the same anatomy inside one bordered surface. */
+  /**
+   * `card` (the default) is main's white card on the cream ground, for every list and embed. `row` is the
+   * flat ruled row "Your reports" has always used.
+   */
+  frame?: "card" | "row"
+  /**
+   * An embed (post, chat, composer, picker, claim page): `true` is the card alone, with no list gap under
+   * it; `false` is the bare face for a host that draws its own rules.
+   */
   card?: boolean
   selectable?: boolean
   selected?: boolean
@@ -36,9 +46,9 @@ export interface ReportRowViewProps {
 }
 
 /**
- * The one report row. Every list and embed draws a report with this anatomy: mark, a title of up to two
- * lines, the info line (status, kind, age) and then the place. Status is a word on the info line, never a
- * pill beside the title, so titles keep their width.
+ * The one report face. Every list and embed draws a report with this anatomy: the photo or pin mark, a title
+ * of up to two lines, main's status pill leading the info line (kind, age), then the place. The pill sits
+ * under the title, not beside it, so titles keep their width.
  */
 export const ReportRowView = React.memo(function ReportRowView({
   id,
@@ -53,7 +63,8 @@ export const ReportRowView = React.memo(function ReportRowView({
   distance,
   when,
   divider = true,
-  card = false,
+  frame,
+  card,
   selectable = false,
   selected = false,
   disabled = false,
@@ -62,7 +73,10 @@ export const ReportRowView = React.memo(function ReportRowView({
   onPress,
 }: ReportRowViewProps) {
   const styles = useStyles()
+  const cardStyles = useListCardStyles()
   const { t } = useT("report-row")
+  const isCard = card ?? frame !== "row"
+  const listGap = isCard && card === undefined && divider
   const pushDetail = useCallback(() => {
     if (lat == null || lng == null) return
     useNavStore.getState().push({ kind: "pin", id, lat, lng })
@@ -100,11 +114,15 @@ export const ReportRowView = React.memo(function ReportRowView({
     </>
   )
 
-  const frame = [styles.row, card ? styles.card : divider ? styles.divider : null, disabled ? styles.disabled : null]
+  const frameStyle = [
+    styles.row,
+    isCard ? [cardStyles.card, listGap ? cardStyles.gap : null] : divider ? styles.divider : null,
+    disabled ? styles.disabled : null,
+  ]
 
   if (!press) {
     return (
-      <View style={frame} accessible accessibilityLabel={label}>
+      <View style={frameStyle} accessible accessibilityLabel={label}>
         {body}
       </View>
     )
@@ -119,11 +137,11 @@ export const ReportRowView = React.memo(function ReportRowView({
       accessibilityLabel={label}
       {...focusRingProps}
       style={(state) => [
-        frame,
+        frameStyle,
         webTransition,
         webCursor(disabled),
         selectable && selected ? styles.selected : null,
-        !disabled && (webHover(state) || state.pressed) ? styles.active : null,
+        !disabled && (webHover(state) || state.pressed) ? (isCard ? cardStyles.active : styles.active) : null,
       ]}
     >
       {body}
@@ -142,13 +160,6 @@ const useStyles = makeThemedStyles((t) => ({
   divider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.separator,
-  },
-  card: {
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.separator,
-    backgroundColor: t.colors.surface,
   },
   selected: {
     borderColor: t.colors.action,

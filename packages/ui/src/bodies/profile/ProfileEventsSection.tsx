@@ -56,12 +56,13 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
 
   const nothing = upcoming.length === 0 && past.length === 0 && !more?.canLoadMore
 
-  const rows = (list: RoleRow[]) =>
+  const rows = (list: RoleRow[], when: "upcoming" | "past") =>
     list.map(({ event, role }, index) => (
       <EventRowView
         key={`${role}-${event.id}`}
         event={event}
         role={role}
+        rsvp={when === "upcoming"}
         divider={index < list.length - 1}
         onPress={onOpenEvent ? () => onOpenEvent(event) : undefined}
       />
@@ -84,7 +85,7 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
             <View style={lead ? styles.section : styles.firstSection}>
               <SectionHeader title={t("events.tab_upcoming")} />
               {upcoming.length > 0 ? (
-                rows(upcoming)
+                rows(upcoming, "upcoming")
               ) : (
                 <Text variant="footnote" color={th.colors.text2} style={styles.none}>
                   {t("events.empty_upcoming")}
@@ -96,7 +97,7 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
           {past.length > 0 || more?.canLoadMore ? (
             <View style={upcoming.length > 0 || viewer === "owner" || lead ? styles.section : styles.firstSection}>
               <SectionHeader title={t("events.tab_past")} />
-              {rows(past)}
+              {rows(past, "past")}
               {more?.isError ? (
                 <Text variant="footnote" color={th.colors.danger} style={styles.none}>
                   {t("events.load_more_error")}

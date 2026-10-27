@@ -100,6 +100,7 @@ export function ReportsBody() {
           thumbUrl={reportThumbUrl(report)}
           subtitle={report.addr ?? null}
           when={timeAgo(report.createdAt)}
+          frame="row"
         />
       )
     },

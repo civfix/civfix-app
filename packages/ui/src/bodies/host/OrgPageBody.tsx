@@ -96,7 +96,6 @@ function OrgEventsSection({ slug, when }: { slug: string; when: OrganizationEven
           <EventRowView
             key={cleanup.id}
             event={cleanup}
-            showGoing
             divider={i < rows.length - 1 || query.hasNextPage}
           />
         ))}

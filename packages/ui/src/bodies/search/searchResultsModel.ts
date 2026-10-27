@@ -1,11 +1,11 @@
 export type SearchGroupId = "people" | "events" | "reports"
 
 /**
- * Reports lead because filing and following problems is what most searches are for; a query typed as a
- * handle ("@rosa") is unambiguously a person search, so people lead then.
+ * Main's order: events, reports, people. A query typed as a handle ("@rosa") is unambiguously a person
+ * search, so people lead then.
  */
 export function searchGroupOrder(query: string): readonly SearchGroupId[] {
-  return query.trim().startsWith("@") ? ["people", "reports", "events"] : ["reports", "events", "people"]
+  return query.trim().startsWith("@") ? ["people", "events", "reports"] : ["events", "reports", "people"]
 }
 
 export const SEARCH_EVENT_POOL_LIMIT = 10

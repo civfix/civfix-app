@@ -8,7 +8,6 @@ import {
   EmptyState,
   PersonRow,
   PersonRowSkeleton,
-  SectionHeader,
   SkeletonGroup,
   SkeletonList,
 } from "../../primitives"
@@ -29,6 +28,8 @@ import { EventRowView, useEventRole } from "../EventRow"
 import { ReportRowView } from "../ReportRow"
 import { reportHitRowModel } from "../reportHitRowModel"
 import { reportKindLabelKey } from "../../report/categoryLabel"
+import { useListCardStyles } from "../listCard"
+import { SearchSectionHeader } from "./SearchSectionHeader"
 import {
   SEARCH_EVENT_POOL_LIMIT,
   filterEventHits,
@@ -45,13 +46,17 @@ export { groupSearchResults } from "./searchResultsModel"
 
 function PersonHitRow({ person, divider }: { person: UserSearchResultDTO; divider?: boolean }) {
   const { t } = useT("home-sidebar")
+  const styles = useStyles()
+  const card = useListCardStyles()
   return (
-    <PersonRow
-      divider={divider}
-      person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
-      onPress={() => useNavStore.getState().push({ kind: "person", id: person.handle ?? person.id })}
-      accessibilityLabel={t("person.view_profile_a11y", { name: person.displayName })}
-    />
+    <View style={[card.card, styles.personCard, divider ? card.gap : null]}>
+      <PersonRow
+        divider={false}
+        person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
+        onPress={() => useNavStore.getState().push({ kind: "person", id: person.handle ?? person.id })}
+        accessibilityLabel={t("person.view_profile_a11y", { name: person.displayName })}
+      />
+    </View>
   )
 }
 
@@ -59,7 +64,7 @@ export { useEventRole }
 
 export function EventHitRow({ cleanup, divider }: { cleanup: CleanupDTO; divider?: boolean }) {
   const role = useEventRole(cleanup)
-  return <EventRowView event={cleanup} role={role} showGoing divider={divider} />
+  return <EventRowView event={cleanup} role={role} divider={divider} />
 }
 
 export function ReportHitRow({
@@ -206,7 +211,7 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
       switch (item.kind) {
         case "header":
           return (
-            <SectionHeader
+            <SearchSectionHeader
               title={
                 item.group === "events"
                   ? t("results.events")
@@ -306,6 +311,7 @@ const useStyles = makeThemedStyles((t) => ({
   content: { paddingHorizontal: t.space["4"], paddingBottom: t.space["10"] },
   firstHeader: { marginTop: t.space["3"] },
   laterHeader: { marginTop: t.space["6"] },
+  personCard: { paddingHorizontal: 0, paddingVertical: 0, overflow: "hidden" },
   more: { alignItems: "flex-start", paddingVertical: t.space["3"] },
   bottomPad: { height: t.space["8"] },
 }))
