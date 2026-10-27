@@ -93,7 +93,7 @@ export function ReportsBody() {
           id={report.id}
           category={report.category}
           type={report.type}
-          status={item.showStatus ? report.status : null}
+          status={report.status}
           title={report.title?.trim() || t(reportKindLabelKey(report.category, report.type))}
           lat={report.lat}
           lng={report.lng}
