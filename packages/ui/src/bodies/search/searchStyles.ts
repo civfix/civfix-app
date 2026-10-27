@@ -5,7 +5,6 @@ import { tabRootTitleStyle } from "../../shell/detailHeader"
 
 const FIELD_CLEAR_SIZE = 22
 const PERSON_CARD_WIDTH = 140
-const PERSON_CARD_WIDTH_EXPANDED = 116
 export const FIELD_CLEAR_HIT_SLOP = {
   top: hitSlopToTarget(FIELD_CLEAR_SIZE),
   bottom: hitSlopToTarget(FIELD_CLEAR_SIZE),
@@ -98,7 +97,6 @@ export const useSearchStyles = makeThemedStyles((t) => ({
     width: PERSON_CARD_WIDTH,
     paddingHorizontal: t.space["3"],
   },
-  personCardExpanded: { width: PERSON_CARD_WIDTH_EXPANDED },
   personTap: {
     alignItems: "center",
     alignSelf: "stretch",

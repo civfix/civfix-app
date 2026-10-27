@@ -30,7 +30,7 @@ import { useSearchStyles } from "./searchStyles"
 
 const SUGGESTED_AVATAR = 56
 
-function SuggestedPersonCard({ person, expanded }: { person: PersonDTO; expanded: boolean }) {
+function SuggestedPersonCard({ person }: { person: PersonDTO }) {
   const styles = useSearchStyles()
   const card = useListCardStyles()
   const { t } = useT("home-sidebar")
@@ -41,7 +41,6 @@ function SuggestedPersonCard({ person, expanded }: { person: PersonDTO; expanded
       style={[
         card.card,
         styles.personCard,
-        expanded ? styles.personCardExpanded : null,
         webTransition,
         hovered ? card.active : null,
       ]}
@@ -157,7 +156,7 @@ export function Discovery({ expanded }: { expanded: boolean }) {
             contentContainerStyle={styles.personRailContent}
           >
             {sections.people.map((person) => (
-              <SuggestedPersonCard key={person.id} person={person} expanded={expanded} />
+              <SuggestedPersonCard key={person.id} person={person} />
             ))}
           </RNScrollView>
         </>
