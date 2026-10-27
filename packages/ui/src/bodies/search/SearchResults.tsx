@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from "react"
 import { View } from "react-native"
 import type { CleanupDTO, LatLng, ReportPinDTO, UserSearchResultDTO } from "@civfix/contract"
 import { announce } from "../../announce"
-import { makeThemedStyles } from "../../theme"
+import { makeThemedStyles, useTheme } from "../../theme"
 import {
   Button,
   EmptyState,
@@ -11,7 +11,7 @@ import {
   SkeletonGroup,
   SkeletonList,
 } from "../../primitives"
-import { iconMap } from "../../typography"
+import { Icon, iconMap } from "../../typography"
 import {
   useAuthState,
   useNearbyCleanups,
@@ -47,6 +47,7 @@ export { groupSearchResults } from "./searchResultsModel"
 function PersonHitRow({ person, divider }: { person: UserSearchResultDTO; divider?: boolean }) {
   const { t } = useT("home-sidebar")
   const styles = useStyles()
+  const th = useTheme()
   const card = useListCardStyles()
   return (
     <View style={[card.card, styles.personCard, divider ? card.gap : null]}>
@@ -55,6 +56,7 @@ function PersonHitRow({ person, divider }: { person: UserSearchResultDTO; divide
         person={{ id: person.id, name: person.displayName, handle: person.handle, avatarUrl: person.avatarUrl, avatar: person.avatar }}
         onPress={() => useNavStore.getState().push({ kind: "person", id: person.handle ?? person.id })}
         accessibilityLabel={t("person.view_profile_a11y", { name: person.displayName })}
+        trailing={<Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />}
       />
     </View>
   )
