@@ -1,11 +1,12 @@
 import React from "react"
+import { View } from "react-native"
 import type { LeaderboardEntryDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../theme"
 import { PersonRow } from "../primitives"
-import { Text } from "../typography"
+import { Icon, iconMap, Text } from "../typography"
 import { useNavStore } from "../nav"
 import { useLocale, useT } from "../i18n"
-import { formatHoursDisplay } from "./formatHours"
+import { formatHoursColumn, formatHoursDisplay } from "./formatHours"
 
 export { sharedRanks } from "./leaderboardRanks"
 
@@ -36,6 +37,7 @@ export function LeaderboardRow({
   const { t } = useT("leaderboard")
   const { locale } = useLocale()
   const hours = formatHoursDisplay(entry.hours, locale)
+  const column = formatHoursColumn(entry.hours, locale)
   const name = you ? t("row.you") : entry.name
   return (
     <PersonRow
@@ -58,15 +60,24 @@ export function LeaderboardRow({
         </Text>
       }
       trailing={
-        <Text variant="footnoteStrong" numeric color={th.colors.actionText} numberOfLines={1}>
-          {t("hours_unit", { hours })}
-        </Text>
+        // Main's trailing value and chevron: the hours in the accent, and the cue that the row opens a person.
+        <View style={styles.trailing}>
+          <Text variant="footnoteStrong" numeric color={th.colors.actionText} numberOfLines={1}>
+            {t("hours_unit", { hours: column })}
+          </Text>
+          <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
+        </View>
       }
     />
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  trailing: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+  },
   rank: {
     width: t.space["6"],
     flexShrink: 0,

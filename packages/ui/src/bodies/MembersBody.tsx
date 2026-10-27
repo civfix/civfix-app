@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from "react"
 import { View } from "react-native"
-import type { CleanupMemberRole, EventSlotRef, PersonDTO } from "@civfix/contract"
+import type { CleanupDTO, CleanupMemberRole, EventSlotRef, PersonDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
 import type { IconName } from "../typography"
@@ -25,7 +25,7 @@ import { useT } from "../i18n"
 import { RosterRow, type RosterRowMenu } from "./RosterRow"
 import { ChatInfoActionRow, ChatInfoActions, ChatInfoPeopleHeader } from "./ChatInfoParts"
 import { ConfirmSheet } from "../primitives/ConfirmSheet"
-import { EventRowView } from "./EventRow"
+import { EventRowView, useEventRole } from "./EventRow"
 import { ReportRowView } from "./ReportRow"
 import { canLeaveChat, chatMemberCount, isChatInfoRoomKind } from "./chatInfoSurface"
 import { chatInfoRosterView } from "./chatInfoVisibility"
@@ -359,13 +359,7 @@ export function MembersBody({
         onPress={onOpenReport}
       />
     ) : roomKind === "cleanup" && cleanup ? (
-      <EventRowView
-        event={cleanup}
-        role={cleanup.joined ? t("role.going") : null}
-        divider={false}
-        accessibilityLabel={t("cta.view_event_a11y")}
-        onPress={onOpenEvent}
-      />
+      <RoomEventCard event={cleanup} accessibilityLabel={t("cta.view_event_a11y")} onPress={onOpenEvent} />
     ) : null
 
   const peopleTitle =
@@ -468,6 +462,27 @@ export function MembersBody({
       onConfirm={onConfirmLeave}
     />
     </>
+  )
+}
+
+function RoomEventCard({
+  event,
+  accessibilityLabel,
+  onPress,
+}: {
+  event: CleanupDTO
+  accessibilityLabel: string
+  onPress: () => void
+}) {
+  const role = useEventRole(event)
+  return (
+    <EventRowView
+      event={event}
+      role={role}
+      divider={false}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+    />
   )
 }
 

@@ -119,7 +119,7 @@ export function AnnouncementBody({ id, announcementId }: AnnouncementBodyProps) 
 /** The event the announcement went to, led by the host's part in it ("Hosting · Sun 9:00 AM"). */
 function AnnouncedEventRow({ event, onPress }: { event: CleanupDTO; onPress: () => void }) {
   const role = useEventRole(event)
-  return <EventRowView event={event} role={role} onPress={onPress} />
+  return <EventRowView event={event} role={role} showDescription={false} onPress={onPress} />
 }
 
 const useStyles = makeThemedStyles((t) => ({

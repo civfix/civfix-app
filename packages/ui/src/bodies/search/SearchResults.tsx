@@ -64,7 +64,7 @@ export { useEventRole }
 
 export function EventHitRow({ cleanup, divider }: { cleanup: CleanupDTO; divider?: boolean }) {
   const role = useEventRole(cleanup)
-  return <EventRowView event={cleanup} role={role} divider={divider} />
+  return <EventRowView event={cleanup} role={role} showDescription={false} divider={divider} />
 }
 
 export function ReportHitRow({

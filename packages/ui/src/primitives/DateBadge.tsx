@@ -1,5 +1,5 @@
 import React from "react"
-import { View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { isValidTimeZone, safeDateFormat, wallClockInZone } from "@civfix/contract/datetime"
 import { makeThemedStyles } from "../theme"
 import { colorSchemes } from "../theme/schemes"
@@ -23,9 +23,9 @@ export interface DateMarkProps {
 }
 
 /**
- * The one date mark for an event, in every card, row, embed and preview: main's filled tile, the day large and
- * bold over the month in capitals in the accent. It is the list's most repeated lively mark, so it keeps
- * main's size and weight rather than a calmer outline.
+ * The one date mark for an event, in every card, row, embed and preview: main's warm tile (the sun wash with
+ * its deeper sun month), the day large and bold over the month in capitals. It is the list's most repeated
+ * lively mark, so it keeps main's colour, size and weight rather than a calmer outline.
  */
 export function DateMark({ month, day }: DateMarkProps) {
   const styles = useStyles()
@@ -60,13 +60,14 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
-    backgroundColor: t.colors.fill,
+    backgroundColor: colorSchemes[t.scheme].sun["50"],
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colorSchemes[t.scheme].sun["100"],
   },
   day: {
     color: t.colors.text,
   },
-  // Main's month ink: the accent one step deeper, so the capitals hold on the fill.
   month: {
-    color: colorSchemes[t.scheme].bloom["600"],
+    color: colorSchemes[t.scheme].sun["700"],
   },
 }))

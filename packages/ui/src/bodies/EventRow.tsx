@@ -5,7 +5,7 @@ import { eventChip } from "@civfix/contract/datetime"
 import { eventEndsAtMs } from "@civfix/contract/host"
 import { focusRingProps, makeThemedStyles, useTheme, webCursor, webTransition, type Theme } from "../theme"
 import { Icon, iconMap, Text } from "../typography"
-import { OrgAffiliationBadge, RsvpPill } from "../primitives"
+import { Avatar, OrgAffiliationBadge, RsvpPill } from "../primitives"
 import { DateTile } from "../primitives/DateBadge"
 import { useEventWhen, useLocale, useT } from "../i18n"
 import { useAuthState, useJoinCleanup, useNow } from "../data"
@@ -29,24 +29,53 @@ export interface EventRowViewProps {
    * record (past events on a profile) or the viewer hosts the event.
    */
   rsvp?: boolean
+  /** Two lines of what the event is; off where the card sits among other content (search, an announcement). */
+  showDescription?: boolean
+  /** Main's "by <host>" line, where the list belongs to an organization or a report rather than to the viewer. */
+  showOrganizer?: boolean
+  /** The organization whose page lists the card: its own badge on every card would only repeat the page. */
+  organizationContextId?: string | null
   onPress?: () => void
   /** Another card follows: keep the gap under this one. */
   divider?: boolean
   accessibilityLabel?: string
 }
 
-/** The viewer's part in an event, read first on its info line: hosting beats going. */
+/** Whether the event is over, re-rendering at its end so a card never reads live after it. */
+function useEventEnded(cleanup: CleanupDTO): boolean {
+  const now = useNow(0, { boundaryAt: eventEndsAtMs(cleanup) })
+  return hasEventEnded(cleanup, now)
+}
+
+type EventRoleKey = "events.role_hosting" | "events.role_hosted" | "events.role_going" | "events.role_went"
+
+/** The viewer's part in an event: hosting beats going, in the past tense once it ended. */
+export function eventRoleKey(
+  cleanup: Pick<CleanupDTO, "organizer" | "joined">,
+  viewerId: string | null,
+  ended: boolean,
+): EventRoleKey | null {
+  if (viewerId && cleanup.organizer.id === viewerId) return ended ? "events.role_hosted" : "events.role_hosting"
+  if (!cleanup.joined) return null
+  return ended ? "events.role_went" : "events.role_going"
+}
+
+/** A card offers the RSVP pill only while the viewer can still act on it. */
+export function eventTakesRsvp(
+  cleanup: Pick<CleanupDTO, "organizer" | "status">,
+  viewerId: string | null,
+  ended: boolean,
+): boolean {
+  const hosts = !!viewerId && cleanup.organizer.id === viewerId
+  return !hosts && !ended && cleanup.status !== "cancelled"
+}
+
+/** The viewer's part in an event, read first on its info line. */
 export function useEventRole(cleanup: CleanupDTO): string | null {
   const { t } = useT("profile-view")
   const { user } = useAuthState()
-  if (user && cleanup.organizer.id === user.id) return t("events.role_hosting")
-  return cleanup.joined ? t("events.role_going") : null
-}
-
-/** Whether the viewer organizes the event: a host is not offered an RSVP to their own event. */
-function useViewerHosts(cleanup: CleanupDTO): boolean {
-  const { user } = useAuthState()
-  return !!user && cleanup.organizer.id === user.id
+  const key = eventRoleKey(cleanup, user?.id ?? null, useEventEnded(cleanup))
+  return key ? t(key) : null
 }
 
 interface EventRowFaceProps {
@@ -110,6 +139,8 @@ export function EventRowFace({ showDescription = false, ...props }: EventRowFace
 export interface EventFaceLinesProps {
   title: string
   organization?: CleanupDTO["organization"] | null
+  /** The host, for main's "by <name>" line. */
+  organizer?: CleanupDTO["organizer"] | null
   /** The date mark's day and month. */
   day: string
   month: string
@@ -136,6 +167,7 @@ export interface EventFaceLinesProps {
 export function EventFaceLines({
   title,
   organization,
+  organizer,
   day,
   month,
   lead,
@@ -149,18 +181,23 @@ export function EventFaceLines({
 }: EventFaceLinesProps) {
   const styles = useStyles()
   const th = useTheme()
+  const { t } = useT("event-card")
   const info = [time, place].filter(Boolean).join(" · ")
   const foot = fact || distance
   return (
     <>
       <DateTile day={day} month={month} />
       <View style={styles.meta}>
-        <View style={styles.titleRow}>
-          <Text variant="headline" numberOfLines={2} style={styles.title}>
-            {title}
-          </Text>
-          {organization ? <OrgAffiliationBadge organization={organization} size="sm" interactive={false} /> : null}
-        </View>
+        {/* The badge flows after the last word, so it never reserves a column that orphans a short word. */}
+        <Text variant="headline" numberOfLines={2} style={styles.title}>
+          {title}
+          {organization ? (
+            <>
+              {"\u00a0"}
+              <OrgAffiliationBadge organization={organization} size="sm" interactive={false} />
+            </>
+          ) : null}
+        </Text>
         <Text variant="footnote" numeric color={th.colors.text2} numberOfLines={1}>
           {lead ? (
             <Text variant="footnoteStrong" color={leadToneColor(leadTone, th)}>
@@ -170,6 +207,23 @@ export function EventFaceLines({
           {lead && info ? " · " : null}
           {info}
         </Text>
+        {organizer ? (
+          <View style={styles.organizer}>
+            <Avatar
+              name={organizer.name}
+              seed={organizer.id}
+              photoUrl={organizer.avatarUrl ?? null}
+              gradient={organizer.avatar ?? null}
+              size={ORGANIZER_AVATAR}
+            />
+            <Text variant="footnote" color={th.colors.text2} numberOfLines={1} style={styles.footText}>
+              {t("organizer.by_prefix")}{" "}
+              <Text variant="footnoteStrong" color={th.colors.text}>
+                {organizer.name}
+              </Text>
+            </Text>
+          </View>
+        ) : null}
         {description ? (
           <Text variant="footnote" color={th.colors.text2} numberOfLines={2} style={styles.description}>
             {description}
@@ -236,13 +290,11 @@ export function EventRowFrame({
 
 function EventRsvp({ event }: { event: CleanupDTO }) {
   const join = useJoinCleanup(event.id)
-  const now = useNow(0, { boundaryAt: eventEndsAtMs(event) })
   return (
     <RsvpPill
       going={event.joined}
       onToggle={(currentlyGoing) => join.mutate(currentlyGoing)}
       busy={join.isPending}
-      ended={hasEventEnded(event, now)}
       nextPath={`/cleanups/${event.id}`}
       size="sm"
     />
@@ -260,13 +312,19 @@ export const EventRowView = React.memo(function EventRowView({
   role,
   distanceMeters,
   rsvp = true,
+  showDescription = true,
+  showOrganizer = false,
+  organizationContextId = null,
   onPress,
   divider = true,
   accessibilityLabel,
 }: EventRowViewProps) {
   const { t } = useT("profile-view")
-  const hosts = useViewerHosts(event)
-  const showRsvp = rsvp && !hosts && event.status !== "cancelled"
+  const { user } = useAuthState()
+  const ended = useEventEnded(event)
+  const showRsvp = rsvp && eventTakesRsvp(event, user?.id ?? null, ended)
+  const organization =
+    event.organization && event.organization.id !== organizationContextId ? event.organization : null
   // The Going pill already says the viewer is going; the word would repeat it on the line beside it.
   const lead = showRsvp && event.joined && role === t("events.role_going") ? null : role
   const text = useEventRowText({ event, role: lead, distanceMeters })
@@ -283,14 +341,15 @@ export const EventRowView = React.memo(function EventRowView({
     >
       <EventFaceLines
         title={event.title}
-        organization={event.organization ?? null}
+        organization={organization}
+        organizer={showOrganizer ? event.organizer : null}
         day={text.day}
         month={text.month}
         lead={text.lead}
         leadTone={text.cancelled ? "danger" : "success"}
         time={text.time}
         place={text.place}
-        description={text.description}
+        description={showDescription ? text.description : null}
         fact={text.going}
         distance={text.distance}
         reserveAction={showRsvp}
@@ -300,6 +359,7 @@ export const EventRowView = React.memo(function EventRowView({
 })
 
 const PILL_VISUAL = 36
+const ORGANIZER_AVATAR = 22
 
 const useStyles = makeThemedStyles((t) => ({
   frame: {
@@ -333,14 +393,14 @@ const useStyles = makeThemedStyles((t) => ({
     minWidth: 0,
     gap: t.space.hair,
   },
-  titleRow: {
+  title: {
+    color: t.colors.text,
+  },
+  organizer: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
-  },
-  title: {
-    flexShrink: 1,
-    color: t.colors.text,
+    marginTop: t.space["1"],
   },
   description: {
     marginTop: t.space.hair,

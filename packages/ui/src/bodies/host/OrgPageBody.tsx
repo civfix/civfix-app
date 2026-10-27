@@ -64,7 +64,7 @@ function OrgFacts({ org }: { org: OrganizationDTO }) {
   )
 }
 
-function OrgEventsSection({ slug, when }: { slug: string; when: OrganizationEventsWindow }) {
+function OrgEventsSection({ slug, orgId, when }: { slug: string; orgId: string; when: OrganizationEventsWindow }) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("host-org")
@@ -96,6 +96,8 @@ function OrgEventsSection({ slug, when }: { slug: string; when: OrganizationEven
           <EventRowView
             key={cleanup.id}
             event={cleanup}
+            showOrganizer
+            organizationContextId={orgId}
             divider={i < rows.length - 1 || query.hasNextPage}
           />
         ))}
@@ -236,8 +238,8 @@ export function OrgPageBody({ slug }: { slug: string }) {
         </View>
       ) : null}
 
-      <OrgEventsSection slug={slug} when="upcoming" />
-      <OrgEventsSection slug={slug} when="past" />
+      <OrgEventsSection slug={slug} orgId={org.id} when="upcoming" />
+      <OrgEventsSection slug={slug} orgId={org.id} when="past" />
     </ScrollView>
   )
 }

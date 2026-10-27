@@ -24,6 +24,7 @@ export function ReportLinkedEvents({ events }: { events: LinkedEventRef[] }) {
           <EventRowView
             key={ev.id}
             event={linkedEventToCleanup(ev)}
+            showOrganizer
             divider={index < events.length - 1}
             onPress={() => onOpenEvent(ev)}
           />
