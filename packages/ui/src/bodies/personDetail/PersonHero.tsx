@@ -33,7 +33,7 @@ export function PersonHero({
           <Text
             variant="title2"
             style={styles.name}
-            numberOfLines={1}
+            numberOfLines={2}
             accessibilityRole="header"
             {...headingLevel(2)}
           >

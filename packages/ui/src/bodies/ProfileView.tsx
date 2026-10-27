@@ -122,7 +122,7 @@ export function ProfileView({
             <Text
               variant="title2"
               style={styles.heroName}
-              numberOfLines={1}
+              numberOfLines={2}
               accessibilityRole="header"
               {...headingLevel(2)}
             >

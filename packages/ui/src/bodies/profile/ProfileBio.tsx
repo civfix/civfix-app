@@ -27,9 +27,12 @@ export function ProfileBio({
         {bio}
       </Text>
       {long ? (
-        <TextLink variant="footnoteStrong" standalone onPress={() => setOpen((value) => !value)}>
-          {open ? t("bio.less") : t("bio.more")}
-        </TextLink>
+        // The standalone link pins itself to the start edge; the wrapper is what centres it under a centred bio.
+        <View>
+          <TextLink variant="footnoteStrong" standalone onPress={() => setOpen((value) => !value)}>
+            {open ? t("bio.less") : t("bio.more")}
+          </TextLink>
+        </View>
       ) : null}
     </View>
   )
