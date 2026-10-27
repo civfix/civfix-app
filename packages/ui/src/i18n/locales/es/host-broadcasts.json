@@ -48,7 +48,7 @@
   },
   "cancelled": "Anuncio cancelado",
   "list": {
-    "title": "Anuncios",
+    "title": "Mensajes",
     "new": "Nuevo anuncio",
     "untitled": "Anuncio sin asunto",
     "open": "Abrir {{subject}}",

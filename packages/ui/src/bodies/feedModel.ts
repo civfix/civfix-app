@@ -1,14 +1,22 @@
 import type { TFunction } from "i18next"
+import type { LayoutMode } from "../nav"
 
 export type FeedViewState = "loading" | "error" | "empty" | "loaded"
 
 export const POST_LIST_END_REACHED_THRESHOLD = 0.6
 
-export function buildFeedHeaderModel({ isAuthenticated }: { isAuthenticated: boolean }, t: TFunction) {
+/**
+ * A phone writes a post from the header's "+", which opens the composer page; the desktop panel has the
+ * room to write it in place.
+ */
+export function buildFeedHeaderModel(
+  { isAuthenticated, layout }: { isAuthenticated: boolean; layout: LayoutMode },
+  t: TFunction,
+) {
   return {
     title: t("feed.title"),
-    /** One way in to writing a post on both layouts: the launcher row, never a bare "+" in the header. */
-    showLauncher: isAuthenticated,
+    showComposer: isAuthenticated && layout === "compact",
+    showInlineComposer: isAuthenticated && layout === "expanded",
   }
 }
 

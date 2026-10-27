@@ -1,6 +1,6 @@
 {
   "feed": {
-    "title": "Feed",
+    "title": "Tu feed",
     "error_title": "No se pudo cargar el feed",
     "error_body": "Revisa tu conexión y vuelve a intentarlo.",
     "retry": "Intentar de nuevo",

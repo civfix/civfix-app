@@ -48,7 +48,7 @@
   },
   "cancelled": "공지를 취소했습니다",
   "list": {
-    "title": "공지",
+    "title": "메시지",
     "new": "새 공지",
     "untitled": "제목 없는 공지",
     "open": "{{subject}} 열기",

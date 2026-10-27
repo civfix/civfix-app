@@ -1,8 +1,8 @@
 {
-  "title": "Deine Events als Gastgeber",
+  "title": "Deine Veranstaltungen",
   "unknown_route": "Diese Seite gibt es nicht. Hier sind deine Events.",
   "nav": {
-    "events": "Deine Events"
+    "events": "Veranstaltungen"
   },
   "list": {
     "title": "Veranstaltungen",

@@ -22,7 +22,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { makeThemedStyles, motion, space, useTheme } from "../theme"
 import { useReducedMotion } from "../theme/useReducedMotion"
-import { Icon, Text, iconMap, type LucideIcon } from "../typography"
+import { Icon, iconMap, type LucideIcon } from "../typography"
 import {
   LiquidGlassDock,
   DOCK_H,
@@ -46,9 +46,7 @@ import {
   dockKeyboardRestOffset,
   TAB_ICON,
   TAB_ICON_SIZE,
-  TAB_GLYPH_REST_Y,
-  TAB_LABEL_GAP,
-  TAB_LABEL_LINE,
+  TAB_ICON_CENTER_Y,
   TAB_PILL_LOCK_COUNT,
   activeTabIndex,
   lockedIndexForPillCenter,
@@ -88,7 +86,7 @@ const DOCK_PLATFORM: DockPlatform = Platform.OS === "android" ? "android" : "oth
 const H = DOCK_H
 const G = DOCK_GAP
 const ICON_SIZE = TAB_ICON_SIZE
-const ICON_CENTER_Y = TAB_GLYPH_REST_Y
+const ICON_CENTER_Y = TAB_ICON_CENTER_Y
 const PILL_TOP = selectedPillRect(0, 0).y
 const PILL_HEIGHT = selectedPillRect(0, 0).height
 const DOCKED_D = H - DOCK_MORPH_SHRINK
@@ -149,11 +147,6 @@ function MorphTabCell({
     const eff = m.opacity * (1 - mz.value)
     return { opacity: eff, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 0.82 + 0.18 * eff }] }
   })
-  // The label never travels: the morphed and minimized circles hold the glyph alone, so it fades in place.
-  const labelStyle = useAnimatedStyle(() => {
-    const away = persist ? Math.max(travelFactor(p.value), mz.value) : 1 - tabIconMorph(p.value).opacity * (1 - mz.value)
-    return { opacity: 1 - Math.min(1, away * 2) }
-  })
   const ink = active ? th.colors.text : th.colors.text2
   return (
     <Pressable
@@ -167,17 +160,6 @@ function MorphTabCell({
     >
       <Animated.View style={[styles.iconBox, wrapStyle]}>
         <Icon icon={icon} size={TAB_ICON} color={ink} />
-      </Animated.View>
-      <Animated.View style={[styles.labelBox, labelStyle]} pointerEvents="none">
-        <Text
-          variant="captionStrong"
-          color={ink}
-          numberOfLines={1}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-        >
-          {label}
-        </Text>
       </Animated.View>
     </Pressable>
   )
@@ -581,14 +563,6 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     height: ICON_SIZE,
-  },
-  labelBox: {
-    position: "absolute",
-    top: ICON_CENTER_Y + ICON_SIZE / 2 + TAB_LABEL_GAP,
-    left: 0,
-    right: 0,
-    height: TAB_LABEL_LINE,
-    alignItems: "center",
   },
   pill: {
     position: "absolute",

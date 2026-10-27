@@ -177,9 +177,7 @@ export function portraitFramePlan(
   return {
     base: {
       bodyMounted: shellPlan.renderBaseBody,
-      // Only the report flow drops the reserve: elsewhere a hidden dock is covered by a page and comes back,
-      // and re-flowing the base list under that page would move its scroll position.
-      bottomInset: view === "report" ? 0 : footprint,
+      bottomInset: footprint,
       entry: null,
       transitionKey: portraitSurfaceTransitionKey(view, null, "none"),
       zIndex: PORTRAIT_LAYER_Z.base,
@@ -260,11 +258,9 @@ export function portraitShellPlan(
     mountMapControls: mapActive,
     renderBaseBody: view !== "map",
     detailPresentation,
-    // The report flow is a task with its own back and Continue: the dock under it stacked a second bottom
-    // bar under the flow's footer and offered four exits from a half-made report.
-    bottomChromeVisible:
-      view !== "report" &&
-      (fullPageDetails ? detailPresentation === "none" : !fullDetailModal && detailPresentation !== "sheet"),
+    bottomChromeVisible: fullPageDetails
+      ? detailPresentation === "none"
+      : !fullDetailModal && detailPresentation !== "sheet",
     surfaceKeyboardAvoidance: active?.kind === "composer",
   }
 }

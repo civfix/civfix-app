@@ -17,7 +17,7 @@
   "mode": {
     "post": {
       "title": "Nueva publicación",
-      "placeholder": "Comparte algo con tus vecinos…"
+      "placeholder": "Comparte una novedad con tu vecindario…"
     },
     "reply": {
       "title": "Responder",
@@ -61,7 +61,6 @@
     "group_a11y": "Elige de quién es esta publicación"
   },
   "submit_error_restored": "Tu publicación no se pudo enviar. El borrador quedó guardado en el editor.",
-  "launcher_a11y": "Escribir una publicación",
   "signed_out": {
     "title": "Inicia sesión para publicar",
     "body": "Las publicaciones aparecen con tu nombre en el feed de tus vecinos."

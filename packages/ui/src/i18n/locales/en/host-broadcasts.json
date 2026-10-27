@@ -48,7 +48,7 @@
   },
   "cancelled": "Announcement cancelled",
   "list": {
-    "title": "Announcements",
+    "title": "Messages",
     "new": "New announcement",
     "untitled": "Untitled announcement",
     "open": "Open {{subject}}",

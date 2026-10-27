@@ -1,17 +1,17 @@
 import React, { useCallback } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { makeThemedStyles, useTheme } from "../theme"
-import { Icon, Text, iconMap, type LucideIcon } from "../typography"
+import { Icon, iconMap, type LucideIcon } from "../typography"
 import { ChromeSurface } from "../surface"
 import { searchModeFor, useNavStore, type View as NavView } from "../nav"
 import { discardSearchInput } from "../bodies/search/searchRecentStore"
+import { openReportFlow } from "../bodies/composerCreateFlow"
 import { useT } from "../i18n"
 import { useHaptics } from "../capabilities"
 import { DOCK_ORB } from "./expandedFramePlan"
 import {
   TAB_ICON,
   TAB_BAR_HEIGHT,
-  TAB_LABEL_GAP,
   DOCK_SIDE_PAD,
   TAB_SPECS,
   activeTabIndex,
@@ -29,8 +29,8 @@ export interface TabDef extends TabSpec {
 const TAB_VISUALS: Record<TabId, Pick<TabDef, "icon" | "labelKey">> = {
   home: { icon: iconMap.Newspaper, labelKey: "tab.home" },
   map: { icon: iconMap.Map, labelKey: "tab.map" },
-  events: { icon: iconMap.Calendar, labelKey: "tab.events" },
   messages: { icon: iconMap.MessageCircle, labelKey: "tab.messages" },
+  report: { icon: iconMap.Camera, labelKey: "tab.report" },
 }
 
 export const TABS: readonly TabDef[] = TAB_SPECS.map((spec) => ({ ...spec, ...TAB_VISUALS[spec.id] }))
@@ -57,6 +57,11 @@ export function useTabBarModel(): {
 
   const onTab = useCallback<TabPressHandler>(
     (tab) => {
+      if (tab.id === "report") {
+        haptics.impactLight()
+        openReportFlow()
+        return
+      }
       if (tab.view === null) return
       if (tab.view !== useNavStore.getState().view) haptics.selection()
       selectView(tab.view)
@@ -111,42 +116,18 @@ export function TabButton({
       accessibilityLabel={label}
       style={({ pressed }) => [styles.tab, pressed ? styles.pressed : null]}
     >
-      <TabGlyphLabel icon={tab.icon} label={label} active={active} />
+      <TabGlyph icon={tab.icon} active={active} />
     </Pressable>
   )
 }
 
 /**
- * Glyph over a visible label, the platform tab-bar anatomy: an icon-only dock made people guess which of
- * five similar glyphs was Feed and which was Report (S45). The selected tab is the only one in full ink.
+ * The dock shows glyphs only; each tab's name is its accessibility label. The selected tab is the one glyph in
+ * full ink, on the selected lozenge.
  */
-export function TabGlyphLabel({
-  icon,
-  label,
-  active,
-}: {
-  icon: LucideIcon
-  label: string
-  active: boolean
-}) {
-  const styles = useTabBarStyles()
+export function TabGlyph({ icon, active }: { icon: LucideIcon; active: boolean }) {
   const th = useTheme()
-  const color = active ? th.colors.text : th.colors.text2
-  return (
-    <View style={styles.glyphLabel} pointerEvents="none">
-      <Icon icon={icon} size={TAB_ICON} color={color} />
-      <Text
-        variant="captionStrong"
-        color={color}
-        numberOfLines={1}
-        style={styles.tabLabel}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      >
-        {label}
-      </Text>
-    </View>
-  )
+  return <Icon icon={icon} size={TAB_ICON} color={active ? th.colors.text : th.colors.text2} />
 }
 
 export function SearchOrb({ active, onPress }: { active: boolean; onPress: () => void }) {
@@ -202,14 +183,6 @@ export const useTabBarStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     justifyContent: "center",
     height: "100%",
-  },
-  glyphLabel: {
-    alignItems: "center",
-    gap: TAB_LABEL_GAP,
-    maxWidth: "100%",
-  },
-  tabLabel: {
-    textAlign: "center",
   },
   pill: {
     position: "absolute",

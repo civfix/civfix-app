@@ -96,5 +96,9 @@
     "body_pointer": "Amber pins are events you can join; the others are reports, colored by kind. To report a problem at a spot, right-click the map there.",
     "emergency": "civfix isn't for emergencies. Call 911.",
     "dismiss": "Close tip"
+  },
+  "appearance": {
+    "toggle": "Appearance",
+    "dismiss": "Dismiss appearance menu"
   }
 }

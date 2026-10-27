@@ -1,8 +1,8 @@
 {
-  "title": "내가 주최하는 이벤트",
+  "title": "내 행사",
   "unknown_route": "없는 페이지예요. 대신 이벤트를 보여드려요.",
   "nav": {
-    "events": "주최 이벤트"
+    "events": "행사"
   },
   "list": {
     "title": "행사",

@@ -17,7 +17,7 @@
   "mode": {
     "post": {
       "title": "New post",
-      "placeholder": "Share an update with neighbors…"
+      "placeholder": "Share an update with your neighborhood…"
     },
     "reply": {
       "title": "Reply",
@@ -61,7 +61,6 @@
     "group_a11y": "Choose who this post is from"
   },
   "submit_error_restored": "Your post couldn't be published. Your draft is saved in the composer.",
-  "launcher_a11y": "Write a post",
   "signed_out": {
     "title": "Sign in to post",
     "body": "Posts show in your neighbors' feeds under your name."

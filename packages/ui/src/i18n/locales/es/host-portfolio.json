@@ -1,8 +1,8 @@
 {
-  "title": "Eventos que organizas",
+  "title": "Tus eventos",
   "unknown_route": "Esa página no existe. Te mostramos tus eventos.",
   "nav": {
-    "events": "Tus eventos"
+    "events": "Eventos"
   },
   "list": {
     "title": "Eventos",

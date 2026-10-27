@@ -1,6 +1,6 @@
 {
   "breadcrumb": {
-    "events": "Deine Events"
+    "events": "Veranstaltungen"
   },
   "not_found_title": "Dieses Event ist nicht verfügbar",
   "not_found_body": "Der Link ist vielleicht falsch, oder das Event wurde gelöscht.",
@@ -10,9 +10,9 @@
     "overview": "Überblick",
     "page": "Anmeldeseite",
     "tickets": "Tickets",
-    "attendees": "Anmeldungen",
+    "attendees": "Teilnehmende",
     "checkin": "Check-in",
-    "broadcasts": "Ankündigungen",
+    "broadcasts": "Nachrichten",
     "analytics": "Auswertung",
     "team": "Team",
     "settings": "Einstellungen"
@@ -31,7 +31,7 @@
     "empty": "Keine weiteren anstehenden Veranstaltungen.",
     "personal": "Persönliche Veranstaltung"
   },
-  "back_to_your_events": "Deine Events",
+  "back_to_your_events": "Deine Veranstaltungen",
   "not_on_team_title": "Du bist nicht im Team dieses Events",
   "not_on_team_body": "Gastgeber-Tools sind für Gastgeber und Team. Bitte einen Gastgeber, dich hinzuzufügen.",
   "view_event": "Event öffnen",
