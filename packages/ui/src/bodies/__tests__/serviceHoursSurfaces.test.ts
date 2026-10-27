@@ -49,7 +49,7 @@ describe("service-hours profile surfaces", () => {
       expect(code(source)).not.toMatch(/\b(?:theme|t|th)\.colors\.accent\b(?!Text)/)
     }
     // Text ink comes from the text roles, never the action fill.
-    expect(code(section)).not.toMatch(/color(?:=\{|: )[^,}]*colors\.action/)
+    expect(code(section)).not.toMatch(/color(?:=\{|: )[^,}]*colors\.action\b(?!Text)/)
   })
 
   it("issues the transcript in two phases so the open press keeps its user-activation token", () => {

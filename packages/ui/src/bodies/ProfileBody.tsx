@@ -1,8 +1,9 @@
 import React, { useCallback, useMemo } from "react"
+import { View } from "react-native"
 import type { CleanupDTO, ReportDTO } from "@civfix/contract"
 import { makeThemedStyles } from "../theme"
 import { iconMap } from "../typography"
-import { EmptyState, ListRow, RowIcon, SignInPrompt } from "../primitives"
+import { EmptyState, ListRow, RowIcon, SectionCard, SignInPrompt } from "../primitives"
 import {
   useMyProfile,
   useAuthState,
@@ -28,14 +29,16 @@ const REPORTS_PREVIEW_LIMIT = 3
 function DashboardRow({ onOpen }: { onOpen: () => void }) {
   const { t } = useT("profile")
   return (
-    <ListRow
-      inset="none"
-      leading={<RowIcon icon="ClipboardList" />}
-      title={t("dashboard.title")}
-      titleLines={1}
-      onPress={onOpen}
-      chevron
-    />
+    <SectionCard variant="list">
+      <ListRow
+        leading={<RowIcon icon="Calendar" />}
+        title={t("dashboard.title")}
+        titleLines={1}
+        sub={t("dashboard.sub")}
+        onPress={onOpen}
+        chevron
+      />
+    </SectionCard>
   )
 }
 
@@ -159,9 +162,12 @@ export function ProfileBody() {
         onOpenSaved={onOpenSaved}
         reports={profileReports}
         hours={<ServiceHoursSection variant="own" totalHours={profile.volunteerHours} />}
-        beforeTabs={<InvitationsSection />}
-        eventsLead={<DashboardRow onOpen={onOpenDashboard} />}
-        onEditProfile={() => pushKind("settings-account")}
+        dashboardSlot={
+          <View style={styles.dashboardStack}>
+            <InvitationsSection />
+            <DashboardRow onOpen={onOpenDashboard} />
+          </View>
+        }
       />
     </ScrollView>
   )
@@ -180,5 +186,8 @@ const useStyles = makeThemedStyles((t) => ({
   stateContent: {
     flexGrow: 1,
     justifyContent: "center",
+  },
+  dashboardStack: {
+    gap: t.space["4"],
   },
 }))

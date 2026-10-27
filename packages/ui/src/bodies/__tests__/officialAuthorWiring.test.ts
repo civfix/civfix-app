@@ -48,15 +48,14 @@ describe("the official account's check renders wherever a name renders with a ba
     expect(src).toMatch(/<View style=\{styles\.whoRow\}>\s*\{name\}\s*<VerifiedBadge size="sm" \/>\s*<\/View>/)
   })
 
-  it("the profile header badges the name from the server flag", () => {
-    const src = code(read("../profile/ProfileHeader.tsx"))
-    expect(src).toMatch(/\{profile\.official \? \(\s*<>\s*\{"\\u00a0"\}\s*<View style=\{styles\.badge\}>\s*<VerifiedBadge size="md" \/>/)
-    expect(code(surfaceSource("personDetail"))).toMatch(/<ProfileHeader\b/)
+  it("both profile heroes badge the name from the server flag", () => {
+    expect(code(read("../ProfileView.tsx"))).toContain('{profile.official ? <VerifiedBadge size="md" /> : null}')
+    expect(code(read("../personDetail/PersonHero.tsx"))).toContain('{profile.official ? <VerifiedBadge size="md" /> : null}')
   })
 
   it("never keys the mark on a handle, display name or id literal", () => {
     const sources: ReadonlyArray<readonly [string, string]> = [
-      ...[...BADGED_BYLINES.map(([f]) => f), PERSON_ROW, "../profile/ProfileHeader.tsx", "../conversation/MessageBubble.tsx"].map(
+      ...[...BADGED_BYLINES.map(([f]) => f), PERSON_ROW, "../ProfileView.tsx", "../conversation/MessageBubble.tsx"].map(
         (f) => [f, read(f)] as const,
       ),
       ["../PersonDetailBody.tsx", surfaceSource("personDetail")],

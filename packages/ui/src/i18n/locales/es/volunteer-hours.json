@@ -1,12 +1,11 @@
 {
   "total": {
+    "label": "Horas de voluntariado totales",
     "chip": "{{name}}, {{hours}} horas",
     "chip_more": "+{{count}} más",
     "chip_a11y": "Clasificación de voluntariado de {{name}}",
     "org_chip": "{{name}}, {{hours}} horas",
-    "org_chip_a11y": "Página de la organización {{name}}",
-    "value_one": "{{hours}} hora de voluntariado",
-    "value_other": "{{hours}} horas de voluntariado"
+    "org_chip_a11y": "Página de la organización {{name}}"
   },
   "visibility": {
     "public": "Cualquiera puede ver tu total y los eventos que lo forman.",
@@ -72,6 +71,7 @@
     "error_generic": "No se pudo preparar tu registro. Inténtalo de nuevo.",
     "error_rate_limited": "Puedes generar un registro cada pocos minutos.",
     "copy_error": "No se pudo copiar. Inténtalo de nuevo.",
-    "code_label": "Código de verificación"
+    "code_label": "Código de verificación",
+    "ready": "Certificado listo"
   }
 }

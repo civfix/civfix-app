@@ -62,12 +62,12 @@ describe("the cross-fading Collapsible primitive", () => {
 })
 
 describe("the profile is display-only - the bio is edited in Settings > Account", () => {
-  const VIEW = read("../profile/ProfileHeader.tsx")
+  const VIEW = read("../profile/ProfileBio.tsx")
   const BODY = read("../ProfileBody.tsx")
 
   it("renders the bio TEXT and nothing else - no edit link, no empty prompt", () => {
     // The one control beside the bio is Show more / Show less for a long one, never an editor.
-    expect(VIEW).toMatch(/\{bio \? \(/)
+    expect(VIEW).toContain("{bio}")
     expect(VIEW).toContain('t("bio.more")')
     expect(VIEW).not.toContain("EditableBio")
     expect(VIEW).not.toContain("bioEmpty")

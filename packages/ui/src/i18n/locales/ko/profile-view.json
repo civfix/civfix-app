@@ -1,4 +1,11 @@
 {
+  "stats": {
+    "following": "팔로잉",
+    "followers_other": "팔로워",
+    "reports": "신고",
+    "fixed": "해결",
+    "cleanups": "정화활동"
+  },
   "events": {
     "tab_upcoming": "예정",
     "tab_past": "지난",
@@ -27,14 +34,17 @@
     "link_failed": "링크를 열지 못했어요"
   },
   "reports": {
+    "section": "내 신고",
     "error": "신고를 불러오지 못했습니다",
     "empty": "아직 신고가 없습니다",
     "see_all": "신고 {{count}}건 모두 보기",
     "row_untitled": "동네 신고",
     "row_location_pending": "위치 확인 중",
-    "empty_body": "신고한 문제가 상태와 함께 여기에 표시됩니다."
+    "empty_body": "신고한 문제가 상태와 함께 여기에 표시됩니다.",
+    "see_all_a11y": "신고 모두 보기"
   },
   "posts": {
+    "section": "게시물",
     "error": "게시물을 불러오지 못했습니다",
     "empty": "아직 게시물이 없습니다",
     "load_more": "더 보기",
@@ -46,20 +56,8 @@
     "more": "더 보기",
     "less": "접기"
   },
-  "facts": {
-    "followers_one": "팔로워",
-    "followers_other": "팔로워",
-    "following": "팔로잉",
-    "reports_one": "신고",
-    "reports_other": "신고",
-    "followers_a11y_one": "팔로워 {{count}}명",
-    "followers_a11y_other": "팔로워 {{count}}명",
-    "following_a11y": "팔로잉 {{count}}명",
-    "reports_a11y_one": "신고 {{count}}건",
-    "reports_a11y_other": "신고 {{count}}건",
-    "fixed": "해결됨",
-    "fixed_a11y_one": "신고 {{count}}건 해결됨",
-    "fixed_a11y_other": "신고 {{count}}건 해결됨"
-  },
-  "edit_profile": "프로필 편집"
+  "affiliation": {
+    "label": "소속",
+    "open_a11y": "{{name}} 열기"
+  }
 }

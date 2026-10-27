@@ -1,12 +1,11 @@
 {
   "total": {
+    "label": "Freiwilligenstunden gesamt",
     "chip": "{{name}}, {{hours}} Std.",
     "chip_more": "+{{count}} weitere",
     "chip_a11y": "Ehrenamts-Rangliste {{name}}",
     "org_chip": "{{name}}, {{hours}} Std.",
-    "org_chip_a11y": "Organisationsseite von {{name}}",
-    "value_one": "{{hours}} Stunde Ehrenamt",
-    "value_other": "{{hours}} Stunden Ehrenamt"
+    "org_chip_a11y": "Organisationsseite von {{name}}"
   },
   "visibility": {
     "public": "Alle sehen deine Summe und die Veranstaltungen dahinter.",
@@ -72,6 +71,7 @@
     "error_generic": "Nachweis konnte nicht erstellt werden. Versuche es erneut.",
     "error_rate_limited": "Du kannst alle paar Minuten einen Nachweis erstellen.",
     "copy_error": "Kopieren fehlgeschlagen. Versuche es erneut.",
-    "code_label": "Prüfcode"
+    "code_label": "Prüfcode",
+    "ready": "Nachweis fertig"
   }
 }

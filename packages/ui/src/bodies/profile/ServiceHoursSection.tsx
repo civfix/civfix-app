@@ -2,9 +2,9 @@ import React, { useCallback, useMemo } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import type { JurisdictionHours, OrgHoursDTO, VolunteerHoursEntryDTO } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
-import { makeThemedStyles, useTheme, focusRingProps, webHover } from "../../theme"
+import { makeThemedStyles, useTheme, focusRingProps, hitSlopToTarget, webHover } from "../../theme"
 import { Text, TextLink, Icon, iconMap } from "../../typography"
-import { Button, EmptyState, LIST_LEADING, SectionHeader } from "../../primitives"
+import { Button, EmptyState, LIST_LEADING, SectionCard, SectionHeader } from "../../primitives"
 import { DateTile } from "../../primitives/DateBadge"
 import { useAuthState, useMyHours, useMyHoursEntries, usePublicHoursEntries } from "../../data"
 import { useNavStore } from "../../nav"
@@ -14,6 +14,8 @@ import { ServiceHoursCertificateCard } from "./ServiceHoursCertificateCard"
 
 const MAX_JURISDICTION_CHIPS = 3
 const MAX_ORGANIZATION_CHIPS = 3
+const CHIP_HEIGHT = 28
+const CHIP_HIT_SLOP = hitSlopToTarget(CHIP_HEIGHT)
 
 export interface ServiceHoursSectionProps {
   variant: "own" | "public"
@@ -50,12 +52,11 @@ function OwnServiceHours({ totalHours }: { totalHours?: number }) {
 
   return (
     <>
-      <HoursSummary total={total} byJurisdiction={byJurisdiction} byOrganization={byOrganization}>
+      <HoursTotalCard total={total} byJurisdiction={byJurisdiction} byOrganization={byOrganization}>
         <VisibilityIndicator />
-      </HoursSummary>
-      <View style={styles.section}>
+        <View style={styles.cardDivider} />
         <ServiceHoursCertificateCard totalHours={total} />
-      </View>
+      </HoursTotalCard>
       <HoursLedger
         items={items}
         isLoading={entriesQuery.isLoading}
@@ -108,7 +109,7 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
 
   return (
     <>
-      <HoursSummary
+      <HoursTotalCard
         total={total}
         byJurisdiction={firstPage?.byJurisdiction ?? []}
         byOrganization={firstPage?.byOrganization ?? []}
@@ -139,10 +140,10 @@ function PublicServiceHours({ userId, totalHours }: { userId?: string; totalHour
 }
 
 /**
- * The total as a sentence-sized number, then where it was earned as links (a place opens its leaderboard,
- * an organization its page). No card and no badge: the hours are a record, not a trophy (S71).
+ * The total on a card: the number large, then where it was earned as chips (a place opens its leaderboard,
+ * an organization its page). On your own profile the card also holds who can see it and the transcript.
  */
-function HoursSummary({
+function HoursTotalCard({
   total,
   byJurisdiction,
   byOrganization,
@@ -161,43 +162,69 @@ function HoursSummary({
   const orgs = byOrganization.slice(0, MAX_ORGANIZATION_CHIPS)
   const extra = byJurisdiction.length - places.length + (byOrganization.length - orgs.length)
   return (
-    <View style={styles.summary}>
-      <Text variant="title2" numeric accessibilityRole="header">
-        {t("total.value", { count: total, hours: formatHoursDisplay(total, locale) })}
+    <SectionCard style={styles.cardSpacing}>
+      <Text variant="title1" numeric accessibilityRole="header">
+        {formatHoursDisplay(total, locale)}
+      </Text>
+      <Text variant="footnoteStrong" color={th.colors.text2}>
+        {t("total.label")}
       </Text>
       {places.length > 0 || orgs.length > 0 ? (
-        <View style={styles.whereLine}>
+        <View style={styles.chipRow}>
           {places.map((entry) => (
-            <TextLink
+            <HoursChip
               key={entry.geoid}
-              variant="footnote"
-              standalone
-              onPress={() => useNavStore.getState().push({ kind: "leaderboard", geoid: entry.geoid })}
+              label={t("total.chip", { name: entry.name ?? entry.geoid, hours: formatHoursDisplay(entry.hours, locale) })}
               accessibilityLabel={t("total.chip_a11y", { name: entry.name ?? entry.geoid })}
-            >
-              {t("total.chip", { name: entry.name ?? entry.geoid, hours: formatHoursDisplay(entry.hours, locale) })}
-            </TextLink>
+              onPress={() => useNavStore.getState().push({ kind: "leaderboard", geoid: entry.geoid })}
+            />
           ))}
           {orgs.map(({ organization, hours }) => (
-            <TextLink
+            <HoursChip
               key={organization.id}
-              variant="footnote"
-              standalone
-              onPress={() => useNavStore.getState().push({ kind: "org", slug: organization.slug })}
+              label={t("total.org_chip", { name: organization.name, hours: formatHoursDisplay(hours, locale) })}
               accessibilityLabel={t("total.org_chip_a11y", { name: organization.name })}
-            >
-              {t("total.org_chip", { name: organization.name, hours: formatHoursDisplay(hours, locale) })}
-            </TextLink>
+              onPress={() => useNavStore.getState().push({ kind: "org", slug: organization.slug })}
+            />
           ))}
           {extra > 0 ? (
-            <Text variant="footnote" color={th.colors.text2}>
-              {t("total.chip_more", { count: extra })}
-            </Text>
+            <View style={styles.chip}>
+              <Text variant="captionStrong" color={th.colors.text2}>
+                {t("total.chip_more", { count: extra })}
+              </Text>
+            </View>
           ) : null}
         </View>
       ) : null}
       {children}
-    </View>
+    </SectionCard>
+  )
+}
+
+function HoursChip({
+  label,
+  accessibilityLabel,
+  onPress,
+}: {
+  label: string
+  accessibilityLabel: string
+  onPress: () => void
+}) {
+  const styles = useStyles()
+  const th = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={CHIP_HIT_SLOP}
+      {...focusRingProps}
+      style={(state) => [styles.chip, webHover(state) || state.pressed ? styles.chipActive : null]}
+    >
+      <Text variant="captionStrong" color={th.colors.text2} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
   )
 }
 
@@ -372,7 +399,7 @@ function LedgerRow({ entry, divider }: { entry: VolunteerHoursEntryDTO; divider:
           </Text>
         ) : null}
       </View>
-      <Text variant="footnoteStrong" numeric numberOfLines={1}>
+      <Text variant="footnoteStrong" numeric numberOfLines={1} color={th.colors.actionText}>
         {hoursText}
       </Text>
     </Pressable>
@@ -380,15 +407,30 @@ function LedgerRow({ entry, divider }: { entry: VolunteerHoursEntryDTO; divider:
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  summary: {
-    gap: t.space["1"],
-    paddingTop: t.space["2"],
+  cardSpacing: {
+    marginTop: t.space["1"],
   },
-  whereLine: {
+  chipRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    columnGap: t.space["4"],
-    rowGap: t.space["1"],
+    gap: t.space["2"],
+    marginTop: t.space["3"],
+  },
+  chip: {
+    height: CHIP_HEIGHT,
+    maxWidth: "100%",
+    justifyContent: "center",
+    paddingHorizontal: t.space["3"],
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.fill,
+  },
+  chipActive: {
+    backgroundColor: t.colors.fillPressed,
+  },
+  cardDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: t.colors.separator,
+    marginVertical: t.space["4"],
   },
   visibility: {
     flexDirection: "row",

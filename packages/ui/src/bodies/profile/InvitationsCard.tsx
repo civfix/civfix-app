@@ -1,15 +1,15 @@
 import React from "react"
-import { StyleSheet, View } from "react-native"
+import { View } from "react-native"
 import type {
   CleanupMemberRole,
   OrganizationMemberRole,
   PendingEventTeamInviteDTO,
   PendingOrganizationInviteDTO,
 } from "@civfix/contract"
-import { EmptyState, SectionHeader } from "../../primitives"
+import { EmptyState, LIST_DIVIDER_INSET, SectionCard } from "../../primitives"
 import { useT } from "../../i18n"
-import { makeThemedStyles } from "../../theme"
 import { iconMap } from "../../typography"
+import { makeThemedStyles } from "../../theme"
 import { RowsSkeleton } from "../host/HostSkeletons"
 import { EventInviteRow, OrgInviteRow } from "./InviteRows"
 import { inviteRowSlice } from "./invitesModel"
@@ -46,8 +46,8 @@ export function InvitationsCard({
   onDeclineOrgInvite,
 }: InvitationsCardProps) {
   const { t } = useT("profile")
-  const styles = useStyles()
 
+  const styles = useStyles()
   const slice = inviteRowSlice(eventInvites, orgInvites)
   const errorNotice = invitesError ? (
     <EmptyState
@@ -85,30 +85,17 @@ export function InvitationsCard({
     )),
   ]
 
-  // Above the tabs because each one waits for an answer; drawn as a plain section like the rest of the
-  // profile, so it is the words and the Accept buttons that pull the eye, not a box.
+  // Above the tabs because each one waits for an answer.
   return (
-    <View style={styles.section}>
-      <SectionHeader title={t("invites.section")} style={styles.header} />
-      {rows.map((row, index) => (
-        <View key={row.key} style={index < rows.length - 1 ? styles.divider : null}>
-          {row}
-        </View>
-      ))}
-      {errorNotice}
-    </View>
+    <SectionCard label={t("invites.section")} variant="list" dividerInset={LIST_DIVIDER_INSET}>
+      {rows}
+      {errorNotice ? <View style={styles.notice}>{errorNotice}</View> : null}
+    </SectionCard>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  section: {
-    marginTop: t.space["5"],
-  },
-  header: {
-    marginBottom: 0,
-  },
-  divider: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.separator,
+  notice: {
+    paddingHorizontal: t.space["4"],
   },
 }))

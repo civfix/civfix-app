@@ -2,7 +2,7 @@ import React from "react"
 import { View } from "react-native"
 import { MS_PER_MINUTE, type ServiceHoursCertificateDTO } from "@civfix/contract"
 import { useTheme, webSelectableText } from "../../../theme"
-import { Text, iconMap } from "../../../typography"
+import { Icon, Text, iconMap } from "../../../typography"
 import { Button } from "../../../primitives"
 import { useT } from "../../../i18n"
 import { certificateExpiryLabel } from "../../serviceCertificate"
@@ -45,7 +45,13 @@ export function CertificateIssuedPanel({
   const { t } = useT("volunteer-hours")
   const soon = urlExpiresAt ? certificateExpiryLabel(urlExpiresAt, now) === "soon" : false
   return (
-    <View>
+    <View style={styles.readyPanel}>
+      <View style={styles.readyHead}>
+        <Icon icon={iconMap.CheckCircle2} size="sm" color={th.colors.success} />
+        <Text variant="footnoteStrong" color={th.colors.success}>
+          {t("transcript.ready")}
+        </Text>
+      </View>
       <View style={styles.actions}>
         {canOpen ? (
           <Button

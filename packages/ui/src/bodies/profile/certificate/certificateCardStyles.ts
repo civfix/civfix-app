@@ -11,6 +11,20 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     gap: t.space["2"],
     marginTop: t.space["3"],
   },
+  readyPanel: {
+    marginTop: t.space["3"],
+    padding: t.space["3"],
+    borderRadius: t.radius.md,
+    backgroundColor: t.colors.fill,
+  },
+  readyHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+  },
+  fullAction: {
+    marginTop: t.space["3"],
+  },
   hint: {
     marginTop: t.space["2"],
   },

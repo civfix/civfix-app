@@ -73,7 +73,7 @@ describe("profile invitations", () => {
   it("keeps the invitations that loaded when the other source failed", () => {
     const card = read("../profile/InvitationsCard.tsx")
     expect(card).toMatch(/if \(slice\.total === 0 && !errorNotice\) return null/)
-    expect(card).toMatch(/\)\}\s*\{errorNotice\}\s*<\/View>/)
+    expect(card).toMatch(/\{rows\}\s*\{errorNotice \? <View style=\{styles\.notice\}>\{errorNotice\}<\/View> : null\}\s*<\/SectionCard>/)
   })
 
   it("exposes the decline link as disabled while the invite is in flight", () => {

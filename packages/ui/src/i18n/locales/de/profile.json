@@ -8,7 +8,8 @@
     "body": "Prüfe deine Verbindung und versuche es erneut."
   },
   "dashboard": {
-    "title": "Deine Events als Gastgeber"
+    "title": "Event-Dashboard",
+    "sub": "Deine Events, Auswertungen und Werkzeuge"
   },
   "invites": {
     "section": "Einladungen",

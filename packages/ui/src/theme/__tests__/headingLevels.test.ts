@@ -56,7 +56,7 @@ const HEADING_FILES = [
   "bodies/search/SearchResults.tsx",
   "bodies/SocialBody.tsx",
   "bodies/ProfileView.tsx",
-  "bodies/profile/ProfileHeader.tsx",
+  "bodies/personDetail/PersonHero.tsx",
   "bodies/PostComposer.tsx",
   "bodies/NotificationPrefsBody.tsx",
   "bodies/ReportDetailBody.tsx",
@@ -112,10 +112,12 @@ describe("the two ladders the snapshot reads on /search and /profile", () => {
   })
 
   it("the profile's display name is level 2, under the panel's own title, on both profiles", () => {
-    const header = strip(read("../../bodies/profile/ProfileHeader.tsx"))
-    expect(header).toMatch(/\{profile\.name\}/)
-    expect(header).toMatch(/variant="title2"[\s\S]{0,200}?\{\.\.\.headingLevel\(2\)\}/)
-    expect(header).not.toMatch(/headingLevel\(1\)/)
+    for (const rel of ["../../bodies/ProfileView.tsx", "../../bodies/personDetail/PersonHero.tsx"]) {
+      const header = strip(read(rel))
+      expect(header, rel).toMatch(/\{profile\.name\}/)
+      expect(header, rel).toMatch(/variant="title2"[\s\S]{0,200}?\{\.\.\.headingLevel\(2\)\}/)
+      expect(header, rel).not.toMatch(/headingLevel\(1\)/)
+    }
   })
 
   it("a profile section is the shared level-2 SectionHeader", () => {

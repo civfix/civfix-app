@@ -1,4 +1,12 @@
 {
+  "stats": {
+    "following": "Siguiendo",
+    "followers_one": "Seguidor",
+    "followers_other": "Seguidores",
+    "reports": "Reportes",
+    "fixed": "Resueltos",
+    "cleanups": "Limpiezas"
+  },
   "events": {
     "tab_upcoming": "Próximos",
     "tab_past": "Pasados",
@@ -27,14 +35,17 @@
     "link_failed": "No se pudo abrir ese enlace"
   },
   "reports": {
+    "section": "Tus reportes",
     "error": "No se pudieron cargar tus reportes",
     "empty": "Aún no hay reportes",
     "see_all": "Ver los {{count}} reportes",
     "row_untitled": "Reporte comunitario",
     "row_location_pending": "Ubicación pendiente",
-    "empty_body": "Los problemas que reportas aparecen aquí con su estado."
+    "empty_body": "Los problemas que reportas aparecen aquí con su estado.",
+    "see_all_a11y": "Ver todos los reportes"
   },
   "posts": {
+    "section": "Publicaciones",
     "error": "No se pudieron cargar las publicaciones",
     "empty": "Aún no hay publicaciones",
     "load_more": "Ver más",
@@ -46,20 +57,8 @@
     "more": "Ver más",
     "less": "Ver menos"
   },
-  "facts": {
-    "followers_one": "seguidor",
-    "followers_other": "seguidores",
-    "following": "siguiendo",
-    "reports_one": "reporte",
-    "reports_other": "reportes",
-    "followers_a11y_one": "{{count}} seguidor",
-    "followers_a11y_other": "{{count}} seguidores",
-    "following_a11y": "Siguiendo a {{count}}",
-    "reports_a11y_one": "{{count}} reporte enviado",
-    "reports_a11y_other": "{{count}} reportes enviados",
-    "fixed": "resueltos",
-    "fixed_a11y_one": "{{count}} reporte resuelto",
-    "fixed_a11y_other": "{{count}} reportes resueltos"
-  },
-  "edit_profile": "Editar perfil"
+  "affiliation": {
+    "label": "Afiliación",
+    "open_a11y": "Abrir {{name}}"
+  }
 }
