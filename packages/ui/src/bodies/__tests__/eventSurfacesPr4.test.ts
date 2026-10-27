@@ -60,7 +60,8 @@ describe("the events list", () => {
   it("keeps the date chip's month legible", () => {
     expect(code("../EventRow.tsx")).toMatch(/<DateTile day=\{day\} month=\{month\} \/>/)
     const mark = code("../../primitives/DateBadge.tsx")
-    expect(mark).toContain('<Text variant="captionStrong" numberOfLines={1}>')
+    expect(mark).toContain('<Text variant="captionStrong" numberOfLines={1} style={styles.month}>')
+    expect(mark).toContain('<Text variant="title2" numberOfLines={1} numeric style={styles.day}>')
     expect(mark).not.toMatch(/fontSize:/)
   })
 })

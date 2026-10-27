@@ -79,11 +79,11 @@ describe("SearchBody: the field clear chip and the link actions clear 44pt", () 
 
   it("draws section actions (See all, See on map, Clear) as the shared Button, whose box is the 44pt target", () => {
     expect(SRC).not.toMatch(/LinkAction/)
-    expect((SRC.match(/variant="tertiary"/g) ?? []).length).toBeGreaterThanOrEqual(2)
-    expect(SRC).toMatch(/discoveryHeader: \{\s*minHeight: MIN_TOUCH_TARGET/)
+    expect((SRC.match(/variant="tertiary"/g) ?? []).length).toBe(1)
+    expect(SRC).toMatch(/sectionHeader: \{[\s\S]{0,160}?minHeight: MIN_TOUCH_TARGET/)
   })
 
-  it("draws results and previews as flat rows, with no card radius re-typed anywhere", () => {
+  it("draws results and previews as the shared list card, with no card radius re-typed anywhere", () => {
     expect(SRC).not.toContain("SEARCH_RESULT_CARD_LAYOUT")
     expect(SRC).not.toMatch(/borderRadius: 18,/)
     expect(SRC).not.toMatch(/suggestGroup/)

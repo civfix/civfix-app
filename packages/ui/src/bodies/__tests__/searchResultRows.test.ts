@@ -8,14 +8,14 @@ const hits = (events: string[], reports: string[], people: string[]) => ({
 })
 
 describe("searchResultRows", () => {
-  it("lists each group as its header then its hits, reports first", () => {
+  it("lists each group as its header then its hits, in main's order: events first", () => {
     const rows = searchResultRows(hits(["e1", "e2"], ["r1"], ["p1"]), { show: false, loading: false })
     expect(rows.map((row) => row.key)).toEqual([
-      "header:reports",
-      "report:r1",
       "header:events",
       "event:e1",
       "event:e2",
+      "header:reports",
+      "report:r1",
       "header:people",
       "person:p1",
     ])
@@ -27,24 +27,24 @@ describe("searchResultRows", () => {
     const rows = searchResultRows(hits(["e1"], ["r1"], ["p1"]), { show: false, loading: false }, "@rosa")
     expect(rows.filter((row) => row.kind === "header").map((row) => row.key)).toEqual([
       "header:people",
-      "header:reports",
       "header:events",
+      "header:reports",
     ])
-    expect(searchGroupOrder("  @ro")).toEqual(["people", "reports", "events"])
-    expect(searchGroupOrder("park")).toEqual(["reports", "events", "people"])
+    expect(searchGroupOrder("  @ro")).toEqual(["people", "events", "reports"])
+    expect(searchGroupOrder("park")).toEqual(["events", "reports", "people"])
   })
 
-  it("marks only the first header and the last row of each group, so no hairline runs into a header", () => {
+  it("marks only the first header and the last card of each group, so no gap runs into a header", () => {
     const rows = searchResultRows(hits(["e1", "e2"], ["r1", "r2"], []), { show: false, loading: false })
     expect(rows.flatMap((row) => (row.kind === "header" ? [[row.key, row.first]] : []))).toEqual([
-      ["header:reports", true],
-      ["header:events", false],
+      ["header:events", true],
+      ["header:reports", false],
     ])
     expect(rows.flatMap((row) => ("last" in row ? [[row.key, row.last]] : []))).toEqual([
-      ["report:r1", false],
-      ["report:r2", true],
       ["event:e1", false],
       ["event:e2", true],
+      ["report:r1", false],
+      ["report:r2", true],
     ])
   })
 

@@ -10,17 +10,15 @@ function styleBlock(name: string): string {
   return m[1]
 }
 
-describe("the event row's separator dots can never orphan", () => {
+describe("the event card's separator dots can never orphan", () => {
   it("keeps the info line to one line, so its in-flow dots always sit between two segments", () => {
     expect(row).toMatch(/<Text variant="footnote" numeric color=\{th\.colors\.text2\} numberOfLines=\{1\}>\s*\{lead \?/)
-    expect(row).toContain('{lead && time ? " · " : null}')
-    expect(row).toContain("{fact ? ` · ${fact}` : null}")
+    expect(row).toContain('{lead && info ? " · " : null}')
+    expect(row).toContain('const info = [time, place].filter(Boolean).join(" · ")')
   })
 
-  it("carries the distance's dot inside the distance text, tied by a no-break space, and only after a place", () => {
-    expect(row).toContain("{place ? `\\u00a0· ${distance}` : distance}")
-    expect(styleBlock("placeLine")).not.toMatch(/flexWrap/)
-    expect(styleBlock("distance")).toContain("flexShrink: 0")
-    expect(styleBlock("place")).toContain("flexShrink: 1")
+  it("joins the foot line's count and distance only between present parts, on one line", () => {
+    expect(row).toContain('{[fact, distance].filter(Boolean).join(" · ")}')
+    expect(styleBlock("footText")).toContain("flexShrink: 1")
   })
 })
