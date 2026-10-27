@@ -24,7 +24,7 @@ import { Icon, type IconSize, type LucideIcon } from "../typography"
  */
 export const ICON_BUTTON_OVERLAY_SIZE = MIN_TOUCH_TARGET
 
-export type IconButtonSurface = "plain" | "overlay"
+export type IconButtonSurface = "plain" | "filled" | "overlay"
 
 export interface IconButtonProps {
   icon: LucideIcon
@@ -36,8 +36,9 @@ export interface IconButtonProps {
   /** `lg` in toolbars and headers, `md` in rows and cards. */
   glyph?: Extract<IconSize, "md" | "lg">
   /**
-   * `plain` is a bare glyph in the text colour; `overlay` adds an opaque surface circle, used only where the
-   * control floats over the map or a photo and needs its own ground to stay legible.
+   * `plain` is a bare glyph in the text colour; `filled` sits it on the quiet fill circle (a root header's
+   * action, beside the avatar); `overlay` adds an opaque surface circle, used only where the control floats
+   * over the map or a photo and needs its own ground to stay legible.
    */
   surface?: IconButtonSurface
   color?: string
@@ -69,6 +70,7 @@ export function IconButton({
   const styles = useStyles()
   const t = useTheme()
   const overlay = surface === "overlay"
+  const filled = surface === "filled"
   return (
     <Pressable
       ref={ref}
@@ -90,7 +92,12 @@ export function IconButton({
             styles.face,
             webTransition,
             overlay ? [styles.overlay, t.shadows.raised] : null,
-            !disabled && (webHover(state) || state.pressed) ? (overlay ? styles.overlayActive : styles.plainActive) : null,
+            filled ? styles.filled : null,
+            !disabled && (webHover(state) || state.pressed)
+              ? overlay || filled
+                ? styles.overlayActive
+                : styles.plainActive
+              : null,
           ]}
         >
           <Icon icon={icon} size={glyph} color={disabled ? t.colors.text3 : (color ?? t.colors.text)} />
@@ -122,6 +129,9 @@ const useStyles = makeThemedStyles((t) => ({
     width: ICON_BUTTON_OVERLAY_SIZE,
     height: ICON_BUTTON_OVERLAY_SIZE,
     backgroundColor: t.colors.surface,
+  },
+  filled: {
+    backgroundColor: t.colors.fill,
   },
   overlayActive: {
     backgroundColor: t.colors.fillPressed,

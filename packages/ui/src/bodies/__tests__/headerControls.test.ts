@@ -14,10 +14,10 @@ const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url)
 const MIN_TOUCH_TARGET = 44
 
 describe("one header-control token set", () => {
-  it("is a single 44pt control with the lg glyph and a 32pt avatar", () => {
+  it("is a single 44pt control with the lg glyph and an avatar that fills it, as on main", () => {
     expect(HEADER_CONTROL_SIZE).toBe(44)
     expect(HEADER_GLYPH_SIZE).toBe("lg")
-    expect(HEADER_AVATAR_SIZE).toBe(32)
+    expect(HEADER_AVATAR_SIZE).toBe(HEADER_CONTROL_SIZE)
     expect(HEADER_CONTROL_RADIUS).toBe(HEADER_CONTROL_SIZE / 2)
     expect(HEADER_CONTROL_SIZE).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
   })
