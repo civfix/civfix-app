@@ -1,14 +1,15 @@
 import React, { useCallback, useMemo } from "react"
-import { View } from "react-native"
+import { Pressable, StyleSheet, View } from "react-native"
 import { ErrorCode, appErrorCode, type OrganizationDTO } from "@civfix/contract"
-import { headingLevel, makeThemedStyles, useTheme } from "../../theme"
-import { Text, TextLink, iconMap } from "../../typography"
+import { MIN_TOUCH_TARGET, focusRingProps, headingLevel, makeThemedStyles, useTheme, webCursor, webHover, webTransition } from "../../theme"
+import { Icon, Text, iconMap } from "../../typography"
 import {
   AVATAR_SIZE,
   Button,
   EmptyState,
   LoadingState,
   Markdown,
+  SectionCard,
   SectionHeader,
   SocialLinksRow,
   presentSocialPlatforms,
@@ -35,6 +36,7 @@ import { canOpenOrgManage } from "./orgManageModel"
 import { OrgLogo } from "./OrgLogo"
 
 function OrgFacts({ org }: { org: OrganizationDTO }) {
+  const styles = useStyles()
   const th = useTheme()
   const { t } = useT("host-org")
   const { locale } = useLocale()
@@ -50,17 +52,38 @@ function OrgFacts({ org }: { org: OrganizationDTO }) {
   }
   if (facts.length === 0) return null
   return (
-    <Text variant="footnote" color={th.colors.text2}>
-      {facts.map((fact, i) => (
-        <React.Fragment key={fact.key}>
-          {i > 0 ? "   " : null}
-          <Text variant="footnoteStrong" color={th.colors.text}>
-            {fact.value}
+    <View style={styles.facts}>
+      {facts.map((fact) => (
+        <View key={fact.key} style={styles.factChip}>
+          <Text variant="footnote" color={th.colors.text2}>
+            <Text variant="footnoteStrong" color={th.colors.text}>
+              {fact.value}
+            </Text>
+            {` ${fact.label}`}
           </Text>
-          {` ${fact.label}`}
-        </React.Fragment>
+        </View>
       ))}
-    </Text>
+    </View>
+  )
+}
+
+function WebsiteChip({ url, onPress }: { url: string; onPress: () => void }) {
+  const styles = useStyles()
+  const th = useTheme()
+  const { t } = useT("host-org")
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={t("links.website_a11y")}
+      {...focusRingProps}
+      style={(state) => [styles.linkChip, webTransition, webCursor(), webHover(state) ? styles.linkChipHovered : null]}
+    >
+      <Icon icon={iconMap.Globe} size="sm" color={th.colors.text2} />
+      <Text variant="footnoteStrong" color={th.colors.text} numberOfLines={1} style={styles.linkText}>
+        {websiteHost(url)}
+      </Text>
+    </Pressable>
   )
 }
 
@@ -219,22 +242,21 @@ export function OrgPageBody({ slug }: { slug: string }) {
         ) : null}
       </View>
 
-      {org.description ? <Markdown source={org.description} /> : null}
+      {org.description ? (
+        <SectionCard>
+          <Markdown source={org.description} />
+        </SectionCard>
+      ) : null}
 
       {websiteUrl || presentSocialPlatforms(org.socialLinks).length > 0 ? (
-        <View style={styles.links}>
-          {websiteUrl ? (
-            <TextLink
-              variant="footnoteStrong"
-              standalone
-              accessibilityLabel={t("links.website_a11y")}
-              onPress={() => void openExternal?.open(websiteUrl)}
-            >
-              {websiteHost(websiteUrl)}
-            </TextLink>
-          ) : null}
-          <SocialLinksRow links={org.socialLinks} />
-        </View>
+        <SectionCard>
+          <View style={styles.links}>
+            {websiteUrl ? (
+              <WebsiteChip url={websiteUrl} onPress={() => void openExternal?.open(websiteUrl)} />
+            ) : null}
+            <SocialLinksRow links={org.socialLinks} />
+          </View>
+        </SectionCard>
       ) : null}
 
       <OrgEventsSection slug={slug} when="upcoming" />
@@ -285,7 +307,38 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: t.space["3"],
+    gap: t.space["2"],
+  },
+  facts: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: t.space["2"],
+  },
+  factChip: {
+    paddingHorizontal: t.space["3"],
+    paddingVertical: t.space["1"],
+    borderRadius: t.radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.surface,
+  },
+  linkChip: {
+    minHeight: MIN_TOUCH_TARGET,
+    maxWidth: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+    paddingHorizontal: t.space["3"],
+    borderRadius: t.radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.fill,
+  },
+  linkChipHovered: {
+    borderColor: t.colors.outline,
+  },
+  linkText: {
+    flexShrink: 1,
   },
   section: {
     marginTop: t.space["2"],
