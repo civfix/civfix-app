@@ -47,16 +47,16 @@ describe("one header-control token set", () => {
   })
 })
 
-describe("the compact map keeps its chrome down one edge", () => {
+describe("the compact map's chrome", () => {
   const controls = read("../../map/MapControls.tsx")
 
-  it("carries no brand pill and no appearance toggle over the map", () => {
-    expect(controls).not.toContain("<Brand")
-    expect(controls).not.toContain("MapThemeToggle")
-    expect(controls).not.toContain("openBrandAbout")
+  it("keeps the wordmark pill top-left and the appearance switch beside the profile", () => {
+    expect(controls).toContain("<Brand size={BRAND_SIZE} />")
+    expect(controls).toContain("onPress={openBrandAbout}")
+    expect(controls).toMatch(/<MapThemeToggle variant="overlay" \/>\s*<HeaderProfileButton surface="overlay" \/>/)
   })
 
-  it("stacks the profile over one layers/locate control on the right edge", () => {
+  it("stacks one layers/locate control under the profile on the right edge", () => {
     expect(controls).toContain('<HeaderProfileButton surface="overlay" />')
     expect(controls).toContain("<MapControlStack onLocate={onLocate} />")
     expect(controls).toMatch(/rightColumn: \{[\s\S]{0,80}?alignItems: "flex-end"/)

@@ -30,6 +30,9 @@ export interface IconButtonProps {
   icon: LucideIcon
   accessibilityLabel: string
   onPress: () => void
+  /** For a control inside a field that collapses on blur: the press starts before the field loses focus. */
+  onPressIn?: () => void
+  onPressOut?: () => void
   /** `lg` in toolbars and headers, `md` in rows and cards. */
   glyph?: Extract<IconSize, "md" | "lg">
   /**
@@ -51,6 +54,8 @@ export function IconButton({
   icon,
   accessibilityLabel,
   onPress,
+  onPressIn,
+  onPressOut,
   glyph = "md",
   surface = "plain",
   color,
@@ -68,6 +73,8 @@ export function IconButton({
     <Pressable
       ref={ref}
       onPress={disabled ? undefined : onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

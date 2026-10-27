@@ -9,7 +9,7 @@ import {
 } from "../feedModel"
 
 const EN: Record<string, string> = {
-  "feed.title": "Feed",
+  "feed.title": "Your Feed",
 }
 
 const t = ((key: string) => {
@@ -19,9 +19,25 @@ const t = ((key: string) => {
 }) as unknown as TFunction
 
 describe("FeedBody feed model", () => {
-  it("titles the root with the nav label and offers the launcher only to a signed-in reader", () => {
-    expect(buildFeedHeaderModel({ isAuthenticated: true }, t)).toEqual({ title: "Feed", showLauncher: true })
-    expect(buildFeedHeaderModel({ isAuthenticated: false }, t).showLauncher).toBe(false)
+  it("titles the root from the catalog and offers a composer only to a signed-in reader", () => {
+    expect(buildFeedHeaderModel({ isAuthenticated: true, layout: "compact" }, t)).toEqual({
+      title: "Your Feed",
+      showComposer: true,
+      showInlineComposer: false,
+    })
+    for (const layout of ["compact", "expanded"] as const) {
+      const model = buildFeedHeaderModel({ isAuthenticated: false, layout }, t)
+      expect(model.showComposer).toBe(false)
+      expect(model.showInlineComposer).toBe(false)
+    }
+  })
+
+  it("swaps the header glyph for the inline card when the shell is expanded", () => {
+    expect(buildFeedHeaderModel({ isAuthenticated: true, layout: "expanded" }, t)).toEqual({
+      title: "Your Feed",
+      showComposer: false,
+      showInlineComposer: true,
+    })
   })
 
   it("draws rows at once: no entrance stagger on the list or its header", () => {
@@ -38,13 +54,15 @@ describe("FeedBody feed model", () => {
   })
 })
 
-describe("the feed's one way in to writing", () => {
+describe("the feed's ways in to writing", () => {
   const FEED_SOURCE = readFileSync(new URL("../FeedBody.tsx", import.meta.url), "utf8")
 
-  it("is the launcher row on both layouts, with no glyph-only compose button in the header", () => {
-    expect(FEED_SOURCE).toContain("{headerModel.showLauncher ? (")
-    expect(FEED_SOURCE).toContain("<InlineComposer />")
-    expect(FEED_SOURCE).not.toContain("HeaderIconButton")
+  it("is the header's '+' on a phone and the inline card on the expanded shell", () => {
+    expect(FEED_SOURCE).toContain(
+      '<HeaderIconButton icon="Plus" label={composeLabel} onPress={openComposer} />',
+    )
+    expect(FEED_SOURCE).toContain("{headerModel.showComposer ? (")
+    expect(FEED_SOURCE).toContain("{headerModel.showInlineComposer ? (")
     expect(FEED_SOURCE).toContain("minHeight: HEADER_CONTROL_SIZE")
   })
 })

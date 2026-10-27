@@ -16,8 +16,7 @@ import {
   MAP_ACTIONS_RIGHT,
   MAP_MIN_CLEAR,
   RAIL_ACCOUNT_W,
-  RAIL_REPORT_LABEL_EM,
-  RAIL_REPORT_W,
+  EXPANDED_LAYOUT_FLOOR,
   MAP_SIGN_IN_FONT,
   MAP_SIGN_IN_LABEL_EM,
   MAP_SIGN_IN_PAD_H,
@@ -70,15 +69,15 @@ describe("nav strip geometry constants", () => {
 
 describe("rail cluster geometry (horizontal: brand pill, capsule, orb, left to right)", () => {
   it("pins the design's item numbers", () => {
-    expect(RAIL_ITEM).toBe(76)
-    expect(RAIL_ITEM_GAP).toBe(0)
-    expect(RAIL_PAD_H).toBe(4)
-    expect(DOCK_ORB).toBe(DOCK_H)
+    expect(RAIL_ITEM).toBe(56)
+    expect(RAIL_ITEM_GAP).toBe(10)
+    expect(RAIL_PAD_H).toBe(10)
+    expect(DOCK_ORB).toBe(58)
   })
 
-  it("borrows the portrait dock's own cell anatomy: a labelled cell with the dock's pill inset", () => {
-    expect(RAIL_CAPSULE_H).toBe(DOCK_H)
-    expect(RAIL_ITEM - TAB_PILL_INSET_X * 2).toBeGreaterThan(TAB_PILL_INSET_Y * 2)
+  it("borrows the portrait dock's own pill geometry: the dock's inset IS the rail's spacing", () => {
+    expect(RAIL_ITEM).toBe(DOCK_H - TAB_PILL_INSET_Y * 2)
+    expect(RAIL_ITEM_GAP).toBe(TAB_PILL_INSET_X * 2)
   })
 
   it("carries one item per dock tab (the rail IS the dock, laid flat)", () => {
@@ -88,7 +87,7 @@ describe("rail cluster geometry (horizontal: brand pill, capsule, orb, left to r
 
   it("derives the capsule's width from its own padding, items and gaps", () => {
     expect(RAIL_CAPSULE_W).toBe(RAIL_PAD_H * 2 + RAIL_ITEM * RAIL_TAB_COUNT + RAIL_ITEM_GAP * (RAIL_TAB_COUNT - 1))
-    expect(RAIL_CAPSULE_W).toBe(312)
+    expect(RAIL_CAPSULE_W).toBe(274)
   })
 
   it("gives the capsule the bar's own height - a pill on a 64-tall row", () => {
@@ -98,20 +97,20 @@ describe("rail cluster geometry (horizontal: brand pill, capsule, orb, left to r
   })
 
   it("stacks the lozenge stops one item pitch apart, inside the capsule", () => {
-    expect([0, 1, 2, 3].map(railItemLeft)).toEqual([4, 80, 156, 232])
+    expect([0, 1, 2, 3].map(railItemLeft)).toEqual([10, 76, 142, 208])
     // The last item's right edge lands exactly on the capsule's right padding.
     expect(railItemLeft(RAIL_TAB_COUNT - 1) + RAIL_ITEM + RAIL_PAD_H).toBe(RAIL_CAPSULE_W)
   })
 
   it("puts each rail tab at the index the dock's own pure lookup gives it", () => {
-    // The rail mirrors the portrait dock's order: Map . Feed . Events . Messages, one neutral ink.
+    // The rail mirrors the portrait dock's order: Map . Home . Messages . Report.
     expect(activeTabIndex("map")).toBe(0)
     expect(activeTabIndex("home")).toBe(1)
-    expect(activeTabIndex("events")).toBe(2)
-    expect(activeTabIndex("messaging")).toBe(3)
-    // Search is the detached orb and Report a button, so neither selects a tab.
+    expect(activeTabIndex("messaging")).toBe(2)
+    expect(activeTabIndex("report")).toBe(3)
+    // Search is the detached orb, and Events is reached from Search, so neither selects a tab.
     expect(activeTabIndex("search")).toBe(-1)
-    expect(activeTabIndex("report")).toBe(-1)
+    expect(activeTabIndex("events")).toBe(-1)
   })
 })
 
@@ -207,18 +206,14 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
     expect(EXPANDED_LEFT_CLUSTER_W).toBe(
       NAV_LEFT + RAIL_BRAND_W + NAV_GAP + RAIL_CAPSULE_W + NAV_GAP + DOCK_ORB,
     )
-    expect(EXPANDED_LEFT_CLUSTER_W).toBe(525)
+    expect(EXPANDED_LEFT_CLUSTER_W).toBe(481)
   })
 
-  it("adds the top bar's right end up the way the rail lays it out: Report, then the account", () => {
+  it("adds the top bar's right end up the way the rail lays it out: bell, appearance, then the account", () => {
     expect(MAP_ACTION_GAP).toBe(space["2"])
     expect(MAP_ACTIONS_RIGHT).toBe(NAV_LEFT)
-    expect(RAIL_REPORT_W).toBe(
-      Math.ceil(space["5"] * 2 + 20 + space["2"] + tokens.type.headline.size * RAIL_REPORT_LABEL_EM),
-    )
-    expect(RAIL_ACCOUNT_W).toBe(MAP_ACTION_SIZE + MAP_ACTION_GAP + Math.max(MAP_ACTION_SIZE, MAP_SIGN_IN_W))
-    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(NAV_LEFT + RAIL_REPORT_W + NAV_GAP + RAIL_ACCOUNT_W)
-    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(396)
+    expect(RAIL_ACCOUNT_W).toBe((MAP_ACTION_SIZE + MAP_ACTION_GAP) * 2 + Math.max(MAP_ACTION_SIZE, MAP_SIGN_IN_W))
+    expect(EXPANDED_RIGHT_ACTIONS_W).toBe(NAV_LEFT + RAIL_ACCOUNT_W)
     expect(GLASS_CONTROL_SIZE).toBe(MAP_ACTION_SIZE)
     expect(mapControls).toContain('import { GLASS_CONTROL_SIZE } from "./mapControlMetrics"')
     expect(rail).toContain("<AccountCluster />")
@@ -244,9 +239,9 @@ describe("EXPANDED_MIN_WIDTH: the width the expanded chrome needs before it may 
   it("is the two clusters plus breathing room - wider than the width at which they collide", () => {
     expect(EXPANDED_CLUSTER_BREATHING).toBe(NAV_GAP * 2)
     expect(EXPANDED_MIN_WIDTH).toBe(
-      EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W + EXPANDED_CLUSTER_BREATHING,
+      Math.max(EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W + EXPANDED_CLUSTER_BREATHING, EXPANDED_LAYOUT_FLOOR),
     )
-    expect(EXPANDED_MIN_WIDTH).toBe(945)
+    expect(EXPANDED_MIN_WIDTH).toBe(873)
     expect(EXPANDED_MIN_WIDTH).toBeGreaterThanOrEqual(
       EXPANDED_LEFT_CLUSTER_W + EXPANDED_RIGHT_ACTIONS_W,
     )

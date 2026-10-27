@@ -42,7 +42,7 @@ describe("ConsoleButton", () => {
       expect(classes, variant).toContain("rounded-pill")
       expect(classes, variant).toContain("border-console-line-strong")
       expect(classes, variant).toContain("disabled:text-console-ink-3")
-      expect(classes, variant).not.toMatch(/opacity-50/)
+      expect(classes.join(" "), variant).not.toMatch(/opacity-50/)
     }
   })
 })

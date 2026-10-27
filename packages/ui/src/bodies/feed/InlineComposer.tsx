@@ -355,15 +355,15 @@ function InlineComposerForOwner() {
           </Text>
         ) : null}
         <View style={styles.actions}>
-          <View onTouchStart={holdOwnControl} onTouchEnd={releaseOwnControl}>
-            <IconButton
-              icon={iconMap.Image}
-              accessibilityLabel={t("add_media_a11y")}
-              disabled={!canAttachMedia}
-              color={canAttachMedia ? th.colors.action : th.colors.text3}
-              onPress={() => void attachments.onAttach()}
-            />
-          </View>
+          <IconButton
+            icon={iconMap.Image}
+            accessibilityLabel={t("add_media_a11y")}
+            disabled={!canAttachMedia}
+            color={th.colors.action}
+            onPressIn={holdOwnControl}
+            onPressOut={releaseOwnControl}
+            onPress={() => void attachments.onAttach()}
+          />
           <IconButton icon={iconMap.Close} accessibilityLabel={t("close_a11y")} color={th.colors.text2} onPress={closeComposer} />
           <View style={styles.actionsSpacer} />
           <Button

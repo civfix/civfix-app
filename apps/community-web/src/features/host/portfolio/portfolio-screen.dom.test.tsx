@@ -102,7 +102,7 @@ describe("PortfolioScreen analytics", () => {
   })
 })
 
-describe("PortfolioScreen mirrors the app's Events you host page", () => {
+describe("PortfolioScreen mirrors the app's Event dashboard page", () => {
   it("picks whose events with the app's scope button and menu, not a native select", async () => {
     const user = userEvent.setup()
     renderPortfolio({ orgs: [ORG], upcoming: [hosted()] })
@@ -117,10 +117,10 @@ describe("PortfolioScreen mirrors the app's Events you host page", () => {
     expect(new URLSearchParams(window.location.search).get("status")).toBe(ORG.id)
   })
 
-  it("offers Create event as a quiet pill with the plus glyph beside the scope", async () => {
+  it("offers Create event as the app's outlined secondary pill with the plus glyph beside the scope", async () => {
     renderPortfolio({ upcoming: [hosted()] })
     const create = await screen.findByRole("button", { name: "list.create" })
-    expect(create.className).toContain("bg-console-quiet")
+    expect(create.className).toContain("border-console-line-strong")
     expect(create.querySelector("svg")).not.toBeNull()
   })
 
