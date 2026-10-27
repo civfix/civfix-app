@@ -82,11 +82,11 @@ describe("selection is neutral", () => {
     expect(chip).not.toMatch(/t\.colors\.(brand\.bloom|accent\b|action\b)/)
   })
 
-  it("marks the selected segment as a raised surface with the text ink, never the accent", () => {
+  it("marks the selected segment as a raised surface pill with the text ink, never the accent", () => {
     const segmented = strip(read("../SegmentedControl.tsx"))
-    expect(segmented).toContain("segmentOn: {\n    backgroundColor: t.colors.surface")
+    expect(segmented).toContain("segmentOn: {\n    backgroundColor: t.colors.surface,\n    ...t.shadows.raised,")
     expect(segmented).toContain("segmentTextOn: {\n    color: t.colors.text,")
-    expect(segmented).not.toContain("t.shadows.raised")
+    expect(segmented).toContain("borderRadius: t.radius.pill")
     expect(segmented).not.toMatch(/t\.colors\.(brand\.bloom|accent\b)/)
   })
 

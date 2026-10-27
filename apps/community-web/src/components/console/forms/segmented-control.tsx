@@ -41,7 +41,7 @@ export function SegmentedControl<V extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        "no-scrollbar inline-flex max-w-full items-center gap-token-1 overflow-x-auto rounded-md bg-console-surface-alt p-token-1",
+        "no-scrollbar inline-flex max-w-full items-center gap-token-1 overflow-x-auto rounded-pill bg-console-surface-alt p-token-1",
         className,
       )}
     >
@@ -63,11 +63,11 @@ export function SegmentedControl<V extends string>({
                 if (!option.disabled) onChange(option.value)
               }}
               className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm font-semibold transition-colors duration-d1 ease-out focus-visible:outline-none focus-visible:shadow-console-ring",
+                "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill font-semibold transition-colors duration-d1 ease-out focus-visible:outline-none focus-visible:shadow-console-ring",
                 SEGMENT_SIZE[size],
-                // The app's segmented control: the chosen segment raised as a surface, the rest quiet on the fill.
+                // The app's segmented control: the chosen segment a raised surface pill, the rest quiet on the fill.
                 active
-                  ? "bg-console-surface text-console-ink"
+                  ? "bg-console-surface text-console-ink shadow-console-1"
                   : "text-console-ink-3 hover:text-console-ink-2",
                 option.disabled && "cursor-not-allowed opacity-50",
               )}
