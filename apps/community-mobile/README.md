@@ -277,16 +277,16 @@ Signing reads the upload keystore through `scripts/android-release-patches.sh` (
 
 `ios/` and `android/` are gitignored, so the native launch screen is **whatever the last local
 prebuild generated**, not what `assets/` and `app.config.js` currently say. `expo-splash-screen`
-copies `assets/splash.png` into
-`ios/civfix/Images.xcassets/SplashScreenLogo.imageset/image@{1,2,3}x.png` and writes
-the paper background into the storyboard; nothing re-checks either afterwards. A stale prebuild
-therefore ships the *old* logo on the *new* background, which is how an opaque splash asset from
-an earlier revision shipped a visible box around the logo in both appearances long after
-`assets/splash.png` had been fixed.
+resizes `assets/launch-blank.png` into
+`ios/civfix/Images.xcassets/SplashScreenLogo.imageset/image@{1,2,3}x.png` and writes the paper
+background into the storyboard; nothing re-checks either afterwards.
+A stale prebuild therefore keeps shipping whatever launch screen it was generated with, which is how
+an opaque splash asset from an earlier revision once shipped a visible box around the logo long
+after the asset had been fixed.
 
 After changing any of these, re-run the prebuild before you archive:
 
-- `assets/splash.png` (or any other native asset: icon, adaptive icon)
+- `assets/launch-blank.png` (or any other native asset: icon, adaptive icon)
 - the `splash` / `expo-splash-screen` blocks in `app.config.js`
 - the paper token in `@civfix/tokens` that `SPLASH_BG_LIGHT` derives from
 
@@ -312,8 +312,13 @@ native root background (`SystemUI.setBackgroundColorAsync`) on the launch scheme
 dark behind the light gate. The app proper is unaffected: `userInterfaceStyle` stays `automatic` and every shell
 frame once the gate has unmounted follows the device.
 
-There is no dark variant of the artwork and none is needed. `assets/splash.png` is the wordmark on a
-fully transparent canvas; what sits behind it is `SPLASH_BG_LIGHT`, which the prebuild writes into
+The native launch screen carries no logo, only the paper (2026-11-30). `LoadingSplash` drops the
+wordmark in from an empty screen, so a native logo showed for a beat, vanished, and then fell in
+again, which read as a glitch. With the paper alone, the native screen is exactly the animation's
+first frame. With Reduce Motion on, the wordmark has no drop, so it appears on the paper at once. The plugin still gets an image, `assets/launch-blank.png`, fully transparent: its
+no-image path leaves the iOS storyboard on `systemBackgroundColor`, which is black in dark mode, with
+constraints to the image view it removed. `tests/splashConfig.test.ts` fails if that image draws a
+single pixel. The paper is `SPLASH_BG_LIGHT`, which the prebuild writes into
 `ios/civfix/Images.xcassets/SplashScreenBackground.colorset` as a single `universal` entry with no
 `luminosity` appearance, and the storyboard paints its container view with that colorset *by name*
 (`<color key="backgroundColor" name="SplashScreenBackground"/>`). With one appearance in the
@@ -323,13 +328,11 @@ so forcing `userInterfaceStyle` to `light` in `app.config.js` would hold the spl
 would pin the app proper to that one appearance along with it. The single-appearance colorset buys
 the same launch paper without that cost.
 
-`tests/splashAsset.test.ts` guards this. It decodes `assets/splash.png` and asserts the corners are
-fully transparent and that most of the image is, and (when a local `ios/` prebuild exists) decodes
-the generated `@3x` imageset entry and asserts the same, checks that the colorset holds exactly one
-light appearance, that the imageset lists no dark entry and no `dark_image` file survives on disk,
-that the storyboard binds the named colour, and that `Info.plist` keeps `Automatic`, so a stale
-prebuild carrying the old two-appearance splash fails the test suite before anyone archives. CI has
-no `ios/`, so that half simply skips there.
+`tests/splashPrebuild.test.ts` guards the generated half (when a local `ios/` prebuild exists): every
+`SplashScreenLogo.imageset` entry is blank, the storyboard binds the named colour, the colorset holds
+exactly one light appearance, and `Info.plist` keeps `Automatic`, so a stale prebuild
+carrying an older launch screen fails the test suite before anyone archives. CI has no `ios/`, so it
+simply skips there.
 
 iOS also caches the rendered launch screen as a snapshot, and that snapshot outlives the build it
 came from: a simulator that has been shown the old splash keeps replaying it after `simctl uninstall`
@@ -437,17 +440,16 @@ to `http://localhost:8080` and release builds to whichever API the install sourc
 
 ## Brand assets
 
-Three manual generators produce the committed images (run from `apps/community-mobile`; `sharp` and
-`opentype.js` are dev-only tools, installed at the repo root with `--no-save`):
+Two manual generators produce the committed images (run from `apps/community-mobile`; `sharp` is a
+dev-only tool, installed at the repo root with `--no-save`):
 
 - `node scripts/gen-icon-from-source.mjs [path/to.png]` writes `assets/icon.png` (1024, no alpha, for
   iOS) and `assets/adaptive-icon.png` (Android foreground) from `assets/icon-source.png`, the source
   of truth for the icon art.
-- `node scripts/gen-splash.mjs` writes `assets/splash.png`, the transparent "civfix" wordmark.
 - `node scripts/gen-dev-icon.mjs` writes `assets/icon-dev.png`, the development variant's icon
   (`assets/icon.png` with a "DEV" band); re-run it after the icon changes.
 
-`expo prebuild` regenerates the native launcher and splash resources from these PNGs.
+`expo prebuild` regenerates the native launcher resources from these PNGs.
 
 ## pnpm + Expo + the shared packages
 
@@ -562,5 +564,5 @@ hand-driven archive runs.
 Launch-screen coverage splits along that line: `tests/splashConfig.test.ts` asserts the resolved
 `app.config.js` (automatic appearance for the app, the light paper background, and no `dark` block
 anywhere) and `tests/bootTheme.test.ts` asserts the JS boot screen is pinned to the launch scheme,
-so both run in CI, while the `ios/` prebuild assertions in `tests/splashAsset.test.ts` skip anywhere
+so both run in CI, while the `ios/` prebuild assertions in `tests/splashPrebuild.test.ts` skip anywhere
 without a local prebuild.
