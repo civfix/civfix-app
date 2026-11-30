@@ -7,7 +7,7 @@ import { createRequire } from "node:module"
  */
 export interface AppConfig {
   userInterfaceStyle: string
-  splash: { backgroundColor: string; image: string; dark?: unknown }
+  splash: { backgroundColor: string; image?: unknown; dark?: unknown }
   android: {
     versionCode: number
     googleServicesFile?: string

@@ -9,13 +9,6 @@ export type DecodedPng = {
   pixels: Buffer
 }
 
-export type Rgba = {
-  r: number
-  g: number
-  b: number
-  a: number
-}
-
 function paeth(a: number, b: number, c: number): number {
   const p = a + b - c
   const pa = Math.abs(p - a)
@@ -97,28 +90,12 @@ export function decodeRgbaPng(bytes: Buffer): DecodedPng {
   return { width, height, pixels: unfilter(raw, width, height) }
 }
 
-export function pixelAt(png: DecodedPng, x: number, y: number): Rgba {
-  const clampedX = Math.min(Math.max(x, 0), png.width - 1)
-  const clampedY = Math.min(Math.max(y, 0), png.height - 1)
-  const offset = (clampedY * png.width + clampedX) * CHANNELS
-  return {
-    r: png.pixels.readUInt8(offset),
-    g: png.pixels.readUInt8(offset + 1),
-    b: png.pixels.readUInt8(offset + 2),
-    a: png.pixels.readUInt8(offset + 3),
+export function visiblePixelCount(png: DecodedPng): number {
+  let count = 0
+  for (let offset = 3; offset < png.pixels.length; offset += CHANNELS) {
+    if (png.pixels[offset] !== 0) count += 1
   }
-}
-
-export function transparentShare(png: DecodedPng, step = 8): number {
-  let sampled = 0
-  let transparent = 0
-  for (let y = 0; y < png.height; y += step) {
-    for (let x = 0; x < png.width; x += step) {
-      sampled += 1
-      if (png.pixels[(y * png.width + x) * CHANNELS + 3] === 0) transparent += 1
-    }
-  }
-  return transparent / sampled
+  return count
 }
 
 export type PngHeader = {
