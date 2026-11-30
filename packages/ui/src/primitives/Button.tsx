@@ -56,7 +56,7 @@ export interface ButtonProps {
    */
   success?: boolean
   /**
-   * `grouped` when the button sits on the grouped ground (`bgGrouped`): the secondary and disabled fill is then the
+   * `grouped` when the button sits on the grouped ground (`bgGrouped`): a disabled primary's fill is then the
    * surface, because `fill` on that ground is ~1:1 and the button reads as bare text.
    */
   ground?: "plain" | "grouped"
@@ -75,14 +75,17 @@ interface Ink {
 // tertiary (Cancel, Not now) stays in the text ink.
 function inkFor(variant: ButtonVariant, disabled: boolean, t: Theme, grouped: boolean, inline: boolean): Ink {
   const quietFill = grouped ? t.colors.surface : t.colors.fill
-  if (disabled) return { fill: variant === "tertiary" ? undefined : quietFill, label: t.colors.text3 }
+  if (disabled) {
+    const fill = variant === "tertiary" ? undefined : variant === "secondary" ? t.colors.surface : quietFill
+    return { fill, label: t.colors.text3 }
+  }
   switch (variant) {
     case "primary":
       return { fill: t.colors.action, label: t.colors.onCta }
     case "destructive":
       return { fill: t.colors.danger, label: t.colors.onDanger }
     case "secondary":
-      return { fill: quietFill, label: t.colors.text }
+      return { fill: t.colors.surface, label: t.colors.text }
     case "tertiary":
       return { fill: undefined, label: inline ? t.colors.actionText : t.colors.text }
   }
@@ -142,6 +145,7 @@ export function Button({
         styles.base,
         compact ? styles.compact : styles.regular,
         ink.fill ? { backgroundColor: ink.fill } : null,
+        resolved === "secondary" ? (disabled ? styles.outlinedDisabled : styles.outlined) : null,
         edge === "start" ? (compact ? styles.edgeStartCompact : styles.edgeStartRegular) : null,
         edge === "end" ? (compact ? styles.edgeEndCompact : styles.edgeEndRegular) : null,
         webTransition,
@@ -198,6 +202,15 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
+  },
+  // The secondary is a white pill with a strong outline: on the cream ground a fill alone sinks into it.
+  outlined: {
+    borderWidth: 1.5,
+    borderColor: t.colors.outline,
+  },
+  outlinedDisabled: {
+    borderWidth: 1.5,
+    borderColor: t.colors.separator,
   },
   edgeStartRegular: { marginLeft: -t.space["5"] },
   edgeEndRegular: { marginRight: -t.space["5"] },

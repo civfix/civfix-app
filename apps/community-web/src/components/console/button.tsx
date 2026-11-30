@@ -12,17 +12,18 @@ export type ConsoleButtonVariant =
   | "destructive"
 export type ConsoleButtonSize = "sm" | "md" | "lg" | "icon"
 
-// The quiet fill is `--console-quiet`, which follows the ground the button sits on (globals.css): `fill` on a
+// A disabled fill is `--console-quiet`, which follows the ground the button sits on (globals.css): `fill` on a
 // surface, `surface` on the grouped canvas, as the app's `Button ground="grouped"` does. `fill` on the canvas
 // is ~1:1 and the button would read as bare text.
-const QUIET = "bg-console-quiet text-console-ink"
 const QUIET_DISABLED = "disabled:bg-console-quiet disabled:text-console-ink-3"
+// The app's secondary: a white pill with a strong outline, which the cream ground needs to hold a fill.
+const OUTLINED =
+  "border-[1.5px] border-console-line-strong bg-console-surface text-console-ink disabled:border-console-line disabled:bg-console-surface disabled:text-console-ink-3"
 
 const VARIANT_CLASSES: Record<ConsoleButtonVariant, string> = {
   primary: cn("bg-console-ink text-console-surface", QUIET_DISABLED),
-  secondary: cn(QUIET, QUIET_DISABLED),
-  // `outline` is the same quiet pill: the console once drew a bordered box here, and the app has no such button.
-  outline: cn(QUIET, QUIET_DISABLED),
+  secondary: OUTLINED,
+  outline: OUTLINED,
   ghost: "text-console-ink-2 hover:text-console-ink disabled:text-console-ink-3",
   destructive: cn("bg-console-bloom-strong text-console-surface", QUIET_DISABLED),
 }

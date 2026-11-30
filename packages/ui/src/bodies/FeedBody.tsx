@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Platform, RefreshControl, StyleSheet, View } from "react-native"
+import { Platform, RefreshControl, View } from "react-native"
 import type { NativeScrollEvent, NativeSyntheticEvent, ViewStyle } from "react-native"
 import type { PostDTO } from "@civfix/contract"
 import { makeThemedStyles, useLayoutMode, type Theme } from "../theme"
@@ -15,6 +15,7 @@ import { useRefreshControlProps } from "../primitives/useRefreshControlProps"
 import { EmptyState } from "../primitives/StateView"
 import { useAppPromoStore } from "../promo"
 import { HEADER_CONTROL_SIZE } from "../primitives/headerControls"
+import { HeaderIconButton } from "./HeaderIconButton"
 import { HeaderProfileButton } from "./HeaderProfileButton"
 import { PostCard } from "./PostCard"
 import { InlineComposer } from "./feed/InlineComposer"
@@ -38,12 +39,14 @@ export function FeedBody() {
   const styles = useStyles()
   const refreshSpinner = useRefreshControlProps()
   const { isAuthenticated } = useAuthState()
-  const isExpanded = useLayoutMode() === "expanded"
+  const layout = useLayoutMode()
+  const isExpanded = layout === "expanded"
   const feed = useHomeFeed()
   useFeedRealtime()
   const pendingNewPosts = useFeedLiveStore((s) => s.pendingNewPostIds.length)
   const { t } = useT("home-feed")
-  const headerModel = buildFeedHeaderModel({ isAuthenticated }, t)
+  const headerModel = buildFeedHeaderModel({ isAuthenticated, layout }, t)
+  const composeLabel = useT("nav").t("title.post_composer")
   const posts = useMemo(
     () => dedupeById(feed.data?.pages.flatMap((page) => page.items) ?? []),
     [feed.data],
@@ -55,6 +58,7 @@ export function FeedBody() {
   })
 
   const findPeople = useCallback(() => useNavStore.getState().push({ kind: "people" }), [])
+  const openComposer = useCallback(() => useNavStore.getState().push({ kind: "composer" }), [])
   const refetch = feed.refetch
   const [refreshing, setRefreshing] = useState(false)
   const onRefresh = useCallback(() => {
@@ -106,17 +110,21 @@ export function FeedBody() {
           <Text variant="title1" accessibilityRole="header">
             {headerModel.title}
           </Text>
-          <HeaderProfileButton />
+          <View style={styles.headerActions}>
+            {headerModel.showComposer ? (
+              <HeaderIconButton icon="Plus" label={composeLabel} onPress={openComposer} />
+            ) : null}
+            <HeaderProfileButton />
+          </View>
         </View>
-        {headerModel.showLauncher ? (
+        {headerModel.showInlineComposer ? (
           <View style={styles.inset}>
             <InlineComposer />
           </View>
         ) : null}
-        <View style={styles.rule} />
       </View>
     ),
-    [styles, headerModel.title, headerModel.showLauncher],
+    [styles, headerModel.title, headerModel.showComposer, headerModel.showInlineComposer, composeLabel, openComposer],
   )
 
   const empty = useMemo(
@@ -245,10 +253,14 @@ const useStyles = makeThemedStyles((t) => ({
   content: { flexGrow: 1, paddingTop: t.space["2"], paddingBottom: t.space["10"] },
   contentExpanded: { paddingTop: t.space["4"] },
   inset: { paddingHorizontal: t.space["4"] },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: HEADER_CONTROL_SIZE },
-  rule: Platform.OS === "web"
-    ? { height: 1, backgroundColor: t.colors.separator }
-    : { height: StyleSheet.hairlineWidth, backgroundColor: t.colors.separator },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: HEADER_CONTROL_SIZE,
+    marginBottom: t.space["3"],
+  },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: t.space["2"] },
   emptyFill: { flexGrow: 1, minHeight: EMPTY_FILL_MIN_HEIGHT },
   caughtUp: { textAlign: "center", paddingVertical: t.space["6"], color: t.colors.text3 },
   bottomPad: { height: t.space["8"] },

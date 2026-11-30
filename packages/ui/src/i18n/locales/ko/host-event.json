@@ -1,6 +1,6 @@
 {
   "breadcrumb": {
-    "events": "주최 이벤트"
+    "events": "행사"
   },
   "not_found_title": "이 이벤트를 볼 수 없습니다",
   "not_found_body": "링크가 잘못됐거나 이벤트가 삭제됐을 수 있어요.",
@@ -10,9 +10,9 @@
     "overview": "개요",
     "page": "신청 페이지",
     "tickets": "티켓",
-    "attendees": "신청",
+    "attendees": "참가자",
     "checkin": "체크인",
-    "broadcasts": "공지",
+    "broadcasts": "메시지",
     "analytics": "분석",
     "team": "팀",
     "settings": "설정"
@@ -31,7 +31,7 @@
     "empty": "예정된 다른 행사가 없습니다.",
     "personal": "개인 행사"
   },
-  "back_to_your_events": "주최 이벤트",
+  "back_to_your_events": "내 행사",
   "not_on_team_title": "이 이벤트의 팀원이 아니에요",
   "not_on_team_body": "주최 도구는 주최자와 팀을 위한 거예요. 주최자에게 추가를 요청하세요.",
   "view_event": "이벤트 열기",

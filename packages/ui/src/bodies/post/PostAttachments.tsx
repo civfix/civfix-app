@@ -10,8 +10,6 @@ import { LinkedEventCard, type LinkedEventCardVariant } from "../LinkedEventCard
 import { LinkedReportCard } from "../LinkedReportCard"
 import { localReportThumb } from "../localReportThumbs"
 import { PostMediaGrid } from "../PostMediaGrid"
-import { LinkedReportPreview } from "./LinkedReportPreview"
-import { LINKED_REPORT_FACE } from "./postLayout"
 import type { PostFixLayout } from "../postCardModel"
 
 export type PostAttachmentsDensity = "row" | "focal" | "reply"
@@ -78,7 +76,7 @@ function CaptionedPhoto({
 
 /**
  * Everything a post carries after its words, in one order on every face: photos, then the linked report or
- * event (each in its one embedded face, the same row it has in its own lists), then a quoted post.
+ * event (each its own card, the report's photo inside it beside the title and place), then a quoted post.
  */
 export function PostAttachments({
   t,
@@ -142,26 +140,14 @@ export function PostAttachments({
   }
 
   if (report) {
-    const reportThumb = report.thumbUrl ?? localReportThumb(report.id)
-    const preview = LINKED_REPORT_FACE === "preview" && media.length === 0 && density !== "reply" && reportThumb
     blocks.push(
-      preview ? (
-        <LinkedReportPreview
-          key="report"
-          report={report}
-          thumbUrl={reportThumb}
-          maxPhotoHeight={MEDIA_MAX_HEIGHT[density]}
-          onPress={() => onOpenReport(report.id)}
-        />
-      ) : (
-        <LinkedReportCard
-          key="report"
-          report={{ ...report, thumbUrl: media.length > 0 ? null : reportThumb }}
-          layout="list"
-          headline="title"
-          onPress={() => onOpenReport(report.id)}
-        />
-      ),
+      <LinkedReportCard
+        key="report"
+        report={{ ...report, thumbUrl: report.thumbUrl ?? localReportThumb(report.id) }}
+        layout="list"
+        headline="title"
+        onPress={() => onOpenReport(report.id)}
+      />,
     )
   }
 

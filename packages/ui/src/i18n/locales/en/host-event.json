@@ -1,6 +1,6 @@
 {
   "breadcrumb": {
-    "events": "Events you host"
+    "events": "Events"
   },
   "not_found_title": "This event isn't available",
   "not_found_body": "The link may be wrong, or the event was deleted.",
@@ -10,9 +10,9 @@
     "overview": "Overview",
     "page": "Sign-up page",
     "tickets": "Tickets",
-    "attendees": "Sign-ups",
+    "attendees": "Attendees",
     "checkin": "Check-in",
-    "broadcasts": "Announcements",
+    "broadcasts": "Messages",
     "analytics": "Analytics",
     "team": "Team",
     "settings": "Settings"
@@ -31,7 +31,7 @@
     "empty": "No other upcoming events.",
     "personal": "Personal event"
   },
-  "back_to_your_events": "Events you host",
+  "back_to_your_events": "Your events",
   "not_on_team_title": "You're not on this event's team",
   "not_on_team_body": "Host tools are for the event's hosts and team. Ask a host to add you.",
   "view_event": "Open event",

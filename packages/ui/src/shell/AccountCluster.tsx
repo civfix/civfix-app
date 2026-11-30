@@ -17,11 +17,12 @@ import { useNavStore } from "../nav"
 import { useAuthState, useNotifications, useRequireAuth } from "../data"
 import { useT } from "../i18n"
 import { HEADER_GLYPH_SIZE } from "../primitives/headerControls"
+import { MapThemeToggle } from "../map/MapThemeToggle"
 import { MAP_ACTION_GAP, MAP_ACTION_SIZE, MAP_SIGN_IN_PAD_H } from "./expandedFramePlan"
 
 /**
- * The expanded top bar's account end: notifications and the profile, the two places that are about the
- * person rather than the map. Signed out there is nothing to notify, so the bell gives way to Sign in.
+ * The expanded top bar's right end: notifications, the appearance switch and the profile. Signed out there is
+ * nothing to notify, so the bell is left out and the profile is Sign in.
  */
 export function AccountCluster() {
   const styles = useStyles()
@@ -30,6 +31,7 @@ export function AccountCluster() {
   return (
     <View style={styles.row}>
       {isAuthenticated ? <ActivityBell /> : null}
+      <MapThemeToggle variant="glass" />
       {isAuthenticated ? <ProfileAvatarButton /> : <SignInPill />}
     </View>
   )

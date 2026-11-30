@@ -50,7 +50,13 @@ describe("the one Button", () => {
 
   it("draws disabled with the fill and the tertiary ink, not opacity alone", () => {
     expect(button).toContain("const quietFill = grouped ? t.colors.surface : t.colors.fill")
-    expect(button).toContain("if (disabled) return { fill: variant === \"tertiary\" ? undefined : quietFill, label: t.colors.text3 }")
+    expect(button).toContain('const fill = variant === "tertiary" ? undefined : variant === "secondary" ? t.colors.surface : quietFill')
+    expect(button).toContain("return { fill, label: t.colors.text3 }")
+  })
+
+  it("draws the secondary as main's white pill with a strong outline", () => {
+    expect(button).toContain('case "secondary":\n      return { fill: t.colors.surface, label: t.colors.text }')
+    expect(button).toMatch(/outlined: \{\s*borderWidth: 1\.5,\s*borderColor: t\.colors\.outline,/)
   })
 })
 

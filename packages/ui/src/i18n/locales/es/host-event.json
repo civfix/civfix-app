@@ -1,6 +1,6 @@
 {
   "breadcrumb": {
-    "events": "Tus eventos"
+    "events": "Eventos"
   },
   "not_found_title": "Este evento no está disponible",
   "not_found_body": "Puede que el enlace sea incorrecto o que el evento se haya eliminado.",
@@ -10,9 +10,9 @@
     "overview": "Resumen",
     "page": "Página de registro",
     "tickets": "Entradas",
-    "attendees": "Inscripciones",
+    "attendees": "Asistentes",
     "checkin": "Registro de entrada",
-    "broadcasts": "Anuncios",
+    "broadcasts": "Mensajes",
     "analytics": "Estadísticas",
     "team": "Equipo",
     "settings": "Ajustes"

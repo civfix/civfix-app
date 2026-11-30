@@ -14,10 +14,10 @@ const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url)
 const MIN_TOUCH_TARGET = 44
 
 describe("one header-control token set", () => {
-  it("is a single 44pt control with the lg glyph and a 32pt avatar", () => {
+  it("is a single 44pt control with the lg glyph and an avatar that fills it, as on main", () => {
     expect(HEADER_CONTROL_SIZE).toBe(44)
     expect(HEADER_GLYPH_SIZE).toBe("lg")
-    expect(HEADER_AVATAR_SIZE).toBe(32)
+    expect(HEADER_AVATAR_SIZE).toBe(HEADER_CONTROL_SIZE)
     expect(HEADER_CONTROL_RADIUS).toBe(HEADER_CONTROL_SIZE / 2)
     expect(HEADER_CONTROL_SIZE).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
   })
@@ -47,16 +47,16 @@ describe("one header-control token set", () => {
   })
 })
 
-describe("the compact map keeps its chrome down one edge", () => {
+describe("the compact map's chrome", () => {
   const controls = read("../../map/MapControls.tsx")
 
-  it("carries no brand pill and no appearance toggle over the map", () => {
-    expect(controls).not.toContain("<Brand")
-    expect(controls).not.toContain("MapThemeToggle")
-    expect(controls).not.toContain("openBrandAbout")
+  it("keeps the wordmark pill top-left and the appearance switch beside the profile", () => {
+    expect(controls).toContain("<Brand size={BRAND_SIZE} />")
+    expect(controls).toContain("onPress={openBrandAbout}")
+    expect(controls).toMatch(/<MapThemeToggle variant="overlay" \/>\s*<HeaderProfileButton surface="overlay" \/>/)
   })
 
-  it("stacks the profile over one layers/locate control on the right edge", () => {
+  it("stacks one layers/locate control under the profile on the right edge", () => {
     expect(controls).toContain('<HeaderProfileButton surface="overlay" />')
     expect(controls).toContain("<MapControlStack onLocate={onLocate} />")
     expect(controls).toMatch(/rightColumn: \{[\s\S]{0,80}?alignItems: "flex-end"/)

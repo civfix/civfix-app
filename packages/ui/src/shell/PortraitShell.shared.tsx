@@ -11,12 +11,10 @@ import { PageStack } from "./PageStack"
 import { PLAIN_SCROLL_HOST, ScrollHostProvider } from "./ScrollHost"
 import { SearchBodyReveal } from "./SearchBodyReveal"
 import { TabBar } from "./TabBar"
-import { MapReportButton } from "./MapReportButton"
 import { useMapPreview } from "../map/mapPreviewStore"
 import { MapFirstRunHint } from "./MapFirstRunHint"
 import { useRetireMapHintOnUse } from "./useRetireMapHint"
-import { BUTTON_HEIGHT } from "../primitives/Button"
-import { DOCK_RIDER_GAP, DOCK_SIDE_PAD } from "./tabBarLogic"
+import { DOCK_SIDE_PAD } from "./tabBarLogic"
 import { portraitDockVisible, portraitFramePlan, reportDraftStartsFresh, type PortraitShellPlan } from "./bodyLayout"
 import { useTabBarStore } from "./tabBarStore"
 import type { AppShellProps } from "./types"
@@ -301,17 +299,11 @@ export function PortraitShellFrame({
           pointerEvents={sheetActive ? "none" : "box-none"}
         >
           {view === "map" && !sheetMounted && !mapPreviewOpen ? (
-            <>
-              <MapFirstRunHint
-                bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP + BUTTON_HEIGHT.regular + space["3"]}
-                left={DOCK_SIDE_PAD}
-                right={DOCK_SIDE_PAD}
-              />
-              <MapReportButton
-                bottom={frame.bottomChrome.footprint + DOCK_RIDER_GAP}
-                right={DOCK_SIDE_PAD}
-              />
-            </>
+            <MapFirstRunHint
+              bottom={frame.bottomChrome.footprint + space["3"]}
+              left={DOCK_SIDE_PAD}
+              right={DOCK_SIDE_PAD}
+            />
           ) : null}
           <TabBar />
         </View>

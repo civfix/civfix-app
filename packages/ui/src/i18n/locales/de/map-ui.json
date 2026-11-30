@@ -96,5 +96,9 @@
     "body_pointer": "Gelbe Nadeln sind Events zum Mitmachen, die anderen sind Meldungen, nach Art gefärbt. Um ein Problem an einer Stelle zu melden, klicke dort mit der rechten Maustaste auf die Karte.",
     "emergency": "civfix ist nicht für Notfälle. Ruf 911 an.",
     "dismiss": "Hinweis schließen"
+  },
+  "appearance": {
+    "toggle": "Erscheinungsbild",
+    "dismiss": "Erscheinungsbild-Menü schließen"
   }
 }

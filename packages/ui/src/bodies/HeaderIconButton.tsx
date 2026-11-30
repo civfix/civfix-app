@@ -9,12 +9,13 @@ export interface HeaderIconButtonProps {
   label: string
   onPress: () => void
   /** `overlay` only where the header floats over the map or a photo. */
-  surface?: "plain" | "overlay"
+  surface?: "filled" | "overlay"
   expanded?: boolean
   ref?: React.Ref<RNView>
 }
 
-export function HeaderIconButton({ icon, label, onPress, surface = "plain", expanded, ref }: HeaderIconButtonProps) {
+/** A root header's action (Your Feed's "+", the inbox's compose): a filled disc the size of the avatar beside it. */
+export function HeaderIconButton({ icon, label, onPress, surface = "filled", expanded, ref }: HeaderIconButtonProps) {
   return (
     <IconButton
       ref={ref}

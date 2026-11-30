@@ -13,6 +13,8 @@ import {
 import { Icon, Text, iconMap, type LucideIcon } from "../typography"
 import { ChromeSurface } from "../surface"
 import { HeaderProfileButton } from "../bodies/HeaderProfileButton"
+import { Brand, openBrandAbout } from "../primitives"
+import { MapThemeToggle } from "./MapThemeToggle"
 import { useTabBarStore } from "../shell/tabBarStore"
 import { DOCK_RIDER_GAP, DOCK_SIDE_PAD } from "../shell/tabBarLogic"
 import { LayersPopover, useLayersPopoverPresence } from "./LayersPopover"
@@ -31,9 +33,9 @@ export interface MapControlsProps {
 }
 
 /**
- * The map's own chrome is two things: what is shown (layers) and where you are (locate), stacked in one
- * control down the right edge under the profile. The brand pill and the appearance toggle left the map:
- * neither changes what the map shows, and Appearance lives in Settings with every other preference.
+ * The map's chrome: on a phone the wordmark pill top-left and the appearance switch beside the profile,
+ * then what is shown (layers) and where you are (locate) stacked in one control down the right edge. On a
+ * wide screen the top bar carries the wordmark and the account end, so only the stack stays on the map.
  */
 export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
   const styles = useStyles()
@@ -48,8 +50,14 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
 
   return (
     <>
+      {expanded ? null : <BrandPill top={top} />}
       <View style={[styles.rightColumn, { top, right: expanded ? MAP_ACTIONS_RIGHT : DOCK_SIDE_PAD }]}>
-        {expanded ? null : <HeaderProfileButton surface="overlay" />}
+        {expanded ? null : (
+          <View style={styles.accountRow}>
+            <MapThemeToggle variant="overlay" />
+            <HeaderProfileButton surface="overlay" />
+          </View>
+        )}
         <View style={styles.stackRow}>
           <MapControlStack onLocate={onLocate} />
           {popover.mounted ? (
@@ -62,6 +70,31 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
         <MapPreviewCard preview={preview} bottom={dockFootprint + DOCK_RIDER_GAP} />
       ) : null}
     </>
+  )
+}
+
+function BrandPill({ top }: { top: number }) {
+  const styles = useStyles()
+  const th = useTheme()
+  const { t } = useT("map-ui")
+  return (
+    <Pressable
+      onPress={openBrandAbout}
+      accessibilityRole="button"
+      accessibilityLabel={t("brand.home")}
+      {...focusRingProps}
+      style={(state) => [
+        styles.brandPill,
+        { top },
+        th.shadows.raised,
+        webCursor(),
+        webTransition,
+        state.pressed || webHover(state) ? styles.brandPressed : null,
+      ]}
+    >
+      <ChromeSurface kind="button" style={[StyleSheet.absoluteFill, styles.noPointer]} />
+      <Brand size={BRAND_SIZE} />
+    </Pressable>
   )
 }
 
@@ -170,6 +203,7 @@ function StackCell({
 }
 
 const DOT = 8
+const BRAND_SIZE = 23
 
 const useStyles = makeThemedStyles((t) => ({
   rightColumn: {
@@ -179,6 +213,29 @@ const useStyles = makeThemedStyles((t) => ({
     zIndex: 1,
     elevation: 1,
     pointerEvents: "box-none",
+  },
+  accountRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: MAP_ACTION_GAP,
+    pointerEvents: "box-none",
+  },
+  brandPill: {
+    position: "absolute",
+    left: DOCK_SIDE_PAD,
+    height: GLASS_CONTROL_SIZE,
+    paddingHorizontal: t.space["4"],
+    borderRadius: t.radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.chrome.button.border,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    zIndex: 1,
+    elevation: 1,
+  },
+  brandPressed: {
+    opacity: 0.86,
   },
   stackRow: {
     flexDirection: "row-reverse",

@@ -17,7 +17,7 @@
   "mode": {
     "post": {
       "title": "새 게시물",
-      "placeholder": "이웃에게 소식을 전해 보세요…"
+      "placeholder": "우리 동네 소식을 공유해 보세요…"
     },
     "reply": {
       "title": "답글",
@@ -61,7 +61,6 @@
     "group_a11y": "누구 이름으로 게시할지 선택"
   },
   "submit_error_restored": "게시물을 올리지 못했어요. 작성하던 내용은 작성 화면에 저장되어 있어요.",
-  "launcher_a11y": "게시물 쓰기",
   "signed_out": {
     "title": "게시하려면 로그인하세요",
     "body": "게시물은 내 이름으로 이웃의 피드에 표시돼요."

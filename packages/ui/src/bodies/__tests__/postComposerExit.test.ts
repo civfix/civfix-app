@@ -934,12 +934,12 @@ describe("the wiring (source-pinned)", () => {
     expect(source).toMatch(/readView: \(\) => useNavStore\.getState\(\)\.view/)
   })
 
-  it("the map's Report button opens the wizard through openReportFlow, not a bare selectView", () => {
+  it("the Report tab opens the wizard through openReportFlow, not a bare selectView", () => {
     // `openReportFlow` self-heals a leaked claim (and a stale armed intent) as a second line behind the
-    // cleanup. The expanded top bar's Report button calls this same handler, so it inherits the self-heal.
-    const source = readSource("../../shell/MapReportButton.tsx")
+    // cleanup. The dock and the expanded rail share the one tab handler, so both inherit the self-heal.
+    const source = readSource("../../shell/TabBar.shared.tsx")
     expect(source).toMatch(/import \{ openReportFlow \} from "\.\.\/bodies\/composerCreateFlow"/)
-    expect(source).toMatch(/openReportFlow\(\)/)
+    expect(source).toMatch(/if \(tab\.id === "report"\) \{[\s\S]*?openReportFlow\(\)/)
     expect(source).not.toMatch(/selectView\("report"\)/)
   })
 
@@ -980,17 +980,14 @@ describe("the wiring (source-pinned)", () => {
     const entries = [
       // The map long-press "Report an issue here".
       { file: "../DropPinBody.tsx", from: "./composerCreateFlow" },
-      // The compact map's Report button and the expanded top bar's.
-      { file: "../../shell/MapReportButton.tsx", from: "../bodies/composerCreateFlow" },
-      { file: "../../shell/Rail.tsx", from: "../bodies/composerCreateFlow" },
+      // The Report tab, on the dock and the expanded rail alike.
+      { file: "../../shell/TabBar.shared.tsx", from: "../bodies/composerCreateFlow" },
     ]
     for (const { file, from } of entries) {
       const source = readSource(file)
       expect(source, file).toContain(`import { openReportFlow } from "${from}"`)
       expect(source, file).not.toMatch(/selectView\("report"\)/)
     }
-    // The dock holds places only, so it has no report entry left to route.
-    expect(readSource("../../shell/TabBar.shared.tsx")).not.toContain("openReportFlow")
     // The composer opens no report flow at all.
     expect(surfaceSource("postComposer")).not.toMatch(/selectView\("report"\)/)
     // And the helper is reachable by the hosts' own entry points (mobile's `/report` shim).

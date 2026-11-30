@@ -4,7 +4,7 @@ import { clamp01 } from "../math/clamp"
 import { ICON_SIZE, type IconSize } from "../typography/Icon"
 import { DOCK_H, DOCK_MORPH_SHRINK, DOCK_MORPH_TOP_OFFSET } from "../surface/liquidGlass/liquidGlassModel"
 
-export type TabId = "home" | "map" | "events" | "messages"
+export type TabId = "home" | "map" | "messages" | "report"
 
 
 export const DOCK_MOUNT_MS = MOTION.dockMount.duration
@@ -15,35 +15,23 @@ export interface TabSpec {
   view: View | null
 }
 
-/**
- * Places only. Reporting is an action, so it is a button on the map (and in the expanded top bar), never a
- * tab: a tab that runs a flow instead of showing a place is the S66 tell, and it left no tab selected while
- * the report flow was open.
- */
 export const TAB_SPECS = [
   { id: "map", view: "map" },
   { id: "home", view: "home" },
-  { id: "events", view: "events" },
   { id: "messages", view: "messaging" },
+  { id: "report", view: "report" },
 ] as const satisfies readonly TabSpec[]
 
-export const TAB_PILL_LOCK_COUNT = TAB_SPECS.length
+export const TAB_PILL_LOCK_COUNT = TAB_SPECS.findIndex((tab) => tab.id === "report")
 
 export const TAB_ANIMATION_MS = MOTION.tabPill.duration
 export const TAB_EASING_CSS = "cubic-bezier(.22,1,.36,1)"
-/** One dock height on web and native, tall enough for a 24pt glyph over a caption label. */
-export const TAB_BAR_HEIGHT = DOCK_H
+export const TAB_BAR_HEIGHT = 60
 
 /** Tab-bar glyphs are the `lg` icon step; the number is for layout math around the glyph. */
 export const TAB_ICON: IconSize = "lg"
 export const TAB_ICON_SIZE = ICON_SIZE[TAB_ICON]
 export const TAB_ICON_CENTER_Y = DOCK_H / 2
-/** The caption label under each tab glyph: one caption line and a 2pt gap. */
-export const TAB_LABEL_GAP = 2
-export const TAB_LABEL_LINE = 16
-export const TAB_STACK_H = TAB_ICON_SIZE + TAB_LABEL_GAP + TAB_LABEL_LINE
-/** Where a labelled tab's glyph rests: the glyph-over-label stack is centred in the bar, not the glyph. */
-export const TAB_GLYPH_REST_Y = (DOCK_H - TAB_STACK_H) / 2 + TAB_ICON_SIZE / 2
 export const TAB_PILL_INSET_Y = 4
 export const TAB_PILL_INSET_X = 5
 
@@ -187,7 +175,7 @@ export function dockOcclusionFromSheet(visibleSheetHeight: number): number {
 export const DOCK_BOTTOM_MARGIN = 8
 /** The dock shares the screen gutter on both platforms, so its edge lines up with every list's text edge. */
 export const DOCK_SIDE_PAD = 16
-/** Gap between the dock and the control that rides on it (the map's Report button). */
+/** Gap between the dock and a card that rides on it (the map preview). */
 export const DOCK_RIDER_GAP = 4
 
 export type DockPlatform = "android" | "other"

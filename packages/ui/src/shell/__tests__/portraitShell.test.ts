@@ -66,13 +66,13 @@ describe("portrait shell layer plan", () => {
     })
   })
 
-  it("renders the report flow as a full-screen base body with no map mounted and no dock", () => {
+  it("renders the Report tab as a full-screen base body with no map mounted and the dock visible", () => {
     expect(plan("report", null)).toEqual({
       mountMap: false,
       mountMapControls: false,
       renderBaseBody: true,
       detailPresentation: "none",
-      bottomChromeVisible: false,
+      bottomChromeVisible: true,
       surfaceKeyboardAvoidance: false,
     })
   })
@@ -132,8 +132,8 @@ describe("portrait shell layer plan", () => {
     })
   })
 
-  it("hides the dock under the report flow and under full detail pages", () => {
-    expect(plan("report", null).bottomChromeVisible).toBe(false)
+  it("keeps the dock visible on the Report tab but hides it under full detail pages", () => {
+    expect(plan("report", null).bottomChromeVisible).toBe(true)
     expect(plan("events", null).bottomChromeVisible).toBe(true)
     expect(plan("home", { kind: "composer" }).bottomChromeVisible).toBe(false)
     expect(plan("home", { kind: "post-thread", id: "post-1" }).bottomChromeVisible).toBe(false)
@@ -360,7 +360,7 @@ describe("the Report tab's keep-alive slot", () => {
       ].sort(),
     )
     expect(plan("report", null).renderBaseBody).toBe(true)
-    expect(plan("report", null).bottomChromeVisible).toBe(false)
+    expect(plan("report", null).bottomChromeVisible).toBe(true)
   })
 
   it("serves the report body from the retained slot INSTEAD of the BodyTransition swap (never both)", () => {

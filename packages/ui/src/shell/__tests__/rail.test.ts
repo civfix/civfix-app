@@ -59,7 +59,7 @@ describe("system parity: one neutral ink, selection is the lozenge - everywhere,
     expect(code).not.toContain("colors.action")
     expect(rail).toContain("searchActive ? th.colors.text : th.colors.text2")
     expect(rail).toContain("size={TAB_ICON}")
-    expect(rail, "rail tabs draw the dock's own labelled cell").toContain("<TabGlyphLabel")
+    expect(rail, "rail tabs draw the dock's own glyph cell").toContain("<TabGlyph ")
     expect(TAB_ICON).toBe("lg")
     expect(TAB_ICON_SIZE).toBe(24)
     expect(code).not.toContain("strokeWidth")

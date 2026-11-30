@@ -1,8 +1,8 @@
 {
-  "title": "Events you host",
+  "title": "Your events",
   "unknown_route": "That page doesn't exist. Showing your events instead.",
   "nav": {
-    "events": "Events you host"
+    "events": "Events"
   },
   "list": {
     "title": "Events",
