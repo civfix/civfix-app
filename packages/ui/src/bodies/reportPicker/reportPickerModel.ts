@@ -376,8 +376,7 @@ export function rowOrdinalOf(items: readonly PickerListItem[], id: string): numb
   return -1
 }
 
-/** Rows are flat and ruled (the picker row decision), so they sit edge to edge. */
-export const PICKER_ROW_GAP = 0
+export const PICKER_ROW_GAP = 8
 export const PICKER_ESTIMATED_ROW_HEIGHT = 84
 export const PICKER_ESTIMATED_HEADER_HEIGHT = 30
 

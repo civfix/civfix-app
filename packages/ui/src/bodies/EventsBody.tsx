@@ -20,7 +20,6 @@ function EventsListRowView({ row, distanceMeters }: { row: Extract<EventsListRow
     <EventRowView
       event={row.cleanup}
       role={row.section === "yours" ? role : null}
-      showGoing={row.section !== "yours"}
       distanceMeters={distanceMeters}
       divider={!row.last}
     />

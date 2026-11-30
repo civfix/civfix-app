@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import type { ReportDTO } from "@civfix/contract"
 import { firstReportPhoto, groupReportsByState, reportThumbUrl } from "../reportsListModel"
@@ -51,12 +52,12 @@ describe("the list grouped by state", () => {
     ])
   })
 
-  it("drops the status word only where the header already says it", () => {
+  it("keeps every report's status, closed ones included", () => {
     const entries = groupReportsByState([r("a", "resolved"), r("d", "rejected"), r("b", "in_progress")])
-    const shown = Object.fromEntries(
-      entries.flatMap((e) => (e.kind === "report" ? [[e.id, e.showStatus] as const] : [])),
-    )
-    expect(shown).toEqual({ b: true, a: false, d: true })
+    const statuses = entries.flatMap((e) => (e.kind === "report" ? [[e.id, e.report.status] as const] : []))
+    expect(Object.fromEntries(statuses)).toEqual({ b: "in_progress", a: "resolved", d: "rejected" })
+    const body = readFileSync(new URL("../ReportsBody.tsx", import.meta.url), "utf8")
+    expect(body).toContain("status={report.status}")
   })
 
   it("draws no header for an empty group", () => {

@@ -21,7 +21,6 @@ describe("every row answers the pointer", () => {
   it.each([
     ["SearchBody (recent searches)", searchBody, 1],
     ["PersonRow (every person list: search, people, followers, rosters, leaderboard)", personRow, 1],
-    ["EventRowView (events in search and on profiles)", eventRow, 1],
     ["MessagingListBody (thread rows)", inbox, 1],
     ["IconButton (the compose control both list roots draw, via HeaderIconButton)", iconButton, 1],
     ["ReportRow (the row every report list draws)", reportRow, 1],
@@ -33,6 +32,7 @@ describe("every row answers the pointer", () => {
 
   it.each([
     ["MessagingListBody (the thread row + its overflow chip)", inbox],
+    ["EventRowFrame (the event card + its RSVP pill)", eventRow],
   ])("%s reads its hover from the CONTAINER where the control is a sibling", (_name, src) => {
     expect(src).toContain("useRowHover()")
     expect(src).toContain("{...hoverProps}")
@@ -45,12 +45,15 @@ describe("every row answers the pointer", () => {
     expect(personRow).toMatch(/<\/Pressable>[\s\S]*?\{trailing \? <View style=\{styles\.trailing\}>\{trailing\}<\/View> : null\}/)
   })
 
-  it("uses the house fill on hover and press", () => {
+  it("uses the house fill on a row, and main's card tint on a card", () => {
     expect(searchBody).toMatch(/recentRowActive: \{ backgroundColor: t\.colors\.fill \}/)
-    for (const src of [personRow, eventRow, reportRow]) {
-      expect(src).toMatch(/active: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
-      expect(src).toMatch(/webHover\(state\) \|\| state\.pressed\)? \? styles\.active : null/)
-    }
+    expect(personRow).toMatch(/active: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
+    expect(personRow).toMatch(/webHover\(state\) \|\| state\.pressed\)? \? styles\.active : null/)
+    expect(reportRow).toMatch(/active: \{[\s\S]{0,80}?backgroundColor: t\.colors\.fill/)
+    expect(reportRow).toMatch(/\(webHover\(state\) \|\| state\.pressed\) \? \(isCard \? cardStyles\.active : styles\.active\) : null/)
+    expect(eventRow).toMatch(/hovered \? card\.active : null/)
+    const listCard = strip(read("../listCard.ts"))
+    expect(listCard).toMatch(/active: \{\s*backgroundColor: colorSchemes\[t\.scheme\]\.neutral\.cardTint,/)
     expect(inbox).toMatch(/rowHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.fill/)
     expect(inbox).toMatch(/rowPressed: \{\s*backgroundColor:/)
     expect(inbox).not.toMatch(/rowPressed: \{[\s\S]{0,160}?transform/)
@@ -79,7 +82,9 @@ describe("section actions are the shared tertiary Button", () => {
   it("draws See all, See on map and Clear through Button, not a hand-rolled link", () => {
     expect(searchBody).not.toMatch(/LinkAction/)
     expect(searchBody).not.toMatch(/linkHovered|clearLabel/)
-    expect((searchBody.match(/variant="tertiary"/g) ?? []).length).toBeGreaterThanOrEqual(2)
+    // Every section action (See all, See on map, Clear) is the heading's one tertiary Button.
+    expect((searchBody.match(/variant="tertiary"/g) ?? []).length).toBe(1)
+    expect((searchBody.match(/link=\{/g) ?? []).length).toBeGreaterThanOrEqual(4)
   })
 })
 
@@ -93,12 +98,12 @@ describe("the hoisted head's scroll edge", () => {
   })
 })
 
-describe("the event row is one uniform row", () => {
-  it("gives the title two lines and keeps the info and place lines to one each", () => {
-    expect(eventRow).toMatch(/numberOfLines=\{2\}/)
-    // Info line, place, and the distance that rides the place line without being cut off.
-    expect((eventRow.match(/numberOfLines=\{1\}/g) ?? []).length).toBe(3)
-    expect(eventRow).toMatch(/distance: \{\s*flexShrink: 0,/)
-    expect(eventRow).not.toMatch(/RsvpPill/)
+describe("the event card is one card", () => {
+  it("gives the title two lines, the info line one and the blurb two, with main's RSVP pill in the corner", () => {
+    expect(eventRow).toMatch(/<Text variant="headline" numberOfLines=\{2\}/)
+    expect(eventRow).toMatch(/numberOfLines=\{2\} style=\{styles\.description\}/)
+    expect(eventRow).toMatch(/<RsvpPill\b/)
+    expect(eventRow).toMatch(/trailingPlacement="corner"/)
+    expect(eventRow).toMatch(/footReserve: \{\s*minHeight: PILL_VISUAL,\s*paddingRight: ACTION_RESERVE,/)
   })
 })

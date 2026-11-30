@@ -95,7 +95,7 @@ describe("the event row's label keeps the date and the place", () => {
   it("builds the label from the same text the row draws, title, time and place included", () => {
     const row = code("../../bodies/EventRow.tsx")
     expect(row).toContain(
-      "return [title, text.lead, text.time, text.going, text.place, text.distance].filter(Boolean).join(\", \")",
+      "return [title, text.lead, text.time, text.place, text.going, text.distance].filter(Boolean).join(\", \")",
     )
     expect(row).toContain("const label = accessibilityLabel ?? eventRowLabel(event.title, text)")
     expect(row).toContain("accessibilityLabel={label}")

@@ -94,12 +94,13 @@ describe("SearchBody top-anchored recents", () => {
     expect(source).not.toMatch(/useKeyboardInset\(\)/)
   })
 
-  it("the Discovery previews smuggled in none of the banned layout tokens", () => {
-    // Discovery is plain top-anchored content appended into the existing fragment, and it must stay that
-    // way. This asserts the previews exist (so the guard cannot silently pass on a file that lost them)
-    // and then re-runs the whole ban list.
+  it("the Discovery sections smuggled in none of the banned layout tokens", () => {
+    // Discovery and its leaderboard are plain top-anchored content appended into the existing fragment, and
+    // they must stay that way. This asserts the sections exist (so the guard cannot silently pass on a file
+    // that lost them) and then re-runs the whole ban list.
     expect(source).toMatch(/export function Discovery\(/)
-    expect(source).toMatch(/<DiscoverySection\b/)
+    expect(source).toMatch(/export function DiscoveryLeaderboard\(/)
+    expect(source).toMatch(/<DiscoveryLeaderboard\b/)
     for (const banned of [
       /contentContainerStyle=\{\[/,
       /contentPinned/,
@@ -116,33 +117,98 @@ describe("SearchBody top-anchored recents", () => {
 })
 
 /**
- * The resting page previews what is near the viewer in the same rows the results use. The volunteer
- * leaderboard left the search page (it lives on People and behind the hours tab), so no ranking query runs
- * on every search open.
+ * Round 2 (user feedback item 5): the resting page is main's again: suggested people as a rail of white
+ * cards with the Follow pill, events in the area as cards with their RSVP pill, the volunteer leaderboard,
+ * then reports nearby, every event and report drawn by the shared card the results use.
  */
-describe("Discovery draws the shared rows, without a leaderboard", () => {
+describe("Discovery is main's page in main's order", () => {
   const source = surfaceSource("search")
 
-  it("renders reports, events and people through the shared row faces", () => {
-    expect(source).toMatch(/<ReportHitRow\b/)
+  it("draws people as cards with Follow, and events and reports through the shared cards", () => {
+    expect(source).toMatch(/function SuggestedPersonCard\(/)
+    expect(source).toMatch(/<FollowButton\b/)
     expect(source).toMatch(/<EventHitRow\b/)
-    expect(source).toMatch(/<PersonRow\b/)
-    expect(source).not.toMatch(/SuggestedPersonCard/)
-    expect(source).not.toMatch(/RsvpPill/)
+    expect(source).toMatch(/<ReportHitRow\b/)
   })
 
-  it("asks for no leaderboard and draws none", () => {
-    expect(source).not.toMatch(/useJurisdictionLeaderboard/)
-    expect(source).not.toMatch(/DiscoveryLeaderboard/)
-    expect(source).not.toMatch(/<LeaderboardRow\b/)
-  })
-
-  it("orders the previews reports, events, people", () => {
-    const reports = source.indexOf("sections.reports.map")
-    const events = source.indexOf("sections.events.map")
+  it("orders the sections people, events, leaderboard, reports", () => {
     const people = source.indexOf("sections.people.map")
-    expect(reports).toBeGreaterThan(-1)
-    expect(events).toBeGreaterThan(reports)
-    expect(people).toBeGreaterThan(events)
+    const events = source.indexOf("sections.events.map")
+    const board = source.indexOf("<DiscoveryLeaderboard")
+    const reports = source.indexOf("sections.reports.map")
+    expect(people).toBeGreaterThan(-1)
+    expect(events).toBeGreaterThan(people)
+    expect(board).toBeGreaterThan(events)
+    expect(reports).toBeGreaterThan(board)
+  })
+})
+
+/**
+ * The Discovery leaderboard's you-row depends on a SERVER threshold, not on anything visible here: the
+ * route computes `viewerRank`/`viewerHours` only when the request's `limit` is at least 25 and omits both
+ * keys otherwise. Asking for only the three rows rendered would make the row structurally unreachable,
+ * so the request limit and the render limit are two different numbers, and this is the tripwire for
+ * anyone who "optimises" them back into one.
+ */
+describe("Discovery leaderboard asks for the extras threshold, renders the preview", () => {
+  const source = surfaceSource("search")
+
+  it("requests LEADERBOARD_REQUEST_LIMIT, never the preview limit", () => {
+    expect(source).toContain("useJurisdictionLeaderboard(geo?.geoid, { limit: LEADERBOARD_REQUEST_LIMIT })")
+    expect(source).not.toContain("{ limit: LEADERBOARD_PREVIEW_LIMIT }")
+  })
+
+  it("keeps the you-row wired to the page the request returns, gated on the RENDER limit", () => {
+    expect(source).toContain("viewerRank={leaderboardPage?.viewerRank ?? null}")
+    expect(source).toContain("viewerHours={leaderboardPage?.viewerHours ?? null}")
+    expect(source).toContain("viewerRank > LEADERBOARD_PREVIEW_LIMIT")
+  })
+})
+
+/**
+ * An EMPTY board must still render the section. Almost no jurisdiction has any credited hours, so gating
+ * the call site on `sections.leaderboard.length > 0` makes the whole section (header, "See all" and all)
+ * vanish, while the FULL page shows a "be the first" empty state for the very same geoid.
+ */
+describe("Discovery leaderboard survives an empty board", () => {
+  const source = surfaceSource("search")
+
+  it("gates the section on the query SETTLING, never on the row count", () => {
+    expect(source).toContain("const showLeaderboard = !!geo && leaderboardQuery.isSuccess")
+    expect(source).not.toMatch(/geo && sections\.leaderboard\.length > 0/)
+    expect(source).not.toMatch(/sections\.leaderboard\.length > 0\s*\?\s*\(?\s*<DiscoveryLeaderboard/)
+  })
+
+  it("renders the FULL page's empty copy rather than a second, drifting wording", () => {
+    expect(source).toContain('t("leaderboard:empty.title")')
+    expect(source).toContain('t("leaderboard:empty.body")')
+    expect(source).toContain("entries.length === 0")
+  })
+
+  it("plumbs participantCount, the count the server computes for exactly this reading", () => {
+    expect(source).toContain("participantCount={leaderboardPage?.participantCount ?? null}")
+    expect(source).toContain("participantCount === 0")
+  })
+
+  it("renders the empty branch through the compact shared primitive inside the list card", () => {
+    expect(source).toMatch(/isEmpty \? \(\s*<View style=\{\[card\.card, styles\.leaderCard\]\}>\s*<EmptyState\s+variant="inline"/)
+  })
+
+  it("drops the sub-line when the board is empty", () => {
+    expect(source).toContain("const isEmpty = entries.length === 0")
+    expect(source).toMatch(/\{name && !isEmpty \? \(/)
+  })
+})
+
+/**
+ * The Discovery preview draws the SHARED row, not a second copy of it. A re-inlined row here is how the
+ * search page and the leaderboard page drift apart.
+ */
+describe("the Discovery leaderboard draws the shared row", () => {
+  const source = surfaceSource("search")
+
+  it("imports LeaderboardRow from its own module and renders it for the list and the you-row", () => {
+    expect(source).toContain('import { LeaderboardRow } from "../LeaderboardRow"')
+    expect(source).toContain("<LeaderboardRow entry={entry} you={entry === youEntry} divider={false} />")
   })
 })

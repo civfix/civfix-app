@@ -4,7 +4,7 @@ import { groupSearchResults } from "../search/searchResultsModel"
 import { surfaceSource } from "../../__tests__/sourceGuards"
 
 describe("SearchResults groups", () => {
-  it("orders live results as reports, events, then people", () => {
+  it("orders live results as main did: events, reports, then people", () => {
     expect(
       groupSearchResults({
         people: [{ id: "person-1" }],
@@ -12,8 +12,8 @@ describe("SearchResults groups", () => {
         reports: [{ id: "report-1" }],
       }),
     ).toEqual([
-      { id: "reports", count: 1 },
       { id: "events", count: 1 },
+      { id: "reports", count: 1 },
       { id: "people", count: 1 },
     ])
   })
@@ -24,7 +24,7 @@ describe("SearchResults groups", () => {
         { people: [{ id: "person-1" }], events: [{ id: "event-1" }], reports: [{ id: "report-1" }] },
         "@rosa",
       ).map((group) => group.id),
-    ).toEqual(["people", "reports", "events"])
+    ).toEqual(["people", "events", "reports"])
   })
 
   it("omits empty groups so an active search has no blank headings", () => {
@@ -37,13 +37,12 @@ describe("SearchResults groups", () => {
     ).toEqual([{ id: "events", count: 1 }])
   })
 
-  it("renders results as flat rows under shared section headers, not as rounded cards", () => {
+  it("renders results as main's white cards under the search page's own headings", () => {
     const source = readFileSync(new URL("../search/SearchResults.tsx", import.meta.url), "utf8")
-    expect(source).toMatch(/<SectionHeader\b/)
-    expect(source).not.toMatch(/SEARCH_RESULT_CARD_LAYOUT/)
-    expect(source).not.toMatch(/borderRadius/)
-    expect(source).not.toMatch(/RsvpPill/)
+    expect(source).toMatch(/<SearchSectionHeader\b/)
     expect(source).toMatch(/<EventRowView\b/)
+    expect(source).toMatch(/<ReportRowView\b/)
+    expect(source).toMatch(/useListCardStyles\(\)/)
     expect(source).toMatch(/<PersonRow\b/)
   })
 })
@@ -75,17 +74,17 @@ describe("report hits render through the shared ReportRowView", () => {
 
   it("paints the card chrome and its press feedback on one Pressable, with no overflow clip", () => {
     const pressableStyles = reportRow.match(/style=\{\(state\) => \[([\s\S]*?)\]\}/)?.[1] ?? ""
-    expect(pressableStyles).toMatch(/\bframe\b/)
-    expect(reportRow).toMatch(/const frame = \[styles\.row, card \? styles\.card : divider \? styles\.divider : null/)
-    expect(pressableStyles).toMatch(/webHover\(state\) \|\| state\.pressed\) \? styles\.active : null/)
-    const card = reportRow.match(/\n {2}card: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    // The one card radius of the foundations, with a hairline and the surface fill.
+    expect(pressableStyles).toMatch(/\bframeStyle\b/)
+    expect(reportRow).toMatch(/isCard \? \[cardStyles\.card, listGap \? cardStyles\.gap : null\] : divider \? styles\.divider : null/)
+    expect(pressableStyles).toMatch(/\(isCard \? cardStyles\.active : styles\.active\)/)
+    const listCard = readFileSync(new URL("../listCard.ts", import.meta.url), "utf8")
+    const card = listCard.match(/\n {2}card: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
+    // Main's list card: the surface on the cream ground, a hairline, the card radius and the raised shadow.
+    expect(card).toMatch(/backgroundColor: t\.colors\.surface,/)
     expect(card).toMatch(/borderRadius: t\.radius\.lg,/)
     expect(card).toMatch(/borderWidth: StyleSheet\.hairlineWidth,/)
-    expect(card).toMatch(/backgroundColor: t\.colors\.surface,/)
-    expect(card).toMatch(/paddingHorizontal: t\.space\["3"\]/)
+    expect(card).toMatch(/\.\.\.t\.shadows\.raised,/)
     expect(reportRow).not.toMatch(/^\s*overflow:/m)
-    expect(reportRow).toMatch(/active: \{\s*backgroundColor: t\.colors\.fill,/)
   })
 
   it("threads the viewer location into every ReportHitRow call site", () => {

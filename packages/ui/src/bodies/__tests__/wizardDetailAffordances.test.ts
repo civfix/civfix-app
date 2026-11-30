@@ -112,17 +112,19 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
     expect(rsvpPill).toMatch(/POP_ENABLED \?[\s\S]*?fillCell \? styles\.visualFill : null/)
   })
 
-  it("keeps the hugging pill on the linked card, and no event list row carries one", () => {
+  it("keeps the hugging pill on the linked card and the event card, never a stretched one", () => {
     const rsvpElements = (src: string) =>
       src.split("<RsvpPill").slice(1).map((seg) => seg.slice(0, seg.indexOf("/>")))
-    const cards: Array<[string, string]> = [["LinkedEventCard", linkedEvent]]
-    expect(strip(read("../EventsBody.tsx"))).not.toMatch(/RsvpPill/)
+    const cards: Array<[string, string]> = [
+      ["LinkedEventCard", linkedEvent],
+      ["EventRow", strip(read("../EventRow.tsx"))],
+    ]
     const filled = cards.flatMap(([name, src]) =>
       rsvpElements(src).filter((el) => /\bfill\b/.test(el)).map(() => name),
     )
     expect(filled).toEqual([])
     expect(cards.every(([, src]) => rsvpElements(src).length > 0)).toBe(true)
-    expect(strip(read("../EventRow.tsx"))).not.toMatch(/RsvpPill/)
+    expect(strip(read("../EventsBody.tsx"))).not.toMatch(/RsvpPill/)
     expect(strip(read("../search/SearchResults.tsx"))).not.toMatch(/RsvpPill/)
   })
 

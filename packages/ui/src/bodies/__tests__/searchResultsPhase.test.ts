@@ -265,10 +265,10 @@ describe("SearchResults renders one coherent state at a time", () => {
   })
 
   it("keeps section headers out of the DOM until the phase says results", () => {
-    const sectionHeaders = [...source.matchAll(/<SectionHeader\b/g)]
+    const sectionHeaders = [...source.matchAll(/<SearchSectionHeader\b/g)]
     expect(sectionHeaders).toHaveLength(1)
     const renderItem = source.slice(source.indexOf("const renderItem = useCallback("), source.indexOf("const phaseState ="))
-    expect(renderItem).toMatch(/case "header":\s*return \(\s*<SectionHeader\b/)
+    expect(renderItem).toMatch(/case "header":\s*return \(\s*<SearchSectionHeader\b/)
     for (const key of ["results.events", "results.reports", "results.people"]) {
       expect(renderItem).toContain(`t("${key}")`)
     }

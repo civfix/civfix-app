@@ -30,8 +30,12 @@ describe("the organization page lists events three at a time", () => {
     expect(body).not.toContain("collapsible")
     expect(body).not.toContain("accessibilityState={{ expanded")
     expect(body).not.toContain("ChevronDown")
-    expect(body).toContain('<OrgEventsSection slug={slug} when="upcoming" />')
-    expect(body).toContain('<OrgEventsSection slug={slug} when="past" />')
+    expect(body).toContain('<OrgEventsSection slug={slug} orgId={org.id} when="upcoming" />')
+    expect(body).toContain('<OrgEventsSection slug={slug} orgId={org.id} when="past" />')
+  })
+
+  it("draws main's organizer line and no badge for the page's own organization", () => {
+    expect(body).toMatch(/<EventRowView[\s\S]{0,120}?showOrganizer[\s\S]{0,60}?organizationContextId=\{orgId\}/)
   })
 
   it("keeps an empty window explained rather than blank", () => {

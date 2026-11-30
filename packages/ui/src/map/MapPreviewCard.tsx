@@ -116,7 +116,7 @@ function EventPreview({ event: pinned }: { event: CleanupDTO }) {
   const role = useEventRole(event)
   return (
     <View style={styles.eventFace}>
-      <EventRowFace event={event} role={role} showGoing />
+      <EventRowFace event={event} role={role} />
     </View>
   )
 }

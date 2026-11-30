@@ -10,7 +10,7 @@ export interface ConsoleEventRowProps {
   day: string
   month: string
   lead?: string | null
-  leadTone?: "default" | "danger"
+  leadTone?: "default" | "danger" | "success"
   time: string
   fact?: string | null
   place?: string | null
@@ -59,7 +59,7 @@ export function ConsoleEventRow({
         <span className="line-clamp-2 text-headline font-semibold text-console-ink">{title}</span>
         <span className="truncate text-footnote tabular-nums text-console-ink-2">
           {lead ? (
-            <span className={cn("font-semibold", leadTone === "danger" ? "text-danger" : "text-console-ink")}>
+            <span className={cn("font-semibold", leadTone === "danger" ? "text-danger" : leadTone === "success" ? "text-success" : "text-console-ink")}>
               {lead}
             </span>
           ) : null}

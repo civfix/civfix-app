@@ -715,6 +715,19 @@ describe("first event and past rows", () => {
   })
 })
 
+describe("the host's part, before and after the event", () => {
+  const now = new Date("2026-09-10T12:00:00.000Z")
+
+  it("says Hosting in green on an upcoming row and Hosted once it is past, never live after the end", () => {
+    const upcoming = hostedEventFacts(row("u", { myRole: "organizer" }), "upcoming", now)
+    expect(upcoming.lead).toEqual({ key: "event-dashboard:events.role_hosting" })
+    expect(upcoming.leadTone).toBe("success")
+    const past = hostedEventFacts(row("p", { myRole: "organizer", status: "done" }), "past", now)
+    expect(past.lead).toEqual({ key: "profile-view:events.role_hosted" })
+    expect(past.leadTone).toBe("success")
+  })
+})
+
 describe("portfolio surface", () => {
   const now = new Date("2026-09-10T12:00:00.000Z")
   const dashboardSource = (file: string): string => source(`../${file}`)

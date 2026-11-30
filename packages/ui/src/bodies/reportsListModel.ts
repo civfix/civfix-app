@@ -53,13 +53,13 @@ export function reportThumbUrl(report: ReportDTO): string | null {
 
 export type ReportListEntry =
   | { kind: "header"; id: string; group: "open" | "closed"; count: number }
-  | { kind: "report"; id: string; report: ReportDTO; showStatus: boolean }
+  | { kind: "report"; id: string; report: ReportDTO }
 
 const CLOSED: ReadonlySet<ReportDTO["status"]> = new Set(["resolved", "rejected"])
 
 /**
- * The list grouped by what the reporter still waits on: open reports first (their status says how far
- * each got), then the closed ones, whose shared state the group header already says.
+ * The list grouped by what the reporter still waits on: open reports first, then the closed ones. Every
+ * row keeps its status pill, a closed one too: the green Resolved is the list's good news.
  */
 export function groupReportsByState(reports: readonly ReportDTO[]): ReportListEntry[] {
   const open = reports.filter((r) => !CLOSED.has(r.status))
@@ -67,13 +67,11 @@ export function groupReportsByState(reports: readonly ReportDTO[]): ReportListEn
   const entries: ReportListEntry[] = []
   if (open.length > 0) {
     entries.push({ kind: "header", id: "header-open", group: "open", count: open.length })
-    for (const report of open) entries.push({ kind: "report", id: report.id, report, showStatus: true })
+    for (const report of open) entries.push({ kind: "report", id: report.id, report })
   }
   if (closed.length > 0) {
     entries.push({ kind: "header", id: "header-closed", group: "closed", count: closed.length })
-    for (const report of closed) {
-      entries.push({ kind: "report", id: report.id, report, showStatus: report.status !== "resolved" })
-    }
+    for (const report of closed) entries.push({ kind: "report", id: report.id, report })
   }
   return entries
 }

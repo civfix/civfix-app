@@ -20,6 +20,7 @@ import {
   PRESSED_OPACITY_SUBTLE,
   type Theme,
 } from "../theme"
+import { colorSchemes } from "../theme/schemes"
 import { Text, Icon, iconMap } from "../typography"
 import { useAuthState, useRequireAuth } from "../data"
 import { useT } from "../i18n"
@@ -43,9 +44,9 @@ function pillForeground(pillState: RsvpPillState, th: Theme): string {
     case "ended":
       return th.colors.text2
     case "going":
-      return th.colors.onAction
+      return th.colors.success
     case "rsvp":
-      return th.colors.text
+      return th.colors.onAction
   }
 }
 
@@ -193,11 +194,12 @@ const useStyles = makeThemedStyles((t) => ({
   sm: {
     paddingHorizontal: t.space["4"],
   },
+  // Main's roles: RSVP is the call to action in the accent; Going is a state reached, in the sign-up green.
   idle: {
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.action,
   },
   going: {
-    backgroundColor: t.colors.action,
+    backgroundColor: colorSchemes[t.scheme].semantic.successWash,
   },
   ended: {
     backgroundColor: t.colors.fill,

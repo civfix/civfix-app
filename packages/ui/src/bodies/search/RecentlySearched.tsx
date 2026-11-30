@@ -2,10 +2,10 @@ import React from "react"
 import { Pressable, View } from "react-native"
 import { focusRingProps, useTheme, webHover, webTransition } from "../../theme"
 import { Icon, iconMap, Text } from "../../typography"
-import { Button, SectionHeader } from "../../primitives"
 import { useNavStore } from "../../nav"
 import { useT } from "../../i18n"
 import { useSearchRecentStore } from "./searchRecentStore"
+import { SearchSectionHeader } from "./SearchSectionHeader"
 import { useSearchStyles } from "./searchStyles"
 
 export function RecentlySearched() {
@@ -17,29 +17,20 @@ export function RecentlySearched() {
   const setQuery = useNavStore((state) => state.setQuery)
   return (
     <>
-      <SectionHeader
+      <SearchSectionHeader
         title={t("search_page.recent")}
-        style={styles.discoveryHeader}
-        trailing={
-          recent.length > 0 ? (
-            <Button
-              label={t("search_page.clear")}
-              accessibilityLabel={t("search_page.clear_a11y")}
-              variant="tertiary"
-              edge="end"
-              size="compact"
-              onPress={clear}
-            />
-          ) : null
+        link={
+          recent.length > 0
+            ? { label: t("search_page.clear"), a11y: t("search_page.clear_a11y"), onPress: clear }
+            : null
         }
       />
 
       {recent.length > 0 ? (
-        <View>
-          {recent.map((item, index) => (
-            <React.Fragment key={item}>
-            {index > 0 ? <View style={styles.recentDivider} /> : null}
+        <View style={styles.recents}>
+          {recent.map((item) => (
             <Pressable
+              key={item}
               accessibilityRole="button"
               accessibilityLabel={t("search_page.recent_a11y", { query: item })}
               onPress={() => setQuery(item)}
@@ -51,15 +42,17 @@ export function RecentlySearched() {
               ]}
             >
               <Icon icon={iconMap.Clock} size="md" color={th.colors.text2} />
-              <Text variant="body" style={styles.recentLabel} numberOfLines={1}>
+              <Text variant="headline" style={styles.recentLabel} numberOfLines={1}>
                 {item}
               </Text>
+              <Icon icon={iconMap.ChevronRight} size="sm" color={th.colors.text3} />
             </Pressable>
-            </React.Fragment>
           ))}
         </View>
       ) : (
-        <Text variant="footnote" style={styles.emptyRecents}>{t("search_page.recent_empty")}</Text>
+        <Text variant="footnote" style={styles.emptyRecents}>
+          {t("search_page.recent_empty")}
+        </Text>
       )}
     </>
   )

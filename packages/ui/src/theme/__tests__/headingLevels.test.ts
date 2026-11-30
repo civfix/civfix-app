@@ -102,13 +102,12 @@ describe("no body announces a section as a peer of its page title", () => {
 })
 
 describe("the two ladders the snapshot reads on /search and /profile", () => {
-  it("search's section labels are the shared SectionHeader, which is level 2", () => {
+  it("search's section headings are its one SearchSectionHeader, which is level 2", () => {
     const src = strip(splitSurfaceSource("search"))
-    const header = strip(read("../../primitives/SectionHeader.tsx"))
-    expect(header).toContain("level = 2")
-    expect(header).toContain("{...headingLevel(level)}")
-    expect(count(src, /<SectionHeader\b/g)).toBeGreaterThanOrEqual(3)
-    expect(src).not.toMatch(/<SectionHeader\b[^>]*level=\{3\}/)
+    const header = strip(read("../../bodies/search/SearchSectionHeader.tsx"))
+    expect(header).toContain("{...headingLevel(2)}")
+    expect(count(src, /<SearchSectionHeader\b/g)).toBeGreaterThanOrEqual(5)
+    expect(src).not.toMatch(/<SectionHeader\b/)
   })
 
   it("the profile's display name is level 2, under the panel's own title, on both profiles", () => {

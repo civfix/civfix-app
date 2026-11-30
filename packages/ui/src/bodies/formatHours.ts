@@ -24,10 +24,21 @@ export function formatHours(hours: number): string {
 /**
  * The same number for reading: a whole number drops its ".0" ("3 hours", not machine-looking "3.0 hours")
  * and the rest is written the way the ACTIVE locale writes it. Use this everywhere hours are
- * rendered for reading (totals, chips, ledger rows, leaderboard rows, certificates, a11y labels) and keep
- * `formatHours` for the editor seed, which must stay `Number()`-parseable.
+ * rendered for reading (totals, chips, ledger rows, certificates, a11y labels) and keep `formatHours` for the
+ * editor seed, which must stay `Number()`-parseable.
  */
 export function formatHoursDisplay(hours: number, locale?: SupportedLocale | string): string {
-  const digits = formatHours(hours).replace(/\.0$/, "")
+  return localeDigits(formatHours(hours).replace(/\.0$/, ""), locale)
+}
+
+/**
+ * One decimal always, in the locale's writing: for a ranked column, where "3.0 / 3.0 / 2.5" line up and
+ * "3 / 3 / 2.5" do not (main's leaderboard).
+ */
+export function formatHoursColumn(hours: number, locale?: SupportedLocale | string): string {
+  return localeDigits(formatHours(hours), locale)
+}
+
+function localeDigits(digits: string, locale?: SupportedLocale | string): string {
   return locale && DECIMAL_COMMA_LOCALES.includes(locale) ? digits.replace(".", ",") : digits
 }

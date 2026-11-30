@@ -55,7 +55,6 @@ export function PersonActions({
             personId={profile.id}
             isFollowing={profile.isFollowing}
             nextPath={profilePath}
-            emphasis="primary"
             style={styles.action}
           />
           <Button

@@ -62,7 +62,7 @@ function ClusterEventRow({ event: pinned }: { event: CleanupDTO }) {
       .getState()
       .push({ kind: "cleanup", id: event.id, title: event.title, lat: event.lat, lng: event.lng })
   }, [event.id, event.title, event.lat, event.lng])
-  return <EventRowView event={event} role={role} showGoing onPress={onPress} />
+  return <EventRowView event={event} role={role} onPress={onPress} />
 }
 
 export function ClusterReportsBody({

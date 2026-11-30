@@ -1,6 +1,6 @@
 {
   "scope": "Horas de voluntariado acreditadas en eventos en {{name}}",
-  "hours_unit": "{{hours}} horas",
+  "hours_unit": "{{hours}} h",
   "row": {
     "a11y": "Puesto {{rank}}: {{name}}, {{hours}} horas de voluntariado",
     "you": "Tú"
