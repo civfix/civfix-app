@@ -91,7 +91,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     maxWidth: "100%",
     backgroundColor: t.colors.fill,
-    borderRadius: t.radius.md,
+    borderRadius: t.radius.pill,
     padding: t.space["1"],
     gap: t.space["1"],
   },
@@ -104,7 +104,7 @@ const useStyles = makeThemedStyles((t) => ({
   segment: {
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: t.radius.sm,
+    borderRadius: t.radius.pill,
     paddingHorizontal: t.space["3"],
   },
   segmentMd: {
@@ -114,8 +114,10 @@ const useStyles = makeThemedStyles((t) => ({
   segmentSm: {
     height: SEGMENT_HEIGHT_SM - t.space["2"],
   },
+  // The profile tabs' look: the chosen segment is a raised card-coloured pill on the fill track.
   segmentOn: {
     backgroundColor: t.colors.surface,
+    ...t.shadows.raised,
   },
   segmentHovered: {
     backgroundColor: t.colors.fillPressed,
@@ -127,7 +129,7 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.text2,
   },
   segmentTextSm: {
-    ...t.type.caption,
+    ...t.type.captionStrong,
   },
   segmentTextOn: {
     color: t.colors.text,

@@ -43,9 +43,9 @@ describe("invitations live on the viewer's own profile", () => {
   it("mounts the section above the profile tabs, where answers are waited on", () => {
     const body = source("../ProfileBody.tsx")
     expect(body).toContain('import { InvitationsSection } from "./profile/InvitationsSection"')
-    expect(body).toContain("beforeTabs={<InvitationsSection />}")
+    expect(body).toMatch(/dashboardSlot=\{\s*<View style=\{styles\.dashboardStack\}>\s*<InvitationsSection \/>/)
     const view = source("../ProfileView.tsx")
-    expect(view.indexOf("{beforeTabs}")).toBeLessThan(view.indexOf("<ProfileTabBar"))
+    expect(view.indexOf("{dashboardSlot}")).toBeLessThan(view.indexOf("<ProfileTabBar"))
   })
 
   it("keeps it off other people's profiles", () => {

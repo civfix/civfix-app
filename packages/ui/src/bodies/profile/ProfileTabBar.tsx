@@ -1,22 +1,14 @@
 /**
- * Drawn like the app's own tab bar: the selected tab is the one in full ink on a fill lozenge, the others
- * secondary ink, no track. A black selected segment read as the screen's primary button (S33).
+ * A segmented track: the selected tab is a raised card-coloured pill on the fill track, the others tertiary ink.
  *
  * No tab-swap motion: the swap is a content replace, and a slide here would fight `BodyTransition`.
- *
- * The tabs size to their labels and the track scrolls sideways when a locale's four labels outgrow a
- * phone ("Publicaciones" alone is 13 letters), instead of squeezing every label into a quarter.
- *
- * The track is labelled because it is not the only tablist on screen: with `events` active,
- * `ProfileEventsSection` opens its own tablist (Upcoming / Past) directly underneath, labelled
- * `events.section`. Without `tabs.a11y` a screen reader would announce two nested tab groups, one unnamed.
  *
  * react-native-web drops `accessibilityState` for the `tab` role, so the explicit `aria-selected` is
  * what lets a web screen reader announce which tab is selected.
  */
 import React from "react"
-import { ScrollView, View, Pressable } from "react-native"
-import { makeThemedStyles, webCursorPointer, webHover, webTransition, focusRingProps, MIN_TOUCH_TARGET } from "../../theme"
+import { View, Pressable } from "react-native"
+import { MIN_TOUCH_TARGET, makeThemedStyles, webCursorPointer, webHover, webTransition, focusRingProps } from "../../theme"
 import { Text } from "../../typography"
 import { useT } from "../../i18n"
 import type { ProfileTabId, ProfileTabsModel } from "../profileTabsModel"
@@ -38,74 +30,77 @@ export function ProfileTabBar({ model, onSelect }: ProfileTabBarProps) {
   const styles = useStyles()
   const { t } = useT("profile-view")
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.scroller}
-      contentContainerStyle={styles.track}
-    >
-      <View style={styles.tabs} accessibilityRole={model.role} accessibilityLabel={t("tabs.a11y")}>
-        {model.tabs.map((tab) => (
-          <Pressable
-            key={tab.id}
-            onPress={() => onSelect(tab.id)}
-            accessibilityRole={tab.role}
-            accessibilityState={{ selected: tab.selected }}
-            {...({ "aria-selected": tab.selected } as object)}
-            {...focusRingProps}
-            style={(state) => [
-              styles.tab,
-              webCursorPointer,
-              webTransition,
-              tab.selected ? styles.tabOn : null,
-              !tab.selected && webHover(state) ? styles.tabHovered : null,
-              state.pressed && !tab.selected ? styles.tabPressed : null,
-            ]}
-          >
-            <Text variant="headline" style={[styles.text, tab.selected ? styles.textOn : null]} numberOfLines={1}>
-              {t(LABEL_KEY[tab.id])}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-    </ScrollView>
+    <View style={styles.track} accessibilityRole={model.role} accessibilityLabel={t("tabs.a11y")}>
+      {model.tabs.map((tab) => (
+        <Pressable
+          key={tab.id}
+          onPress={() => onSelect(tab.id)}
+          accessibilityRole={tab.role}
+          accessibilityState={{ selected: tab.selected }}
+          {...({ "aria-selected": tab.selected } as object)}
+          {...focusRingProps}
+          style={[styles.tab, webCursorPointer]}
+        >
+          {(state) => (
+            // The press target is the full 44pt height of the track (react-native-web drops hitSlop); the
+            // pill is drawn inside it, inset by the track's own padding.
+            <View
+              style={[
+                styles.pill,
+                webTransition,
+                tab.selected ? styles.pillOn : null,
+                !tab.selected && webHover(state) ? styles.pillHovered : null,
+                state.pressed && !tab.selected ? styles.pillPressed : null,
+              ]}
+            >
+              <Text style={[styles.text, tab.selected ? styles.textOn : null]} numberOfLines={1}>
+                {t(LABEL_KEY[tab.id])}
+              </Text>
+            </View>
+          )}
+        </Pressable>
+      ))}
+    </View>
   )
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  scroller: {
-    flexGrow: 0,
-    marginTop: t.space["5"],
-    marginBottom: t.space["2"],
-    marginHorizontal: -t.space["4"],
-  },
   track: {
-    paddingHorizontal: t.space["1"],
-  },
-  tabs: {
     flexDirection: "row",
-    gap: t.space["1"],
+    paddingHorizontal: t.space["1"],
+    borderRadius: t.radius.pill,
+    backgroundColor: t.colors.fill,
+    marginTop: t.space["5"],
+    marginBottom: t.space["4"],
   },
   tab: {
-    minWidth: 0,
-    alignItems: "center",
-    justifyContent: "center",
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: t.space["3"],
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: t.space["1"],
     borderRadius: t.radius.pill,
   },
-  // On the near-black ground the plain fill is too close to read, so dark takes the next fill step.
-  tabOn: {
-    backgroundColor: t.scheme === "dark" ? t.colors.fillPressed : t.colors.fill,
+  pill: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: t.space["1"],
+    borderRadius: t.radius.pill,
   },
-  tabHovered: {
-    backgroundColor: t.colors.fill,
+  pillOn: {
+    backgroundColor: t.colors.surface,
+    ...t.shadows.raised,
   },
-  tabPressed: {
+  pillHovered: {
     backgroundColor: t.colors.fillPressed,
   },
+  pillPressed: {
+    opacity: 0.7,
+  },
   text: {
-    color: t.colors.text2,
+    ...t.type.footnote,
+    fontFamily: t.fontFamily.bodyBold,
+    color: t.colors.text3,
   },
   textOn: {
     color: t.colors.text,

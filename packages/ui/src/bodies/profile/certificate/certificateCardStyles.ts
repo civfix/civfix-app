@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../../theme"
 
 export const useCertificateCardStyles = makeThemedStyles((t) => ({
@@ -9,6 +10,22 @@ export const useCertificateCardStyles = makeThemedStyles((t) => ({
     flexWrap: "wrap",
     alignItems: "center",
     gap: t.space["2"],
+    marginTop: t.space["3"],
+  },
+  readyPanel: {
+    marginTop: t.space["3"],
+    padding: t.space["3"],
+    borderRadius: t.radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.separator,
+    backgroundColor: t.colors.bg,
+  },
+  readyHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+  },
+  fullAction: {
     marginTop: t.space["3"],
   },
   hint: {

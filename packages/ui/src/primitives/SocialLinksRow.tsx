@@ -1,9 +1,9 @@
 import React from "react"
-import { Pressable, View, type StyleProp, type ViewStyle } from "react-native"
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
 import { SOCIAL_PLATFORM_LABELS, socialLinkUrl, type SocialLinks } from "@civfix/contract"
 import {
-  MIN_TOUCH_TARGET,
   focusRingProps,
+  hitSlopToTarget,
   makeThemedStyles,
   useTheme,
   webCursor,
@@ -17,8 +17,9 @@ import { SocialGlyph } from "./SocialGlyph"
 import { useToast } from "./toastContext"
 import { presentSocialPlatforms } from "./socialLinksModel"
 
-const SOCIAL_LINK_HIT_SIZE = MIN_TOUCH_TARGET
+const SOCIAL_LINK_HIT_SIZE = 38
 const SOCIAL_LINK_GLYPH_SIZE = ICON_SIZE.md
+const SOCIAL_LINK_HIT_SLOP = hitSlopToTarget(SOCIAL_LINK_HIT_SIZE)
 
 export interface SocialLinksRowProps {
   links: SocialLinks | null | undefined
@@ -50,6 +51,7 @@ export function SocialLinksRow({ links, style }: SocialLinksRowProps) {
             }}
             accessibilityRole="link"
             accessibilityLabel={t("social.link_a11y", { platform: SOCIAL_PLATFORM_LABELS[platform] })}
+            hitSlop={SOCIAL_LINK_HIT_SLOP}
             {...focusRingProps}
             style={(state) => [
               styles.button,
@@ -76,20 +78,22 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
+    gap: t.space["2"],
   },
-  // A bare glyph in a 44pt target, like every other icon button on a plain surface: a filled circle around
-  // a brand mark read as one more tinted tile (S43).
   button: {
     width: SOCIAL_LINK_HIT_SIZE,
     height: SOCIAL_LINK_HIT_SIZE,
     borderRadius: SOCIAL_LINK_HIT_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: t.colors.fill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.separator,
   },
   buttonHovered: {
-    backgroundColor: t.colors.fill,
+    borderColor: t.colors.outline,
   },
   buttonPressed: {
-    backgroundColor: t.colors.fill,
+    backgroundColor: t.colors.fillPressed,
   },
 }))

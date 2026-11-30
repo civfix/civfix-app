@@ -17,7 +17,7 @@ import { splitProfileEvents } from "./profile/profileEventSplit"
 import { PersonActions } from "./personDetail/PersonActions"
 import { PersonDetailSkeleton } from "./personDetail/PersonDetailSkeleton"
 import { ProfileEventsSection } from "./profile/ProfileEventsSection"
-import { ProfileHeader } from "./profile/ProfileHeader"
+import { PersonHero } from "./personDetail/PersonHero"
 import { PersonModerationLayer } from "./personDetail/PersonModerationLayer"
 import { PersonPostsFooter, PersonPostsHead, renderPersonPost } from "./personDetail/PersonPostsTab"
 import { personPostsListed } from "./personDetail/personPostsModel"
@@ -202,21 +202,17 @@ export function PersonDetailBody({ id, onBack }: { id: string; onBack?: () => vo
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.listInset}>
-            <ProfileHeader
+            <PersonHero profile={profile} onOpenConnections={onOpenConnections} />
+
+            <PersonActions
               profile={profile}
-              onOpenConnections={onOpenConnections}
-              actions={
-                <PersonActions
-                  profile={profile}
-                  profilePath={profilePath}
-                  onMessage={onMessage}
-                  onUnblock={onUnblock}
-                  unblockPending={unblockUser.isPending}
-                  menuAnchorRef={moderation.menuAnchorRef}
-                  menuOpen={moderation.menuOpen}
-                  onOpenMenu={moderation.openMenu}
-                />
-              }
+              profilePath={profilePath}
+              onMessage={onMessage}
+              onUnblock={onUnblock}
+              unblockPending={unblockUser.isPending}
+              menuAnchorRef={moderation.menuAnchorRef}
+              menuOpen={moderation.menuOpen}
+              onOpenMenu={moderation.openMenu}
             />
 
             {blocked ? null : (

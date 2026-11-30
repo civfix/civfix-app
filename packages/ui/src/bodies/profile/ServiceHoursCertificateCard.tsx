@@ -207,13 +207,12 @@ export function ServiceHoursCertificateCard({ totalHours }: ServiceHoursCertific
           onShare={onShare}
         />
       ) : (
-        <View style={styles.actions}>
+        <View style={styles.fullAction}>
           <Button
             label={primaryLabel}
             accessibilityLabel={pillA11y}
             icon={iconMap.FileText}
             variant="secondary"
-            size="compact"
             loading={preparing}
             disabled={disabled}
             onPress={onPrepare}

@@ -47,21 +47,17 @@ describe("the tree the tab bar replaced", () => {
     expect(SOURCE).not.toMatch(/profileViewModel/)
   })
 
-  it("draws the shared header (identity, bio, organization, facts line) above the bar", () => {
-    const HEADER = readFileSync(new URL("../profile/ProfileHeader.tsx", import.meta.url), "utf8")
-    const header = SOURCE.indexOf("<ProfileHeader")
+  it("draws main's header above the bar: identity, bio, affiliation card, social links, the five numbers", () => {
+    const bio = SOURCE.indexOf("<ProfileBio")
+    const org = SOURCE.indexOf("<AffiliationRow")
+    const social = SOURCE.indexOf("<SocialLinksRow")
+    const stats = SOURCE.indexOf("<ProfileStatsRow")
     const bar = SOURCE.indexOf("<ProfileTabBar")
-    expect(header).toBeGreaterThan(-1)
-    expect(bar).toBeGreaterThan(header)
-    const social = HEADER.indexOf("<SocialLinksRow")
-    const bio = HEADER.indexOf("{bio}")
-    const org = HEADER.indexOf("<OrgAffiliationBadge")
-    const facts = HEADER.indexOf("<ProfileFacts")
-    expect(social).toBeGreaterThan(-1)
-    expect(bio).toBeGreaterThan(social)
+    expect(bio).toBeGreaterThan(-1)
     expect(org).toBeGreaterThan(bio)
-    expect(facts).toBeGreaterThan(org)
-    expect(SOURCE).not.toContain("ProfileStatsRow")
+    expect(social).toBeGreaterThan(org)
+    expect(stats).toBeGreaterThan(social)
+    expect(bar).toBeGreaterThan(stats)
   })
 
   it("keeps no trace of the card stack it replaced", () => {
@@ -127,8 +123,8 @@ describe("the hero's trailing affordance", () => {
     expect(ACCOUNT).toContain('label={t("name.label")}')
     expect(ACCOUNT).toContain('label={t("bio.label")}')
     expect(ACCOUNT).toContain("uploadAvatar(api, camera, picked)")
-    // The way there from your own profile is the header's one action.
-    expect(SOURCE).toContain('label={t("edit_profile")} onPress={onEditProfile}')
+    // The way there from your own profile is the panel header's settings gear, not a button in the hero.
+    expect(SOURCE).not.toContain("edit_profile")
   })
 
   it("keeps Activity off both profiles, hook and all", () => {

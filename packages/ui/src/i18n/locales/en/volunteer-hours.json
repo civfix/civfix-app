@@ -1,12 +1,11 @@
 {
   "total": {
+    "label": "Total volunteer hours",
     "chip": "{{name}}, {{hours}} hours",
     "chip_more": "+{{count}} more",
     "chip_a11y": "{{name}} volunteer leaderboard",
     "org_chip": "{{name}}, {{hours}} hours",
-    "org_chip_a11y": "{{name}} organization page",
-    "value_one": "{{hours}} volunteer hour",
-    "value_other": "{{hours}} volunteer hours"
+    "org_chip_a11y": "{{name}} organization page"
   },
   "visibility": {
     "public": "Anyone can see your total and the events behind it.",
@@ -72,6 +71,7 @@
     "error_generic": "Couldn't prepare your record. Try again.",
     "error_rate_limited": "You can generate one record every few minutes.",
     "copy_error": "Couldn't copy. Try again.",
-    "code_label": "Verification code"
+    "code_label": "Verification code",
+    "ready": "Transcript ready"
   }
 }

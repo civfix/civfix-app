@@ -124,11 +124,12 @@ describe("ServiceHoursSection tri-state truthfulness", () => {
     expect(body).not.toMatch(/\bScrollView\b/)
   })
 
-  it("gives the place and organization links the standalone 44pt link target", () => {
+  it("gives the place and organization chips a 44pt target", () => {
     const body = code(section)
-    const summary = body.slice(body.indexOf("function HoursSummary("), body.indexOf("function VisibilityIndicator("))
-    expect(summary.match(/<TextLink\b/g) ?? []).toHaveLength(2)
-    expect(summary.match(/\bstandalone\b/g) ?? []).toHaveLength(2)
+    const card = body.slice(body.indexOf("function HoursTotalCard("), body.indexOf("function VisibilityIndicator("))
+    expect(card.match(/<HoursChip\b/g) ?? []).toHaveLength(2)
+    expect(card).toContain("hitSlop={CHIP_HIT_SLOP}")
+    expect(body).toContain("const CHIP_HIT_SLOP = hitSlopToTarget(CHIP_HEIGHT)")
     // The visibility "Change" link sits inside its sentence: an inline link, the one WCAG target exemption.
     const visibility = body.slice(body.indexOf("function VisibilityIndicator("), body.indexOf("function HoursLedger("))
     expect(visibility).toMatch(/<Text\b[\s\S]*<TextLink\b[\s\S]*<\/TextLink>[\s\S]*<\/Text>/)
@@ -141,11 +142,11 @@ describe("profile tab bar", () => {
     expect(body).toContain('accessibilityRole={model.role} accessibilityLabel={t("tabs.a11y")}')
   })
 
-  it("makes every tab itself a 44pt target, sized to its label", () => {
+  it("makes every tab itself a 44pt target, with the pill drawn inside it", () => {
     const body = code(tabBar)
     expect(body).toMatch(/tab: \{[\s\S]{0,200}minHeight: MIN_TOUCH_TARGET/)
     expect(body).not.toContain("hitSlop")
-    expect(body).not.toMatch(/tab: \{[\s\S]{0,120}flex: 1/)
+    expect(body).toContain("pillOn: {\n    backgroundColor: t.colors.surface,")
   })
 })
 

@@ -1,12 +1,11 @@
 {
   "total": {
+    "label": "총 봉사 시간",
     "chip": "{{name}}, {{hours}}시간",
     "chip_more": "+{{count}}개 더",
     "chip_a11y": "{{name}} 봉사 순위",
     "org_chip": "{{name}}, {{hours}}시간",
-    "org_chip_a11y": "{{name}} 단체 페이지",
-    "value_one": "봉사 {{hours}}시간",
-    "value_other": "봉사 {{hours}}시간"
+    "org_chip_a11y": "{{name}} 단체 페이지"
   },
   "visibility": {
     "public": "누구나 총 시간과 참여한 이벤트를 볼 수 있습니다.",
@@ -71,6 +70,7 @@
     "error_generic": "기록을 준비하지 못했습니다. 다시 시도해 주세요.",
     "error_rate_limited": "몇 분에 한 번씩 기록을 생성할 수 있습니다.",
     "copy_error": "복사하지 못했습니다. 다시 시도해 주세요.",
-    "code_label": "확인 코드"
+    "code_label": "확인 코드",
+    "ready": "증명서가 준비되었습니다"
   }
 }

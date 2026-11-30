@@ -56,7 +56,7 @@ export type {
 } from "./thread/threadModel"
 
 export { SavedPostsBody } from "./SavedPostsBody"
-export type { ProfileConnectionKey } from "./profile/ProfileHeader"
+export type { ProfileStatItem, ProfileStatsRowProps, ProfileConnectionKey } from "./ProfileStatsRow"
 
 export type { ProfileTabBarProps } from "./profile/ProfileTabBar"
 export type { ProfileTimelineLaneProps } from "./profile/ProfileTimelineLane"

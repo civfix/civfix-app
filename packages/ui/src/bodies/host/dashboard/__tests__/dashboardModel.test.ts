@@ -441,13 +441,13 @@ describe("dashboard wiring", () => {
     expect(body).toContain("requireAuth")
   })
 
-  it("names the dashboard row in every locale, with no subtitle under it", () => {
+  it("names the dashboard card and what it holds in every locale", () => {
     for (const lng of ["en", "es", "de", "ko"]) {
       const profile = catalog(lng, "profile") as { dashboard?: Record<string, string> }
       expect(profile.dashboard?.title, lng).toBeTruthy()
-      expect(profile.dashboard?.sub, lng).toBeUndefined()
+      expect(profile.dashboard?.sub, lng).toBeTruthy()
     }
-    expect(source("../../../ProfileBody.tsx")).not.toContain("dashboard.sub")
+    expect(source("../../../ProfileBody.tsx")).toContain('sub={t("dashboard.sub")}')
   })
 
   it("keeps the dashboard body clear of the feed", () => {

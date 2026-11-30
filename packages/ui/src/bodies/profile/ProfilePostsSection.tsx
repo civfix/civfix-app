@@ -1,9 +1,9 @@
 import React from "react"
 import { View } from "react-native"
 import type { PostDTO } from "@civfix/contract"
-import { makeThemedStyles } from "../../theme"
-import { iconMap } from "../../typography"
-import { Button, EmptyState, ListRow, RowIcon, SkeletonList } from "../../primitives"
+import { MIN_TOUCH_TARGET, makeThemedStyles } from "../../theme"
+import { TextLink, iconMap } from "../../typography"
+import { Button, EmptyState, SectionHeader, SkeletonList } from "../../primitives"
 import { useT } from "../../i18n"
 import { PostCard } from "../PostCard"
 import { PROFILE_TIMELINE_BLEED, ProfileTimelineLane } from "./ProfileTimelineLane"
@@ -20,7 +20,7 @@ export interface ProfilePosts {
 
 export interface ProfilePostsSectionProps {
   posts: ProfilePosts
-  /** Your own profile only: saved posts are private, so the row lives where only you see it. */
+  /** Your own profile only: saved posts are private, so the link lives where only you see it. */
   onOpenSaved?: () => void
 }
 
@@ -29,17 +29,22 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
   const { t } = useT("profile-view")
   return (
     <>
-      {onOpenSaved ? (
-        <ListRow
-          inset="none"
-          leading={<RowIcon icon="Bookmark" />}
-          title={t("posts.saved")}
-          titleLines={1}
-          onPress={onOpenSaved}
-          accessibilityLabel={t("posts.saved_a11y")}
-          chevron
-        />
-      ) : null}
+      <SectionHeader
+        title={t("posts.section")}
+        style={styles.head}
+        trailing={
+          onOpenSaved ? (
+            <TextLink
+              variant="footnote"
+              standalone
+              onPress={onOpenSaved}
+              accessibilityLabel={t("posts.saved_a11y")}
+            >
+              {t("posts.saved")}
+            </TextLink>
+          ) : undefined
+        }
+      />
       {posts.isLoading ? (
         <View style={styles.loading}>
           <SkeletonList rows={3} kind="text" />
@@ -56,7 +61,7 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
         <EmptyState variant="inline" icon={iconMap.MessagesSquare} title={t("posts.empty")} />
       ) : (
         <>
-          <View style={onOpenSaved ? styles.laneAfterRow : styles.lane}>
+          <View style={styles.lane}>
             <ProfileTimelineLane bleed={PROFILE_TIMELINE_BLEED}>
               {posts.items.map((post) => (
                 <PostCard key={post.id} post={post} />
@@ -82,11 +87,12 @@ export function ProfilePostsSection({ posts, onOpenSaved }: ProfilePostsSectionP
 }
 
 const useStyles = makeThemedStyles((t) => ({
+  head: {
+    minHeight: MIN_TOUCH_TARGET,
+    marginBottom: 0,
+  },
   lane: {
     marginTop: t.space["1"],
-  },
-  laneAfterRow: {
-    marginTop: t.space["2"],
   },
   loading: {
     paddingTop: t.space["2"],

@@ -26,8 +26,6 @@ export interface ProfileEventsSectionProps {
   viewer: "owner" | "public"
   onOpenEvent?: (event: CleanupDTO) => void
   more?: ProfileEventsMore
-  /** A row that belongs above the lists (the owner's event dashboard). */
-  lead?: React.ReactNode
 }
 
 interface RoleRow {
@@ -40,7 +38,7 @@ interface RoleRow {
  * person's part ("Hosting", "Went") first on the info line. It replaces a segmented control nested under
  * the profile tabs (S38: one level of view switching) and two separately drawn event rows (S94).
  */
-export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }: ProfileEventsSectionProps) {
+export function ProfileEventsSection({ split, viewer, onOpenEvent, more }: ProfileEventsSectionProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("profile-view")
@@ -69,8 +67,6 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
 
   return (
     <View>
-      {lead ? <View style={styles.lead}>{lead}</View> : null}
-
       {nothing ? (
         <EmptyState
           variant="inline"
@@ -81,7 +77,7 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
       ) : (
         <>
           {upcoming.length > 0 || viewer === "owner" ? (
-            <View style={lead ? styles.section : styles.firstSection}>
+            <View style={styles.firstSection}>
               <SectionHeader title={t("events.tab_upcoming")} />
               {upcoming.length > 0 ? (
                 rows(upcoming)
@@ -94,7 +90,7 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
           ) : null}
 
           {past.length > 0 || more?.canLoadMore ? (
-            <View style={upcoming.length > 0 || viewer === "owner" || lead ? styles.section : styles.firstSection}>
+            <View style={upcoming.length > 0 || viewer === "owner" ? styles.section : styles.firstSection}>
               <SectionHeader title={t("events.tab_past")} />
               {rows(past)}
               {more?.isError ? (
@@ -123,9 +119,6 @@ export function ProfileEventsSection({ split, viewer, onOpenEvent, more, lead }:
 }
 
 const useStyles = makeThemedStyles((t) => ({
-  lead: {
-    marginTop: t.space["2"],
-  },
   section: {
     marginTop: t.space["5"],
   },

@@ -152,26 +152,37 @@ describe("MessagingListBody: the inbox's own field clear chip clears 44pt", () =
   })
 })
 
-describe("ProfileHeader: the followers and following facts are targets, not just text", () => {
-  const SRC = read("../profile/ProfileHeader.tsx")
+describe("ProfileStatsRow: the inline counts are targets, not just text", () => {
+  const SRC = read("../ProfileStatsRow.tsx")
 
-  it("gives the pressable facts a 44pt BOX, never slop - react-native-web drops hitSlop", () => {
-    expect(SRC).toMatch(/fact: \{[\s\S]*?minHeight: MIN_TOUCH_TARGET/)
-    expect(SRC, "slop cannot reach the web target - the box has to").not.toMatch(/hitSlop=\{FACT_HIT_SLOP\}/)
+  it("gives the two pressable counts a 44pt BOX, never slop", () => {
+    expect(expectThemeTouchTarget(SRC)).toBe(MIN_TOUCH_TARGET)
+    expect(SRC).toMatch(/stat: \{\s*flex: 1,\s*minHeight: MIN_TOUCH_TARGET,/)
+    expect(SRC, "slop cannot reach the web target - the box has to").not.toContain("hitSlop")
   })
 
-  it("draws the facts as one wrapping line of phrases, not a band of equal stat columns", () => {
-    expect(SRC).toMatch(/facts: \{[\s\S]*?flexWrap: "wrap"/)
-    expect(SRC).not.toMatch(/flex: 1,\s*minHeight: MIN_TOUCH_TARGET/)
+  it("shares width by flex columns, with no gap/padding spacing to skew them", () => {
+    expect(SRC).not.toMatch(/gap:/)
+    expect(SRC).not.toMatch(/paddingHorizontal|marginHorizontal/)
+  })
+
+  it("gives ALL FIVE the same box, so the two pressable ones are not the odd metric out", () => {
+    expect(SRC).toMatch(/<View key=\{item\.key\} style=\{styles\.stat\}>/)
+    expect(SRC).toContain("styles.stat,")
+    expect(SRC).not.toMatch(/React\.Fragment/)
+  })
+
+  it("renders all five in ONE row of equal columns", () => {
+    expect(SRC).toContain("<View style={styles.row}>{items.map(renderStat)}</View>")
+    expect(SRC).not.toMatch(/const connections = items\.filter/)
   })
 })
 
-describe("the Posts tab's Saved row is the shared list row", () => {
+describe("the Posts tab's Saved link is a target, not just text", () => {
   const SRC = read("../profile/ProfilePostsSection.tsx")
 
-  it("opens Saved posts from a ListRow with the bookmark glyph, which owns the 56pt target and the ring", () => {
-    expect(SRC).toMatch(/<ListRow\b[\s\S]{0,200}<RowIcon icon="Bookmark" \/>/)
-    expect(SRC).toContain('t("posts.saved")')
+  it("opens Saved posts from a standalone TextLink, which owns the 44pt box and the ring", () => {
+    expect(SRC).toMatch(/<TextLink\b[\s\S]{0,120}standalone[\s\S]{0,200}\{t\("posts\.saved"\)\}/)
     expect(SRC).not.toContain("hitSlop")
   })
 })
