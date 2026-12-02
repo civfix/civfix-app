@@ -83,6 +83,8 @@ function StageBubble({ item }: { item: ChatItem }) {
       showName={false}
       groupStart
       groupEnd={false}
+      // The stage is hidden from assistive tech and draws no time, so there is no stamp to say.
+      when=""
       isGroup={false}
       canEdit={false}
       canDelete={false}
