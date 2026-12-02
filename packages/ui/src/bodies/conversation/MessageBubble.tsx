@@ -2,7 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { View, Pressable, StyleSheet, Platform, Animated } from "react-native"
 import type { PressableStateCallbackType, ViewStyle } from "react-native"
 import type { ChatItem } from "../../helpers"
-import type { ChatMessageDTO, MediaDTO, UserMentionDTO, ReactionEmoji } from "@civfix/contract"
+import type {
+  ChatMessageDTO,
+  MediaDTO,
+  ReportDTO,
+  UserMentionDTO,
+  ReactionEmoji,
+} from "@civfix/contract"
 import {
   domProps,
   useTheme,
@@ -28,6 +34,7 @@ import { useClipboard, useOpenExternal, useOpenInternalHref } from "../../capabi
 import { useCachedEmbedNames } from "../../data"
 import { announce } from "../../announce"
 import { useT } from "../../i18n"
+import { reportKindLabelKey } from "../../report/categoryLabel"
 import { buildMessageActions, isBlockableAuthor } from "../messageActions"
 import {
   appLinkOrigins,
@@ -469,7 +476,11 @@ export const Bubble = React.memo(function Bubble({
     [body, message.mentions, message.cityMention?.handle, linkOrigins],
   )
   const embedPlan = useMemo(() => planChatEmbeds(bodyTokens), [bodyTokens])
-  const embedNames = useCachedEmbedNames(isWeb ? NO_EMBED_REFS : embedPlan.refs)
+  const reportKindLabel = useCallback(
+    (report: ReportDTO) => t(reportKindLabelKey(report.category, report.type)),
+    [t],
+  )
+  const embedNames = useCachedEmbedNames(isWeb ? NO_EMBED_REFS : embedPlan.refs, reportKindLabel)
   const bare = embedPlan.linkOnly && !message.replyTo
   const openEdit = useCallback(() => {
     if (canEdit && message.id) onEdit(message)

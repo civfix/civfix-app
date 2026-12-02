@@ -18,10 +18,19 @@ export interface ChatEmbedEntityRef {
 
 const SEPARATOR = "\u0000"
 
-function cachedName(client: QueryClient, ref: ChatEmbedEntityRef): string | null {
+export type ReportKindLabel = (report: ReportDTO) => string
+
+/** An untitled report goes by its kind, as its card headlines it. */
+export function cachedEmbedName(
+  client: QueryClient,
+  ref: ChatEmbedEntityRef,
+  reportKindLabel: ReportKindLabel,
+): string | null {
   switch (ref.kind) {
-    case "report":
-      return client.getQueryData<ReportDTO>(queryKeys.report(ref.id))?.title?.trim() || null
+    case "report": {
+      const report = client.getQueryData<ReportDTO>(queryKeys.report(ref.id))
+      return report ? report.title?.trim() || reportKindLabel(report) : null
+    }
     case "event":
       return client.getQueryData<CleanupDTO>(queryKeys.cleanup(ref.id))?.title.trim() || null
     case "post": {
@@ -43,15 +52,18 @@ const noSubscription = () => () => {}
  * The names of linked entities already in the cache, read without fetching: each embed card owns its
  * fetch and its place in the load queue, and a bubble's spoken label picks the name up once a card has it.
  */
-export function useCachedEmbedNames(refs: readonly ChatEmbedEntityRef[]): (string | null)[] {
+export function useCachedEmbedNames(
+  refs: readonly ChatEmbedEntityRef[],
+  reportKindLabel: ReportKindLabel,
+): (string | null)[] {
   const client = useQueryClient()
   const subscribe = useCallback(
     (listener: () => void) => client.getQueryCache().subscribe(listener),
     [client],
   )
   const read = useCallback(
-    () => refs.map((ref) => cachedName(client, ref) ?? "").join(SEPARATOR),
-    [client, refs],
+    () => refs.map((ref) => cachedEmbedName(client, ref, reportKindLabel) ?? "").join(SEPARATOR),
+    [client, refs, reportKindLabel],
   )
   const snapshot = useSyncExternalStore(refs.length > 0 ? subscribe : noSubscription, read, read)
   return useMemo(
