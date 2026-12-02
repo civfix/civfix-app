@@ -4,7 +4,8 @@ import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
 import { citizenStatusLabel } from "./reportTimelineLabels"
-import { StatusBadge, statusTone } from "./StatusBadge"
+import { StatusBadge } from "./StatusBadge"
+import { reportStatusWordInk } from "./reportStatusInk"
 
 export interface ReportMetaLineProps {
   status: ReportStatus | null
@@ -31,7 +32,7 @@ export function ReportMetaLine({ status, kind, when, statusStyle = "pill" }: Rep
     return (
       <Text variant="label" color={th.colors.textMuted} numberOfLines={1} style={styles.regular}>
         {status ? (
-          <Text variant="label" color={statusTone(status, th).fg} style={styles.strong}>
+          <Text variant="label" color={reportStatusWordInk(status, th.colors)} style={styles.strong}>
             {citizenStatusLabel(t, status)}
           </Text>
         ) : null}
