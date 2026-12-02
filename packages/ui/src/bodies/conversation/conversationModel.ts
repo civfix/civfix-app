@@ -53,6 +53,7 @@ export function pinnedRenderRows(
   dayLabels: DayLabelOptions = {},
   breakLabel?: BreakLabel,
 ): RenderItem[] {
+  const stamp = makeStamper(dayLabels, breakLabel)
   return pins.map((m) => {
     const mine = viewerId !== null && m.from?.id === viewerId
     return {
@@ -62,7 +63,7 @@ export function pinnedRenderRows(
       showName: isGroup && !mine && m.kind !== "system",
       groupStart: true,
       groupEnd: true,
-      when: stampLabel(m.createdAt, dayLabels, breakLabel),
+      when: stamp(m.createdAt, dayKey(m.createdAt)),
     }
   })
 }
@@ -143,9 +144,20 @@ export const TIME_BREAK_GAP_MS = 15 * 60_000
  */
 export type BreakLabel = (day: string, iso: string) => string
 
-function stampLabel(iso: string, dayLabels: DayLabelOptions, breakLabel?: BreakLabel): string {
-  const day = dayLabel(iso, dayLabels)
-  return breakLabel ? breakLabel(day, iso) : day
+/** Rows rebuild on every live patch, so a build formats each day's label once, not once per message. */
+function makeStamper(
+  dayLabels: DayLabelOptions,
+  breakLabel?: BreakLabel,
+): (iso: string, day: string) => string {
+  let labelledDay = ""
+  let label = ""
+  return (iso, day) => {
+    if (day !== labelledDay) {
+      label = dayLabel(iso, dayLabels)
+      labelledDay = day
+    }
+    return breakLabel ? breakLabel(label, iso) : label
+  }
 }
 
 export function buildRenderItems(
@@ -154,6 +166,7 @@ export function buildRenderItems(
   dayLabels: DayLabelOptions = {},
   breakLabel?: BreakLabel,
 ): RenderItem[] {
+  const stamp = makeStamper(dayLabels, breakLabel)
   const rows: RenderItem[] = []
   let lastDay = ""
   let lastAt = Number.NaN
@@ -163,7 +176,7 @@ export function buildRenderItems(
     const dk = dayKey(iso)
     const at = Date.parse(iso)
     let runBroken = false
-    const when = stampLabel(iso, dayLabels, breakLabel)
+    const when = stamp(iso, dk)
     if (dk && dk !== lastDay) {
       rows.push({ type: "sep", id: `sep-${dk}`, label: when })
       lastDay = dk
