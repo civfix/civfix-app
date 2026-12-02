@@ -41,6 +41,22 @@ describe("sender names", () => {
   })
 })
 
+describe("the ring on the message being edited", () => {
+  for (const scheme of ["light", "dark"] as const) {
+    it(`clears 3:1 against the ${scheme} transcript and a received bubble`, () => {
+      const { textMuted, bg, surface } = makeThemeColors(scheme)
+      expect(contrastRatio(textMuted, bg)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(textMuted, surface)).toBeGreaterThanOrEqual(3)
+    })
+  }
+
+  it("is drawn in that ink", () => {
+    expect(code(read("../bubbleStyles.ts"))).toMatch(
+      /bubbleEditing: \{\s*borderWidth: EDITING_RING,\s*borderColor: t\.colors\.textMuted,/,
+    )
+  })
+})
+
 describe("edit-save failure copy", () => {
   it("says the message is gone when the edit target no longer exists", () => {
     expect(

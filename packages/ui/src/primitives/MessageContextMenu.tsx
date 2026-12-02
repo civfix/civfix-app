@@ -36,8 +36,8 @@ import { menuRowStyles, menuSurfaceStyle } from "./menuSurface"
 import {
   resolveMenuPlacement,
   resolveBandLeft,
+  resolveNativeMenuFrame,
   resolveWebMenuFrame,
-  CONTEXT_MENU_GAP,
   CONTEXT_MENU_EDGE_MARGIN,
 } from "./messageContextMenuLayout"
 
@@ -275,11 +275,13 @@ export function MessageContextMenu({
   }
 
   const nativeReactionRowH = showReactions ? REACTION_ROW_H : 0
-  const actionsMaxH = Math.max(
-    ACTION_ROW_H * 2,
-    winH - CONTEXT_MENU_EDGE_MARGIN * 2 - nativeReactionRowH - CONTEXT_MENU_GAP * 2 - CARD_PAD_V,
-  )
-  const menuH = Math.min(actions.length * ACTION_ROW_H, actionsMaxH) + CARD_PAD_V + captionH
+  const { actionsMaxH, menuH } = resolveNativeMenuFrame(winH, {
+    actionCount: actions.length,
+    actionRowH: ACTION_ROW_H,
+    reactionRowH: nativeReactionRowH,
+    captionH,
+    cardPadV: CARD_PAD_V,
+  })
   let bands: { bubbleTop: number; reactionsTop: number; menuTop: number } | null = null
   let bubbleLeft = 0
   let reactionsLeft = 0

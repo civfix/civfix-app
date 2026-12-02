@@ -130,7 +130,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     // The ring takes its width out of the padding, so the text does not move when editing starts.
     bubbleEditing: {
       borderWidth: EDITING_RING,
-      borderColor: t.colors.borderStrong,
+      borderColor: t.colors.textMuted,
       paddingHorizontal: t.space["3"] - EDITING_RING,
       paddingVertical: t.space["2"] - EDITING_RING,
     },
