@@ -1,4 +1,5 @@
-import type { EventKind } from "@civfix/contract"
+import type { EventKind, ReportCategory, ReportType } from "@civfix/contract"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import type { ClusterNode } from "./clusterer"
 import type { FocusedEntity } from "./mapFocusStore"
 import type { MapFlyToHighlight } from "./mapFlyToStore"
@@ -46,11 +47,12 @@ export type MarkerLabelT = {
 }
 
 function reportMarkerLabel(
-  category: string,
+  category: ReportCategory,
   title: string | null | undefined,
   t: MarkerLabelT,
+  type?: ReportType | null,
 ): string {
-  const categoryLabel = t(`enums:category.${category}`)
+  const categoryLabel = t(reportKindLabelKey(category, type))
   const named = title?.trim()
   return named
     ? t("a11y.reportPin", { category: categoryLabel, title: named })
@@ -72,7 +74,8 @@ function eventMarkerLabel(
 /** The screen-reader name of one map marker; `t` is the `map-ui` translator. */
 export function markerA11yLabel(node: ClusterNode, t: MarkerLabelT): string {
   if (node.type === "cluster") return t("a11y.cluster", { count: node.count })
-  if (node.type === "report") return reportMarkerLabel(node.pin.category, node.pin.title, t)
+  if (node.type === "report")
+    return reportMarkerLabel(node.pin.category, node.pin.title, t, node.pin.type)
   const event = eventMarkerLabel(node.event.eventKind, node.event.title, t)
   if (node.type === "event") return event
   return t("a11y.blendPin", { event, count: node.reports.length })
