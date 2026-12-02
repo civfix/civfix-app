@@ -1,7 +1,7 @@
 /**
  * The compact map's report preview: the whole card opens the detail through the host's registered pin
- * path, and the close button or Escape dismisses it without opening anything. Opening it is announced, and
- * Escape is left to any modal open above the map.
+ * path, and the close button or Escape dismisses it without opening anything. Opening it is announced
+ * unless it took keyboard focus, and Escape is left to any modal open above the map.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import type { ReportPinDTO } from "@civfix/contract"
@@ -140,7 +140,7 @@ describe("MapPreviewCard", () => {
     expect(announce).toHaveBeenCalledTimes(2)
   })
 
-  it("takes keyboard focus from the marker that opened it and hands it back when it closes", () => {
+  function keyboardMarker(): HTMLButtonElement {
     const marker = document.createElement("button")
     document.body.appendChild(marker)
     marker.focus()
@@ -148,10 +148,31 @@ describe("MapPreviewCard", () => {
     vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector) {
       return selector === ":focus-visible" ? this === marker : matches.call(this, selector)
     })
+    return marker
+  }
+
+  it("takes keyboard focus from the marker that opened it and hands it back when dismissed", () => {
+    const marker = keyboardMarker()
     const view = mount()
     expect(document.activeElement).toBe(screen.getByRole("button", { name: LABEL }))
+    fireEvent.click(screen.getByRole("button", { name: "Close preview" }))
     view.unmount()
     expect(document.activeElement).toBe(marker)
+  })
+
+  it("does not announce a card it handed keyboard focus to, since the focus reads it", () => {
+    keyboardMarker()
+    mount()
+    expect(announce).not.toHaveBeenCalled()
+  })
+
+  it("leaves focus to the opened report instead of pulling it back to the map", () => {
+    const marker = keyboardMarker()
+    setMapPreviewOpener(() => undefined)
+    const view = mount()
+    fireEvent.click(screen.getByRole("button", { name: LABEL }))
+    view.unmount()
+    expect(document.activeElement).not.toBe(marker)
   })
 
   it("leaves focus where a pointer tap put it", () => {

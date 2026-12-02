@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react"
+import { useCallback, useEffect, useRef, type RefObject } from "react"
 import { Platform, Pressable, StyleSheet, View, type ViewInstance } from "react-native"
 import {
   focusRingProps,
@@ -41,6 +41,7 @@ export function MapPreviewCard({ preview, bottom }: MapPreviewCardProps) {
   const reportLabel = useReportA11yLabel()
   const clear = useMapPreview((s) => s.clear)
   const cardRef = useRef<ViewInstance>(null)
+  const focusedForRef = useRef<string | null>(null)
   useEscapeToClear(clear)
 
   const { pin } = preview
@@ -49,8 +50,13 @@ export function MapPreviewCard({ preview, bottom }: MapPreviewCardProps) {
   const address = pin.addr?.trim()
   const label = reportLabel({ title, status: pin.status, kind, place: address })
 
-  useAnnounceOpened(pin.id, t("preview.announce", { report: label }))
-  useKeyboardFocusHandoff(pin.id, cardRef)
+  const keepFocusOffMap = useKeyboardFocusHandoff(pin.id, cardRef, focusedForRef)
+  useAnnounceOpened(pin.id, t("preview.announce", { report: label }), focusedForRef)
+
+  const open = () => {
+    keepFocusOffMap()
+    openMapPreview()
+  }
 
   return (
     <View style={[styles.anchor, { bottom }, pointerEventStyles["box-none"]]}>
@@ -58,7 +64,7 @@ export function MapPreviewCard({ preview, bottom }: MapPreviewCardProps) {
         <BlurSurface kind="sheet" style={styles.card}>
           <Pressable
             ref={cardRef}
-            onPress={openMapPreview}
+            onPress={open}
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityHint={t("preview.openHint")}
@@ -104,33 +110,53 @@ export function MapPreviewCard({ preview, bottom }: MapPreviewCardProps) {
 
 /**
  * Once per previewed report, not on every refetch of the same pin: a status that moves while the card is up
- * redraws it without repeating the whole announcement.
+ * redraws it without repeating the whole announcement. A card that took focus is already read out by the
+ * screen reader, so announcing it too would read it twice.
  */
-function useAnnounceOpened(pinId: string, message: string): void {
+function useAnnounceOpened(
+  pinId: string,
+  message: string,
+  focusedForRef: RefObject<string | null>,
+): void {
   const announcedFor = useRef<string | null>(null)
   useEffect(() => {
     if (announcedFor.current === pinId) return
     announcedFor.current = pinId
+    if (focusedForRef.current === pinId) return
     announce(message)
-  }, [pinId, message])
+  }, [pinId, message, focusedForRef])
 }
 
 /**
  * A keyboard user who opened the preview from a marker lands on the card, so Enter opens the report and
- * Tab does not have to cross the whole map to reach it; focus goes back to that marker when the card goes.
- * A pointer tap leaves focus alone.
+ * Tab does not have to cross the whole map to reach it. Dismissing the card hands focus back to that
+ * marker; opening the report leaves focus to the detail, which covers the map. A pointer tap leaves focus
+ * alone.
  */
-function useKeyboardFocusHandoff(pinId: string, cardRef: RefObject<ViewInstance | null>): void {
+function useKeyboardFocusHandoff(
+  pinId: string,
+  cardRef: RefObject<ViewInstance | null>,
+  focusedForRef: RefObject<string | null>,
+): () => void {
+  const keepRef = useRef<(() => void) | null>(null)
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return
     const opener = document.activeElement
-    if (!(opener instanceof HTMLElement) || !opener.matches(":focus-visible")) return
-    cardRef.current?.focus()
+    const card = cardRef.current
+    if (!card || !(opener instanceof HTMLElement) || !opener.matches(":focus-visible")) return
+    card.focus()
+    focusedForRef.current = pinId
+    let restore = true
+    keepRef.current = () => {
+      restore = false
+    }
     return () => {
+      if (!restore) return
       const lost = document.activeElement === null || document.activeElement === document.body
       if (lost && opener.isConnected) opener.focus()
     }
-  }, [pinId, cardRef])
+  }, [pinId, cardRef, focusedForRef])
+  return useCallback(() => keepRef.current?.(), [])
 }
 
 /**
