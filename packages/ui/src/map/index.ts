@@ -45,3 +45,12 @@ export { decideRegionFetch } from "./regionFetch"
 export type { RegionFetchState, RegionFetchDecision } from "./regionFetch"
 export { ReportMark } from "./ReportMark"
 export type { ReportMarkProps } from "./ReportMark"
+export {
+  useMapPreview,
+  previewedPinId,
+  mapPinTapAction,
+  setMapPreviewOpener,
+  openMapPreview,
+} from "./mapPreviewStore"
+export type { MapPreview, MapPinTapAction, MapPreviewOpener } from "./mapPreviewStore"
+export { useMapPreviewSync } from "./useMapPreviewSync"

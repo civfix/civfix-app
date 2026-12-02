@@ -19,6 +19,10 @@
     "clearAllA11y": "모든 카테고리 해제",
     "categoryPinsA11y": "{{category}} 핀"
   },
+  "preview": {
+    "close": "미리보기 닫기",
+    "openHint": "전체 정보를 엽니다"
+  },
   "actions": {
     "locate": "내 위치로 이동",
     "notifications": "알림",

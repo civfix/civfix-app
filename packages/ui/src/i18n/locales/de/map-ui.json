@@ -19,6 +19,10 @@
     "clearAllA11y": "Alle Kategorien abwählen",
     "categoryPinsA11y": "Markierungen für {{category}}"
   },
+  "preview": {
+    "close": "Vorschau schließen",
+    "openHint": "Öffnet alle Details"
+  },
   "actions": {
     "locate": "Zu meinem Standort",
     "notifications": "Benachrichtigungen",
