@@ -4,46 +4,35 @@ import * as model from "../reportsListModel"
 
 const body = readFileSync(new URL("../ReportsBody.tsx", import.meta.url), "utf8")
 const field = readFileSync(new URL("../../primitives/ListSearchField.tsx", import.meta.url), "utf8")
+const MAX = model.MY_REPORTS_MAX_PAGES
 
-type Backfill = (input: {
-  filtering: boolean
-  pagesLoaded: number
-  hasNextPage: boolean
-  isFetchingNextPage: boolean
-  fetchNextPageFailed: boolean
-}) => string
-const searchBackfill = (model as unknown as { searchBackfill?: Backfill }).searchBackfill
-const MAX = model.SEARCH_BACKFILL_MAX_PAGES
+describe("your reports loads every page it can before it groups", () => {
+  const partway = { pagesLoaded: 1, hasNextPage: true, fetchNextPageFailed: false }
 
-const typing = {
-  filtering: true,
-  pagesLoaded: 1,
-  hasNextPage: true,
-  isFetchingNextPage: false,
-  fetchNextPageFailed: false,
-}
-
-describe("searching your reports reaches past the first page", () => {
-  it("keeps loading older pages while a query is typed", () => {
-    expect(typeof searchBackfill).toBe("function")
-    expect(searchBackfill!(typing)).toBe("fetch")
-    expect(searchBackfill!({ ...typing, isFetchingNextPage: true })).toBe("busy")
+  it("keeps loading while pages remain under the bound", () => {
+    expect(model.myReportsLoad(partway)).toBe("loading")
+    expect(model.myReportsLoad({ ...partway, pagesLoaded: MAX - 1 })).toBe("loading")
   })
 
-  it("stops at the bound, or after a failed page, and reports the result as partial", () => {
-    expect(MAX).toBe(5)
-    expect(searchBackfill!({ ...typing, pagesLoaded: MAX })).toBe("partial")
-    expect(searchBackfill!({ ...typing, fetchNextPageFailed: true })).toBe("partial")
+  it("is complete once the last page is in", () => {
+    expect(model.myReportsLoad({ ...partway, hasNextPage: false })).toBe("complete")
+    expect(model.myReportsLoad({ ...partway, pagesLoaded: MAX, hasNextPage: false })).toBe(
+      "complete",
+    )
   })
 
-  it("is complete once every page is loaded and off when nothing is typed", () => {
-    expect(searchBackfill!({ ...typing, hasNextPage: false })).toBe("complete")
-    expect(searchBackfill!({ ...typing, filtering: false })).toBe("off")
+  it("stops short at the bound, after a failed page, and stays short once scrolled past the bound", () => {
+    expect(MAX).toBe(10)
+    expect(model.myReportsLoad({ ...partway, pagesLoaded: MAX })).toBe("capped")
+    expect(model.myReportsLoad({ ...partway, fetchNextPageFailed: true })).toBe("capped")
+    expect(model.myReportsLoad({ ...partway, pagesLoaded: MAX + 1, hasNextPage: false })).toBe(
+      "capped",
+    )
   })
 
-  it("drives fetchNextPage from the backfill state and names a partial search", () => {
+  it("drives fetchNextPage from the load state and names a partial search", () => {
     expect(body).toMatch(
-      /useEffect\(\(\) => \{\s*if \(backfill === "fetch"\) void fetchNextPage\(\)\s*\}, \[backfill, fetchNextPage\]\)/,
+      /useEffect\(\(\) => \{\s*if \(shape === "loading" && !fetching\) void fetchNextPage\(\)\s*\}, \[shape, fetching, fetchNextPage\]\)/,
     )
     expect(body).toContain('t("search.partial", { count: all.length })')
   })

@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import type { ReportDTO } from "@civfix/contract"
-import { firstReportPhoto, groupReportsByState, reportThumbUrl } from "../reportsListModel"
+import { ReportStatusSchema } from "@civfix/contract"
+import {
+  firstReportPhoto,
+  groupReportsByState,
+  myReportsEntries,
+  reportThumbUrl,
+} from "../reportsListModel"
 
 type Media = ReportDTO["media"][number]
 const media = (id: string, status: Media["status"], kind: Media["kind"] = "image"): Media => ({
@@ -87,5 +93,63 @@ describe("the list grouped by state", () => {
       (e) => e.id,
     )
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe("Your reports entries", () => {
+  const r = (id: string, status: ReportDTO["status"], title: string | null = null) =>
+    report({ id, status, title, category: "trash" })
+  const outline = (entries: ReturnType<typeof myReportsEntries>) =>
+    entries.map((e) => (e.kind === "header" ? `${e.group}:${e.count}` : e.id))
+  const kindLabel = () => "Dump"
+  // 25 reports, newest first, across two pages of 20: the second page holds two more open ones.
+  const page1 = Array.from({ length: 20 }, (_, i) => r(`a${i}`, i < 3 ? "published" : "resolved"))
+  const page2 = [r("b0", "in_progress"), r("b1", "acknowledged"), ...["b2", "b3", "b4"].map((id) => r(id, "rejected"))]
+  const loaded = [...page1, ...page2]
+
+  it("draws nothing while pages are still loading", () => {
+    expect(myReportsEntries({ reports: page1, load: "loading", query: "", kindLabel })).toEqual([])
+  })
+
+  it("groups the complete list with true totals, later pages' open reports under Open", () => {
+    const entries = myReportsEntries({ reports: loaded, load: "complete", query: "", kindLabel })
+    const headers = entries.flatMap((e) => (e.kind === "header" ? [`${e.group}:${e.count}`] : []))
+    expect(headers).toEqual(["open:5", "closed:20"])
+    expect(outline(entries).slice(0, 6)).toEqual(["open:5", "a0", "a1", "a2", "b0", "b1"])
+  })
+
+  it("falls back to the plain newest-first list, with no headers, when it stopped short", () => {
+    const entries = myReportsEntries({ reports: loaded, load: "capped", query: "", kindLabel })
+    expect(entries.every((e) => e.kind === "report")).toBe(true)
+    expect(outline(entries)).toEqual(loaded.map((x) => x.id))
+  })
+
+  it("filters by title, kind and address in both shapes", () => {
+    const reports = [r("x", "published", "Broken swing"), r("y", "resolved", "Sofa")]
+    expect(
+      outline(myReportsEntries({ reports, load: "complete", query: "swing", kindLabel })),
+    ).toEqual(["open:1", "x"])
+    expect(outline(myReportsEntries({ reports, load: "capped", query: "SOFA", kindLabel }))).toEqual([
+      "y",
+    ])
+    expect(
+      outline(myReportsEntries({ reports, load: "capped", query: "dump", kindLabel })),
+    ).toEqual(["x", "y"])
+    expect(myReportsEntries({ reports, load: "complete", query: "graffiti", kindLabel })).toEqual([])
+  })
+
+  it("groups a report still in moderation as open and only resolved or rejected as closed", () => {
+    const entries = groupReportsByState(ReportStatusSchema.options.map((status) => r(status, status)))
+    expect(outline(entries)).toEqual([
+      "open:5",
+      "submitted",
+      "held",
+      "published",
+      "acknowledged",
+      "in_progress",
+      "closed:2",
+      "resolved",
+      "rejected",
+    ])
   })
 })

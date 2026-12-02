@@ -61,7 +61,6 @@ export function ProfileBody() {
 
   const postsQuery = useUserPosts(profile?.id)
   const reportsQuery = useMyReports(REPORTS_PREVIEW_LIMIT)
-  const refetchReports = reportsQuery.refetch
 
   const onOpenConnections = useCallback(
     (which: "followers" | "following") => {
@@ -105,16 +104,8 @@ export function ProfileBody() {
       isError: reportsQuery.isError,
       onOpen: onOpenReport,
       onSeeAll: () => pushKind("myreports"),
-      onRetry: () => void refetchReports(),
     }),
-    [
-      onOpenReport,
-      pushKind,
-      refetchReports,
-      reportsQuery.data,
-      reportsQuery.isError,
-      reportsQuery.isLoading,
-    ],
+    [onOpenReport, pushKind, reportsQuery.data, reportsQuery.isError, reportsQuery.isLoading],
   )
 
   if (isPending || query.isLoading) {

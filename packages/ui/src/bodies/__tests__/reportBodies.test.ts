@@ -149,18 +149,12 @@ describe("a report's linked-event card renders in the EVENT's zone", () => {
 describe("your-reports search", () => {
   const report = { title: null, addr: "1200 Riverwalk Ave" }
 
-  it("matches the LOCALIZED category label the row actually shows", () => {
+  it("matches the LOCALIZED kind the row actually shows", () => {
     expect(matchesReportQuery(report, "Illegale Ablagerung", "ablagerung")).toBe(true)
   })
 
-  it("does not match a category label from another catalog", () => {
+  it("does not match a kind from another catalog", () => {
     expect(matchesReportQuery(report, "Illegale Ablagerung", "dumping")).toBe(false)
-  })
-
-  it("matches the report's own type label as well as its category's", () => {
-    expect(matchesReportQuery(report, ["Trash", "Dump"], "dump")).toBe(true)
-    expect(matchesReportQuery(report, ["Trash", "Dump"], "trash")).toBe(true)
-    expect(matchesReportQuery(report, ["Trash", "Dump"], "graffiti")).toBe(false)
   })
 
   it("still matches title and address, and an empty query keeps everything", () => {

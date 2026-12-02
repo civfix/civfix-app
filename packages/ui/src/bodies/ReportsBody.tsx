@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { View, ActivityIndicator } from "react-native"
+import type { ReportDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme, useLayoutMode, headingLevel } from "../theme"
 import { Text, iconMap } from "../typography"
 import {
@@ -19,16 +20,15 @@ import { ReportRowView } from "./ReportRow"
 import { useListTimeAgo } from "./useListTimeAgo"
 import { openReportFlow } from "./composerCreateFlow"
 import {
-  groupReportsByState,
-  matchesReportQuery,
+  myReportsEntries,
+  myReportsLoad,
   reportThumbUrl,
-  searchBackfill,
+  type MyReportsLoad,
   type ReportListEntry,
 } from "./reportsListModel"
 import { useT } from "../i18n"
 
 const LIST_SKELETON_ROWS = 7
-const SEARCH_SKELETON_ROWS = 3
 
 export function ReportsBody() {
   const styles = useStyles()
@@ -46,34 +46,36 @@ export function ReportsBody() {
 
   const all = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data?.pages])
   const filtering = q.length > 0
-  const reports = useMemo(
-    () =>
-      !filtering
-        ? all
-        : all.filter((r) =>
-            matchesReportQuery(
-              r,
-              [t(`enums:category.${r.category}`), t(reportKindLabelKey(r.category, r.type))],
-              q,
-            ),
-          ),
-    [all, filtering, q, t],
-  )
-  const entries = useMemo(() => groupReportsByState(reports), [reports])
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query
-  const backfill = searchBackfill({
-    filtering,
-    pagesLoaded: query.data?.pages.length ?? 0,
+  const pagesLoaded = query.data?.pages.length ?? 0
+  const load = myReportsLoad({
+    pagesLoaded,
     hasNextPage,
-    isFetchingNextPage,
     fetchNextPageFailed: query.isFetchNextPageError,
   })
+  // Once the list has stopped short it stays a plain list: a page the reader then scrolls in, or a retry
+  // that succeeds, must not reshuffle rows under them into groups.
+  const [stoppedShort, setStoppedShort] = useState(false)
+  if (load === "capped" && !stoppedShort) setStoppedShort(true)
+  if (pagesLoaded === 0 && stoppedShort) setStoppedShort(false)
+  const shape: MyReportsLoad = stoppedShort ? "capped" : load
+  const fetching = query.isFetching
   useEffect(() => {
-    if (backfill === "fetch") void fetchNextPage()
-  }, [backfill, fetchNextPage])
+    if (shape === "loading" && !fetching) void fetchNextPage()
+  }, [shape, fetching, fetchNextPage])
+
+  const kindLabel = useCallback(
+    (r: ReportDTO) => t(reportKindLabelKey(r.category, r.type)),
+    [t],
+  )
+  const entries = useMemo(
+    () => myReportsEntries({ reports: all, load: shape, query: q, kindLabel }),
+    [all, shape, q, kindLabel],
+  )
   const onEndReached = useListEndReached(query, filtering)
   const showSearch = layout === "expanded" && all.length > 0
+  const partialSearch = filtering && shape === "capped" && (hasNextPage || query.isFetchNextPageError)
 
   const timeAgo = useListTimeAgo()
   const renderItem = useCallback(
@@ -111,11 +113,9 @@ export function ReportsBody() {
   )
 
   const signedOut = !isAuthenticated && !isPending
-  const listLoading = isPending || query.isLoading
-  const searchLoading = !!q && (backfill === "fetch" || backfill === "busy")
+  const listLoading = isPending || query.isLoading || shape === "loading"
   // A failed list outranks a filter miss: "no match" over reports that never loaded would be a false answer.
-  const phase =
-    listLoading || searchLoading ? "loading" : query.isError ? "error" : q ? "noMatch" : "empty"
+  const phase = listLoading ? "loading" : query.isError ? "error" : q ? "noMatch" : "empty"
 
   const list = (
     <FlatList
@@ -123,7 +123,7 @@ export function ReportsBody() {
       keyExtractor={idKeyExtractor}
       style={listStyles.list}
       contentContainerStyle={
-        signedOut || reports.length === 0 ? listStyles.listEmpty : listStyles.listContent
+        signedOut || entries.length === 0 ? listStyles.listEmpty : listStyles.listContent
       }
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -154,7 +154,7 @@ export function ReportsBody() {
           <ListBodyEmpty
             phase={phase}
             skeleton="report"
-            skeletonRows={listLoading ? LIST_SKELETON_ROWS : SEARCH_SKELETON_ROWS}
+            skeletonRows={LIST_SKELETON_ROWS}
             onRetry={() => void query.refetch()}
             copy={{
               noMatch: {
@@ -174,11 +174,11 @@ export function ReportsBody() {
         )
       }
       ListFooterComponent={
-        reports.length > 0 && isFetchingNextPage ? (
+        shape === "capped" && entries.length > 0 && isFetchingNextPage ? (
           <View style={listStyles.footer}>
             <ActivityIndicator size="small" color={th.colors.textSubtle} />
           </View>
-        ) : backfill === "partial" ? (
+        ) : partialSearch ? (
           <Text variant="caption" color={th.colors.textSubtle} style={styles.partialHint}>
             {t("search.partial", { count: all.length })}
           </Text>

@@ -15,9 +15,9 @@ const profileBody = strip(read("../ProfileBody.tsx"))
 const searchResults = strip(read("../search/SearchResults.tsx"))
 
 describe("Your reports", () => {
-  it("groups the list into open and closed under small headers, as flat ruled rows", () => {
+  it("draws the grouped or plain entries the model picks, as flat ruled rows", () => {
     expect(reportsBody).toContain(
-      "const entries = useMemo(() => groupReportsByState(reports), [reports])",
+      "() => myReportsEntries({ reports: all, load: shape, query: q, kindLabel }),",
     )
     expect(reportsBody).toContain("data={signedOut ? [] : entries}")
     expect(reportsBody).toContain("t(`groups.${item.group}`, { count: item.count })")
@@ -28,15 +28,19 @@ describe("Your reports", () => {
     expect(reportsBody).toContain(
       "report.title?.trim() || t(reportKindLabelKey(report.category, report.type))",
     )
-    expect(reportsBody).toMatch(
-      /\[t\(`enums:category\.\$\{r\.category\}`\), t\(reportKindLabelKey\(r\.category, r\.type\)\)\]/,
+    expect(reportsBody).toContain("(r: ReportDTO) => t(reportKindLabelKey(r.category, r.type))")
+    expect(reportsBody).not.toContain("enums:category")
+  })
+
+  it("shows the list's loading state until every page it will group is in", () => {
+    expect(reportsBody).toContain(
+      'const listLoading = isPending || query.isLoading || shape === "loading"',
     )
-    expect(reportsBody).not.toContain("latestNote")
   })
 
   it("lets a failed list outrank a filter miss, and gives every state its way out", () => {
     expect(reportsBody).toMatch(
-      /listLoading \|\| searchLoading \? "loading" : query\.isError \? "error" : q \? "noMatch" : "empty"/,
+      /listLoading \? "loading" : query\.isError \? "error" : q \? "noMatch" : "empty"/,
     )
     expect(reportsBody).toContain("onRetry={() => void query.refetch()}")
     expect(reportsBody).toMatch(/label: t\("search\.clear"\),\s*onPress: \(\) => setSearch\(""\)/)
@@ -45,27 +49,23 @@ describe("Your reports", () => {
 })
 
 describe("the profile's Reports tab", () => {
-  it("lists the reports as the shared report cards, the last one without a trailing gap", () => {
+  it("lists the reports as the shared report rows inside main's card", () => {
     expect(profileReports).toContain("<ReportRowView")
-    expect(profileReports).not.toContain("frame=")
-    expect(profileReports).toContain("divider={!last}")
+    expect(profileReports).toContain('frame="row"')
+    expect(profileReports).toContain("<View style={styles.reportList}>")
     expect(profileReports).not.toContain("StatusBadge")
   })
 
-  it("offers See all only when the profile counts more reports than it shows", () => {
-    expect(profileReports).toContain("const seeAll = totalCount > reports.items.length")
-    expect(profileReports).toContain(
-      "{seeAll ? <SeeAllReports count={totalCount} onPress={reports.onSeeAll} /> : null}",
-    )
+  it("always offers See all with the profile's report count, as main does", () => {
+    expect(profileReports).toContain('{t("reports.see_all", { count: totalCount })}')
+    expect(profileReports).not.toContain("seeAll ?")
   })
 
-  it("loads with report skeletons, fails with Try again and empties with a line of why", () => {
-    expect(profileReports).toContain('<SkeletonList rows={SKELETON_ROWS} kind="report" />')
-    expect(profileReports).toMatch(
-      /cta=\{\{ label: tCommon\("try_again"\), onPress: reports\.onRetry, variant: "outline" \}\}/,
-    )
-    expect(profileReports).toContain('body={t("reports.empty_body")}')
-    expect(profileBody).toContain("onRetry: () => void refetchReports(),")
+  it("keeps main's loading, error and empty lines", () => {
+    expect(profileReports).toContain('<Text style={sectionStyles.empty}>{t("reports.loading")}</Text>')
+    expect(profileReports).toContain('<Text style={sectionStyles.empty}>{t("reports.error")}</Text>')
+    expect(profileReports).toContain('<Text style={sectionStyles.empty}>{t("reports.empty")}</Text>')
+    expect(profileBody).not.toContain("onRetry")
   })
 })
 

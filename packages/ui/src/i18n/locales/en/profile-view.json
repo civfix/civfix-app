@@ -45,13 +45,13 @@
   },
   "reports": {
     "section": "Your reports",
+    "loading": "Loading reports...",
     "error": "Reports could not be loaded.",
     "empty": "No reports yet.",
     "see_all": "See all {{count}} reports",
     "see_all_a11y": "See all reports",
     "row_untitled": "Community report",
-    "row_location_pending": "Location pending",
-    "empty_body": "Problems you report show up here with their status."
+    "row_location_pending": "Location pending"
   },
   "posts": {
     "section": "Posts",
