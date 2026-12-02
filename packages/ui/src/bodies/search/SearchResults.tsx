@@ -1,34 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef } from "react"
-import { Pressable, StyleSheet, View } from "react-native"
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
 import type { CleanupDTO, LatLng, ReportPinDTO, UserSearchResultDTO } from "@civfix/contract"
-import { eventChip } from "@civfix/contract/datetime"
-import { eventEndsAtMs } from "@civfix/contract/host"
 import { announce } from "../../announce"
 import {
   focusRingProps,
   makeThemedStyles,
   useTheme,
-  useLayoutMode,
   webHover,
   webTransition,
   headingLevel,
   MIN_TOUCH_TARGET,
 } from "../../theme"
-import {
-  Avatar,
-  EmptyState,
-  RsvpPill,
-  SkeletonGroup,
-  SkeletonList,
-  SkeletonText,
-} from "../../primitives"
-import { DateTile } from "../../primitives/DateBadge"
+import { Avatar, EmptyState, SkeletonGroup, SkeletonList, SkeletonText } from "../../primitives"
 import { Icon, iconMap, Text } from "../../typography"
 import {
   useAuthState,
-  useJoinCleanup,
   useNearbyCleanups,
-  useNow,
   useReportSearch,
   useUserLocation,
   useUserSearch,
@@ -37,12 +24,13 @@ import {
 import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "../../data/hooks/useDebouncedValue"
 import { useNavStore } from "../../nav"
 import { useScrollHost } from "../../shell/ScrollHost"
-import { useEventWhen, useLocale, useT } from "../../i18n"
-import { useRowHover } from "../rowHover"
-import { pushCleanup } from "../../nav/verbs"
+import { useT } from "../../i18n"
+import { reportKindLabelKey } from "../../report/categoryLabel"
+import { EventListCard } from "../EventListCard"
 import { ReportRowView } from "../ReportRow"
-import { hasEventEnded } from "../eventLifecycle"
 import { reportHitRowModel } from "../reportHitRowModel"
+import { useListCardStyles } from "../listCard"
+import { useSearchStyles } from "./searchStyles"
 import {
   SEARCH_EVENT_POOL_LIMIT,
   SEARCH_RESULT_CARD_LAYOUT,
@@ -58,19 +46,21 @@ import {
 } from "./searchResultsModel"
 export { SEARCH_RESULT_CARD_LAYOUT, groupSearchResults } from "./searchResultsModel"
 
-function SectionHeader({ title }: { title: string }) {
-  const styles = useStyles()
+/** The search page's own section heading ("Events in your area"), so results and discovery read as one page. */
+function SectionHeader({ title, style }: { title: string; style: StyleProp<ViewStyle> }) {
+  const searchStyles = useSearchStyles()
   return (
-    <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
+    <View style={[searchStyles.sectionHeader, style]}>
+      <Text style={searchStyles.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
         {title}
       </Text>
     </View>
   )
 }
 
-function PersonHitRow({ person }: { person: UserSearchResultDTO }) {
+function PersonHitRow({ person, divider }: { person: UserSearchResultDTO; divider: boolean }) {
   const styles = useStyles()
+  const cardStyles = useListCardStyles()
   const th = useTheme()
   const { t } = useT("home-sidebar")
   return (
@@ -83,6 +73,7 @@ function PersonHitRow({ person }: { person: UserSearchResultDTO }) {
       {...focusRingProps}
       style={(state) => [
         styles.row,
+        divider ? cardStyles.gap : null,
         webTransition,
         webHover(state) ? styles.rowHovered : null,
         state.pressed ? styles.pressed : null,
@@ -110,68 +101,59 @@ function PersonHitRow({ person }: { person: UserSearchResultDTO }) {
   )
 }
 
-export function EventHitRow({ cleanup }: { cleanup: CleanupDTO }) {
-  const styles = useStyles()
-  const join = useJoinCleanup(cleanup.id)
-  const now = useNow(0, { boundaryAt: eventEndsAtMs(cleanup) })
-  const expanded = useLayoutMode() === "expanded"
-  const { hovered, hoverProps } = useRowHover()
-  const { locale } = useLocale()
-  const when = useEventWhen(cleanup)
-  const { day, month } = eventChip(cleanup.scheduledAt, locale, when.timeZone)
-  const eventMeta = [when.dow, when.timeWithZone, cleanup.address?.trim()]
-    .filter(Boolean)
-    .join(" · ")
+/**
+ * An event hit is the Events tab's card without the blurb, led by the viewer's part in it. `divider` keeps
+ * the card gap where the list itself spaces the cards; Discovery's groups space theirs with a flex gap.
+ */
+export function EventHitRow({
+  cleanup,
+  divider = false,
+}: {
+  cleanup: CleanupDTO
+  divider?: boolean
+}) {
+  const cardStyles = useListCardStyles()
   return (
-    <View {...hoverProps} style={[styles.row, webTransition, hovered ? styles.rowHovered : null]}>
-      <Pressable
-        onPress={() => pushCleanup(cleanup)}
-        accessibilityRole="button"
-        accessibilityLabel={cleanup.title}
-        {...focusRingProps}
-        style={(state) => [styles.eventTap, webTransition, state.pressed ? styles.pressed : null]}
-      >
-        <DateTile variant="searchHit" day={day} month={month} />
-        <View style={styles.rowCopy}>
-          <Text style={styles.rowTitle} numberOfLines={1}>
-            {cleanup.title}
-          </Text>
-          <Text style={styles.rowDetail} numberOfLines={expanded ? 1 : 2}>
-            {eventMeta}
-          </Text>
-        </View>
-      </Pressable>
-      <RsvpPill
-        going={cleanup.joined}
-        onToggle={(currentlyGoing) => join.mutate(currentlyGoing)}
-        busy={join.isPending}
-        ended={hasEventEnded(cleanup, now)}
-        nextPath={`/cleanups/${cleanup.id}`}
-        size="sm"
+    <View style={divider ? cardStyles.gap : null}>
+      <EventListCard
+        cleanup={cleanup}
+        dateTile="searchHit"
+        showDescription={false}
+        wrapTitle
+        showRole
       />
     </View>
   )
 }
 
-export function ReportHitRow({ report, viewer }: { report: ReportPinDTO; viewer: LatLng | null }) {
+export function ReportHitRow({
+  report,
+  viewer,
+  divider = false,
+}: {
+  report: ReportPinDTO
+  viewer: LatLng | null
+  divider?: boolean
+}) {
   const { t } = useT("home-sidebar")
-  const { title, subtitle, thumbUrl } = reportHitRowModel({
+  const { title, thumbUrl, distance, place } = reportHitRowModel({
     report,
-    categoryLabel: t(`enums:category.${report.category}`),
+    kindLabel: t(reportKindLabelKey(report.category, report.type)),
     viewer,
   })
   return (
     <ReportRowView
       id={report.id}
       category={report.category}
+      type={report.type}
       status={report.status}
       title={title}
       lat={report.lat}
       lng={report.lng}
       thumbUrl={thumbUrl}
-      subtitle={subtitle}
-      divider={false}
-      card
+      subtitle={place}
+      distance={distance || null}
+      divider={divider}
     />
   )
 }
@@ -245,17 +227,17 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
   const hits = selection.hits
   const showMoreReports = hits === live && reportSearch.hasNextPage
 
-  const groups = groupSearchResults(hits)
+  const groups = groupSearchResults(hits, rawQuery)
   const hitCount = groups.reduce((total, group) => total + group.count, 0)
   const view = searchResultsView(sources, hitCount)
-  const emptyBody = t("search.no_matches", { query: rawQuery })
+  const emptyTitle = t("search.no_matches", { query: rawQuery })
 
   const announcement = searchAnnouncement(view, rawQuery, hitCount)
   const announceKey = announcement?.key ?? null
   const announceMessage = announcement
     ? announcement.kind === "results"
       ? t("search.announce.results", { count: hitCount })
-      : emptyBody
+      : emptyTitle
     : null
   const announcedRef = useRef<string | null>(null)
   useEffect(() => {
@@ -269,15 +251,20 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
     if (reportSearch.isError) reportSearch.refetch()
     if (cleanupsQuery.isError) void cleanupsQuery.refetch()
   }
+  const retryCta = { label: t("search.retry"), onPress: onRetry, variant: "outline" } as const
 
   const loadMoreReports = reportSearch.fetchNextPage
   const rows = useMemo(
     () =>
-      searchResultRows(hits, {
-        show: showMoreReports,
-        loading: reportSearch.isFetchingNextPage,
-      }),
-    [hits, showMoreReports, reportSearch.isFetchingNextPage],
+      searchResultRows(
+        hits,
+        {
+          show: showMoreReports,
+          loading: reportSearch.isFetchingNextPage,
+        },
+        rawQuery,
+      ),
+    [hits, showMoreReports, reportSearch.isFetchingNextPage, rawQuery],
   )
   const viewer = location ?? null
   const renderItem = useCallback(
@@ -293,28 +280,17 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
                     ? t("results.reports")
                     : t("results.people")
               }
+              style={item.first ? styles.firstHeader : styles.laterHeader}
             />
           )
         case "event":
-          return (
-            <View style={item.gapBefore ? styles.hitGap : null}>
-              <EventHitRow cleanup={item.event} />
-            </View>
-          )
+          return <EventHitRow cleanup={item.event} divider={!item.last} />
         case "report":
-          return (
-            <View style={item.gapBefore ? styles.hitGap : null}>
-              <ReportHitRow report={item.report} viewer={viewer} />
-            </View>
-          )
+          return <ReportHitRow report={item.report} viewer={viewer} divider={!item.last} />
         case "more-reports":
           return <MoreReportsPill loading={item.loading} onLoadMore={loadMoreReports} />
         case "person":
-          return (
-            <View style={item.gapBefore ? styles.hitGap : null}>
-              <PersonHitRow person={item.person} />
-            </View>
-          )
+          return <PersonHitRow person={item.person} divider={!item.last} />
       }
     },
     [loadMoreReports, styles, t, viewer],
@@ -328,15 +304,15 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
         accessibilityLiveRegion="polite"
       >
         <SkeletonGroup>
-          <View style={styles.sectionHeader}>
+          <View style={styles.skeletonHeader}>
             <SkeletonText width="22%" height={11} />
           </View>
           <SkeletonList rows={2} kind="report" style={styles.group} />
-          <View style={styles.sectionHeader}>
+          <View style={styles.skeletonHeader}>
             <SkeletonText width="26%" height={11} />
           </View>
           <SkeletonList rows={3} kind="report" style={styles.group} />
-          <View style={styles.sectionHeader}>
+          <View style={styles.skeletonHeader}>
             <SkeletonText width="20%" height={11} />
           </View>
           <SkeletonList rows={2} kind="person" style={styles.group} />
@@ -344,21 +320,27 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
       </View>
     ) : view.phase === "error" ? (
       <EmptyState
+        variant="inline"
         tone="neutral"
         icon={iconMap.CloudOff}
         iconColor={th.colors.textSubtle}
-        iconSize={30}
         title={t("search.error_title")}
         body={t("search.error")}
-        cta={{ label: t("search.retry"), onPress: onRetry, variant: "outline" }}
+        cta={retryCta}
       />
     ) : view.phase === "empty" ? (
       <EmptyState
+        variant="inline"
         tone="neutral"
         icon={iconMap.Search}
         iconColor={th.colors.textSubtle}
-        title={t("search.no_results_title")}
-        body={emptyBody}
+        title={emptyTitle}
+        body={t("search.no_results_body")}
+        cta={{
+          label: t("search.clear"),
+          onPress: () => useNavStore.getState().setQuery(""),
+          variant: "outline",
+        }}
       />
     ) : null
 
@@ -374,19 +356,15 @@ export function SearchResults({ query: rawQuery }: { query: string }) {
       accessibilityState={view.phase === "results" ? { busy: !view.settled } : undefined}
       ListHeaderComponent={
         view.showErrorNotice ? (
-          <View style={styles.notice}>
-            <Icon icon={iconMap.CloudOff} size={18} color={th.colors.textSubtle} />
-            <Text style={styles.noticeText}>{t("search.error")}</Text>
-            <Pressable
-              onPress={onRetry}
-              accessibilityRole="button"
-              accessibilityLabel={t("search.retry")}
-              {...focusRingProps}
-              style={(state) => [styles.retryPill, state.pressed ? styles.pressed : null]}
-            >
-              <Text style={styles.retryText}>{t("search.retry")}</Text>
-            </Pressable>
-          </View>
+          <EmptyState
+            variant="inline"
+            tone="neutral"
+            icon={iconMap.CloudOff}
+            iconColor={th.colors.textSubtle}
+            title={t("search.partial_error_title")}
+            body={t("search.error")}
+            cta={retryCta}
+          />
         ) : null
       }
       ListEmptyComponent={phaseState}
@@ -413,7 +391,7 @@ function MoreReportsPill({ loading, onLoadMore }: { loading: boolean; onLoadMore
       {...focusRingProps}
       style={(state) => [styles.morePill, state.pressed ? styles.pressed : null]}
     >
-      <Text style={styles.retryText}>
+      <Text style={styles.moreText}>
         {loading ? t("results.loading_more") : t("results.load_more_reports")}
       </Text>
     </Pressable>
@@ -423,17 +401,10 @@ function MoreReportsPill({ loading, onLoadMore }: { loading: boolean; onLoadMore
 const useStyles = makeThemedStyles((t) => ({
   scroll: { flex: 1 },
   content: { paddingHorizontal: t.space["4"], paddingBottom: t.space["10"] },
-  sectionHeader: { paddingTop: t.space["3"], paddingBottom: t.space["2"] },
-  sectionTitle: {
-    fontFamily: t.fontFamily.bodyExtraBold,
-    fontSize: 11.5,
-    lineHeight: 16,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    color: t.colors.textMuted,
-  },
+  firstHeader: { marginTop: t.space["3"] },
+  laterHeader: { marginTop: t.space["6"] },
+  skeletonHeader: { paddingTop: t.space["3"], paddingBottom: t.space["2"] },
   group: { gap: SEARCH_RESULT_CARD_LAYOUT.gap },
-  hitGap: { marginTop: SEARCH_RESULT_CARD_LAYOUT.gap },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -448,14 +419,6 @@ const useStyles = makeThemedStyles((t) => ({
     ...t.shadows.s1,
   },
   rowHovered: { backgroundColor: t.colors.surfaceTint, borderColor: t.colors.borderStrong },
-  eventTap: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    borderRadius: t.radius.md,
-  },
   rowCopy: { flex: 1, minWidth: 0 },
   rowTitle: {
     fontFamily: t.fontFamily.bodyBold,
@@ -471,30 +434,6 @@ const useStyles = makeThemedStyles((t) => ({
     color: t.colors.textMuted,
   },
   pressed: { opacity: 0.65 },
-  notice: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    borderRadius: t.radius.md,
-    backgroundColor: t.colors.bgAlt,
-    padding: t.space["4"],
-    marginBottom: t.space["2"],
-  },
-  noticeText: {
-    flex: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: t.colors.textMuted,
-  },
-  retryPill: {
-    flexShrink: 0,
-    minHeight: 32,
-    justifyContent: "center",
-    paddingHorizontal: t.space["3"],
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.surface,
-  },
   morePill: {
     alignSelf: "center",
     minHeight: MIN_TOUCH_TARGET,
@@ -506,7 +445,7 @@ const useStyles = makeThemedStyles((t) => ({
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
   },
-  retryText: {
+  moreText: {
     color: t.colors.textMuted,
     fontFamily: t.fontFamily.bodyBold,
     fontSize: t.fontSize["13"],

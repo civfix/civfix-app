@@ -2,7 +2,7 @@ import { useCallback } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
 import type { CleanupDTO, ReportPinDTO } from "@civfix/contract"
 import { cleanupColorFor } from "@civfix/tokens"
-import { makeThemedStyles, useTheme, focusRingProps } from "../theme"
+import { makeThemedStyles, useTheme, focusRingProps, headingLevel } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { ListBodyEmpty, useListBodyStyles } from "../primitives"
 import { useReport } from "../data"
@@ -10,29 +10,45 @@ import { useNavStore } from "../nav"
 import { useT, useLocale } from "../i18n"
 import { useScrollHost } from "../shell/ScrollHost"
 import { idKeyExtractor } from "../primitives/listKeys"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { ReportRowView } from "./ReportRow"
-import { latestNote, reportThumbUrl } from "./reportsListModel"
+import { reportThumbUrl } from "./reportsListModel"
 import { useListTimeAgo } from "./useListTimeAgo"
 
-function ClusterReportRow({ pin }: { pin: ReportPinDTO }) {
+const LOADING_PLACE = " "
+
+function streetOf(addr: string | null | undefined): string | null {
+  const street = addr?.split(",")[0]?.trim()
+  return street ? street : null
+}
+
+/**
+ * A cluster gathers nearby reports, not one spot, so each row keeps only its street on the place line; the
+ * age is left out until the report itself has loaded (pins carry none). The status pill and kind already
+ * set the info line's height, so the late age only widens it; the place line, which a pin may lack until
+ * the report brings its address, holds a blank line meanwhile so the row does not grow under the reader.
+ */
+function ClusterReportRow({ pin, last }: { pin: ReportPinDTO; last: boolean }) {
   const timeAgo = useListTimeAgo()
   const { t } = useT("report-cluster")
-  const { data: report } = useReport(pin.id)
+  const { data: report, isLoading } = useReport(pin.id)
   const category = report?.category ?? pin.category
-  const title = (report?.title ?? pin.title)?.trim() || t(`enums:category.${category}`)
+  const type = report?.type ?? pin.type
+  const title = (report?.title ?? pin.title)?.trim() || t(reportKindLabelKey(category, type))
 
   return (
     <ReportRowView
       id={pin.id}
       category={category}
+      type={type}
       status={report?.status ?? pin.status}
       title={title}
       lat={pin.lat}
       lng={pin.lng}
       thumbUrl={(report ? reportThumbUrl(report) : null) ?? pin.thumbUrl ?? null}
-      subtitle={report ? (report.addr ?? pin.description ?? null) : (pin.description ?? null)}
-      when={report ? timeAgo(report.createdAt) : " "}
-      note={report ? (latestNote(report) ?? null) : null}
+      subtitle={streetOf(report?.addr ?? pin.addr) ?? (isLoading ? LOADING_PLACE : null)}
+      when={report ? timeAgo(report.createdAt) : null}
+      divider={!last}
     />
   )
 }
@@ -88,9 +104,10 @@ export function ClusterReportsBody({
   const listStyles = useListBodyStyles()
   const { t } = useT("report-cluster")
 
+  const lastId = reports.at(-1)?.id
   const renderItem = useCallback(
-    ({ item }: { item: ReportPinDTO }) => <ClusterReportRow pin={item} />,
-    [],
+    ({ item }: { item: ReportPinDTO }) => <ClusterReportRow pin={item} last={item.id === lastId} />,
+    [lastId],
   )
 
   return (
@@ -103,7 +120,21 @@ export function ClusterReportsBody({
       }
       showsVerticalScrollIndicator={false}
       renderItem={renderItem}
-      ListHeaderComponent={event ? <ClusterEventRow event={event} /> : undefined}
+      ListHeaderComponent={
+        event ? (
+          <View>
+            <ClusterEventRow event={event} />
+            <Text
+              variant="label"
+              accessibilityRole="header"
+              {...headingLevel(2)}
+              style={styles.linkedHeading}
+            >
+              {t("linked_heading", { count: reports.length })}
+            </Text>
+          </View>
+        ) : undefined
+      }
       ListEmptyComponent={
         <View style={styles.stateFill}>
           <ListBodyEmpty
@@ -121,6 +152,11 @@ export function ClusterReportsBody({
 const useStyles = makeThemedStyles((t) => ({
   stateFill: {
     flex: 1,
+  },
+  linkedHeading: {
+    fontFamily: t.fontFamily.bodySemiBold,
+    paddingTop: t.space["6"],
+    paddingBottom: t.space["2"],
   },
   eventRow: {
     flexDirection: "row",

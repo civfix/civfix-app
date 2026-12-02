@@ -106,12 +106,14 @@ export interface EmptyStateProps {
   tone?: StateTone
   iconColor?: string
   iconSize?: number
-  cta?: {
-    label: string
-    icon?: LucideIcon
-    onPress: () => void
-    variant?: ButtonVariant
-  }
+  cta?:
+    | {
+        label: string
+        icon?: LucideIcon
+        onPress: () => void
+        variant?: ButtonVariant
+      }
+    | undefined
   variant?: StateVariant
 }
 

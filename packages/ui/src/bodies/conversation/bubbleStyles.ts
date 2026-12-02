@@ -1,18 +1,21 @@
 import { StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../theme"
-import { alpha } from "../../theme/alpha"
+
+export const RUN_AVATAR_SIZE = 24
+
+const BUBBLE_RADIUS = 18
+const BUBBLE_LINE = 21
+const EDITING_RING = 2
 
 export const useBubbleStyles = makeThemedStyles((t) => {
   const mutedPill = {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 13,
+    gap: t.space["2"],
+    paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
-    borderRadius: 18,
+    borderRadius: BUBBLE_RADIUS,
     backgroundColor: t.colors.bgAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
   } as const
   const mutedPillText = {
     fontFamily: t.fontFamily.bodyRegular,
@@ -21,14 +24,20 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     color: t.colors.textSubtle,
   } as const
   const metaText = {
-    fontSize: 10,
-    color: t.colors.textSubtle,
-    marginTop: 3,
+    fontFamily: t.fontFamily.bodyRegular,
+    fontSize: t.fontSize["12"],
+    color: t.colors.textMuted,
+    marginTop: t.space["1"],
     marginHorizontal: t.space["1"],
+  } as const
+  const captionStrong = {
+    fontFamily: t.fontFamily.bodySemiBold,
+    fontSize: t.fontSize["12"],
+    color: t.colors.textMuted,
   } as const
   return {
     flashOverlayBubble: {
-      borderRadius: 18,
+      borderRadius: BUBBLE_RADIUS,
     },
     flashOverlayRounded: {
       borderRadius: t.radius.md,
@@ -37,7 +46,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       borderRadius: t.radius.lg,
     },
     flashOverlayTheirs: {
-      backgroundColor: t.colors.brand.bloom,
+      backgroundColor: t.colors.accent,
     },
     flashOverlayMine: {
       backgroundColor: t.colors.onAccent,
@@ -45,7 +54,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
 
     bubbleWrap: {
       maxWidth: "80%",
-      marginVertical: 1,
+      marginVertical: 2,
       position: "relative",
     },
     bubbleWrapMine: {
@@ -57,7 +66,7 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       alignItems: "flex-start",
     },
     bubbleWrapGroupStart: {
-      marginTop: 10,
+      marginTop: t.space["3"],
     },
     swipeReplyHint: {
       position: "absolute",
@@ -76,15 +85,14 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       alignItems: "flex-start",
     },
     who: {
-      fontFamily: t.fontFamily.bodyExtraBold,
-      fontSize: 11,
-      marginLeft: t.space["1"],
+      ...captionStrong,
+      marginLeft: t.space["3"],
       marginBottom: 2,
     },
     whoRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 3,
+      gap: t.space["1"],
       maxWidth: "100%",
       marginBottom: 2,
     },
@@ -93,12 +101,12 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       marginBottom: 0,
     },
     bubble: {
-      paddingHorizontal: 13,
-      paddingVertical: 9,
-      borderRadius: 18,
+      paddingHorizontal: t.space["3"],
+      paddingVertical: t.space["2"],
+      borderRadius: BUBBLE_RADIUS,
     },
     bubbleMine: {
-      backgroundColor: t.colors.brand.bloom,
+      backgroundColor: t.colors.accent,
       borderBottomRightRadius: t.radius.xs,
     },
     bubbleTheirs: {
@@ -106,7 +114,6 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: t.colors.border,
       borderBottomLeftRadius: t.radius.xs,
-      ...t.shadows.s1,
     },
     bubbleBare: {
       paddingHorizontal: 0,
@@ -115,18 +122,25 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     },
     // Row children do not shrink by default (RN and RN-web): without a cap the bubble keeps its text's
     // one-line width and runs past the row instead of wrapping. A cap, not flexShrink: shrinking would
-    // trade the bubble's (and a link card's) width for the web hover actions, which instead overflow
-    // beside it as they always have. Text bubbles only: the link-only card has a fixed width.
+    // trade the bubble's (and a link card's) width for the web hover actions. Text bubbles only: the
+    // link-only card has a fixed width.
     bubbleInRow: {
       maxWidth: "100%",
     },
+    // The ring takes its width out of the padding, so the text does not move when editing starts.
+    bubbleEditing: {
+      borderWidth: EDITING_RING,
+      borderColor: t.colors.textMuted,
+      paddingHorizontal: t.space["3"] - EDITING_RING,
+      paddingVertical: t.space["2"] - EDITING_RING,
+    },
     bubbleFailed: {
-      backgroundColor: t.colors.bloom["600"],
+      backgroundColor: t.colors.dangerInk,
     },
     bubbleBody: {
       fontFamily: t.fontFamily.bodyRegular,
-      fontSize: t.fontSize["14"],
-      lineHeight: 19,
+      fontSize: t.fontSize["15"],
+      lineHeight: BUBBLE_LINE,
     },
     bubbleBodyMine: {
       color: t.colors.onAccent,
@@ -135,16 +149,16 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       color: t.colors.text,
     },
     mentionToken: {
-      fontFamily: t.fontFamily.bodySemiBold,
       color: t.colors.accentText,
+      textDecorationLine: "underline",
     },
     mentionTokenMine: {
-      fontFamily: t.fontFamily.bodyBold,
       color: t.colors.onAccent,
+      textDecorationLine: "underline",
     },
     attachments: {
       gap: t.space["1"],
-      marginTop: 3,
+      marginTop: t.space["1"],
       maxWidth: 240,
     },
     attachmentsMine: {
@@ -173,18 +187,18 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       right: t.space["1"],
       width: 26,
       height: 26,
-      borderRadius: 13,
+      borderRadius: t.radius.pill,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: t.colors.scrimStrong,
+      backgroundColor: t.colors.scrimModal,
     },
     photoReportBtnHovered: {
       opacity: 0.8,
     },
 
     typingBubble: {
-      paddingVertical: 11,
-      paddingHorizontal: 15,
+      paddingVertical: t.space["3"],
+      paddingHorizontal: t.space["4"],
     },
     typingDots: {
       flexDirection: "row",
@@ -195,32 +209,62 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     typingDot: {
       width: 7,
       height: 7,
-      borderRadius: 3.5,
+      borderRadius: t.radius.pill,
       backgroundColor: t.colors.textSubtle,
     },
 
     bubbleRow: {
       flexDirection: "row",
       alignItems: "flex-end",
-      gap: t.space["1"],
+      position: "relative",
     },
     // A row's min-content is its widest unbreakable piece (a URL, a one-line reply quote), which would
     // otherwise widen it past the 80% column.
     bubbleRowFit: {
       maxWidth: "100%",
     },
-    // A mine column hugs the screen edge: a full-width bubble's hover actions overflow inward instead.
     bubbleRowFitMine: {
       maxWidth: "100%",
       justifyContent: "flex-end",
     },
+    // Beside the bubble, outside its width: hidden hover buttons must not narrow the text column on a
+    // touch browser, where they never show.
+    hoverActions: {
+      position: "absolute",
+      bottom: 0,
+      flexDirection: "row",
+      gap: t.space["1"],
+    },
+    hoverActionsMine: {
+      right: "100%",
+      marginRight: t.space["1"],
+    },
+    hoverActionsTheirs: {
+      left: "100%",
+      marginLeft: t.space["1"],
+    },
     hoverActionBtn: {
       width: 22,
       height: 22,
-      borderRadius: 11,
+      borderRadius: t.radius.pill,
       alignItems: "center",
       justifyContent: "center",
       marginBottom: 2,
+    },
+    withAvatar: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      gap: t.space["2"],
+      maxWidth: "100%",
+    },
+    avatarSlot: {
+      width: RUN_AVATAR_SIZE,
+      flexShrink: 0,
+    },
+    withAvatarBody: {
+      flexShrink: 1,
+      minWidth: 0,
+      alignItems: "flex-start",
     },
 
     mutedPill,
@@ -231,54 +275,44 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       alignItems: "center",
       gap: t.space["1"],
     },
-    editedText: {
-      fontFamily: t.fontFamily.bodyMedium,
-      ...metaText,
-    },
-    timeText: {
-      fontFamily: t.fontFamily.bodySemiBold,
-      ...metaText,
-    },
+    editedText: metaText,
+    timeText: metaText,
     statusLine: {
       flexDirection: "row",
       alignItems: "center",
       gap: t.space["1"],
-      marginTop: 3,
+      marginTop: t.space["1"],
       marginHorizontal: t.space["1"],
     },
     failedText: {
-      color: t.colors.bloom["600"],
+      color: t.colors.dangerInk,
     },
 
     sepRow: {
       alignSelf: "center",
-      marginVertical: t.space["2"],
-      paddingHorizontal: 10,
-      paddingVertical: t.space["1"],
-      borderRadius: t.radius.sm,
-      backgroundColor: alpha(t.colors.textSubtle, 0.12),
+      marginTop: t.space["4"],
+      marginBottom: t.space["2"],
     },
     sepText: {
-      fontFamily: t.fontFamily.bodySemiBold,
-      fontSize: 11,
-      color: t.colors.textSubtle,
+      ...captionStrong,
+      textAlign: "center",
     },
 
     forwardPill: {
       flexDirection: "row",
       alignItems: "center",
       alignSelf: "flex-start",
-      gap: 5,
-      paddingHorizontal: t.space["2"],
-      paddingVertical: 3,
+      gap: t.space["1"],
+      marginLeft: t.space["3"],
       marginBottom: 2,
-      borderRadius: t.radius.pill,
-      backgroundColor: t.colors.moss["50"],
     },
-    forwardPillText: {
-      fontFamily: t.fontFamily.bodySemiBold,
-      fontSize: 11,
-      color: t.colors.brand.moss,
+    forwardPillText: captionStrong,
+    srOnly: {
+      position: "absolute",
+      width: 1,
+      height: 1,
+      overflow: "hidden",
+      opacity: 0,
     },
     pressed: {
       opacity: 0.85,

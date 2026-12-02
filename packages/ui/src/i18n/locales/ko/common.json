@@ -55,5 +55,6 @@
   "qr_ticket": {
     "unavailable": "QR 코드를 표시할 수 없어요. 대신 아래 코드를 보여 주세요."
   },
-  "caption_remaining_a11y_other": "{{count}}자 남음"
+  "caption_remaining_a11y_other": "{{count}}자 남음",
+  "try_again": "다시 시도"
 }

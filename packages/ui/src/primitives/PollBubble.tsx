@@ -13,7 +13,7 @@ import {
 import { alpha } from "../theme/alpha"
 import { Text, Icon, iconMap } from "../typography"
 import { PrimaryButton } from "./PrimaryButton"
-import { pollInteractivity, reconcilePollSelection } from "./pollBubbleModel"
+import { pollInteractivity, pollPercent, reconcilePollSelection } from "./pollBubbleModel"
 import { useT } from "../i18n"
 
 const RESULT_BAR_GROW_MS = 300
@@ -23,11 +23,6 @@ export interface PollBubbleProps {
   mine: boolean
   onVote: (optionIdxs: number[]) => void
   disabled?: boolean
-}
-
-function pct(count: number, totalVoters: number): number {
-  if (totalVoters <= 0) return 0
-  return Math.round((count / totalVoters) * 100)
 }
 
 export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleProps) {
@@ -133,7 +128,7 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
   }
 
   const renderResultRow = (opt: PollDTO["options"][number], i: number) => {
-    const percentage = pct(opt.count, poll.totalVoters)
+    const percentage = pollPercent(opt.count, poll.totalVoters)
     const canSwitch = votable && !poll.allowMultiple
     const width = (barsRef.current[i] ?? new Animated.Value(0)).interpolate({
       inputRange: [0, 1],
@@ -226,6 +221,8 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
 const ON_BLOOM_SUBTLE_ALPHA = 0.78
 const ON_BLOOM_BAR_ALPHA = 0.24
 
+const ACCENT_BAR_ALPHA = 0.16
+
 const useStyles = makeThemedStyles((t) => ({
   root: {
     minWidth: 200,
@@ -288,11 +285,12 @@ const useStyles = makeThemedStyles((t) => ({
     right: undefined,
     borderRadius: t.radius.lg,
   },
+  // The result bar is the accent at low alpha: a neutral fill vanishes on the option's surface, in dark most.
   barTheirs: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: alpha(t.colors.accent, ACCENT_BAR_ALPHA),
   },
   barTheirsSelected: {
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: alpha(t.colors.accent, ACCENT_BAR_ALPHA),
   },
   barMine: {
     backgroundColor: alpha(t.colors.onAccent, ON_BLOOM_BAR_ALPHA),

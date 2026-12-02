@@ -24,6 +24,11 @@ import {
   setDropPinCameraRestorer,
   useMapFocus,
   useMapFlyTo,
+  useMapPreview,
+  useMapPreviewSync,
+  previewedPinId,
+  mapPinTapAction,
+  setMapPreviewOpener,
   MapPending,
   decideRegionFetch,
   resolveMapCenter,
@@ -219,11 +224,22 @@ export function HomeMap() {
     if (nav.mode === "expanded") nav.push(entry)
     else nav.openDetail(entry)
   }, [])
+  const preview = useMapPreviewSync(pins)
+  React.useEffect(() => {
+    setMapPreviewOpener((pin) => selectMapDetail({ kind: "pin", id: pin.id }))
+    return () => setMapPreviewOpener(null)
+  }, [selectMapDetail])
   const onPressPin = React.useCallback(
     (id: string) => {
+      const nav = useNavStore.getState()
+      const pin = pins.find((p) => p.id === id)
+      if (pin && mapPinTapAction(nav.mode, nav.stack.length) === "preview") {
+        useMapPreview.getState().show({ kind: "report", pin })
+        return
+      }
       selectMapDetail({ kind: "pin", id })
     },
-    [selectMapDetail],
+    [selectMapDetail, pins],
   )
   const onPressCleanup = React.useCallback(
     (id: string) => {
@@ -254,6 +270,7 @@ export function HomeMap() {
 
   const onPressMap = React.useCallback(() => {
     useReportFilterStore.getState().setLayersOpen(false)
+    useMapPreview.getState().clear()
   }, [])
 
   React.useEffect(() => {
@@ -266,6 +283,7 @@ export function HomeMap() {
   const onLongPressMap = React.useCallback(
     (lat: number, lng: number) => {
       useReportFilterStore.getState().setLayersOpen(false)
+      useMapPreview.getState().clear()
       const viewportBefore = useMapViewport.getState().viewport
       const navBefore = useNavStore.getState()
       const menuAlreadyOpen = navBefore.stack.some((entry) => entry.kind === "drop-pin")
@@ -320,6 +338,7 @@ export function HomeMap() {
       showUserLocation={userLocation != null}
       onRegionChange={onRegionChange}
       onUserCameraMove={onUserCameraMove}
+      focusedPinId={previewedPinId(preview)}
       onPressPin={onPressPin}
       onPressCleanup={onPressCleanup}
       onPressCluster={onPressCluster}

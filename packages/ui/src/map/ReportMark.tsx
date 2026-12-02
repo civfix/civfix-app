@@ -1,0 +1,59 @@
+import { View } from "react-native"
+import type { ReportCategory } from "@civfix/contract"
+import { makeThemedStyles, space, useTheme } from "../theme"
+import { FramedImage } from "../primitives"
+import { PinSvg, pinAppearanceFor, reportPinTarget } from "./pins"
+
+const NAMED_SIZE = { row: space["10"], compact: space["8"] } as const
+/** The pin is taller than wide; these widths keep its head inside the named boxes. */
+const NAMED_PIN = { row: 28, compact: 24 } as const
+/** Any other box: the pin fills a little over half of it, the share it has on the map at rest. */
+const PIN_SHARE = 0.56
+
+export interface ReportMarkProps {
+  category: ReportCategory
+  thumbUrl?: string | null | undefined
+  size?: keyof typeof NAMED_SIZE | number | undefined
+}
+
+/**
+ * How a report is pictured beside its title wherever it is listed or previewed: its own photo, or, with no
+ * photo, the same pin and glyph the map draws for it, so a reader matches a row to a pin without a legend.
+ */
+export function ReportMark({ category, thumbUrl, size = "row" }: ReportMarkProps) {
+  const styles = useStyles()
+  const th = useTheme()
+  const side = typeof size === "number" ? size : NAMED_SIZE[size]
+  const pinSize = typeof size === "number" ? Math.round(size * PIN_SHARE) : NAMED_PIN[size]
+  const box = { width: side, height: side }
+  if (thumbUrl) {
+    return (
+      <FramedImage
+        source={{ uri: thumbUrl }}
+        style={[styles.box, styles.thumb, box]}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+      />
+    )
+  }
+  const { fill, glyph } = pinAppearanceFor(reportPinTarget(category), th.scheme)
+  return (
+    <View style={[styles.box, styles.pinBox, box]}>
+      <PinSvg fill={fill} glyph={glyph} size={pinSize} />
+    </View>
+  )
+}
+
+const useStyles = makeThemedStyles((t) => ({
+  box: {
+    borderRadius: t.radius.sm,
+    flexShrink: 0,
+  },
+  thumb: {
+    backgroundColor: t.colors.bgAlt,
+  },
+  pinBox: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+}))

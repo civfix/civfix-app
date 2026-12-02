@@ -7,7 +7,7 @@ import { citizenStatusLabel } from "./reportTimelineLabels"
 
 type Tone = { fg: string; bg: string }
 
-function toneFor(status: ReportStatus, th: Theme): Tone {
+export function statusTone(status: ReportStatus, th: Theme): Tone {
   switch (status) {
     case "resolved":
       return { fg: th.colors.moss["700"], bg: th.colors.moss["50"] }
@@ -28,7 +28,7 @@ export function StatusBadge({ status, large = false }: { status: ReportStatus; l
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("report-detail")
-  const tone = toneFor(status, th)
+  const tone = statusTone(status, th)
   return (
     <View style={[styles.badge, large ? styles.badgeLarge : null, { backgroundColor: tone.bg }]}>
       <View style={[styles.dot, { backgroundColor: tone.fg }]} />

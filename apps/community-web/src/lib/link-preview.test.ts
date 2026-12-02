@@ -162,9 +162,12 @@ describe("previewForReport", () => {
     expect(metaTagsHtml(preview)).toContain("Underpass")
   })
 
-  it("falls back to the category label when the type is unknown", () => {
+  it("falls back to the category's kind when the type is unknown", () => {
     expect(previewForReport({ ...base, type: null }, ctx)?.title).toBe(
       "Graffiti in Los Angeles, CA on civfix",
+    )
+    expect(previewForReport({ ...base, type: null, category: "recycling" }, ctx)?.title).toBe(
+      "Overgrown vegetation in Los Angeles, CA on civfix",
     )
   })
 

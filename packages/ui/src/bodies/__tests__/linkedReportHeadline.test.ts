@@ -6,12 +6,11 @@ import { describe, expect, it } from "vitest"
 import { linkedReportHeadline } from "../linkedReportHeadline"
 
 describe("linkedReportHeadline", () => {
-  it("prints '<type>: <reference>' for the picker default", () => {
+  it("prints '<kind>: <reference>' for the picker default", () => {
     const out = linkedReportHeadline(
       { id: "550e8400-e29b-41d4-a716-446655440000", title: "Sofa", referenceCode: "DU-42-000001" },
       "reference",
       "Dump",
-      "Trash",
     )
     expect(out).toBe("Dump: DU-42-000001")
   })
@@ -21,7 +20,6 @@ describe("linkedReportHeadline", () => {
       { id: "550e8400", title: "Sofa", referenceCode: "  " },
       "reference",
       "Dump",
-      "Trash",
     )
     expect(out).toBe("Dump: 550e8400")
   })
@@ -31,14 +29,13 @@ describe("linkedReportHeadline", () => {
       { id: "550e8400", title: "  Sofa on the sidewalk " },
       "title",
       "Dump",
-      "Trash",
     )
     expect(out).toBe("Sofa on the sidewalk")
   })
 
-  it("falls back to the category label when the title is blank", () => {
-    expect(linkedReportHeadline({ id: "x", title: "   " }, "title", "Dump", "Trash")).toBe("Trash")
-    expect(linkedReportHeadline({ id: "x", title: null }, "title", "Dump", "Trash")).toBe("Trash")
-    expect(linkedReportHeadline({ id: "x" }, "title", "Dump", "Trash")).toBe("Trash")
+  it("falls back to the kind when the title is blank", () => {
+    expect(linkedReportHeadline({ id: "x", title: "   " }, "title", "Dump")).toBe("Dump")
+    expect(linkedReportHeadline({ id: "x", title: null }, "title", "Dump")).toBe("Dump")
+    expect(linkedReportHeadline({ id: "x" }, "title", "Dump")).toBe("Dump")
   })
 })

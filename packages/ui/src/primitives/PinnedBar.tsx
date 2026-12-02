@@ -7,13 +7,11 @@ import {
   webTransition,
   webHover,
   focusRingProps,
+  MIN_TOUCH_TARGET,
 } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
 import { excerptOf } from "./quoteStrip"
-
-const BAR_HEIGHT = 40
-const SEGMENT_CAP = 4
 
 export interface PinnedBarProps {
   pins: ChatMessageDTO[]
@@ -31,8 +29,10 @@ export function PinnedBar({ pins, activeIndex, onTap, onOpenList }: PinnedBarPro
   if (!active) return null
   const excerptBody = excerptOf(active.body ?? "")
   const excerpt = excerptBody || t("bubble.reply_media")
-  const segments = Math.min(pins.length, SEGMENT_CAP)
-  const highlighted = Math.min(index, segments - 1)
+  const label =
+    pins.length > 1
+      ? t("pins.bar_label_of", { index: index + 1, count: pins.length })
+      : t("pins.bar_label")
   return (
     <View style={styles.root}>
       <Pressable
@@ -44,27 +44,20 @@ export function PinnedBar({ pins, activeIndex, onTap, onOpenList }: PinnedBarPro
           styles.bar,
           webCursorPointer,
           webTransition,
-          webHover(state) ? styles.barHovered : null,
-          state.pressed ? styles.pressed : null,
+          webHover(state) || state.pressed ? styles.barActive : null,
         ]}
       >
-        <View
-          style={styles.segments}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {Array.from({ length: segments }, (_, i) => (
-            <View
-              key={i}
-              style={[styles.segment, i === highlighted ? styles.segmentActive : null]}
-            />
-          ))}
-        </View>
+        <Icon icon={iconMap.Pin} size={16} color={th.colors.textMuted} />
         <View style={styles.textCol}>
-          <Text style={styles.kicker} numberOfLines={1}>
-            {t("pins.bar_label")}
+          <Text
+            variant="caption"
+            color={th.colors.textMuted}
+            style={styles.kicker}
+            numberOfLines={1}
+          >
+            {label}
           </Text>
-          <Text style={styles.excerpt} numberOfLines={1}>
+          <Text variant="label" color={th.colors.text} style={styles.excerpt} numberOfLines={1}>
             {excerpt}
           </Text>
         </View>
@@ -74,17 +67,15 @@ export function PinnedBar({ pins, activeIndex, onTap, onOpenList }: PinnedBarPro
           onPress={onOpenList}
           accessibilityRole="button"
           accessibilityLabel={t("pins.a11y_open_list")}
-          hitSlop={6}
           {...focusRingProps}
           style={(state) => [
             styles.listBtn,
             webCursorPointer,
             webTransition,
-            webHover(state) ? styles.barHovered : null,
-            state.pressed ? styles.pressed : null,
+            webHover(state) || state.pressed ? styles.barActive : null,
           ]}
         >
-          <Icon icon={iconMap.List} size={18} color={th.colors.textMuted} />
+          <Icon icon={iconMap.List} size={20} color={th.colors.text} />
         </Pressable>
       ) : null}
     </View>
@@ -93,66 +84,42 @@ export function PinnedBar({ pins, activeIndex, onTap, onOpenList }: PinnedBarPro
 
 const useStyles = makeThemedStyles((t) => ({
   root: {
-    height: BAR_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: t.colors.bg,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.border,
-    paddingHorizontal: t.space["3"],
-    gap: t.space["2"],
+    paddingLeft: t.space["2"],
+    paddingRight: t.space["1"],
   },
   bar: {
     flex: 1,
     minWidth: 0,
-    height: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["2"],
+    paddingVertical: t.space["2"],
+    paddingHorizontal: t.space["2"],
+    borderRadius: t.radius.sm,
   },
-  barHovered: {
-    opacity: 0.85,
-  },
-  segments: {
-    width: 3,
-    alignSelf: "stretch",
-    marginVertical: 7,
-    justifyContent: "center",
-    gap: 2,
-  },
-  segment: {
-    flex: 1,
-    width: 3,
-    borderRadius: 1.5,
-    backgroundColor: t.colors.moss["100"],
-  },
-  segmentActive: {
-    backgroundColor: t.colors.brand.moss,
+  barActive: {
+    backgroundColor: t.colors.bgAlt,
   },
   textCol: {
     flex: 1,
     minWidth: 0,
-    justifyContent: "center",
   },
   kicker: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 11.5,
-    color: t.colors.brand.moss,
+    fontFamily: t.fontFamily.bodySemiBold,
   },
   excerpt: {
     fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
-    color: t.colors.textMuted,
-    marginTop: 1,
   },
   listBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    borderRadius: t.radius.pill,
     alignItems: "center",
     justifyContent: "center",
-  },
-  pressed: {
-    opacity: 0.6,
   },
 }))

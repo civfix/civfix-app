@@ -1,5 +1,4 @@
 import {
-  REPORT_CATEGORY_LABELS,
   REPORT_STATUS_LABELS,
   REPORT_TYPE_LABELS,
   type ReportCategory,
@@ -7,6 +6,7 @@ import {
   type ReportType,
 } from "@civfix/contract"
 import { formatEventInstant } from "@civfix/contract/datetime"
+import { reportKind } from "@civfix/ui/helpers/report-kind"
 
 import {
   APPLE_TOUCH_ICON_PATH,
@@ -190,10 +190,10 @@ export function previewForReport(
   if (input.visibility !== "public") return null
 
   const typeLabel = input.type ? REPORT_TYPE_LABELS[input.type as ReportType] : undefined
-  const categoryLabel = input.category
-    ? REPORT_CATEGORY_LABELS[input.category as ReportCategory]
+  const categoryKindLabel = input.category
+    ? REPORT_TYPE_LABELS[reportKind(input.category as ReportCategory)]
     : undefined
-  const kindLabel = typeLabel ?? categoryLabel ?? "Report"
+  const kindLabel = typeLabel ?? categoryKindLabel ?? "Report"
   const cityName = input.cityName ? oneLine(input.cityName) : ""
   const headline = cityName ? `${kindLabel} in ${cityName}` : kindLabel
 

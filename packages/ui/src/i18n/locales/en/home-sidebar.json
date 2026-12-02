@@ -2,8 +2,7 @@
   "search": {
     "placeholder": "Search events, people, places",
     "clear_a11y": "Clear search",
-    "no_matches": "No matches for \"{{query}}\".",
-    "no_results_title": "No results",
+    "no_matches": "No results match “{{query}}”",
     "error": "Search could not be reached. Check your connection and try again.",
     "retry": "Try again",
     "error_title": "Search unavailable",
@@ -11,7 +10,10 @@
     "announce": {
       "results_one": "{{count}} result",
       "results_other": "{{count}} results"
-    }
+    },
+    "no_results_body": "Search looks at report titles, events, streets and handles.",
+    "partial_error_title": "Some results couldn't load",
+    "clear": "Clear search"
   },
   "create": {
     "report": "Report an issue",

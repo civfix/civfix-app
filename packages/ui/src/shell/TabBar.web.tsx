@@ -1,8 +1,8 @@
-import { useContext, useEffect, useState } from "react"
+import { useContext, useState } from "react"
 import { View } from "react-native"
 import { SafeAreaInsetsContext } from "react-native-safe-area-context"
 import { space, useTheme, webStyle } from "../theme"
-import { useTabBarStore } from "./tabBarStore"
+import { useTabBarHeightPublisher } from "./tabBarStore"
 import { compactBottomChrome, dockBottomGap, tabPillTransition } from "./tabBarLogic"
 import { SearchHeader } from "./SearchHeader.web"
 import {
@@ -24,7 +24,7 @@ export function TabBar() {
   const th = useTheme()
   const { view, activeIndex, searchActive, onTab, onSearch } = useTabBarModel()
   const dockedSearch = useDockedSearchModel()
-  const setTabBarHeight = useTabBarStore((s) => s.setTabBarHeight)
+  const setTabBarHeight = useTabBarHeightPublisher()
 
   const [barW, setBarW] = useState(0)
   const tabW = barW / TAB_COUNT
@@ -38,8 +38,6 @@ export function TabBar() {
     opacity: visible ? 1 : 0,
     transition: tabPillTransition(prefersReducedMotion()),
   })
-
-  useEffect(() => () => setTabBarHeight(0), [setTabBarHeight])
 
   const insets = useContext(SafeAreaInsetsContext)
   const containerStyle = [

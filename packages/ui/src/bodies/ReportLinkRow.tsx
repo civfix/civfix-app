@@ -14,6 +14,7 @@ import {
 import { localReportThumb } from "./localReportThumbs"
 import { reportShortCode } from "./reportPicker/reportPickerModel"
 import { reportHitRowModel } from "./reportHitRowModel"
+import { reportKindLabelKey } from "../report/categoryLabel"
 
 const ROW_SKELETON_HEIGHT = 64
 
@@ -66,10 +67,12 @@ export function ReportLinkRow({
 
   const view = useMemo(() => {
     if (!card) return null
-    const categoryLabel = tEnums(`category.${card.category}`)
+    const kindLabel = tEnums(
+      reportKindLabelKey(card.category, "type" in card ? card.type : undefined),
+    )
     const { title, distance, subtitle } = reportHitRowModel({
       report: card,
-      categoryLabel,
+      kindLabel,
       viewer: center,
     })
     const code = reportShortCode(card)
@@ -78,8 +81,8 @@ export function ReportLinkRow({
       code,
       subtitle,
       a11yLabel: distance
-        ? tLinked("card.a11yLabelCode", { title, category: categoryLabel, code, distance })
-        : tLinked("card.a11yLabel", { title, category: categoryLabel }),
+        ? tLinked("card.a11yLabelCode", { title, category: kindLabel, code, distance })
+        : tLinked("card.a11yLabel", { title, category: kindLabel }),
     }
   }, [card, center, tEnums, tLinked])
 

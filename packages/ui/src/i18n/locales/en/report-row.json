@@ -1,6 +1,7 @@
 {
   "a11y": {
-    "row": "{{title}}, {{status}}"
+    "row": "{{title}}, {{status}}, {{kind}}",
+    "row_place": "{{title}}, {{status}}, {{kind}}, {{place}}"
   },
   "confirm_count_one": "{{count}} neighbor confirmed this",
   "confirm_count_other": "{{count}} neighbors confirmed this",

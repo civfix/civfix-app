@@ -1,6 +1,8 @@
 {
   "empty": {
     "title": "Sin reportes",
-    "body": "Este grupo no tiene reportes que mostrar."
-  }
+    "body": "Acerca el mapa o activa más capas."
+  },
+  "linked_heading_one": "{{count}} reporte vinculado",
+  "linked_heading_other": "{{count}} reportes vinculados"
 }

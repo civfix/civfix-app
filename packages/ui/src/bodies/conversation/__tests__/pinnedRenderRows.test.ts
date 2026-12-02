@@ -50,4 +50,15 @@ describe("pinnedRenderRows", () => {
     const [row] = pinnedRenderRows([pin("m1", "a")], null, true)
     expect(row?.type === "row" && row.item.mine).toBe(false)
   })
+
+  it("stamps each pin with its day and time", () => {
+    const [row] = pinnedRenderRows(
+      [pin("m1", "a")],
+      "me",
+      true,
+      { now: "2026-07-18", today: "Today", yesterday: "Yesterday", locale: "en-US" },
+      (day) => `${day}, at the pin's time`,
+    )
+    expect(row?.type === "row" && row.when).toBe("Today, at the pin's time")
+  })
 })

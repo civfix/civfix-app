@@ -19,6 +19,11 @@
     "clearAllA11y": "Clear all categories",
     "categoryPinsA11y": "{{category}} pins"
   },
+  "preview": {
+    "close": "Close preview",
+    "openHint": "Opens the full details",
+    "announce": "Preview: {{report}}. Select the preview card to open the full details."
+  },
   "actions": {
     "locate": "Recenter on my location",
     "notifications": "Notifications",

@@ -1,64 +1,60 @@
 import React, { useCallback } from "react"
 import { View, Pressable, StyleSheet } from "react-native"
-import type { ReportCategory, ReportStatus } from "@civfix/contract"
-import {
-  makeThemedStyles,
-  useTheme,
-  categoryColor,
-  focusRingProps,
-  webHover,
-  webTransition,
-} from "../theme"
-import { Text, Icon, iconMap } from "../typography"
-import { StatusBadge, MetaDot, FramedImage } from "../primitives"
+import type { ReportCategory, ReportStatus, ReportType } from "@civfix/contract"
+import { makeThemedStyles, focusRingProps, webHover, webTransition } from "../theme"
+import { Text } from "../typography"
+import { ReportMetaLine } from "../primitives"
+import { ReportMark } from "../map/ReportMark"
 import { useNavStore } from "../nav"
 import { useT } from "../i18n"
-import { SEARCH_RESULT_CARD_LAYOUT } from "./search/searchResultsModel"
+import { reportKindLabelKey } from "../report/categoryLabel"
+import { useReportA11yLabel } from "../report/reportA11yLabel"
+import { useListCardStyles } from "./listCard"
 
 export interface ReportRowViewProps {
   id: string
   category: ReportCategory
+  type?: ReportType | null | undefined
   status: ReportStatus
   title: string
   lat: number
   lng: number
-  thumbUrl?: string | null
-  subtitle?: string | null
-  when?: string | null
-  note?: string | null
-  divider?: boolean
-  card?: boolean
+  thumbUrl?: string | null | undefined
+  subtitle?: string | null | undefined
+  distance?: string | null | undefined
+  when?: string | null | undefined
+  divider?: boolean | undefined
+  frame?: "card" | "row" | undefined
   onPress?: () => void
 }
 
-function ReportPinDot({ category }: { category: ReportCategory }) {
-  const styles = useStyles()
-  const th = useTheme()
-  return (
-    <View style={[styles.pin, { backgroundColor: categoryColor(category, th.scheme) }]}>
-      <Icon icon={iconMap.MapPin} size={18} color={th.colors.onAccent} />
-    </View>
-  )
-}
-
+/**
+ * The one report face every report list draws: the photo or map pin mark, a title of up to two lines, the
+ * shared info line (status pill, kind, age), then the place. The pill sits under the title, not beside it,
+ * so a long title keeps its width.
+ */
 export const ReportRowView = React.memo(function ReportRowView({
   id,
   category,
+  type,
   status,
   title,
   lat,
   lng,
   thumbUrl,
   subtitle,
+  distance,
   when,
-  note,
   divider = true,
-  card = false,
+  frame = "card",
   onPress,
 }: ReportRowViewProps) {
   const styles = useStyles()
-  const th = useTheme()
+  const cardStyles = useListCardStyles()
   const { t } = useT("report-row")
+  const a11yLabel = useReportA11yLabel()
+  const kind = t(reportKindLabelKey(category, type))
+  const isCard = frame === "card"
   const pushDetail = useCallback(() => {
     useNavStore.getState().push({ kind: "pin", id, lat, lng })
   }, [id, lat, lng])
@@ -67,48 +63,36 @@ export const ReportRowView = React.memo(function ReportRowView({
     <Pressable
       onPress={onPress ?? pushDetail}
       accessibilityRole="button"
-      accessibilityLabel={t("a11y.row", { title, status: t(`enums:status.${status}`) })}
+      accessibilityLabel={a11yLabel({ title, status, kind, place: subtitle })}
       {...focusRingProps}
       style={(state) => [
         styles.row,
-        card ? styles.rowCard : divider ? styles.rowDivider : null,
+        isCard
+          ? [cardStyles.card, divider ? cardStyles.gap : null]
+          : divider
+            ? styles.divider
+            : null,
         webTransition,
-        webHover(state) ? (card ? styles.rowCardHovered : styles.rowHovered) : null,
-        state.pressed ? (card ? styles.rowCardPressed : styles.rowPressed) : null,
+        webHover(state) || state.pressed ? (isCard ? cardStyles.active : styles.active) : null,
       ]}
     >
-      {thumbUrl ? (
-        <FramedImage
-          source={{ uri: thumbUrl }}
-          style={styles.thumb}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
-        />
-      ) : (
-        <ReportPinDot category={category} />
-      )}
+      <ReportMark category={category} thumbUrl={thumbUrl} />
       <View style={styles.meta}>
-        <View style={styles.row1}>
-          <Text style={styles.title} numberOfLines={1}>
-            {title}
-          </Text>
-          <StatusBadge status={status} />
-        </View>
-        {subtitle ? (
-          <Text style={styles.addr} numberOfLines={1}>
-            {subtitle}
-          </Text>
-        ) : null}
-        {when ? (
-          <View style={styles.foot}>
-            <Text style={styles.when}>{when}</Text>
-            {note ? (
-              <>
-                <MetaDot color={th.colors.textSubtle} style={styles.sepDot} />
-                <Text style={styles.note} numberOfLines={1}>
-                  {note}
-                </Text>
-              </>
+        <Text variant="bodyStrong" numberOfLines={2}>
+          {title}
+        </Text>
+        <ReportMetaLine status={status} kind={kind} when={when} />
+        {subtitle || distance ? (
+          <View style={styles.placeLine}>
+            {subtitle ? (
+              <Text variant="label" numberOfLines={1} style={[styles.place, styles.placeShrink]}>
+                {subtitle}
+              </Text>
+            ) : null}
+            {distance ? (
+              <Text variant="label" numberOfLines={1} style={[styles.place, styles.distance]}>
+                {subtitle ? `\u00a0· ${distance}` : distance}
+              </Text>
             ) : null}
           </View>
         ) : null}
@@ -120,92 +104,37 @@ export const ReportRowView = React.memo(function ReportRowView({
 const useStyles = makeThemedStyles((t) => ({
   row: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: t.space["3"],
-    paddingVertical: t.space["3"] + 1,
+    minHeight: t.space["16"],
+    paddingVertical: t.space["3"],
   },
-  rowDivider: {
+  divider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: t.colors.border,
   },
-  rowPressed: {
-    backgroundColor: t.colors.bgAlt,
-  },
-  rowHovered: {
-    backgroundColor: t.colors.bgAlt,
-  },
-  rowCard: {
-    paddingHorizontal: t.space["3"],
-    borderRadius: SEARCH_RESULT_CARD_LAYOUT.radius,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
-  },
-  rowCardPressed: {
-    opacity: 0.65,
-  },
-  rowCardHovered: {
-    backgroundColor: t.colors.surfaceTint,
-    borderColor: t.colors.borderStrong,
-  },
-  pin: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    flexShrink: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  thumb: {
-    width: 36,
-    height: 36,
-    borderRadius: t.radius.sm,
-    flexShrink: 0,
+  active: {
     backgroundColor: t.colors.bgAlt,
   },
   meta: {
     flex: 1,
     minWidth: 0,
+    gap: t.space["1"],
   },
-  row1: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: t.space["2"],
-  },
-  title: {
-    flex: 1,
-    minWidth: 0,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 14.5,
-    color: t.colors.text,
-  },
-  addr: {
+  place: {
     fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["12"],
     color: t.colors.textMuted,
-    marginTop: 3,
   },
-  foot: {
+  placeLine: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginTop: 4,
+    minWidth: 0,
   },
-  when: {
-    flexShrink: 0,
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
-  },
-  sepDot: {
-    marginHorizontal: 0,
-  },
-  note: {
+  placeShrink: {
     flexShrink: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
+    minWidth: 0,
+  },
+  distance: {
+    flexShrink: 0,
+    fontVariant: ["tabular-nums"],
   },
 }))

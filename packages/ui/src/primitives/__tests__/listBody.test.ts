@@ -130,6 +130,18 @@ describe("ListBodyEmpty draws the list states one way", () => {
     expect(empty).toContain("icon={copies.empty.icon}")
   })
 
+  it("offers Try again from the error state when the list can be retried, and each state's own action", () => {
+    const error = empty.slice(
+      empty.indexOf('phase === "error"'),
+      empty.indexOf('phase === "noMatch"'),
+    )
+    expect(error).toMatch(
+      /copies\.error\.cta \?\?\s*\(onRetry \? \{ label: t\("try_again"\), onPress: onRetry, variant: "outline" \} : undefined\)/,
+    )
+    expect(empty).toContain("cta={copies.noMatch.cta}")
+    expect(empty).toContain("cta={copies.empty.cta}")
+  })
+
   it.each([
     "ConnectionsBody",
     "ReportsBody",

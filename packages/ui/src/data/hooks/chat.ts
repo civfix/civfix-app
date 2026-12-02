@@ -87,6 +87,7 @@ export interface UseChatResult {
   items: ChatItem[]
   isLoading: boolean
   isError: boolean
+  reload: () => void
   isNotFound: boolean
   isForbidden: boolean
   hasMore: boolean
@@ -342,6 +343,7 @@ export function useChat(
     items,
     isLoading: history.isLoading,
     isError: history.isError,
+    reload: () => void history.refetch(),
     isNotFound: isErrorCode(history.error, ErrorCode.NOT_FOUND),
     isForbidden: historyForbidden,
     hasMore: Boolean(history.hasNextPage),

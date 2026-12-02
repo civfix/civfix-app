@@ -59,5 +59,6 @@
     "unavailable": "Der QR-Code konnte nicht erstellt werden. Zeige stattdessen den Code darunter."
   },
   "caption_remaining_a11y_one": "Noch {{count}} Zeichen übrig",
-  "caption_remaining_a11y_other": "Noch {{count}} Zeichen übrig"
+  "caption_remaining_a11y_other": "Noch {{count}} Zeichen übrig",
+  "try_again": "Erneut versuchen"
 }

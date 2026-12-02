@@ -14,12 +14,7 @@ import { Platform } from "react-native"
 import { useNavStore } from "../nav"
 import { useSearchBarStore } from "./searchBarStore"
 import { isEditableTarget, shellKeyAction } from "./shellKeyModel"
-
-/**
- * Every modal surface (the auth dialog, the media lightbox, the web action menu) already carries this, so
- * one query tells the shell something above it owns Escape without a cross-package registry.
- */
-const MODAL_SELECTOR = '[aria-modal="true"]'
+import { webModalOpen } from "./webModal"
 
 export function useShellKeys(): void {
   useEffect(() => {
@@ -37,7 +32,7 @@ export function useShellKeys(): void {
         stackLength: nav.stack.length,
         chord: event.ctrlKey || event.metaKey || event.altKey,
         composing: event.isComposing,
-        modalOpen: document.querySelector(MODAL_SELECTOR) !== null,
+        modalOpen: webModalOpen(),
         activeKind: nav.active?.kind ?? null,
       })
       if (action === "none") return

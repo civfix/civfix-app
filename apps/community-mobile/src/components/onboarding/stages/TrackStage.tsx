@@ -241,7 +241,7 @@ export function TrackStage({ active, reduceMotion }: StageProps) {
             when={t("track.stage.row_when")}
             lat={DEMO_REPORT_LAT}
             lng={DEMO_REPORT_LNG}
-            card
+            divider={false}
             onPress={noop}
           />
         </Animated.View>

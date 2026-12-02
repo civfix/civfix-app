@@ -15,11 +15,17 @@ export const BubbleAttachments = React.memo(function BubbleAttachments({
   mine,
   onReportPhoto,
   onLongPress,
+  leadLabel,
 }: {
   attachments: readonly MediaDTO[] | null | undefined
   mine: boolean
   onReportPhoto?: ((mediaId: string) => void) | undefined
   onLongPress?: (() => void) | undefined
+  /**
+   * Said by the first attachment in place of its plain label, for a message with no text: there is no
+   * bubble to say who sent it and when.
+   */
+  leadLabel?: string | undefined
 }) {
   const styles = useBubbleStyles()
   const th = useTheme()
@@ -38,7 +44,7 @@ export const BubbleAttachments = React.memo(function BubbleAttachments({
               onLongPress={onLongPress}
               delayLongPress={BUBBLE_LONG_PRESS_MS}
               accessibilityRole="button"
-              accessibilityLabel={t("attachment.view")}
+              accessibilityLabel={i === 0 && leadLabel ? leadLabel : t("attachment.view")}
               {...focusRingProps}
               style={styles.attachmentTap}
             >
@@ -66,7 +72,7 @@ export const BubbleAttachments = React.memo(function BubbleAttachments({
                   state.pressed ? styles.pressed : null,
                 ]}
               >
-                <Icon icon={iconMap.Flag} size={13} color={th.colors.onScrim} />
+                <Icon icon={iconMap.Flag} size={16} color={th.colors.onScrim} />
               </Pressable>
             ) : null}
           </View>

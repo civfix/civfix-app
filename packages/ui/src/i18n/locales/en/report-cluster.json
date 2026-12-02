@@ -1,6 +1,8 @@
 {
   "empty": {
     "title": "No reports",
-    "body": "This group has no reports to show."
-  }
+    "body": "Zoom in or turn on more layers."
+  },
+  "linked_heading_one": "{{count}} linked report",
+  "linked_heading_other": "{{count}} linked reports"
 }

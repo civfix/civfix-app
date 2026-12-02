@@ -26,7 +26,11 @@
     "loading_more": "Cargando...",
     "load_more_a11y": "Cargar más eventos pasados",
     "load_more_error": "No se pudieron cargar más eventos.",
-    "load_more_retry": "Reintentar"
+    "load_more_retry": "Reintentar",
+    "role_hosting": "Organiza",
+    "role_going": "Asistirá",
+    "role_hosted": "Organizó",
+    "role_went": "Asistió"
   },
   "tabs": {
     "posts": "Posts",
@@ -47,8 +51,7 @@
     "see_all": "Ver los {{count}} reportes",
     "see_all_a11y": "Ver todos los reportes",
     "row_untitled": "Reporte comunitario",
-    "row_location_pending": "Ubicación pendiente",
-    "row_a11y": "{{title}}, {{status}}"
+    "row_location_pending": "Ubicación pendiente"
   },
   "posts": {
     "section": "Publicaciones",

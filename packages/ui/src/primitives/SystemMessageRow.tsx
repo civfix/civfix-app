@@ -1,5 +1,5 @@
 import React from "react"
-import { View, StyleSheet } from "react-native"
+import { View } from "react-native"
 import type { ChatMessageDTO, ReportStatus } from "@civfix/contract"
 import type { TFunction } from "i18next"
 import { makeThemedStyles, useTheme } from "../theme"
@@ -28,6 +28,7 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("report-detail")
+  const { t: tc } = useT("conversation")
   const sys = message.system ?? null
   const status = (sys?.status ?? "") as ReportStatus
   const visibility = visibilityKindOf(sys?.kind)
@@ -38,12 +39,14 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({
       <View style={styles.row} accessibilityRole="text">
         <View style={styles.reply}>
           <View style={styles.replyHead}>
-            <Icon icon={iconMap[NODE_GLYPH.forwarded]} size={12} color={replyColor} />
-            <Text style={[styles.text, { color: replyColor }]}>
+            <Icon icon={iconMap[NODE_GLYPH.forwarded]} size={16} color={replyColor} />
+            <Text variant="caption" style={[styles.text, { color: replyColor }]}>
               {t("timeline.reply_from_city")}
             </Text>
           </View>
-          <Text style={styles.replyBody}>{replyBody}</Text>
+          <Text variant="label" style={styles.replyBody}>
+            {replyBody}
+          </Text>
         </View>
       </View>
     )
@@ -52,45 +55,29 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({
   const label = systemRowLabel(t, visibility, sys, status)
   const color = nodeColor(nodeKind, th.scheme)
   if (!label) return null
+  const line = sys?.status && !visibility ? tc("system.status_line", { status: label }) : label
   return (
     <View style={styles.row} accessibilityRole="text">
-      <View style={styles.pill}>
-        <Icon icon={iconMap[NODE_GLYPH[nodeKind]]} size={12} color={color} />
-        <Text style={[styles.text, { color }]} numberOfLines={2}>
-          {label}
-        </Text>
-      </View>
+      <Text variant="caption" style={[styles.text, { color }]} numberOfLines={2}>
+        {line}
+      </Text>
     </View>
   )
 })
 
 const useStyles = makeThemedStyles((t) => ({
   row: { alignSelf: "center", marginVertical: t.space["2"], maxWidth: "88%" },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: t.space["3"],
-    paddingVertical: 5,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.bgAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-  },
-  text: { fontFamily: t.fontFamily.bodySemiBold, fontSize: 11.5, textAlign: "center" },
+  text: { fontFamily: t.fontFamily.bodySemiBold, textAlign: "center" },
   reply: {
     gap: t.space["1"],
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
     borderRadius: t.radius.md,
     backgroundColor: t.colors.bgAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
   },
-  replyHead: { flexDirection: "row", alignItems: "center", gap: 6 },
+  replyHead: { flexDirection: "row", alignItems: "center", gap: t.space["2"] },
   replyBody: {
     fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["13"],
     color: t.colors.text,
   },
 }))
