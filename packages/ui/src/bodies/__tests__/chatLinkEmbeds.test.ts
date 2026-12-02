@@ -52,7 +52,9 @@ describe("a civfix link in a message becomes a card inside the bubble", () => {
 
   it("drops the duplicated raw url when the message is nothing but that one link", () => {
     expect(BUBBLE).toContain("const showBodyText = !embedPlan.linkOnly")
-    expect(BUBBLE).toMatch(/\) : showBodyText \? \(\s*<Text style=\{\[styles\.bubbleBody/)
+    expect(BUBBLE).toMatch(
+      /\) : showBodyText \? \(\s*<Text\s+variant="body"\s+style=\{\[\s*styles\.bubbleBody/,
+    )
     expect(BUBBLE).toContain("linkOnly={embedPlan.linkOnly}")
   })
 
@@ -129,7 +131,19 @@ describe("the embed states never break the bubble", () => {
     expect(EMBEDS).toMatch(
       /if \(data !== undefined\) return <>\{render\(data\)\}<\/>\s*if \(query\.isLoading\) return <EmbedSkeleton kind=\{props\.link\.kind\} \/>\s*return <EmbedFallback/,
     )
-    expect(EMBEDS).toMatch(/function EmbedFallback[\s\S]*?if \(!linkOnly\) return null/)
+    expect(EMBEDS).not.toMatch(/function EmbedFallback[\s\S]*?if \(!linkOnly\) return null/)
+    expect(EMBEDS).toMatch(/function EmbedFallback[\s\S]*?\{link\.url\}/)
+  })
+
+  it("keeps a link the text dropped for its card reachable when the card cannot load", () => {
+    expect(BUBBLE).toContain("const embeddedUrls = new Set(embedPlan.refs.map((ref) => ref.url))")
+    expect(BUBBLE).toContain("embedded: embeddedUrls,")
+    const fallback = EMBEDS.slice(
+      EMBEDS.indexOf("function EmbedFallback("),
+      EMBEDS.indexOf("function EmbedShell"),
+    )
+    expect(fallback).not.toContain("linkOnly")
+    expect(fallback).toContain('accessibilityRole="link"')
   })
 
   it("takes the reserved report and event heights from the list cards those embeds actually render", () => {
@@ -263,9 +277,10 @@ describe("a link-only message is drawn as its card, never as a tinted bubble fra
       /card: \{[^}]*borderWidth: StyleSheet\.hairlineWidth,\s*borderColor: t\.colors\.border,\s*backgroundColor: t\.colors\.surface,/,
     )
     expect(EMBEDS).toMatch(
-      /cardHovered: \{\s*borderColor: t\.colors\.borderStrong,\s*backgroundColor: t\.colors\.surfaceTint,\s*\}/,
+      /cardHovered: \{\s*borderColor: t\.colors\.borderStrong,\s*backgroundColor: t\.colors\.bgAlt,\s*\}/,
     )
     expect(EMBEDS).not.toMatch(/bloom|danger|accent|brand\./)
+    expect(EMBEDS).not.toMatch(/card: \{[^}]*shadows/)
   })
 })
 
@@ -283,7 +298,9 @@ describe("an optimistic send is drawn by the same tree the ack will confirm, so 
   })
 
   it("tints only a real bubble on failure; a bare card keeps the neutral surface", () => {
-    expect(BUBBLE).toContain("const bubbleTint = failed && !bare ? styles.bubbleFailed : null")
+    expect(BUBBLE).toMatch(
+      /const bubbleTint =\s*failed && !bare \? styles\.bubbleFailed : editing && !bare \? styles\.bubbleEditing : null/,
+    )
     expect(BUBBLE).not.toMatch(/failed \? styles\.bubbleFailed/)
   })
 
@@ -295,7 +312,7 @@ describe("an optimistic send is drawn by the same tree the ack will confirm, so 
     )
     expect(attachmentsAt).toBeGreaterThan(0)
     expect(statusAt).toBeGreaterThan(attachmentsAt)
-    expect(content).toContain("{(groupEnd || edited) && !inFlight ? (")
+    expect(content).toContain("{(pinnedOnlyView || edited) && !inFlight ? (")
     const status = BUBBLE.slice(
       BUBBLE.indexOf("function SendStatusLine("),
       BUBBLE.indexOf("export interface BubbleProps"),

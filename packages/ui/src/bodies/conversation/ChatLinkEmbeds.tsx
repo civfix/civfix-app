@@ -85,9 +85,9 @@ function EmbedSkeleton({ kind }: { kind: CivfixLinkKind }) {
   )
 }
 
-function EmbedFallback({ link, linkOnly, linkStyle, onOpen }: EmbedCardProps) {
+// The bubble's text drops every URL it embeds, so a card that cannot load falls back to the plain link.
+function EmbedFallback({ link, linkStyle, onOpen }: EmbedCardProps) {
   const styles = useStyles()
-  if (!linkOnly) return null
   return (
     <Text
       style={[styles.fallbackLink, linkStyle]}
@@ -271,7 +271,7 @@ function PostEmbedCard({
       {media.length > 0 ? (
         <PostMediaGrid
           media={media}
-          radius={th.radius.md}
+          radius={th.radius.sm}
           maxHeight={POST_EMBED_MEDIA_MAX_HEIGHT}
         />
       ) : null}
@@ -508,9 +508,6 @@ const useStyles = makeThemedStyles((t) => ({
     width: "100%",
   },
   fallbackLink: {
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
     textDecorationLine: "underline",
   },
   card: {
@@ -520,11 +517,10 @@ const useStyles = makeThemedStyles((t) => ({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
-    ...t.shadows.s1,
   },
   cardHovered: {
     borderColor: t.colors.borderStrong,
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.bgAlt,
   },
   pressed: {
     opacity: 0.92,
@@ -538,7 +534,7 @@ const useStyles = makeThemedStyles((t) => ({
   identityRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"] + 2,
+    gap: t.space["3"],
   },
   identityCol: {
     flex: 1,
@@ -550,8 +546,6 @@ const useStyles = makeThemedStyles((t) => ({
   },
   name: {
     flexShrink: 1,
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
     color: t.colors.text,
   },
   meta: {
@@ -565,7 +559,6 @@ const useStyles = makeThemedStyles((t) => ({
     flexShrink: 0,
   },
   body: {
-    fontSize: t.fontSize["14"],
-    lineHeight: 19,
+    lineHeight: 21,
   },
 }))

@@ -1,7 +1,6 @@
 {
   "header": {
     "back": "Zurück",
-    "view_members": "Mitglieder",
     "more_options": "Mehr",
     "crew_chat": "Gruppen-Chat",
     "direct_message": "Direktnachricht",
@@ -9,11 +8,15 @@
     "members_other": "{{count}} Mitglieder",
     "members_with_online_one": "{{count}} Mitglied · {{online}} online",
     "members_with_online_other": "{{count}} Mitglieder · {{online}} online",
-    "crew_chat_with_online": "Gruppen-Chat · {{online}} online",
     "online": "Online",
     "report_chat": "Meldungs-Chat",
     "group_chat": "Gruppen-Chat",
-    "open_group_info": "Gruppeninfo öffnen"
+    "subscribers_one": "{{count}} Abonnent",
+    "subscribers_other": "{{count}} Abonnenten",
+    "event_when": "{{day}}, {{date}}, {{time}}",
+    "open_profile_a11y": "{{name}}, Profil öffnen",
+    "open_group_info_a11y": "{{name}}, Gruppeninfo öffnen",
+    "open_chat_info_a11y": "{{name}}, Chat-Info öffnen"
   },
   "typing": {
     "indicator": "Tippt",
@@ -51,7 +54,7 @@
     "failed_retry": "Fehler · tippen zum Wiederholen",
     "sending": "Wird gesendet",
     "attachment_processing": "Anhang wird verarbeitet…",
-    "edited": "(bearbeitet)",
+    "edited": "Bearbeitet",
     "retry_sending": "Erneut senden",
     "message_actions": "Nachrichtenoptionen",
     "link_failed": "Link konnte nicht geöffnet werden",
@@ -59,7 +62,10 @@
     "reply_deleted": "Nachricht gelöscht",
     "reply_media": "Foto",
     "reply_unknown_author": "Gelöschtes Konto",
-    "reply_quote_a11y": "Antwort auf {{name}}: {{excerpt}}"
+    "reply_quote_a11y": "Antwort auf {{name}}: {{excerpt}}",
+    "you": "Du",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "Vorschau wird geladen",
@@ -101,14 +107,17 @@
     "block": "Blockieren"
   },
   "list": {
-    "loading": "Lädt...",
     "error_title": "Chat konnte nicht geladen werden",
     "error_body": "civfix ist nicht erreichbar. Nachrichten werden gespeichert und zugestellt, sobald du wieder online bist.",
     "empty_title": "Sag Hallo",
-    "empty_body_group": "Hier beginnt euer Gruppen-Chat. Teilt Pläne, Ausrüstung und Updates.",
+    "empty_body_group": "Nachrichten hier gehen an alle in der Gruppe.",
     "empty_body_dm": "Hier beginnt eure Unterhaltung. Schreib einfach Hallo.",
     "new_messages": "Neue Nachrichten",
-    "jump_to_newest": "Zu neuen Nachrichten"
+    "jump_to_newest": "Zu neuen Nachrichten",
+    "day_time": "{{day}}, {{time}}",
+    "empty_body_event": "Nachrichten hier gehen an alle, die zu diesem Event kommen.",
+    "empty_body_report": "Nachrichten hier gehen an alle im Chat dieser Meldung.",
+    "retry": "Erneut versuchen"
   },
   "jump": {
     "back_to_latest": "Zurück zum Neuesten",
@@ -130,7 +139,8 @@
     "save_error": "Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "reply_title": "Antwort an {{name}}",
     "cancel_reply": "Antwort abbrechen",
-    "edit_unavailable": "Diese Nachricht ist nicht mehr verfügbar."
+    "edit_unavailable": "Diese Nachricht ist nicht mehr verfügbar.",
+    "editing": "Bearbeiten"
   },
   "report": {
     "subject_message": "diese Nachricht",
@@ -159,12 +169,18 @@
     "action_failed": "Anheften konnte nicht aktualisiert werden. Versuche es erneut.",
     "view_title": "Angeheftete Nachrichten",
     "empty": "Keine angehefteten Nachrichten",
-    "jump": "Zur Nachricht"
+    "jump": "Zur Nachricht",
+    "empty_body": "Angeheftete Nachrichten erscheinen hier.",
+    "bar_label_of": "Angeheftet {{index}} von {{count}}"
   },
   "channel": {
     "join": "Kanal beitreten",
     "mute": "Stummschalten",
     "unmute": "Stummschaltung aufheben",
-    "read_only": "Nur Admins können posten"
+    "read_only": "Nur Admins können posten",
+    "join_prompt": "Tritt bei, um die Beiträge dieses Kanals zu bekommen."
+  },
+  "system": {
+    "status_line": "Status: {{status}}"
   }
 }

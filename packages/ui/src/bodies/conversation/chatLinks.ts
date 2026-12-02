@@ -200,3 +200,17 @@ export function tokenizeChatBody(
   if (out.length === 0) out.push({ kind: "text", text: body })
   return out
 }
+
+/**
+ * Drops the links already drawn as an embed under the text, and the whitespace they leave at the end
+ * ("on our route: <url>" reads "on our route:"): the card is the link, so the raw URL is not repeated.
+ */
+export function trimAroundEmbeds(
+  tokens: readonly ChatBodyToken[],
+  embedded: ReadonlySet<string>,
+): ChatBodyToken[] {
+  const kept = tokens.filter((token) => !(token.kind === "link" && embedded.has(token.text)))
+  const last = kept.at(-1)
+  if (last?.kind === "text") kept[kept.length - 1] = { ...last, text: last.text.trimEnd() }
+  return kept
+}

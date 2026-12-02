@@ -226,6 +226,8 @@ export function PollBubble({ poll, mine, onVote, disabled = false }: PollBubbleP
 const ON_BLOOM_SUBTLE_ALPHA = 0.78
 const ON_BLOOM_BAR_ALPHA = 0.24
 
+const ACCENT_BAR_ALPHA = 0.16
+
 const useStyles = makeThemedStyles((t) => ({
   root: {
     minWidth: 200,
@@ -288,11 +290,12 @@ const useStyles = makeThemedStyles((t) => ({
     right: undefined,
     borderRadius: t.radius.lg,
   },
+  // The result bar is the accent at low alpha: a neutral fill vanishes on the option's surface, in dark most.
   barTheirs: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: alpha(t.colors.accent, ACCENT_BAR_ALPHA),
   },
   barTheirsSelected: {
-    backgroundColor: t.colors.bloom["50"],
+    backgroundColor: alpha(t.colors.accent, ACCENT_BAR_ALPHA),
   },
   barMine: {
     backgroundColor: alpha(t.colors.onAccent, ON_BLOOM_BAR_ALPHA),

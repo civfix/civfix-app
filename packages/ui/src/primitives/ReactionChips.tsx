@@ -76,24 +76,24 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     flexWrap: "wrap",
     gap: t.space["1"],
-    marginTop: 6,
+    marginTop: t.space["1"],
   },
   chip: {
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["1"],
-    paddingHorizontal: 7,
+    paddingHorizontal: t.space["2"],
     height: 22,
     borderRadius: t.radius.pill,
   },
   chipTheirs: {
-    backgroundColor: t.colors.surfaceTint,
+    backgroundColor: t.colors.bgAlt,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.colors.border,
   },
   chipTheirsSelected: {
-    backgroundColor: t.colors.bloom["50"],
-    borderColor: t.colors.bloom["700"],
+    backgroundColor: t.colors.bgAlt,
+    borderColor: t.colors.accent,
   },
   chipMine: {
     backgroundColor: alpha(t.colors.onAccent, ON_BLOOM_CHIP_BG_ALPHA),
@@ -107,14 +107,14 @@ const useStyles = makeThemedStyles((t) => ({
   },
   count: {
     fontFamily: t.fontFamily.bodySemiBold,
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: t.fontSize["12"],
+    lineHeight: 15,
   },
   countTheirs: {
     color: t.colors.textMuted,
   },
   countTheirsSelected: {
-    color: t.colors.bloom["700"],
+    color: t.colors.accentText,
   },
   countMine: {
     color: t.colors.onAccent,

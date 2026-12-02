@@ -87,6 +87,8 @@ export interface UseChatResult {
   items: ChatItem[]
   isLoading: boolean
   isError: boolean
+  /** Refetches the history after a failed first load (the error state's Try again). */
+  reload: () => void
   isNotFound: boolean
   isForbidden: boolean
   hasMore: boolean
@@ -342,6 +344,7 @@ export function useChat(
     items,
     isLoading: history.isLoading,
     isError: history.isError,
+    reload: () => void history.refetch(),
     isNotFound: isErrorCode(history.error, ErrorCode.NOT_FOUND),
     isForbidden: historyForbidden,
     hasMore: Boolean(history.hasNextPage),

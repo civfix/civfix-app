@@ -1,12 +1,11 @@
 import { Platform, StyleSheet } from "react-native"
 import { makeThemedStyles, wash } from "../../theme"
-import { pillButton } from "./styleParts"
 
 export const useTranscriptStyles = makeThemedStyles((t) => {
   const statusRow = {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     paddingHorizontal: t.space["4"],
     paddingBottom: t.space["1"],
   } as const
@@ -15,24 +14,8 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
     flex: { flex: 1 },
     center: {
       flexGrow: 1,
-      alignItems: "center",
       justifyContent: "center",
-      paddingHorizontal: t.space["8"],
     },
-    emptyIcon: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
-      backgroundColor: t.colors.bgAlt,
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: t.space["4"],
-    },
-    emptyIconMoss: {
-      backgroundColor: t.colors.moss["50"],
-    },
-    emptyTitle: { textAlign: "center", marginBottom: t.space["2"] },
-    emptyBody: { textAlign: "center", lineHeight: 20, maxWidth: 300 },
 
     headerHost: {
       backgroundColor: t.colors.bg,
@@ -75,9 +58,9 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
       alignItems: "center",
       gap: t.space["1"],
       paddingHorizontal: t.space["3"],
-      paddingVertical: t.space["2"] - 2,
+      paddingVertical: t.space["2"],
       borderRadius: t.radius.pill,
-      backgroundColor: t.colors.brand.bloom,
+      backgroundColor: t.colors.accent,
       ...t.shadows.pin,
     },
     newPillText: {
@@ -96,28 +79,18 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
       flex: 1,
     },
 
+    // Takes the composer's place, on the composer's ground, until the viewer joins.
     joinBanner: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
       gap: t.space["3"],
       paddingHorizontal: t.space["4"],
       paddingVertical: t.space["3"],
-      backgroundColor: t.colors.moss["50"],
+      backgroundColor: t.colors.bg,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: t.colors.border,
     },
-    joinBannerText: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 },
-    joinBannerLabel: { flex: 1 },
-    joinBannerBtn: {
-      ...pillButton(t),
-      backgroundColor: t.colors.brand.moss,
-    },
-    joinBannerBtnText: {
-      fontFamily: t.fontFamily.bodyBold,
-      fontSize: t.fontSize["13"],
-      color: t.colors.onAccent,
-    },
+    joinBannerLabel: { flex: 1, minWidth: 0, fontFamily: t.fontFamily.bodyRegular },
     pressed: {
       opacity: 0.85,
     },

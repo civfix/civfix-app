@@ -3,9 +3,16 @@ import { View, Pressable, StyleSheet, Platform, Animated } from "react-native"
 import type { PressableStateCallbackType, ViewStyle } from "react-native"
 import type { ChatItem } from "../../helpers"
 import type { ChatMessageDTO, MediaDTO, UserMentionDTO, ReactionEmoji } from "@civfix/contract"
-import { domProps, useTheme, focusRingProps, pointerEventStyles } from "../../theme"
+import {
+  domProps,
+  useTheme,
+  focusRingProps,
+  pointerEventStyles,
+  webBreakAnywhere,
+} from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
 import {
+  Avatar,
   ReactionChips,
   ReplyQuote,
   useDoubleTap,
@@ -17,23 +24,24 @@ import {
 import { withTextOffsets } from "../../primitives/listKeys"
 import { useClipboard, useOpenExternal, useOpenInternalHref } from "../../capabilities"
 import { announce } from "../../announce"
-import { useLocale, useT } from "../../i18n"
+import { useT } from "../../i18n"
 import { buildMessageActions, isBlockableAuthor } from "../messageActions"
-import { clockTime } from "../relativeTime"
+import { useDayTimeStamp } from "../useDayTimeStamp"
 import {
   appLinkOrigins,
   mentionLookup,
   tokenizeChatBody,
+  trimAroundEmbeds,
   type ChatBodyToken,
   type ChatLinkTarget,
 } from "./chatLinks"
 import { planChatEmbeds, type CivfixLinkRef } from "./civfixLinks"
 import { ChatLinkEmbeds } from "./ChatLinkEmbeds"
-import { BUBBLE_LONG_PRESS_MS, FLASH_DURATION_MS, senderNameColor } from "./conversationModel"
+import { BUBBLE_LONG_PRESS_MS, FLASH_DURATION_MS } from "./conversationModel"
 import { BubbleAttachments } from "./BubbleAttachments"
 import { BubbleMenus } from "./BubbleMenus"
 import { useBubbleContextMenu } from "./useBubbleContextMenu"
-import { useBubbleStyles } from "./bubbleStyles"
+import { RUN_AVATAR_SIZE, useBubbleStyles } from "./bubbleStyles"
 
 const FLASH_IN_MS = 200
 
@@ -56,6 +64,8 @@ interface RenderChatBodyInput {
   linkOrigins: readonly string[]
   onOpenPerson: (target: { id: string; handle?: string | null }) => void
   onOpenLink: (target: ChatLinkTarget) => void
+  /** The URLs already drawn as an embed under the text. */
+  embedded?: ReadonlySet<string>
 }
 
 function chatBodyTokens({
@@ -72,20 +82,16 @@ function chatBodyTokens({
 
 function renderChatTokens(
   tokens: readonly ChatBodyToken[],
-  { body, tintStyle, onOpenPerson, onOpenLink }: RenderChatBodyInput,
+  { body, tintStyle, onOpenPerson, onOpenLink, embedded }: RenderChatBodyInput,
 ): React.ReactNode {
   if (tokens.length === 1 && tokens[0]?.kind === "text") return body
-  return withTextOffsets(tokens).map((token) => {
+  const shown = embedded && embedded.size > 0 ? trimAroundEmbeds(tokens, embedded) : tokens
+  return withTextOffsets(shown).map((token) => {
     if (token.kind === "text") return token.text
     if (token.kind === "mention") {
       const userId = token.userId
-      if (userId === null) {
-        return (
-          <Text key={token.offset} style={tintStyle}>
-            {token.text}
-          </Text>
-        )
-      }
+      // An @name that resolves to nobody is plain text: underlining it would promise a profile.
+      if (userId === null) return token.text
       return (
         <Text
           key={token.offset}
@@ -160,14 +166,14 @@ function SendStatusLine({ failed, onRetry }: { failed: boolean; onRetry: () => v
         {...focusRingProps}
         style={styles.statusLine}
       >
-        <Icon icon={iconMap.RefreshCw} size={11} color={th.colors.bloom["600"]} />
+        <Icon icon={iconMap.RefreshCw} size={16} color={th.colors.dangerInk} />
         <Text style={[styles.timeText, styles.failedText]}>{t("bubble.failed_retry")}</Text>
       </Pressable>
     )
   }
   return (
     <View style={styles.statusLine}>
-      <Icon icon={iconMap.Clock} size={11} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Clock} size={16} color={th.colors.textSubtle} />
       <Text style={styles.timeText}>{t("bubble.sending")}</Text>
     </View>
   )
@@ -208,6 +214,8 @@ export interface BubbleProps {
   jumpLoading?: boolean
   pinnedOnlyView?: boolean
   onJumpFromPinned?: (messageId: string) => void
+  /** The message the composer is editing: it is ringed, so "Editing · …" has a visible target. */
+  editing?: boolean
 }
 
 function bubblePropsEqual(prev: BubbleProps, next: BubbleProps): boolean {
@@ -239,14 +247,10 @@ function SenderName({
   onOpenPerson: BubbleProps["onOpenPerson"]
 }) {
   const styles = useBubbleStyles()
-  const th = useTheme()
   const name = (
     <Text
-      style={[
-        styles.who,
-        from.official ? styles.whoBadged : null,
-        { color: senderNameColor(from.id, th.scheme) },
-      ]}
+      variant="caption"
+      style={[styles.who, from.official ? styles.whoBadged : null]}
       numberOfLines={1}
       onPress={from.deleted ? undefined : () => onOpenPerson(from)}
       accessibilityRole={from.deleted ? undefined : "button"}
@@ -264,13 +268,47 @@ function SenderName({
   )
 }
 
+/**
+ * In a room with several people, the sender's face sits beside their last message of a run, so who said
+ * what reads at a glance without a colour per sender. Every message of the run keeps the slot, so the run
+ * lines up.
+ */
+function RunAvatarFrame({
+  from,
+  showAvatar,
+  children,
+}: {
+  from: ChatMessageDTO["from"]
+  showAvatar: boolean
+  children: React.ReactNode
+}) {
+  const styles = useBubbleStyles()
+  return (
+    <View style={styles.withAvatar}>
+      <View style={styles.avatarSlot}>
+        {showAvatar && from ? (
+          <Avatar
+            name={from.name}
+            seed={from.id}
+            photoUrl={from.avatarUrl ?? null}
+            gradient={from.avatar ?? null}
+            size={RUN_AVATAR_SIZE}
+            decorative
+          />
+        ) : null}
+      </View>
+      <View style={styles.withAvatarBody}>{children}</View>
+    </View>
+  )
+}
+
 function TombstonePill() {
   const styles = useBubbleStyles()
   const th = useTheme()
   const { t } = useT("conversation")
   return (
     <View style={styles.mutedPill}>
-      <Icon icon={iconMap.Ban} size={13} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Ban} size={16} color={th.colors.textSubtle} />
       <Text style={styles.mutedPillText}>{t("bubble.removed")}</Text>
     </View>
   )
@@ -282,7 +320,7 @@ function ProcessingPill() {
   const { t } = useT("conversation")
   return (
     <View style={styles.mutedPill}>
-      <Icon icon={iconMap.Image} size={13} color={th.colors.textSubtle} />
+      <Icon icon={iconMap.Image} size={16} color={th.colors.textSubtle} />
       <Text style={styles.mutedPillText}>{t("bubble.attachment_processing")}</Text>
     </View>
   )
@@ -321,7 +359,7 @@ function BubbleHoverActions({
             state.pressed ? styles.pressed : null,
           ]}
         >
-          <Icon icon={iconMap.SmilePlus} size={14} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.SmilePlus} size={16} color={th.colors.textSubtle} />
         </Pressable>
       ) : null}
       <Pressable
@@ -339,7 +377,7 @@ function BubbleHoverActions({
           state.pressed ? styles.pressed : null,
         ]}
       >
-        <Icon icon={iconMap.Ellipsis} size={15} color={th.colors.textSubtle} />
+        <Icon icon={iconMap.Ellipsis} size={16} color={th.colors.textSubtle} />
       </Pressable>
     </>
   )
@@ -376,14 +414,17 @@ export const Bubble = React.memo(function Bubble({
   jumpLoading = false,
   pinnedOnlyView = false,
   onJumpFromPinned,
+  editing = false,
 }: BubbleProps) {
   const styles = useBubbleStyles()
   const th = useTheme()
   const { t } = useT("conversation")
   const { t: td } = useT("discussion")
-  const { locale } = useLocale()
   const { message, mine, pending, failed } = item
   const body = message.body ?? ""
+  const stamp = useDayTimeStamp()
+  const when = stamp(message.createdAt)
+  const speaker = mine ? t("bubble.you") : (message.from?.name ?? t("bubble.reply_unknown_author"))
   const edited = Boolean(message.editedAt)
   useEffect(() => {
     if (failed) announce(t("bubble.announce_failed"))
@@ -450,18 +491,27 @@ export const Bubble = React.memo(function Bubble({
     onTrigger: () => onReply(message),
   })
 
+  const from = message.from
+  const withAvatar = isGroup && !mine && !pinnedOnlyView && message.kind !== "system"
+
   if (removed && !(mine && (pending || failed))) {
+    const tombstone = <TombstonePill />
     return (
       <View
         style={[styles.bubbleWrap, mine ? styles.bubbleWrapMine : styles.bubbleWrapTheirs, wrapGap]}
       >
-        <TombstonePill />
+        {withAvatar ? (
+          <RunAvatarFrame from={from} showAvatar={groupEnd}>
+            {tombstone}
+          </RunAvatarFrame>
+        ) : (
+          tombstone
+        )}
         {flash ? <FlashOverlay mine={false} shape="rounded" /> : null}
       </View>
     )
   }
 
-  const from = message.from
   const poll = message.kind === "poll" ? (message.poll ?? null) : null
   const isPoll = poll != null
   const descriptors = buildMessageActions({
@@ -494,6 +544,7 @@ export const Bubble = React.memo(function Bubble({
   const bubbleChrome = bare ? styles.bubbleBare : mine ? styles.bubbleMine : styles.bubbleTheirs
   const rowFit = bare ? null : mine ? styles.bubbleRowFitMine : styles.bubbleRowFit
   const bubbleFit = bare ? null : styles.bubbleInRow
+  const embeddedUrls = new Set(embedPlan.refs.map((ref) => ref.url))
   const bodyContent = renderChatTokens(bodyTokens, {
     body,
     mentions: message.mentions,
@@ -501,6 +552,7 @@ export const Bubble = React.memo(function Bubble({
     linkOrigins,
     onOpenPerson,
     onOpenLink,
+    embedded: embeddedUrls,
   })
   const showBodyText = !embedPlan.linkOnly
   const atts = message.attachments ?? NO_ATTACHMENTS
@@ -514,7 +566,8 @@ export const Bubble = React.memo(function Bubble({
   const toggleReaction = (emoji: ReactionEmoji) => onToggleReaction(message.id, emoji)
 
   const inFlight = mine && (pending || failed)
-  const bubbleTint = failed && !bare ? styles.bubbleFailed : null
+  const bubbleTint =
+    failed && !bare ? styles.bubbleFailed : editing && !bare ? styles.bubbleEditing : null
   const retrySend = () => {
     if (message.clientId) onRetry(message.clientId)
   }
@@ -539,7 +592,14 @@ export const Bubble = React.memo(function Bubble({
           }}
         />
       ) : showBodyText ? (
-        <Text style={[styles.bubbleBody, mine ? styles.bubbleBodyMine : styles.bubbleBodyTheirs]}>
+        <Text
+          variant="body"
+          style={[
+            styles.bubbleBody,
+            webBreakAnywhere,
+            mine ? styles.bubbleBodyMine : styles.bubbleBodyTheirs,
+          ]}
+        >
           {bodyContent}
         </Text>
       ) : null}
@@ -577,13 +637,20 @@ export const Bubble = React.memo(function Bubble({
 
   const rowContent = (
     <>
+      {isWeb && hasBody ? (
+        // Times show only at breaks in the transcript; a screen reader still hears who and when for each
+        // message.
+        <Text style={styles.srOnly}>
+          {t("bubble.a11y_who_when", { name: speaker, time: when })}
+        </Text>
+      ) : null}
       {showName && message.from ? (
         <SenderName from={message.from} onOpenPerson={onOpenPerson} />
       ) : null}
       {message.forwardedToCity ? (
         <View style={styles.forwardPill}>
-          <Icon icon={iconMap.Mail} size={12} color={th.colors.brand.moss} />
-          <Text style={styles.forwardPillText} numberOfLines={1}>
+          <Icon icon={iconMap.Mail} size={16} color={th.colors.textMuted} />
+          <Text variant="caption" style={styles.forwardPillText} numberOfLines={1}>
             {message.cityMention?.name
               ? td("forwarded.named", { name: message.cityMention.name })
               : td("forwarded.generic")}
@@ -604,6 +671,7 @@ export const Bubble = React.memo(function Bubble({
             onPress={onBubblePress}
             onLongPress={menuAvailable ? openContextMenu : undefined}
             delayLongPress={BUBBLE_LONG_PRESS_MS}
+            accessibilityLabel={t("bubble.a11y_label", { name: speaker, time: when, body })}
             accessibilityActions={
               menuAvailable
                 ? [{ name: "longpress", label: t("bubble.message_actions") }]
@@ -624,13 +692,20 @@ export const Bubble = React.memo(function Bubble({
           </Pressable>
         )}
         {isWeb && menuAvailable ? (
-          <BubbleHoverActions
-            reactable={reactable}
-            menuShown={menu.mode !== "closed"}
-            hovered={hovered}
-            onHoverChange={setHovered}
-            onOpen={openContextMenu}
-          />
+          <View
+            style={[
+              styles.hoverActions,
+              mine ? styles.hoverActionsMine : styles.hoverActionsTheirs,
+            ]}
+          >
+            <BubbleHoverActions
+              reactable={reactable}
+              menuShown={menu.mode !== "closed"}
+              hovered={hovered}
+              onHoverChange={setHovered}
+              onOpen={openContextMenu}
+            />
+          </View>
         ) : null}
       </View>
 
@@ -672,17 +747,35 @@ export const Bubble = React.memo(function Bubble({
           onBlock={onBlock}
         />
       ) : null}
-      {(groupEnd || edited) && !inFlight ? (
+      {(pinnedOnlyView || edited) && !inFlight ? (
         <View style={styles.metaLine}>
-          {groupEnd ? (
-            <Text style={styles.timeText}>{clockTime(message.createdAt, locale)}</Text>
-          ) : null}
+          {pinnedOnlyView ? <Text style={styles.timeText}>{when}</Text> : null}
           {edited ? <Text style={styles.editedText}>{t("bubble.edited")}</Text> : null}
         </View>
       ) : null}
     </>
   )
 
+  const swipeBody = swipe.active ? (
+    <>
+      <Animated.View
+        style={[styles.swipeReplyHint, { opacity: swipe.progress }, pointerEventStyles.none]}
+      >
+        <Icon icon={iconMap.CornerUpLeft} size={16} color={th.colors.textSubtle} />
+      </Animated.View>
+      <Animated.View
+        style={[
+          styles.swipeShift,
+          mine ? styles.swipeShiftMine : styles.swipeShiftTheirs,
+          { transform: [{ translateX: swipe.translateX }] },
+        ]}
+      >
+        {rowContent}
+      </Animated.View>
+    </>
+  ) : (
+    rowContent
+  )
   return (
     <View
       ref={hasBody ? undefined : menuAnchorRef}
@@ -692,25 +785,12 @@ export const Bubble = React.memo(function Bubble({
       {...webContextMenuProps}
       {...(swipe.active ? swipe.panHandlers : null)}
     >
-      {swipe.active ? (
-        <>
-          <Animated.View
-            style={[styles.swipeReplyHint, { opacity: swipe.progress }, pointerEventStyles.none]}
-          >
-            <Icon icon={iconMap.CornerUpLeft} size={16} color={th.colors.textSubtle} />
-          </Animated.View>
-          <Animated.View
-            style={[
-              styles.swipeShift,
-              mine ? styles.swipeShiftMine : styles.swipeShiftTheirs,
-              { transform: [{ translateX: swipe.translateX }] },
-            ]}
-          >
-            {rowContent}
-          </Animated.View>
-        </>
+      {withAvatar ? (
+        <RunAvatarFrame from={from} showAvatar={groupEnd}>
+          {swipeBody}
+        </RunAvatarFrame>
       ) : (
-        rowContent
+        swipeBody
       )}
     </View>
   )
@@ -720,7 +800,9 @@ export const DaySeparator = React.memo(function DaySeparator({ label }: { label:
   const styles = useBubbleStyles()
   return (
     <View style={styles.sepRow}>
-      <Text style={styles.sepText}>{label}</Text>
+      <Text variant="caption" style={styles.sepText}>
+        {label}
+      </Text>
     </View>
   )
 })

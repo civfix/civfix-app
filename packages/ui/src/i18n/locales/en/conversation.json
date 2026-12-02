@@ -1,7 +1,6 @@
 {
   "header": {
     "back": "Back",
-    "view_members": "View members",
     "more_options": "More options",
     "crew_chat": "Crew chat",
     "direct_message": "Direct message",
@@ -9,11 +8,15 @@
     "members_other": "{{count}} members",
     "members_with_online_one": "{{count}} member - {{online}} online",
     "members_with_online_other": "{{count}} members - {{online}} online",
-    "crew_chat_with_online": "Crew chat - {{online}} online",
     "online": "Online",
     "report_chat": "Report chat",
     "group_chat": "Group chat",
-    "open_group_info": "Open group info"
+    "subscribers_one": "{{count}} subscriber",
+    "subscribers_other": "{{count}} subscribers",
+    "event_when": "{{day}}, {{date}}, {{time}}",
+    "open_profile_a11y": "{{name}}, open profile",
+    "open_group_info_a11y": "{{name}}, open group info",
+    "open_chat_info_a11y": "{{name}}, open chat info"
   },
   "typing": {
     "indicator": "Typing",
@@ -51,7 +54,7 @@
     "failed_retry": "Failed - tap to retry",
     "sending": "Sending",
     "attachment_processing": "Attachment processing…",
-    "edited": "(edited)",
+    "edited": "Edited",
     "retry_sending": "Retry sending",
     "message_actions": "Message actions",
     "link_failed": "Couldn't open that link",
@@ -59,7 +62,10 @@
     "reply_deleted": "Message deleted",
     "reply_media": "Photo",
     "reply_unknown_author": "Deleted account",
-    "reply_quote_a11y": "In reply to {{name}}: {{excerpt}}"
+    "reply_quote_a11y": "In reply to {{name}}: {{excerpt}}",
+    "you": "You",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "Loading preview",
@@ -101,14 +107,17 @@
     "block": "Block"
   },
   "list": {
-    "loading": "Loading...",
     "error_title": "Could not load this chat",
     "error_body": "We could not reach civfix. Messages you send will queue and deliver once you are back online.",
     "empty_title": "Say hello",
-    "empty_body_group": "This is the start of your crew chat. Share plans, gear, and updates here.",
+    "empty_body_group": "Messages here go to everyone in the group.",
     "empty_body_dm": "This is the start of your conversation. Say hi to break the ice.",
     "new_messages": "New messages",
-    "jump_to_newest": "Jump to newest messages"
+    "jump_to_newest": "Jump to newest messages",
+    "day_time": "{{day}}, {{time}}",
+    "empty_body_event": "Messages here go to everyone going to this event.",
+    "empty_body_report": "Messages here go to everyone in this report's chat.",
+    "retry": "Try again"
   },
   "jump": {
     "back_to_latest": "Back to latest",
@@ -128,9 +137,10 @@
     "edit_title": "Edit message",
     "cancel_edit": "Cancel editing",
     "save_error": "Couldn't save your edit. Try again.",
-    "reply_title": "Reply to {{name}}",
+    "reply_title": "Replying to {{name}}",
     "cancel_reply": "Cancel reply",
-    "edit_unavailable": "That message is no longer available."
+    "edit_unavailable": "That message is no longer available.",
+    "editing": "Editing"
   },
   "report": {
     "subject_message": "this message",
@@ -159,12 +169,18 @@
     "action_failed": "Couldn't update the pin. Try again.",
     "view_title": "Pinned Messages",
     "empty": "No pinned messages",
-    "jump": "Go to message"
+    "jump": "Go to message",
+    "empty_body": "When a message is pinned, it shows here.",
+    "bar_label_of": "Pinned {{index}} of {{count}}"
   },
   "channel": {
     "join": "Join channel",
     "mute": "Mute",
     "unmute": "Unmute",
-    "read_only": "Only admins can post"
+    "read_only": "Only admins can post",
+    "join_prompt": "Join to get this channel's posts."
+  },
+  "system": {
+    "status_line": "Status: {{status}}"
   }
 }
