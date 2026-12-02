@@ -59,5 +59,6 @@
     "unavailable": "The QR code could not be drawn. Show the code below instead."
   },
   "caption_remaining_a11y_one": "{{count}} character left",
-  "caption_remaining_a11y_other": "{{count}} characters left"
+  "caption_remaining_a11y_other": "{{count}} characters left",
+  "try_again": "Try again"
 }

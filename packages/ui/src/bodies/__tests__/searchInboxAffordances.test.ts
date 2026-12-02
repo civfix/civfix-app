@@ -15,7 +15,8 @@ const composer = strip(read("../conversation/ConversationComposer.tsx"))
 const convoStyles = strip(read("../conversation/transcriptStyles.ts"))
 const composerStyles = strip(read("../conversation/composerStyles.ts"))
 const reportRow = strip(read("../ReportRow.tsx"))
-const events = strip(read("../EventsBody.tsx"))
+const eventCard = strip(read("../EventListCard.tsx"))
+const listCard = strip(read("../listCard.ts"))
 const people = strip(read("../SocialBody.tsx"))
 const headerIconButton = strip(read("../HeaderIconButton.tsx"))
 
@@ -35,10 +36,9 @@ describe("every row answers the pointer", () => {
   })
 
   it.each([
-    ["SearchResults (the event hit's card)", searchResults],
+    ["EventListCard (the event card on the Events tab and in search)", eventCard],
     ["SearchBody (the suggested-person card)", searchBody],
     ["SocialBody (the person + suggestion rows)", people],
-    ["EventsBody (the event card)", events],
     ["MessagingListBody (the thread row + its overflow chip)", inbox],
   ])("%s reads its hover from the CONTAINER where the control is a sibling", (_name, src) => {
     expect(src).toContain("useRowHover()")
@@ -58,9 +58,12 @@ describe("every row answers the pointer", () => {
       /rowPressed: \{[\s\S]{0,160}?backgroundColor: wash\(t\.colors\.borderStrong, 0\.35, t\)/,
     )
     expect(inbox).not.toMatch(/rowPressed: \{[\s\S]{0,160}?transform/)
-    expect(reportRow).toMatch(/rowHovered: \{[\s\S]{0,80}?backgroundColor: t\.colors\.bgAlt/)
+    expect(reportRow).toMatch(/active: \{[\s\S]{0,80}?backgroundColor: t\.colors\.bgAlt/)
     expect(reportRow).toMatch(
-      /rowCardHovered: \{[\s\S]{0,160}?backgroundColor: t\.colors\.surfaceTint/,
+      /webHover\(state\) \|\| state\.pressed \? \(isCard \? cardStyles\.active : styles\.active\) : null/,
+    )
+    expect(listCard).toMatch(
+      /active: \{\s*backgroundColor: t\.colors\.surfaceTint,\s*borderColor: t\.colors\.borderStrong,/,
     )
   })
 
@@ -72,7 +75,7 @@ describe("every row answers the pointer", () => {
       inbox,
       reportRow,
       people,
-      events,
+      eventCard,
       composer,
     ]) {
       expect(src).toContain("focusRingProps")
@@ -129,9 +132,33 @@ describe("the hoisted head's scroll edge", () => {
   })
 })
 
-describe("the event hit is one uniform row", () => {
-  it("clamps its meta to a single line in expanded only", () => {
-    expect(searchResults).toContain("numberOfLines={expanded ? 1 : 2}")
-    expect(searchResults).toContain('useLayoutMode() === "expanded"')
+describe("the event hit is the Events tab's card, led by the viewer's part", () => {
+  it("draws the shared card with the search tile, no blurb, a two-line title and the role line", () => {
+    expect(searchResults).toMatch(
+      /<EventListCard\s+cleanup=\{cleanup\}\s+dateTile="searchHit"\s+showDescription=\{false\}\s+wrapTitle\s+showRole\s+\/>/,
+    )
+  })
+
+  it("gives the title two lines with the badge flowing inline, and the info line one", () => {
+    expect(eventCard).toMatch(
+      /<Text style=\{styles\.title\} numberOfLines=\{2\}>\s*\{cleanup\.title\}/,
+    )
+    expect(eventCard).toContain('{"\\u00a0"}')
+    expect(eventCard).toMatch(/style=\{\[styles\.subText, styles\.infoLine\]\} numberOfLines=\{1\}/)
+  })
+
+  it("keeps the Events tab's card as it was unless a caller opts in", () => {
+    for (const fallback of [
+      'dateTile = "eventCard"',
+      "showDescription = true",
+      "wrapTitle = false",
+      "showRole = false",
+      "onPress = pushCleanup",
+    ]) {
+      expect(eventCard).toContain(fallback)
+    }
+    expect(eventCard).toContain(
+      "const showPill = !showRole || eventTakesRsvp(cleanup, viewerId, ended)",
+    )
   })
 })

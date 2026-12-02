@@ -157,6 +157,12 @@ describe("your-reports search", () => {
     expect(matchesReportQuery(report, "Illegale Ablagerung", "dumping")).toBe(false)
   })
 
+  it("matches the report's own type label as well as its category's", () => {
+    expect(matchesReportQuery(report, ["Trash", "Dump"], "dump")).toBe(true)
+    expect(matchesReportQuery(report, ["Trash", "Dump"], "trash")).toBe(true)
+    expect(matchesReportQuery(report, ["Trash", "Dump"], "graffiti")).toBe(false)
+  })
+
   it("still matches title and address, and an empty query keeps everything", () => {
     expect(matchesReportQuery({ title: "Broken swing" }, "Park", "swing")).toBe(true)
     expect(matchesReportQuery(report, "Park", "riverwalk")).toBe(true)

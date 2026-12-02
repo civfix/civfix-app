@@ -200,7 +200,7 @@ describe("clock, focal and distance labels follow the APP locale", () => {
     expect(read("../thread/ThreadFocalPost.tsx")).toContain(
       "focalTimestamp(post.createdAt, locale)",
     )
-    expect(read("../EventsBody.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")
+    expect(read("../EventListCard.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")
     expect(read("../EventDetailBody.tsx")).toContain("eventDistanceLabel(cleanup.dist, locale)")
   })
 })

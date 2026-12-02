@@ -26,7 +26,11 @@
     "loading_more": "Loading...",
     "load_more_a11y": "Load more past events",
     "load_more_error": "Couldn't load more events.",
-    "load_more_retry": "Try again"
+    "load_more_retry": "Try again",
+    "role_hosting": "Hosting",
+    "role_going": "Going",
+    "role_hosted": "Hosted",
+    "role_went": "Went"
   },
   "tabs": {
     "posts": "Posts",
@@ -41,14 +45,13 @@
   },
   "reports": {
     "section": "Your reports",
-    "loading": "Loading reports...",
     "error": "Reports could not be loaded.",
     "empty": "No reports yet.",
     "see_all": "See all {{count}} reports",
     "see_all_a11y": "See all reports",
     "row_untitled": "Community report",
     "row_location_pending": "Location pending",
-    "row_a11y": "{{title}}, {{status}}"
+    "empty_body": "Problems you report show up here with their status."
   },
   "posts": {
     "section": "Posts",

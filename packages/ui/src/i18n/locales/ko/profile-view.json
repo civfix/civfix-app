@@ -25,7 +25,11 @@
     "loading_more": "불러오는 중...",
     "load_more_a11y": "지난 이벤트 더 불러오기",
     "load_more_error": "이벤트를 더 불러오지 못했어요.",
-    "load_more_retry": "다시 시도"
+    "load_more_retry": "다시 시도",
+    "role_hosting": "주최",
+    "role_going": "참여 예정",
+    "role_hosted": "주최함",
+    "role_went": "참여함"
   },
   "tabs": {
     "posts": "게시물",
@@ -40,14 +44,13 @@
   },
   "reports": {
     "section": "내 신고",
-    "loading": "신고를 불러오는 중...",
     "error": "신고를 불러올 수 없어요.",
     "empty": "아직 신고가 없어요.",
     "see_all": "신고 {{count}}건 모두 보기",
     "see_all_a11y": "신고 모두 보기",
     "row_untitled": "동네 신고",
     "row_location_pending": "위치 확인 중",
-    "row_a11y": "{{title}}, {{status}}"
+    "empty_body": "신고한 문제가 상태와 함께 여기에 표시돼요."
   },
   "posts": {
     "section": "게시물",

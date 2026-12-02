@@ -13,14 +13,14 @@ describe("search results report paging", () => {
   it("only offers more when the painted reports are the live query's, never the held previous ones", () => {
     expect(src).toContain("const showMoreReports = hits === live && reportSearch.hasNextPage")
     expect(src).toMatch(
-      /searchResultRows\(hits, \{\s*show: showMoreReports,\s*loading: reportSearch\.isFetchingNextPage,\s*\}\)/,
+      /searchResultRows\(\s*hits,\s*\{\s*show: showMoreReports,\s*loading: reportSearch\.isFetchingNextPage,\s*\},\s*rawQuery,\s*\)/,
     )
   })
 
-  it("rebuilds the rows only when the painted hits or the paging flags change, so mounted cells keep their items", () => {
+  it("rebuilds the rows only when the painted hits, the paging flags or the group order change, so mounted cells keep their items", () => {
     expect(src).toContain("const peopleHits = peopleSearch.data?.results ?? NO_PEOPLE")
     expect(src).toContain("[eventHits, reportHits, peopleHits],")
-    expect(src).toContain("[hits, showMoreReports, reportSearch.isFetchingNextPage],")
+    expect(src).toContain("[hits, showMoreReports, reportSearch.isFetchingNextPage, rawQuery],")
     expect(src).toContain("keyExtractor={rowKey}")
   })
 

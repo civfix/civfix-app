@@ -137,8 +137,7 @@ describe("the event detail leads with the slot board, not an RSVP", () => {
         .slice(1)
         .map((seg) => seg.slice(0, seg.indexOf("/>")))
     const cards: Array<[string, string]> = [
-      ["SearchResults", strip(read("../search/SearchResults.tsx"))],
-      ["EventsBody", strip(read("../EventsBody.tsx"))],
+      ["EventListCard (Events tab and search)", strip(read("../EventListCard.tsx"))],
       ["LinkedEventCard", linkedEvent],
     ]
     const filled = cards.flatMap(([name, src]) =>

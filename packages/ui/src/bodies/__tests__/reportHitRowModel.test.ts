@@ -26,8 +26,30 @@ describe("reportHitRowModel", () => {
       title: "Broken swing",
       distance: "0.4 mi",
       subtitle: "0.4 mi · 1200 S Hope St",
+      place: "1200 S Hope St",
       thumbUrl: "https://cdn.civfix.org/thumb.jpg",
     })
+  })
+
+  it("keeps the place apart from the distance, so a row can set the distance after it", () => {
+    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE }).place).toBe(
+      "1200 S Hope St",
+    )
+    expect(
+      reportHitRowModel({ report: { ...FULL, addr: "  " }, categoryLabel: "Parks", viewer: HERE })
+        .place,
+    ).toBeNull()
+    expect(
+      reportHitRowModel({ report: { ...FULL, addr: null }, categoryLabel: "Parks", viewer: null })
+        .place,
+    ).toBe("The chain snapped")
+    expect(
+      reportHitRowModel({
+        report: { ...FULL, addr: null, description: null },
+        categoryLabel: "Parks",
+        viewer: null,
+      }).place,
+    ).toBeNull()
   })
 
   it("converts METRES to MILES (a metres-as-miles label would read '645 mi')", () => {

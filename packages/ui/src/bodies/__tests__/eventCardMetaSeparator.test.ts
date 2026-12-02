@@ -12,7 +12,7 @@
  * x=-8, outside `cnt`, whose `overflow: hidden` clips it away. The separator is painted iff both of its
  * neighbours share a line - it cannot orphan on either side.
  *
- * Pinned by source grep: EventsBody imports react-native, which this package's node-environment vitest
+ * Pinned by source grep: EventListCard imports react-native, which this package's node-environment vitest
  * cannot load, so the component invariants are read off the source - the house pattern (see
  * `wizardDetailAffordances.test.ts`, `searchInboxAffordances.test.ts`).
  */
@@ -22,7 +22,7 @@ import { describe, expect, it } from "vitest"
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8")
 const strip = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
 
-const events = strip(read("../EventsBody.tsx"))
+const events = strip(read("../EventListCard.tsx"))
 const metaDot = strip(read("../../primitives/MetaDot.tsx"))
 
 /** Pull one StyleSheet entry's body ("name: { ... }") out of the stripped source. */
