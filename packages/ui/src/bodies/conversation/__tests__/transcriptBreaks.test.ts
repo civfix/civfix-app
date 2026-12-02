@@ -94,6 +94,18 @@ describe("buildRenderItems carries time as breaks between runs", () => {
     ])
   })
 
+  it("stamps every row with its own day and time, from the day labels the rows were built with", () => {
+    const items = [item("a", at(20, 34, 23), "rosa"), item("b", at(9, 0), "rosa")]
+    const when = (rows: RenderItem[]) =>
+      rows.flatMap((row) => (row.type === "row" ? [row.when] : []))
+    expect(when(buildRenderItems(items, true, labels, label))).toEqual([
+      `Yesterday @ ${at(20, 34, 23)}`,
+      `Today @ ${at(9, 0)}`,
+    ])
+    const nextDay = { ...labels, now: "2026-07-25" }
+    expect(when(buildRenderItems(items, true, nextDay, label))[1]).toBe(`Yesterday @ ${at(9, 0)}`)
+  })
+
   it("without a break label, draws day separators only, as the pinned and legacy callers expect", () => {
     const rows = buildRenderItems(
       [item("a", at(9, 0), "rosa"), item("b", at(11, 0), "rosa")],
@@ -123,6 +135,41 @@ describe("trimAroundEmbeds drops a link the bubble already shows as a card", () 
     expect(kept.filter((token) => token.kind === "link").map((token) => token.text)).toEqual([
       other,
     ])
+  })
+
+  it("closes the gap a mid-text card leaves to one space", () => {
+    expect(text(trimAroundEmbeds(tokens(`see ${url} for the spot`), new Set([url])))).toBe(
+      "see for the spot",
+    )
+  })
+
+  it("keeps a line break that sat beside the dropped link", () => {
+    expect(text(trimAroundEmbeds(tokens(`look\n${url}\nfixed?`), new Set([url])))).toBe(
+      "look\nfixed?",
+    )
+  })
+
+  it("leaves no blank line or stray space when two cards lead the text", () => {
+    const second = "https://civfix.org/cleanups/e1"
+    const kept = trimAroundEmbeds(
+      tokens(`${url} ${second}\nboth near the park`),
+      new Set([url, second]),
+    )
+    expect(text(kept)).toBe("both near the park")
+  })
+
+  it("leaves nothing when the cards were the whole message", () => {
+    const second = "https://civfix.org/cleanups/e1"
+    expect(trimAroundEmbeds(tokens(`${url} ${second}`), new Set([url, second]))).toEqual([])
+  })
+
+  it("keeps the space between a mention and the text after a dropped link", () => {
+    const kept = trimAroundEmbeds(
+      tokenizeChatBody(`@rosa ${url} is this yours`, { mentions: new Map([["rosa", "u1"]]) }),
+      new Set([url]),
+    )
+    expect(kept.map((token) => token.kind)).toEqual(["mention", "text"])
+    expect(text(kept)).toBe("@rosa is this yours")
   })
 
   it("keeps every link when nothing was embedded", () => {

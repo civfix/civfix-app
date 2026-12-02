@@ -41,7 +41,8 @@
   },
   "attachment": {
     "view": "Anhang öffnen",
-    "report_photo": "Foto melden"
+    "report_photo": "Foto melden",
+    "view_from": "{{name}}, {{time}}: Anhang öffnen"
   },
   "attach": {
     "photo": "Fotomediathek",
@@ -64,8 +65,25 @@
     "reply_unknown_author": "Gelöschtes Konto",
     "reply_quote_a11y": "Antwort auf {{name}}: {{excerpt}}",
     "you": "Du",
-    "a11y_label": "{{name}}, {{time}}: {{body}}",
-    "a11y_who_when": "{{name}}, {{time}}"
+    "a11y_who_when": "{{name}}, {{time}}",
+    "a11y_attachments_one": "{{count}} Anhang",
+    "a11y_attachments_other": "{{count}} Anhänge",
+    "a11y_reaction": "{{label}} {{count}}",
+    "a11y_reactions": "Reaktionen: {{list}}",
+    "a11y_embed": {
+      "report": "Meldung: {{name}}",
+      "event": "Event: {{name}}",
+      "post": "Beitrag von {{name}}",
+      "person": "Profil: {{name}}",
+      "org": "Organisation: {{name}}"
+    },
+    "a11y_embed_unnamed": {
+      "report": "Link zu einer Meldung",
+      "event": "Link zu einem Event",
+      "post": "Link zu einem Beitrag",
+      "person": "Link zu einem Profil",
+      "org": "Link zu einer Organisation"
+    }
   },
   "embed": {
     "loading": "Vorschau wird geladen",
@@ -140,7 +158,7 @@
     "reply_title": "Antwort an {{name}}",
     "cancel_reply": "Antwort abbrechen",
     "edit_unavailable": "Diese Nachricht ist nicht mehr verfügbar.",
-    "editing": "Bearbeiten"
+    "editing": "Wird bearbeitet"
   },
   "report": {
     "subject_message": "diese Nachricht",

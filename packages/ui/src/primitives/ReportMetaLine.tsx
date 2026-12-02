@@ -1,10 +1,12 @@
 import { View } from "react-native"
+import type { TFunction } from "i18next"
 import type { ReportStatus } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
 import { useT } from "../i18n"
 import { citizenStatusLabel } from "./reportTimelineLabels"
-import { StatusBadge, statusTone } from "./StatusBadge"
+import { StatusBadge } from "./StatusBadge"
+import { reportStatusWordInk } from "./reportStatusInk"
 
 export interface ReportMetaLineProps {
   status: ReportStatus | null
@@ -16,6 +18,16 @@ export interface ReportMetaLineProps {
    * header subtitle with no room for a pill.
    */
   statusStyle?: "pill" | "word" | undefined
+}
+
+/** The line as one phrase for a label that stands in for it; `t` is bound to `report-detail`. */
+export function reportMetaSpoken(
+  t: TFunction,
+  { status, kind, when }: Pick<ReportMetaLineProps, "status" | "kind" | "when">,
+): string {
+  return [status ? citizenStatusLabel(t, status) : null, kind, when]
+    .filter((part): part is string => !!part)
+    .join(", ")
 }
 
 /**
@@ -31,7 +43,11 @@ export function ReportMetaLine({ status, kind, when, statusStyle = "pill" }: Rep
     return (
       <Text variant="label" color={th.colors.textMuted} numberOfLines={1} style={styles.regular}>
         {status ? (
-          <Text variant="label" color={statusTone(status, th).fg} style={styles.strong}>
+          <Text
+            variant="label"
+            color={reportStatusWordInk(status, th.colors)}
+            style={styles.strong}
+          >
             {citizenStatusLabel(t, status)}
           </Text>
         ) : null}

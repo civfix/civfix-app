@@ -128,3 +128,33 @@ export function resolveWebMenuFrame(
     },
   }
 }
+
+export interface NativeMenuFrameInput {
+  actionCount: number
+  actionRowH: number
+  reactionRowH: number
+  captionH: number
+  cardPadV: number
+}
+
+/**
+ * The native bands stack reactions, bubble and card, so the card's actions scroll before the card, its
+ * caption included, would leave the window.
+ */
+export function resolveNativeMenuFrame(
+  screenHeight: number,
+  frame: NativeMenuFrameInput,
+): { actionsMaxH: number; menuH: number } {
+  const actionsMaxH = Math.max(
+    frame.actionRowH * 2,
+    screenHeight -
+      CONTEXT_MENU_EDGE_MARGIN * 2 -
+      frame.reactionRowH -
+      CONTEXT_MENU_GAP * 2 -
+      frame.cardPadV -
+      frame.captionH,
+  )
+  const menuH =
+    Math.min(frame.actionCount * frame.actionRowH, actionsMaxH) + frame.cardPadV + frame.captionH
+  return { actionsMaxH, menuH }
+}

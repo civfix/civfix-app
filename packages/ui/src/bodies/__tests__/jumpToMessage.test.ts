@@ -31,6 +31,7 @@ function row(id: string, clientId?: string): RenderItem {
     showName: false,
     groupStart: false,
     groupEnd: false,
+    when: "Today, 12:00 PM",
   }
 }
 

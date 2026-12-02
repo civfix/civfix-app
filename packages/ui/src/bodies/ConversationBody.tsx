@@ -6,11 +6,9 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react"
 import { View, Pressable, type StyleProp, type ViewProps, type ViewStyle } from "react-native"
 import { SafeAreaInsetsContext } from "react-native-safe-area-context"
-import type { EventWhenInput } from "@civfix/contract/datetime"
 import type { PersonDTO, RoomKind } from "@civfix/contract"
 import { space, useLayoutMode, useTheme, focusRingProps } from "../theme"
 import { Text, Icon, iconMap } from "../typography"
@@ -19,6 +17,7 @@ import {
   LoadingState,
   ReportContentSheet,
   ReportMetaLine,
+  reportMetaSpoken,
   PinnedBar,
   SecondaryButton,
   SystemMessageRow,
@@ -45,7 +44,7 @@ import {
 import type { UseChatResult } from "../data"
 import { cleanupHostStanding, hasHostCapability } from "../data/hooks/host"
 import { useNavStore } from "../nav"
-import { useEventWhen, useLocale, useT } from "../i18n"
+import { useOptionalEventWhen, useLocale, useT } from "../i18n"
 import { IosKeyboardAvoidingView } from "../shell/IosKeyboardAvoidingView"
 import { useScrollHost } from "../shell/ScrollHost"
 import { useKeyboardVisible } from "../shell/useKeyboardVisible"
@@ -56,7 +55,12 @@ import { clearThreadJumpParam } from "../nav/verbs"
 import { ReportMark } from "../map/ReportMark"
 import { reportKindLabelKey } from "../report/categoryLabel"
 import { clockTime, todayKey, withinEditWindow, type DayLabelOptions } from "./relativeTime"
-import { ConvoBar, ConvoOverflowMenu, BlockConfirmCard } from "./conversation/ConvoBar"
+import {
+  ConvoBar,
+  ConvoOverflowMenu,
+  BlockConfirmCard,
+  type ConvoContext,
+} from "./conversation/ConvoBar"
 import { Bubble, DaySeparator } from "./conversation/MessageBubble"
 import { TypingBubble } from "./conversation/TypingBubble"
 import { ConversationComposer, ChannelPillBar } from "./conversation/ConversationComposer"
@@ -172,18 +176,6 @@ function TranscriptEmpty({
   )
 }
 
-function EventContext({ cleanup }: { cleanup: EventWhenInput }) {
-  const styles = useConvoHeaderStyles()
-  const { t } = useT("conversation")
-  const th = useTheme()
-  const when = useEventWhen(cleanup)
-  return (
-    <Text variant="label" color={th.colors.textMuted} numberOfLines={1} style={styles.convoSub}>
-      {t("header.event_when", { day: when.dow, date: when.date, time: when.timeWithZone })}
-    </Text>
-  )
-}
-
 function ConversationStatusRows({
   errorBanner,
   connection,
@@ -246,6 +238,7 @@ export function ConversationBody({
   const { t } = useT("conversation")
   const { t: tDate } = useT("common-datetime")
   const { t: tComposer } = useT("discussion-composer")
+  const { t: tReport } = useT("report-detail")
   const { locale } = useLocale()
   const now = todayKey()
   const chat: UseChatResult = useChat(id, roomKind, pinnedOnly ? SUPPRESS_READ_ACKS : undefined)
@@ -470,8 +463,8 @@ export function ConversationBody({
 
   const pins = chat.pins
   const pinnedRows = useMemo<RenderItem[]>(
-    () => (pinnedOnly ? pinnedRenderRows(pins, viewerId, isGroup) : []),
-    [pinnedOnly, pins, viewerId, isGroup],
+    () => (pinnedOnly ? pinnedRenderRows(pins, viewerId, isGroup, dayLabels, breakLabel) : []),
+    [pinnedOnly, pins, viewerId, isGroup, dayLabels, breakLabel],
   )
 
   const data = useMemo<RenderItem[]>(
@@ -604,6 +597,7 @@ export function ConversationBody({
           showName={item.showName}
           groupStart={item.groupStart}
           groupEnd={item.groupEnd}
+          when={item.when}
           canEdit={
             !pinnedOnly &&
             item.item.mine &&
@@ -686,23 +680,30 @@ export function ConversationBody({
         ? t("header.members_with_online", { count, online: chat.onlineCount })
         : t("header.members", { count })
   const reportData = isReport ? report.data : undefined
-  const headerContext: ReactNode = isDm ? (
-    online ? (
-      t("header.online")
-    ) : meta.peerHandle ? (
-      `@${meta.peerHandle}`
-    ) : null
-  ) : reportData ? (
-    <ReportMetaLine
-      status={reportData.status}
-      kind={t(reportKindLabelKey(reportData.category, reportData.type))}
-      statusStyle="word"
-    />
-  ) : roomKind === "cleanup" && cleanup.data?.scheduledAt ? (
-    <EventContext cleanup={cleanup.data} />
-  ) : barMeta.members > 0 ? (
-    memberLine(barMeta.members)
-  ) : null
+  const reportKind = reportData ? t(reportKindLabelKey(reportData.category, reportData.type)) : ""
+  const eventWhen = useOptionalEventWhen(
+    roomKind === "cleanup" && cleanup.data?.scheduledAt ? cleanup.data : null,
+  )
+  const headerContext: ConvoContext | null = isDm
+    ? online
+      ? t("header.online")
+      : meta.peerHandle
+        ? `@${meta.peerHandle}`
+        : null
+    : reportData
+      ? {
+          node: <ReportMetaLine status={reportData.status} kind={reportKind} statusStyle="word" />,
+          label: reportMetaSpoken(tReport, { status: reportData.status, kind: reportKind }),
+        }
+      : eventWhen
+        ? t("header.event_when", {
+            day: eventWhen.dow,
+            date: eventWhen.date,
+            time: eventWhen.timeWithZone,
+          })
+        : barMeta.members > 0
+          ? memberLine(barMeta.members)
+          : null
   const reportPhoto = reportData?.media?.[0]
   const headerMark = reportData ? (
     <ReportMark

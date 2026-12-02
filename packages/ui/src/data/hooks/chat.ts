@@ -87,7 +87,6 @@ export interface UseChatResult {
   items: ChatItem[]
   isLoading: boolean
   isError: boolean
-  /** Refetches the history after a failed first load (the error state's Try again). */
   reload: () => void
   isNotFound: boolean
   isForbidden: boolean

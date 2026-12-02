@@ -1,4 +1,5 @@
 import { View, Pressable } from "react-native"
+import type { TFunction } from "i18next"
 import type { ReplyToDTO } from "@civfix/contract"
 import { alpha } from "../theme/alpha"
 import { makeThemedStyles, webCursorPointer, focusRingProps, PRESSED_OPACITY } from "../theme"
@@ -13,17 +14,26 @@ export interface ReplyQuoteProps {
   loading?: boolean
 }
 
-/**
- * The message a bubble answers, drawn as a quiet block at the top of the bubble: who, then one line of
- * what they said. The block's own fill sets it apart; no side stripe and no per-author hue.
- */
+function replyQuoteParts(replyTo: ReplyToDTO, t: TFunction): { author: string; excerpt: string } {
+  const author = replyTo.from?.displayName ?? t("bubble.reply_unknown_author")
+  const excerpt =
+    replyTo.deleted === true
+      ? t("bubble.reply_deleted")
+      : excerptOf(replyTo.excerpt) || t("bubble.reply_media")
+  return { author, excerpt }
+}
+
+/** `t` is bound to `conversation`. */
+export function replyQuoteA11yLabel(replyTo: ReplyToDTO, t: TFunction): string {
+  const { author, excerpt } = replyQuoteParts(replyTo, t)
+  return t("bubble.reply_quote_a11y", { name: author, excerpt })
+}
+
 export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuoteProps) {
   const styles = useStyles()
   const { t } = useT("conversation")
-  const author = replyTo.from?.displayName ?? t("bubble.reply_unknown_author")
+  const { author, excerpt } = replyQuoteParts(replyTo, t)
   const deleted = replyTo.deleted === true
-  const excerptBody = excerptOf(replyTo.excerpt)
-  const excerpt = deleted ? t("bubble.reply_deleted") : excerptBody || t("bubble.reply_media")
   const inner = (
     <>
       <View style={styles.textCol}>
@@ -48,7 +58,7 @@ export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuo
       </View>
     </>
   )
-  const a11yLabel = t("bubble.reply_quote_a11y", { name: author, excerpt })
+  const a11yLabel = replyQuoteA11yLabel(replyTo, t)
   if (!onPress) {
     return (
       <View

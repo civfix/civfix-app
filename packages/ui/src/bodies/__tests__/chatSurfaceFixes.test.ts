@@ -239,7 +239,7 @@ describe("the conversation header exposes one title control", () => {
     expect(CONVERSATION).toMatch(/<ReportMark[\s\S]*?size="compact"/)
     expect(CONVERSATION).toMatch(/<ReportMetaLine[\s\S]*?statusStyle="word"/)
     expect(CONVERSATION).toContain("`@${meta.peerHandle}`")
-    expect(CONVERSATION).toContain("<EventContext cleanup={cleanup.data} />")
+    expect(CONVERSATION).toMatch(/eventWhen\s*\?\s*t\("header\.event_when"/)
     expect(CONVO_BAR).not.toContain("onlineDot")
     expect(CONVO_BAR).not.toContain("ChevronRight")
   })
@@ -248,6 +248,26 @@ describe("the conversation header exposes one title control", () => {
 describe("typing indicator label is exposed on native", () => {
   it("makes the labelled View one accessible element", () => {
     expect(TYPING).toMatch(/accessible\s*accessibilityLabel=\{name \? t\("typing\.indicator_named"/)
+  })
+})
+
+describe("a bubble says who, when and everything it draws", () => {
+  it("labels the native bubble with the one reading, so its children are not lost", () => {
+    expect(BUBBLE).toContain("accessibilityLabel={nativeReading ?? undefined}")
+    expect(BUBBLE).toMatch(/const nativeReading = isWeb\s*\? null\s*: bubbleReading\(/)
+    expect(BUBBLE).not.toContain("bubble.a11y_label")
+  })
+
+  it("leads every web bubble with an unselectable who-and-when line, text or not", () => {
+    expect(BUBBLE).toMatch(/\{isWeb \? \(\s*<Text style=\{\[styles\.srOnly, webNoSelect\]\}>/)
+    expect(BUBBLE).toContain("nameShown: showName && Boolean(message.from)")
+    expect(BUBBLE).not.toMatch(/isWeb && hasBody \? \(\s*<Text style=\{\[?styles\.srOnly/)
+  })
+
+  it("lets a native attachment-only message say who and when on its first attachment", () => {
+    expect(BUBBLE).toMatch(
+      /leadLabel=\{\s*!isWeb && !hasBody \? t\("attachment\.view_from", \{ name: speaker, time: when \}\)/,
+    )
   })
 })
 

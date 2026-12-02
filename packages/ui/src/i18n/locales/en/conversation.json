@@ -41,7 +41,8 @@
   },
   "attachment": {
     "view": "View attachment",
-    "report_photo": "Report this photo"
+    "report_photo": "Report this photo",
+    "view_from": "{{name}}, {{time}}: View attachment"
   },
   "attach": {
     "photo": "Photo library",
@@ -64,8 +65,25 @@
     "reply_unknown_author": "Deleted account",
     "reply_quote_a11y": "In reply to {{name}}: {{excerpt}}",
     "you": "You",
-    "a11y_label": "{{name}}, {{time}}: {{body}}",
-    "a11y_who_when": "{{name}}, {{time}}"
+    "a11y_who_when": "{{name}}, {{time}}",
+    "a11y_attachments_one": "{{count}} attachment",
+    "a11y_attachments_other": "{{count}} attachments",
+    "a11y_reaction": "{{label}} {{count}}",
+    "a11y_reactions": "Reactions: {{list}}",
+    "a11y_embed": {
+      "report": "Report: {{name}}",
+      "event": "Event: {{name}}",
+      "post": "Post by {{name}}",
+      "person": "Profile: {{name}}",
+      "org": "Organization: {{name}}"
+    },
+    "a11y_embed_unnamed": {
+      "report": "Report link",
+      "event": "Event link",
+      "post": "Post link",
+      "person": "Profile link",
+      "org": "Organization link"
+    }
   },
   "embed": {
     "loading": "Loading preview",

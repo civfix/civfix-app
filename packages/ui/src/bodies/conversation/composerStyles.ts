@@ -83,7 +83,6 @@ export const useComposerStyles = makeThemedStyles((t) => {
     sendBtnActive: {
       backgroundColor: t.colors.accent,
     },
-    // Nothing to send yet: a quiet disc, not a faded copy of the action colour.
     sendBtnIdle: {
       backgroundColor: t.colors.bgAlt,
     },

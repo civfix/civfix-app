@@ -120,6 +120,8 @@ export {
 } from "./hooks/notifications"
 export type { PrivacySettingsVars, NotificationSettingChange } from "./hooks/notifications"
 export { useThreads, useTotalUnread, useChat } from "./hooks/chat"
+export { useCachedEmbedNames } from "./hooks/chatEmbedNames"
+export type { ChatEmbedEntityKind, ChatEmbedEntityRef } from "./hooks/chatEmbedNames"
 export type { UseChatResult, ChatRoomError, ComposerMedia } from "./hooks/chat"
 export {
   useMyHours,

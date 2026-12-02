@@ -20,11 +20,6 @@ export interface PinnedBarProps {
   onOpenList?: () => void
 }
 
-/**
- * The pinned message under a conversation's header: a pin glyph, which pin this is when there are several
- * ("Pinned 1 of 2"), and the message's first line. Tapping cycles through the pins in the transcript; the
- * list button opens all of them. The position is said in words, not drawn as a segment bar.
- */
 export function PinnedBar({ pins, activeIndex, onTap, onOpenList }: PinnedBarProps) {
   const styles = useStyles()
   const th = useTheme()

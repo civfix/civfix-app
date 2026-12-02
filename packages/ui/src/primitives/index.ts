@@ -53,7 +53,7 @@ export { CountBadge } from "./CountBadge"
 export type { CountBadgeProps } from "./CountBadge"
 
 export { StatusBadge, statusTone } from "./StatusBadge"
-export { ReportMetaLine } from "./ReportMetaLine"
+export { ReportMetaLine, reportMetaSpoken } from "./ReportMetaLine"
 export type { ReportMetaLineProps } from "./ReportMetaLine"
 
 export { SuccessCheck } from "./SuccessCheck"
@@ -214,7 +214,7 @@ export type {
 
 export { ComposerModeBar } from "./ComposerModeBar"
 export type { ComposerModeBarProps } from "./ComposerModeBar"
-export { ReplyQuote } from "./ReplyQuote"
+export { ReplyQuote, replyQuoteA11yLabel } from "./ReplyQuote"
 export type { ReplyQuoteProps } from "./ReplyQuote"
 
 export { PinnedBar } from "./PinnedBar"

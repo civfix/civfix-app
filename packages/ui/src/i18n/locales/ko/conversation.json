@@ -41,7 +41,8 @@
   },
   "attachment": {
     "view": "첨부 파일 보기",
-    "report_photo": "이 사진 신고하기"
+    "report_photo": "이 사진 신고하기",
+    "view_from": "{{name}}, {{time}}: 첨부 파일 보기"
   },
   "attach": {
     "photo": "사진 보관함",
@@ -64,8 +65,24 @@
     "reply_unknown_author": "삭제된 계정",
     "reply_quote_a11y": "{{name}}님에게 답장: {{excerpt}}",
     "you": "나",
-    "a11y_label": "{{name}}, {{time}}: {{body}}",
-    "a11y_who_when": "{{name}}, {{time}}"
+    "a11y_who_when": "{{name}}, {{time}}",
+    "a11y_attachments_other": "첨부 파일 {{count}}개",
+    "a11y_reaction": "{{label}} {{count}}",
+    "a11y_reactions": "반응: {{list}}",
+    "a11y_embed": {
+      "report": "신고: {{name}}",
+      "event": "이벤트: {{name}}",
+      "post": "{{name}}님의 게시물",
+      "person": "프로필: {{name}}",
+      "org": "단체: {{name}}"
+    },
+    "a11y_embed_unnamed": {
+      "report": "신고 링크",
+      "event": "이벤트 링크",
+      "post": "게시물 링크",
+      "person": "프로필 링크",
+      "org": "단체 링크"
+    }
   },
   "embed": {
     "loading": "미리보기 불러오는 중",
