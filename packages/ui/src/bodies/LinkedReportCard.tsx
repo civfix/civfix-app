@@ -15,6 +15,7 @@ import { Text, Icon, iconMap } from "../typography"
 import { CategoryChip, StatusBadge, FramedImage } from "../primitives"
 import { useT } from "../i18n"
 import { linkedReportHeadline, type LinkedReportHeadline } from "./linkedReportHeadline"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import type { LinkedReportCardData } from "./linkedReportCards"
 
 export function LinkedReportCard({
@@ -48,12 +49,11 @@ export function LinkedReportCard({
   const th = useTheme()
   const { t } = useT("report-linked")
   const cat = categoryColor(report.category, th.scheme)
-  const categoryLabel = t(`enums:category.${report.category}`)
-  const title = report.title?.trim() || categoryLabel
-  const typeLabel = report.type ? t(`enums:reportType.${report.type}`) : categoryLabel
-  const listTitle = linkedReportHeadline(report, headline, typeLabel, categoryLabel)
+  const kindLabel = t(reportKindLabelKey(report.category, report.type))
+  const title = report.title?.trim() || kindLabel
+  const listTitle = linkedReportHeadline(report, headline, kindLabel)
   const listSubtitle =
-    subtitle?.trim() || report.addr?.trim() || report.description?.trim() || categoryLabel
+    subtitle?.trim() || report.addr?.trim() || report.description?.trim() || kindLabel
   const isList = layout === "list"
   const interactive = !!onPress && !disabled
 
@@ -167,7 +167,7 @@ export function LinkedReportCard({
         accessibilityState={
           selectable ? { checked: selected, disabled } : disabled ? { disabled } : undefined
         }
-        accessibilityLabel={a11yLabel ?? t("card.a11yLabel", { title, category: categoryLabel })}
+        accessibilityLabel={a11yLabel ?? t("card.a11yLabel", { title, category: kindLabel })}
         {...focusRingProps}
         style={(state) => [
           styles.card,

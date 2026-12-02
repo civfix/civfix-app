@@ -15,6 +15,7 @@ import type { NearbyReportRow } from "../linkReportsModel"
 import { duplicateDistance } from "./duplicateModel"
 import { MeTooButton } from "../reportDetail/MeTooButton"
 import { reportCountsLine } from "../reportCountsLine"
+import { reportKindLabelKey } from "../../report/categoryLabel"
 
 // A banner, not a gallery frame: a second card has to start above the fold on a phone.
 const CARD_MEDIA_ASPECT = 2.4
@@ -22,10 +23,10 @@ const CARD_MEDIA_ASPECT = 2.4
 function useMatchText({ pin, distanceM }: NearbyReportRow) {
   const { t } = useT("report-wizard")
   const d = duplicateDistance(distanceM)
-  const category = t(`enums:category.${pin.category}`)
+  const kind = t(reportKindLabelKey(pin.category, pin.type))
   return {
-    category,
-    title: pin.title?.trim() || category,
+    kind,
+    title: pin.title?.trim() || kind,
     distance:
       d.key === "close"
         ? t("wizard.duplicate.distance_close")
@@ -95,7 +96,7 @@ export function DuplicateMatchCard({
             {text.title}
           </Text>
           <View style={styles.metaRow}>
-            <Text style={styles.cardMeta}>{text.category}</Text>
+            <Text style={styles.cardMeta}>{text.kind}</Text>
             <MetaDot color={th.colors.textSubtle} />
             <Text style={styles.cardMeta} numberOfLines={1}>
               {text.distance}

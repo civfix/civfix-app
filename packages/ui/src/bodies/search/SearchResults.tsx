@@ -138,7 +138,7 @@ export function ReportHitRow({
   const { t } = useT("home-sidebar")
   const { title, thumbUrl, distance, place } = reportHitRowModel({
     report,
-    categoryLabel: t(reportKindLabelKey(report.category, report.type)),
+    kindLabel: t(reportKindLabelKey(report.category, report.type)),
     viewer,
   })
   return (

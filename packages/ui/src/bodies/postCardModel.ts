@@ -10,6 +10,7 @@ import type {
 } from "@civfix/contract"
 import { escapeRegExp, normalizeHandle } from "./mentionText"
 import { listTimeAgo } from "./relativeTime"
+import { reportKindLabelKey } from "../report/categoryLabel"
 
 export type PostCardVariant = "post" | "event" | "repost" | "quote" | "reply" | "fix-confirmed"
 export type PostFixLayout = "before-after" | "cleared" | null
@@ -199,9 +200,7 @@ export function buildPostCardModel(
         ? "cleared"
         : null
   const categoryLabel = post.report
-    ? post.report.type
-      ? t(`enums:reportType.${post.report.type}`)
-      : t(`enums:category.${post.report.category}`)
+    ? t(reportKindLabelKey(post.report.category, post.report.type))
     : null
   return {
     variant,

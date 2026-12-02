@@ -21,7 +21,7 @@ const FULL = {
 
 describe("reportHitRowModel", () => {
   it("joins distance and address into the location subtitle", () => {
-    const row = reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE })
+    const row = reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: HERE })
     expect(row).toEqual({
       title: "Broken swing",
       distance: "0.4 mi",
@@ -32,21 +32,21 @@ describe("reportHitRowModel", () => {
   })
 
   it("keeps the place apart from the distance, so a row can set the distance after it", () => {
-    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE }).place).toBe(
+    expect(reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: HERE }).place).toBe(
       "1200 S Hope St",
     )
     expect(
-      reportHitRowModel({ report: { ...FULL, addr: "  " }, categoryLabel: "Parks", viewer: HERE })
+      reportHitRowModel({ report: { ...FULL, addr: "  " }, kindLabel: "Parks", viewer: HERE })
         .place,
     ).toBeNull()
     expect(
-      reportHitRowModel({ report: { ...FULL, addr: null }, categoryLabel: "Parks", viewer: null })
+      reportHitRowModel({ report: { ...FULL, addr: null }, kindLabel: "Parks", viewer: null })
         .place,
     ).toBe("The chain snapped")
     expect(
       reportHitRowModel({
         report: { ...FULL, addr: null, description: null },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: null,
       }).place,
     ).toBeNull()
@@ -55,13 +55,13 @@ describe("reportHitRowModel", () => {
   it("converts METRES to MILES (a metres-as-miles label would read '645 mi')", () => {
     expect(METERS_PER_MILE).toBe(1609.344)
     expect(
-      reportHitRowModel({ report: { ...FULL, addr: null }, categoryLabel: "Parks", viewer: HERE })
+      reportHitRowModel({ report: { ...FULL, addr: null }, kindLabel: "Parks", viewer: HERE })
         .subtitle,
     ).toBe("0.4 mi")
     expect(
       reportHitRowModel({
         report: { ...FULL, ...MID, addr: null },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: HERE,
       }).subtitle,
     ).toBe("6.9 mi")
@@ -69,32 +69,32 @@ describe("reportHitRowModel", () => {
     expect(
       reportHitRowModel({
         report: { ...FULL, ...FAR, addr: null },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: HERE,
       }).subtitle,
     ).toBe("14 mi")
   })
 
   it("falls back to the address alone when the viewer has no location", () => {
-    const row = reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: null })
+    const row = reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: null })
     expect(row.subtitle).toBe("1200 S Hope St")
   })
 
   it("falls back to the distance alone when the report has no geocoded address", () => {
     expect(
-      reportHitRowModel({ report: { ...FULL, addr: null }, categoryLabel: "Parks", viewer: HERE })
+      reportHitRowModel({ report: { ...FULL, addr: null }, kindLabel: "Parks", viewer: HERE })
         .subtitle,
     ).toBe("0.4 mi")
     // A whitespace-only addr is treated as absent, not joined as an empty segment.
     expect(
-      reportHitRowModel({ report: { ...FULL, addr: "   " }, categoryLabel: "Parks", viewer: HERE })
+      reportHitRowModel({ report: { ...FULL, addr: "   " }, kindLabel: "Parks", viewer: HERE })
         .subtitle,
     ).toBe("0.4 mi")
   })
 
   it("falls back to the description only when there is NO location at all", () => {
     expect(
-      reportHitRowModel({ report: { ...FULL, addr: null }, categoryLabel: "Parks", viewer: null })
+      reportHitRowModel({ report: { ...FULL, addr: null }, kindLabel: "Parks", viewer: null })
         .subtitle,
     ).toBe("The chain snapped")
   })
@@ -103,7 +103,7 @@ describe("reportHitRowModel", () => {
     expect(
       reportHitRowModel({
         report: { ...FULL, addr: null, description: null },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: null,
       }).subtitle,
     ).toBeNull()
@@ -111,7 +111,7 @@ describe("reportHitRowModel", () => {
     expect(
       reportHitRowModel({
         report: { ...FULL, addr: null, description: "   " },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: null,
       }).subtitle,
     ).toBeNull()
@@ -119,11 +119,11 @@ describe("reportHitRowModel", () => {
 
   it("falls the title back to the localized category label", () => {
     expect(
-      reportHitRowModel({ report: { ...FULL, title: null }, categoryLabel: "Parks", viewer: HERE })
+      reportHitRowModel({ report: { ...FULL, title: null }, kindLabel: "Parks", viewer: HERE })
         .title,
     ).toBe("Parks")
     expect(
-      reportHitRowModel({ report: { ...FULL, title: "   " }, categoryLabel: "Parks", viewer: HERE })
+      reportHitRowModel({ report: { ...FULL, title: "   " }, kindLabel: "Parks", viewer: HERE })
         .title,
     ).toBe("Parks")
   })
@@ -132,39 +132,39 @@ describe("reportHitRowModel", () => {
     expect(
       reportHitRowModel({
         report: { ...FULL, thumbUrl: null },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: HERE,
       }).thumbUrl,
     ).toBeNull()
     expect(
       reportHitRowModel({
         report: { ...FULL, thumbUrl: "  " },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: HERE,
       }).thumbUrl,
     ).toBeNull()
   })
 
   it("reports the distance on its own, empty without a viewer point", () => {
-    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE }).distance).toBe(
+    expect(reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: HERE }).distance).toBe(
       "0.4 mi",
     )
-    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: null }).distance).toBe(
+    expect(reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: null }).distance).toBe(
       "",
     )
-    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks" }).distance).toBe("")
+    expect(reportHitRowModel({ report: FULL, kindLabel: "Parks" }).distance).toBe("")
   })
 
   it("takes a precomputed distance in METRES over the viewer point", () => {
     const row = reportHitRowModel({
       report: { ...FULL, ...FAR },
-      categoryLabel: "Parks",
+      kindLabel: "Parks",
       viewer: HERE,
       distanceM: 0.4 * METERS_PER_MILE,
     })
     expect(row.distance).toBe("0.4 mi")
     expect(row.subtitle).toBe("0.4 mi · 1200 S Hope St")
-    expect(reportHitRowModel({ report: FULL, categoryLabel: "Parks", distanceM: 0 }).distance).toBe(
+    expect(reportHitRowModel({ report: FULL, kindLabel: "Parks", distanceM: 0 }).distance).toBe(
       "0.0 mi",
     )
   })
@@ -173,7 +173,7 @@ describe("reportHitRowModel", () => {
     expect(
       reportHitRowModel({
         report: FULL,
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         viewer: HERE,
         leadingTag: "Linked",
       }).subtitle,
@@ -181,12 +181,12 @@ describe("reportHitRowModel", () => {
     expect(
       reportHitRowModel({
         report: { ...FULL, addr: null },
-        categoryLabel: "Parks",
+        kindLabel: "Parks",
         leadingTag: "Linked",
       }).subtitle,
     ).toBe("Linked")
     expect(
-      reportHitRowModel({ report: FULL, categoryLabel: "Parks", viewer: HERE, leadingTag: null })
+      reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: HERE, leadingTag: null })
         .subtitle,
     ).toBe("0.4 mi · 1200 S Hope St")
   })

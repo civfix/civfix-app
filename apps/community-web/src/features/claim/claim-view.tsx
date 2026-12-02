@@ -9,7 +9,7 @@ import { useT } from "@civfix/ui/i18n"
 
 import { DetailShell } from "@/components/detail-shell"
 import { EmptyState } from "@/components/ui/empty-state"
-import { StatusBadge } from "@civfix/ui"
+import { StatusBadge, reportKindLabelKey } from "@civfix/ui"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
@@ -263,7 +263,7 @@ function ValueItem({ children }: { children: React.ReactNode }) {
 function ClaimedReport({ report }: { report: ReportDTO }) {
   const { t } = useT("web-claims")
   const router = useRouter()
-  const title = report.title?.trim() || t(`enums:category.${report.category}`)
+  const title = report.title?.trim() || t(reportKindLabelKey(report.category, report.type))
   const place = report.addr?.trim()
 
   return (

@@ -38,17 +38,17 @@ function renderCard(match: NearbyReportRow, onOpen = vi.fn()) {
 }
 
 describe("DuplicateMatchCard", () => {
-  it("shows the title, category, rounded distance and the neighbor count", () => {
+  it("shows the title, kind, rounded distance and the neighbor count", () => {
     renderCard(row({ title: "Overflowing bin", confirmCount: 3 }, 11.2))
     expect(screen.getByText("Overflowing bin")).toBeTruthy()
-    expect(screen.getByText("Trash")).toBeTruthy()
+    expect(screen.getByText("Dump")).toBeTruthy()
     expect(screen.getByText("About 10 m away")).toBeTruthy()
     expect(screen.getByText("3 neighbors confirmed this")).toBeTruthy()
   })
 
-  it("reads less than 5 m when close, falls back to the category for a missing title, and hides a zero count", () => {
+  it("reads less than 5 m when close, falls back to the kind for a missing title, and hides a zero count", () => {
     renderCard(row({ title: null, confirmCount: 0 }, 3))
-    expect(screen.getAllByText("Trash")).toHaveLength(2)
+    expect(screen.getAllByText("Dump")).toHaveLength(2)
     expect(screen.getByText("Less than 5 m away")).toBeTruthy()
     expect(screen.queryByText(/confirmed this/)).toBeNull()
   })
@@ -66,7 +66,7 @@ describe("DuplicateMatchCard", () => {
     expect(card.getAttribute("aria-label")).toBeNull()
     expect(card).toHaveProperty(
       "textContent",
-      "Overflowing binTrashAbout 10 m away3 neighbors confirmed this",
+      "Overflowing binDumpAbout 10 m away3 neighbors confirmed this",
     )
     expect(
       screen.getByRole("button", { name: /About 10 m away.*3 neighbors confirmed this/ }),
@@ -89,6 +89,6 @@ describe("GH#203 DuplicateMatchCard", () => {
     unmount()
 
     renderCard(row({ title: "Overflowing bin", confirmCount: 0, fixedCount: 0 }, 8))
-    expect(screen.getByRole("button").textContent).toBe("Overflowing binTrashAbout 10 m away")
+    expect(screen.getByRole("button").textContent).toBe("Overflowing binDumpAbout 10 m away")
   })
 })

@@ -14,7 +14,14 @@ vi.mock("@civfix/ui/i18n", async () => {
   const { makeI18nMock } = await import("@/components/console/__testing__/i18n-mock")
   return makeI18nMock()
 })
-vi.mock("@civfix/ui", () => ({ StatusBadge: () => null }))
+vi.mock("@civfix/ui", async () => {
+  const { reportKind } = await import("@civfix/ui/helpers/report-kind")
+  return {
+    StatusBadge: () => null,
+    reportKindLabelKey: (...args: Parameters<typeof reportKind>) =>
+      `enums:reportType.${reportKind(...args)}`,
+  }
+})
 vi.mock("@/components/detail-shell", () => ({
   DetailShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
