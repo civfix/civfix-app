@@ -9,12 +9,14 @@ import {
   focusRingProps,
   pointerEventStyles,
   webBreakAnywhere,
+  webNoSelect,
 } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
 import {
   Avatar,
   ReactionChips,
   ReplyQuote,
+  replyQuoteA11yLabel,
   useDoubleTap,
   useSwipeReply,
   useToast,
@@ -23,6 +25,7 @@ import {
 } from "../../primitives"
 import { withTextOffsets } from "../../primitives/listKeys"
 import { useClipboard, useOpenExternal, useOpenInternalHref } from "../../capabilities"
+import { useCachedEmbedNames } from "../../data"
 import { announce } from "../../announce"
 import { useT } from "../../i18n"
 import { buildMessageActions, isBlockableAuthor } from "../messageActions"
@@ -35,6 +38,8 @@ import {
   type ChatLinkTarget,
 } from "./chatLinks"
 import { planChatEmbeds, type CivfixLinkRef } from "./civfixLinks"
+import { bubbleLeadLine, bubbleReading } from "./bubbleReading"
+import { useBubbleReadingCopy } from "./useBubbleReadingCopy"
 import { ChatLinkEmbeds } from "./ChatLinkEmbeds"
 import { BUBBLE_LONG_PRESS_MS, FLASH_DURATION_MS } from "./conversationModel"
 import { BubbleAttachments } from "./BubbleAttachments"
@@ -45,6 +50,7 @@ import { RUN_AVATAR_SIZE, useBubbleStyles } from "./bubbleStyles"
 const FLASH_IN_MS = 200
 
 const NO_ATTACHMENTS: readonly MediaDTO[] = []
+const NO_EMBED_REFS: readonly CivfixLinkRef[] = []
 
 function webFocused(state: PressableStateCallbackType): boolean {
   if (Platform.OS !== "web") return false
@@ -417,6 +423,7 @@ export const Bubble = React.memo(function Bubble({
   const th = useTheme()
   const { t } = useT("conversation")
   const { t: td } = useT("discussion")
+  const readingCopy = useBubbleReadingCopy()
   const { message, mine, pending, failed } = item
   const body = message.body ?? ""
   const speaker = mine ? t("bubble.you") : (message.from?.name ?? t("bubble.reply_unknown_author"))
@@ -462,6 +469,7 @@ export const Bubble = React.memo(function Bubble({
     [body, message.mentions, message.cityMention?.handle, linkOrigins],
   )
   const embedPlan = useMemo(() => planChatEmbeds(bodyTokens), [bodyTokens])
+  const embedNames = useCachedEmbedNames(isWeb ? NO_EMBED_REFS : embedPlan.refs)
   const bare = embedPlan.linkOnly && !message.replyTo
   const openEdit = useCallback(() => {
     if (canEdit && message.id) onEdit(message)
@@ -566,6 +574,26 @@ export const Bubble = React.memo(function Bubble({
   const retrySend = () => {
     if (message.clientId) onRetry(message.clientId)
   }
+  const nativeReading = isWeb
+    ? null
+    : bubbleReading(
+        {
+          speaker,
+          when,
+          replyQuote: message.replyTo ? replyQuoteA11yLabel(message.replyTo, t) : null,
+          tokens: bodyTokens,
+          embeds: embedPlan.refs.map((ref, i) => ({
+            url: ref.url,
+            kind: ref.kind,
+            name: embedNames[i] ?? null,
+          })),
+          poll,
+          pollVotable: canVote && Boolean(onVotePoll),
+          attachmentCount: atts.length,
+          reactions,
+        },
+        readingCopy,
+      )
 
   const bubbleInner = (
     <>
@@ -632,15 +660,18 @@ export const Bubble = React.memo(function Bubble({
 
   const rowContent = (
     <>
-      {isWeb && hasBody ? (
-        // Times show only at breaks in the transcript; a screen reader still hears who and when for each
-        // message.
-        <Text style={styles.srOnly}>
-          {t("bubble.a11y_who_when", { name: speaker, time: when })}
-        </Text>
-      ) : null}
       {showName && message.from ? (
         <SenderName from={message.from} onOpenPerson={onOpenPerson} />
+      ) : null}
+      {isWeb ? (
+        // Times show only at breaks in the transcript; a screen reader still hears who and when for each
+        // message. Unselectable, so a copied transcript carries no hidden lines.
+        <Text style={[styles.srOnly, webNoSelect]}>
+          {bubbleLeadLine(
+            { speaker, when, nameShown: showName && Boolean(message.from) },
+            readingCopy,
+          )}
+        </Text>
       ) : null}
       {message.forwardedToCity ? (
         <View style={styles.forwardPill}>
@@ -666,7 +697,7 @@ export const Bubble = React.memo(function Bubble({
             onPress={onBubblePress}
             onLongPress={menuAvailable ? openContextMenu : undefined}
             delayLongPress={BUBBLE_LONG_PRESS_MS}
-            accessibilityLabel={t("bubble.a11y_label", { name: speaker, time: when, body })}
+            accessibilityLabel={nativeReading ?? undefined}
             accessibilityActions={
               menuAvailable
                 ? [{ name: "longpress", label: t("bubble.message_actions") }]
@@ -709,6 +740,9 @@ export const Bubble = React.memo(function Bubble({
         mine={mine}
         onReportPhoto={onReportPhoto}
         onLongPress={!isWeb && menuAvailable ? openContextMenu : undefined}
+        leadLabel={
+          !isWeb && !hasBody ? t("attachment.view_from", { name: speaker, time: when }) : undefined
+        }
       />
       {inFlight ? <SendStatusLine failed={failed} onRetry={retrySend} /> : null}
       {!hasBody ? (

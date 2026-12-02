@@ -692,9 +692,7 @@ export function ConversationBody({
         : null
     : reportData
       ? {
-          node: (
-            <ReportMetaLine status={reportData.status} kind={reportKind} statusStyle="word" />
-          ),
+          node: <ReportMetaLine status={reportData.status} kind={reportKind} statusStyle="word" />,
           label: reportMetaSpoken(tReport, { status: reportData.status, kind: reportKind }),
         }
       : eventWhen

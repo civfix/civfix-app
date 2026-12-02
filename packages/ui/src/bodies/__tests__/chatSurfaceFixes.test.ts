@@ -251,6 +251,26 @@ describe("typing indicator label is exposed on native", () => {
   })
 })
 
+describe("a bubble says who, when and everything it draws", () => {
+  it("labels the native bubble with the one reading, so its children are not lost", () => {
+    expect(BUBBLE).toContain("accessibilityLabel={nativeReading ?? undefined}")
+    expect(BUBBLE).toMatch(/const nativeReading = isWeb\s*\? null\s*: bubbleReading\(/)
+    expect(BUBBLE).not.toContain("bubble.a11y_label")
+  })
+
+  it("leads every web bubble with an unselectable who-and-when line, text or not", () => {
+    expect(BUBBLE).toMatch(/\{isWeb \? \(\s*<Text style=\{\[styles\.srOnly, webNoSelect\]\}>/)
+    expect(BUBBLE).toContain("nameShown: showName && Boolean(message.from)")
+    expect(BUBBLE).not.toMatch(/isWeb && hasBody \? \(\s*<Text style=\{\[?styles\.srOnly/)
+  })
+
+  it("lets a native attachment-only message say who and when on its first attachment", () => {
+    expect(BUBBLE).toMatch(
+      /leadLabel=\{\s*!isWeb && !hasBody \? t\("attachment\.view_from", \{ name: speaker, time: when \}\)/,
+    )
+  })
+})
+
 describe("the native bubble offers its long-press menu to screen readers", () => {
   it("declares a labelled longpress action that opens the context menu", () => {
     expect(BUBBLE).toMatch(

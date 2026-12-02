@@ -214,7 +214,7 @@ export type {
 
 export { ComposerModeBar } from "./ComposerModeBar"
 export type { ComposerModeBarProps } from "./ComposerModeBar"
-export { ReplyQuote } from "./ReplyQuote"
+export { ReplyQuote, replyQuoteA11yLabel } from "./ReplyQuote"
 export type { ReplyQuoteProps } from "./ReplyQuote"
 
 export { PinnedBar } from "./PinnedBar"

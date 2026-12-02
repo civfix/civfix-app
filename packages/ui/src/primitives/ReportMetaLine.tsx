@@ -43,7 +43,11 @@ export function ReportMetaLine({ status, kind, when, statusStyle = "pill" }: Rep
     return (
       <Text variant="label" color={th.colors.textMuted} numberOfLines={1} style={styles.regular}>
         {status ? (
-          <Text variant="label" color={reportStatusWordInk(status, th.colors)} style={styles.strong}>
+          <Text
+            variant="label"
+            color={reportStatusWordInk(status, th.colors)}
+            style={styles.strong}
+          >
             {citizenStatusLabel(t, status)}
           </Text>
         ) : null}
