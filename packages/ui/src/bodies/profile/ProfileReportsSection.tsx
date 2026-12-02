@@ -1,4 +1,4 @@
-import { View, Pressable, StyleSheet } from "react-native"
+import { View, Pressable } from "react-native"
 import type { ReportDTO } from "@civfix/contract"
 import { makeThemedStyles, useTheme, focusRingProps } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
@@ -33,7 +33,6 @@ function ProfileReportRow({ report, onPress }: { report: ReportDTO; onPress: () 
       thumbUrl={reportThumbUrl(report)}
       subtitle={report.addr?.trim() || t("reports.row_location_pending")}
       when={timeAgo(report.createdAt)}
-      frame="row"
       onPress={onPress}
     />
   )
@@ -60,7 +59,7 @@ export function ProfileReportsSection({
       ) : reports.items.length === 0 ? (
         <Text style={sectionStyles.empty}>{t("reports.empty")}</Text>
       ) : (
-        <View style={styles.reportList}>
+        <View>
           {reports.items.map((report) => (
             <ProfileReportRow
               key={report.id}
@@ -92,15 +91,6 @@ export function ProfileReportsSection({
 const useStyles = makeThemedStyles((t) => ({
   reportsSection: {
     marginTop: t.space["1"],
-  },
-  reportList: {
-    overflow: "hidden",
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    paddingHorizontal: t.space["3"],
-    ...t.shadows.s1,
   },
   seeAllReports: {
     minHeight: 46,

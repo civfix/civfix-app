@@ -49,10 +49,10 @@ describe("Your reports", () => {
 })
 
 describe("the profile's Reports tab", () => {
-  it("lists the reports as the shared report rows inside main's card", () => {
+  it("lists each report as its own shared report card, not rows inside one container", () => {
     expect(profileReports).toContain("<ReportRowView")
-    expect(profileReports).toContain('frame="row"')
-    expect(profileReports).toContain("<View style={styles.reportList}>")
+    expect(profileReports).not.toContain("frame=")
+    expect(profileReports).not.toContain("reportList")
     expect(profileReports).not.toContain("StatusBadge")
   })
 
