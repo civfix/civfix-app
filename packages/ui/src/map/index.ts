@@ -43,3 +43,5 @@ export type { MapCenterSource, MapCenterTarget, RememberedCenter } from "./mapCe
 export { MapPending } from "./MapPending"
 export { decideRegionFetch } from "./regionFetch"
 export type { RegionFetchState, RegionFetchDecision } from "./regionFetch"
+export { ReportMark } from "./ReportMark"
+export type { ReportMarkProps } from "./ReportMark"
