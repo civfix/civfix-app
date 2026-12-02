@@ -1,46 +1,43 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { AppError, ErrorCode } from "@civfix/contract"
-import { colorSchemes } from "@civfix/tokens"
 import { contrastRatio } from "@civfix/tokens/chip-contrast"
-import { editErrorCopyKey, senderColor, senderNameColor } from "../conversationModel"
+import { editErrorCopyKey } from "../conversationModel"
+import { makeThemeColors } from "../../../theme/schemes"
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), "utf8")
 const code = (source: string): string =>
   source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")
 
-const AUTHORS = Array.from({ length: 60 }, (_, i) => `user-${i}-${(i * 7919).toString(36)}`)
-
-describe("sender name colour", () => {
+describe("sender names", () => {
   for (const scheme of ["light", "dark"] as const) {
-    it(`meets 4.5:1 on the ${scheme} paper and card for every palette hue`, () => {
-      const { paper, card } = colorSchemes[scheme].neutral
-      for (const id of AUTHORS) {
-        const ink = senderNameColor(id, scheme)
-        expect(contrastRatio(ink, paper), `${id} on paper`).toBeGreaterThanOrEqual(4.5)
-        expect(contrastRatio(ink, card), `${id} on card`).toBeGreaterThanOrEqual(4.5)
-      }
+    it(`reads the secondary ink at 4.5:1 on the ${scheme} transcript and bubble`, () => {
+      const { textMuted, bg, surface } = makeThemeColors(scheme)
+      expect(contrastRatio(textMuted, bg)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(textMuted, surface)).toBeGreaterThanOrEqual(4.5)
     })
   }
 
-  it("keeps the sender's hue: the same author maps to the same chip ink family", () => {
-    const light = colorSchemes.light
-    for (const id of AUTHORS) {
-      const hue = (["bloom", "moss", "sun", "sky", "lilac"] as const).find(
-        (name) => light.brand[name] === senderColor(id),
-      )
-      expect(hue).toBeDefined()
-      expect(senderNameColor(id, "light")).toBe(light.chipInk[hue!])
-      expect(senderNameColor(id, "dark")).toBe(colorSchemes.dark.chipInk[hue!])
-    }
+  it("names a sender in the secondary ink, never a hue per sender", () => {
+    const styles = code(read("../bubbleStyles.ts"))
+    expect(styles).toMatch(/const captionStrong = \{[\s\S]*?color: t\.colors\.textMuted,/)
+    expect(styles).toMatch(/who: \{\s*\.\.\.captionStrong,/)
+    const bubble = code(read("../MessageBubble.tsx"))
+    expect(bubble).not.toMatch(/senderNameColor|senderColor|avatarGradient/)
+    expect(bubble).toMatch(/style=\{\[styles\.who, from\.official \? styles\.whoBadged : null\]\}/)
+    const typing = code(read("../TypingBubble.tsx"))
+    expect(typing).toContain("style={styles.who}")
   })
 
-  it("colours name TEXT with the AA ink, never the raw brand hue", () => {
+  it("puts the sender's face beside the last message of their run, only in rooms with several people", () => {
     const bubble = code(read("../MessageBubble.tsx"))
-    expect(bubble).toContain("{ color: senderNameColor(from.id, th.scheme) }")
-    expect(bubble).not.toContain("senderColor(from.id)")
-    const body = code(read("../../ConversationBody.tsx"))
-    expect(body).toContain('senderNameColor(chat.typingUserIds[0] ?? "", th.scheme)')
+    expect(bubble).toContain(
+      'const withAvatar = isGroup && !mine && !pinnedOnlyView && message.kind !== "system"',
+    )
+    expect(bubble).toMatch(/\{showAvatar && from \? \(\s*<Avatar/)
+    expect(bubble.match(/<RunAvatarFrame from=\{from\} showAvatar=\{groupEnd\}>/g)).toHaveLength(2)
+    expect(bubble).toContain("size={RUN_AVATAR_SIZE}")
+    expect(code(read("../bubbleStyles.ts"))).toContain("export const RUN_AVATAR_SIZE = 24")
   })
 })
 

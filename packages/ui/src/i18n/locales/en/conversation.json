@@ -1,7 +1,6 @@
 {
   "header": {
     "back": "Back",
-    "view_members": "View members",
     "more_options": "More options",
     "crew_chat": "Crew chat",
     "direct_message": "Direct message",
@@ -9,11 +8,9 @@
     "members_other": "{{count}} members",
     "members_with_online_one": "{{count}} member - {{online}} online",
     "members_with_online_other": "{{count}} members - {{online}} online",
-    "crew_chat_with_online": "Crew chat - {{online}} online",
     "online": "Online",
     "report_chat": "Report chat",
     "group_chat": "Group chat",
-    "open_group_info": "Open group info",
     "subscribers_one": "{{count}} subscriber",
     "subscribers_other": "{{count}} subscribers",
     "event_when": "{{day}}, {{date}}, {{time}}",
@@ -110,7 +107,6 @@
     "block": "Block"
   },
   "list": {
-    "loading": "Loading...",
     "error_title": "Could not load this chat",
     "error_body": "We could not reach civfix. Messages you send will queue and deliver once you are back online.",
     "empty_title": "Say hello",

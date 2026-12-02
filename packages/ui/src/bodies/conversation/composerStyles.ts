@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native"
-import { makeThemedStyles, inputFocusedStyle } from "../../theme"
+import { makeThemedStyles, inputFocusedStyle, PRESSED_OPACITY } from "../../theme"
 import { COMPOSER_MAX, CONTROL } from "./styleParts"
 
 const CONTROL_RADIUS = CONTROL / 2
@@ -9,7 +9,7 @@ const COMPOSER_VPAD = (CONTROL - COMPOSER_LINE - StyleSheet.hairlineWidth * 2) /
 export const useComposerStyles = makeThemedStyles((t) => {
   const composerBar = {
     paddingHorizontal: t.space["4"],
-    paddingTop: t.space["3"] - 2,
+    paddingTop: t.space["3"],
     paddingBottom: t.space["3"],
     backgroundColor: t.colors.bg,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -18,7 +18,7 @@ export const useComposerStyles = makeThemedStyles((t) => {
   const inlineRow = {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: t.space["2"],
     marginBottom: t.space["2"],
   } as const
   const roundControl = {
@@ -30,42 +30,16 @@ export const useComposerStyles = makeThemedStyles((t) => {
   } as const
   return {
     composer: composerBar,
-    channelPillBar: {
+    channelBar: {
       ...composerBar,
-      alignItems: "center",
-      gap: t.space["2"],
-    },
-    channelPillCaption: {
-      fontFamily: t.fontFamily.bodyMedium,
-      fontSize: t.fontSize["12"],
-      color: t.colors.textSubtle,
-      textAlign: "center",
-    },
-    channelPill: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      alignSelf: "stretch",
-      height: 40,
-      borderRadius: t.radius.pill,
-      backgroundColor: t.colors.surfaceTint,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.colors.border,
+      gap: t.space["3"],
     },
-    channelPillText: {
-      fontFamily: t.fontFamily.bodyBold,
-      fontSize: t.fontSize["14"],
-      color: t.colors.text,
-    },
-    channelPillJoin: {
-      backgroundColor: t.colors.brand.moss,
-      borderColor: t.colors.brand.moss,
-    },
-    channelPillJoinText: {
-      fontFamily: t.fontFamily.bodyBold,
-      fontSize: t.fontSize["14"],
-      color: t.colors.onAccent,
+    channelCaption: {
+      flex: 1,
+      minWidth: 0,
+      fontFamily: t.fontFamily.bodyRegular,
     },
     composerField: {
       flexDirection: "row",
@@ -85,15 +59,18 @@ export const useComposerStyles = makeThemedStyles((t) => {
     iconBtnDisabled: {
       opacity: 0.4,
     },
+    composerFieldDisabled: {
+      opacity: 0.4,
+    },
     input: {
       flex: 1,
       minHeight: CONTROL,
       maxHeight: COMPOSER_MAX,
-      paddingHorizontal: t.space["3"],
+      paddingHorizontal: t.space["4"],
       paddingTop: COMPOSER_VPAD,
       paddingBottom: COMPOSER_VPAD,
-      borderRadius: t.radius.md,
-      backgroundColor: t.colors.surfaceTint,
+      borderRadius: CONTROL_RADIUS,
+      backgroundColor: t.colors.bgAlt,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: t.colors.border,
       fontFamily: t.fontFamily.bodyRegular,
@@ -104,16 +81,14 @@ export const useComposerStyles = makeThemedStyles((t) => {
     inputFocused: inputFocusedStyle(t, {}),
     sendBtn: roundControl,
     sendBtnActive: {
-      backgroundColor: t.colors.brand.bloom,
-      ...t.shadows.pin,
+      backgroundColor: t.colors.accent,
     },
+    // Nothing to send yet: a quiet disc, not a faded copy of the action colour.
     sendBtnIdle: {
-      backgroundColor: t.colors.brand.bloom,
-      opacity: 0.4,
+      backgroundColor: t.colors.bgAlt,
     },
     sendBtnPressed: {
-      opacity: 0.9,
-      transform: [{ scale: 0.92 }],
+      opacity: PRESSED_OPACITY,
     },
     pressed: {
       opacity: 0.85,

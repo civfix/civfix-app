@@ -66,7 +66,7 @@ export const BubbleAttachments = React.memo(function BubbleAttachments({
                   state.pressed ? styles.pressed : null,
                 ]}
               >
-                <Icon icon={iconMap.Flag} size={13} color={th.colors.onScrim} />
+                <Icon icon={iconMap.Flag} size={16} color={th.colors.onScrim} />
               </Pressable>
             ) : null}
           </View>

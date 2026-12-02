@@ -127,10 +127,16 @@ describe("the inbox list", () => {
 describe("the typing indicator", () => {
   it("is rendered from the live WS typing state, never from a room subscription the inbox lacks", () => {
     expect(CONVERSATION).toContain("chat.typingUserIds.length === 0")
-    expect(CONVERSATION).toContain("<TypingBubble name={item.name} color={item.color} />")
+    expect(CONVERSATION).toContain("<TypingBubble name={item.name} />")
     expect(INBOX, "an inbox row holds no room subscription to learn typing from").not.toContain(
       "typing",
     )
+  })
+
+  it("draws the typer's name in the neutral secondary ink, never a per-sender colour", () => {
+    expect(TYPING).toContain("function TypingBubble({ name }: { name: string | null })")
+    expect(TYPING).toContain('<Text variant="caption" style={styles.who} numberOfLines={1}>')
+    expect(CONVERSATION).not.toContain("senderNameColor")
   })
 
   it("names the typer(s) through the catalog, with the package's plural conventions", () => {

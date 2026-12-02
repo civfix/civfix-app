@@ -1,7 +1,6 @@
 {
   "header": {
     "back": "Atrás",
-    "view_members": "Ver miembros",
     "more_options": "Más opciones",
     "crew_chat": "Chat de grupo",
     "direct_message": "Mensaje directo",
@@ -9,11 +8,9 @@
     "members_other": "{{count}} miembros",
     "members_with_online_one": "{{count}} miembro · {{online}} en línea",
     "members_with_online_other": "{{count}} miembros · {{online}} en línea",
-    "crew_chat_with_online": "Chat de grupo · {{online}} en línea",
     "online": "En línea",
     "report_chat": "Chat del reporte",
     "group_chat": "Chat de grupo",
-    "open_group_info": "Abrir la información del grupo",
     "subscribers_one": "{{count}} suscriptor",
     "subscribers_other": "{{count}} suscriptores",
     "event_when": "{{day}}, {{date}}, {{time}}",
@@ -110,7 +107,6 @@
     "block": "Bloquear"
   },
   "list": {
-    "loading": "Cargando...",
     "error_title": "No se pudo cargar el chat",
     "error_body": "No pudimos conectar con civfix. Los mensajes que envíes se guardarán y se entregarán cuando vuelvas a estar en línea.",
     "empty_title": "Di hola",

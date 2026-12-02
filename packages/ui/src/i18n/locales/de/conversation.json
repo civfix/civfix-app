@@ -1,7 +1,6 @@
 {
   "header": {
     "back": "Zurück",
-    "view_members": "Mitglieder",
     "more_options": "Mehr",
     "crew_chat": "Gruppen-Chat",
     "direct_message": "Direktnachricht",
@@ -9,11 +8,9 @@
     "members_other": "{{count}} Mitglieder",
     "members_with_online_one": "{{count}} Mitglied · {{online}} online",
     "members_with_online_other": "{{count}} Mitglieder · {{online}} online",
-    "crew_chat_with_online": "Gruppen-Chat · {{online}} online",
     "online": "Online",
     "report_chat": "Meldungs-Chat",
     "group_chat": "Gruppen-Chat",
-    "open_group_info": "Gruppeninfo öffnen",
     "subscribers_one": "{{count}} Abonnent",
     "subscribers_other": "{{count}} Abonnenten",
     "event_when": "{{day}}, {{date}}, {{time}}",
@@ -110,7 +107,6 @@
     "block": "Blockieren"
   },
   "list": {
-    "loading": "Lädt...",
     "error_title": "Chat konnte nicht geladen werden",
     "error_body": "civfix ist nicht erreichbar. Nachrichten werden gespeichert und zugestellt, sobald du wieder online bist.",
     "empty_title": "Sag Hallo",

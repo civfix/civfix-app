@@ -250,7 +250,7 @@ export function TogetherStage({ active, reduceMotion }: StageProps) {
             </Animated.View>
             {typingVisible ? (
               <Animated.View style={[StyleSheet.absoluteFill, typingStyle]}>
-                <TypingBubble name={DEMO_NEIGHBOR.name} color={th.colors.textMuted} />
+                <TypingBubble name={DEMO_NEIGHBOR.name} />
               </Animated.View>
             ) : null}
           </View>

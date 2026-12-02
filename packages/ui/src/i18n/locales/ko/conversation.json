@@ -1,7 +1,6 @@
 {
   "header": {
     "back": "뒤로",
-    "view_members": "멤버 보기",
     "more_options": "더 보기",
     "crew_chat": "그룹 채팅",
     "direct_message": "다이렉트 메시지",
@@ -9,11 +8,9 @@
     "members_other": "멤버 {{count}}명",
     "members_with_online_one": "멤버 {{count}}명 · 온라인 {{online}}명",
     "members_with_online_other": "멤버 {{count}}명 · 온라인 {{online}}명",
-    "crew_chat_with_online": "그룹 채팅 · 온라인 {{online}}명",
     "online": "온라인",
     "report_chat": "신고 채팅",
     "group_chat": "그룹 채팅",
-    "open_group_info": "그룹 정보 열기",
     "subscribers_one": "구독자 {{count}}명",
     "subscribers_other": "구독자 {{count}}명",
     "event_when": "{{date}} ({{day}}) {{time}}",
@@ -109,7 +106,6 @@
     "block": "차단"
   },
   "list": {
-    "loading": "불러오는 중...",
     "error_title": "채팅을 불러올 수 없어요",
     "error_body": "civfix에 연결할 수 없어요. 보내는 메시지는 저장되었다가 온라인 상태가 되면 전달됩니다.",
     "empty_title": "인사해 보세요",

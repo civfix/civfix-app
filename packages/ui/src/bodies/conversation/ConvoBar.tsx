@@ -1,61 +1,51 @@
 import React from "react"
 import { View, Pressable, type ViewInstance } from "react-native"
-import { focusRingProps, useTheme, type LayoutMode } from "../../theme"
+import { focusRingProps, useTheme, webCursor, webHover, webTransition } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { ThreadAvatar, PopoverMenu } from "../../primitives"
+import { ThreadAvatar, PopoverMenu, SecondaryButton } from "../../primitives"
 import type { AnchorRect, PopoverMenuItem } from "../../primitives"
 import { useT } from "../../i18n"
-import { DETAIL_BACK_ICON_SIZE } from "../../shell/detailHeader"
+import { DETAIL_ACTION_ICON_SIZE, DETAIL_BACK_ICON_SIZE } from "../../shell/detailHeader"
 import type { ConvoMeta } from "./conversationModel"
 import { useConvoHeaderStyles } from "./convoHeaderStyles"
 
+/** The mark the header draws: a person's avatar, a room glyph, or a report's photo or pin. */
+export const CONVO_MARK_SIZE = 32
+
+/**
+ * The conversation header: back, the room's mark, its name and one line of context, and a menu. The name
+ * and mark are one target that opens the room's info (the profile for a DM), so there is one way in for
+ * every kind of room; the context line says what the room is about (who, when, or the report's status)
+ * instead of a member count with a chevron.
+ */
 export function ConvoBar({
   meta,
-  onlineCount,
-  mode,
   onBack,
   onMenu,
   menuOpen,
   menuAnchorRef,
-  onMembers,
   onTitlePress,
+  titleOverride,
+  context,
+  mark,
 }: {
   meta: ConvoMeta
-  onlineCount: number
-  mode: LayoutMode
   onBack: () => void
   onMenu?: (() => void) | undefined
   menuOpen?: boolean
   menuAnchorRef?: React.RefObject<ViewInstance | null>
-  onMembers?: (() => void) | undefined
   onTitlePress?: (() => void) | undefined
+  /** The entity's own name when the room is about one (a report's title). */
+  titleOverride?: string | null | undefined
+  /** One line under the name: a string in the secondary ink, or a composed line (a report's status). */
+  context?: React.ReactNode
+  /** Replaces the room mark (a report's photo or pin). */
+  mark?: React.ReactNode
 }) {
   const styles = useConvoHeaderStyles()
   const th = useTheme()
   const { t } = useT("conversation")
-  const isGroup = meta.kind === "group" || meta.kind === "cleanup" || meta.kind === "report"
-  const titlePressLabel =
-    meta.kind === "group"
-      ? t("header.open_group_info")
-      : meta.kind === "report" || meta.kind === "cleanup"
-        ? t("header.view_members")
-        : t("overflow.open_profile_label")
-  const isExpanded = mode === "expanded"
-  const online = onlineCount > 0
-  let sub: string | null
-  if (isGroup) {
-    if (meta.members > 0) {
-      sub = online
-        ? t("header.members_with_online", { count: meta.members, online: onlineCount })
-        : t("header.members", { count: meta.members })
-    } else {
-      sub = online
-        ? t("header.crew_chat_with_online", { online: onlineCount })
-        : t("header.crew_chat")
-    }
-  } else {
-    sub = online ? t("header.online") : null
-  }
+  const title = titleOverride?.trim() || meta.title
   const avatarThread = {
     id: meta.roomId,
     kind: meta.kind,
@@ -70,6 +60,36 @@ export function ConvoBar({
         }
       : null,
   }
+  const titlePressLabel =
+    meta.kind === "dm"
+      ? t("header.open_profile_a11y", { name: title })
+      : meta.kind === "group"
+        ? t("header.open_group_info_a11y", { name: title })
+        : t("header.open_chat_info_a11y", { name: title })
+  const contextNode =
+    typeof context === "string" ? (
+      <Text variant="label" color={th.colors.textMuted} numberOfLines={1} style={styles.convoSub}>
+        {context}
+      </Text>
+    ) : (
+      (context ?? null)
+    )
+  const identity = (
+    <>
+      {mark ?? <ThreadAvatar thread={avatarThread} size={CONVO_MARK_SIZE} />}
+      <View style={styles.convoTitles}>
+        <Text
+          variant="bodyStrong"
+          style={styles.convoTitle}
+          numberOfLines={1}
+          accessibilityRole={onTitlePress ? undefined : "header"}
+        >
+          {title}
+        </Text>
+        {contextNode}
+      </View>
+    </>
+  )
   return (
     <View style={styles.convoBar}>
       <Pressable
@@ -83,59 +103,23 @@ export function ConvoBar({
         <Icon icon={iconMap.ArrowLeft} size={DETAIL_BACK_ICON_SIZE} color={th.colors.text} />
       </Pressable>
       {onTitlePress ? (
-        // A pointer shortcut only: the title below is the one control screen readers and Tab reach.
         <Pressable
           onPress={onTitlePress}
-          accessible={false}
-          focusable={false}
-          {...({ tabIndex: -1 } as object)}
-          importantForAccessibility="no-hide-descendants"
-          accessibilityElementsHidden
-          hitSlop={6}
-          style={({ pressed }) => [styles.avatarTap, pressed ? styles.convoSubPressed : null]}
+          accessibilityRole="button"
+          accessibilityLabel={titlePressLabel}
+          {...focusRingProps}
+          style={(state) => [
+            styles.identity,
+            webTransition,
+            webCursor(false),
+            webHover(state) || state.pressed ? styles.identityActive : null,
+          ]}
         >
-          <ThreadAvatar thread={avatarThread} size={38} />
+          {identity}
         </Pressable>
       ) : (
-        <ThreadAvatar thread={avatarThread} size={38} />
+        <View style={styles.identity}>{identity}</View>
       )}
-      <View style={styles.convoTitles}>
-        <Text
-          style={[styles.convoTitle, isExpanded ? styles.convoTitleExpanded : null]}
-          numberOfLines={1}
-          onPress={onTitlePress}
-          accessibilityRole={onTitlePress ? "button" : "header"}
-          accessibilityLabel={onTitlePress ? titlePressLabel : undefined}
-          {...(onTitlePress ? focusRingProps : null)}
-        >
-          {meta.title}
-        </Text>
-        {sub ? (
-          isGroup && onMembers ? (
-            <Pressable
-              onPress={onMembers}
-              accessibilityRole="button"
-              accessibilityLabel={t("header.view_members")}
-              hitSlop={6}
-              {...focusRingProps}
-              style={({ pressed }) => [styles.convoSubRow, pressed ? styles.convoSubPressed : null]}
-            >
-              {online ? <View style={styles.onlineDot} /> : null}
-              <Text style={styles.convoSub} numberOfLines={1}>
-                {sub}
-              </Text>
-              <Icon icon={iconMap.ChevronRight} size={13} color={th.colors.textSubtle} />
-            </Pressable>
-          ) : (
-            <View style={styles.convoSubRow}>
-              {online ? <View style={styles.onlineDot} /> : null}
-              <Text style={styles.convoSub} numberOfLines={1}>
-                {sub}
-              </Text>
-            </View>
-          )
-        ) : null}
-      </View>
       {onMenu ? (
         <Pressable
           ref={menuAnchorRef}
@@ -147,7 +131,7 @@ export function ConvoBar({
           {...focusRingProps}
           style={({ pressed }) => [styles.menuBtn, pressed || menuOpen ? styles.backPressed : null]}
         >
-          <Icon icon={iconMap.Ellipsis} size={20} color={th.colors.textMuted} />
+          <Icon icon={iconMap.Ellipsis} size={DETAIL_ACTION_ICON_SIZE} color={th.colors.text} />
         </Pressable>
       ) : null}
     </View>
@@ -241,31 +225,27 @@ export function BlockConfirmCard({
   onConfirm: () => void
 }) {
   const styles = useConvoHeaderStyles()
+  const th = useTheme()
   const { t } = useT("conversation")
   return (
     <View style={styles.confirm}>
-      <Text style={styles.confirmText}>
+      <Text variant="label" color={th.colors.text} style={styles.confirmText}>
         {isDm ? t("block_confirm.prompt_dm", { name }) : t("block_confirm.prompt_group", { name })}
       </Text>
       <View style={styles.confirmRow}>
-        <Pressable
-          onPress={onCancel}
-          accessibilityRole="button"
-          accessibilityLabel={t("block_confirm.cancel")}
-          {...focusRingProps}
-          style={({ pressed }) => [styles.confirmCancel, pressed ? styles.pressed : null]}
-        >
-          <Text style={styles.confirmCancelText}>{t("block_confirm.cancel")}</Text>
-        </Pressable>
+        <SecondaryButton size="sm" label={t("block_confirm.cancel")} onPress={onCancel} />
         <Pressable
           onPress={onConfirm}
           disabled={pending}
           accessibilityRole="button"
           accessibilityLabel={t("block_confirm.block")}
+          accessibilityState={{ disabled: pending, busy: pending }}
           {...focusRingProps}
-          style={({ pressed }) => [styles.confirmBlock, pressed ? styles.pressed : null]}
+          style={({ pressed }) => [styles.confirmBlock, pressed || pending ? styles.pressed : null]}
         >
-          <Text style={styles.confirmBlockText}>{t("block_confirm.block")}</Text>
+          <Text variant="label" color={th.colors.onDanger} style={styles.confirmBlockText}>
+            {t("block_confirm.block")}
+          </Text>
         </Pressable>
       </View>
     </View>

@@ -42,12 +42,36 @@ describe("cluster report rows", () => {
 describe("chat transcript empty state", () => {
   const conversation = read("../ConversationBody.tsx")
 
-  it("hands the inverted list's flip-back style and layout handler to both empty views", () => {
+  it("hands the inverted list's flip-back style and layout handler to the one empty view", () => {
     expect(
       conversation.match(/<View style=\{\[styles\.center, style\]\} onLayout=\{onLayout\}>/g),
-    ).toHaveLength(2)
+    ).toHaveLength(1)
     expect(conversation).toContain(
-      "ListEmptyComponent={<TranscriptEmpty pinnedOnly={pinnedOnly} isGroup={isGroup} />}",
+      "ListEmptyComponent={<TranscriptEmpty pinnedOnly={pinnedOnly} roomKind={roomKind} />}",
+    )
+  })
+
+  it("draws the shared EmptyState with copy that says who the room's messages reach", () => {
+    const empty = conversation.slice(
+      conversation.indexOf("function TranscriptEmpty("),
+      conversation.indexOf("function EventContext("),
+    )
+    expect(empty).toMatch(/<EmptyState\s+variant="detail"/)
+    for (const key of [
+      "pins.empty_body",
+      "list.empty_body_dm",
+      "list.empty_body_event",
+      "list.empty_body_report",
+      "list.empty_body_group",
+    ]) {
+      expect(empty).toContain(`t("${key}")`)
+    }
+  })
+
+  it("uses the shared loading state and offers Try again when the history fails", () => {
+    expect(conversation).toContain('<LoadingState variant="detail" />')
+    expect(conversation).toMatch(
+      /cta=\{\{ label: t\("list\.retry"\), onPress: chat\.reload, variant: "outline" \}\}/,
     )
   })
 })

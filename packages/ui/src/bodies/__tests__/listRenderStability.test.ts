@@ -223,7 +223,8 @@ describe("ConversationBody surfaces the chat hook's transient error", () => {
   it("puts the current calendar day in the render-item memo key", () => {
     expect(SRC).toContain("const now = todayKey()")
     expect(SRC).toContain("[tDate, locale, now]")
-    expect(SRC).toContain("buildRenderItems(chat.items, isGroup, dayLabels)")
+    expect(SRC).toContain("buildRenderItems(chat.items, isGroup, dayLabels, breakLabel)")
+    expect(SRC).toContain("[chat.items, isGroup, dayLabels, breakLabel]")
   })
 })
 
