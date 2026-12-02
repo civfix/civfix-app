@@ -6,7 +6,7 @@
 import { useCallback } from "react"
 import { BackHandler } from "react-native"
 import { useFocusEffect } from "expo-router"
-import { useNavStore, useReportFilterStore } from "@civfix/ui"
+import { useMapPreview, useNavStore, useReportFilterStore } from "@civfix/ui"
 import { androidBackPlan } from "@/lib/androidBackPlan"
 
 export function useAndroidBackHandler(): void {
@@ -15,11 +15,20 @@ export function useAndroidBackHandler(): void {
       const onBackPress = (): boolean => {
         const filter = useReportFilterStore.getState()
         const nav = useNavStore.getState()
+        const preview = useMapPreview.getState()
         switch (
-          androidBackPlan({ layersOpen: filter.layersOpen, active: nav.active, view: nav.view })
+          androidBackPlan({
+            layersOpen: filter.layersOpen,
+            previewOpen: preview.preview !== null,
+            active: nav.active,
+            view: nav.view,
+          })
         ) {
           case "close-layers":
             filter.setLayersOpen(false)
+            return true
+          case "close-preview":
+            preview.clear()
             return true
           case "pop-detail":
             nav.back()
