@@ -22,9 +22,7 @@ export const useTabBarStore = create<TabBarState>((set) => ({
   // A remounting bar lays out before the old instance's cleanup runs; clearing unconditionally there would
   // zero the new bar's height, and it never lays out again to republish it.
   releaseTabBarHeight: (owner) =>
-    set((s) =>
-      s.tabBarHeightOwner === owner ? { tabBarHeight: 0, tabBarHeightOwner: null } : s,
-    ),
+    set((s) => (s.tabBarHeightOwner === owner ? { tabBarHeight: 0, tabBarHeightOwner: null } : s)),
   lastNonSearchView: "home",
   noteView: (view) =>
     set((s) =>

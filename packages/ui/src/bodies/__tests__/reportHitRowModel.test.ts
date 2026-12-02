@@ -149,9 +149,7 @@ describe("reportHitRowModel", () => {
     expect(reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: HERE }).distance).toBe(
       "0.4 mi",
     )
-    expect(reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: null }).distance).toBe(
-      "",
-    )
+    expect(reportHitRowModel({ report: FULL, kindLabel: "Parks", viewer: null }).distance).toBe("")
     expect(reportHitRowModel({ report: FULL, kindLabel: "Parks" }).distance).toBe("")
   })
 

@@ -67,7 +67,9 @@ export function ReportLinkRow({
 
   const view = useMemo(() => {
     if (!card) return null
-    const kindLabel = tEnums(reportKindLabelKey(card.category, "type" in card ? card.type : undefined))
+    const kindLabel = tEnums(
+      reportKindLabelKey(card.category, "type" in card ? card.type : undefined),
+    )
     const { title, distance, subtitle } = reportHitRowModel({
       report: card,
       kindLabel,

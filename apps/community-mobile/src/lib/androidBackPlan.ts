@@ -1,11 +1,7 @@
 import type { DetailEntry, View } from "@civfix/ui"
 
 export type AndroidBackAction =
-  | "close-layers"
-  | "close-preview"
-  | "pop-detail"
-  | "leave-report"
-  | "system"
+  "close-layers" | "close-preview" | "pop-detail" | "leave-report" | "system"
 
 export interface AndroidBackInput {
   layersOpen: boolean

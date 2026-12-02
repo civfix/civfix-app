@@ -123,7 +123,7 @@ export function LinkedReportCard({
               numberOfLines={1}
               style={styles.catLabel}
             >
-              {typeLabel}
+              {kindLabel}
             </Text>
           </>
         )}

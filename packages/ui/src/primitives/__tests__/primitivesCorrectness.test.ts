@@ -6,11 +6,7 @@ import { readFileSync } from "node:fs"
 import React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { sliceBetween } from "../../__tests__/sourceGuards"
-import {
-  ReportCategorySchema,
-  type EventQuestionDTO,
-  type TicketTypeDTO,
-} from "@civfix/contract"
+import { ReportCategorySchema, type EventQuestionDTO, type TicketTypeDTO } from "@civfix/contract"
 import { REPORT_TYPE_FOR_CATEGORY } from "../../report/categoryLabel"
 import { uploadAttachErrorKey } from "../composerAttachmentId"
 import { postDetailPath } from "../postActionModel"

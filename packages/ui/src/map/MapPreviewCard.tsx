@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react"
-import { Platform, Pressable, StyleSheet, View } from "react-native"
+import { Platform, Pressable, StyleSheet, View, type ViewInstance } from "react-native"
 import {
   focusRingProps,
   makeThemedStyles,
@@ -40,7 +40,7 @@ export function MapPreviewCard({ preview, bottom }: MapPreviewCardProps) {
   const { t } = useT("map-ui")
   const reportLabel = useReportA11yLabel()
   const clear = useMapPreview((s) => s.clear)
-  const cardRef = useRef<View>(null)
+  const cardRef = useRef<ViewInstance>(null)
   useEscapeToClear(clear)
 
   const { pin } = preview
@@ -120,7 +120,7 @@ function useAnnounceOpened(pinId: string, message: string): void {
  * Tab does not have to cross the whole map to reach it; focus goes back to that marker when the card goes.
  * A pointer tap leaves focus alone.
  */
-function useKeyboardFocusHandoff(pinId: string, cardRef: RefObject<View | null>): void {
+function useKeyboardFocusHandoff(pinId: string, cardRef: RefObject<ViewInstance | null>): void {
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return
     const opener = document.activeElement

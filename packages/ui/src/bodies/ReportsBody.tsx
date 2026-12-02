@@ -65,17 +65,15 @@ export function ReportsBody() {
     if (shape === "loading" && !fetching) void fetchNextPage()
   }, [shape, fetching, fetchNextPage])
 
-  const kindLabel = useCallback(
-    (r: ReportDTO) => t(reportKindLabelKey(r.category, r.type)),
-    [t],
-  )
+  const kindLabel = useCallback((r: ReportDTO) => t(reportKindLabelKey(r.category, r.type)), [t])
   const entries = useMemo(
     () => myReportsEntries({ reports: all, load: shape, query: q, kindLabel }),
     [all, shape, q, kindLabel],
   )
   const onEndReached = useListEndReached(query, filtering)
   const showSearch = layout === "expanded" && all.length > 0
-  const partialSearch = filtering && shape === "capped" && (hasNextPage || query.isFetchNextPageError)
+  const partialSearch =
+    filtering && shape === "capped" && (hasNextPage || query.isFetchNextPageError)
 
   const timeAgo = useListTimeAgo()
   const renderItem = useCallback(

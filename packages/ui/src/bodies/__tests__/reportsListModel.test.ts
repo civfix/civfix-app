@@ -104,7 +104,11 @@ describe("Your reports entries", () => {
   const kindLabel = () => "Dump"
   // 25 reports, newest first, across two pages of 20: the second page holds two more open ones.
   const page1 = Array.from({ length: 20 }, (_, i) => r(`a${i}`, i < 3 ? "published" : "resolved"))
-  const page2 = [r("b0", "in_progress"), r("b1", "acknowledged"), ...["b2", "b3", "b4"].map((id) => r(id, "rejected"))]
+  const page2 = [
+    r("b0", "in_progress"),
+    r("b1", "acknowledged"),
+    ...["b2", "b3", "b4"].map((id) => r(id, "rejected")),
+  ]
   const loaded = [...page1, ...page2]
 
   it("draws nothing while pages are still loading", () => {
@@ -129,17 +133,21 @@ describe("Your reports entries", () => {
     expect(
       outline(myReportsEntries({ reports, load: "complete", query: "swing", kindLabel })),
     ).toEqual(["open:1", "x"])
-    expect(outline(myReportsEntries({ reports, load: "capped", query: "SOFA", kindLabel }))).toEqual([
-      "y",
-    ])
+    expect(
+      outline(myReportsEntries({ reports, load: "capped", query: "SOFA", kindLabel })),
+    ).toEqual(["y"])
     expect(
       outline(myReportsEntries({ reports, load: "capped", query: "dump", kindLabel })),
     ).toEqual(["x", "y"])
-    expect(myReportsEntries({ reports, load: "complete", query: "graffiti", kindLabel })).toEqual([])
+    expect(myReportsEntries({ reports, load: "complete", query: "graffiti", kindLabel })).toEqual(
+      [],
+    )
   })
 
   it("groups a report still in moderation as open and only resolved or rejected as closed", () => {
-    const entries = groupReportsByState(ReportStatusSchema.options.map((status) => r(status, status)))
+    const entries = groupReportsByState(
+      ReportStatusSchema.options.map((status) => r(status, status)),
+    )
     expect(outline(entries)).toEqual([
       "open:5",
       "submitted",

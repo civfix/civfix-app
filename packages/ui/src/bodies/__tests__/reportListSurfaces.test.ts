@@ -62,9 +62,15 @@ describe("the profile's Reports tab", () => {
   })
 
   it("keeps main's loading, error and empty lines", () => {
-    expect(profileReports).toContain('<Text style={sectionStyles.empty}>{t("reports.loading")}</Text>')
-    expect(profileReports).toContain('<Text style={sectionStyles.empty}>{t("reports.error")}</Text>')
-    expect(profileReports).toContain('<Text style={sectionStyles.empty}>{t("reports.empty")}</Text>')
+    expect(profileReports).toContain(
+      '<Text style={sectionStyles.empty}>{t("reports.loading")}</Text>',
+    )
+    expect(profileReports).toContain(
+      '<Text style={sectionStyles.empty}>{t("reports.error")}</Text>',
+    )
+    expect(profileReports).toContain(
+      '<Text style={sectionStyles.empty}>{t("reports.empty")}</Text>',
+    )
     expect(profileBody).not.toContain("onRetry")
   })
 })
