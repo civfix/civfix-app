@@ -17,8 +17,9 @@ const searchResults = strip(read("../search/SearchResults.tsx"))
 describe("Your reports", () => {
   it("draws the grouped or plain entries the model picks, as flat ruled rows", () => {
     expect(reportsBody).toContain(
-      "() => myReportsEntries({ reports: all, load: shape, query: q, kindLabel }),",
+      "() => myReportsEntries({ reports: shown.reports, load: shown.load, query: q, kindLabel }),",
     )
+    expect(reportsBody).toContain("myReportsShown({ load: shape, reports: all, lastComplete })")
     expect(reportsBody).toContain("data={signedOut ? [] : entries}")
     expect(reportsBody).toContain("t(`groups.${item.group}`, { count: item.count })")
     expect(reportsBody).toContain('frame="row"')
@@ -34,8 +35,12 @@ describe("Your reports", () => {
 
   it("shows the list's loading state until every page it will group is in", () => {
     expect(reportsBody).toContain(
-      'const listLoading = isPending || query.isLoading || shape === "loading"',
+      'const listLoading = isPending || query.isLoading || shown.load === "loading"',
     )
+  })
+
+  it("draws each row without a timeline note", () => {
+    expect(reportsBody).not.toContain("latestNote")
   })
 
   it("lets a failed list outrank a filter miss, and gives every state its way out", () => {

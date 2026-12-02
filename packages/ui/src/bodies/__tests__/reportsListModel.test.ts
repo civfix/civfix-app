@@ -6,6 +6,7 @@ import {
   firstReportPhoto,
   groupReportsByState,
   myReportsEntries,
+  myReportsShown,
   reportThumbUrl,
 } from "../reportsListModel"
 
@@ -120,6 +121,30 @@ describe("Your reports entries", () => {
     const headers = entries.flatMap((e) => (e.kind === "header" ? [`${e.group}:${e.count}`] : []))
     expect(headers).toEqual(["open:5", "closed:20"])
     expect(outline(entries).slice(0, 6)).toEqual(["open:5", "a0", "a1", "a2", "b0", "b1"])
+  })
+
+  it("keeps the last complete list on screen while a refetch loads a later page", () => {
+    const shown = myReportsShown({ load: "loading", reports: page1, lastComplete: loaded })
+    expect(shown).toEqual({ load: "complete", reports: loaded })
+    const headers = myReportsEntries({ ...shown, query: "", kindLabel }).flatMap((e) =>
+      e.kind === "header" ? [`${e.group}:${e.count}`] : [],
+    )
+    expect(headers).toEqual(["open:5", "closed:20"])
+  })
+
+  it("shows what it loaded when it has never been complete, or is complete or capped now", () => {
+    expect(myReportsShown({ load: "loading", reports: page1, lastComplete: null })).toEqual({
+      load: "loading",
+      reports: page1,
+    })
+    expect(myReportsShown({ load: "complete", reports: loaded, lastComplete: page1 })).toEqual({
+      load: "complete",
+      reports: loaded,
+    })
+    expect(myReportsShown({ load: "capped", reports: loaded, lastComplete: page1 })).toEqual({
+      load: "capped",
+      reports: loaded,
+    })
   })
 
   it("falls back to the plain newest-first list, with no headers, when it stopped short", () => {

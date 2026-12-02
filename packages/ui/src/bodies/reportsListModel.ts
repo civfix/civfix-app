@@ -42,6 +42,22 @@ export function myReportsLoad(input: {
   return "loading"
 }
 
+/**
+ * A refetch can turn a complete list back into `loading`: a report filed since pushes one more onto a later
+ * page. Once the list has been complete, it keeps the last complete set on screen while that page loads
+ * instead of dropping back to the skeleton.
+ */
+export function myReportsShown(input: {
+  load: MyReportsLoad
+  reports: readonly ReportDTO[]
+  lastComplete: readonly ReportDTO[] | null
+}): { load: MyReportsLoad; reports: readonly ReportDTO[] } {
+  if (input.load === "loading" && input.lastComplete) {
+    return { load: "complete", reports: input.lastComplete }
+  }
+  return { load: input.load, reports: input.reports }
+}
+
 export function firstReportPhoto(report: ReportDTO): MediaDTO | undefined {
   return report.media.find((m) => m.kind === "image" && m.status === "ready")
 }

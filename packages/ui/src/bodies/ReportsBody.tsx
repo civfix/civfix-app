@@ -22,6 +22,7 @@ import { openReportFlow } from "./composerCreateFlow"
 import {
   myReportsEntries,
   myReportsLoad,
+  myReportsShown,
   reportThumbUrl,
   type MyReportsLoad,
   type ReportListEntry,
@@ -60,6 +61,10 @@ export function ReportsBody() {
   if (load === "capped" && !stoppedShort) setStoppedShort(true)
   if (pagesLoaded === 0 && stoppedShort) setStoppedShort(false)
   const shape: MyReportsLoad = stoppedShort ? "capped" : load
+  const [lastComplete, setLastComplete] = useState<readonly ReportDTO[] | null>(null)
+  if (shape === "complete" && pagesLoaded > 0 && lastComplete !== all) setLastComplete(all)
+  if (pagesLoaded === 0 && lastComplete !== null) setLastComplete(null)
+  const shown = myReportsShown({ load: shape, reports: all, lastComplete })
   const fetching = query.isFetching
   useEffect(() => {
     if (shape === "loading" && !fetching) void fetchNextPage()
@@ -67,8 +72,8 @@ export function ReportsBody() {
 
   const kindLabel = useCallback((r: ReportDTO) => t(reportKindLabelKey(r.category, r.type)), [t])
   const entries = useMemo(
-    () => myReportsEntries({ reports: all, load: shape, query: q, kindLabel }),
-    [all, shape, q, kindLabel],
+    () => myReportsEntries({ reports: shown.reports, load: shown.load, query: q, kindLabel }),
+    [shown.reports, shown.load, q, kindLabel],
   )
   const onEndReached = useListEndReached(query, filtering)
   const showSearch = layout === "expanded" && all.length > 0
@@ -111,7 +116,7 @@ export function ReportsBody() {
   )
 
   const signedOut = !isAuthenticated && !isPending
-  const listLoading = isPending || query.isLoading || shape === "loading"
+  const listLoading = isPending || query.isLoading || shown.load === "loading"
   // A failed list outranks a filter miss: "no match" over reports that never loaded would be a false answer.
   const phase = listLoading ? "loading" : query.isError ? "error" : q ? "noMatch" : "empty"
 
