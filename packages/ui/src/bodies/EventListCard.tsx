@@ -4,7 +4,14 @@ import type { ViewStyle } from "react-native"
 import type { CleanupDTO } from "@civfix/contract"
 import { eventChip } from "@civfix/contract/datetime"
 import { eventEndsAtMs } from "@civfix/contract/host"
-import { focusRingProps, makeThemedStyles, space, useTheme, webTransition } from "../theme"
+import {
+  focusRingProps,
+  makeThemedStyles,
+  MIN_TOUCH_TARGET,
+  space,
+  useTheme,
+  webTransition,
+} from "../theme"
 import { Text, Icon, iconMap } from "../typography"
 import { MetaDot, RsvpPill, OrgAffiliationBadge } from "../primitives"
 import { DateTile } from "../primitives/DateBadge"
@@ -172,7 +179,13 @@ export const EventListCard = React.memo(function EventListCard({
             </Text>
           ) : null}
 
-          <View style={[styles.foot, showPill ? styles.footReserve : null]}>
+          <View
+            style={[
+              styles.foot,
+              showPill ? styles.footReserve : null,
+              showPill && !blurb ? styles.footHoldsPill : null,
+            ]}
+          >
             <View style={styles.cnt}>
               <Icon icon={iconMap.Users} size={13} color={th.colors.textSubtle} />
               <Text style={[styles.cntText, dist ? styles.cntTextSep : null]} numberOfLines={2}>
@@ -301,6 +314,12 @@ const useStyles = makeThemedStyles((t) => ({
   },
   footReserve: {
     paddingRight: RSVP_PILL_RESERVE,
+  },
+  // With no blurb above it the foot row is the only room under the info line, so it grows to the pill's
+  // touch target, which is anchored to the same bottom edge, instead of letting the pill ride up over the info line.
+  footHoldsPill: {
+    minHeight: MIN_TOUCH_TARGET,
+    marginTop: space["1"],
   },
   cnt: {
     flexDirection: "row",
