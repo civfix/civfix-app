@@ -13,7 +13,13 @@
     "online": "온라인",
     "report_chat": "신고 채팅",
     "group_chat": "그룹 채팅",
-    "open_group_info": "그룹 정보 열기"
+    "open_group_info": "그룹 정보 열기",
+    "subscribers_one": "구독자 {{count}}명",
+    "subscribers_other": "구독자 {{count}}명",
+    "event_when": "{{date}} ({{day}}) {{time}}",
+    "open_profile_a11y": "{{name}}, 프로필 열기",
+    "open_group_info_a11y": "{{name}}, 그룹 정보 열기",
+    "open_chat_info_a11y": "{{name}}, 채팅 정보 열기"
   },
   "typing": {
     "indicator": "입력 중",
@@ -51,7 +57,7 @@
     "failed_retry": "실패 · 탭하여 재시도",
     "sending": "전송 중",
     "attachment_processing": "첸부 파일 처리 중…",
-    "edited": "(수정됨)",
+    "edited": "수정됨",
     "retry_sending": "다시 보내기",
     "message_actions": "메시지 작업",
     "link_failed": "링크를 열 수 없어요",
@@ -59,7 +65,10 @@
     "reply_deleted": "삭제된 메시지",
     "reply_media": "사진",
     "reply_unknown_author": "삭제된 계정",
-    "reply_quote_a11y": "{{name}}님에게 답장: {{excerpt}}"
+    "reply_quote_a11y": "{{name}}님에게 답장: {{excerpt}}",
+    "you": "나",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "미리보기 불러오는 중",
@@ -104,10 +113,14 @@
     "error_title": "채팅을 불러올 수 없어요",
     "error_body": "civfix에 연결할 수 없어요. 보내는 메시지는 저장되었다가 온라인 상태가 되면 전달됩니다.",
     "empty_title": "인사해 보세요",
-    "empty_body_group": "그룹 채팅이 시작됐어요. 계획, 장비, 소식을 나눠보세요.",
+    "empty_body_group": "여기 메시지는 그룹의 모든 사람에게 전달돼요.",
     "empty_body_dm": "대화가 시작됐어요. 안녕이라고 먼저 말해보세요.",
     "new_messages": "새 메시지",
-    "jump_to_newest": "최신 메시지로 이동"
+    "jump_to_newest": "최신 메시지로 이동",
+    "day_time": "{{day}} {{time}}",
+    "empty_body_event": "여기 메시지는 이 이벤트에 참가하는 모든 사람에게 전달돼요.",
+    "empty_body_report": "여기 메시지는 이 신고 채팅의 모든 사람에게 전달돼요.",
+    "retry": "다시 시도"
   },
   "jump": {
     "back_to_latest": "최신 메시지로 돌아가기",
@@ -127,9 +140,10 @@
     "edit_title": "메시지 수정",
     "cancel_edit": "수정 취소",
     "save_error": "수정 내용을 저장하지 못했어요. 다시 시도해 주세요.",
-    "reply_title": "{{name}}님에게 답장",
+    "reply_title": "{{name}} 님에게 답장 중",
     "cancel_reply": "답장 취소",
-    "edit_unavailable": "이 메시지는 더 이상 사용할 수 없어요."
+    "edit_unavailable": "이 메시지는 더 이상 사용할 수 없어요.",
+    "editing": "수정 중"
   },
   "report": {
     "subject_message": "이 메시지",
@@ -158,12 +172,18 @@
     "action_failed": "고정 상태를 변경하지 못했습니다. 다시 시도해 주세요.",
     "view_title": "고정된 메시지",
     "empty": "고정된 메시지가 없습니다",
-    "jump": "메시지로 이동"
+    "jump": "메시지로 이동",
+    "empty_body": "고정된 메시지가 여기에 표시돼요.",
+    "bar_label_of": "고정 메시지 {{count}}개 중 {{index}}"
   },
   "channel": {
     "join": "채널 참여",
     "mute": "음소거",
     "unmute": "음소거 해제",
-    "read_only": "관리자만 게시할 수 있습니다"
+    "read_only": "관리자만 게시할 수 있습니다",
+    "join_prompt": "참여하면 이 채널의 게시물을 받을 수 있어요."
+  },
+  "system": {
+    "status_line": "상태: {{status}}"
   }
 }

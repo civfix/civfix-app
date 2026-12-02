@@ -60,7 +60,7 @@ export function ComposerThumbs({
             {...focusRingProps}
             style={({ pressed }) => [styles.thumbRemove, pressed ? styles.pressed : null]}
           >
-            <Icon icon={iconMap.Close} size={13} color={th.colors.bg} />
+            <Icon icon={iconMap.Close} size={16} color={th.colors.bg} />
           </Pressable>
         </View>
       ))}

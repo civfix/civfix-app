@@ -13,7 +13,13 @@
     "online": "En línea",
     "report_chat": "Chat del reporte",
     "group_chat": "Chat de grupo",
-    "open_group_info": "Abrir la información del grupo"
+    "open_group_info": "Abrir la información del grupo",
+    "subscribers_one": "{{count}} suscriptor",
+    "subscribers_other": "{{count}} suscriptores",
+    "event_when": "{{day}}, {{date}}, {{time}}",
+    "open_profile_a11y": "{{name}}, abrir perfil",
+    "open_group_info_a11y": "{{name}}, abrir información del grupo",
+    "open_chat_info_a11y": "{{name}}, abrir información del chat"
   },
   "typing": {
     "indicator": "Escribiendo",
@@ -51,7 +57,7 @@
     "failed_retry": "Error · toca para reintentar",
     "sending": "Enviando",
     "attachment_processing": "Procesando el archivo adjunto…",
-    "edited": "(editado)",
+    "edited": "Editado",
     "retry_sending": "Reintentar envío",
     "message_actions": "Acciones del mensaje",
     "link_failed": "No se pudo abrir ese enlace",
@@ -59,7 +65,10 @@
     "reply_deleted": "Mensaje eliminado",
     "reply_media": "Foto",
     "reply_unknown_author": "Cuenta eliminada",
-    "reply_quote_a11y": "En respuesta a {{name}}: {{excerpt}}"
+    "reply_quote_a11y": "En respuesta a {{name}}: {{excerpt}}",
+    "you": "Tú",
+    "a11y_label": "{{name}}, {{time}}: {{body}}",
+    "a11y_who_when": "{{name}}, {{time}}"
   },
   "embed": {
     "loading": "Cargando vista previa",
@@ -105,10 +114,14 @@
     "error_title": "No se pudo cargar el chat",
     "error_body": "No pudimos conectar con civfix. Los mensajes que envíes se guardarán y se entregarán cuando vuelvas a estar en línea.",
     "empty_title": "Di hola",
-    "empty_body_group": "Aquí empieza tu chat de grupo. Comparte planes, recursos y novedades.",
+    "empty_body_group": "Los mensajes de aquí llegan a todo el grupo.",
     "empty_body_dm": "Aquí empieza tu conversación. Saluda para romper el hielo.",
     "new_messages": "Mensajes nuevos",
-    "jump_to_newest": "Ir a los mensajes más recientes"
+    "jump_to_newest": "Ir a los mensajes más recientes",
+    "day_time": "{{day}}, {{time}}",
+    "empty_body_event": "Los mensajes de aquí llegan a todos los que van a este evento.",
+    "empty_body_report": "Los mensajes de aquí llegan a todos en el chat de este reporte.",
+    "retry": "Intentar de nuevo"
   },
   "jump": {
     "back_to_latest": "Volver a lo más reciente",
@@ -128,9 +141,10 @@
     "edit_title": "Editar mensaje",
     "cancel_edit": "Cancelar edición",
     "save_error": "No se pudo guardar el cambio. Inténtalo de nuevo.",
-    "reply_title": "Responder a {{name}}",
+    "reply_title": "Respondiendo a {{name}}",
     "cancel_reply": "Cancelar respuesta",
-    "edit_unavailable": "Ese mensaje ya no está disponible."
+    "edit_unavailable": "Ese mensaje ya no está disponible.",
+    "editing": "Editando"
   },
   "report": {
     "subject_message": "este mensaje",
@@ -159,12 +173,18 @@
     "action_failed": "No se pudo actualizar el mensaje fijado. Inténtalo de nuevo.",
     "view_title": "Mensajes fijados",
     "empty": "No hay mensajes fijados",
-    "jump": "Ir al mensaje"
+    "jump": "Ir al mensaje",
+    "empty_body": "Los mensajes fijados aparecen aquí.",
+    "bar_label_of": "Fijado {{index}} de {{count}}"
   },
   "channel": {
     "join": "Unirse al canal",
     "mute": "Silenciar",
     "unmute": "Reactivar",
-    "read_only": "Solo los administradores pueden publicar"
+    "read_only": "Solo los administradores pueden publicar",
+    "join_prompt": "Únete para recibir las publicaciones de este canal."
+  },
+  "system": {
+    "status_line": "Estado: {{status}}"
   }
 }
