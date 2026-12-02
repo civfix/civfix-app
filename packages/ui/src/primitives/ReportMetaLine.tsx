@@ -63,7 +63,6 @@ const useStyles = makeThemedStyles((t) => ({
     alignItems: "center",
     gap: t.space["2"],
     minWidth: 0,
-    marginVertical: 2,
   },
   regular: {
     fontFamily: t.fontFamily.bodyRegular,

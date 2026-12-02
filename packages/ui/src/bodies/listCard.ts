@@ -16,7 +16,6 @@ export const useListCardStyles = makeThemedStyles((t) => ({
     paddingVertical: t.space["3"],
     ...t.shadows.s1,
   },
-  // A hovered or pressed card keeps its frame and takes the card tint instead of the grey row fill.
   active: {
     backgroundColor: t.colors.surfaceTint,
     borderColor: t.colors.borderStrong,

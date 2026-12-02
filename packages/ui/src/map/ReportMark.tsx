@@ -1,11 +1,10 @@
 import { View } from "react-native"
 import type { ReportCategory } from "@civfix/contract"
-import { makeThemedStyles, useTheme } from "../theme"
+import { makeThemedStyles, space, useTheme } from "../theme"
 import { FramedImage } from "../primitives"
 import { PinSvg, pinAppearanceFor, reportPinTarget } from "./pins"
 
-/** Named sizes: `row` is a list row's leading slot, `compact` a conversation header's avatar slot. */
-const NAMED_SIZE = { row: 40, compact: 32 } as const
+const NAMED_SIZE = { row: space["10"], compact: space["8"] } as const
 /** The pin is taller than wide; these widths keep its head inside the named boxes. */
 const NAMED_PIN = { row: 28, compact: 24 } as const
 /** Any other box: the pin fills a little over half of it, the share it has on the map at rest. */
@@ -14,7 +13,6 @@ const PIN_SHARE = 0.56
 export interface ReportMarkProps {
   category: ReportCategory
   thumbUrl?: string | null | undefined
-  /** `row` (40, the default) in lists, `compact` (32) in a conversation header, or a side in points. */
   size?: keyof typeof NAMED_SIZE | number | undefined
 }
 
