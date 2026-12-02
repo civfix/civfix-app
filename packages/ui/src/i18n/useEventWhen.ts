@@ -50,7 +50,6 @@ export function useEventWhen(event: EventWhenInput): EventWhen {
   )
 }
 
-/** For a surface that may be about an event: null until there is one to date. */
 export function useOptionalEventWhen(event: EventWhenInput | null): EventWhen | null {
   const { locale } = useLocale()
   const { weekdays } = useRelativeTime()

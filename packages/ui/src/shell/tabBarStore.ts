@@ -30,7 +30,6 @@ export const useTabBarStore = create<TabBarState>((set) => ({
     ),
 }))
 
-/** A TabBar's `onLayout` height publisher, released when that bar unmounts. */
 export function useTabBarHeightPublisher(): (height: number) => void {
   const [owner] = useState<TabBarHeightOwner>(() => Symbol("tab-bar"))
   useEffect(() => () => useTabBarStore.getState().releaseTabBarHeight(owner), [owner])

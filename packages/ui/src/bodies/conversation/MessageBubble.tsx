@@ -195,7 +195,6 @@ export interface BubbleProps {
   showName: boolean
   groupStart: boolean
   groupEnd: boolean
-  /** The message's day and time, said with who sent it. */
   when: string
   isGroup: boolean
   canEdit: boolean

@@ -2,10 +2,6 @@ import { StyleSheet } from "react-native"
 import { makeThemedStyles } from "../theme"
 import { SEARCH_RESULT_CARD_LAYOUT } from "./search/searchResultsModel"
 
-/**
- * The one list card: a report or event listed on its own is a white card on the cream ground. Cards stack
- * with one gap; the last one in a list drops it.
- */
 export const useListCardStyles = makeThemedStyles((t) => ({
   card: {
     backgroundColor: t.colors.surface,

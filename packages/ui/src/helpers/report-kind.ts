@@ -11,7 +11,6 @@ export const REPORT_TYPE_FOR_CATEGORY = Object.fromEntries(
   ),
 ) as Record<ReportCategory, ReportType>
 
-/** A report's kind: its own type when it has one, else its category's type. */
 export function reportKind(category: ReportCategory, type?: ReportType | null): ReportType {
   return type ?? REPORT_TYPE_FOR_CATEGORY[category]
 }
