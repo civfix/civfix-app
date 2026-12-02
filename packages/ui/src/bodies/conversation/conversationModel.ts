@@ -41,6 +41,8 @@ export type RenderItem =
       showName: boolean
       groupStart: boolean
       groupEnd: boolean
+      /** Built with the rows, so a memoized bubble's "Today" turns to "Yesterday" when the rows rebuild. */
+      when: string
     }
   | { type: "typing"; id: string; name: string | null }
 
@@ -48,6 +50,8 @@ export function pinnedRenderRows(
   pins: readonly ChatMessageDTO[],
   viewerId: string | null,
   isGroup: boolean,
+  dayLabels: DayLabelOptions = {},
+  breakLabel?: BreakLabel,
 ): RenderItem[] {
   return pins.map((m) => {
     const mine = viewerId !== null && m.from?.id === viewerId
@@ -58,6 +62,7 @@ export function pinnedRenderRows(
       showName: isGroup && !mine && m.kind !== "system",
       groupStart: true,
       groupEnd: true,
+      when: stampLabel(m.createdAt, dayLabels, breakLabel),
     }
   })
 }
@@ -138,6 +143,11 @@ export const TIME_BREAK_GAP_MS = 15 * 60_000
  */
 export type BreakLabel = (day: string, iso: string) => string
 
+function stampLabel(iso: string, dayLabels: DayLabelOptions, breakLabel?: BreakLabel): string {
+  const day = dayLabel(iso, dayLabels)
+  return breakLabel ? breakLabel(day, iso) : day
+}
+
 export function buildRenderItems(
   items: ChatItem[],
   isGroup: boolean,
@@ -153,9 +163,9 @@ export function buildRenderItems(
     const dk = dayKey(iso)
     const at = Date.parse(iso)
     let runBroken = false
+    const when = stampLabel(iso, dayLabels, breakLabel)
     if (dk && dk !== lastDay) {
-      const day = dayLabel(iso, dayLabels)
-      rows.push({ type: "sep", id: `sep-${dk}`, label: breakLabel ? breakLabel(day, iso) : day })
+      rows.push({ type: "sep", id: `sep-${dk}`, label: when })
       lastDay = dk
       runBroken = true
     } else if (
@@ -164,11 +174,7 @@ export function buildRenderItems(
       Number.isFinite(lastAt) &&
       at - lastAt >= TIME_BREAK_GAP_MS
     ) {
-      rows.push({
-        type: "sep",
-        id: `sep-${dk}-${at}`,
-        label: breakLabel(dayLabel(iso, dayLabels), iso),
-      })
+      rows.push({ type: "sep", id: `sep-${dk}-${at}`, label: when })
       runBroken = true
     }
     if (runBroken) lastAuthor = null
@@ -183,6 +189,7 @@ export function buildRenderItems(
       showName,
       groupStart,
       groupEnd: false,
+      when,
     })
     lastAuthor = author
   }

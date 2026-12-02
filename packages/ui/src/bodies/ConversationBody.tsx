@@ -463,8 +463,8 @@ export function ConversationBody({
 
   const pins = chat.pins
   const pinnedRows = useMemo<RenderItem[]>(
-    () => (pinnedOnly ? pinnedRenderRows(pins, viewerId, isGroup) : []),
-    [pinnedOnly, pins, viewerId, isGroup],
+    () => (pinnedOnly ? pinnedRenderRows(pins, viewerId, isGroup, dayLabels, breakLabel) : []),
+    [pinnedOnly, pins, viewerId, isGroup, dayLabels, breakLabel],
   )
 
   const data = useMemo<RenderItem[]>(
@@ -597,6 +597,7 @@ export function ConversationBody({
           showName={item.showName}
           groupStart={item.groupStart}
           groupEnd={item.groupEnd}
+          when={item.when}
           canEdit={
             !pinnedOnly &&
             item.item.mine &&

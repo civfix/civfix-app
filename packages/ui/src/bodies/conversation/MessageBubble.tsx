@@ -26,7 +26,6 @@ import { useClipboard, useOpenExternal, useOpenInternalHref } from "../../capabi
 import { announce } from "../../announce"
 import { useT } from "../../i18n"
 import { buildMessageActions, isBlockableAuthor } from "../messageActions"
-import { useDayTimeStamp } from "../useDayTimeStamp"
 import {
   appLinkOrigins,
   mentionLookup,
@@ -183,6 +182,8 @@ export interface BubbleProps {
   showName: boolean
   groupStart: boolean
   groupEnd: boolean
+  /** The message's day and time, said with who sent it. */
+  when: string
   isGroup: boolean
   canEdit: boolean
   canDelete: boolean
@@ -383,6 +384,7 @@ export const Bubble = React.memo(function Bubble({
   showName,
   groupStart,
   groupEnd,
+  when,
   isGroup,
   canEdit,
   canDelete,
@@ -417,8 +419,6 @@ export const Bubble = React.memo(function Bubble({
   const { t: td } = useT("discussion")
   const { message, mine, pending, failed } = item
   const body = message.body ?? ""
-  const stamp = useDayTimeStamp()
-  const when = stamp(message.createdAt)
   const speaker = mine ? t("bubble.you") : (message.from?.name ?? t("bubble.reply_unknown_author"))
   const edited = Boolean(message.editedAt)
   useEffect(() => {
@@ -726,6 +726,7 @@ export const Bubble = React.memo(function Bubble({
           menu={menu}
           descriptors={descriptors}
           message={message}
+          when={when}
           mine={mine}
           bubbleClone={bubbleClone}
           reactions={reactions}

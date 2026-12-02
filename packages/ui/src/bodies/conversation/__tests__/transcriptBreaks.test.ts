@@ -94,6 +94,17 @@ describe("buildRenderItems carries time as breaks between runs", () => {
     ])
   })
 
+  it("stamps every row with its own day and time, from the day labels the rows were built with", () => {
+    const items = [item("a", at(20, 34, 23), "rosa"), item("b", at(9, 0), "rosa")]
+    const when = (rows: RenderItem[]) => rows.flatMap((row) => (row.type === "row" ? [row.when] : []))
+    expect(when(buildRenderItems(items, true, labels, label))).toEqual([
+      `Yesterday @ ${at(20, 34, 23)}`,
+      `Today @ ${at(9, 0)}`,
+    ])
+    const nextDay = { ...labels, now: "2026-07-25" }
+    expect(when(buildRenderItems(items, true, nextDay, label))[1]).toBe(`Yesterday @ ${at(9, 0)}`)
+  })
+
   it("without a break label, draws day separators only, as the pinned and legacy callers expect", () => {
     const rows = buildRenderItems(
       [item("a", at(9, 0), "rosa"), item("b", at(11, 0), "rosa")],
