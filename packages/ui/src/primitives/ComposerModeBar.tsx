@@ -9,10 +9,7 @@ export interface ComposerModeBarProps {
   title: string
   excerpt: string
   accentColor?: string | undefined
-  /**
-   * `bar`: a filled strip with the mode glyph and two lines. `line`: one quiet line of context and the
-   * dismiss, no box, stripe or glyph, for a composer whose field already sits under the thing it answers.
-   */
+  /** `line` is for a composer whose field already sits under the thing it answers. */
   appearance?: "bar" | "line" | undefined
   onCancel: () => void
 }

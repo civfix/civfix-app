@@ -1,4 +1,5 @@
 import { View } from "react-native"
+import type { TFunction } from "i18next"
 import type { ReportStatus } from "@civfix/contract"
 import { makeThemedStyles, useTheme } from "../theme"
 import { Text } from "../typography"
@@ -17,6 +18,16 @@ export interface ReportMetaLineProps {
    * header subtitle with no room for a pill.
    */
   statusStyle?: "pill" | "word" | undefined
+}
+
+/** The line as one phrase for a label that stands in for it; `t` is bound to `report-detail`. */
+export function reportMetaSpoken(
+  t: TFunction,
+  { status, kind, when }: Pick<ReportMetaLineProps, "status" | "kind" | "when">,
+): string {
+  return [status ? citizenStatusLabel(t, status) : null, kind, when]
+    .filter((part): part is string => !!part)
+    .join(", ")
 }
 
 /**

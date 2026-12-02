@@ -239,7 +239,7 @@ describe("the conversation header exposes one title control", () => {
     expect(CONVERSATION).toMatch(/<ReportMark[\s\S]*?size="compact"/)
     expect(CONVERSATION).toMatch(/<ReportMetaLine[\s\S]*?statusStyle="word"/)
     expect(CONVERSATION).toContain("`@${meta.peerHandle}`")
-    expect(CONVERSATION).toContain("<EventContext cleanup={cleanup.data} />")
+    expect(CONVERSATION).toMatch(/eventWhen\s*\?\s*t\("header\.event_when"/)
     expect(CONVO_BAR).not.toContain("onlineDot")
     expect(CONVO_BAR).not.toContain("ChevronRight")
   })

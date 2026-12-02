@@ -12,6 +12,12 @@ import { useConvoHeaderStyles } from "./convoHeaderStyles"
 export const CONVO_MARK_SIZE = 32
 
 /**
+ * The line under the room's name. A composed line carries its plain-text reading, because the title
+ * control's label replaces what its children would say.
+ */
+export type ConvoContext = string | { node: React.ReactNode; label: string }
+
+/**
  * The conversation header: back, the room's mark, its name and one line of context, and a menu. The name
  * and mark are one target that opens the room's info (the profile for a DM), so there is one way in for
  * every kind of room; the context line says what the room is about (who, when, or the report's status).
@@ -34,8 +40,7 @@ export function ConvoBar({
   menuAnchorRef?: React.RefObject<ViewInstance | null>
   onTitlePress?: (() => void) | undefined
   titleOverride?: string | null | undefined
-  /** One line under the name: a string in the secondary ink, or a composed line (a report's status). */
-  context?: React.ReactNode
+  context?: ConvoContext | null
   mark?: React.ReactNode
 }) {
   const styles = useConvoHeaderStyles()
@@ -56,19 +61,21 @@ export function ConvoBar({
         }
       : null,
   }
+  const contextLabel = typeof context === "string" ? context : (context?.label ?? null)
+  const spokenName = contextLabel ? `${title}, ${contextLabel}` : title
   const titlePressLabel =
     meta.kind === "dm"
-      ? t("header.open_profile_a11y", { name: title })
+      ? t("header.open_profile_a11y", { name: spokenName })
       : meta.kind === "group"
-        ? t("header.open_group_info_a11y", { name: title })
-        : t("header.open_chat_info_a11y", { name: title })
+        ? t("header.open_group_info_a11y", { name: spokenName })
+        : t("header.open_chat_info_a11y", { name: spokenName })
   const contextNode =
     typeof context === "string" ? (
       <Text variant="label" color={th.colors.textMuted} numberOfLines={1} style={styles.convoSub}>
         {context}
       </Text>
     ) : (
-      (context ?? null)
+      (context?.node ?? null)
     )
   const identity = (
     <>
