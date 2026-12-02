@@ -7,7 +7,6 @@ import type { CivfixLinkKind } from "./civfixLinks"
 export interface SpokenEmbed {
   url: string
   kind: CivfixLinkKind
-  /** The card's own name once it has loaded, else null. */
   name: string | null
 }
 
@@ -94,8 +93,8 @@ function spokenReactions(
 
 /**
  * Everything a native bubble says as one element: VoiceOver and TalkBack read the bubble's label in place
- * of its children, so the quote, the text as drawn (a link shown as a card is said by the card's name),
- * the attachments and the reactions must all be in it, in the order they are drawn.
+ * of its children, so the quote, the text as drawn (a link shown as a card is said by the card's name), the
+ * reactions inside the bubble and the attachments below it must all be in it, in the order they are drawn.
  */
 export function bubbleReading(input: BubbleReadingInput, copy: BubbleReadingCopy): string {
   return joinSentences([
@@ -104,8 +103,8 @@ export function bubbleReading(input: BubbleReadingInput, copy: BubbleReadingCopy
     input.poll
       ? spokenPoll(input.poll, input.pollVotable, copy)
       : spokenBody(input.tokens, input.embeds, copy),
-    input.attachmentCount > 0 ? copy.attachments(input.attachmentCount) : null,
     spokenReactions(input.reactions, copy),
+    input.attachmentCount > 0 ? copy.attachments(input.attachmentCount) : null,
   ])
 }
 

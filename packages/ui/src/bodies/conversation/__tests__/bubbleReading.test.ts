@@ -51,7 +51,7 @@ describe("a native bubble's spoken reading", () => {
     expect(bubbleReading(input(), copy)).toBe("Rosa, Yesterday, 8:34 PM. running 10 late")
   })
 
-  it("reads in drawn order: quote, text, attachments, reactions", () => {
+  it("reads in drawn order: quote, text, the reactions inside the bubble, attachments below", () => {
     const reading = bubbleReading(
       input({
         replyQuote: "In reply to Sam: where are you?",
@@ -61,7 +61,7 @@ describe("a native bubble's spoken reading", () => {
       copy,
     )
     expect(reading).toBe(
-      "Rosa, Yesterday, 8:34 PM. In reply to Sam: where are you? running 10 late. 2 attachments. Reactions: like 3, heart 1",
+      "Rosa, Yesterday, 8:34 PM. In reply to Sam: where are you? running 10 late. Reactions: like 3, heart 1. 2 attachments",
     )
   })
 
