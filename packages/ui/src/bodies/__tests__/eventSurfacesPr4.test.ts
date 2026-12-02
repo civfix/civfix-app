@@ -11,6 +11,7 @@ const code = (rel: string) =>
     .replace(/\/\/.*$/gm, "")
 
 const eventsBody = code("../EventsBody.tsx")
+const eventCard = code("../EventListCard.tsx")
 const slotsBlock = code("../EventSlotsBlock.tsx")
 const slotRow = code("../EventSlotRow.tsx")
 const slotEditor = code("../SlotEditor.tsx")
@@ -43,9 +44,11 @@ describe("the events list", () => {
   })
 
   it("flips a card's RSVP pill to ended when the event ends, not only on the next remount", () => {
-    expect(eventsBody).toContain("const now = useNow(0, { boundaryAt: eventEndsAtMs(cleanup) })")
-    expect(eventsBody).toContain("ended={hasEventEnded(cleanup, now)}")
-    expect(eventsBody).not.toContain("hasEventEnded(cleanup, Date.now())")
+    expect(eventsBody).toContain("<EventListCard cleanup={item.cleanup} onPress={onOpenEvent} />")
+    expect(eventCard).toContain("const now = useNow(0, { boundaryAt: eventEndsAtMs(cleanup) })")
+    expect(eventCard).toContain("const ended = hasEventEnded(cleanup, now)")
+    expect(eventCard).toContain("ended={ended}")
+    expect(eventCard).not.toContain("hasEventEnded(cleanup, Date.now())")
   })
 
   it("makes the search clear a 44pt box around its 22pt disc, since rn-web drops hitSlop", () => {
@@ -61,7 +64,8 @@ describe("the events list", () => {
   })
 
   it("keeps the date chip's month legible", () => {
-    expect(eventsBody).toContain('<DateTile variant="eventCard"')
+    expect(eventCard).toContain('dateTile = "eventCard"')
+    expect(eventCard).toContain("<DateTile variant={dateTile}")
     expect(code("../../primitives/DateBadge.tsx")).toMatch(/eventCardMonth: \{[^}]*fontSize: 11,/)
   })
 })

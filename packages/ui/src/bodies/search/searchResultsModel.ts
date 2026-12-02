@@ -7,28 +7,48 @@ export const SEARCH_RESULT_CARD_LAYOUT = {
   radius: 18,
 } as const
 
-export function groupSearchResults({
-  people,
-  events,
-  reports,
-}: {
-  people: readonly { id: string }[]
-  events: readonly { id: string }[]
-  reports: readonly { id: string }[]
-}): Array<{ id: SearchGroupId; count: number }> {
-  return [
-    { id: "events" as const, count: events.length },
-    { id: "reports" as const, count: reports.length },
-    { id: "people" as const, count: people.length },
-  ].filter((group) => group.count > 0)
+/**
+ * Events, reports, then people. A query typed as a handle ("@rosa") is unambiguously a person search, so
+ * people lead then.
+ */
+export function searchGroupOrder(query: string): readonly SearchGroupId[] {
+  return query.trim().startsWith("@")
+    ? ["people", "events", "reports"]
+    : ["events", "reports", "people"]
 }
 
+export function groupSearchResults(
+  {
+    people,
+    events,
+    reports,
+  }: {
+    people: readonly { id: string }[]
+    events: readonly { id: string }[]
+    reports: readonly { id: string }[]
+  },
+  query = "",
+): Array<{ id: SearchGroupId; count: number }> {
+  const counts: Record<SearchGroupId, number> = {
+    people: people.length,
+    events: events.length,
+    reports: reports.length,
+  }
+  return searchGroupOrder(query)
+    .map((id) => ({ id, count: counts[id] }))
+    .filter((group) => group.count > 0)
+}
+
+/**
+ * `first` marks the list's opening header (no section gap above it); `last` the closing card of a group,
+ * which drops its card gap so the space before the next header is the header's alone.
+ */
 export type SearchResultRow<E, R, P> =
-  | { kind: "header"; key: string; group: SearchGroupId }
-  | { kind: "event"; key: string; event: E; gapBefore: boolean }
-  | { kind: "report"; key: string; report: R; gapBefore: boolean }
+  | { kind: "header"; key: string; group: SearchGroupId; first: boolean }
+  | { kind: "event"; key: string; event: E; last: boolean }
+  | { kind: "report"; key: string; report: R; last: boolean }
   | { kind: "more-reports"; key: string; loading: boolean }
-  | { kind: "person"; key: string; person: P; gapBefore: boolean }
+  | { kind: "person"; key: string; person: P; last: boolean }
 
 /** Keys carry the kind because an event, a report and a person can share an id once they sit in one list. */
 export function searchResultRows<
@@ -38,27 +58,47 @@ export function searchResultRows<
 >(
   hits: { events: readonly E[]; reports: readonly R[]; people: readonly P[] },
   moreReports: { show: boolean; loading: boolean },
+  query = "",
 ): SearchResultRow<E, R, P>[] {
   const rows: SearchResultRow<E, R, P>[] = []
-  if (hits.events.length > 0) {
-    rows.push({ kind: "header", key: "header:events", group: "events" })
-    hits.events.forEach((event, index) =>
-      rows.push({ kind: "event", key: `event:${event.id}`, event, gapBefore: index > 0 }),
-    )
-  }
-  if (hits.reports.length > 0) {
-    rows.push({ kind: "header", key: "header:reports", group: "reports" })
-    hits.reports.forEach((report, index) =>
-      rows.push({ kind: "report", key: `report:${report.id}`, report, gapBefore: index > 0 }),
-    )
-    if (moreReports.show)
-      rows.push({ kind: "more-reports", key: "more:reports", loading: moreReports.loading })
-  }
-  if (hits.people.length > 0) {
-    rows.push({ kind: "header", key: "header:people", group: "people" })
-    hits.people.forEach((person, index) =>
-      rows.push({ kind: "person", key: `person:${person.id}`, person, gapBefore: index > 0 }),
-    )
+  for (const group of searchGroupOrder(query)) {
+    const first = rows.length === 0
+    if (group === "events" && hits.events.length > 0) {
+      rows.push({ kind: "header", key: "header:events", group, first })
+      hits.events.forEach((event, index) =>
+        rows.push({
+          kind: "event",
+          key: `event:${event.id}`,
+          event,
+          last: index === hits.events.length - 1,
+        }),
+      )
+    }
+    if (group === "reports" && hits.reports.length > 0) {
+      rows.push({ kind: "header", key: "header:reports", group, first })
+      hits.reports.forEach((report, index) =>
+        rows.push({
+          kind: "report",
+          key: `report:${report.id}`,
+          report,
+          // The pager follows the last card, so that card keeps its gap above the pill.
+          last: index === hits.reports.length - 1 && !moreReports.show,
+        }),
+      )
+      if (moreReports.show)
+        rows.push({ kind: "more-reports", key: "more:reports", loading: moreReports.loading })
+    }
+    if (group === "people" && hits.people.length > 0) {
+      rows.push({ kind: "header", key: "header:people", group, first })
+      hits.people.forEach((person, index) =>
+        rows.push({
+          kind: "person",
+          key: `person:${person.id}`,
+          person,
+          last: index === hits.people.length - 1,
+        }),
+      )
+    }
   }
   return rows
 }

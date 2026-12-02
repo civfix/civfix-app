@@ -178,14 +178,14 @@ describe("the ring traces the control, not the hit target", () => {
   })
 
   it("the events list's card tap pushes its ring out to the CARD's edge and curve", () => {
-    const src = strip(read("bodies/EventsBody.tsx"))
+    const src = strip(read("bodies/EventListCard.tsx"))
     expect(src).toMatch(/const CARD_RING_INSET = space\["4"\] \+ StyleSheet\.hairlineWidth/)
     expect(src).toMatch(/outlineOffset: CARD_RING_INSET/)
     expect(src).toMatch(/borderRadius: t\.radius\.lg - CARD_RING_INSET/)
   })
 
   it("the events card ring is INLINE, or the stylesheet's own offset would outrank it", () => {
-    const src = strip(read("bodies/EventsBody.tsx"))
+    const src = strip(read("bodies/EventListCard.tsx"))
     expect(src).toMatch(/const WEB_CARD_RING: ViewStyle/)
     expect(src).toMatch(/styles\.cardTap,\s*WEB_CARD_RING/)
   })

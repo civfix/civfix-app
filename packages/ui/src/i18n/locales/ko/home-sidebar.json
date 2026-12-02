@@ -2,15 +2,17 @@
   "search": {
     "placeholder": "이벤트, 사람, 장소 검색",
     "clear_a11y": "검색 지우기",
-    "no_matches": "\"{{query}}\"에 대한 결과가 없어요.",
-    "no_results_title": "결과 없음",
+    "no_matches": "“{{query}}”와 일치하는 결과가 없어요",
     "error": "검색을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
     "retry": "다시 시도",
     "error_title": "검색을 사용할 수 없어요",
     "loading_a11y": "검색 중",
     "announce": {
       "results_other": "결과 {{count}}개"
-    }
+    },
+    "no_results_body": "신고 제목, 이벤트, 거리, 핸들로 검색해요.",
+    "partial_error_title": "일부 결과를 불러오지 못했어요",
+    "clear": "검색 지우기"
   },
   "create": {
     "report": "문제 신고하기",

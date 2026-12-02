@@ -9,7 +9,8 @@
     "a11y": "Search your reports",
     "clear_a11y": "Clear search",
     "partial_one": "Showing matches from your most recent report.",
-    "partial_other": "Showing matches from your {{count}} most recent reports."
+    "partial_other": "Showing matches from your {{count}} most recent reports.",
+    "clear": "Clear search"
   },
   "empty": {
     "no_match": {
@@ -18,11 +19,19 @@
     },
     "none": {
       "title": "No reports yet",
-      "body": "When you file a report it shows up here so you can follow what gets fixed."
+      "body": "When you file a report it shows up here so you can follow what gets fixed.",
+      "cta": "Report a problem"
     }
   },
   "error": {
     "title": "Could not load",
     "body": "We could not reach civfix. Check your connection and try again."
+  },
+  "back_to_profile": "Back to your profile",
+  "groups": {
+    "open_one": "{{count}} open",
+    "open_other": "{{count}} open",
+    "closed_one": "{{count}} closed",
+    "closed_other": "{{count}} closed"
   }
 }

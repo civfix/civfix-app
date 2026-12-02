@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import type { ReportDTO } from "@civfix/contract"
-import { firstReportPhoto, latestNote, reportThumbUrl } from "../reportsListModel"
+import { firstReportPhoto, groupReportsByState, reportThumbUrl } from "../reportsListModel"
 
 type Media = ReportDTO["media"][number]
 const media = (id: string, status: Media["status"], kind: Media["kind"] = "image"): Media => ({
@@ -44,18 +45,47 @@ describe("report list helpers", () => {
     )
     expect(reportThumbUrl(report({ media: [media("p", "validating")] }))).toBeNull()
   })
+})
 
-  it("shows the latest timeline note, trimmed, or nothing for a blank one", () => {
-    expect(
-      latestNote(
-        report({
-          timeline: [{ note: "old" }, { note: "  new  " }] as unknown as ReportDTO["timeline"],
-        }),
-      ),
-    ).toBe("new")
-    expect(
-      latestNote(report({ timeline: [{ note: "   " }] as unknown as ReportDTO["timeline"] })),
-    ).toBeUndefined()
-    expect(latestNote(report())).toBeUndefined()
+describe("the list grouped by state", () => {
+  const r = (id: string, status: ReportDTO["status"]) => report({ id, status })
+  const outline = (entries: ReturnType<typeof groupReportsByState>) =>
+    entries.map((e) => (e.kind === "header" ? `${e.group}:${e.count}` : e.id))
+
+  it("puts open reports under one header and closed ones under another, each in its own order", () => {
+    const entries = groupReportsByState([
+      r("a", "resolved"),
+      r("b", "in_progress"),
+      r("c", "published"),
+      r("d", "rejected"),
+    ])
+    expect(outline(entries)).toEqual(["open:2", "b", "c", "closed:2", "a", "d"])
+  })
+
+  it("keeps every report's status, closed ones included, and the row reads it", () => {
+    const entries = groupReportsByState([
+      r("a", "resolved"),
+      r("d", "rejected"),
+      r("b", "in_progress"),
+    ])
+    const statuses = entries.flatMap((e) =>
+      e.kind === "report" ? [[e.id, e.report.status] as const] : [],
+    )
+    expect(Object.fromEntries(statuses)).toEqual({ b: "in_progress", a: "resolved", d: "rejected" })
+    const body = readFileSync(new URL("../ReportsBody.tsx", import.meta.url), "utf8")
+    expect(body).toContain("status={report.status}")
+  })
+
+  it("draws no header for an empty group, and nothing for an empty list", () => {
+    expect(outline(groupReportsByState([r("b", "published")]))).toEqual(["open:1", "b"])
+    expect(outline(groupReportsByState([r("a", "resolved")]))).toEqual(["closed:1", "a"])
+    expect(groupReportsByState([])).toEqual([])
+  })
+
+  it("keys each header apart from any report id", () => {
+    const ids = groupReportsByState([r("open", "published"), r("closed", "resolved")]).map(
+      (e) => e.id,
+    )
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })

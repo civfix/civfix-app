@@ -1,6 +1,6 @@
 /**
  * Surfaces a refactor campaign changed by accident and that were put back as they shipped: the static
- * People and service-hours loading rows, the cluster list's raw address line, and the chat transcript's
+ * People and service-hours loading rows, the cluster list's place line, and the chat transcript's
  * empty state standing upright in its inverted list.
  */
 import { readFileSync } from "node:fs"
@@ -31,11 +31,28 @@ describe("service-hours ledger loading rows", () => {
 
 describe("cluster report rows", () => {
   const cluster = read("../ClusterReportsBody.tsx")
+  const reportRow = read("../ReportRow.tsx")
 
-  it("shows the report's address as sent, else the pin description", () => {
-    expect(cluster).toContain(
-      "subtitle={report ? (report.addr ?? pin.description ?? null) : (pin.description ?? null)}",
-    )
+  it("names an untitled report by its kind and keeps only the street on the place line", () => {
+    expect(cluster).toContain("t(reportKindLabelKey(category, type))")
+    expect(cluster).toContain("subtitle={streetOf(report?.addr ?? pin.addr)}")
+    expect(cluster).toMatch(/const street = addr\?\.split\(","\)\[0\]\?\.trim\(\)/)
+    expect(cluster).toContain("when={report ? timeAgo(report.createdAt) : null}")
+    expect(cluster).not.toContain("enums:category.")
+    expect(cluster).not.toContain("pin.description")
+  })
+
+  it("draws every row as the one report card, whose info line and mark are shared", () => {
+    expect(cluster).toContain("<ReportRowView")
+    expect(cluster).not.toMatch(/frame="row"/)
+    expect(cluster).toContain("divider={!last}")
+    expect(reportRow).toContain("<ReportMetaLine")
+    expect(reportRow).toContain('import { ReportMark } from "../map/ReportMark"')
+  })
+
+  it("heads the reports linked to an event with their count, under the event's own row", () => {
+    expect(cluster).toContain('t("linked_heading", { count: reports.length })')
+    expect(cluster).toMatch(/<ClusterEventRow event=\{event\} \/>\s*<Text/)
   })
 })
 

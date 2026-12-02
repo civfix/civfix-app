@@ -4,7 +4,7 @@ import { SEARCH_RESULT_CARD_LAYOUT, groupSearchResults } from "../search/searchR
 import { surfaceSource } from "../../__tests__/sourceGuards"
 
 describe("SearchResults groups", () => {
-  it("orders live results as events, reports, then suggested people", () => {
+  it("orders live results as events, reports, then people", () => {
     expect(
       groupSearchResults({
         people: [{ id: "person-1" }],
@@ -28,15 +28,35 @@ describe("SearchResults groups", () => {
     ).toEqual([{ id: "events", count: 1 }])
   })
 
-  it("renders each result as its own rounded card with nine-pixel spacing", () => {
+  it("leads with people for a handle-shaped query", () => {
+    expect(
+      groupSearchResults(
+        {
+          people: [{ id: "person-1" }],
+          events: [{ id: "event-1" }],
+          reports: [{ id: "report-1" }],
+        },
+        "@rosa",
+      ).map((group) => group.id),
+    ).toEqual(["people", "events", "reports"])
+  })
+
+  it("renders results as white cards under the search page's own section headings", () => {
     expect(SEARCH_RESULT_CARD_LAYOUT).toEqual({ gap: 9, radius: 18 })
-    const styles = readFileSync(new URL("../search/SearchResults.tsx", import.meta.url), "utf8")
-    const row = styles.match(/\n {2}row: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
+    const source = readFileSync(new URL("../search/SearchResults.tsx", import.meta.url), "utf8")
+    const row = source.match(/\n {2}row: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
     expect(row).toMatch(/borderRadius: SEARCH_RESULT_CARD_LAYOUT\.radius,/)
     expect(row).toMatch(/borderWidth: StyleSheet\.hairlineWidth,/)
     expect(row).toMatch(/backgroundColor: t\.colors\.surface,/)
     expect(row).not.toMatch(/borderBottomWidth/)
-    expect(styles).toContain("group: { gap: SEARCH_RESULT_CARD_LAYOUT.gap },")
+    expect(source).toMatch(/<EventListCard\b/)
+    expect(source).toMatch(/<ReportRowView\b/)
+    expect(source).toMatch(/useListCardStyles\(\)/)
+    expect(source).toContain("const searchStyles = useSearchStyles()")
+    expect(source).toMatch(/style=\{\[searchStyles\.sectionHeader, style\]\}/)
+    expect(source).toMatch(/style=\{searchStyles\.sectionTitle\}/)
+    expect(source).toMatch(/style=\{item\.first \? styles\.firstHeader : styles\.laterHeader\}/)
+    expect(source).toContain("group: { gap: SEARCH_RESULT_CARD_LAYOUT.gap },")
   })
 })
 
@@ -57,50 +77,48 @@ describe("report hits render through the shared ReportRowView", () => {
 
   it("draws a ReportRowView, not a hand-rolled MapPin circle with a description subtitle", () => {
     expect(searchResults).toMatch(/<ReportRowView\b/)
-    expect(searchResults).toMatch(/divider=\{false\}/)
     expect(searchResults).not.toMatch(/reportPin/)
     expect(searchResults).not.toMatch(/iconMap\.MapPin/)
     expect(searchResults).not.toMatch(/report\.description/)
   })
 
-  /**
-   * The press-feedback shape guard. With a card hit's rounded chrome on a plain wrapper `View` and the
-   * Pressable nested inside its 12pt gutters, the pressed state paints a square-cornered rectangle inset
-   * from the card's 18pt corners and the gutters take no touches. The chrome and the press style must
-   * stay on the ROW's own Pressable - and `overflow: "hidden"` is never the way to reconcile them, because on
-   * iOS it clips the layer drawing the card's shadow.
-   */
-  it("gives the row itself the card chrome instead of wrapping it in a bare card View", () => {
-    expect(searchResults).toMatch(/<ReportRowView\b[^>]*\bcard\b/)
-    // `\bcard\b` alone also matches `card={false}`, which would turn the card presentation OFF while
-    // leaving this guard green - so the off switch is banned outright. (The row's default is already
-    // false; a search hit that does not want the card would simply omit the prop.)
-    expect(searchResults).not.toMatch(/card=\{false\}/)
-    expect(searchResults).not.toMatch(/reportCard:/)
-    expect(searchResults).not.toMatch(/<View style=\{styles\.reportCard\}/)
+  it("passes the place and the distance apart, so a long address cannot truncate the distance away", () => {
+    expect(searchResults).toContain("subtitle={place}")
+    expect(searchResults).toContain("distance={distance || null}")
+    expect(searchResults).toContain("type={report.type}")
+    expect(searchResults).toContain("t(reportKindLabelKey(report.category, report.type))")
   })
 
-  it("paints the card radius and its press feedback on one Pressable, with no overflow clip", () => {
+  /**
+   * The press-feedback shape guard. With a card's rounded chrome on a plain wrapper `View` and the Pressable
+   * nested inside its gutters, the pressed state paints a square-cornered rectangle inset from the card's
+   * corners and the gutters take no touches. The chrome and the press style stay on the ROW's own Pressable,
+   * and `overflow: "hidden"` is never the way to reconcile them, because on iOS it clips the card's shadow.
+   */
+  it("draws the card frame by default and lets the list drop the gap after a group's last card", () => {
+    expect(reportRow).toContain('frame = "card"')
+    expect(searchResults).not.toMatch(/<ReportRowView\b[^>]*\bframe=/)
+    expect(searchResults).toMatch(/divider=\{divider\}/)
+    expect(searchResults).toMatch(/divider=\{!item\.last\}/)
+    expect(searchResults).not.toMatch(/reportCard:/)
+  })
+
+  it("paints the card chrome and its press feedback on one Pressable, with no overflow clip", () => {
     const pressableStyles = reportRow.match(/style=\{\(state\) => \[([\s\S]*?)\]\}/)?.[1] ?? ""
-    expect(pressableStyles).toMatch(/styles\.rowCard\b/)
-    expect(pressableStyles).toMatch(/styles\.rowCardPressed\b/)
-    // The pointer answer rides on the same one Pressable, in whichever vocabulary the presentation speaks.
     expect(pressableStyles).toMatch(
-      /webHover\(state\) \? \(card \? styles\.rowCardHovered : styles\.rowHovered\) : null/,
+      /isCard\s*\?\s*\[cardStyles\.card, divider \? cardStyles\.gap : null\]\s*:\s*divider\s*\?\s*styles\.divider\s*:\s*null/,
     )
-    const rowCard = reportRow.match(/\n {2}rowCard: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
-    // The card reads the SAME radius SearchResults' `styles.row` reads for the person/event/leaderboard
-    // hits, and the same hairline + surface card chrome - so retuning the search-card family cannot leave
-    // the report hit behind as the one hard-coded card in the list.
-    expect(rowCard).toMatch(/borderRadius: SEARCH_RESULT_CARD_LAYOUT\.radius,/)
-    expect(rowCard).toMatch(/borderWidth: StyleSheet\.hairlineWidth,/)
-    expect(rowCard).toMatch(/backgroundColor: t\.colors\.surface,/)
-    expect(rowCard).toMatch(/paddingHorizontal: t\.space\["3"\]/)
-    // No `overflow` style KEY anywhere in the row (the standing warning in the comments is fine).
+    expect(pressableStyles).toMatch(
+      /webHover\(state\) \|\| state\.pressed \? \(isCard \? cardStyles\.active : styles\.active\) : null/,
+    )
+    const listCard = readFileSync(new URL("../listCard.ts", import.meta.url), "utf8")
+    const card = listCard.match(/\n {2}card: \{([\s\S]*?)\n {2}\},/)?.[1] ?? ""
+    // The card reads the SAME radius SearchResults' person hit reads, and the same hairline + surface chrome,
+    // so retuning the search-card family cannot leave the report card behind.
+    expect(card).toMatch(/borderRadius: SEARCH_RESULT_CARD_LAYOUT\.radius,/)
+    expect(card).toMatch(/borderWidth: StyleSheet\.hairlineWidth,/)
+    expect(card).toMatch(/backgroundColor: t\.colors\.surface,/)
     expect(reportRow).not.toMatch(/^\s*overflow:/m)
-    // Card hits fade like their person/leaderboard siblings; the divided lists keep the opaque fill.
-    expect(reportRow).toMatch(/rowCardPressed: \{\s*opacity: 0\.65,/)
-    expect(reportRow).toMatch(/rowPressed: \{\s*backgroundColor: t\.colors\.bgAlt,/)
   })
 
   it("threads the viewer location into every ReportHitRow call site", () => {
