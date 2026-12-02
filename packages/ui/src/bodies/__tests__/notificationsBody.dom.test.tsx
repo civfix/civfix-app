@@ -29,6 +29,9 @@ vi.mock("../../typography", async () => {
   const iconMap = new Proxy({}, { get: (_target, name) => name })
   return { Text, Icon: ({ icon }: { icon: string }) => <View testID={`icon-${icon}`} />, iconMap }
 })
+// Report rows draw the map's pin, whose SVG module is native-only; this screen only reaches them through
+// the suggested-people rail's shared search rows.
+vi.mock("../../map/ReportMark", () => ({ ReportMark: () => null }))
 vi.mock("../../primitives", async () => {
   const { Text, View } = await vi.importActual<typeof ReactNative>("react-native")
   const { useToast } = await vi.importActual<typeof ToastContextModule>(
