@@ -64,7 +64,6 @@ interface RenderChatBodyInput {
   linkOrigins: readonly string[]
   onOpenPerson: (target: { id: string; handle?: string | null }) => void
   onOpenLink: (target: ChatLinkTarget) => void
-  /** The URLs already drawn as an embed under the text. */
   embedded?: ReadonlySet<string>
 }
 
@@ -268,11 +267,7 @@ function SenderName({
   )
 }
 
-/**
- * In a room with several people, the sender's face sits beside their last message of a run, so who said
- * what reads at a glance without a colour per sender. Every message of the run keeps the slot, so the run
- * lines up.
- */
+// Every message of a run keeps the avatar slot, so the run lines up under the one face.
 function RunAvatarFrame({
   from,
   showAvatar,

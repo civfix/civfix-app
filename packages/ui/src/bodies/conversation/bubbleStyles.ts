@@ -1,7 +1,6 @@
 import { StyleSheet } from "react-native"
 import { makeThemedStyles } from "../../theme"
 
-/** The sender's face beside the last message of their run in a room with several people. */
 export const RUN_AVATAR_SIZE = 24
 
 const BUBBLE_RADIUS = 18
@@ -149,8 +148,6 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     bubbleBodyTheirs: {
       color: t.colors.text,
     },
-    // A link or a resolved @mention is underlined at body weight: in the link colour on their bubble, in
-    // the bubble's own ink on mine.
     mentionToken: {
       color: t.colors.accentText,
       textDecorationLine: "underline",
@@ -226,7 +223,6 @@ export const useBubbleStyles = makeThemedStyles((t) => {
     bubbleRowFit: {
       maxWidth: "100%",
     },
-    // A mine column hugs the screen edge: its row packs toward that edge.
     bubbleRowFitMine: {
       maxWidth: "100%",
       justifyContent: "flex-end",
@@ -292,7 +288,6 @@ export const useBubbleStyles = makeThemedStyles((t) => {
       color: t.colors.dangerInk,
     },
 
-    // Day and time breaks are a line of type in the transcript, not a chip.
     sepRow: {
       alignSelf: "center",
       marginTop: t.space["4"],

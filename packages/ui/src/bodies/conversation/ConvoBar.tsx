@@ -9,14 +9,12 @@ import { DETAIL_ACTION_ICON_SIZE, DETAIL_BACK_ICON_SIZE } from "../../shell/deta
 import type { ConvoMeta } from "./conversationModel"
 import { useConvoHeaderStyles } from "./convoHeaderStyles"
 
-/** The mark the header draws: a person's avatar, a room glyph, or a report's photo or pin. */
 export const CONVO_MARK_SIZE = 32
 
 /**
  * The conversation header: back, the room's mark, its name and one line of context, and a menu. The name
  * and mark are one target that opens the room's info (the profile for a DM), so there is one way in for
- * every kind of room; the context line says what the room is about (who, when, or the report's status)
- * instead of a member count with a chevron.
+ * every kind of room; the context line says what the room is about (who, when, or the report's status).
  */
 export function ConvoBar({
   meta,
@@ -35,11 +33,9 @@ export function ConvoBar({
   menuOpen?: boolean
   menuAnchorRef?: React.RefObject<ViewInstance | null>
   onTitlePress?: (() => void) | undefined
-  /** The entity's own name when the room is about one (a report's title). */
   titleOverride?: string | null | undefined
   /** One line under the name: a string in the secondary ink, or a composed line (a report's status). */
   context?: React.ReactNode
-  /** Replaces the room mark (a report's photo or pin). */
   mark?: React.ReactNode
 }) {
   const styles = useConvoHeaderStyles()

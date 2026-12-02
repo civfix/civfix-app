@@ -233,10 +233,6 @@ function ComposerModeStrip({
   )
 }
 
-/**
- * What a channel shows in place of the composer: for a subscriber, who can post and the mute switch on one
- * line; before joining, the one action that matters.
- */
 export function ChannelPillBar({
   mode,
   muted,

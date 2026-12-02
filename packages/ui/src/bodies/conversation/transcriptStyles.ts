@@ -79,7 +79,6 @@ export const useTranscriptStyles = makeThemedStyles((t) => {
       flex: 1,
     },
 
-    // Takes the composer's place, on the composer's ground, until the viewer joins.
     joinBanner: {
       flexDirection: "row",
       alignItems: "center",

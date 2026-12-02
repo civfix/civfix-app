@@ -13,10 +13,6 @@ export interface ReplyQuoteProps {
   loading?: boolean
 }
 
-/**
- * The message a bubble answers, drawn as a quiet block at the top of the bubble: who, then one line of
- * what they said. The block's own fill sets it apart; no side stripe and no per-author hue.
- */
 export function ReplyQuote({ replyTo, mine, onPress, loading = false }: ReplyQuoteProps) {
   const styles = useStyles()
   const { t } = useT("conversation")

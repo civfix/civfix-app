@@ -55,7 +55,6 @@ export const SystemMessageRow = React.memo(function SystemMessageRow({
   const label = systemRowLabel(t, visibility, sys, status)
   const color = nodeColor(nodeKind, th.scheme)
   if (!label) return null
-  // A status change says it is one in words ("Status: In progress"); a glyph beside it read as a message.
   const line = sys?.status && !visibility ? tc("system.status_line", { status: label }) : label
   return (
     <View style={styles.row} accessibilityRole="text">
