@@ -35,11 +35,18 @@ describe("cluster report rows", () => {
 
   it("names an untitled report by its kind and keeps only the street on the place line", () => {
     expect(cluster).toContain("t(reportKindLabelKey(category, type))")
-    expect(cluster).toContain("subtitle={streetOf(report?.addr ?? pin.addr)}")
+    expect(cluster).toContain(
+      "subtitle={streetOf(report?.addr ?? pin.addr) ?? (isLoading ? LOADING_PLACE : null)}",
+    )
     expect(cluster).toMatch(/const street = addr\?\.split\(","\)\[0\]\?\.trim\(\)/)
     expect(cluster).toContain("when={report ? timeAgo(report.createdAt) : null}")
     expect(cluster).not.toContain("enums:category.")
     expect(cluster).not.toContain("pin.description")
+  })
+
+  it("holds the place line's room while the report loads, so the row keeps its height", () => {
+    expect(cluster).toContain('const LOADING_PLACE = " "')
+    expect(cluster).toContain("const { data: report, isLoading } = useReport(pin.id)")
   })
 
   it("draws every row as the one report card, whose info line and mark are shared", () => {

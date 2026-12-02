@@ -15,7 +15,8 @@ import { ReportRowView } from "./ReportRow"
 import { reportThumbUrl } from "./reportsListModel"
 import { useListTimeAgo } from "./useListTimeAgo"
 
-/** The street part of an address: what tells reports a block apart inside one cluster. */
+const LOADING_PLACE = " "
+
 function streetOf(addr: string | null | undefined): string | null {
   const street = addr?.split(",")[0]?.trim()
   return street ? street : null
@@ -23,12 +24,14 @@ function streetOf(addr: string | null | undefined): string | null {
 
 /**
  * A cluster gathers nearby reports, not one spot, so each row keeps only its street on the place line; the
- * age is left out until the report itself has loaded (pins carry none).
+ * age is left out until the report itself has loaded (pins carry none). The status pill and kind already
+ * set the info line's height, so the late age only widens it; the place line, which a pin may lack until
+ * the report brings its address, holds a blank line meanwhile so the row does not grow under the reader.
  */
 function ClusterReportRow({ pin, last }: { pin: ReportPinDTO; last: boolean }) {
   const timeAgo = useListTimeAgo()
   const { t } = useT("report-cluster")
-  const { data: report } = useReport(pin.id)
+  const { data: report, isLoading } = useReport(pin.id)
   const category = report?.category ?? pin.category
   const type = report?.type ?? pin.type
   const title = (report?.title ?? pin.title)?.trim() || t(reportKindLabelKey(category, type))
@@ -43,7 +46,7 @@ function ClusterReportRow({ pin, last }: { pin: ReportPinDTO; last: boolean }) {
       lat={pin.lat}
       lng={pin.lng}
       thumbUrl={(report ? reportThumbUrl(report) : null) ?? pin.thumbUrl ?? null}
-      subtitle={streetOf(report?.addr ?? pin.addr)}
+      subtitle={streetOf(report?.addr ?? pin.addr) ?? (isLoading ? LOADING_PLACE : null)}
       when={report ? timeAgo(report.createdAt) : null}
       divider={!last}
     />
