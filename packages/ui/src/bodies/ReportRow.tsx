@@ -8,6 +8,7 @@ import { ReportMark } from "../map/ReportMark"
 import { useNavStore } from "../nav"
 import { useT } from "../i18n"
 import { reportKindLabelKey } from "../report/categoryLabel"
+import { useReportA11yLabel } from "../report/reportA11yLabel"
 import { useListCardStyles } from "./listCard"
 
 export interface ReportRowViewProps {
@@ -19,14 +20,10 @@ export interface ReportRowViewProps {
   lat: number
   lng: number
   thumbUrl?: string | null | undefined
-  /** The place line: the report's address, or its street inside a map cluster. */
   subtitle?: string | null | undefined
-  /** Ends the place line and stays whole while the place truncates. */
   distance?: string | null | undefined
   when?: string | null | undefined
-  /** A card keeps the gap to the next card; a flat row draws the rule under it. Off for the last one. */
   divider?: boolean | undefined
-  /** `card` is the white list card on the cream ground; `row` the flat ruled row a page-long list uses. */
   frame?: "card" | "row" | undefined
   onPress?: () => void
 }
@@ -55,6 +52,8 @@ export const ReportRowView = React.memo(function ReportRowView({
   const styles = useStyles()
   const cardStyles = useListCardStyles()
   const { t } = useT("report-row")
+  const a11yLabel = useReportA11yLabel()
+  const kind = t(reportKindLabelKey(category, type))
   const isCard = frame === "card"
   const pushDetail = useCallback(() => {
     useNavStore.getState().push({ kind: "pin", id, lat, lng })
@@ -64,7 +63,7 @@ export const ReportRowView = React.memo(function ReportRowView({
     <Pressable
       onPress={onPress ?? pushDetail}
       accessibilityRole="button"
-      accessibilityLabel={t("a11y.row", { title, status: t(`enums:status.${status}`) })}
+      accessibilityLabel={a11yLabel({ title, status, kind, place: subtitle })}
       {...focusRingProps}
       style={(state) => [
         styles.row,
@@ -82,7 +81,7 @@ export const ReportRowView = React.memo(function ReportRowView({
         <Text variant="bodyStrong" numberOfLines={2}>
           {title}
         </Text>
-        <ReportMetaLine status={status} kind={t(reportKindLabelKey(category, type))} when={when} />
+        <ReportMetaLine status={status} kind={kind} when={when} />
         {subtitle || distance ? (
           <View style={styles.placeLine}>
             {subtitle ? (
@@ -107,7 +106,7 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
-    minHeight: 64,
+    minHeight: t.space["16"],
     paddingVertical: t.space["3"],
   },
   divider: {
@@ -120,7 +119,7 @@ const useStyles = makeThemedStyles((t) => ({
   meta: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: t.space["1"],
   },
   place: {
     fontFamily: t.fontFamily.bodyRegular,

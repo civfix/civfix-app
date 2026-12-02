@@ -21,7 +21,8 @@
   },
   "preview": {
     "close": "Vorschau schließen",
-    "openHint": "Öffnet alle Details"
+    "openHint": "Öffnet alle Details",
+    "announce": "Vorschau: {{report}}. Wähle die Vorschaukarte, um alle Details zu öffnen."
   },
   "actions": {
     "locate": "Zu meinem Standort",

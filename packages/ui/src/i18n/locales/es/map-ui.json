@@ -21,7 +21,8 @@
   },
   "preview": {
     "close": "Cerrar vista previa",
-    "openHint": "Abre todos los detalles"
+    "openHint": "Abre todos los detalles",
+    "announce": "Vista previa: {{report}}. Selecciona la tarjeta de vista previa para abrir todos los detalles."
   },
   "actions": {
     "locate": "Volver a mi ubicación",

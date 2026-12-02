@@ -21,7 +21,8 @@
   },
   "preview": {
     "close": "Close preview",
-    "openHint": "Opens the full details"
+    "openHint": "Opens the full details",
+    "announce": "Preview: {{report}}. Select the preview card to open the full details."
   },
   "actions": {
     "locate": "Recenter on my location",

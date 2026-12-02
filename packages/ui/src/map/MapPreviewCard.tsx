@@ -1,9 +1,10 @@
-import { useEffect } from "react"
+import { useEffect, useRef, type RefObject } from "react"
 import { Platform, Pressable, StyleSheet, View } from "react-native"
 import {
   focusRingProps,
   makeThemedStyles,
   pointerEventStyles,
+  space,
   useTheme,
   webCursorPointer,
   webHover,
@@ -13,44 +14,53 @@ import { Text, iconMap } from "../typography"
 import { BlurSurface } from "../surface"
 import { IconActionButton } from "../primitives/IconActionButton"
 import { ReportMetaLine } from "../primitives/ReportMetaLine"
+import { announce } from "../announce"
 import { useT } from "../i18n"
 import { reportKindLabelKey } from "../report/categoryLabel"
+import { useReportA11yLabel } from "../report/reportA11yLabel"
+import { webModalOpen } from "../shell/webModal"
 import { ReportMark } from "./ReportMark"
 import { openMapPreview, useMapPreview, type MapPreview } from "./mapPreviewStore"
 
-const PREVIEW_MEDIA = 64
+const PREVIEW_MEDIA = space["16"]
 
 export interface MapPreviewCardProps {
   preview: MapPreview
-  /** Distance from the bottom edge, so the card rides just above the tab bar. */
   bottom: number
 }
 
 /**
  * The compact map's answer to a report pin tap: enough to decide whether to open it (photo, title, status
  * and kind, place) while the map stays in view. The whole card opens the detail; the close button, Escape
- * on web, or a tap on the map dismisses it.
+ * on web, Android's Back, or a tap on the map dismisses it.
  */
 export function MapPreviewCard({ preview, bottom }: MapPreviewCardProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("map-ui")
+  const reportLabel = useReportA11yLabel()
   const clear = useMapPreview((s) => s.clear)
+  const cardRef = useRef<View>(null)
   useEscapeToClear(clear)
 
   const { pin } = preview
   const kind = t(reportKindLabelKey(pin.category, pin.type))
   const title = pin.title?.trim() || t("a11y.reportPinUntitled", { category: kind })
   const address = pin.addr?.trim()
+  const label = reportLabel({ title, status: pin.status, kind, place: address })
+
+  useAnnounceOpened(pin.id, t("preview.announce", { report: label }))
+  useKeyboardFocusHandoff(pin.id, cardRef)
 
   return (
     <View style={[styles.anchor, { bottom }, pointerEventStyles["box-none"]]}>
-      <View style={[styles.shadow, th.shadows.s3]} accessibilityLiveRegion="polite">
+      <View style={[styles.shadow, th.shadows.s3]}>
         <BlurSurface kind="sheet" style={styles.card}>
           <Pressable
+            ref={cardRef}
             onPress={openMapPreview}
             accessibilityRole="button"
-            accessibilityLabel={title}
+            accessibilityLabel={label}
             accessibilityHint={t("preview.openHint")}
             {...focusRingProps}
             style={(state) => [
@@ -93,14 +103,47 @@ export function MapPreviewCard({ preview, bottom }: MapPreviewCardProps) {
 }
 
 /**
- * The compact web shell has no shell-level Escape handling, so the card listens while it is up. A handler
- * that already spent the key (a dialog over the map) wins.
+ * Once per previewed report, not on every refetch of the same pin: a status that moves while the card is up
+ * redraws it without repeating the whole announcement.
+ */
+function useAnnounceOpened(pinId: string, message: string): void {
+  const announcedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (announcedFor.current === pinId) return
+    announcedFor.current = pinId
+    announce(message)
+  }, [pinId, message])
+}
+
+/**
+ * A keyboard user who opened the preview from a marker lands on the card, so Enter opens the report and
+ * Tab does not have to cross the whole map to reach it; focus goes back to that marker when the card goes.
+ * A pointer tap leaves focus alone.
+ */
+function useKeyboardFocusHandoff(pinId: string, cardRef: RefObject<View | null>): void {
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return
+    const opener = document.activeElement
+    if (!(opener instanceof HTMLElement) || !opener.matches(":focus-visible")) return
+    cardRef.current?.focus()
+    return () => {
+      const lost = document.activeElement === null || document.activeElement === document.body
+      if (lost && opener.isConnected) opener.focus()
+    }
+  }, [pinId, cardRef])
+}
+
+/**
+ * The compact shell has no Escape handling of its own (the expanded shell's `useShellKeys` is not mounted
+ * here), so the card listens while it is up. It sits under every modal: the auth dialog listens on `window`,
+ * after this `document` listener, so the card stands down whenever a modal is open rather than relying on
+ * the key being spent first.
  */
 function useEscapeToClear(clear: () => void): void {
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return
+      if (event.key !== "Escape" || event.defaultPrevented || webModalOpen()) return
       event.preventDefault()
       clear()
     }
