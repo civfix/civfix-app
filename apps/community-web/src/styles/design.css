@@ -316,13 +316,15 @@
     --hat-trim: var(--ink);
     --hat-edge: var(--ink);
   }
+  /* Line height 1 puts the "c" 0.3em higher than in the shared Brand row, hence a top that differs from SeasonHat's. */
   .cf-logo .cf-hat {
     position: absolute;
     left: -0.1em;
-    top: -0.24em;
-    width: 0.62em;
-    height: 0.5em;
-    transform: rotate(-14deg);
+    top: -0.12em;
+    width: 0.66em;
+    height: 0.55em;
+    transform: rotate(-10deg);
+    transform-origin: 50% 100%;
     pointer-events: none;
   }
 
