@@ -5,6 +5,7 @@ export type SeasonName = "none" | "christmas"
 /**
  * The one switch for a holiday look on web and in the phone app; "none" is the everyday look. Web reads it
  * at build time and the app at bundle time, so a flip ships with the next web deploy and the next app release.
+ * The app's home-screen icon follows it too: app.config.js reads this line as text, so keep it on one line.
  */
 export const ACTIVE_SEASON: SeasonName = "christmas"
 

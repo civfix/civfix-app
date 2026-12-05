@@ -32,7 +32,16 @@ export function SeasonPinTopper({
     <G>
       <Circle cx={32} cy={-5.5} r={3.6} stroke={edge} strokeWidth={4.4} fill="none" />
       <Circle cx={32} cy={-5.5} r={3.6} stroke={ornament.cap} strokeWidth={2.2} fill="none" />
-      <Rect x={25} y={-1.5} width={14} height={8} rx={2} fill={ornament.cap} stroke={edge} strokeWidth={1.8} />
+      <Rect
+        x={25}
+        y={-1.5}
+        width={14}
+        height={8}
+        rx={2}
+        fill={ornament.cap}
+        stroke={edge}
+        strokeWidth={1.8}
+      />
       <G stroke={ornament.ridge} strokeWidth={1.4} strokeLinecap="round">
         <Line x1={29.5} y1={0.5} x2={29.5} y2={4.5} />
         <Line x1={34.5} y1={0.5} x2={34.5} y2={4.5} />
@@ -59,7 +68,16 @@ export function SeasonClusterTopper({ size, scheme }: { size: number; scheme: Co
       <Svg width={width} height={width * 0.8} viewBox="0 0 20 16">
         <Circle cx={10} cy={4} r={2.8} stroke={ornament.edge} strokeWidth={3.4} fill="none" />
         <Circle cx={10} cy={4} r={2.8} stroke={ornament.cap} strokeWidth={1.7} fill="none" />
-        <Rect x={3.5} y={6.5} width={13} height={7.5} rx={1.8} fill={ornament.cap} stroke={ornament.edge} strokeWidth={1.3} />
+        <Rect
+          x={3.5}
+          y={6.5}
+          width={13}
+          height={7.5}
+          rx={1.8}
+          fill={ornament.cap}
+          stroke={ornament.edge}
+          strokeWidth={1.3}
+        />
         <G stroke={ornament.ridge} strokeWidth={1.1} strokeLinecap="round">
           <Line x1={7.8} y1={8.3} x2={7.8} y2={12.2} />
           <Line x1={12.2} y1={8.3} x2={12.2} y2={12.2} />

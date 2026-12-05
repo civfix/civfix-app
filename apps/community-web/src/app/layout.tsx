@@ -31,7 +31,9 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   icons: {
     icon: [{ url: ACTIVE_ICON_PATH, type: ICON_TYPE }],
-    apple: [{ url: ACTIVE_APPLE_TOUCH_ICON_PATH, sizes: APPLE_TOUCH_ICON_SIZES, type: BRAND_IMAGE_TYPE }],
+    apple: [
+      { url: ACTIVE_APPLE_TOUCH_ICON_PATH, sizes: APPLE_TOUCH_ICON_SIZES, type: BRAND_IMAGE_TYPE },
+    ],
   },
   openGraph: {
     type: "website",

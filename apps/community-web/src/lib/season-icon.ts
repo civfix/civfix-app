@@ -19,10 +19,9 @@ const SEASON_APPLE_TOUCH_ICON_PATHS: Readonly<Record<SeasonName, string>> = {
   christmas: "/apple-touch-icon-christmas.png",
 }
 
-/** The home-screen icon a phone saves when someone installs the site. */
-export const ACTIVE_APPLE_TOUCH_ICON_PATH = SEASON_APPLE_TOUCH_ICON_PATHS[ACTIVE_SEASON]
-
 export function appleTouchIconPathFor(season: SeasonName): string {
-  void season
-  throw new Error("not implemented")
+  return SEASON_APPLE_TOUCH_ICON_PATHS[season]
 }
+
+/** The home-screen icon a phone saves when someone installs the site. */
+export const ACTIVE_APPLE_TOUCH_ICON_PATH = appleTouchIconPathFor(ACTIVE_SEASON)
