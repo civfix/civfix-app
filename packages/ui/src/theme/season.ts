@@ -15,6 +15,8 @@ export interface SeasonLook {
   garland: Readonly<Record<ColorSchemeName, { leaf: string; berry: string; cord: string }>> | null
   /** A hat on the wordmark's "c"; the edge outlines the trim, which would vanish on a white pill. */
   hat: Readonly<Record<ColorSchemeName, { felt: string; trim: string; edge: string }>> | null
+  /** Fresh snow on every map pin's crown and cluster; the edge keeps light snow apart from a light map. */
+  snow: Readonly<Record<ColorSchemeName, { snow: string; edge: string }>> | null
 }
 
 const L = colorSchemes.light
@@ -48,6 +50,10 @@ const LOOKS: Readonly<Record<Exclude<SeasonName, "none">, SeasonLook>> = {
     hat: {
       light: { felt: L.bloom["700"], trim: L.neutral.card, edge: L.neutral.ink4 },
       dark: { felt: D.bloom["500"], trim: D.neutral.ink, edge: D.neutral.ink },
+    },
+    snow: {
+      light: { snow: L.neutral.card, edge: L.neutral.ink3 },
+      dark: { snow: D.neutral.ink, edge: D.neutral.paper },
     },
   },
 }
