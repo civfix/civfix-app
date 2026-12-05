@@ -3,6 +3,7 @@ import Svg, { Path, G } from "react-native-svg"
 import { useTheme, pointerEventStyles } from "../../theme"
 import { Icon, iconMap } from "../../typography"
 import { inkOnFill, pinOutlineFor } from "./appearance"
+import { PIN_TOPPER_HEADROOM, SeasonPinTopper } from "./SeasonPinTopper"
 
 const BODY_OUTLINE_WIDTH = 2.5
 
@@ -13,7 +14,12 @@ export function PinSvg({ fill, glyph, size }: { fill: string; glyph: string; siz
   const t = useTheme()
   const outline = pinOutlineFor(t.scheme)
   return (
-    <Svg width={size} height={size * (76 / 64)} viewBox="0 0 64 76" fill="none">
+    <Svg
+      width={size}
+      height={size * ((76 + PIN_TOPPER_HEADROOM) / 64)}
+      viewBox={`0 ${-PIN_TOPPER_HEADROOM} 64 ${76 + PIN_TOPPER_HEADROOM}`}
+      fill="none"
+    >
       <Path
         d={BODY_PATH}
         fill={fill}
@@ -31,6 +37,7 @@ export function PinSvg({ fill, glyph, size }: { fill: string; glyph: string; siz
       >
         <Path d={glyph} />
       </G>
+      <SeasonPinTopper scheme={t.scheme} outline={outline} />
     </Svg>
   )
 }
@@ -39,7 +46,7 @@ export type PinBadge = "plus" | "check" | null
 
 const BADGE_SIZE = 17
 
-export function PinBadge({ badge }: { badge: PinBadge }) {
+export function PinBadge({ badge, inset = 0 }: { badge: PinBadge; inset?: number }) {
   const t = useTheme()
   if (!badge) return null
   const fill = badge === "check" ? t.colors.brand.moss : t.colors.brand.bloom
@@ -48,7 +55,7 @@ export function PinBadge({ badge }: { badge: PinBadge }) {
       style={[
         {
           position: "absolute",
-          top: -2,
+          top: inset - 2,
           right: -2,
           width: BADGE_SIZE,
           height: BADGE_SIZE,
