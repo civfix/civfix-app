@@ -8,6 +8,7 @@ import {
   DEV_ONLY_ROUTES,
   leakedDevRoutes,
   missingAasaExcludes,
+  missingBrandedHeadTags,
   REQUIRED_AASA_EXCLUDES,
   spaFallbackGaps,
 } from "./postbuild-gates.mjs"
@@ -137,5 +138,35 @@ describe("dev-only gallery routes", () => {
         expect(existsSync(join(dir, `layout.${ext}`)), `${route}/layout.${ext}`).toBe(false)
       }
     }
+  })
+})
+
+describe("branded link-preview head gate", () => {
+  /** @param {string} touchIcon */
+  const head = (touchIcon) =>
+    [
+      '<meta property="og:site_name" content="civfix"/>',
+      '<meta property="og:type" content="website"/>',
+      '<meta property="og:locale" content="en_US"/>',
+      '<meta property="og:title" content="civfix"/>',
+      '<meta property="og:description" content="Report it. Track it. Fix your block."/>',
+      '<meta property="og:image" content="https://civfix.org/og.png"/>',
+      '<meta property="og:image:secure_url" content="https://civfix.org/og.png"/>',
+      '<meta property="og:image:type" content="image/png"/>',
+      '<meta property="og:image:width" content="1200"/>',
+      '<meta property="og:image:height" content="630"/>',
+      '<meta property="og:image:alt" content="civfix"/>',
+      '<meta name="twitter:card" content="summary_large_image"/>',
+      '<meta name="twitter:title" content="civfix"/>',
+      '<meta name="twitter:description" content="Report it. Track it. Fix your block."/>',
+      '<meta name="twitter:image" content="https://civfix.org/og.png"/>',
+      `<link rel="apple-touch-icon" href="${touchIcon}" sizes="180x180" type="image/png"/>`,
+    ].join("")
+
+  it("T7: accepts the christmas touch icon and still fails any other", () => {
+    expect(missingBrandedHeadTags(head("/apple-touch-icon-christmas.png"))).toEqual([])
+    const missing = missingBrandedHeadTags(head("/apple-touch-icon-other.png"))
+    expect(missing).toHaveLength(1)
+    expect(missing[0]).toContain("apple-touch-icon")
   })
 })

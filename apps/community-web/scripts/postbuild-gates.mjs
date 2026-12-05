@@ -144,3 +144,12 @@ export function missingAasaExcludes(association, required) {
   }
   return required.filter((pattern) => missing.has(pattern))
 }
+
+/**
+ * @param {string} head
+ * @returns {string[]}
+ */
+export function missingBrandedHeadTags(head) {
+  void head
+  throw new Error("not implemented")
+}
