@@ -273,7 +273,7 @@ const BRANDED_HEAD_TAGS = [
   /<meta name="twitter:title" content="civfix"\/?>/,
   /<meta name="twitter:description" content="[^"]+"\/?>/,
   /<meta name="twitter:image" content="https:\/\/[^"]+\/og\.png"\/?>/,
-  /<link rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"[^>]*\/?>/,
+  /<link rel="apple-touch-icon"[^>]*href="\/apple-touch-icon(-christmas)?\.png"[^>]*\/?>/,
 ]
 
 for (const page of BRANDED_HEAD_PAGES) {
