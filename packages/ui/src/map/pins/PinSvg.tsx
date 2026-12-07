@@ -10,13 +10,18 @@ const BODY_OUTLINE_WIDTH = 2.5
 const BODY_PATH =
   "M32 4 C46 4 58 16 58 30 C58 46 40 60 34 68 C33 69 31 69 30 68 C24 60 6 46 6 30 C6 16 18 4 32 4 Z"
 
+/** Rendered height of a pin `size` wide, the season's topper included: its tip sits this far below the box's top. */
+export function pinArtHeight(size: number): number {
+  return size * ((76 + PIN_TOPPER_HEADROOM) / 64)
+}
+
 export function PinSvg({ fill, glyph, size }: { fill: string; glyph: string; size: number }) {
   const t = useTheme()
   const outline = pinOutlineFor(t.scheme)
   return (
     <Svg
       width={size}
-      height={size * ((76 + PIN_TOPPER_HEADROOM) / 64)}
+      height={pinArtHeight(size)}
       viewBox={`0 ${-PIN_TOPPER_HEADROOM} 64 ${76 + PIN_TOPPER_HEADROOM}`}
       fill="none"
     >

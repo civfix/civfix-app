@@ -5,6 +5,8 @@ export {
   EventPin,
   ClusterBubble,
   PinSvg,
+  pinArtHeight,
+  pinHeadroom,
   glyphForCategory,
   eventPinTarget,
   reportPinTarget,

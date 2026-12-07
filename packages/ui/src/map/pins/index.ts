@@ -5,7 +5,8 @@ export { EventPin } from "./EventPin"
 export { BlendPin } from "./BlendPin"
 export { ClusterBubble } from "./ClusterBubble"
 export { DropPin } from "./DropPin"
-export { PinSvg } from "./PinSvg"
+export { PinSvg, pinArtHeight } from "./PinSvg"
+export { pinHeadroom } from "./SeasonPinTopper"
 export { glyphForCategory } from "./glyphs"
 export {
   pinAppearanceFor,
