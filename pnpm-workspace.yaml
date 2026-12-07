@@ -53,8 +53,10 @@ allowBuilds:
 # transitive package whose parent still declares a vulnerable range, held inside the major its parent asks for with one
 # exception: uuid goes to 11 under xcode, which asks for ^7 in the iOS prebuild path and only calls v4(). undici is
 # scoped per major because @expo/cli wants 6, miniflare pins 7 exactly and jsdom wants 8. node-forge floors at 1.4.3,
-# which fixes GHSA-w4xr-hqv8-ch44, GHSA-6cv4-p8m7-4r25 and GHSA-j8rw-jp99-435v. Drop each entry once its parent ships
-# the fixed range itself.
+# which fixes GHSA-w4xr-hqv8-ch44, GHSA-6cv4-p8m7-4r25 and GHSA-j8rw-jp99-435v. cross-spawn floors at 7.1.1, which fixes
+# GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f. ws floors at 7.5.14 and 8.23.0, which fix
+# GHSA-37g9-w4hg-h9qr. terser floors at 5.51.3 (via metro-minify-terser), which fixes GHSA-6jpm-p5cq-9q44. Drop each
+# entry once its parent ships the fixed range itself.
 overrides:
   react: "19.3.0"
   react-dom: "19.3.0"
@@ -81,6 +83,10 @@ overrides:
   sharp: ">=0.35.5 <0.36"
   zod@4: ">=4.6.6 <5"
   node-forge: ">=1.4.3 <2"
+  cross-spawn@7: ">=7.1.1 <8"
+  ws@7: ">=7.5.14 <8"
+  ws@8: ">=8.23.0 <9"
+  terser: ">=5.51.3 <6"
 
 # No untrusted input reaches any ignored advisory; each entry says when it can go.
 auditConfig:
@@ -94,6 +100,12 @@ auditConfig:
     # 9.0.0-14.0.1 and no minimatch below 11.0.1.
     - GHSA-g3hv-75wg-m249
     - GHSA-3g3m-2fjr-6pw4
+    # minimatch's escape() output that matches more or less than the literal input, fixed only in minimatch 11.0.8
+    # while @expo/fingerprint 0.22.0 (the newest) asks for ^10.2.6. Nothing in the installed tree calls minimatch's or
+    # glob's escape() (glob 13 only re-exports it), and minimatch arrives only through build and dev tooling
+    # (@expo/fingerprint, typescript-eslint, rimraf's glob), none of which ships in the app bundle or the static
+    # export. Remove once the lockfile holds no minimatch below 11.0.8.
+    - GHSA-c859-jr93-m5j4
     # zod's memory exhaustion on oversized constrained collections, fixed only in 4.6.6 with no fixed 3.x line. It
     # arrives only through @expo/cli 57's zod ^3.25.76, which the Expo dev server alone loads, to validate installed
     # devtools plugins' manifests and MCP extension output (DevToolsPlugin.schema.js,
