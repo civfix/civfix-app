@@ -267,7 +267,6 @@ module.exports = ({ config }) => ({
       },
     ],
     "./plugins/with-pod-deployment-target.js",
-    "./plugins/with-android-build-memory.js",
     "@maplibre/maplibre-react-native",
     "expo-secure-store",
     "expo-apple-authentication",
