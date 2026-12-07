@@ -5,6 +5,9 @@ import { PinSvg, PinBadge, type PinBadge as PinBadgeValue } from "./PinSvg"
 import { pinHeadroom } from "./SeasonPinTopper"
 import { pinAppearanceFor, reportPinTarget } from "./appearance"
 
+/** Width a selected report pin is drawn at, whatever its `size`. */
+export const ACTIVE_PIN_SIZE = 50
+
 export const TeardropPin = React.memo(
   function TeardropPin({
     category,
@@ -19,7 +22,7 @@ export const TeardropPin = React.memo(
   }) {
     const t = useTheme()
     const { fill, glyph } = pinAppearanceFor(reportPinTarget(category), t.scheme)
-    const w = active ? 50 : size
+    const w = active ? ACTIVE_PIN_SIZE : size
     return (
       <View style={active ? pinGlow(fill, 6, 7, 0.4, 8) : undefined}>
         <PinSvg fill={fill} glyph={glyph} size={w} />

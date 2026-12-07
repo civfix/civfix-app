@@ -1,6 +1,6 @@
 // One pin set for both maps: native renders them as MarkerView children, web mounts them into maplibre
 // markers via createRoot.
-export { TeardropPin } from "./TeardropPin"
+export { TeardropPin, ACTIVE_PIN_SIZE } from "./TeardropPin"
 export { EventPin } from "./EventPin"
 export { BlendPin } from "./BlendPin"
 export { ClusterBubble } from "./ClusterBubble"

@@ -21,8 +21,21 @@ test("each map stage stands its pin's tip on its spot", () => {
   for (const name of ["ReportStage.tsx", "TrackStage.tsx", "TogetherStage.tsx"]) {
     const source = stageSource(name)
     assert.match(source, /const PIN_HEIGHT = pinHeightFor\(PIN_SIZE\)/, name)
-    assert.match(source, /spotStyle\(.+, -PIN_SIZE \/ 2, -PIN_HEIGHT\)/, name)
+    assert.match(source, /spotStyle\(.+, -PIN_SIZE \/ 2, -PIN_HEIGHT[ )]/, name)
   }
+})
+
+test("the Track stage lifts its selected pin by the taller topper of its wider art", () => {
+  const source = stageSource("TrackStage.tsx")
+  assert.match(
+    source,
+    /const ACTIVE_PIN_LIFT = pinHeadroom\(ACTIVE_PIN_SIZE\) - pinHeadroom\(PIN_SIZE\)/,
+  )
+  assert.match(
+    source,
+    /spotStyle\(at, -PIN_SIZE \/ 2, -PIN_HEIGHT - \(active \? ACTIVE_PIN_LIFT : 0\)\)/,
+  )
+  assert.match(source, /<TeardropPin category=\{category\} size=\{PIN_SIZE\} active=\{active\} \/>/)
 })
 
 test("the theme preview lifts its pin by the topper, so its card row keeps main's height", () => {

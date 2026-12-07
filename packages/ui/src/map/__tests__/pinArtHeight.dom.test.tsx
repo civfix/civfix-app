@@ -5,7 +5,7 @@ import type * as Season from "../../theme/season"
 import { EventPin } from "../pins/EventPin"
 import { pinArtHeight } from "../pins/PinSvg"
 import { pinHeadroom } from "../pins/SeasonPinTopper"
-import { TeardropPin } from "../pins/TeardropPin"
+import { ACTIVE_PIN_SIZE, TeardropPin } from "../pins/TeardropPin"
 
 vi.mock("../../theme/season", async (importOriginal) => ({
   ...(await importOriginal<typeof Season>()),
@@ -39,6 +39,14 @@ describe("pinArtHeight with the season's topper on", () => {
 
     const active = render(<TeardropPin category="trash" active />)
     expect(renderedHeight(active.container)).toBe(String(pinArtHeight(50)))
+  })
+
+  // The Track stage lifts its selected pin by this width's extra headroom.
+  it("draws an active pin ACTIVE_PIN_SIZE wide, whatever its size", () => {
+    const { container } = render(<TeardropPin category="trash" size={30} active />)
+    const svg = container.querySelector("svg")
+    expect(svg?.getAttribute("width")).toBe(String(ACTIVE_PIN_SIZE))
+    expect(svg?.getAttribute("height")).toBe(String(pinArtHeight(ACTIVE_PIN_SIZE)))
   })
 
   it("is main's pin height plus the topper's headroom", () => {

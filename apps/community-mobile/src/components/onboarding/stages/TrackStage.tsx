@@ -7,12 +7,14 @@ import Animated, {
 } from "react-native-reanimated"
 import type { ReportCategory } from "@civfix/contract"
 import {
+  ACTIVE_PIN_SIZE,
   BlurSurface,
   ClusterBubble,
   Icon,
   ReportRowView,
   TeardropPin,
   iconMap,
+  pinHeadroom,
   type LucideIcon,
 } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
@@ -66,6 +68,9 @@ const STEP_STOPS = stageStops(TOTAL_MS, 2700, 2700 + 1000, 2700 + 2000)
 
 const PIN_SIZE = 30
 const PIN_HEIGHT = pinHeightFor(PIN_SIZE)
+// The selected pin is drawn wider, so the season's topper over it is taller; lifting it by the difference keeps its
+// tip where main has it.
+const ACTIVE_PIN_LIFT = pinHeadroom(ACTIVE_PIN_SIZE) - pinHeadroom(PIN_SIZE)
 const CLUSTER_SIZE = 34
 const ROW_SLIDE = 120
 
@@ -133,7 +138,9 @@ function TrackPin({
   })
 
   return (
-    <Animated.View style={[spotStyle(at, -PIN_SIZE / 2, -PIN_HEIGHT), style]}>
+    <Animated.View
+      style={[spotStyle(at, -PIN_SIZE / 2, -PIN_HEIGHT - (active ? ACTIVE_PIN_LIFT : 0)), style]}
+    >
       <TeardropPin category={category} size={PIN_SIZE} active={active} />
     </Animated.View>
   )

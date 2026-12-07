@@ -2,6 +2,7 @@ export { Map } from "./Map"
 export { basemapPaper, DEFAULT_ATTRIBUTION } from "./mapStyle"
 export {
   TeardropPin,
+  ACTIVE_PIN_SIZE,
   EventPin,
   ClusterBubble,
   PinSvg,
