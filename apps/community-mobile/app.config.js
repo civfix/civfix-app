@@ -143,7 +143,7 @@ module.exports = ({ config }) => ({
   name: "civfix",
   slug: "civfix-community",
   scheme: DEV_VARIANT ? "civfix-dev" : "civfix",
-  version: "1.4.1",
+  version: "1.5.0",
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   icon: DEV_VARIANT ? "./assets/icon-dev.png" : SEASON_ICON.icon,
