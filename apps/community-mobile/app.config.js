@@ -1,4 +1,5 @@
 // @ts-check
+const { readFileSync } = require("node:fs")
 const { tokens } = require("@civfix/tokens")
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? null
@@ -72,6 +73,29 @@ function apsEnvironmentMode() {
 
 const SPLASH_BG_LIGHT = tokens.color.neutral.paper
 
+/** @type {Readonly<Record<string, { icon: string; adaptiveIcon: string }>>} */
+const SEASON_ICONS = {
+  none: { icon: "./assets/icon.png", adaptiveIcon: "./assets/adaptive-icon.png" },
+  christmas: {
+    icon: "./assets/season/christmas-icon.png",
+    adaptiveIcon: "./assets/season/christmas-adaptive-icon.png",
+  },
+}
+
+// The home-screen icon follows the one season switch in @civfix/ui. Expo loads this file as CommonJS,
+// which cannot load season.ts, so the switch line is read as text.
+function activeSeasonIcons() {
+  const source = readFileSync(require.resolve("../../packages/ui/src/theme/season.ts"), "utf8")
+  const season = /^export const ACTIVE_SEASON: SeasonName = "([a-z]+)"$/m.exec(source)?.[1]
+  const icons =
+    season !== undefined && Object.hasOwn(SEASON_ICONS, season) ? SEASON_ICONS[season] : null
+  if (!icons) {
+    throw new Error(`season.ts switches on a season with no app icons: '${season ?? "unreadable"}'`)
+  }
+  return icons
+}
+const SEASON_ICON = activeSeasonIcons()
+
 const APP_LINK_HOSTS = ["civfix.org", "www.civfix.org"]
 
 const APP_LINK_PATH_PREFIXES = [
@@ -122,7 +146,7 @@ module.exports = ({ config }) => ({
   version: "1.4.1",
   orientation: "portrait",
   userInterfaceStyle: "automatic",
-  icon: DEV_VARIANT ? "./assets/icon-dev.png" : "./assets/icon.png",
+  icon: DEV_VARIANT ? "./assets/icon-dev.png" : SEASON_ICON.icon,
   splash: {
     image: "./assets/splash.png",
     resizeMode: "contain",
@@ -220,7 +244,7 @@ module.exports = ({ config }) => ({
     ...(DEV_VARIANT ? {} : { googleServicesFile: "./google-services.json" }),
     versionCode: androidVersionCode(),
     adaptiveIcon: {
-      foregroundImage: "./assets/adaptive-icon.png",
+      foregroundImage: SEASON_ICON.adaptiveIcon,
       backgroundColor: SPLASH_BG_LIGHT,
     },
     permissions: [

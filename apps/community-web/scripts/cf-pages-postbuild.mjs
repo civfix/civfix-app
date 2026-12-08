@@ -18,8 +18,10 @@ import {
 } from "./robots-policy.mjs"
 import {
   aasaExcludeOrder,
+  BRANDED_HEAD_TAGS,
   leakedDevRoutes,
   missingAasaExcludes,
+  missingBrandedHeadTags,
   OG_IMAGE_MAX_BYTES,
   REQUIRED_AASA_EXCLUDES,
   spaFallbackGaps,
@@ -257,24 +259,6 @@ console.log(
 )
 
 const BRANDED_HEAD_PAGES = ["index.html", "404.html"]
-const BRANDED_HEAD_TAGS = [
-  /<meta property="og:site_name" content="civfix"\/?>/,
-  /<meta property="og:type" content="website"\/?>/,
-  /<meta property="og:locale" content="en_US"\/?>/,
-  /<meta property="og:title" content="civfix"\/?>/,
-  /<meta property="og:description" content="[^"]+"\/?>/,
-  /<meta property="og:image" content="https:\/\/[^"]+\/og\.png"\/?>/,
-  /<meta property="og:image:secure_url" content="https:\/\/[^"]+\/og\.png"\/?>/,
-  /<meta property="og:image:type" content="image\/png"\/?>/,
-  /<meta property="og:image:width" content="1200"\/?>/,
-  /<meta property="og:image:height" content="630"\/?>/,
-  /<meta property="og:image:alt" content="civfix"\/?>/,
-  /<meta name="twitter:card" content="summary_large_image"\/?>/,
-  /<meta name="twitter:title" content="civfix"\/?>/,
-  /<meta name="twitter:description" content="[^"]+"\/?>/,
-  /<meta name="twitter:image" content="https:\/\/[^"]+\/og\.png"\/?>/,
-  /<link rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"[^>]*\/?>/,
-]
 
 for (const page of BRANDED_HEAD_PAGES) {
   const file = join(outDir, page)
@@ -286,7 +270,7 @@ for (const page of BRANDED_HEAD_PAGES) {
     process.exit(1)
   }
   const head = readFileSync(file, "utf8").split("</head>")[0] ?? ""
-  const missing = BRANDED_HEAD_TAGS.filter((tag) => !tag.test(head)).map((tag) => tag.source)
+  const missing = missingBrandedHeadTags(head)
   if (missing.length > 0) {
     console.error(
       `[cf-pages] ERROR: ${page} is missing branded link-preview tags: ${missing.join(", ")}. ` +

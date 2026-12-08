@@ -44,11 +44,15 @@ const WORDMARK = [
 ]
 
 const pin = readFileSync(join(publicDir, "favicon.svg"), "utf8")
+const christmasPin = readFileSync(join(publicDir, "favicon-christmas.svg"), "utf8")
 const baloo = readFileSync(join(publicDir, "fonts", "Baloo2_800ExtraBold.woff2")).toString("base64")
 
-/** @param {number} size */
-function pinSvg(size) {
-  return pin.replace("<svg", `<svg width="${size}" height="${size}"`)
+/**
+ * @param {number} size
+ * @param {string} svg
+ */
+function pinSvg(size, svg) {
+  return svg.replace("<svg", `<svg width="${size}" height="${size}"`)
 }
 
 const ogHtml = `<!doctype html>
@@ -75,13 +79,17 @@ body {
 }
 </style></head>
 <body>
-  <div class="pin">${pinSvg(190)}</div>
+  <div class="pin">${pinSvg(190, pin)}</div>
   <div class="wordmark">${WORDMARK.map((l) => `<span style="color:${l.color}">${l.char}</span>`).join("")}</div>
   <div class="tagline">Report it. Track it. Fix your block.</div>
 </body></html>
 `
 
-const iconHtml = `<!doctype html>
+/**
+ * @param {string} svg
+ * @param {number} box
+ */
+const iconHtml = (svg, box) => `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: ${ICON_SIZE}px; height: ${ICON_SIZE}px; }
@@ -89,9 +97,9 @@ body {
   background: ${tokens.color.neutral.paper};
   display: flex; align-items: center; justify-content: center;
 }
-.pin { width: 128px; height: 128px; display: block; }
+.pin { width: ${box}px; height: ${box}px; display: block; }
 </style></head>
-<body><div class="pin">${pinSvg(128)}</div></body></html>
+<body><div class="pin">${pinSvg(box, svg)}</div></body></html>
 `
 
 const TARGETS = [
@@ -102,7 +110,16 @@ const TARGETS = [
     height: OG_HEIGHT,
     maxBytes: OG_IMAGE_MAX_BYTES,
   },
-  { name: "apple-touch-icon.png", html: iconHtml, width: ICON_SIZE, height: ICON_SIZE },
+  { name: "apple-touch-icon.png", html: iconHtml(pin, 128), width: ICON_SIZE, height: ICON_SIZE },
+  // The season's install icon (src/lib/season-icon.ts), drawn from its tab icon. Its 72-unit viewBox
+  // leaves room for the ornament cap around the same 64-unit pin, so a 72/64 bigger box keeps the
+  // pin at today's size.
+  {
+    name: "apple-touch-icon-christmas.png",
+    html: iconHtml(christmasPin, 144),
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+  },
 ]
 
 const workDir = mkdtempSync(join(tmpdir(), "civfix-og-"))

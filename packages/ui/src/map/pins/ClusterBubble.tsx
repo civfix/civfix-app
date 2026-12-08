@@ -3,6 +3,7 @@ import { View } from "react-native"
 import { makeThemedStyles, useTheme } from "../../theme"
 import { Text } from "../../typography"
 import { clusterBubbleAppearance, type ClusterTone } from "./appearance"
+import { SeasonClusterTopper } from "./SeasonPinTopper"
 
 export const ClusterBubble = React.memo(function ClusterBubble({
   count,
@@ -32,6 +33,7 @@ export const ClusterBubble = React.memo(function ClusterBubble({
       <Text variant="bodyStrong" color={label}>
         {count > 999 ? "999+" : String(count)}
       </Text>
+      <SeasonClusterTopper size={size} scheme={t.scheme} />
     </View>
   )
 })
