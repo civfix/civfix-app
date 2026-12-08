@@ -1,14 +1,13 @@
 import type { MetadataRoute } from "next"
 import { tokens } from "@civfix/tokens"
 import {
-  APPLE_TOUCH_ICON_PATH,
   APPLE_TOUCH_ICON_SIZES,
   BRAND_IMAGE_TYPE,
   DEFAULT_DESCRIPTION,
   ICON_TYPE,
   SITE_NAME,
 } from "@/lib/site-meta"
-import { ACTIVE_ICON_PATH } from "@/lib/season-icon"
+import { ACTIVE_APPLE_TOUCH_ICON_PATH, ACTIVE_ICON_PATH } from "@/lib/season-icon"
 
 export const dynamic = "force-static"
 
@@ -23,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: tokens.color.neutral.paper,
     icons: [
       { src: ACTIVE_ICON_PATH, sizes: "any", type: ICON_TYPE },
-      { src: APPLE_TOUCH_ICON_PATH, sizes: APPLE_TOUCH_ICON_SIZES, type: BRAND_IMAGE_TYPE },
+      { src: ACTIVE_APPLE_TOUCH_ICON_PATH, sizes: APPLE_TOUCH_ICON_SIZES, type: BRAND_IMAGE_TYPE },
     ],
   }
 }

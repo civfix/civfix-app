@@ -5,6 +5,7 @@ import { makeThemedStyles, useTheme } from "../../theme"
 import { Text } from "../../typography"
 import { EventPin } from "./EventPin"
 import { inkOnFill } from "./appearance"
+import { pinHeadroom } from "./SeasonPinTopper"
 
 const COUNT_SIZE = 18
 
@@ -22,7 +23,7 @@ export const BlendPin = React.memo(function BlendPin({
   return (
     <View>
       <EventPin active={active} eventKind={eventKind} />
-      <View style={[styles.count, t.shadows.s2]}>
+      <View style={[styles.count, t.shadows.s2, { top: pinHeadroom(active ? 50 : 38) - 3 }]}>
         <Text
           variant="caption"
           color={inkOnFill(t.colors.brand.bloom, t.scheme, t.colors.onAccent)}
@@ -37,7 +38,6 @@ export const BlendPin = React.memo(function BlendPin({
 const useStyles = makeThemedStyles((t) => ({
   count: {
     position: "absolute",
-    top: -3,
     right: -6,
     minWidth: COUNT_SIZE,
     height: COUNT_SIZE,

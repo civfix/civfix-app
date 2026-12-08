@@ -3,6 +3,7 @@ import { View } from "react-native"
 import type { EventKind } from "@civfix/contract"
 import { pinGlow, useTheme } from "../../theme"
 import { PinSvg, PinBadge, type PinBadge as PinBadgeValue } from "./PinSvg"
+import { pinHeadroom } from "./SeasonPinTopper"
 import { eventPinTarget, pinAppearanceFor } from "./appearance"
 
 export const EventPin = React.memo(
@@ -23,7 +24,7 @@ export const EventPin = React.memo(
     return (
       <View style={active ? pinGlow(fill, 6, 7, 0.4, 8) : undefined}>
         <PinSvg fill={fill} glyph={glyph} size={w} />
-        <PinBadge badge={badge} />
+        <PinBadge badge={badge} inset={pinHeadroom(w)} />
       </View>
     )
   },

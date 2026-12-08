@@ -93,6 +93,18 @@ describe("the christmas look", () => {
   })
 })
 
+describe("the christmas ornament", () => {
+  it("takes its cap, ridge and edge from the scheme's palette", () => {
+    const { ornament } = christmas()
+    for (const scheme of SCHEMES) {
+      const palette = new Set(leaves(colorSchemes[scheme]))
+      const used = leaves(ornament?.[scheme])
+      expect(used).toHaveLength(3)
+      for (const color of used) expect(palette.has(color), `${scheme} ${color}`).toBe(true)
+    }
+  })
+})
+
 describe("theme/season is RN-free", () => {
   it("T7: imports no react-native", () => {
     const specifiers = [...strip(read("../season.ts")).matchAll(/from\s+"([^"]+)"/g)].map(

@@ -1,3 +1,5 @@
+import { pinArtHeight } from "@civfix/ui"
+
 export interface StageProps {
   active: boolean
   reduceMotion: boolean
@@ -5,11 +7,9 @@ export interface StageProps {
 
 export const STAGE_ASPECT_RATIO = 0.92
 
-// The shared pin art is 64 wide by 76 tall, so the tip sits this far below the head at any rendered size.
-const PIN_ART_ASPECT = 76 / 64
-
+// The shared pin art's tip sits this far below the top of its box, the season's topper included.
 export function pinHeightFor(size: number): number {
-  return Math.round(size * PIN_ART_ASPECT)
+  return Math.round(pinArtHeight(size))
 }
 
 export function noop(): void {}
