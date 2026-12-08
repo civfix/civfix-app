@@ -37,28 +37,28 @@ export function Wordmark({ className }: { className?: string }) {
 /** Colors come from design.css (`--hat-*`), so the hat follows the scheme with no JS. Decorative: the wordmark keeps its own label. */
 function SeasonHat() {
   return (
-    <svg className="cf-hat" viewBox="0 0 40 32" aria-hidden="true">
+    <svg className="cf-hat" viewBox="0 0 48 40" aria-hidden="true">
       <path
-        d="M5 24 C8 11 18 2 31 5 C34 6 36.5 9 37 13 C31 9.5 25 12 23 24 Z"
+        d="M39 31 C39 18 34 6 25 5 C17 4 11 8 7.5 14.5 C11 12.5 15 13.5 17 16.5 C13.5 20 11.5 25 11 31 Z"
         fill="var(--hat-felt)"
       />
       <rect
-        x="2"
-        y="21"
-        width="25"
-        height="8.5"
-        rx="4.25"
+        x="5"
+        y="27"
+        width="37"
+        height="10"
+        rx="5"
         fill="var(--hat-trim)"
         stroke="var(--hat-edge)"
-        strokeWidth="1.2"
+        strokeWidth="1.3"
       />
       <circle
-        cx="36.5"
-        cy="15"
-        r="4.2"
+        cx="7.5"
+        cy="16"
+        r="4.8"
         fill="var(--hat-trim)"
         stroke="var(--hat-edge)"
-        strokeWidth="1.2"
+        strokeWidth="1.3"
       />
     </svg>
   )

@@ -3,7 +3,6 @@ import { tokens, darkColor } from "@civfix/tokens"
 
 import { Providers } from "@/components/providers"
 import {
-  APPLE_TOUCH_ICON_PATH,
   APPLE_TOUCH_ICON_SIZES,
   BRAND_IMAGE_HEIGHT,
   BRAND_IMAGE_PATH,
@@ -16,7 +15,7 @@ import {
   SITE_NAME,
   normalizeSiteUrl,
 } from "@/lib/site-meta"
-import { ACTIVE_ICON_PATH } from "@/lib/season-icon"
+import { ACTIVE_APPLE_TOUCH_ICON_PATH, ACTIVE_ICON_PATH } from "@/lib/season-icon"
 import { ACTIVE_SEASON } from "@civfix/ui/theme/season"
 import { APPEARANCE_SCRIPT } from "@/lib/appearance-script"
 import "./globals.css"
@@ -32,7 +31,9 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   icons: {
     icon: [{ url: ACTIVE_ICON_PATH, type: ICON_TYPE }],
-    apple: [{ url: APPLE_TOUCH_ICON_PATH, sizes: APPLE_TOUCH_ICON_SIZES, type: BRAND_IMAGE_TYPE }],
+    apple: [
+      { url: ACTIVE_APPLE_TOUCH_ICON_PATH, sizes: APPLE_TOUCH_ICON_SIZES, type: BRAND_IMAGE_TYPE },
+    ],
   },
   openGraph: {
     type: "website",

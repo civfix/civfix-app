@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native"
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from "react-native-reanimated"
-import { TeardropPin } from "@civfix/ui"
+import { TeardropPin, pinHeadroom } from "@civfix/ui"
 import { useT } from "@civfix/ui/i18n"
 import { makeThemedStyles } from "@/theme"
 import {
@@ -60,7 +60,9 @@ export function ThemeStage({ active, reduceMotion }: StageProps) {
       >
         <Animated.View style={[styles.card, cardStyle]}>
           <Animated.View style={[styles.head, headStyle]}>
-            <TeardropPin category={PREVIEW_CATEGORY} size={PIN_SIZE} />
+            <View style={styles.pin}>
+              <TeardropPin category={PREVIEW_CATEGORY} size={PIN_SIZE} />
+            </View>
             <View style={styles.headLines}>
               <View style={[styles.line, styles.lineTitle]} />
               <View style={[styles.line, styles.lineMeta]} />
@@ -97,6 +99,10 @@ const useStyles = makeThemedStyles((t) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: t.space["3"],
+  },
+  // The season's topper rises above main's pin box; lifting it keeps the row, and the pin's tip, where they were.
+  pin: {
+    marginTop: -pinHeadroom(PIN_SIZE),
   },
   headLines: {
     flex: 1,

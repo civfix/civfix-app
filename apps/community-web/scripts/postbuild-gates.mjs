@@ -144,3 +144,28 @@ export function missingAasaExcludes(association, required) {
   }
   return required.filter((pattern) => missing.has(pattern))
 }
+
+// The touch icon may be the active season's (src/lib/season-icon.ts).
+export const BRANDED_HEAD_TAGS = [
+  /<meta property="og:site_name" content="civfix"\/?>/,
+  /<meta property="og:type" content="website"\/?>/,
+  /<meta property="og:locale" content="en_US"\/?>/,
+  /<meta property="og:title" content="civfix"\/?>/,
+  /<meta property="og:description" content="[^"]+"\/?>/,
+  /<meta property="og:image" content="https:\/\/[^"]+\/og\.png"\/?>/,
+  /<meta property="og:image:secure_url" content="https:\/\/[^"]+\/og\.png"\/?>/,
+  /<meta property="og:image:type" content="image\/png"\/?>/,
+  /<meta property="og:image:width" content="1200"\/?>/,
+  /<meta property="og:image:height" content="630"\/?>/,
+  /<meta property="og:image:alt" content="civfix"\/?>/,
+  /<meta name="twitter:card" content="summary_large_image"\/?>/,
+  /<meta name="twitter:title" content="civfix"\/?>/,
+  /<meta name="twitter:description" content="[^"]+"\/?>/,
+  /<meta name="twitter:image" content="https:\/\/[^"]+\/og\.png"\/?>/,
+  /<link rel="apple-touch-icon"[^>]*href="\/apple-touch-icon(-christmas)?\.png"[^>]*\/?>/,
+]
+
+/** @param {string} head */
+export function missingBrandedHeadTags(head) {
+  return BRANDED_HEAD_TAGS.filter((tag) => !tag.test(head)).map((tag) => tag.source)
+}
