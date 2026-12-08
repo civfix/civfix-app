@@ -7,6 +7,7 @@ import { focusRingProps, useTheme, webInputReset } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
 import {
   ComposerModeBar,
+  SecondaryButton,
   MentionAutocomplete,
   ComposerAttachSheet,
   PollCreateSheet,
@@ -17,7 +18,6 @@ import { ComposerThumbs } from "../../primitives/ComposerThumbs"
 import { useT } from "../../i18n"
 import { resolveComposerSubmit } from "./composerSubmit"
 import type { MentionSource } from "../mentionSource"
-import { senderColor } from "./conversationModel"
 import type { ComposerModeState } from "./useComposerMode"
 import { useComposerStyles } from "./composerStyles"
 
@@ -88,10 +88,10 @@ export function ConversationComposer({
       ) : null}
       {att.attachError && !disabled ? (
         <View style={styles.composerAttachError} accessibilityRole="alert">
-          <Icon icon={iconMap.AlertCircle} size={13} color={th.colors.bloom["600"]} />
+          <Icon icon={iconMap.AlertCircle} size={16} color={th.colors.dangerInk} />
           <Text
             variant="caption"
-            color={th.colors.bloom["600"]}
+            color={th.colors.dangerInk}
             style={styles.composerAttachErrorText}
           >
             {att.attachError}
@@ -105,14 +105,14 @@ export function ConversationComposer({
 
       {notice ? (
         <View style={styles.composerNotice}>
-          <Icon icon={iconMap.Info} size={13} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.Info} size={16} color={th.colors.textSubtle} />
           <Text variant="caption" color={th.colors.textSubtle} numberOfLines={2}>
             {notice}
           </Text>
         </View>
       ) : null}
 
-      <View style={styles.composerField}>
+      <View style={[styles.composerField, disabled ? styles.composerFieldDisabled : null]}>
         <Pressable
           ref={plusRef}
           onPress={measurePlus}
@@ -125,10 +125,10 @@ export function ConversationComposer({
           style={({ pressed }) => [
             styles.iconBtn,
             pressed ? styles.pressed : null,
-            attachDisabled ? styles.iconBtnDisabled : null,
+            attachDisabled && !disabled ? styles.iconBtnDisabled : null,
           ]}
         >
-          <Icon icon={iconMap.Plus} size={22} color={th.colors.textSubtle} />
+          <Icon icon={iconMap.Plus} size={20} color={th.colors.textMuted} />
         </Pressable>
         <TextInput
           ref={grow.ref}
@@ -169,8 +169,8 @@ export function ConversationComposer({
         >
           <Icon
             icon={composerMode?.kind === "edit" ? iconMap.Check : iconMap.ArrowUp}
-            size={19}
-            color={th.colors.onAccent}
+            size={20}
+            color={canSend ? th.colors.onAccent : th.colors.textSubtle}
           />
         </Pressable>
       </View>
@@ -213,7 +213,8 @@ function ComposerModeStrip({
     return (
       <ComposerModeBar
         mode="edit"
-        title={t("composer.edit_title")}
+        appearance="line"
+        title={t("composer.editing")}
         excerpt={excerptBody}
         onCancel={onCancel}
       />
@@ -222,11 +223,11 @@ function ComposerModeStrip({
   return (
     <ComposerModeBar
       mode="reply"
+      appearance="line"
       title={t("composer.reply_title", {
         name: target.from?.name ?? t("bubble.reply_unknown_author"),
       })}
       excerpt={excerptBody || t("bubble.reply_media")}
-      accentColor={target.from ? senderColor(target.from.id) : undefined}
       onCancel={onCancel}
     />
   )
@@ -252,48 +253,34 @@ export function ChannelPillBar({
   const styles = useComposerStyles()
   const th = useTheme()
   const { t } = useT("conversation")
-  return (
-    <View style={[styles.channelPillBar, style]}>
-      {mode === "join-pill" ? (
-        <Pressable
+  if (mode === "join-pill") {
+    return (
+      <View style={[styles.channelBar, style]}>
+        <Text variant="label" color={th.colors.textMuted} style={styles.channelCaption}>
+          {t("channel.join_prompt")}
+        </Text>
+        <SecondaryButton
+          size="sm"
+          icon={iconMap.Megaphone}
+          label={t("channel.join")}
           onPress={onJoin}
           disabled={joinPending}
-          accessibilityRole="button"
-          accessibilityLabel={t("channel.join")}
-          accessibilityState={{ disabled: joinPending }}
-          {...focusRingProps}
-          style={({ pressed }) => [
-            styles.channelPill,
-            styles.channelPillJoin,
-            pressed || joinPending ? styles.pressed : null,
-          ]}
-        >
-          <Icon icon={iconMap.Megaphone} size={16} color={th.colors.onAccent} />
-          <Text style={styles.channelPillJoinText}>{t("channel.join")}</Text>
-        </Pressable>
-      ) : (
-        <>
-          <Text style={styles.channelPillCaption} numberOfLines={1}>
-            {t("channel.read_only")}
-          </Text>
-          <Pressable
-            onPress={onToggleMute}
-            disabled={mutePending}
-            accessibilityRole="button"
-            accessibilityLabel={muted ? t("channel.unmute") : t("channel.mute")}
-            {...focusRingProps}
-            style={({ pressed }) => [
-              styles.channelPill,
-              pressed || mutePending ? styles.pressed : null,
-            ]}
-          >
-            <Icon icon={iconMap[muted ? "Bell" : "BellOff"]} size={16} color={th.colors.text} />
-            <Text style={styles.channelPillText}>
-              {muted ? t("channel.unmute") : t("channel.mute")}
-            </Text>
-          </Pressable>
-        </>
-      )}
+        />
+      </View>
+    )
+  }
+  return (
+    <View style={[styles.channelBar, style]}>
+      <Text variant="label" color={th.colors.textMuted} style={styles.channelCaption}>
+        {t("channel.read_only")}
+      </Text>
+      <SecondaryButton
+        size="sm"
+        icon={iconMap[muted ? "Bell" : "BellOff"]}
+        label={muted ? t("channel.unmute") : t("channel.mute")}
+        onPress={onToggleMute}
+        disabled={mutePending}
+      />
     </View>
   )
 }

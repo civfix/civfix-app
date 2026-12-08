@@ -9,7 +9,8 @@
     "a11y": "Buscar tus reportes",
     "clear_a11y": "Borrar búsqueda",
     "partial_one": "Mostrando coincidencias de tu reporte más reciente.",
-    "partial_other": "Mostrando coincidencias de tus {{count}} reportes más recientes."
+    "partial_other": "Mostrando coincidencias de tus {{count}} reportes más recientes.",
+    "clear": "Borrar búsqueda"
   },
   "empty": {
     "no_match": {
@@ -18,11 +19,19 @@
     },
     "none": {
       "title": "Aún no hay reportes",
-      "body": "Cuando hagas un reporte aparecerá aquí para que puedas ver qué se va resolviendo."
+      "body": "Cuando hagas un reporte aparecerá aquí para que puedas ver qué se va resolviendo.",
+      "cta": "Reportar un problema"
     }
   },
   "error": {
     "title": "No se pudo cargar",
     "body": "No pudimos conectar con civfix. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "back_to_profile": "Volver a tu perfil",
+  "groups": {
+    "open_one": "{{count}} abierto",
+    "open_other": "{{count}} abiertos",
+    "closed_one": "{{count}} cerrado",
+    "closed_other": "{{count}} cerrados"
   }
 }

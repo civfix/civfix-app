@@ -45,6 +45,7 @@ interface SchemeExtras {
   lilac100: string
   lilac300: string
   accentText: string
+  successText: string
   glass: string
   glassBorder: string
   scrim: string
@@ -72,6 +73,7 @@ const EXTRAS: Readonly<Record<ColorSchemeName, SchemeExtras>> = {
     lilac100: "#DED2F5",
     lilac300: "#BFA9EC",
     accentText: ACCENT_TEXT.light,
+    successText: "#29703E",
     glass: "rgba(255,255,255,0.82)",
     glassBorder: "rgba(255,255,255,0.65)",
     scrim: "rgba(26,23,20,0.35)",
@@ -91,6 +93,7 @@ const EXTRAS: Readonly<Record<ColorSchemeName, SchemeExtras>> = {
     lilac100: "#3A2F4C",
     lilac300: "#7B63B0",
     accentText: ACCENT_TEXT.dark,
+    successText: colorSchemes.dark.semantic.successInk,
     glass: "rgba(42,36,28,0.82)",
     glassBorder: "rgba(255,255,255,0.10)",
     scrim: "rgba(0,0,0,0.50)",
@@ -121,6 +124,8 @@ export interface ThemeColors extends ColorPalette {
   borderStrong: string
   accent: string
   accentText: string
+  /** Green text on bg and bgAlt: successInk falls under 4.5:1 on the light grounds. */
+  successText: string
   glass: string
   glassBorder: string
   scrim: string
@@ -165,6 +170,7 @@ export function makeThemeColors(scheme: ColorSchemeName): ThemeColors {
     borderStrong: palette.neutral.ink4,
     accent: palette.brand.bloom,
     accentText: extras.accentText,
+    successText: extras.successText,
     glass: extras.glass,
     glassBorder: extras.glassBorder,
     scrim: extras.scrim,

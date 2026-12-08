@@ -1,13 +1,17 @@
 import { useTheme } from "../theme"
+import { useT } from "../i18n"
 import { iconMap, type LucideIcon } from "../typography"
 import { EmptyState, LoadingState } from "./StateView"
 import type { SkeletonRowKind } from "./skeleton"
+import type { ButtonVariant } from "./PrimaryButton"
 
 export type ListBodyPhase = "loading" | "error" | "noMatch" | "empty"
 
 export interface ListBodyCopy {
   title: string
   body: string
+  /** The one next action that fixes the state ("Clear search", "Report a problem"). */
+  cta?: { label: string; onPress: () => void; variant?: ButtonVariant } | undefined
 }
 
 export interface ListBodyCopies {
@@ -23,6 +27,8 @@ export interface ListBodyEmptyProps<P extends ListBodyPhase> {
   copy: ListBodyEmptyCopy<P>
   skeleton?: SkeletonRowKind
   skeletonRows?: number
+  /** A list that can fail offers Try again from its error state instead of a dead end. */
+  onRetry?: (() => void) | undefined
 }
 
 const ERROR_ICON_SIZE = 30
@@ -32,8 +38,10 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
   copy,
   skeleton,
   skeletonRows,
+  onRetry,
 }: ListBodyEmptyProps<P>) {
   const th = useTheme()
+  const { t } = useT("common")
   const copies = copy as Partial<ListBodyCopies>
   if (phase === "loading") {
     return skeleton ? (
@@ -52,6 +60,10 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         iconSize={ERROR_ICON_SIZE}
         title={copies.error.title}
         body={copies.error.body}
+        cta={
+          copies.error.cta ??
+          (onRetry ? { label: t("try_again"), onPress: onRetry, variant: "outline" } : undefined)
+        }
       />
     )
   }
@@ -62,6 +74,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         icon={iconMap.Search}
         title={copies.noMatch.title}
         body={copies.noMatch.body}
+        cta={copies.noMatch.cta}
       />
     )
   }
@@ -72,6 +85,7 @@ export function ListBodyEmpty<P extends ListBodyPhase>({
         icon={copies.empty.icon}
         title={copies.empty.title}
         body={copies.empty.body}
+        cta={copies.empty.cta}
       />
     )
   }

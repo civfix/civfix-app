@@ -16,6 +16,7 @@ import { useNavStore } from "../../nav"
 import { useT } from "../../i18n"
 import { reportHitRowModel } from "../reportHitRowModel"
 import { reportCountsLine } from "../reportCountsLine"
+import { reportKindLabelKey } from "../../report/categoryLabel"
 import { SEARCH_RESULT_CARD_LAYOUT } from "./searchResultsModel"
 import { useSearchStyles } from "./searchStyles"
 
@@ -44,10 +45,10 @@ function PressingCard({
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("home-sidebar")
-  const category = t(`enums:category.${report.category}`)
+  const kind = t(reportKindLabelKey(report.category, report.type))
   const { title, distance, thumbUrl } = reportHitRowModel({
     report,
-    categoryLabel: category,
+    kindLabel: kind,
     viewer,
   })
   const cat = categoryColor(report.category, th.scheme)
@@ -84,7 +85,7 @@ function PressingCard({
         </Text>
         <View style={styles.metaRow}>
           <Text style={styles.meta} numberOfLines={1}>
-            {category}
+            {kind}
           </Text>
           {distance ? (
             <>

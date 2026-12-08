@@ -47,7 +47,7 @@ import { useTabBarStore } from "../tabBarStore"
 import { useSearchBarStore } from "../searchBarStore"
 
 beforeEach(() => {
-  useTabBarStore.setState({ tabBarHeight: 0, lastNonSearchView: "home" })
+  useTabBarStore.setState({ tabBarHeight: 0, tabBarHeightOwner: null, lastNonSearchView: "home" })
 })
 
 describe("map-first tab bar model", () => {
@@ -330,9 +330,22 @@ describe("tab bar height store", () => {
   })
 
   it("publishes a rounded non-negative measured footprint", () => {
-    useTabBarStore.getState().setTabBarHeight(72.6)
+    const bar = Symbol("bar")
+    useTabBarStore.getState().setTabBarHeight(72.6, bar)
     expect(useTabBarStore.getState().tabBarHeight).toBe(73)
-    useTabBarStore.getState().setTabBarHeight(-12)
+    useTabBarStore.getState().setTabBarHeight(-12, bar)
+    expect(useTabBarStore.getState().tabBarHeight).toBe(0)
+  })
+
+  it("keeps a remounted bar's height when the old bar's cleanup runs after the new bar laid out", () => {
+    const store = useTabBarStore.getState()
+    const oldBar = Symbol("old")
+    const newBar = Symbol("new")
+    store.setTabBarHeight(94, oldBar)
+    store.setTabBarHeight(94, newBar)
+    store.releaseTabBarHeight(oldBar)
+    expect(useTabBarStore.getState().tabBarHeight).toBe(94)
+    store.releaseTabBarHeight(newBar)
     expect(useTabBarStore.getState().tabBarHeight).toBe(0)
   })
 

@@ -29,8 +29,6 @@ const EN: Record<string, string> = {
   "post_card.media_video_position_a11y": "Video {{index}} of {{count}}",
   "enums:reportType.dump": "Dump",
   "enums:reportType.pavement": "Pavement distress",
-  "enums:category.trash": "Trash",
-  "enums:category.hazard": "Hazard",
 }
 
 const t = ((key: string, options: Record<string, string | number> = {}) => {

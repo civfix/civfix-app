@@ -1,14 +1,8 @@
 import { useCallback, useMemo } from "react"
-import {
-  View,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native"
+import { View, Pressable, ScrollView, type StyleProp, type ViewStyle } from "react-native"
 import type { UserSearchResultDTO } from "@civfix/contract"
 import {
+  MIN_TOUCH_TARGET,
   makeThemedStyles,
   useTheme,
   webCursorPointer,
@@ -20,6 +14,8 @@ import { useMentionSearch } from "../data"
 import { useT } from "../i18n"
 import { Avatar } from "./Avatar"
 import { matchesMentionPrefix, MENTION_RESULT_LIMIT } from "./mentionCandidates"
+
+const MENTION_AVATAR = 32
 
 export interface JurisdictionMentionCandidate {
   kind: "jurisdiction"
@@ -88,7 +84,7 @@ function MentionRow({
     >
       {jurisdiction ? (
         <View style={styles.govBadge}>
-          <Icon icon={iconMap.Building2} size={16} color={th.colors.sky["700"]} />
+          <Icon icon={iconMap.Building2} size={16} color={th.colors.textMuted} />
         </View>
       ) : (
         <Avatar
@@ -96,14 +92,19 @@ function MentionRow({
           seed={candidate.id}
           photoUrl={candidate.avatarUrl ?? null}
           gradient={candidate.avatar ?? null}
-          size={28}
+          size={MENTION_AVATAR}
         />
       )}
       <View style={styles.rowText}>
-        <Text variant="caption" color={th.colors.text} style={styles.rowName} numberOfLines={1}>
+        <Text variant="bodyStrong" numberOfLines={1}>
           {candidate.displayName}
         </Text>
-        <Text variant="caption" color={th.colors.textSubtle} numberOfLines={1}>
+        <Text
+          variant="label"
+          color={th.colors.textMuted}
+          style={styles.rowHandle}
+          numberOfLines={1}
+        >
           @{candidate.handle}
         </Text>
       </View>
@@ -169,18 +170,17 @@ const useStyles = makeThemedStyles((t) => ({
   tray: {
     borderRadius: t.radius.md,
     backgroundColor: t.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
     overflow: "hidden",
-    ...t.shadows.s2,
+    ...t.shadows.s3,
   },
   scroll: {
     maxHeight: MENTION_TRAY_MAX_HEIGHT,
   },
   row: {
+    minHeight: MIN_TOUCH_TARGET,
     flexDirection: "row",
     alignItems: "center",
-    gap: t.space["2"],
+    gap: t.space["3"],
     paddingHorizontal: t.space["3"],
     paddingVertical: t.space["2"],
   },
@@ -188,18 +188,16 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.bgAlt,
   },
   govBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: MENTION_AVATAR,
+    height: MENTION_AVATAR,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: t.colors.sky["50"],
   },
   rowText: {
     flex: 1,
     minWidth: 0,
   },
-  rowName: {
-    fontFamily: t.fontFamily.bodySemiBold,
+  rowHandle: {
+    fontFamily: t.fontFamily.bodyRegular,
   },
 }))

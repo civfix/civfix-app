@@ -16,6 +16,7 @@ import { Text, Icon, iconMap } from "../../typography"
 import { FILTER_CHIP_HEIGHT } from "../../primitives"
 import { CATEGORY_ICONS } from "../../primitives/categoryIcons"
 import { useT } from "../../i18n"
+import { reportKindLabelKey } from "../../report/categoryLabel"
 import { PICKER_CATEGORIES } from "./reportPickerFilterStore"
 
 const CHIP_HIT_SLOP = hitSlopToTarget(FILTER_CHIP_HEIGHT)
@@ -47,7 +48,7 @@ function LayerChip({
   const { t: tEnums } = useT("enums")
   const color = categoryColor(category, th.scheme)
   const Glyph = CATEGORY_ICONS[category]
-  const label = tEnums(`category.${category}`)
+  const label = tEnums(reportKindLabelKey(category))
   return (
     <Pressable
       onPress={onPress}

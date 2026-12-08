@@ -11,7 +11,7 @@ export type { UseRelativeTime } from "./useRelativeTime"
 
 export { useViewerTimeZone, viewerTimeZone } from "./useViewerTimeZone"
 
-export { useEventWhen } from "./useEventWhen"
+export { useEventWhen, useOptionalEventWhen } from "./useEventWhen"
 
 export { resolveLocale, supportedLocales, FALLBACK_LOCALE } from "./resolveLocale"
 export { resolveActiveLocale } from "./resolveActiveLocale"

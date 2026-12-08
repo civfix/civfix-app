@@ -8,7 +8,8 @@
     "placeholder": "신고 검색",
     "a11y": "신고 검색",
     "clear_a11y": "검색 지우기",
-    "partial_other": "최근 신고 {{count}}건에서 찾은 결과만 표시하고 있어요."
+    "partial_other": "최근 신고 {{count}}건에서 찾은 결과만 표시하고 있어요.",
+    "clear": "검색 지우기"
   },
   "empty": {
     "no_match": {
@@ -17,11 +18,17 @@
     },
     "none": {
       "title": "아직 신고 내역이 없어요",
-      "body": "신고를 접수하면 여기에 표시되어 처리 현황을 확인할 수 있어요."
+      "body": "신고를 접수하면 여기에 표시되어 처리 현황을 확인할 수 있어요.",
+      "cta": "문제 신고하기"
     }
   },
   "error": {
     "title": "불러올 수 없어요",
     "body": "civfix에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요."
+  },
+  "back_to_profile": "내 프로필로 돌아가기",
+  "groups": {
+    "open_other": "진행 중 {{count}}건",
+    "closed_other": "종료 {{count}}건"
   }
 }

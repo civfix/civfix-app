@@ -267,7 +267,9 @@ describe("SearchResults renders one coherent state at a time", () => {
   it("gates every section header on the SETTLED results phase, never on a per-query flag", () => {
     expect(source).toMatch(/data=\{view\.phase === "results" \? rows : NO_ROWS\}/)
     for (const section of ["events", "reports", "people"]) {
-      expect(model).toMatch(new RegExp(`if \\(hits\\.${section}\\.length > 0\\) \\{`))
+      expect(model).toMatch(
+        new RegExp(`if \\(group === "${section}" && hits\\.${section}\\.length > 0\\) \\{`),
+      )
     }
     expect(source).not.toMatch(/peopleLoading/)
     expect(source).not.toMatch(/anyLoading/)
@@ -339,9 +341,11 @@ describe("SearchResults renders one coherent state at a time", () => {
     expect(source).not.toMatch(/fetching: \w+\.isFetching/)
   })
 
-  it("renders the empty state only on the empty phase", () => {
+  it("renders the empty state only on the empty phase, naming the query and offering to clear it", () => {
     expect(source).toMatch(/view\.phase === "empty" \? \(/)
-    expect(source).toMatch(/title=\{t\("search\.no_results_title"\)\}/)
+    expect(source).toContain('const emptyTitle = t("search.no_matches", { query: rawQuery })')
+    expect(source).toMatch(/title=\{emptyTitle\}\s*body=\{t\("search\.no_results_body"\)\}/)
+    expect(source).toContain('onPress: () => useNavStore.getState().setQuery("")')
     expect(source).not.toMatch(/groups\.length === 0 && !anyLoading/)
   })
 

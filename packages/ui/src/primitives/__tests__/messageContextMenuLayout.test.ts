@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   resolveMenuPlacement,
   resolveBandLeft,
+  resolveNativeMenuFrame,
   resolveWebMenuFrame,
   CONTEXT_MENU_GAP,
   CONTEXT_MENU_EDGE_MARGIN,
@@ -174,5 +175,25 @@ describe("resolveWebMenuFrame", () => {
 
   it("centres (no position) without an anchor", () => {
     expect(resolveWebMenuFrame(null, screen, frame, false).position).toBeNull()
+  })
+})
+
+describe("resolveNativeMenuFrame", () => {
+  const frame = { actionCount: 40, actionRowH: 38, reactionRowH: 48, cardPadV: 8, captionH: 0 }
+
+  it("takes the caption row out of the actions' scroll budget, so a captioned card still fits", () => {
+    const bare = resolveNativeMenuFrame(SCREEN_H, frame)
+    const captioned = resolveNativeMenuFrame(SCREEN_H, { ...frame, captionH: 32 })
+    expect(captioned.actionsMaxH).toBe(bare.actionsMaxH - 32)
+    expect(captioned.menuH).toBe(bare.menuH)
+    expect(
+      captioned.menuH + frame.reactionRowH + CONTEXT_MENU_GAP * 2 + CONTEXT_MENU_EDGE_MARGIN * 2,
+    ).toBeLessThanOrEqual(SCREEN_H)
+  })
+
+  it("sizes a short menu to its rows and caption", () => {
+    expect(resolveNativeMenuFrame(SCREEN_H, { ...frame, actionCount: 3, captionH: 32 }).menuH).toBe(
+      3 * 38 + 8 + 32,
+    )
   })
 })

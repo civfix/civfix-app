@@ -44,11 +44,8 @@ describe("the tab-root title type is one recipe", () => {
     })
   })
 
-  it.each([
-    ["ReportsBody", reports, /title: tabRootTitleStyle\(t\),/],
-    ["ReportFlowBody", reportFlow, /headerTitleRoot: \{ \.\.\.tabRootTitleStyle\(t\), flex: 1 \}/],
-  ])("%s draws its view-root title from tabRootTitleStyle", (_name, src, re) => {
-    expect(src).toMatch(re)
+  it("ReportFlowBody draws its view-root title from tabRootTitleStyle", () => {
+    expect(reportFlow).toMatch(/headerTitleRoot: \{ \.\.\.tabRootTitleStyle\(t\), flex: 1 \}/)
   })
 
   it("SearchBody layers the recipe over its portrait title instead of forking a second one", () => {
@@ -65,7 +62,6 @@ describe("every tab-root title is a HEADING, not just 32pt text", () => {
     ["SearchBody", search],
     ["MessagingListBody", inbox],
     ["SocialBody", people],
-    ["ReportsBody", reports],
     ["EventsBody", events],
   ])("%s names its view-root title with accessibilityRole=header", (_name, src) => {
     expect(src).toContain('accessibilityRole="header"')
@@ -87,11 +83,18 @@ describe("the tab-root title row is one box", () => {
 
   it.each([
     ["SocialBody", people],
-    ["ReportsBody", reports],
     ["EventsBody", events],
   ])("%s carries no header control, so its row keeps the bare 44pt minimum", (_name, src) => {
     expect(src).toMatch(/alignItems: "center",[\s\S]{0,120}?minHeight: (?:44|MIN_TOUCH_TARGET)/)
     expect(src).not.toContain("HeaderProfileButton")
+  })
+
+  it("ReportsBody is not a tab root: it opens from the profile in the one detail toolbar", () => {
+    expect(reports).toMatch(/<DetailBodyHeader\b[\s\S]{0,240}?backLabel=\{t\("back_to_profile"\)\}/)
+    expect(reports).toContain('compactTitle="heading"')
+    expect(reports).toContain('navigateTo({ kind: "profile" }, layout)')
+    expect(reports).not.toContain("HeaderProfileButton")
+    expect(reports).not.toContain("tabRootTitleStyle")
   })
 })
 
@@ -112,7 +115,6 @@ describe("a view root and a stacked panel start on the same rule", () => {
     ["SearchBody", search, /paddingTop: 14/],
     ["MessagingListBody", inbox, /contentExpanded: \{ paddingTop: 14 \}/],
     ["SocialBody", people, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: 14/],
-    ["ReportsBody", reports, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: 14/],
     ["EventsBody", events, /minHeight: MIN_TOUCH_TARGET,\s*marginTop: 14/],
   ])("%s opens its first line 14 below the card edge", (_name, src, re) => {
     expect(src).toMatch(re)
@@ -121,10 +123,12 @@ describe("a view root and a stacked panel start on the same rule", () => {
 })
 
 describe("title first, then the surface's own field", () => {
-  it("ReportsBody no longer renders its filter above its own title", () => {
+  it("ReportsBody draws its toolbar above the list, so the filter is never above the title", () => {
     const header = reports.match(/ListHeaderComponent=\{[\s\S]*?\n {6}\}/)?.[0]
     expect(header, "the ListHeaderComponent block must still be findable").toBeTruthy()
-    expect(header!.indexOf("ReportsHeader")).toBeLessThan(header!.indexOf("<ListSearchField"))
+    expect(header).toContain("<ListSearchField")
+    expect(header).not.toContain("ReportsHeader")
+    expect(reports).toMatch(/<ReportsHeader \/>\s*\{list\}/)
   })
 
   it("SocialBody and EventsBody keep the same order", () => {
@@ -156,9 +160,10 @@ describe("every view root names itself, and only at a view root", () => {
 })
 
 describe("portrait keeps its own rhythms", () => {
-  it("ReportsBody still draws the 19px section label in compact", () => {
-    expect(reports).toContain("expanded ? styles.title : styles.sectionTitle")
-    expect(reports).toMatch(/sectionTitle: \{[\s\S]{0,160}?fontSize: 19/)
+  it("ReportsBody draws the same detail toolbar in both layouts, and only at its view root", () => {
+    expect(reports).toMatch(/function ReportsHeader\(\) \{/)
+    expect(reports).toContain("if (!atViewRoot) return list")
+    expect(reports).not.toContain("sectionTitle")
   })
 
   it("the landscape-only surfaces are all gated on the layout mode, never on a width literal", () => {

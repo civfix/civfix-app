@@ -108,6 +108,7 @@ const NOT_VIEWER_SCOPED: Record<string, string> = {
   "map/mapFlyToStore.ts:useMapFlyTo": "map camera requests",
   "map/mapViewportStore.ts:useMapViewport": "map viewport",
   "map/mapFocusStore.ts:useMapFocus": "focused map pin",
+  "map/mapPreviewStore.ts:useMapPreview": "previewed public map pin",
   "map/droppedPinStore.ts:useDroppedPin": "transient long-press pin",
   "map/locationPickStore.ts:useLocationPick":
     "in-progress map location pick, reset when the picker closes",

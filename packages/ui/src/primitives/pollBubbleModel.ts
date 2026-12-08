@@ -21,3 +21,8 @@ export function reconcilePollSelection(prev: Set<number>, myVote: readonly numbe
   if (prev.size === myVote.length && myVote.every((idx) => prev.has(idx))) return prev
   return new Set(myVote)
 }
+
+export function pollPercent(count: number, totalVoters: number): number {
+  if (totalVoters <= 0) return 0
+  return Math.round((count / totalVoters) * 100)
+}

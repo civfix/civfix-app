@@ -1,13 +1,4 @@
 {
-  "category": {
-    "trash": "쓰레기",
-    "recycling": "재활용",
-    "graffiti": "낙서",
-    "hazard": "위험",
-    "encampment": "노숙지",
-    "water": "수도",
-    "other": "기타"
-  },
   "status": {
     "submitted": "제출됨",
     "held": "검토 중",

@@ -9,6 +9,8 @@ export interface ComposerModeBarProps {
   title: string
   excerpt: string
   accentColor?: string | undefined
+  /** `line` is for a composer whose field already sits under the thing it answers. */
+  appearance?: "bar" | "line" | undefined
   onCancel: () => void
 }
 
@@ -17,12 +19,35 @@ export function ComposerModeBar({
   title,
   excerpt,
   accentColor,
+  appearance = "bar",
   onCancel,
 }: ComposerModeBarProps) {
   const styles = useStyles()
   const th = useTheme()
   const { t } = useT("conversation")
   const accent = accentColor ?? th.colors.accent
+  const cancel = (
+    <Pressable
+      onPress={onCancel}
+      accessibilityRole="button"
+      accessibilityLabel={t(mode === "edit" ? "composer.cancel_edit" : "composer.cancel_reply")}
+      hitSlop={8}
+      {...focusRingProps}
+      style={({ pressed }) => [styles.cancelBtn, pressed ? styles.cancelBtnPressed : null]}
+    >
+      <Icon icon={iconMap.Close} size={16} color={th.colors.textMuted} />
+    </Pressable>
+  )
+  if (appearance === "line") {
+    return (
+      <View style={styles.line}>
+        <Text variant="label" numberOfLines={1} style={styles.lineText}>
+          {excerpt ? `${title} · ${excerpt}` : title}
+        </Text>
+        {cancel}
+      </View>
+    )
+  }
   return (
     <View style={styles.root}>
       <View style={[styles.accentLine, { backgroundColor: accent }]} />
@@ -39,16 +64,7 @@ export function ComposerModeBar({
           {excerpt}
         </Text>
       </View>
-      <Pressable
-        onPress={onCancel}
-        accessibilityRole="button"
-        accessibilityLabel={t(mode === "edit" ? "composer.cancel_edit" : "composer.cancel_reply")}
-        hitSlop={8}
-        {...focusRingProps}
-        style={({ pressed }) => [styles.cancelBtn, pressed ? styles.cancelBtnPressed : null]}
-      >
-        <Icon icon={iconMap.Close} size={16} color={th.colors.textMuted} />
-      </Pressable>
+      {cancel}
     </View>
   )
 }
@@ -65,6 +81,17 @@ const useStyles = makeThemedStyles((t) => ({
     backgroundColor: t.colors.surfaceTint,
   },
   accentLine: QUOTE_ACCENT_LINE,
+  line: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.space["2"],
+    marginBottom: t.space["1"],
+  },
+  lineText: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: t.fontFamily.bodyRegular,
+  },
   textCol: {
     flex: 1,
     minWidth: 0,

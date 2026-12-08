@@ -1,13 +1,4 @@
 {
-  "category": {
-    "trash": "Trash",
-    "recycling": "Recycling",
-    "graffiti": "Graffiti",
-    "hazard": "Hazard",
-    "encampment": "Encampment",
-    "water": "Water",
-    "other": "Other"
-  },
   "status": {
     "submitted": "Submitted",
     "held": "Under review",

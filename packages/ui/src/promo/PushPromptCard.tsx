@@ -14,6 +14,7 @@ import { PrimaryButton } from "../primitives/PrimaryButton"
 import { useT } from "../i18n"
 import { useTabBarStore } from "../shell/tabBarStore"
 import { useTopBarsHeight } from "../shell/topBars"
+import { useMapPreview } from "../map/mapPreviewStore"
 
 const CARD_MAX_WIDTH = 360
 
@@ -35,6 +36,10 @@ export function PushPromptCard({ onTurnOn, onNotNow, onClose }: PushPromptCardPr
   const tabBarHeight = useTabBarStore((s) => s.tabBarHeight)
   // The controls it sits under move down by the fixed top bars.
   const topBarsHeight = useTopBarsHeight()
+  // Compact, both cards hang above the tab bar; a report preview the person just asked for wins, and the
+  // prompt comes back once it closes.
+  const previewUp = useMapPreview((s) => s.preview !== null)
+  if (!expanded && previewUp) return null
   return (
     <View
       style={

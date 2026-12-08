@@ -1,10 +1,8 @@
 import { useMemo } from "react"
 import {
-  AVATAR_PALETTE,
   ErrorCode,
   WsErrorCode,
   appErrorCode,
-  avatarGradient,
   type ChatMessageDTO,
   type MessageThreadDTO,
   type PersonDTO,
@@ -16,7 +14,6 @@ import { useT } from "../../i18n"
 import { useThreadForRoom } from "../../data/hooks/chat"
 import type { ChatRoomError } from "../../data"
 import { dayKey, dayLabel, type DayLabelOptions } from "../relativeTime"
-import { colorSchemes, type ColorSchemeName } from "../../theme/schemes"
 
 export const FLASH_DURATION_MS = 900
 export const BUBBLE_LONG_PRESS_MS = 300
@@ -30,6 +27,7 @@ export interface ConvoMeta {
   channel?: boolean
   peerId?: string | undefined
   peerName?: string | undefined
+  peerHandle?: string | null
   peerAvatarUrl?: string | null
   peerAvatar?: PersonDTO["avatar"]
 }
@@ -43,14 +41,19 @@ export type RenderItem =
       showName: boolean
       groupStart: boolean
       groupEnd: boolean
+      /** Built with the rows, so a memoized bubble's "Today" turns to "Yesterday" when the rows rebuild. */
+      when: string
     }
-  | { type: "typing"; id: string; name: string | null; color: string }
+  | { type: "typing"; id: string; name: string | null }
 
 export function pinnedRenderRows(
   pins: readonly ChatMessageDTO[],
   viewerId: string | null,
   isGroup: boolean,
+  dayLabels: DayLabelOptions = {},
+  breakLabel?: BreakLabel,
 ): RenderItem[] {
+  const stamp = makeStamper(dayLabels, breakLabel)
   return pins.map((m) => {
     const mine = viewerId !== null && m.from?.id === viewerId
     return {
@@ -60,6 +63,7 @@ export function pinnedRenderRows(
       showName: isGroup && !mine && m.kind !== "system",
       groupStart: true,
       groupEnd: true,
+      when: stamp(m.createdAt, dayKey(m.createdAt)),
     }
   })
 }
@@ -74,22 +78,6 @@ export function typingNames(
   return labels.length === 1
     ? t("typing.names_one", { name: labels[0] })
     : t("typing.names_two", { first: labels[0], second: labels[1] })
-}
-
-export function senderColor(authorId: string): string {
-  return avatarGradient(authorId)[0]
-}
-
-/** Indexed like AVATAR_PALETTE, whose order the shared avatar module fixes. */
-const SENDER_INK = ["bloom", "moss", "sun", "sky", "lilac"] as const
-
-/**
- * The sender name's TEXT colour. The raw brand hue from `senderColor` is under 4.5:1 on paper (WCAG
- * 1.4.3), so text takes the same hue from the AA-validated chip ink ramp for the active scheme.
- */
-export function senderNameColor(authorId: string, scheme: ColorSchemeName): string {
-  const index = AVATAR_PALETTE.indexOf(avatarGradient(authorId)[0])
-  return colorSchemes[scheme].chipInk[SENDER_INK[index] ?? "bloom"]
 }
 
 export function getScrollableNode(
@@ -143,26 +131,69 @@ export function roomErrorCopy(
   }
 }
 
+/**
+ * A pause this long inside one day starts a new time break in the transcript. Short enough that "running
+ * 10 late" on the morning of an event carries its own time, long enough that a back-and-forth reads as one
+ * run.
+ */
+export const TIME_BREAK_GAP_MS = 15 * 60_000
+
+/**
+ * Turns a day label and a message time into a break's label ("Yesterday, 8:34 PM"). With it, the
+ * transcript carries time as breaks between runs, and bubbles carry no clock of their own.
+ */
+export type BreakLabel = (day: string, iso: string) => string
+
+/** Rows rebuild on every live patch, so a build formats each day's label once, not once per message. */
+function makeStamper(
+  dayLabels: DayLabelOptions,
+  breakLabel?: BreakLabel,
+): (iso: string, day: string) => string {
+  let labelledDay = ""
+  let label = ""
+  return (iso, day) => {
+    if (day !== labelledDay) {
+      label = dayLabel(iso, dayLabels)
+      labelledDay = day
+    }
+    return breakLabel ? breakLabel(label, iso) : label
+  }
+}
+
 export function buildRenderItems(
   items: ChatItem[],
   isGroup: boolean,
   dayLabels: DayLabelOptions = {},
+  breakLabel?: BreakLabel,
 ): RenderItem[] {
+  const stamp = makeStamper(dayLabels, breakLabel)
   const rows: RenderItem[] = []
   let lastDay = ""
+  let lastAt = Number.NaN
   let lastAuthor: string | null = null
   for (const item of items) {
     const iso = item.message.createdAt
     const dk = dayKey(iso)
-    let dayChanged = false
+    const at = Date.parse(iso)
+    let runBroken = false
+    const when = stamp(iso, dk)
     if (dk && dk !== lastDay) {
-      rows.push({ type: "sep", id: `sep-${dk}`, label: dayLabel(iso, dayLabels) })
+      rows.push({ type: "sep", id: `sep-${dk}`, label: when })
       lastDay = dk
-      dayChanged = true
-      lastAuthor = null
+      runBroken = true
+    } else if (
+      breakLabel &&
+      Number.isFinite(at) &&
+      Number.isFinite(lastAt) &&
+      at - lastAt >= TIME_BREAK_GAP_MS
+    ) {
+      rows.push({ type: "sep", id: `sep-${dk}-${at}`, label: when })
+      runBroken = true
     }
+    if (runBroken) lastAuthor = null
+    if (Number.isFinite(at)) lastAt = at
     const author = item.message.from?.id ?? null
-    const groupStart = dayChanged || author !== lastAuthor
+    const groupStart = runBroken || author !== lastAuthor
     const showName = isGroup && !item.mine && groupStart && item.message.kind !== "system"
     rows.push({
       type: "row",
@@ -171,6 +202,7 @@ export function buildRenderItems(
       showName,
       groupStart,
       groupEnd: false,
+      when,
     })
     lastAuthor = author
   }
@@ -204,6 +236,7 @@ export function useConvoMeta(
         channel: match.channel === true,
         peerId: match.peer?.id,
         peerName: match.peer?.name,
+        peerHandle: match.peer?.handle ?? null,
         peerAvatarUrl: match.peer?.avatarUrl ?? null,
         peerAvatar: match.peer?.avatar ?? null,
       }
@@ -225,6 +258,7 @@ export function useConvoMeta(
         roomId,
         peerId: p?.id,
         peerName: p?.name,
+        peerHandle: p?.handle ?? null,
         peerAvatarUrl: p?.avatarUrl ?? null,
         peerAvatar: p?.avatar ?? null,
       }

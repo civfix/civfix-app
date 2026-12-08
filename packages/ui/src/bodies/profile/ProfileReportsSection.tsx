@@ -1,14 +1,13 @@
-import { View, Pressable, StyleSheet } from "react-native"
+import { View, Pressable } from "react-native"
 import type { ReportDTO } from "@civfix/contract"
-import { categoryColor, makeThemedStyles, useTheme, focusRingProps } from "../../theme"
-import { hexWithAlpha } from "../../theme/color"
+import { makeThemedStyles, useTheme, focusRingProps } from "../../theme"
 import { Text, Icon, iconMap } from "../../typography"
-import { StatusBadge } from "../../primitives"
 import { useT } from "../../i18n"
+import { ReportRowView } from "../ReportRow"
+import { reportThumbUrl } from "../reportsListModel"
+import { useListTimeAgo } from "../useListTimeAgo"
 import { SectionEyebrow } from "./SectionHeadings"
 import { useSectionStyles } from "./sectionStyles"
-
-const REPORT_ICON_WASH = 0.12
 
 export interface ProfileReports {
   items: ReportDTO[]
@@ -19,37 +18,23 @@ export interface ProfileReports {
 }
 
 function ProfileReportRow({ report, onPress }: { report: ReportDTO; onPress: () => void }) {
-  const styles = useStyles()
-  const th = useTheme()
   const { t } = useT("profile-view")
+  const timeAgo = useListTimeAgo()
   const title = report.title?.trim() || report.description?.trim() || t("reports.row_untitled")
-  const location = report.addr?.trim() || t("reports.row_location_pending")
-  const color = categoryColor(report.category, th.scheme)
-
   return (
-    <Pressable
+    <ReportRowView
+      id={report.id}
+      category={report.category}
+      type={report.type}
+      status={report.status}
+      title={title}
+      lat={report.lat}
+      lng={report.lng}
+      thumbUrl={reportThumbUrl(report)}
+      subtitle={report.addr?.trim() || t("reports.row_location_pending")}
+      when={timeAgo(report.createdAt)}
       onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t("reports.row_a11y", {
-        title,
-        status: t(`enums:status.${report.status}`),
-      })}
-      {...focusRingProps}
-      style={({ pressed }) => [styles.reportRow, pressed ? styles.reportRowPressed : null]}
-    >
-      <View style={[styles.reportIcon, { backgroundColor: hexWithAlpha(color, REPORT_ICON_WASH) }]}>
-        <Icon icon={iconMap.MapPin} size={17} color={color} />
-      </View>
-      <View style={styles.reportMeta}>
-        <Text style={styles.reportTitle} numberOfLines={1}>
-          {title}
-        </Text>
-        <Text style={styles.reportLocation} numberOfLines={1}>
-          {location}
-        </Text>
-      </View>
-      <StatusBadge status={report.status} />
-    </Pressable>
+    />
   )
 }
 
@@ -74,7 +59,7 @@ export function ProfileReportsSection({
       ) : reports.items.length === 0 ? (
         <Text style={sectionStyles.empty}>{t("reports.empty")}</Text>
       ) : (
-        <View style={styles.reportList}>
+        <View>
           {reports.items.map((report) => (
             <ProfileReportRow
               key={report.id}
@@ -89,7 +74,7 @@ export function ProfileReportsSection({
             {...focusRingProps}
             style={({ pressed }) => [
               styles.seeAllReports,
-              pressed ? styles.reportRowPressed : null,
+              pressed ? styles.seeAllReportsPressed : null,
             ]}
           >
             <Text style={styles.seeAllReportsText}>
@@ -107,50 +92,6 @@ const useStyles = makeThemedStyles((t) => ({
   reportsSection: {
     marginTop: t.space["1"],
   },
-  reportList: {
-    overflow: "hidden",
-    backgroundColor: t.colors.surface,
-    borderRadius: t.radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: t.colors.border,
-    ...t.shadows.s1,
-  },
-  reportRow: {
-    minHeight: 60,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.space["3"],
-    paddingVertical: t.space["2"] + 2,
-    paddingHorizontal: t.space["3"],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: t.colors.border,
-  },
-  reportRowPressed: {
-    opacity: 0.82,
-  },
-  reportIcon: {
-    width: 36,
-    height: 36,
-    flexShrink: 0,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  reportMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  reportTitle: {
-    fontFamily: t.fontFamily.bodyBold,
-    fontSize: 13.5,
-    color: t.colors.text,
-  },
-  reportLocation: {
-    marginTop: 1,
-    fontFamily: t.fontFamily.bodyRegular,
-    fontSize: 11.5,
-    color: t.colors.textSubtle,
-  },
   seeAllReports: {
     minHeight: 46,
     flexDirection: "row",
@@ -158,6 +99,9 @@ const useStyles = makeThemedStyles((t) => ({
     justifyContent: "center",
     gap: t.space["1"],
     paddingHorizontal: t.space["3"],
+  },
+  seeAllReportsPressed: {
+    opacity: 0.82,
   },
   seeAllReportsText: {
     fontFamily: t.fontFamily.bodyBold,

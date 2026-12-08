@@ -200,3 +200,50 @@ export function tokenizeChatBody(
   if (out.length === 0) out.push({ kind: "text", text: body })
   return out
 }
+
+/**
+ * Drops the links already drawn as an embed under the text: the card is the link, so the raw URL is not
+ * repeated. The whitespace on both sides of a dropped link closes to one break, a newline when either side
+ * had one, so "see <url> here" reads "see here" and no blank line is left at either end.
+ */
+export function trimAroundEmbeds(
+  tokens: readonly ChatBodyToken[],
+  embedded: ReadonlySet<string>,
+): ChatBodyToken[] {
+  const kept: ChatBodyToken[] = []
+  let gap = false
+  let anyDropped = false
+  for (const token of tokens) {
+    if (token.kind === "link" && embedded.has(token.text)) {
+      gap = true
+      anyDropped = true
+      continue
+    }
+    const last = kept.at(-1)
+    if (token.kind === "text" && last === undefined && gap) {
+      const text = token.text.trimStart()
+      if (text.length === 0) continue
+      kept.push({ kind: "text", text })
+    } else if (token.kind === "text" && last?.kind === "text") {
+      const text = gap ? closeGap(last.text, token.text) : last.text + token.text
+      kept[kept.length - 1] = { kind: "text", text }
+    } else {
+      kept.push(token)
+    }
+    gap = false
+  }
+  const last = kept.at(-1)
+  if (anyDropped && last?.kind === "text") {
+    const text = last.text.trimEnd()
+    if (text.length > 0) kept[kept.length - 1] = { kind: "text", text }
+    else kept.pop()
+  }
+  return kept
+}
+
+function closeGap(before: string, after: string): string {
+  const head = before.trimEnd()
+  const tail = after.trimStart()
+  const space = before.slice(head.length) + after.slice(0, after.length - tail.length)
+  return head + (space.includes("\n") ? "\n" : space.length > 0 ? " " : "") + tail
+}

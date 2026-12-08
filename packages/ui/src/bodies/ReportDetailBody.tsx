@@ -37,6 +37,7 @@ import { useReportRepost } from "./reportDetail/useReportRepost"
 import { useReportMeToo } from "./reportDetail/useReportMeToo"
 import { MeTooButton, MeTooCount } from "./reportDetail/MeTooButton"
 import { reportCountsLine } from "./reportCountsLine"
+import { reportKindLabelKey } from "../report/categoryLabel"
 
 function ReportDetailContent({ report }: { report: ReportDTO }) {
   const styles = useStyles()
@@ -45,7 +46,7 @@ function ReportDetailContent({ report }: { report: ReportDTO }) {
   const { t } = useT("report-detail")
   const { relative } = useRelativeTime()
   const { ScrollView } = useScrollHost()
-  const title = report.title?.trim() || t(`enums:category.${report.category}`)
+  const title = report.title?.trim() || t(reportKindLabelKey(report.category, report.type))
   const timeline = useMemo(() => buildTimeline(report, t, relative), [report, t, relative])
 
   const isActive = usePageIsActive()

@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs"
 import React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { sliceBetween } from "../../__tests__/sourceGuards"
-import { REPORT_CATEGORY_LABELS, type EventQuestionDTO, type TicketTypeDTO } from "@civfix/contract"
+import { ReportCategorySchema, type EventQuestionDTO, type TicketTypeDTO } from "@civfix/contract"
+import { REPORT_TYPE_FOR_CATEGORY } from "../../report/categoryLabel"
 import { uploadAttachErrorKey } from "../composerAttachmentId"
 import { postDetailPath } from "../postActionModel"
 import { emptyPollDraft, removeOption, setOption } from "../pollDraft"
@@ -25,7 +26,7 @@ const code = (rel: string): string =>
     .replace(/(^|[^:])\/\/.*$/gm, "$1")
 
 const EN_ENUMS = JSON.parse(read("../../i18n/locales/en/enums.json")) as {
-  category: Record<string, string>
+  reportType: Record<string, string>
 }
 
 describe("CategoryChip localizes its label", () => {
@@ -34,12 +35,12 @@ describe("CategoryChip localizes its label", () => {
   it("renders the enums catalog, not the English-only contract map", () => {
     expect(chip).not.toContain("REPORT_CATEGORY_LABELS")
     expect(chip).toContain('useT("enums")')
-    expect(chip).toContain("tEnums(`category.${category}`)")
+    expect(chip).toContain("tEnums(reportKindLabelKey(category))")
   })
 
-  it("has an en catalog entry for every category the contract defines", () => {
-    for (const category of Object.keys(REPORT_CATEGORY_LABELS)) {
-      expect(EN_ENUMS.category[category], category).toBeTruthy()
+  it("has an en catalog entry for every category the contract defines, under its kind", () => {
+    for (const category of ReportCategorySchema.options) {
+      expect(EN_ENUMS.reportType[REPORT_TYPE_FOR_CATEGORY[category]], category).toBeTruthy()
     }
   })
 

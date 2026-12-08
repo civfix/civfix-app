@@ -83,6 +83,8 @@ function StageBubble({ item }: { item: ChatItem }) {
       showName={false}
       groupStart
       groupEnd={false}
+      // The stage is hidden from assistive tech and draws no time, so there is no stamp to say.
+      when=""
       isGroup={false}
       canEdit={false}
       canDelete={false}
@@ -250,7 +252,7 @@ export function TogetherStage({ active, reduceMotion }: StageProps) {
             </Animated.View>
             {typingVisible ? (
               <Animated.View style={[StyleSheet.absoluteFill, typingStyle]}>
-                <TypingBubble name={DEMO_NEIGHBOR.name} color={th.colors.textMuted} />
+                <TypingBubble name={DEMO_NEIGHBOR.name} />
               </Animated.View>
             ) : null}
           </View>

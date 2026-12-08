@@ -52,7 +52,9 @@ export { WEB_ORIGIN, setWebOrigin, webOrigin } from "./externalUrls"
 export { CountBadge } from "./CountBadge"
 export type { CountBadgeProps } from "./CountBadge"
 
-export { StatusBadge } from "./StatusBadge"
+export { StatusBadge, statusTone } from "./StatusBadge"
+export { ReportMetaLine, reportMetaSpoken } from "./ReportMetaLine"
+export type { ReportMetaLineProps } from "./ReportMetaLine"
 
 export { SuccessCheck } from "./SuccessCheck"
 export type { SuccessCheckProps } from "./SuccessCheck"
@@ -212,7 +214,7 @@ export type {
 
 export { ComposerModeBar } from "./ComposerModeBar"
 export type { ComposerModeBarProps } from "./ComposerModeBar"
-export { ReplyQuote } from "./ReplyQuote"
+export { ReplyQuote, replyQuoteA11yLabel } from "./ReplyQuote"
 export type { ReplyQuoteProps } from "./ReplyQuote"
 
 export { PinnedBar } from "./PinnedBar"

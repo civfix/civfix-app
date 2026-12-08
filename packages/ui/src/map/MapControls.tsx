@@ -19,6 +19,9 @@ import { LayersPopover, useLayersPopoverPresence } from "./LayersPopover"
 import { MapHeaderActions } from "./MapHeaderActions"
 import { NotificationsButton } from "../bodies/NotificationsButton"
 import { useReportFilterStore } from "./filterStore"
+import { MapPreviewCard } from "./MapPreviewCard"
+import { useMapPreview } from "./mapPreviewStore"
+import { useTabBarStore } from "../shell/tabBarStore"
 import { useT } from "../i18n"
 import { HEADER_AVATAR_SIZE, HEADER_GLYPH_SIZE } from "../primitives/headerControls"
 import { GLASS_CONTROL_SIZE } from "./mapControlMetrics"
@@ -41,6 +44,8 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
   const setLayersOpen = useReportFilterStore((s) => s.setLayersOpen)
 
   const popover = useLayersPopoverPresence(layersOpen)
+  const preview = useMapPreview((s) => s.preview)
+  const tabBarHeight = useTabBarStore((s) => s.tabBarHeight)
 
   const onBrand = () => openBrandAbout()
 
@@ -67,7 +72,10 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
   const layersButton = (
     <GlassButton
       accessibilityLabel={t("layers.toggle")}
-      onPress={() => setLayersOpen(!layersOpen)}
+      onPress={() => {
+        useMapPreview.getState().clear()
+        setLayersOpen(!layersOpen)
+      }}
       active={layersOpen}
     >
       <Icon
@@ -130,6 +138,10 @@ export function MapControls({ topInset = 0, onLocate }: MapControlsProps) {
           </View>
         ) : null}
       </View>
+
+      {preview && tabBarHeight > 0 ? (
+        <MapPreviewCard preview={preview} bottom={tabBarHeight + space["1"]} />
+      ) : null}
     </>
   )
 }

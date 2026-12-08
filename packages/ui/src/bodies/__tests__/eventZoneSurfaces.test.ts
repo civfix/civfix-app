@@ -10,7 +10,7 @@ const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*
 const SURFACES: Record<string, string> = {
   "primitives/DateBadge.tsx": code(read("../../primitives/DateBadge.tsx")),
   "primitives/EventCard.tsx": code(read("../../primitives/EventCard.tsx")),
-  "bodies/EventsBody.tsx": code(read("../EventsBody.tsx")),
+  "bodies/EventListCard.tsx": code(read("../EventListCard.tsx")),
   "bodies/PersonDetailBody.tsx": code(surfaceSource("personDetail")),
   "bodies/search/SearchResults.tsx": code(read("../search/SearchResults.tsx")),
   "bodies/MembersBody.tsx": code(read("../MembersBody.tsx")),
@@ -56,15 +56,13 @@ describe("event surfaces render in the event's zone", () => {
   })
 
   it("passes the event's zone into every shared formatter it calls", () => {
-    expect(SURFACES["bodies/EventsBody.tsx"]).toContain(
+    expect(SURFACES["bodies/EventListCard.tsx"]).toContain(
       "eventChip(cleanup.scheduledAt, locale, when.timeZone)",
     )
     expect(SURFACES["bodies/PersonDetailBody.tsx"]).toContain(
       "eventChip(event.scheduledAt, locale, when.timeZone)",
     )
-    expect(SURFACES["bodies/search/SearchResults.tsx"]).toContain(
-      "eventChip(cleanup.scheduledAt, locale, when.timeZone)",
-    )
+    expect(SURFACES["bodies/search/SearchResults.tsx"]).toContain("<EventListCard")
     expect(SURFACES["bodies/profile/ProfileEventsSection.tsx"]).toContain(
       "eventChip(event.scheduledAt, locale, when.timeZone)",
     )
@@ -87,9 +85,8 @@ describe("event surfaces render in the event's zone", () => {
 
   it("takes the composite when-line from the shared parts, suffix included", () => {
     for (const name of [
-      "bodies/EventsBody.tsx",
+      "bodies/EventListCard.tsx",
       "bodies/PersonDetailBody.tsx",
-      "bodies/search/SearchResults.tsx",
       "bodies/profile/ProfileEventsSection.tsx",
       "primitives/EventCard.tsx",
       "bodies/host/dashboard/NextUpCard.tsx",

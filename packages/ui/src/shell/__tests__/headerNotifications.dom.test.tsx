@@ -48,6 +48,8 @@ vi.mock("../../primitives", async () => {
   }
 })
 vi.mock("../../surface", () => ({ BlurSurface: () => null }))
+// The report preview draws the map pin glyph, whose SVG module does not load here; no preview is shown.
+vi.mock("../../map/MapPreviewCard", () => ({ MapPreviewCard: () => null }))
 vi.mock("../TabBar.shared", () => ({ BarGlass: () => null }))
 vi.mock("@gorhom/bottom-sheet", async () => {
   const { TextInput } = await vi.importActual<typeof ReactNative>("react-native")

@@ -11,6 +11,7 @@ import {
 } from "../primitives/SettingsToggle.styles"
 import { Text, Icon, iconMap } from "../typography"
 import { useT } from "../i18n"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { BlurSurface } from "../surface"
 import { TeardropPin, inkOnFill } from "./pins"
 import { useReportFilterStore, FILTER_CATEGORIES } from "./filterStore"
@@ -222,7 +223,7 @@ export function LayersPopover({ isClosing = false, onClosed }: LayersPopoverProp
             {FILTER_CATEGORIES.map((cat) => {
               const on = enabled.has(cat)
               const color = categoryColor(cat, th.scheme)
-              const label = t(`enums:category.${cat}`)
+              const label = t(reportKindLabelKey(cat))
               return (
                 <Pressable
                   key={cat}

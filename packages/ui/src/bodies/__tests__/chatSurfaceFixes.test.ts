@@ -225,21 +225,49 @@ describe("visibility options form a labelled radio group", () => {
 })
 
 describe("the conversation header exposes one title control", () => {
-  it("hides the avatar tap from assistive tech and the Tab order", () => {
-    const avatarTap = sliceBetween(CONVO_BAR, "onPress={onTitlePress}", "<ThreadAvatar")
-    expect(avatarTap).toContain("accessible={false}")
-    expect(avatarTap).toContain("focusable={false}")
-    expect(avatarTap).toContain('importantForAccessibility="no-hide-descendants"')
-    expect(avatarTap).not.toContain("accessibilityLabel={titlePressLabel}")
-    expect(
-      CONVO_BAR.match(/accessibilityLabel=\{onTitlePress \? titlePressLabel : undefined\}/g),
-    ).toHaveLength(1)
+  it("wraps the mark and both lines in one labelled pressable, so there is one stop for assistive tech", () => {
+    expect(CONVO_BAR.match(/accessibilityLabel=\{titlePressLabel\}/g)).toHaveLength(1)
+    const tap = sliceBetween(CONVO_BAR, "onPress={onTitlePress}", "{identity}")
+    expect(tap).toContain('accessibilityRole="button"')
+    expect(tap).not.toContain("accessible={false}")
+    expect(CONVO_BAR).toContain("<ThreadAvatar thread={avatarThread} size={CONVO_MARK_SIZE} />")
+    expect(CONVO_BAR).toContain("const CONVO_MARK_SIZE = 32")
+  })
+
+  it("draws a report chat's own title and mark, and one context line under every room's name", () => {
+    expect(CONVERSATION).toContain("titleOverride={reportData?.title}")
+    expect(CONVERSATION).toMatch(/<ReportMark[\s\S]*?size="compact"/)
+    expect(CONVERSATION).toMatch(/<ReportMetaLine[\s\S]*?statusStyle="word"/)
+    expect(CONVERSATION).toContain("`@${meta.peerHandle}`")
+    expect(CONVERSATION).toMatch(/eventWhen\s*\?\s*t\("header\.event_when"/)
+    expect(CONVO_BAR).not.toContain("onlineDot")
+    expect(CONVO_BAR).not.toContain("ChevronRight")
   })
 })
 
 describe("typing indicator label is exposed on native", () => {
   it("makes the labelled View one accessible element", () => {
     expect(TYPING).toMatch(/accessible\s*accessibilityLabel=\{name \? t\("typing\.indicator_named"/)
+  })
+})
+
+describe("a bubble says who, when and everything it draws", () => {
+  it("labels the native bubble with the one reading, so its children are not lost", () => {
+    expect(BUBBLE).toContain("accessibilityLabel={nativeReading ?? undefined}")
+    expect(BUBBLE).toMatch(/const nativeReading = isWeb\s*\? null\s*: bubbleReading\(/)
+    expect(BUBBLE).not.toContain("bubble.a11y_label")
+  })
+
+  it("leads every web bubble with an unselectable who-and-when line, text or not", () => {
+    expect(BUBBLE).toMatch(/\{isWeb \? \(\s*<Text style=\{\[styles\.srOnly, webNoSelect\]\}>/)
+    expect(BUBBLE).toContain("nameShown: showName && Boolean(message.from)")
+    expect(BUBBLE).not.toMatch(/isWeb && hasBody \? \(\s*<Text style=\{\[?styles\.srOnly/)
+  })
+
+  it("lets a native attachment-only message say who and when on its first attachment", () => {
+    expect(BUBBLE).toMatch(
+      /leadLabel=\{\s*!isWeb && !hasBody \? t\("attachment\.view_from", \{ name: speaker, time: when \}\)/,
+    )
   })
 })
 
@@ -293,6 +321,18 @@ describe("a long message wraps inside its bubble", () => {
     expect(BUBBLE).toContain("const bubbleFit = bare ? null : styles.bubbleInRow")
     expect(style("bubbleRow")).not.toMatch(/maxWidth|flexShrink|justifyContent/)
     expect(style("bubbleBare")).not.toMatch(/maxWidth|flexShrink/)
+  })
+
+  it("breaks a pasted URL anywhere on web, so it cannot run out of a capped bubble", () => {
+    expect(BUBBLE).toMatch(/styles\.bubbleBody,\s*webBreakAnywhere,/)
+  })
+
+  it("draws the web hover actions outside the bubble's width, so a touch browser keeps the full text column", () => {
+    expect(style("hoverActions")).toContain('position: "absolute"')
+    expect(style("bubbleRow")).toContain('position: "relative"')
+    expect(BUBBLE).toMatch(
+      /<View\s+style=\{\[\s*styles\.hoverActions,\s*mine \? styles\.hoverActionsMine : styles\.hoverActionsTheirs,\s*\]\}\s*>\s*<BubbleHoverActions/,
+    )
   })
 
   it("keeps the web hover actions at full size beside a wrapped bubble", () => {

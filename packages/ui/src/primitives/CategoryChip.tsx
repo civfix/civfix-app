@@ -1,6 +1,7 @@
 import { View } from "react-native"
 import type { ReportCategory } from "@civfix/contract"
 import { useT } from "../i18n"
+import { reportKindLabelKey } from "../report/categoryLabel"
 import { makeThemedStyles, useTheme, categoryColor, wash } from "../theme"
 import { Text } from "../typography"
 import { CATEGORY_ICONS } from "./categoryIcons"
@@ -39,7 +40,7 @@ export function CategoryChip({
       </View>
       {showLabel ? (
         <Text variant="bodyStrong" color={t.colors.text} style={styles.label}>
-          {tEnums(`category.${category}`)}
+          {tEnums(reportKindLabelKey(category))}
         </Text>
       ) : null}
     </View>

@@ -59,5 +59,6 @@
     "unavailable": "No se pudo generar el código QR. Muestra el código de abajo."
   },
   "caption_remaining_a11y_one": "Queda {{count}} carácter",
-  "caption_remaining_a11y_other": "Quedan {{count}} caracteres"
+  "caption_remaining_a11y_other": "Quedan {{count}} caracteres",
+  "try_again": "Reintentar"
 }

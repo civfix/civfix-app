@@ -79,14 +79,14 @@ function renderRail() {
 }
 
 describe("PressingRail", () => {
-  it("shows each report's title, category, thumbnail and counts line, in the order given", async () => {
+  it("shows each report's title, kind, thumbnail and counts line, in the order given", async () => {
     const { container } = renderRail()
     await waitFor(() => expect(screen.getByText("Overflowing bin")).toBeTruthy())
     const text = container.textContent ?? ""
     expect(text.indexOf("Overflowing bin")).toBeLessThan(text.indexOf("Tagged wall"))
     expect(screen.getByText("3 neighbors confirmed this")).toBeTruthy()
     expect(screen.getByText("1 neighbor confirmed this")).toBeTruthy()
-    expect(screen.getByText("Trash")).toBeTruthy()
+    expect(screen.getByText("Dump")).toBeTruthy()
     expect(screen.getByText("Graffiti")).toBeTruthy()
     expect(Array.from(container.querySelectorAll("img"), (img) => img.getAttribute("src"))).toEqual(
       [THUMB],

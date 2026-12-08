@@ -1,13 +1,4 @@
 {
-  "category": {
-    "trash": "Basura",
-    "recycling": "Reciclaje",
-    "graffiti": "Grafiti",
-    "hazard": "Peligro",
-    "encampment": "Campamento",
-    "water": "Agua",
-    "other": "Otro"
-  },
   "status": {
     "submitted": "Enviado",
     "held": "En revisión",

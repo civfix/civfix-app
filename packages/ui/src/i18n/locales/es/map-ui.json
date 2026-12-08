@@ -19,6 +19,11 @@
     "clearAllA11y": "Desmarcar todas las categorías",
     "categoryPinsA11y": "Marcadores de {{category}}"
   },
+  "preview": {
+    "close": "Cerrar vista previa",
+    "openHint": "Abre todos los detalles",
+    "announce": "Vista previa: {{report}}. Selecciona la tarjeta de vista previa para abrir todos los detalles."
+  },
   "actions": {
     "locate": "Volver a mi ubicación",
     "notifications": "Notificaciones",

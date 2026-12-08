@@ -28,6 +28,7 @@ export function BubbleMenus({
   menu,
   descriptors,
   message,
+  when,
   mine,
   bubbleClone,
   reactions,
@@ -46,6 +47,7 @@ export function BubbleMenus({
   menu: BubbleContextMenu
   descriptors: MessageActionDescriptor[]
   message: ChatMessageDTO
+  when: string
   mine: boolean
   bubbleClone: React.ReactNode
   reactions: readonly ReactionSummaryDTO[]
@@ -132,6 +134,7 @@ export function BubbleMenus({
     emoji: c.emoji,
     mine: c.mine,
   }))
+  const caption = [message.from?.name, when].filter(Boolean).join(", ")
   return (
     <>
       <MessageContextMenu
@@ -144,6 +147,7 @@ export function BubbleMenus({
         onReact={onReact}
         actions={model.menuActions}
         showReactions={showReactions}
+        caption={caption}
       />
       <PopoverMenu
         visible={menu.mode === "confirm"}

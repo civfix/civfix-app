@@ -29,7 +29,7 @@ import {
 import { useNavStore, type View as NavView } from "../nav"
 import { SeasonGarland } from "../primitives/SeasonGarland"
 import { useT } from "../i18n"
-import { useTabBarStore } from "./tabBarStore"
+import { useTabBarHeightPublisher, useTabBarStore } from "./tabBarStore"
 import { useSearchBarStore } from "./searchBarStore"
 import { searchExitPublish } from "./searchExitModel"
 import {
@@ -176,7 +176,7 @@ export function TabBar() {
   const { view, activeIndex, searchActive, onTab, onSearch } = useTabBarModel()
   const dockedSearch = useDockedSearchModel()
   const selectView = useNavStore((s) => s.selectView)
-  const setTabBarHeight = useTabBarStore((s) => s.setTabBarHeight)
+  const setTabBarHeight = useTabBarHeightPublisher()
   const noteView = useTabBarStore((s) => s.noteView)
   const minimized = useDockMinimizeStore((s) => s.minimized)
   const resetMinimize = useDockMinimizeStore((s) => s.reset)
@@ -336,8 +336,6 @@ export function TabBar() {
     () => dockShapes(p.value, regionW, focusProgress.value, mz.value),
     [regionW],
   )
-
-  useEffect(() => () => setTabBarHeight(0), [setTabBarHeight])
 
   const onExitSearch = () => {
     Keyboard.dismiss()

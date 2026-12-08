@@ -9,6 +9,7 @@ import type { LayoutMode } from "../../nav"
 import { I18nProvider } from "../../i18n"
 import { useSystemNoticeStore } from "../../shell/systemNoticeStore"
 import { useTabBarStore } from "../../shell/tabBarStore"
+import { useMapPreview } from "../../map/mapPreviewStore"
 import { useAppPromoStore } from "../appPromoStore"
 import { PushPromptCard } from "../PushPromptCard"
 
@@ -27,6 +28,7 @@ function resetStores() {
   useSystemNoticeStore.setState(useSystemNoticeStore.getInitialState())
   useAppPromoStore.setState(useAppPromoStore.getInitialState())
   useTabBarStore.setState(useTabBarStore.getInitialState())
+  useMapPreview.setState(useMapPreview.getInitialState())
 }
 
 function mount(mode: LayoutMode, bars: { notice: number; download: number; tabBar?: number }) {
@@ -92,5 +94,28 @@ describe("PushPromptCard's anchor under the fixed top bars", () => {
     mount("compact", { notice: 36, download: 0, tabBar: 56 })
     expect(getComputedStyle(anchor()).bottom).toBe("68px")
     expect(getComputedStyle(anchor()).top).toBe("auto")
+  })
+
+  it("T36: compact, it steps aside while a map preview is up and comes back once it closes", () => {
+    act(() => {
+      useMapPreview.getState().show({
+        kind: "report",
+        pin: {
+          id: "r1",
+          lat: 0,
+          lng: 0,
+          category: "hazard",
+          status: "published",
+          confirmCount: 0,
+          fixedCount: 0,
+        },
+      })
+    })
+    mount("compact", { notice: 0, download: 0, tabBar: 56 })
+    expect(screen.queryByRole("dialog")).toBeNull()
+    act(() => {
+      useMapPreview.getState().clear()
+    })
+    expect(screen.getByRole("dialog")).toBeTruthy()
   })
 })

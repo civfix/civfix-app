@@ -8,6 +8,7 @@ import { useT } from "../../i18n"
 import { ReportPickMap, type ReportPickMapHandle } from "../../map"
 import { METERS_PER_MILE } from "../reportHitRowModel"
 import { distanceLabel } from "../relativeTime"
+import { reportKindLabelKey } from "../../report/categoryLabel"
 import { LayerChipRow } from "./LayerChipRow"
 import { PickerFooter } from "./PickerFooter"
 import { PickerList } from "./PickerList"
@@ -145,7 +146,7 @@ function ReportPickerSurface({
 
   const pinLabel = useCallback(
     (pin: ReportPinDTO, state: PickerPinState) => {
-      const category = tEnums(`category.${pin.category}`)
+      const category = tEnums(reportKindLabelKey(pin.category, pin.type))
       const title = pin.title?.trim() || category
       const code = reportShortCode(pin)
       const distance = distanceLabel(haversineMeters(center, pin) / METERS_PER_MILE)
@@ -163,7 +164,7 @@ function ReportPickerSurface({
   const clusterLabel = useCallback((count: number) => t("cluster_a11y", { count }), [t])
 
   const titleOf = useCallback(
-    (pin: ReportPinDTO) => pin.title?.trim() || tEnums(`category.${pin.category}`),
+    (pin: ReportPinDTO) => pin.title?.trim() || tEnums(reportKindLabelKey(pin.category, pin.type)),
     [tEnums],
   )
 
