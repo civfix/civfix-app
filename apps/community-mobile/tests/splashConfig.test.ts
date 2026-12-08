@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
-import { existsSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { fileURLToPath, URL } from "node:url"
 import { test } from "node:test"
 import { tokens } from "@civfix/tokens"
 import { appConfigFactory, pluginOptions } from "./helpers/appConfig.ts"
+import { decodeRgbaPng, visiblePixelCount } from "./helpers/png.ts"
 
 const appConfig = appConfigFactory({ config: {} })
 const appDir = new URL("../", import.meta.url)
@@ -51,13 +52,33 @@ test("the android splash and adaptive icon sit on the same single light field", 
   assert.equal(appConfig.android.splash, undefined)
 })
 
-test("every splash image the config names is a file that exists", () => {
-  const references = [appConfig.splash.image, splashPlugin().image]
-  for (const reference of references) {
-    assert.ok(typeof reference === "string", "a splash image reference is missing")
-    assert.ok(
-      existsSync(fileURLToPath(new URL(reference, appDir))),
-      `${reference} is referenced by app.config.js but does not exist`,
+test("the native launch screen shows the paper and nothing over it", () => {
+  const image = splashPlugin().image
+  assert.ok(
+    typeof image === "string",
+    "the plugin needs an image, or its iOS storyboard loses the paper",
+  )
+  const png = decodeRgbaPng(readFileSync(fileURLToPath(new URL(image, appDir))))
+  assert.equal(
+    visiblePixelCount(png),
+    0,
+    `${image} draws something; LoadingSplash animates the wordmark in from an empty screen, so a native logo flashes before it`,
+  )
+  const plugin = splashPlugin()
+  for (const platform of ["ios", "android"] as const) {
+    const override = plugin[platform]
+    assert.equal(
+      override,
+      undefined,
+      `the plugin's ${platform} block would override the blank image; keep the launch screen in the root options`,
     )
   }
+  for (const key of ["tabletImage", "drawable", "mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) {
+    assert.equal(plugin[key], undefined, `the plugin's ${key} would draw over the blank image`)
+  }
+  assert.equal(
+    appConfig.splash.image,
+    undefined,
+    "the top-level splash block must not name a logo either",
+  )
 })

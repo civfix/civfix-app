@@ -148,8 +148,6 @@ module.exports = ({ config }) => ({
   userInterfaceStyle: "automatic",
   icon: DEV_VARIANT ? "./assets/icon-dev.png" : SEASON_ICON.icon,
   splash: {
-    image: "./assets/splash.png",
-    resizeMode: "contain",
     backgroundColor: SPLASH_BG_LIGHT,
   },
   assetBundlePatterns: ["**/*"],
@@ -332,10 +330,12 @@ module.exports = ({ config }) => ({
     ],
     [
       "expo-splash-screen",
+      // LoadingSplash drops the wordmark in from an empty screen, so a native logo would show for a
+      // beat, vanish, and then fall in again: the launch screen is the paper alone. The image is fully
+      // transparent rather than absent because the plugin's no-image path leaves the iOS storyboard on
+      // systemBackgroundColor (black in dark mode) with constraints to a removed view.
       {
-        image: "./assets/splash.png",
-        imageWidth: 320,
-        resizeMode: "contain",
+        image: "./assets/launch-blank.png",
         backgroundColor: SPLASH_BG_LIGHT,
       },
     ],
