@@ -231,7 +231,7 @@ describe("the conversation header exposes one title control", () => {
     expect(tap).toContain('accessibilityRole="button"')
     expect(tap).not.toContain("accessible={false}")
     expect(CONVO_BAR).toContain("<ThreadAvatar thread={avatarThread} size={CONVO_MARK_SIZE} />")
-    expect(CONVO_BAR).toContain("export const CONVO_MARK_SIZE = 32")
+    expect(CONVO_BAR).toContain("const CONVO_MARK_SIZE = 32")
   })
 
   it("draws a report chat's own title and mark, and one context line under every room's name", () => {

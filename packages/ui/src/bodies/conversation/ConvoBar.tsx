@@ -9,7 +9,7 @@ import { DETAIL_ACTION_ICON_SIZE, DETAIL_BACK_ICON_SIZE } from "../../shell/deta
 import type { ConvoMeta } from "./conversationModel"
 import { useConvoHeaderStyles } from "./convoHeaderStyles"
 
-export const CONVO_MARK_SIZE = 32
+const CONVO_MARK_SIZE = 32
 
 /**
  * The line under the room's name. A composed line carries its plain-text reading, because the title
